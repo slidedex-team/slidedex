@@ -1,0 +1,454 @@
+{
+  "BattleFrontier_BattleDomeBattleRoom_Text_PlayerHasEnteredDome": {
+    "en": "{PLAYER} has entered the BATTLE DOME!",
+    "pt": "{PLAYER} acaba de entrar no Battle\\nDome!"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_PlayerVersusTrainer": {
+    "en": "{STR_VAR_1}\\nmatch!\\p{PLAYER} versus {STR_VAR_2}!\\pLet the battle begin!",
+    "pt": "{STR_VAR_1}!\\p{PLAYER} contra {STR_VAR_2}!\\pQue comece a batalha!"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_PlayerIsWinner": {
+    "en": "{PLAYER} is the winner!\\nCongratulations!",
+    "pt": "A vitória é de {PLAYER}!\\nParabéns!"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_TrainerIsWinner": {
+    "en": "{STR_VAR_2} is the winner!\\nCongratulations!",
+    "pt": "A vitória é de {STR_VAR_2}!\\nParabéns!"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_PlayerIsLv50Champ": {
+    "en": "{PLAYER} is the Level 50\\nBattle Tournament Champion!\\pCongratulations!",
+    "pt": "{PLAYER} conquistou o título do\\nTorneio de Batalha do Nível 50!\\pParabéns!"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_PlayerIsLvOpenChamp": {
+    "en": "{PLAYER} is the Open Level\\nBattle Tournament Champion!\\pCongratulations!",
+    "pt": "{PLAYER} conquistou o título do\\nTorneio de Batalha do Nível Livre!\\pParabéns!"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_RefereeDecisionPleaseWait": {
+    "en": "What an unbelievable finish!\\nWe have a double knockout!\\pIn this event, the Battle Tournament\\nrules call for a REFEREE'S decision.\\pPlease wait while the judging\\nis under way.",
+    "pt": "Que final inacreditável!\\nTemos um nocaute duplo!\\pNesse caso, as regras do Torneio de\\nBatalha pedem a decisão dos\\lárbitros.\\pAguarde enquanto eles avaliam a\\nluta, por favor."
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_RefereesDecidedWinnerTrainer": {
+    "en": "The REFEREES have reached\\na decision!\\pThe winner is…\\nOh, my goodness!\\lThe winner is {STR_VAR_1}!\\lCongratulations!",
+    "pt": "Os árbitros chegaram a uma decisão!\\pA vitória é de…\\nOh, minha nossa!\\lA vitória é de {STR_VAR_1}!\\lParabéns!"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_RefereesDecidedWinnerPlayer": {
+    "en": "The REFEREES have reached\\na decision!\\pThe winner is…\\nOh, my goodness!\\lThe winner is {PLAYER}!\\lCongratulations!",
+    "pt": "Os árbitros chegaram a uma decisão!\\pA vitória é de…\\nOh, minha nossa!\\lA vitória é de {PLAYER}!\\lParabéns!"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_BrightNewHope": {
+    "en": "The bright new hope!\\p",
+    "pt": "A nova e brilhante esperança!\\p"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_RisingStar": {
+    "en": "The rising star!\\p",
+    "pt": "A estrela em ascensão!\\p"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_WillTheyRaceToChampionship": {
+    "en": "Will this TRAINER race to\\nthe championship?\\p",
+    "pt": "Será que este talento vai disparar\\nrumo ao título?\\p"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_CanAchieveChampionFirstTry": {
+    "en": "Can the feat of a championship\\non the first try be achieved?\\p",
+    "pt": "Será possível a façanha de um título\\nlogo na primeira tentativa?\\p"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_CanLossBeAvenged": {
+    "en": "Can the loss of the last match\\nbe avenged?\\p",
+    "pt": "Será possível vingar a derrota da\\núltima luta?\\p"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_OnFireForChampionship": {
+    "en": "The TRAINER is on fire for\\nthe first championship try!\\p",
+    "pt": "Um talento em chamas, em busca do\\nprimeiro título!\\p"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_WinHereAdvancesToFinal": {
+    "en": "A win here means this TRAINER\\nadvances to the final!\\p",
+    "pt": "Uma vitória aqui vale a vaga na\\nfinal!\\p"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_WillLongHeldDreamComeTrue": {
+    "en": "Will the long-held dream of\\na championship finally come true?\\p",
+    "pt": "Será que o antigo sonho do título\\nvai finalmente se realizar?\\p"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_TheInvincibleChampion": {
+    "en": "The invincible champion!\\p",
+    "pt": "O talento invencível, dono do\\ntítulo!\\p"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_CanAnyoneHopeToBeatTrainer": {
+    "en": "Can anyone hope to beat this\\nTRAINER?\\p",
+    "pt": "Será que alguém tem esperança de\\nvencer este talento?\\p"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_DoBattlesExistSolelyForTrainer": {
+    "en": "Do battles exist solely for\\nthis TRAINER?\\p",
+    "pt": "Será que as batalhas existem só para\\neste talento?\\p"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_CurrentChampAimingToRetainTitle": {
+    "en": "The current champion aiming to\\nretain the title!\\p",
+    "pt": "O dono do título atual, lutando para\\nmantê-lo!\\p"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_FormerChampHasReturned": {
+    "en": "The former champion has returned!\\p",
+    "pt": "Um antigo talento campeão está de\\nvolta!\\p"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_FormerToughnessReturned": {
+    "en": "The former toughness has returned!\\p",
+    "pt": "A força de antigamente está de\\nvolta!\\p"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_WillDoExpectedAdvanceToFinals": {
+    "en": "Will this TRAINER do as expected\\nand advance to the finals?\\p",
+    "pt": "Será que este talento vai confirmar\\nas expectativas e chegar à final?\\p"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_WillFormerChampRegainGlory": {
+    "en": "Will the former champ regain\\nlost glory?\\p",
+    "pt": "Será que este antigo talento campeão\\nvai recuperar a glória perdida?\\p"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_FeelGlowOfTrueMaster": {
+    "en": "Feel the glow of a true master!",
+    "pt": "Sintam o brilho de um verdadeiro\\nmestre!"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_MakeWayForDomeAceTucker": {
+    "en": "And now… The TRAINER standing in\\n{PLAYER}'s record-setting path…\\pYes! The one and only!\\nThe BATTLE DOME COMMISSIONER!\\lOur very own DOME ACE!\\lMake way for TUCKER!",
+    "pt": "E agora… O Treinador que está no\\ncaminho dos recordes de {PLAYER}…\\pSim! O único, o inigualável!\\nO Comissário do Battle Dome!\\lO nosso querido Ás do Domo!\\lAbram alas para o Tucker!"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_SpectatorTuckerChant": {
+    "en": "Spectators: TUCKER! TUCKER!\\nTUCKER! TUCKER! TUCKER!",
+    "pt": "Plateia: Tucker! Tucker!\\nTucker! Tucker! Tucker!"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_TuckerSilverIntro": {
+    "en": "TUCKER: Ahahah!\\pDo you hear it? This crowd!\\nThey're all itching to see our match!\\pAhahah!\\pI bet you're twitching all over from\\nthe tension of getting to battle me!\\pBut don't you worry about a thing!\\pI'm the no. 1 star of the BATTLE DOME!\\nI, TUCKER the DOME ACE, will bathe you\\lin my brilliant glow!",
+    "pt": "Tucker: Ahahah!\\pEstá ouvindo? Essa multidão!\\nTodos estão loucos para ver a nossa\\lluta!\\pAhahah!\\pAposto que você está tremendo da\\ncabeça aos pés com a tensão de\\lbatalhar comigo!\\pMas não se preocupe com nada!\\pEu sou o astro nº 1 do Battle Dome!\\nEu, Tucker, o Ás do Domo, vou banhar\\lvocê no meu brilho radiante!"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_LetsSeeYourStrategy": {
+    "en": "Your strategy!\\nLet's see it!",
+    "pt": "A sua estratégia!\\nQuero vê-la!"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_IncredibleVictorIsPlayer": {
+    "en": "Unbelievable! It's incredible!\\nThe victor is {PLAYER}!",
+    "pt": "Inacreditável! É incrível!\\nA vitória é de {PLAYER}!"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_WinnerIsTucker": {
+    "en": "The winner is TUCKER!\\nThe DOME ACE has prevailed!\\pCongratulations, TUCKER!",
+    "pt": "A vitória é do Tucker!\\nO Ás do Domo prevaleceu!\\pParabéns, Tucker!"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_SeeYourFrontierPass": {
+    "en": "TUCKER: Rules are rules!\\nLet me see your FRONTIER PASS.",
+    "pt": "Tucker: Regras são regras!\\nDeixe-me ver o seu Frontier Pass."
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_ReceivedTacticsSymbol": {
+    "en": "The Tactics Symbol was embossed on\\nthe FRONTIER PASS!",
+    "pt": "O Símbolo Tactics foi gravado em\\nrelevo no Frontier Pass!"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_WontUnderestimateYouNextTime": {
+    "en": "… … … … … …\\pI sorely underestimated you. I won't\\nmake the same mistake next time…",
+    "pt": "… … … … … …\\pEu subestimei muito você. Não vou\\ncometer o mesmo erro da próxima vez…"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_CanWinStreakBeStretched": {
+    "en": "Can the win streak be stretched?\\nThe confidence is there!",
+    "pt": "Será que dá para esticar a sequência\\nde vitórias?\\lConfiança não falta!"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_LegendHasReturnedDomeAceTucker": {
+    "en": "Ladies and gentlemen!\\nBoys, girls, and POKéMON!\\pFinally!\\nFinally, the legend has returned!\\pYes, the name of that legend!\\nOur very own DOME ACE!\\lIt's none other than TUCKER!",
+    "pt": "Senhoras e senhores!\\nMeninos, meninas e Pokémon!\\pFinalmente!\\nFinalmente, a lenda está de volta!\\pSim, o nome dessa lenda!\\nO nosso querido Ás do Domo!\\lÉ ninguém menos que o Tucker!"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_TuckerGoldIntro": {
+    "en": "TUCKER: Ah…\\nThe pummeling roar of the crowd…\\lTheir furnace-like heat of excitement…\\lThis is a wonderful place…\\pTo the crowd, I am the DOME ACE…\\nI represent their hopes and dreams…\\lI must never fade from their sight…\\pI must burn!\\nBrighter and more brilliant!\\lI must light all that gather here!",
+    "pt": "Tucker: Ah…\\nO rugido estrondoso da multidão…\\lO calor da empolgação, como o de uma\\lfornalha…\\lEste é um lugar maravilhoso…\\pPara a multidão, eu sou o Ás do\\nDomo…\\lEu represento as suas esperanças e\\los seus sonhos…\\lJamais posso desaparecer da sua\\lvista…\\pPreciso arder!\\nMais forte e mais radiante!\\lPreciso iluminar todos os que se\\lreúnem aqui!"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_UnleashAllPowerIPossess": {
+    "en": "I will unleash all the power that\\nI possess! Right here and now!",
+    "pt": "Vou liberar todo o poder que possuo!\\nAqui e agora!"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_NeverLostWhenPowerUnleashed": {
+    "en": "TUCKER: You're genuinely fantastic!\\pNever before! I haven't ever lost in the\\ntimes I've had to unleash my power.\\pYes, quite fantastic!\\nYour FRONTIER PASS, please?",
+    "pt": "Tucker: Você tem um talento\\ngenuinamente fantástico!\\pNunca antes! Eu nunca tinha perdido\\nnas vezes em que precisei liberar o\\lmeu poder.\\pSim, fantástico mesmo!\\nO seu Frontier Pass, por favor?"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_TacticsSymbolTookGoldenShine": {
+    "en": "The Tactics Symbol took on\\na golden shine!",
+    "pt": "O Símbolo Tactics ganhou um brilho\\ndourado!"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_LookForwardToNextEncounter": {
+    "en": "You're strong, but above all,\\nyou have a unique charm!\\pIn you, I see a definite potential for\\na superstar like me.\\pI will very much look forward to\\nour next encounter!",
+    "pt": "Você é forte, mas, acima de tudo,\\ntem um charme único!\\pEm você, vejo um claro potencial de\\nsuperastro, como eu.\\pVou esperar com muita ansiedade o\\nnosso próximo encontro!"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_PlayerIsLv50Champ2": {
+    "en": "{PLAYER} is the Level 50\\nBattle Tournament Champion!\\pCongratulations!",
+    "pt": "{PLAYER} conquistou o título do\\nTorneio de Batalha do Nível 50!\\pParabéns!"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_PlayerIsLvOpenChamp2": {
+    "en": "{PLAYER} is the Open Level\\nBattle Tournament Champion!\\pCongratulations!",
+    "pt": "{PLAYER} conquistou o título do\\nTorneio de Batalha do Nível Livre!\\pParabéns!"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_PlayerVersusTucker": {
+    "en": "The final match!\\p{PLAYER} versus the DOME ACE, TUCKER!\\pLet the battle begin!",
+    "pt": "A grande final!\\p{PLAYER} contra o Ás do Domo, Tucker!\\pQue comece a batalha!"
+  },
+  "BattleFrontier_BattleDomeBattleRoom_Text_RefereesDecidedWinnerTucker": {
+    "en": "The REFEREES have reached\\na decision!\\pThe winner is…\\nOh, my goodness!\\lThe winner is our very own DOME ACE!\\lIt's TUCKER!\\pCongratulations! And thank you!\\nLet's hear it for the DOME ACE, TUCKER!",
+    "pt": "Os árbitros chegaram a uma decisão!\\pA vitória é de…\\nOh, minha nossa!\\lA vitória é do nosso querido Ás do\\lDomo!\\lÉ do Tucker!\\pParabéns! E obrigado!\\nUma salva de palmas para o Ás do\\lDomo, Tucker!"
+  },
+  "BattleFrontier_BattleDomeLobby_Text_WelcomeSingleBattle": {
+    "en": "Where the strategies of TRAINERS\\nare put to the test!\\pWelcome to the BATTLE DOME!\\pI am your guide to the SINGLE BATTLE\\nTournament.",
+    "pt": "Onde as estratégias dos Treinadores\\nsão postas à prova!\\pBoas-vindas ao Battle Dome!\\pEu sou a sua guia no Torneio de\\nBatalha Simples."
+  },
+  "BattleFrontier_BattleDomeLobby_Text_TakeSinglesChallenge": {
+    "en": "Would you like to challenge\\nthe SINGLE BATTLE Tournament?",
+    "pt": "Quer encarar o desafio do Torneio de\\nBatalha Simples?"
+  },
+  "BattleFrontier_BattleDomeLobby_Text_HopeToSeeYouAgain": {
+    "en": "We hope to see you again.",
+    "pt": "Esperamos ver você de novo."
+  },
+  "BattleFrontier_BattleDomeLobby_Text_ExplainSinglesChallenge": {
+    "en": "The SINGLE BATTLE Tournament\\nis exactly as the name suggests--\\la tournament of SINGLE BATTLES.\\pAll participating TRAINERS must\\nenter three POKéMON each.\\pIn each battle, one of the three\\nPOKéMON must be held in reserve.\\pThe other two POKéMON can battle\\none at a time.\\pChoose the two battling POKéMON after\\nexamining the opponent's trio.\\pYou win the tournament by defeating\\nfour TRAINERS.\\pBattle Points are awarded to\\nthe tournament winner.\\pIf you want to interrupt your\\ntournament, please save the game.\\pIf you don't save before interrupting,\\nyou will be disqualified.",
+    "pt": "O Torneio de Batalha Simples é\\nexatamente o que o nome diz: um\\ltorneio de Batalhas Simples.\\pTodos os Treinadores participantes\\ndevem inscrever três Pokémon cada.\\pEm cada batalha, um dos três Pokémon\\ndeve ficar na reserva.\\pOs outros dois Pokémon podem\\nbatalhar, um de cada vez.\\pEscolha os dois Pokémon que vão\\nbatalhar depois de examinar o trio\\ldo oponente.\\pVocê ganha o torneio derrotando\\nquatro Treinadores.\\pQuem ganha o torneio recebe Battle\\nPoints.\\pSe quiser interromper o seu torneio,\\nsalve o jogo, por favor.\\pSe não salvar antes de interromper,\\nhaverá desclassificação."
+  },
+  "BattleFrontier_BattleDomeLobby_Text_OkayToSaveBeforeChallenge": {
+    "en": "Before I show you to the BATTLE DOME,\\nI must save the data. Is that okay?",
+    "pt": "Antes de levar você ao Battle Dome,\\npreciso salvar os dados. Tudo bem?"
+  },
+  "BattleFrontier_BattleDomeLobby_Text_WhichLevelMode": {
+    "en": "The tournament offers two levels\\nof challenge, Level 50 and Open Level.\\lWhich is your choice?",
+    "pt": "O torneio oferece dois níveis de\\ndesafio: Nível 50 e Nível Livre.\\lQual você escolhe?"
+  },
+  "BattleFrontier_BattleDomeLobby_Text_SelectThreeMons": {
+    "en": "Now select the three POKéMON that\\nyou wish to enter, please.",
+    "pt": "Agora escolha os três Pokémon que\\ndeseja inscrever, por favor."
+  },
+  "BattleFrontier_BattleDomeLobby_Text_NotEnoughValidMonsLvOpen": {
+    "en": "Excuse me!\\pYou don't have three eligible POKéMON.\\pAlso, the POKéMON must be holding\\ndifferent kinds of items.\\pEGGS{STR_VAR_1} ineligible.\\pPlease come see me when you are ready.",
+    "pt": "Com licença!\\pVocê não tem três Pokémon que possam\\nparticipar.\\pAlém disso, os Pokémon devem segurar\\nitens diferentes.\\pOvos{STR_VAR_1} não podem participar.\\pFale comigo quando tudo estiver\\npronto, por favor."
+  },
+  "BattleFrontier_BattleDomeLobby_Text_NotEnoughValidMonsLv50": {
+    "en": "Excuse me!\\pYou don't have three eligible POKéMON.\\pYou must have three different POKéMON\\nof Level 50 or less to enter.\\pThey also must be holding different\\nkinds of items.\\pEGGS{STR_VAR_1} ineligible.\\pPlease come see me when you are ready.",
+    "pt": "Com licença!\\pVocê não tem três Pokémon que possam\\nparticipar.\\pPara participar, você precisa ter\\ntrês Pokémon diferentes, do Nível 50\\lou abaixo.\\pEles também devem segurar itens\\ndiferentes.\\pOvos{STR_VAR_1} não podem participar.\\pFale comigo quando tudo estiver\\npronto, por favor."
+  },
+  "BattleFrontier_BattleDomeLobby_Text_ShowYouToBattleDome": {
+    "en": "I will now show you to\\nthe BATTLE DOME.",
+    "pt": "Agora vou levar você ao Battle Dome."
+  },
+  "BattleFrontier_BattleDomeLobby_Text_DidntSaveBeforeQuitting": {
+    "en": "Excuse me!\\pYou didn't save before you quit your\\nchallenge last time.\\pBecause of that, your challenge so far\\nhas been disqualified. Sorry!",
+    "pt": "Com licença!\\pVocê não salvou antes de parar o seu\\ndesafio da última vez.\\pPor isso, o desafio que você tinha\\nem andamento foi desclassificado.\\lDesculpe!"
+  },
+  "BattleFrontier_BattleDomeLobby_Text_CongratsForWinningTourney": {
+    "en": "Congratulations for winning\\nyour Battle Tournament!",
+    "pt": "Parabéns por ganhar o Torneio de\\nBatalha!"
+  },
+  "BattleFrontier_BattleDomeLobby_Text_HereIsYourPrize": {
+    "en": "Here is your prize for your Battle\\nTournament victory.",
+    "pt": "Aqui está o seu prêmio pela vitória\\nno Torneio de Batalha."
+  },
+  "BattleFrontier_BattleDomeLobby_Text_ReceivedPrize": {
+    "en": "{PLAYER} received the prize\\n{STR_VAR_1}.",
+    "pt": "{PLAYER} recebeu o prêmio: {STR_VAR_1}."
+  },
+  "BattleFrontier_BattleDomeLobby_Text_BagFullMakeRoom": {
+    "en": "Oh, your BAG appears to be full.\\pPlease make room in your BAG, then come\\nsee me.",
+    "pt": "Oh, a sua Mochila parece estar\\ncheia.\\pAbra espaço na Mochila e depois fale\\ncomigo, por favor."
+  },
+  "BattleFrontier_BattleDomeLobby_Text_ThankYouForPlaying": {
+    "en": "Thank you for playing!",
+    "pt": "Obrigada por jogar!"
+  },
+  "BattleFrontier_BattleDomeLobby_Text_RecordWillBeSaved": {
+    "en": "Your record will be saved.\\nPlease wait.",
+    "pt": "O seu registro será salvo.\\nAguarde, por favor."
+  },
+  "BattleFrontier_BattleDomeLobby_Text_WeveBeenWaitingForYou": {
+    "en": "We've been waiting for you!",
+    "pt": "Estávamos esperando você!"
+  },
+  "BattleFrontier_BattleDomeLobby_Text_OkayToSaveBeforeChallenge2": {
+    "en": "Before I show you to the BATTLE DOME,\\nI must save the data. Is that okay?",
+    "pt": "Antes de levar você ao Battle Dome,\\npreciso salvar os dados. Tudo bem?"
+  },
+  "BattleFrontier_BattleDomeLobby_Text_WelcomeDoubleBattle": {
+    "en": "Where the strategies of TRAINERS\\nare put to the test!\\pWelcome to the BATTLE DOME!\\pI am your guide to the DOUBLE BATTLE\\nTournament.",
+    "pt": "Onde as estratégias dos Treinadores\\nsão postas à prova!\\pBoas-vindas ao Battle Dome!\\pEu sou a sua guia no Torneio de\\nBatalha Dupla."
+  },
+  "BattleFrontier_BattleDomeLobby_Text_TakeDoublesChallenge": {
+    "en": "Would you like to challenge\\nthe DOUBLE BATTLE Tournament?",
+    "pt": "Quer encarar o desafio do Torneio de\\nBatalha Dupla?"
+  },
+  "BattleFrontier_BattleDomeLobby_Text_ExplainDoublesChallenge": {
+    "en": "The DOUBLE BATTLE Tournament\\nis exactly as the name suggests--\\la tournament of DOUBLE BATTLES.\\pAll participating TRAINERS must\\nenter three POKéMON each.\\pIn each battle, one of the three\\nPOKéMON must be held in reserve.\\pThe remaining two POKéMON must take\\npart in a DOUBLE BATTLE.\\pChoose the two battling POKéMON after\\nexamining the opponent's trio.\\pYou win the tournament by defeating\\nfour TRAINERS.\\pBattle Points are awarded to\\nthe tournament winner.\\pIf you want to interrupt your\\ntournament, please save the game.\\pIf you don't save before interrupting,\\nyou will be disqualified.",
+    "pt": "O Torneio de Batalha Dupla é\\nexatamente o que o nome diz: um\\ltorneio de Batalhas Duplas.\\pTodos os Treinadores participantes\\ndevem inscrever três Pokémon cada.\\pEm cada batalha, um dos três Pokémon\\ndeve ficar na reserva.\\pOs outros dois Pokémon devem\\nparticipar de uma Batalha Dupla.\\pEscolha os dois Pokémon que vão\\nbatalhar depois de examinar o trio\\ldo oponente.\\pVocê ganha o torneio derrotando\\nquatro Treinadores.\\pQuem ganha o torneio recebe Battle\\nPoints.\\pSe quiser interromper o seu torneio,\\nsalve o jogo, por favor.\\pSe não salvar antes de interromper,\\nhaverá desclassificação."
+  },
+  "BattleFrontier_BattleDomeLobby_Text_PrevTourneyResultsSinglesLv50": {
+    "en": "They're the results of the last\\nLevel 50 SINGLE BATTLE Tournament.",
+    "pt": "São os resultados do último Torneio\\nde Batalha Simples do Nível 50."
+  },
+  "BattleFrontier_BattleDomeLobby_Text_PrevTourneyResultsDoublesLv50": {
+    "en": "They're the results of the last\\nLevel 50 DOUBLE BATTLE Tournament.",
+    "pt": "São os resultados do último Torneio\\nde Batalha Dupla do Nível 50."
+  },
+  "BattleFrontier_BattleDomeLobby_Text_PrevTourneyResultsSinglesLvOpen": {
+    "en": "They're the results of the last\\nOpen Level SINGLE BATTLE Tournament.",
+    "pt": "São os resultados do último Torneio\\nde Batalha Simples do Nível Livre."
+  },
+  "BattleFrontier_BattleDomeLobby_Text_PrevTourneyResultsDoublesLvOpen": {
+    "en": "They're the results of the last\\nOpen Level DOUBLE BATTLE Tournament.",
+    "pt": "São os resultados do último Torneio\\nde Batalha Dupla do Nível Livre."
+  },
+  "BattleFrontier_BattleDomeLobby_Text_LastWinnerWasTough": {
+    "en": "Did you see it?\\nThe last Battle Tournament?\\pThe winner, {STR_VAR_1}, was seriously\\ntough.\\pYou should check out the results\\non the monitor beside the PC.",
+    "pt": "Você viu?\\nO último Torneio de Batalha?\\pQuem ganhou foi {STR_VAR_1}, com uma\\nforça impressionante.\\pVocê devia conferir os resultados no\\nmonitor ao lado do PC."
+  },
+  "BattleFrontier_OutsideWest_Text_LongDreamedAboutBattleFrontier": {
+    "en": "The BATTLE FRONTIER…\\nI've long dreamed about a place like it.",
+    "pt": "A Battle Frontier…\\nHá muito tempo eu sonho com um lugar\\lassim."
+  },
+  "BattleFrontier_OutsideWest_Text_BattleDomeSign2": {
+    "en": "The BATTLE DOME\\nBecome the Unbeatable Superstar!",
+    "pt": "Battle Dome\\nTorne-se um Superastro Imbatível!"
+  },
+  "BattleFrontier_OutsideWest_Text_QuestionMarkUnderConstruction": {
+    "en": "The ??????\\nUnder Construction!",
+    "pt": "??????\\nEm construção!"
+  },
+  "BattleFrontier_BattleDomeLobby_Text_WinnersGainReputation": {
+    "en": "When a TRAINER chains tournament\\nwins at the BATTLE DOME, he or she\\lgains a reputation as a star.\\pTough TRAINERS are drawn by that\\nreputation to the BATTLE DOME.\\pA true superstar is a TRAINER who\\ncan keep winning tournaments.",
+    "pt": "Quando um Treinador emenda vários\\ntítulos no Battle Dome, ganha fama\\lde astro.\\pTreinadores fortes são atraídos ao\\nBattle Dome por essa fama.\\pUm verdadeiro superastro é o\\nTreinador que consegue continuar\\lganhando torneios."
+  },
+  "BattleFrontier_BattleDomeLobby_Text_TrashedInFirstRound": {
+    "en": "I ran into one of the tournament\\nfavorites in the very first round.\\pOf course I got trashed…",
+    "pt": "Dei de cara com um dos favoritos do\\ntorneio logo na primeira rodada.\\pClaro que levei uma surra…"
+  },
+  "BattleFrontier_BattleDomeLobby_Text_NeedToCheckOpponentCarefully": {
+    "en": "I would've won if I'd kept this POKéMON\\nheld in reserve.\\pYou need to check your opponent's\\nPOKéMON carefully before choosing\\lyour battling POKéMON.",
+    "pt": "Eu teria ganhado se tivesse deixado\\neste Pokémon na reserva.\\pVocê precisa examinar bem os Pokémon\\ndo oponente antes de escolher os\\lseus para a batalha."
+  },
+  "BattleFrontier_BattleDomeLobby_Text_CongratsDefeatedTucker": {
+    "en": "Congratulations!\\pYou defeated the DOME ACE and won\\nthe Battle Tournament!",
+    "pt": "Parabéns!\\pVocê derrotou o Ás do Domo e ganhou\\no Torneio de Batalha!"
+  },
+  "BattleFrontier_BattleDomeLobby_Text_AwardTheseBattlePoints": {
+    "en": "In recognition of your strategy--\\na thing of beauty it was, too--\\lwe award you these Battle Point(s)!",
+    "pt": "Em reconhecimento à sua estratégia,\\nque aliás foi uma beleza, você\\lrecebe estes Battle Point(s)!"
+  },
+  "BattleFrontier_BattleDomeLobby_Text_RecordLastMatch": {
+    "en": "Would you like to record your\\nlast BATTLE DOME match on your\\lFRONTIER PASS?",
+    "pt": "Quer gravar a sua última luta no\\nBattle Dome no Frontier Pass?"
+  },
+  "BattleFrontier_BattleDomeLobby_Text_RulesAreListed": {
+    "en": "The Battle Tournament rules\\nare listed.",
+    "pt": "Aqui estão as regras do Torneio de\\nBatalha."
+  },
+  "BattleFrontier_BattleDomeLobby_Text_ReadWhichHeading": {
+    "en": "Which heading do you want to read?",
+    "pt": "Qual tópico você quer ler?"
+  },
+  "BattleFrontier_BattleDomeLobby_Text_ExplainMatchupRules": {
+    "en": "The tournament matchups are drawn up\\nbased on the toughness of POKéMON\\lheld by TRAINERS.\\pThe matchups avoid having tough\\nTRAINERS face each other right away.",
+    "pt": "As lutas do torneio são definidas\\ncom base na força dos Pokémon dos\\lTreinadores.\\pA tabela evita que Treinadores\\nfortes se enfrentem logo de cara."
+  },
+  "BattleFrontier_BattleDomeLobby_Text_ExplainTourneyTree": {
+    "en": "The tournament chart, or as we call it,\\nthe “Tree,” is available for viewing\\lin the Waiting Room from any guide.\\pThe Tournament Tree will provide\\nseveral kinds of data.\\pThe data on view includes the previous\\ntournament's results, the POKéMON held\\lby TRAINERS, and the battle styles of\\lTRAINERS.",
+    "pt": "Você pode ver a tabela do torneio,\\nque chamamos de \"Árvore\", com\\lqualquer guia na Sala de Espera.\\pA Árvore do Torneio mostra vários\\ntipos de dados.\\pEntre eles, os resultados do torneio\\nanterior, os Pokémon dos Treinadores\\le o estilo de batalha de cada um."
+  },
+  "BattleFrontier_BattleDomeLobby_Text_ExplainDoubleKORules": {
+    "en": "If battling POKéMON faint at the same\\ntime--a double KO--in a tournament\\lmatch, the REFEREES will review\\lthe match and declare the winner.",
+    "pt": "Se os Pokémon em batalha desmaiarem\\nao mesmo tempo, um nocaute duplo,\\lnuma luta do torneio, os árbitros\\lavaliam a luta e declaram o\\lvencedor."
+  },
+  "BattleFrontier_BattleDomePreBattleRoom_Text_ReadyForRound1": {
+    "en": "Your 1st-round match is next.\\nAre you ready?",
+    "pt": "A seguir, a sua luta da 1ª rodada.\\nTudo pronto?"
+  },
+  "BattleFrontier_BattleDomePreBattleRoom_Text_ReadyForRound2": {
+    "en": "Your 2nd-round match is next.\\nAre you ready?",
+    "pt": "A seguir, a sua luta da 2ª rodada.\\nTudo pronto?"
+  },
+  "BattleFrontier_BattleDomePreBattleRoom_Text_ReadyForSemifinals": {
+    "en": "Your semifinal match is next.\\nAre you ready?",
+    "pt": "A seguir, a sua luta da semifinal.\\nTudo pronto?"
+  },
+  "BattleFrontier_BattleDomePreBattleRoom_Text_ReadyForFinals": {
+    "en": "Your final match is next.\\nAre you ready?",
+    "pt": "A seguir, a sua luta da final.\\nTudo pronto?"
+  },
+  "BattleFrontier_BattleDomePreBattleRoom_Text_ChooseTwoMons": {
+    "en": "Please choose the two POKéMON\\nthat are to appear in battle.",
+    "pt": "Escolha os dois Pokémon que vão\\naparecer na batalha, por favor."
+  },
+  "BattleFrontier_BattleDomePreBattleRoom_Text_RightThisWay": {
+    "en": "Right this way, please.",
+    "pt": "Por aqui, por favor."
+  },
+  "BattleFrontier_BattleDomePreBattleRoom_Text_RestoreMonsToFullHealth": {
+    "en": "Thank you for competing!\\pI'll restore your POKéMON to\\nfull health.",
+    "pt": "Obrigada por competir!\\pVou restaurar totalmente os PS dos\\nseus Pokémon."
+  },
+  "BattleFrontier_BattleDomePreBattleRoom_Text_Round1Complete": {
+    "en": "All 1st-round matches have been\\ncompleted.\\pThese are the teams that advanced!",
+    "pt": "Todas as lutas da 1ª rodada\\nterminaram.\\pEstas são as equipes que avançaram!"
+  },
+  "BattleFrontier_BattleDomePreBattleRoom_Text_Round2Complete": {
+    "en": "All 2nd-round matches have been\\ncompleted.\\pThese are the teams that advanced!",
+    "pt": "Todas as lutas da 2ª rodada\\nterminaram.\\pEstas são as equipes que avançaram!"
+  },
+  "BattleFrontier_BattleDomePreBattleRoom_Text_SemifinalsComplete": {
+    "en": "All semifinal matches have been\\ncompleted.\\pThese are the teams that advanced!",
+    "pt": "Todas as lutas da semifinal\\nterminaram.\\pEstas são as equipes que avançaram!"
+  },
+  "BattleFrontier_BattleDomePreBattleRoom_Text_CongratsReadyForRound2": {
+    "en": "Congratulations for getting through\\nthe 1st round.\\pThe 2nd round is next.\\nAre you ready?",
+    "pt": "Parabéns por passar da 1ª rodada.\\pA seguir, a 2ª rodada.\\nTudo pronto?"
+  },
+  "BattleFrontier_BattleDomePreBattleRoom_Text_CongratsReadyForSemifinals": {
+    "en": "Congratulations for advancing\\nto the semifinals.\\pThe best four teams meet in this round.\\nAre you ready?",
+    "pt": "Parabéns por avançar à semifinal.\\pAs quatro melhores equipes se\\nenfrentam nesta rodada.\\lTudo pronto?"
+  },
+  "BattleFrontier_BattleDomePreBattleRoom_Text_CongratsReadyForFinals": {
+    "en": "Congratulations for advancing\\nto the final match.\\pYou're one win from the championship.\\nAre you ready?",
+    "pt": "Parabéns por avançar à final.\\pFalta uma vitória para o título.\\nTudo pronto?"
+  },
+  "BattleFrontier_BattleDomePreBattleRoom_Text_PlayersNextOpponentIsTrainer": {
+    "en": "{PLAYER}'s next opponent\\nis this TRAINER.",
+    "pt": "O próximo oponente de {PLAYER} é este\\nTreinador."
+  },
+  "BattleFrontier_BattleDomePreBattleRoom_Text_TourneyInRound1": {
+    "en": "The tournament is in the 1st round.",
+    "pt": "O torneio está na 1ª rodada."
+  },
+  "BattleFrontier_BattleDomePreBattleRoom_Text_TourneyInRound2": {
+    "en": "The tournament is in the 2nd round.",
+    "pt": "O torneio está na 2ª rodada."
+  },
+  "BattleFrontier_BattleDomePreBattleRoom_Text_TourneyInSemifinals": {
+    "en": "The tournament is in the semifinals.",
+    "pt": "O torneio está na semifinal."
+  },
+  "BattleFrontier_BattleDomePreBattleRoom_Text_TourneyInFinals": {
+    "en": "The tournament is up to the final.",
+    "pt": "O torneio chegou à final."
+  },
+  "BattleFrontier_BattleDomePreBattleRoom_Text_SaveAndQuitGame": {
+    "en": "Would you like to save and\\nquit the game?",
+    "pt": "Quer salvar e sair do jogo?"
+  },
+  "BattleFrontier_BattleDomePreBattleRoom_Text_RetireYourChallenge": {
+    "en": "Would you like to retire from your\\nBattle Tournament challenge?",
+    "pt": "Quer abandonar o seu desafio no\\nTorneio de Batalha?"
+  },
+  "BattleFrontier_BattleDomePreBattleRoom_Text_SavingDataPleaseWait": {
+    "en": "I am saving your data.\\nPlease wait.",
+    "pt": "Estou salvando os seus dados.\\nAguarde, por favor."
+  },
+  "BattleFrontier_BattleDomePreBattleRoom_Text_RecordLastMatch": {
+    "en": "Should I record your last match\\non your FRONTIER PASS?",
+    "pt": "Devo gravar a sua última luta no\\nFrontier Pass?"
+  },
+  "BattleFrontier_BattleDomePreBattleRoom_Text_ReadyForTuckerSilver": {
+    "en": "Congratulations for advancing\\nto the final match.\\pFor the final match, you will challenge\\nthe DOME ACE TUCKER.\\pAre you ready?",
+    "pt": "Parabéns por avançar à final.\\pNa final, você vai desafiar o Ás do\\nDomo, Tucker.\\pTudo pronto?"
+  },
+  "BattleFrontier_BattleDomePreBattleRoom_Text_ReadyForTuckerGold": {
+    "en": "Congratulations for advancing\\nto the final match.\\pFor the final match, you will challenge\\nthe DOME ACE TUCKER.\\pAre you ready?",
+    "pt": "Parabéns por avançar à final.\\pNa final, você vai desafiar o Ás do\\nDomo, Tucker.\\pTudo pronto?"
+  },
+  "BattleFrontier_BattleDomePreBattleRoom_Text_ReadyForTuckerSilverShort": {
+    "en": "Your final battle against TUCKER is\\nnext. Are you ready?",
+    "pt": "A seguir, a sua batalha final contra\\no Tucker. Tudo pronto?"
+  },
+  "BattleFrontier_BattleDomePreBattleRoom_Text_ReadyForTuckerGoldShort": {
+    "en": "Your final battle against TUCKER is\\nnext. Are you ready?",
+    "pt": "A seguir, a sua batalha final contra\\no Tucker. Tudo pronto?"
+  }
+}

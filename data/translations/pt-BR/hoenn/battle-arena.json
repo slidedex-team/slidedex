@@ -1,0 +1,266 @@
+{
+  "BattleFrontier_BattleArenaBattleRoom_Text_PlayerStepForward": {
+    "en": "REFEREE: TRAINER {PLAYER}!\\nStep forward, please!",
+    "pt": "Árbitro: Treinador {PLAYER}!\\nUm passo à frente, por favor!"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_OpponentStepForward": {
+    "en": "REFEREE: TRAINER {STR_VAR_1}!\\nStep forward, please!",
+    "pt": "Árbitro: Treinador {STR_VAR_1}!\\nUm passo à frente, por favor!"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_SetKOTourneyBegin": {
+    "en": "REFEREE: Set KO Tourney!\\nBegin!",
+    "pt": "Árbitro: Set KO Tourney!\\nComeçar!"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_WinnerIsPlayer": {
+    "en": "REFEREE: The winner is {PLAYER}!",
+    "pt": "Árbitro: A vitória é de {PLAYER}!"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_WinnerIsOpponent": {
+    "en": "REFEREE: The winner is {STR_VAR_1}!",
+    "pt": "Árbitro: A vitória é de {STR_VAR_1}!"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_MonsWillBeRestored": {
+    "en": "Your POKéMON will be restored to\\nfull health.",
+    "pt": "Os PS dos seus Pokémon serão\\ntotalmente restaurados."
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_ReadyFor2ndOpponent": {
+    "en": "Next up, your second opponent!\\nAre you ready to move on?",
+    "pt": "A seguir, o segundo oponente!\\nTudo pronto para continuar?"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_ReadyFor3rdOpponent": {
+    "en": "Next up, your third opponent!\\nAre you ready to move on?",
+    "pt": "A seguir, o terceiro oponente!\\nTudo pronto para continuar?"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_ReadyFor4thOpponent": {
+    "en": "Next up, your fourth opponent!\\nAre you ready to move on?",
+    "pt": "A seguir, o quarto oponente!\\nTudo pronto para continuar?"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_ReadyFor5thOpponent": {
+    "en": "Next up, your fifth opponent!\\nAre you ready to move on?",
+    "pt": "A seguir, o quinto oponente!\\nTudo pronto para continuar?"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_ReadyFor6thOpponent": {
+    "en": "Next up, your sixth opponent!\\nAre you ready to move on?",
+    "pt": "A seguir, o sexto oponente!\\nTudo pronto para continuar?"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_ReadyFor7thOpponent": {
+    "en": "Next up, your seventh opponent!\\nAre you ready to move on?",
+    "pt": "A seguir, o sétimo oponente!\\nTudo pronto para continuar?"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_SaveAndShutDown": {
+    "en": "Would you like to save the game and\\nshut down now?",
+    "pt": "Quer salvar o jogo e desligar agora?"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_RetireFromChallenge": {
+    "en": "Would you like to retire from your\\nSet KO Tourney challenge?",
+    "pt": "Quer abandonar o seu desafio no Set\\nKO Tourney?"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_SavingPleaseWait": {
+    "en": "I am saving your game data.\\nPlease wait.",
+    "pt": "Estou salvando os dados do jogo.\\nAguarde, por favor."
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_RecordLastBattle": {
+    "en": "Would you like to record your last\\nbattle on your FRONTIER PASS?",
+    "pt": "Quer gravar a sua última batalha no\\nFrontier Pass?"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_NowFaceTycoon": {
+    "en": "My dear challenger!\\pYour skill level is truly astounding!\\pWe now would like you to face our\\nleader, the ARENA TYCOON!",
+    "pt": "Prezado desafiante!\\pO seu nível de habilidade é mesmo\\nassombroso!\\pAgora gostaríamos que você\\nenfrentasse a nossa líder, a Magnata\\lda Arena!"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_PreparedForTycoon": {
+    "en": "A battle with the ARENA TYCOON!\\nAre you prepared?",
+    "pt": "Uma batalha com a Magnata da Arena!\\nTudo pronto?"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_MakeWayForGreta": {
+    "en": "REFEREE: The ARENA TYCOON!\\nMake way for GRETA!",
+    "pt": "Árbitro: A Magnata da Arena!\\nAbram alas para a Greta!"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_GretaYoureChallenger": {
+    "en": "GRETA: Hey!\\nHowdy!\\p…Wait, are you the challenger?",
+    "pt": "Greta: Ei!\\nOpa, tudo bem?\\p…Espera, é você quem veio me\\ndesafiar?"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_IsThatRight": {
+    "en": "Is that right? Hmm…\\nHmhm…",
+    "pt": "É mesmo? Hmm…\\nHmhm…"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_YouLookWeakTakeThingsEasy": {
+    "en": "I don't know how to say it, but…\\nTo put it bluntly, you look pretty weak.\\lAre you sure you're up for me?\\pHmm…\\pWell, all right!\\nWe'll take things easy to start with!",
+    "pt": "Não sei como dizer isto, mas…\\nFalando sem rodeios, você não parece\\lter força nenhuma.\\lTem certeza de que dá conta de mim?\\pHmm…\\pBom, tudo bem!\\nVamos pegar leve para começar!"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_IgniteMyPassionForBattle": {
+    "en": "Okay! Let's see you ignite my passion\\nfor battle!",
+    "pt": "Certo! Quero ver você acender a\\nminha paixão por batalhas!"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_GretaYoureToughAfterAll": {
+    "en": "GRETA: Ow, wait a second!\\nYou are tough after all!\\pI like you!\\nLet's see your FRONTIER PASS.",
+    "pt": "Greta: Ai, espera aí!\\nVocê é forte, afinal de contas!\\pGostei de você!\\nDeixa eu ver o seu Frontier Pass."
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_ReceivedGutsSymbol": {
+    "en": "The Guts Symbol was embossed on\\nthe FRONTIER PASS!",
+    "pt": "O Símbolo Guts foi gravado em relevo\\nno Frontier Pass!"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_GoingToBeFunNextTime": {
+    "en": "Hmm…\\pIt's going to be fun the next time!\\nI'm looking forward to it!",
+    "pt": "Hmm…\\pDa próxima vez vai ser divertido!\\nMal posso esperar!"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_GretaLookingForwardToSeeingAgain": {
+    "en": "GRETA: Hey! Howdy!\\nYou finally won your way up to me!\\pI was getting worried waiting for you!\\nI was really looking forward to seeing\\lyou again!",
+    "pt": "Greta: Ei! Opa, tudo bem?\\nVocê finalmente venceu até chegar a\\lmim!\\pEu já estava ficando preocupada de\\ntanto esperar!\\lEu queria muito te ver de novo!"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_SoAreYouReady": {
+    "en": "… … …\\nSo, are you ready?",
+    "pt": "… … …\\nE aí, vamos nessa?"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_WontAllowHalfheartedEffort": {
+    "en": "I won't allow a halfhearted effort!\\nBe ready for a thrashing!",
+    "pt": "Não vou aceitar esforço pela metade!\\nPrepare-se para levar uma surra!"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_LetsGetThisStarted": {
+    "en": "Come on, REFEREE!\\nLet's get this started!",
+    "pt": "Vamos, árbitro!\\nVamos começar logo com isso!"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_GretaBlownAway": {
+    "en": "GRETA: Gaaah! Blown away!\\nLet's see your FRONTIER PASS!",
+    "pt": "Greta: Gaaah! Que lavada!\\nDeixa eu ver o seu Frontier Pass!"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_GutsSymbolTookGoldenShine": {
+    "en": "The Guts Symbol took on\\na golden shine!",
+    "pt": "O Símbolo Guts ganhou um brilho\\ndourado!"
+  },
+  "BattleFrontier_BattleArenaBattleRoom_Text_IfWeBattleAgainWontLose": {
+    "en": "Arrrgh!\\nThis is so infuriating!\\pIf we ever battle again, I won't lose!\\nDon't you forget it! Bye-bye!",
+    "pt": "Arrrgh!\\nQue raiva!\\pSe a gente batalhar de novo, eu não\\nvou perder!\\lNão se esqueça disso! Tchauzinho!"
+  },
+  "BattleFrontier_BattleArenaCorridor_Text_PleaseStepIn": {
+    "en": "Your battles shall be waged in\\nthe next room. Please step in!",
+    "pt": "As suas batalhas serão travadas na\\npróxima sala. Entre, por favor!"
+  },
+  "BattleFrontier_BattleArenaLobby_Text_WelcomeToBattleArena": {
+    "en": "Where the battling spirit of TRAINERS\\nis put to the test!\\pI welcome you to the BATTLE ARENA!\\pI am your guide to the Set KO Tourney!",
+    "pt": "Onde o espírito de luta dos\\nTreinadores é posto à prova!\\pBoas-vindas à Battle Arena!\\pEu sou o seu guia no Set KO Tourney!"
+  },
+  "BattleFrontier_BattleArenaLobby_Text_WishToTakeChallenge": {
+    "en": "Now, do you wish to take\\nthe BATTLE ARENA challenge?",
+    "pt": "E então, deseja encarar o desafio da\\nBattle Arena?"
+  },
+  "BattleFrontier_BattleArenaLobby_Text_AwaitAnotherChallenge": {
+    "en": "We await your challenge on\\nanother occasion!",
+    "pt": "Aguardamos o seu desafio em outra\\nocasião!"
+  },
+  "BattleFrontier_BattleArenaLobby_Text_ExplainChallenge": {
+    "en": "In the BATTLE ARENA, we undertake\\nthe Set KO Tourney.\\pAll participants enter with a team of\\nthree POKéMON.\\pThe three POKéMON must be lined up in\\nthe order in which they are to appear.\\pDuring battle, the POKéMON will appear\\none at a time in the preset order.\\pOnce a POKéMON enters battle, it must\\nremain out until the match is decided.\\pIf a match remains undecided in\\nthree turns, it goes to judging.\\pIf you wish to interrupt your challenge,\\nplease save the game.\\pIf you don't save, you will not be able\\nto continue with your challenge.\\pIf you pull off the feat of beating\\nseven TRAINERS in succession,\\lwe will present you with Battle Points.",
+    "pt": "Na Battle Arena, realizamos o Set KO\\nTourney.\\pTodos os participantes entram com\\numa equipe de três Pokémon.\\pOs três Pokémon devem ser colocados\\nna ordem em que vão aparecer.\\pDurante a batalha, os Pokémon\\naparecem um de cada vez, na ordem\\ldefinida.\\pDepois que um Pokémon entra na\\nbatalha, ele tem de ficar até a luta\\lser decidida.\\pSe a luta não for decidida em três\\nturnos, ela vai para a decisão do\\lárbitro.\\pSe quiser interromper o seu desafio,\\nsalve o jogo, por favor.\\pSe não salvar, você não poderá\\ncontinuar o seu desafio.\\pSe conseguir a façanha de vencer\\nsete Treinadores seguidos, você\\lganha Battle Points."
+  },
+  "BattleFrontier_BattleArenaLobby_Text_OkayToSave": {
+    "en": "Before showing you to the BATTLE\\nARENA, you must save. Is that okay?",
+    "pt": "Antes de levar você à Battle Arena,\\npreciso salvar. Tudo bem?"
+  },
+  "BattleFrontier_BattleArenaLobby_Text_WhichLevelMode": {
+    "en": "The BATTLE ARENA offers two levels\\nof challenge, Level 50 and Open Level.\\lWhich is your choice?",
+    "pt": "A Battle Arena oferece dois níveis\\nde desafio: Nível 50 e Nível Livre.\\lQual você escolhe?"
+  },
+  "BattleFrontier_BattleArenaLobby_Text_SelectThreeMons": {
+    "en": "Very well, now select your\\nthree POKéMON, please.",
+    "pt": "Muito bem, agora escolha os seus\\ntrês Pokémon, por favor."
+  },
+  "BattleFrontier_BattleArenaLobby_Text_NotEnoughValidMonsLvOpen": {
+    "en": "My dear challenger!\\pYou do not have the three POKéMON\\nrequired for entry.\\pTo qualify, you must bring three\\ndifferent kinds of POKéMON.\\pThey also must not hold the same\\nkinds of items.\\pEGGS{STR_VAR_1} ineligible.\\pWhen you have made your preparations,\\nplease do return.",
+    "pt": "Prezado desafiante!\\pVocê não tem os três Pokémon\\nnecessários para participar.\\pPara se qualificar, você precisa\\ntrazer três Pokémon de espécies\\ldiferentes.\\pEles também não podem segurar itens\\niguais.\\pOvos{STR_VAR_1} não podem participar.\\pQuando os seus preparativos\\nestiverem prontos, volte, por favor."
+  },
+  "BattleFrontier_BattleArenaLobby_Text_NotEnoughValidMonsLv50": {
+    "en": "My dear challenger!\\pYou do not have the three POKéMON\\nrequired for entry.\\pTo qualify, you must bring three\\ndifferent kinds of POKéMON.\\pThe three different POKéMON\\nmust all be Level 50 or lower.\\pThey also must not hold the same\\nkinds of items.\\pEGGS{STR_VAR_1} ineligible.\\pWhen you have made your preparations,\\nplease do return.",
+    "pt": "Prezado desafiante!\\pVocê não tem os três Pokémon\\nnecessários para participar.\\pPara se qualificar, você precisa\\ntrazer três Pokémon de espécies\\ldiferentes.\\pOs três Pokémon diferentes devem\\nestar no Nível 50 ou abaixo.\\pEles também não podem segurar itens\\niguais.\\pOvos{STR_VAR_1} não podem participar.\\pQuando os seus preparativos\\nestiverem prontos, volte, por favor."
+  },
+  "BattleFrontier_BattleArenaLobby_Text_GuideYouToArena": {
+    "en": "I shall now guide you to\\nthe BATTLE ARENA.",
+    "pt": "Agora vou levar você à Battle Arena."
+  },
+  "BattleFrontier_BattleArenaLobby_Text_DidntSaveBeforeShuttingDown": {
+    "en": "My dear challenger!\\pYou did not save the game before\\nshutting down, did you?\\pIt is unfortunate, but that has\\nresulted in your disqualification\\lfrom your challenge.\\pYou may, of course, start with a fresh\\nchallenge.",
+    "pt": "Prezado desafiante!\\pVocê não salvou o jogo antes de\\ndesligar, não é?\\pÉ uma pena, mas isso resultou na sua\\ndesclassificação do desafio.\\pÉ claro que você pode começar um\\nnovo desafio."
+  },
+  "BattleFrontier_BattleArenaLobby_Text_CongratsOnSevenWins": {
+    "en": "We congratulate you for your splendid\\nstring of wins over seven TRAINERS!",
+    "pt": "Parabéns pela sua esplêndida\\nsequência de vitórias sobre sete\\lTreinadores!"
+  },
+  "BattleFrontier_BattleArenaLobby_Text_RecordAchievement": {
+    "en": "Your achievement will be recorded.\\nPlease wait while I save the game.",
+    "pt": "A sua façanha será registrada.\\nAguarde enquanto eu salvo o jogo,\\lpor favor."
+  },
+  "BattleFrontier_BattleArenaLobby_Text_PresentYouWithPrize": {
+    "en": "In commemoration of your 7-win streak,\\nwe present you with this prize.",
+    "pt": "Em comemoração às suas 7 vitórias\\nseguidas, você recebe este prêmio."
+  },
+  "BattleFrontier_BattleArenaLobby_Text_ReceivedPrize": {
+    "en": "{PLAYER} received the prize\\n{STR_VAR_1}.",
+    "pt": "{PLAYER} recebeu o prêmio: {STR_VAR_1}."
+  },
+  "BattleFrontier_BattleArenaLobby_Text_BagFullReturnForPrize": {
+    "en": "Oh?\\nYour BAG seems to be full.\\pI urge you to clear space and\\nreturn for your prize.",
+    "pt": "Hã?\\nParece que a sua Mochila está cheia.\\pPeço que abra espaço e volte para\\nbuscar o seu prêmio."
+  },
+  "BattleFrontier_BattleArenaLobby_Text_ThankYouWaitWhileSave": {
+    "en": "Thank you so much for participating!\\pPlease wait while I save the game.",
+    "pt": "Muito obrigado por participar!\\pAguarde enquanto eu salvo o jogo,\\npor favor."
+  },
+  "BattleFrontier_BattleArenaLobby_Text_AwaitAnotherChallenge2": {
+    "en": "We await your challenge on\\nanother occasion!",
+    "pt": "Aguardamos o seu desafio em outra\\nocasião!"
+  },
+  "BattleFrontier_BattleArenaLobby_Text_LookingForwardToArrivalSaveGame": {
+    "en": "We have been looking forward to\\nyour arrival.\\pBefore I show you to the BATTLE\\nARENA, I must save the game.\\lPlease wait.",
+    "pt": "Estávamos ansiosos pela sua chegada.\\pAntes de levar você à Battle Arena,\\npreciso salvar o jogo.\\lAguarde, por favor."
+  },
+  "BattleFrontier_BattleArenaLobby_Text_RecordLastMatch": {
+    "en": "Shall I record your last BATTLE ARENA\\nmatch on your FRONTIER PASS?",
+    "pt": "Devo gravar a sua última luta na\\nBattle Arena no Frontier Pass?"
+  },
+  "BattleFrontier_BattleArenaLobby_Text_BadIdeaToNotAttack": {
+    "en": "I lost on the REFEREE's decision…\\pI don't think it was a good idea to only\\nuse defensive moves and not attack…",
+    "pt": "Perdi por decisão do árbitro…\\pAcho que não foi uma boa ideia só\\nusar golpes defensivos e não atacar…"
+  },
+  "BattleFrontier_BattleArenaLobby_Text_LandingHitsWorked": {
+    "en": "I won in judging!\\pLanding hits consistently on\\nthe opponent's POKéMON worked!",
+    "pt": "Ganhei por decisão do árbitro!\\pAcertar golpes o tempo todo no\\nPokémon do oponente deu certo!"
+  },
+  "BattleFrontier_BattleArenaLobby_Text_MatchWasDeclaredDraw": {
+    "en": "Our match was declared a draw.\\pWhen we ran out of time, both my\\nPOKéMON and the opponent's had about\\lthe same amount of HP left.",
+    "pt": "A nossa luta terminou empatada.\\pQuando o tempo acabou, o meu Pokémon\\ne o do oponente tinham mais ou menos\\los mesmos PS."
+  },
+  "BattleFrontier_BattleArenaLobby_Text_OrderOfMonsImportant": {
+    "en": "In the BATTLE ARENA, the order of\\nPOKéMON is totally important.\\pFor example, if your first POKéMON\\nhas certain type disadvantages,\\ltry making your second POKéMON one\\lwith moves that are super effective\\lagainst the first one.\\pI think that will be a good way of\\nmaking an effective team.",
+    "pt": "Na Battle Arena, a ordem dos Pokémon\\né superimportante.\\pPor exemplo, se o seu primeiro\\nPokémon tem desvantagem contra\\lcertos tipos, tente pôr em segundo\\lum que tenha golpes supereficazes\\lcontra eles.\\pAcho que esse é um bom jeito de\\nmontar uma equipe eficiente."
+  },
+  "BattleFrontier_BattleArenaLobby_Text_RulesAreListed": {
+    "en": "The Set KO Tourney's rules are listed.",
+    "pt": "Aqui estão as regras do Set KO\\nTourney."
+  },
+  "BattleFrontier_BattleArenaLobby_Text_ReadWhichHeading": {
+    "en": "Which heading do you want to read?",
+    "pt": "Qual tópico você quer ler?"
+  },
+  "BattleFrontier_BattleArenaLobby_Text_ExplainBattleRules": {
+    "en": "The Set KO Tourney has special rules,\\nunlike standard battles.\\pFirst, one battle lasts only\\nthree turns.\\pIf the outcome is not decided after\\nthree turns, it goes to judging.\\pThe REFEREE will choose the winner\\nbased on how the POKéMON battled.\\pAlso, a POKéMON cannot be switched out\\nuntil its battle's outcome is decided.",
+    "pt": "O Set KO Tourney tem regras\\nespeciais, diferentes das batalhas\\lnormais.\\pPrimeiro: cada batalha dura só três\\nturnos.\\pSe não houver um vencedor depois de\\ntrês turnos, ela vai para a decisão\\ldo árbitro.\\pO árbitro escolhe o vencedor com\\nbase em como os Pokémon batalharam.\\pAlém disso, um Pokémon não pode ser\\ntrocado até a batalha dele ser\\ldecidida."
+  },
+  "BattleFrontier_BattleArenaLobby_Text_ExplainMindRules": {
+    "en": "The first judging factor is “Mind.”\\nThis factor evaluates how aggressive\\lthe battlers were.\\pThe judging is based on how often\\nthe TRAINERS ordered the use of\\loffensive moves.",
+    "pt": "O primeiro critério de avaliação é a\\n\"Mente\".\\lEle mede a agressividade de quem\\lbatalha.\\pA avaliação se baseia em quantas\\nvezes os Treinadores mandaram usar\\lgolpes ofensivos."
+  },
+  "BattleFrontier_BattleArenaLobby_Text_ExplainSkillRules": {
+    "en": "The second judging factor is “Skill.”\\nThis factor evaluates how effectively\\lPOKéMON moves were used.\\pIf a move worked successfully,\\nthe Skill rating goes up.\\pIf a move failed, the Skill rating\\nis lowered.\\pIf it was an offensive move, the Skill\\nrating goes up if the move was “super\\leffective” and goes down if it was\\l“not very effective.”\\pThe Skill rating will not go up for\\nmoves such as PROTECT and DETECT.\\pIf the opponent used PROTECT or\\nDETECT, and your POKéMON failed to\\lhit with a move, its Skill rating will not\\lgo down.",
+    "pt": "O segundo critério de avaliação é a\\n\"Técnica\".\\lEle mede a eficácia com que os\\lgolpes dos Pokémon foram usados.\\pSe um golpe funcionar, a nota de\\nTécnica sobe.\\pSe um golpe falhar, a nota de\\nTécnica desce.\\pSe for um golpe ofensivo, a nota de\\nTécnica sobe se ele for\\l\"supereficaz\" e desce se for \"pouco\\leficaz\".\\pA nota de Técnica não sobe com\\ngolpes como Protect e Detect.\\pSe o oponente usar Protect ou Detect\\ne o seu Pokémon não conseguir\\lacertar um golpe, a nota de Técnica\\ldele não desce."
+  },
+  "BattleFrontier_BattleArenaLobby_Text_ExplainBodyRules": {
+    "en": "The third judging factor is “Body.”\\nThis factor is based on how much HP\\lremained at the end of a battle.\\pThe rating takes into account how much\\nHP a POKéMON had at the start of\\lbattle, and what remained at the end.",
+    "pt": "O terceiro critério de avaliação é o\\n\"Corpo\".\\lEle se baseia em quantos PS restaram\\lno fim da batalha.\\pA nota leva em conta quantos PS o\\nPokémon tinha no começo da batalha e\\lquantos restaram no fim."
+  },
+  "BattleFrontier_BattleArenaLobby_Text_CongratsOnDefeatingTycoon": {
+    "en": "A victory snatched from the ARENA\\nTYCOON, and a seven-TRAINER sweep!\\pWe congratulate you on your most\\nsplendid challenge!",
+    "pt": "Uma vitória arrancada da Magnata da\\nArena e sete Treinadores varridos!\\pParabéns pelo seu desafio mais do\\nque esplêndido!"
+  },
+  "BattleFrontier_BattleArenaLobby_Text_PleaseAcceptBattlePoints": {
+    "en": "My dear challenger, in recognition of\\nyour indefatigable spirit, please\\laccept these Battle Point(s).",
+    "pt": "Prezado desafiante, em\\nreconhecimento ao seu espírito\\lincansável, aceite estes Battle\\lPoint(s), por favor."
+  }
+}

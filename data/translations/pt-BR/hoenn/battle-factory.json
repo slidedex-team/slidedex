@@ -1,0 +1,382 @@
+{
+  "BattleFrontier_BattleFactoryBattleRoom_Text_GetAMoveOn": {
+    "en": "Hey, hey!\\nGet a move on!",
+    "pt": "Ei, ei!\\nAnda logo!"
+  },
+  "BattleFrontier_BattleFactoryBattleRoom_Text_NolandImFactoryHead": {
+    "en": "Hey, my name's NOLAND!\\nI'm basically in charge of this place,\\lwhich is why I'm the FACTORY HEAD!\\pI had a look at your Battle Swap data.\\pYou seem to have the right idea,\\nbut you're still square in your head!\\pListen up, okay? Knowledge isn't only\\nabout reading books or doing desk work.\\pJust doing that sort of thing…\\nIt may as well be useless!\\pYou have to experience things with\\nyour heart and your body, understand?\\pI'll take you on under the same\\nconditions as you.\\pI'll be using rental POKéMON, too!",
+    "pt": "Ei, o meu nome é Noland!\\nBasicamente, quem manda neste lugar\\lsou eu, por isso sou o Chefe da\\lFábrica!\\pDei uma olhada nos seus dados do\\nBattle Swap.\\pParece que você tem a ideia certa,\\nmas a sua cabeça ainda é dura!\\pEscuta bem, tá? Conhecimento não é\\nsó ler livros nem ficar sentado numa\\lmesa.\\pFazer só esse tipo de coisa…\\nNão serve para nada!\\pVocê tem que viver as coisas com o\\ncoração e com o corpo, entendeu?\\pVou te enfrentar nas mesmas\\ncondições que você.\\pEu também vou usar Pokémon alugados!"
+  },
+  "BattleFrontier_BattleFactoryBattleRoom_Text_ShakeOutKnowledgeBringItOn": {
+    "en": "Shake out every last bit of your\\nknowledge and bring it on!",
+    "pt": "Use até a última gota do seu\\nconhecimento e pode vir!"
+  },
+  "BattleFrontier_BattleFactoryBattleRoom_Text_NolandLetsSeeFrontierPass": {
+    "en": "NOLAND: Smart going!\\nLet's see your FRONTIER PASS.",
+    "pt": "Noland: Mandou bem!\\nDeixa eu ver o seu Frontier Pass."
+  },
+  "BattleFrontier_BattleFactoryBattleRoom_Text_ReceivedKnowledgeSymbol": {
+    "en": "The Knowledge Symbol was embossed\\non the FRONTIER PASS!",
+    "pt": "O Símbolo Knowledge foi gravado em\\nrelevo no Frontier Pass!"
+  },
+  "BattleFrontier_BattleFactoryBattleRoom_Text_NextTimeNoHoldsBarred": {
+    "en": "Heh…\\nYou're a pretty bright spark…\\pNext time, I'll come after you hard.\\nNo holds barred, understand?\\pYou keep up your studies!",
+    "pt": "Heh…\\nVocê tem a cabeça bem afiada…\\pDa próxima vez, vou com tudo para\\ncima de você.\\lVai valer tudo, entendeu?\\pE continue estudando!"
+  },
+  "BattleFrontier_BattleFactoryBattleRoom_Text_HarderLookThanLastTime": {
+    "en": "NOLAND: Hey, hey! How's it going?\\nYou keeping up with your studies?\\p…Oh?\\pYou've taken on a harder look than\\nthe last time I saw you.\\pNow, this should be fun!\\nI'm getting excited, hey!",
+    "pt": "Noland: Ei, ei! Como vai?\\nTem estudado direitinho?\\p…Hã?\\pVocê está com um olhar mais duro do\\nque da última vez que te vi.\\pIsso, sim, vai ser divertido!\\nEstou ficando empolgado, ei!"
+  },
+  "BattleFrontier_BattleFactoryBattleRoom_Text_AllRightBringItOn": {
+    "en": "All right!\\nBring it on!",
+    "pt": "Muito bem!\\nPode vir!"
+  },
+  "BattleFrontier_BattleFactoryBattleRoom_Text_OutOfMyLeagueLetsSeePass": {
+    "en": "NOLAND: What the…\\nYou're getting out of my league!\\pSheesh!\\nLet's see that FRONTIER PASS!",
+    "pt": "Noland: Mas o quê…\\nVocê já está passando do meu nível!\\pCaramba!\\nDeixa eu ver esse Frontier Pass!"
+  },
+  "BattleFrontier_BattleFactoryBattleRoom_Text_KnowledgeSymbolTookGoldenShine": {
+    "en": "The Knowledge Symbol took on\\na golden shine!",
+    "pt": "O Símbolo Knowledge ganhou um brilho\\ndourado!"
+  },
+  "BattleFrontier_BattleFactoryBattleRoom_Text_LastTimeILoseToYou": {
+    "en": "Pfft, man!\\pThat's absolutely the last time\\nI lose to you!\\pWe have to do this again, hey?",
+    "pt": "Pfft, caramba!\\pEsta foi, com certeza, a última vez\\nque eu perco para você!\\pA gente tem que repetir a dose,\\nhein?"
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_WelcomeForSingleBattle": {
+    "en": "Where the intelligence of TRAINERS\\nis put to the test!\\pWelcome to the BATTLE FACTORY!\\pI am your guide to the Battle Swap\\nSingle Tournament.",
+    "pt": "Onde a inteligência dos Treinadores\\né posta à prova!\\pBoas-vindas à Battle Factory!\\pEu sou o seu guia no Torneio Simples\\ndo Battle Swap."
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_TakeSinglesChallenge": {
+    "en": "Would you like to take the Battle\\nSwap Single challenge?",
+    "pt": "Quer encarar o desafio Simples do\\nBattle Swap?"
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_ExplainSinglesChallenge": {
+    "en": "The Battle Swap Single Tournament\\nis a SINGLE BATTLE competition using\\lonly rental POKéMON.\\pFirst, you will be loaned three\\nPOKéMON specifically for this event.\\pUsing the supplied rental POKéMON,\\nyou must conduct a SINGLE BATTLE.\\pIf you win, you are permitted to trade\\none of your rental POKéMON.\\pRepeat this cycle of battling and\\ntrading--if you win seven times in\\la row, you will earn Battle Points.\\pIf you want to interrupt your\\nchallenge, please save the game.\\pIf you don't save, you will be\\ndisqualified from your challenge.",
+    "pt": "O Torneio Simples do Battle Swap é\\numa competição de Batalha Simples só\\lcom Pokémon alugados.\\pPrimeiro, você recebe três Pokémon\\nemprestados só para este evento.\\pCom esses Pokémon alugados, você\\nparticipa de uma Batalha Simples.\\pSe vencer, pode trocar um dos seus\\nPokémon alugados.\\pRepita esse ciclo de batalhas e\\ntrocas: se vencer sete vezes\\lseguidas, você ganha Battle Points.\\pSe quiser interromper o seu desafio,\\nsalve o jogo, por favor.\\pSe não salvar, haverá\\ndesclassificação do seu desafio."
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_LookForwardToNextVisit": {
+    "en": "We look forward to your next visit.",
+    "pt": "Esperamos a sua próxima visita."
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_WhichLevelMode": {
+    "en": "Which level do you wish to challenge?\\nLevel 50 or Open Level?",
+    "pt": "Qual nível você deseja desafiar?\\nNível 50 ou Nível Livre?"
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_OkayToSaveBeforeChallenge": {
+    "en": "Before you begin your challenge,\\nI need to save the game. Is that okay?",
+    "pt": "Antes de começar o seu desafio,\\npreciso salvar o jogo. Tudo bem?"
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_WillHoldMonsForSafekeeping": {
+    "en": "Okay, I will hold your POKéMON for\\nsafekeeping while you compete.",
+    "pt": "Certo, vou guardar os seus Pokémon\\nem segurança enquanto você compete."
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_StepThisWay": {
+    "en": "Please step this way.",
+    "pt": "Por aqui, por favor."
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_ReturnMonsSaveResults": {
+    "en": "Thank you for participating!\\pI will return your POKéMON in exchange\\nfor our rental POKéMON.\\pI must also save the event results.\\nPlease wait.",
+    "pt": "Obrigado por participar!\\pVou devolver os seus Pokémon em\\ntroca dos nossos Pokémon alugados.\\pTambém preciso salvar os resultados\\ndo evento.\\lAguarde, por favor."
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_ReturnMons": {
+    "en": "I will return your POKéMON in exchange\\nfor our rental POKéMON.",
+    "pt": "Vou devolver os seus Pokémon em\\ntroca dos nossos Pokémon alugados."
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_CongratsSevenWins": {
+    "en": "Congratulations! You've won seven\\nstraight Battle Swap matches!",
+    "pt": "Parabéns! Você venceu sete lutas\\nseguidas do Battle Swap!"
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_AwardBattlePointsForStreak": {
+    "en": "In recognition of your 7-win streak,\\nwe award you these Battle Point(s).",
+    "pt": "Em reconhecimento às suas 7 vitórias\\nseguidas, você recebe estes Battle\\lPoint(s)."
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_MaxBattlePoints": {
+    "en": "Oh, oh, oh!\\pYour Battle Points are maxed.\\pPlease come back after using\\nsome Battle Points.",
+    "pt": "Oh, oh, oh!\\pOs seus Battle Points estão no\\nlimite.\\pVolte depois de usar alguns Battle\\nPoints, por favor."
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_WaitingForYouToResume": {
+    "en": "We've been waiting for you!\\pBefore we resume your challenge,\\nI must save the game.",
+    "pt": "Estávamos esperando você!\\pAntes de retomar o seu desafio,\\npreciso salvar o jogo."
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_DidntSaveBeforeQuitting": {
+    "en": "I'm sorry to say this, but you didn't\\nsave before you quit playing last time.\\pAs a result, you have been disqualified\\nfrom your challenge.",
+    "pt": "Sinto dizer isto, mas você não\\nsalvou antes de parar de jogar da\\lúltima vez.\\pPor isso, houve a sua\\ndesclassificação do desafio."
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_WellReturnMons": {
+    "en": "We'll return your personal POKéMON.",
+    "pt": "Vamos devolver os seus próprios\\nPokémon."
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_ReceivedPrizeItem": {
+    "en": "{PLAYER} received the prize\\n{STR_VAR_1}.",
+    "pt": "{PLAYER} recebeu o prêmio: {STR_VAR_1}."
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_WelcomeForDoubleBattle": {
+    "en": "Where the intelligence of TRAINERS\\nis put to the test!\\pWelcome to the BATTLE FACTORY!\\pI am your guide to the Battle Swap\\nDouble Tournament.",
+    "pt": "Onde a inteligência dos Treinadores\\né posta à prova!\\pBoas-vindas à Battle Factory!\\pEu sou o seu guia no Torneio Duplo\\ndo Battle Swap."
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_TakeDoublesChallenge": {
+    "en": "Would you like to take the Battle\\nSwap Double challenge?",
+    "pt": "Quer encarar o desafio Duplo do\\nBattle Swap?"
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_ExplainDoublesChallenge": {
+    "en": "The Battle Swap Double Tournament\\nis a DOUBLE BATTLE competition using\\lonly rental POKéMON.\\pFirst, you will be loaned three\\nPOKéMON specifically for this event.\\pUsing the supplied rental POKéMON,\\nyou must conduct a DOUBLE BATTLE.\\pIf you win, you are permitted to trade\\none of your rental POKéMON.\\pRepeat this cycle of battling and\\ntrading--if you win seven times in\\la row, you will earn Battle Points.\\pIf you want to interrupt your\\nchallenge, please save the game.\\pIf you don't save before interrupting,\\nyou will be disqualified.",
+    "pt": "O Torneio Duplo do Battle Swap é uma\\ncompetição de Batalha Dupla só com\\lPokémon alugados.\\pPrimeiro, você recebe três Pokémon\\nemprestados só para este evento.\\pCom esses Pokémon alugados, você\\nparticipa de uma Batalha Dupla.\\pSe vencer, pode trocar um dos seus\\nPokémon alugados.\\pRepita esse ciclo de batalhas e\\ntrocas: se vencer sete vezes\\lseguidas, você ganha Battle Points.\\pSe quiser interromper o seu desafio,\\nsalve o jogo, por favor.\\pSe não salvar antes de interromper,\\nhaverá desclassificação."
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_CongratsForDefeatingHead": {
+    "en": "Congratulations for defeating\\nthe FACTORY HEAD and winning\\lseven matches in a row!",
+    "pt": "Parabéns por derrotar o Chefe da\\nFábrica e vencer sete lutas\\lseguidas!"
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_AwardBattlePoints": {
+    "en": "In recognition of your wealth of\\nknowledge and keen intelligence,\\lwe award you these Battle Point(s).",
+    "pt": "Em reconhecimento ao seu vasto\\nconhecimento e à sua inteligência\\lafiada, você recebe estes Battle\\lPoint(s)."
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_ExchangeMonsAndSave": {
+    "en": "Let me exchange your POKéMON\\nfor our rental POKéMON.\\pI need to save the battle data,\\nso please wait.",
+    "pt": "Vou trocar os seus Pokémon pelos\\nnossos Pokémon alugados.\\pPreciso salvar os dados da batalha,\\nentão aguarde, por favor."
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_RecordLastMatch": {
+    "en": "Would you like to record your last\\nBATTLE FACTORY match on your\\lFRONTIER PASS?",
+    "pt": "Quer gravar a sua última luta na\\nBattle Factory no Frontier Pass?"
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_NeedKnowledgeOfMonsMoves": {
+    "en": "Hi!\\nYou, there!\\pAre you thinking that the events here\\nare easy since you don't need to have\\la raised team of POKéMON?\\pI wouldn't be too sure about winning\\nthat easily.\\pIf you don't have thorough knowledge\\nabout POKéMON and their moves,\\lit will be tough to keep winning.",
+    "pt": "Oi!\\nEi, você!\\pEstá achando que os eventos daqui\\nsão fáceis porque não precisa ter\\luma equipe de Pokémon bem criada?\\pEu não teria tanta certeza de que é\\nfácil ganhar.\\pSem um conhecimento profundo dos\\nPokémon e dos golpes deles, vai ser\\ldifícil continuar ganhando."
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_SwappedForWeakMon": {
+    "en": "I swapped for a weak POKéMON…\\nI thought it was a good kind to have…\\pThey wiped the floor with us…",
+    "pt": "Troquei por um Pokémon fraco…\\nAchei que fosse um bom…\\pPassaram por cima da gente…"
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_NeedToCheckOpponentsMons": {
+    "en": "Things haven't been going my way\\nat all.\\pYou need to check your opponent's\\nPOKéMON during battle to see if\\lthey're any good.",
+    "pt": "As coisas não estão dando nada certo\\npara mim.\\pVocê precisa examinar os Pokémon do\\noponente durante a batalha para ver\\lse eles são bons."
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_CantFigureOutStaffHints": {
+    "en": "You know how the staff here give you\\na few hints about your next opponent?\\pWell, I'm a full-grown man, but I have\\ntrouble figuring out their hints.",
+    "pt": "Sabe como o pessoal daqui dá umas\\ndicas sobre o próximo oponente?\\pBom, eu já sou um homem feito, mas\\ntenho dificuldade para entender as\\ldicas deles."
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_RentalMonsAreVaried": {
+    "en": "Like, I'm really tough, but I get bored\\nreally easily, so I just kept swapping\\land battling over and over.\\pSo anyway, when I kept entering\\nBattle Swap events, I noticed they\\lvaried the rental POKéMON.",
+    "pt": "Tipo, eu sou muito forte, mas enjoo\\nmuito fácil, então fiquei trocando e\\lbatalhando sem parar.\\pEnfim, de tanto entrar nos eventos\\nBattle Swap, notei que eles variam\\los Pokémon alugados."
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_RulesAreListed": {
+    "en": "The Battle Swap rules are listed.",
+    "pt": "Aqui estão as regras do Battle Swap."
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_ReadWhichHeading": {
+    "en": "Which heading do you want to read?",
+    "pt": "Qual tópico você quer ler?"
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_ExplainBasicRules": {
+    "en": "In a Battle Swap event, you may use\\nonly three POKéMON.\\pWhether you are renting or swapping,\\nyour team may not have two or more\\lof the same POKéMON.",
+    "pt": "Num evento Battle Swap, você só pode\\nusar três Pokémon.\\pSeja alugando ou trocando, a sua\\nequipe não pode ter dois ou mais\\lPokémon iguais."
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_ExplainSwapPartnerRules": {
+    "en": "You may swap POKéMON only with\\nthe TRAINER you have just defeated.\\pYou may swap for only those POKéMON\\nused by the beaten TRAINER.",
+    "pt": "Você só pode trocar Pokémon com o\\nTreinador que acabou de derrotar.\\pSó dá para trocar pelos Pokémon\\nusados pelo Treinador derrotado."
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_ExplainSwapNumberRules": {
+    "en": "After every battle you win, you may\\nswap for one of your defeated\\lopponent's POKéMON.\\pYou will not be able to swap POKéMON\\nwith the seventh TRAINER in the event.",
+    "pt": "Depois de cada batalha que vencer,\\nvocê pode trocar por um dos Pokémon\\ldo oponente derrotado.\\pNão dá para trocar Pokémon com o\\nsétimo Treinador do evento."
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_ExplainSwapNotesRules": {
+    "en": "There are two key points to be aware\\nof when swapping POKéMON.\\pFirst, when swapping, you can't check\\nthe stats of the POKéMON you are\\labout to receive.\\pSecond, the POKéMON on your team\\nare lined up in sequence, depending on\\lthe order in which you rented them.\\pThis sequence remains unchanged\\neven when swaps are made.",
+    "pt": "Há dois pontos importantes para\\nlembrar na hora de trocar Pokémon.\\pPrimeiro: na troca, você não pode\\nver os atributos do Pokémon que está\\lprestes a receber.\\pSegundo: os Pokémon da sua equipe\\nficam em sequência, na ordem em que\\lvocê os alugou.\\pEssa sequência não muda nem quando\\nhá trocas."
+  },
+  "BattleFrontier_BattleFactoryLobby_Text_ExplainOpenLvRules": {
+    "en": "In the Open Level, the rental POKéMON\\nand the opposing TRAINERS' POKéMON\\lare all Level 100.",
+    "pt": "No Nível Livre, os Pokémon alugados\\ne os Pokémon dos Treinadores\\loponentes estão todos no Nível 100."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_HoldMonsChooseFromSelection": {
+    "en": "First, we will hold your POKéMON for\\nsafekeeping.\\pYou may then choose from our\\nselection of POKéMON.",
+    "pt": "Primeiro, vamos guardar os seus\\nPokémon em segurança.\\pDepois, você pode escolher entre os\\nnossos Pokémon."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_LetUsRestoreMons": {
+    "en": "Thank you for competing!\\nLet us restore your POKéMON!",
+    "pt": "Obrigado por competir!\\nVamos restaurar os seus Pokémon!"
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_ReadyFor2ndOpponent": {
+    "en": "The 2nd match is next!\\nAre you ready?",
+    "pt": "A seguir, a 2ª luta!\\nTudo pronto?"
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_ReadyFor3rdOpponent": {
+    "en": "The 3rd match is next!\\nAre you ready?",
+    "pt": "A seguir, a 3ª luta!\\nTudo pronto?"
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_ReadyFor4thOpponent": {
+    "en": "The 4th match is next!\\nAre you ready?",
+    "pt": "A seguir, a 4ª luta!\\nTudo pronto?"
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_ReadyFor5thOpponent": {
+    "en": "The 5th match is next!\\nAre you ready?",
+    "pt": "A seguir, a 5ª luta!\\nTudo pronto?"
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_ReadyFor6thOpponent": {
+    "en": "The 6th match is next!\\nAre you ready?",
+    "pt": "A seguir, a 6ª luta!\\nTudo pronto?"
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_ReadyFor7thOpponent": {
+    "en": "Finally, the 7th match is next!\\nAre you ready?",
+    "pt": "Finalmente, a 7ª luta!\\nTudo pronto?"
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_SaveAndQuitGame": {
+    "en": "Would you like to save and quit\\nthe game?",
+    "pt": "Quer salvar e sair do jogo?"
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_RetireFromChallenge": {
+    "en": "Would you like to retire from your\\nBattle Swap challenge?",
+    "pt": "Quer abandonar o seu desafio no\\nBattle Swap?"
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_InvestigatedUpcomingOpponent": {
+    "en": "I've conducted a little investigation\\nabout your upcoming opponent.",
+    "pt": "Fiz uma pequena investigação sobre o\\nseu próximo oponente."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_TrainerSkilledInNormalType": {
+    "en": "The TRAINER is apparently skilled\\nin the handling of the NORMAL type.",
+    "pt": "Parece que esse Treinador é hábil\\ncom o tipo Normal."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_TrainerSkilledInFireType": {
+    "en": "The TRAINER is apparently skilled\\nin the handling of the FIRE type.",
+    "pt": "Parece que esse Treinador é hábil\\ncom o tipo Fogo."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_TrainerSkilledInWaterType": {
+    "en": "The TRAINER is apparently skilled\\nin the handling of the WATER type.",
+    "pt": "Parece que esse Treinador é hábil\\ncom o tipo Água."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_TrainerSkilledInElectricType": {
+    "en": "The TRAINER is apparently skilled\\nin the handling of the ELECTRIC type.",
+    "pt": "Parece que esse Treinador é hábil\\ncom o tipo Elétrico."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_TrainerSkilledInGrassType": {
+    "en": "The TRAINER is apparently skilled\\nin the handling of the GRASS type.",
+    "pt": "Parece que esse Treinador é hábil\\ncom o tipo Planta."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_TrainerSkilledInIceType": {
+    "en": "The TRAINER is apparently skilled\\nin the handling of the ICE type.",
+    "pt": "Parece que esse Treinador é hábil\\ncom o tipo Gelo."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_TrainerSkilledInFightingType": {
+    "en": "The TRAINER is apparently skilled\\nin the handling of the FIGHTING type.",
+    "pt": "Parece que esse Treinador é hábil\\ncom o tipo Lutador."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_TrainerSkilledInPoisonType": {
+    "en": "The TRAINER is apparently skilled\\nin the handling of the POISON type.",
+    "pt": "Parece que esse Treinador é hábil\\ncom o tipo Venenoso."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_TrainerSkilledInGroundType": {
+    "en": "The TRAINER is apparently skilled\\nin the handling of the GROUND type.",
+    "pt": "Parece que esse Treinador é hábil\\ncom o tipo Terrestre."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_TrainerSkilledInFlyingType": {
+    "en": "The TRAINER is apparently skilled\\nin the handling of the FLYING type.",
+    "pt": "Parece que esse Treinador é hábil\\ncom o tipo Voador."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_TrainerSkilledInPsychicType": {
+    "en": "The TRAINER is apparently skilled\\nin the handling of the PSYCHIC type.",
+    "pt": "Parece que esse Treinador é hábil\\ncom o tipo Psíquico."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_TrainerSkilledInBugType": {
+    "en": "The TRAINER is apparently skilled\\nin the handling of the BUG type.",
+    "pt": "Parece que esse Treinador é hábil\\ncom o tipo Inseto."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_TrainerSkilledInRockType": {
+    "en": "The TRAINER is apparently skilled\\nin the handling of the ROCK type.",
+    "pt": "Parece que esse Treinador é hábil\\ncom o tipo Pedra."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_TrainerSkilledInGhostType": {
+    "en": "The TRAINER is apparently skilled\\nin the handling of the GHOST type.",
+    "pt": "Parece que esse Treinador é hábil\\ncom o tipo Fantasma."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_TrainerSkilledInDragonType": {
+    "en": "The TRAINER is apparently skilled\\nin the handling of the DRAGON type.",
+    "pt": "Parece que esse Treinador é hábil\\ncom o tipo Dragão."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_TrainerSkilledInDarkType": {
+    "en": "The TRAINER is apparently skilled\\nin the handling of the DARK type.",
+    "pt": "Parece que esse Treinador é hábil\\ncom o tipo Sombrio."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_TrainerSkilledInSteelType": {
+    "en": "The TRAINER is apparently skilled\\nin the handling of the STEEL type.",
+    "pt": "Parece que esse Treinador é hábil\\ncom o tipo Aço."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_TrainerHasNoClearFavorite": {
+    "en": "The TRAINER appears to have no clear\\nfavorites when it comes to type.",
+    "pt": "Parece que esse Treinador não tem um\\ntipo favorito definido."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_StyleSlowAndSteady": {
+    "en": "The favorite battle style appears to\\nbe slow and steady.",
+    "pt": "O estilo de batalha favorito parece\\nser devagar e sempre."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_StyleEndurance": {
+    "en": "The favorite battle style appears to\\nbe one of endurance.",
+    "pt": "O estilo de batalha favorito parece\\nser o da resistência."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_StyleHighRisk": {
+    "en": "The favorite battle style appears to\\nbe high risk, high return.",
+    "pt": "O estilo de batalha favorito parece\\nser o de alto risco e alto retorno."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_StyleDependsOnFlow": {
+    "en": "The favorite battle style appears to\\ndepend on the battle's flow.",
+    "pt": "O estilo de batalha favorito parece\\ndepender do ritmo da batalha."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_StyleTotalPreparation": {
+    "en": "The favorite battle style appears to\\nbe one based on total preparation.",
+    "pt": "O estilo de batalha favorito parece\\nser o da preparação total."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_StyleWeakenFoe": {
+    "en": "The favorite battle style appears\\nto be weakening the foe to start.",
+    "pt": "O estilo de batalha favorito parece\\nser enfraquecer o oponente logo no\\lcomeço."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_StyleFlexible": {
+    "en": "The favorite battle style appears to\\nbe flexibly adaptable to the situation.",
+    "pt": "O estilo de batalha favorito parece\\nser flexível, adaptado a cada\\lsituação."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_StyleImpossibleToPredict": {
+    "en": "The favorite battle style appears to\\nbe impossible to predict.",
+    "pt": "O estilo de batalha favorito parece\\nser impossível de prever."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_StyleUnrestrained": {
+    "en": "The favorite battle style appears to\\nbe free-spirited and unrestrained.",
+    "pt": "O estilo de batalha favorito parece\\nser livre e sem amarras."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_LikeToSwapMon": {
+    "en": "Before starting the battle, would you\\nlike to swap a POKéMON?",
+    "pt": "Antes de começar a batalha, quer\\ntrocar um Pokémon?"
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_YourSwapIsComplete": {
+    "en": "Thank you!\\nYour POKéMON swap is complete.",
+    "pt": "Obrigado!\\nA sua troca de Pokémon está\\lcompleta."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_RightThisWay": {
+    "en": "Right this way, please!",
+    "pt": "Por aqui, por favor!"
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_SavingDataPleaseWait": {
+    "en": "I am saving your data.\\nPlease wait.",
+    "pt": "Estou salvando os seus dados.\\nAguarde, por favor."
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_RecordLatestBattle": {
+    "en": "Would you like to record your latest\\nbattle on your FRONTIER PASS?",
+    "pt": "Quer gravar a sua última batalha no\\nFrontier Pass?"
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_WaitFewMoments": {
+    "en": "Excuse me! Excuse me, please!\\nMay I get you to wait a few moments?",
+    "pt": "Com licença! Com licença, por favor!\\nVocê poderia esperar um momentinho?"
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_UnderstoodSirWillDo": {
+    "en": "…Uh-huh? What?! …Whoa!\\nUnderstood, sir! Will do!",
+    "pt": "…A-hã? O quê?! …Uau!\\nEntendido, senhor! Pode deixar!"
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_MessageFromHeadComeRightNow": {
+    "en": "Oh, my…\\nSorry to keep you waiting!\\pI have a message from this facility's\\nboss, the FACTORY HEAD.\\pHe says, “We're going to do it!\\nCome here right now!”",
+    "pt": "Oh, puxa…\\nDesculpe a demora!\\pTenho um recado do chefão desta\\ninstalação, o Chefe da Fábrica.\\pEle disse: \"Nós vamos lutar!\\nVenha para cá agora mesmo!\""
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_PreparedToFaceHead": {
+    "en": "The FACTORY HEAD is demanding you.\\nAre you prepared to face him?",
+    "pt": "O Chefe da Fábrica exige a sua\\npresença.\\lTudo pronto para enfrentá-lo?"
+  },
+  "BattleFrontier_BattleFactoryPreBattleRoom_Text_CantTellAnythingAboutHead": {
+    "en": "I'm terribly sorry, but I can't tell you\\nanything about the FACTORY HEAD.",
+    "pt": "Sinto muitíssimo, mas não posso\\ndizer nada sobre o Chefe da Fábrica."
+  }
+}

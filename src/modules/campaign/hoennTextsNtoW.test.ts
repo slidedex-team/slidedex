@@ -6,13 +6,16 @@ import { parseScriptFile, type CampaignScripts } from "../../../tools/scraper/ov
 import { paths } from "../../shared/paths.js";
 
 /**
- * Textos de Hoenn dos mapas de N a W e dos textos comuns (data/event_scripts.s, data/scripts e data/text, menos
- * trainers.inc). A comparação com o inglês do jogo precisa do pokeemerald em POKEEMERALD_DIR (um clone do
+ * Textos de Hoenn dos mapas de N a W, do Battle Frontier e dos textos comuns (data/event_scripts.s, data/scripts e
+ * data/text, menos trainers.inc). A comparação com o inglês do jogo precisa do pokeemerald em POKEEMERALD_DIR (um clone do
  * pret/pokeemerald); sem ele, fica pulada.
  */
 
 const FILES = [
+  "battle-arena",
+  "battle-dome-tournament",
   "battle-dome",
+  "battle-factory",
   "battle-tent-lobbies",
   "battle-tents",
   "battle-tower-apprentice",
@@ -76,6 +79,39 @@ const FILES = [
   "verdanturf-town",
   "victory-road",
 ];
+const PENDING = [
+  "maps/BattleFrontier_BattlePalaceBattleRoom/scripts.inc",
+  "maps/BattleFrontier_BattlePalaceCorridor/scripts.inc",
+  "maps/BattleFrontier_BattlePalaceLobby/scripts.inc",
+  "maps/BattleFrontier_BattlePikeCorridor/scripts.inc",
+  "maps/BattleFrontier_BattlePikeLobby/scripts.inc",
+  "maps/BattleFrontier_BattlePikeRoomFinal/scripts.inc",
+  "maps/BattleFrontier_BattlePikeRoomNormal/scripts.inc",
+  "maps/BattleFrontier_BattlePikeThreePathRoom/scripts.inc",
+  "maps/BattleFrontier_BattlePyramidFloor/scripts.inc",
+  "maps/BattleFrontier_BattlePyramidLobby/scripts.inc",
+  "maps/BattleFrontier_BattlePyramidTop/scripts.inc",
+  "maps/BattleFrontier_BattleTowerBattleRoom/scripts.inc",
+  "maps/BattleFrontier_BattleTowerLobby/scripts.inc",
+  "maps/BattleFrontier_BattleTowerMultiBattleRoom/scripts.inc",
+  "maps/BattleFrontier_BattleTowerMultiPartnerRoom/scripts.inc",
+  "maps/BattleFrontier_ExchangeServiceCorner/scripts.inc",
+  "maps/BattleFrontier_Lounge1/scripts.inc",
+  "maps/BattleFrontier_Lounge2/scripts.inc",
+  "maps/BattleFrontier_Lounge3/scripts.inc",
+  "maps/BattleFrontier_Lounge4/scripts.inc",
+  "maps/BattleFrontier_Lounge5/scripts.inc",
+  "maps/BattleFrontier_Lounge6/scripts.inc",
+  "maps/BattleFrontier_Lounge7/scripts.inc",
+  "maps/BattleFrontier_Lounge8/scripts.inc",
+  "maps/BattleFrontier_Mart/scripts.inc",
+  "maps/BattleFrontier_OutsideEast/scripts.inc",
+  "maps/BattleFrontier_OutsideWest/scripts.inc",
+  "maps/BattleFrontier_PokemonCenter_1F/scripts.inc",
+  "maps/BattleFrontier_RankingHall/scripts.inc",
+  "maps/BattleFrontier_ReceptionGate/scripts.inc",
+  "maps/BattleFrontier_ScottsHouse/scripts.inc",
+];
 const MAX_LINE = 40;
 
 type Texts = Record<string, { en: string; pt: string }>;
@@ -91,11 +127,11 @@ const skip = DECOMP && existsSync(path.join(DECOMP, "data", "event_scripts.s")) 
 
 test("textos de Hoenn, mapas de N a W e comuns: os mesmos rótulos e o mesmo inglês do Emerald", { skip }, () => {
   const data = path.join(DECOMP, "data");
-  const maps = readdirSync(path.join(data, "maps")).filter((name) => /^[N-W]/.test(name)).map((name) => "maps/" + name + "/scripts.inc");
+  const maps = readdirSync(path.join(data, "maps")).filter((name) => /^([N-W]|BattleFrontier_)/.test(name)).map((name) => "maps/" + name + "/scripts.inc");
   const common = ["scripts", "text"].flatMap((dir) => readdirSync(path.join(data, dir)).filter((name) => name.endsWith(".inc") && name !== "trainers.inc").map((name) => dir + "/" + name));
   const into: CampaignScripts = { scripts: {}, texts: {}, next: {} };
   for (const file of [...maps, "event_scripts.s", ...common]) {
-    if (existsSync(path.join(data, file))) parseScriptFile(readFileSync(path.join(data, file), "utf8"), into);
+    if (!PENDING.includes(file) && existsSync(path.join(data, file))) parseScriptFile(readFileSync(path.join(data, file), "utf8"), into);
   }
   const labels = new Set(entries.map((entry) => entry.label));
   assert.equal(labels.size, entries.length, "rótulo em dois arquivos");
