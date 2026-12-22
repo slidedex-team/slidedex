@@ -1,5 +1,6 @@
 import { and, desc, eq, lt, sql } from "drizzle-orm";
 import type { ChatDay } from "../../modules/chat/rules.js";
+import { afterCommit } from "../atomic.js";
 import type { Database } from "../client.js";
 import { chatAwards, chatPlayers, chatWeeks } from "../schema.js";
 
@@ -33,7 +34,7 @@ export class ChatRepository {
       .insert(chatWeeks)
       .values({ guildId, week, userId, points, channelId })
       .onConflictDoUpdate({ target: [chatWeeks.guildId, chatWeeks.week, chatWeeks.userId], set: { points: sql`${chatWeeks.points} + ${points}`, channelId } });
-    this.onPoints?.(userId);
+    afterCommit(() => this.onPoints?.(userId));
   }
 
   /** Os pontos de uma pessoa na semana, em cada servidor. */

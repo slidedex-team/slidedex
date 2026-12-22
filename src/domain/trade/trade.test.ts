@@ -15,6 +15,12 @@ test("troca: só com dois Pokémon e sem mandar o último que aguenta batalhar",
   assert.equal(canOffer(party, 2), "ok");
 });
 
+test("troca: um Ovo não conta como quem aguenta batalhar (isLiveMon, trade.c:2660)", () => {
+  const egg = { id: 2, data: mon(175, { isEgg: true, hp: null }) };
+  assert.equal(canOffer([{ id: 1, data: mon(25) }, egg], 1), "last-healthy");
+  assert.equal(canOffer([{ id: 1, data: mon(25) }, egg], 2), "ok");
+});
+
 test("troca: quem chega fica com 70 de amizade e Kadabra, Machoke, Graveler e Haunter evoluem", () => {
   const pikachu = receiveTraded(data, mon(25, { friendship: 200 }));
   assert.equal(pikachu.pokemon.friendship, TRADE_FRIENDSHIP);

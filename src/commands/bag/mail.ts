@@ -1,8 +1,11 @@
 import type { ModalSubmitInteraction } from "discord.js";
 import type { Container } from "../../core/container.js";
+import { atomic } from "../../db/atomic.js";
 import { customId, defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
 import { withCampaignLock } from "../../modules/campaign/service.js";
+import { IN_BATTLE_MESSAGE, inBattle } from "../../modules/battle/BattleService.js";
+import type { CampaignState } from "../../modules/campaign/state.js";
 import { heldChangeNotice } from "../../modules/items/heldItems.js";
 import { giveMail, isMail, MAIL_TEXT, mailWordsFromLines, MAIL_LINE_WORDS, takeMail } from "../../modules/mail/mail.js";
 import { heldMailCard, MAIL_PREFIX, mailModal, paperCard, type HeldMailStep } from "../../modules/mail/present.js";
@@ -23,6 +26,21 @@ async function partyWith(container: Container, interaction: ComponentInteraction
 async function mine(container: Container, userId: string, pokemonId: string | undefined): Promise<OwnedPokemon | undefined> {
   const owned = await container.pokemon.findById(Number(pokemonId));
   return owned && owned.ownerId === userId ? owned : undefined;
+}
+
+/** Mexe na carta de um Pokémon na vez do jogador, com ele lido de novo; a carta, a mochila e o save valem juntos. */
+async function changeMail<T extends { ok: true }>(container: Container, userId: string, pokemonId: number, change: (state: CampaignState, owned: OwnedPokemon) => Promise<T | { ok: false; reason: string }>): Promise<T | { ok: false; reason: string }> {
+  return withCampaignLock(userId, async () => {
+    if (await inBattle(container, userId)) return { ok: false as const, reason: IN_BATTLE_MESSAGE };
+    return atomic(container, async () => {
+      const [row, owned] = [await container.campaigns.get(userId), await mine(container, userId, String(pokemonId))];
+      if (!row) return { ok: false as const, reason: MAIL_TEXT.noCampaign };
+      if (!owned) return { ok: false as const, reason: "Esse Pokémon não está mais com você." };
+      const result = await change(row.state, owned);
+      if (result.ok) await container.campaigns.save(userId, row.state);
+      return result;
+    });
+  });
 }
 
 /**
@@ -56,13 +74,7 @@ export const mailButton = defineButton({
     }
     const gender = await genderOf(container, userId);
     if (action === "topc" || action === "tobag") {
-      const done = await withCampaignLock(userId, async () => {
-        const row = await container.campaigns.get(userId);
-        if (!row) return { ok: false as const, reason: MAIL_TEXT.noCampaign };
-        const result = await takeMail(container, row.state, owned, action === "topc" ? "pc" : "bag");
-        if (result.ok) await container.campaigns.save(userId, row.state);
-        return result;
-      });
+      const done = await changeMail(container, userId, owned.id, (state, current) => takeMail(container, state, current, action === "topc" ? "pc" : "bag"));
       if (!done.ok) {
         const row = await container.campaigns.get(userId);
         await interaction.editReply({ ...(await heldMailCard(container, owned, row?.state, gender, "read", "⚠️ " + done.reason)), attachments: [] });
@@ -93,13 +105,7 @@ export const mailButton = defineButton({
       await interaction.editReply({ ...(await back("⚠️ Esse Pokémon não está mais com você.")), attachments: [] });
       return;
     }
-    const change = await withCampaignLock(userId, async () => {
-      const row = await container.campaigns.get(userId);
-      if (!row) return { ok: false as const, reason: MAIL_TEXT.noCampaign };
-      const result = await giveMail(container, row.state, owned, item!, words, interaction.user.username);
-      if (result.ok) await container.campaigns.save(userId, row.state);
-      return result;
-    });
+    const change = await changeMail(container, userId, owned.id, (state, current) => giveMail(container, state, current, item!, words, interaction.user.username));
     await interaction.editReply({ ...(await back(change.ok ? heldChangeNotice(container, owned, change) : "⚠️ " + change.reason)), attachments: [] });
   },
 });

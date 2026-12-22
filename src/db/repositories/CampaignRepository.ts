@@ -1,6 +1,7 @@
 import { eq, or, sql } from "drizzle-orm";
 import type { CampaignState } from "../../modules/campaign/state.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
+import { afterCommit } from "../atomic.js";
 import type { Database } from "../client.js";
 import { campaigns, type CampaignRow } from "../schema.js";
 import { jsonArray } from "../sql.js";
@@ -100,6 +101,12 @@ export class CampaignRepository {
     return this.db.query.campaigns.findFirst({ where: eq(campaigns.userId, userId) });
   }
 
+  /** O save com a linha travada até o fim da transação (dentro de atomic): o fim de uma batalha não grava no meio. */
+  async lock(userId: string): Promise<CampaignRow | undefined> {
+    const [row] = await this.db.select().from(campaigns).where(eq(campaigns.userId, userId)).for("update");
+    return row;
+  }
+
   async save(userId: string, state: CampaignState, message?: { channelId: string; messageId: string }): Promise<void> {
     this.wrote(userId);
     const updatedAt = new Date();
@@ -108,7 +115,7 @@ export class CampaignRepository {
       .insert(campaigns)
       .values({ userId, state, updatedAt, channelId: message?.channelId ?? null, messageId: message?.messageId ?? null })
       .onConflictDoUpdate({ target: campaigns.userId, set });
-    this.onSave?.(userId);
+    afterCommit(() => this.onSave?.(userId));
   }
 
   /** Fim de batalha (BattleService/npcBattle): o script da campanha continua a partir disso. */
@@ -124,6 +131,6 @@ export class CampaignRepository {
       await tx.update(campaigns).set({ state: { ...state, battleResult }, updatedAt: new Date() }).where(eq(campaigns.userId, userId));
       return true;
     });
-    if (saved) this.onSave?.(userId);
+    if (saved) afterCommit(() => this.onSave?.(userId));
   }
 }

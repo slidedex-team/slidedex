@@ -1,5 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import type { MissionProgress } from "../../modules/missions/rules.js";
+import { afterCommit } from "../atomic.js";
 import { selectRows, type Database } from "../client.js";
 import { achievements, missions } from "../schema.js";
 
@@ -20,7 +21,7 @@ export class MissionRepository {
       .insert(missions)
       .values({ userId, period, progress: value.progress, done: value.done })
       .onConflictDoUpdate({ target: [missions.userId, missions.period], set: { progress: value.progress, done: value.done } });
-    this.onSave?.(userId);
+    afterCommit(() => this.onSave?.(userId));
   }
 
   /** Missões cumpridas no total (todos os períodos). */

@@ -6,7 +6,8 @@ import { defineSlash } from "../../core/slash/types.js";
 import type { Container } from "../../core/container.js";
 import { customId, defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
-import { giveHeldItem, HELD_PREFIX, heldChangeNotice, takeHeldItem } from "../../modules/items/heldItems.js";
+import { withCampaignLock } from "../../modules/campaign/lock.js";
+import { giveHeldItem, HELD_PREFIX, heldChangeNotice, takeHeldItem, type HeldChange } from "../../modules/items/heldItems.js";
 import type { SummaryPage } from "../../modules/summary-render/index.js";
 import { pokemonSummaryCard, SUMMARY_BUTTON } from "../../modules/pokemon/summary.js";
 import { trainerGender } from "../../modules/registration/flow.js";
@@ -69,7 +70,7 @@ export const partyActionButton = defineButton({
     const owned = await ownedBy(interaction, container, userId, picked);
     if (!owned) return;
     if (action === "lider" || action === "trocar" || action === "swap") {
-      await arrangeFromCard(interaction, container, owned, action);
+      await withCampaignLock(owned.ownerId, () => arrangeFromCard(interaction, container, owned, action));
       return;
     }
     await interaction.deferUpdate();
@@ -87,7 +88,7 @@ export const partyActionButton = defineButton({
   },
 });
 
-/** Tornar líder e Trocar pela tela da equipe: as mesmas regras do .equipe lider e do .equipe posicao. */
+/** Tornar líder e Trocar pela tela da equipe, na vez do jogador: as mesmas regras do .equipe lider e do .equipe posicao. */
 async function arrangeFromCard(interaction: ComponentInteraction, container: Container, owned: OwnedPokemon, action: "lider" | "trocar" | "swap") {
   const userId = owned.ownerId;
   const party = await container.game.party(userId);
@@ -151,7 +152,7 @@ export const heldItemButton = defineButton({
     }
     // mensagens antigas tinham um menu com o item escolhido
     const item = interaction.isStringSelectMenu() ? interaction.values[0] : itemName;
-    const change = action === "give" && item ? await giveHeldItem(container, owned.ownerId, owned, item) : action === "take" ? await takeHeldItem(container, owned.ownerId, owned) : undefined;
+    const change = (action === "give" && item) || action === "take" ? await changeHeldItem(container, owned, action === "give" ? item : undefined) : undefined;
     if (!change?.ok) {
       const notice = change ? "⚠️ " + change.reason : undefined;
       await interaction.editReply({ ...(await heldBagCard(container, owned, interaction.guildId, where, Number(cursor) || 0, notice)), attachments: [] });
@@ -160,6 +161,15 @@ export const heldItemButton = defineButton({
     await interaction.editReply({ ...(await partyAt(container, interaction, owned.ownerId, owned.id, heldChangeNotice(container, owned, change))), attachments: [] });
   },
 });
+
+/** Dá (com o item) ou tira o item na vez do jogador, com o Pokémon lido de novo: duas telas não mexem no mesmo item. */
+function changeHeldItem(container: Container, { id, ownerId }: OwnedPokemon, item: string | undefined): Promise<HeldChange> {
+  return withCampaignLock(ownerId, async () => {
+    const current = await container.pokemon.findById(id);
+    if (current?.ownerId !== ownerId) return { ok: false, reason: "Esse Pokémon não está mais com você." };
+    return item ? giveHeldItem(container, ownerId, current, item) : takeHeldItem(container, ownerId, current);
+  });
+}
 
 /** As páginas do resumo (Dados, Atributos, Golpes): psum:<quem vê>:<pokemonId>:<página>:<cursor do golpe>. */
 export const summaryButton = defineButton({
@@ -351,12 +361,16 @@ export default defineCommand({
       await message.reply(errorNotice("Escolha duas posições diferentes. " + usage));
       return;
     }
-    const blocker = await partyOrderBlocker(container, trainer.userId, prefix);
+    const { blocker, next } = await withCampaignLock(trainer.userId, async () => {
+      const blocker = await partyOrderBlocker(container, trainer.userId, prefix);
+      const current = await container.game.party(trainer.userId);
+      if (blocker || current[a]?.id !== owned.id || current[b]?.id !== party[b]?.id) return { blocker, next: undefined };
+      return { blocker, next: action === "lider" ? await container.game.arrangeParty(trainer.userId, 0, a, "lead") : await container.game.arrangeParty(trainer.userId, a, b) };
+    });
     if (blocker) {
       await message.reply(errorNotice(blocker));
       return;
     }
-    const next = action === "lider" ? await container.game.arrangeParty(trainer.userId, 0, a, "lead") : await container.game.arrangeParty(trainer.userId, a, b);
     if (!next) {
       await message.reply(errorNotice("A equipe mudou enquanto isso. Veja de novo no " + code("equipe") + "."));
       return;

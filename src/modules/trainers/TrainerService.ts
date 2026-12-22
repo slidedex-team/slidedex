@@ -1,3 +1,4 @@
+import { atomic } from "../../db/atomic.js";
 import type { BagRepository } from "../../db/repositories/BagRepository.js";
 import type { OwnedPokemon, PokemonRepository } from "../../db/repositories/PokemonRepository.js";
 import { otIdOf, type TrainerProfile, type TrainerRepository } from "../../db/repositories/TrainerRepository.js";
@@ -82,15 +83,18 @@ export class TrainerService {
 
   /** Quem chama confere roomFor antes (MON_CANT_GIVE tem a fala de cada lugar); aqui é a última barreira. */
   async addPokemon(userId: string, data: PokemonInstance, guildId: string | null): Promise<{ owned: OwnedPokemon; location: "party" | "pc" }> {
-    const party = await this.pokemon.party(userId);
-    if (party.length >= PARTY_SIZE && (await this.storageFull(userId))) throw new StorageFullError();
-    const index = await this.trainers.reserveIndex(userId);
-    const owned = await this.pokemon.insert(userId, index, data, guildId);
-    if (party.length < PARTY_SIZE) {
-      await this.pokemon.setPartySlot(owned.id, party.length);
-      return { owned: { ...owned, partySlot: party.length }, location: "party" };
-    }
-    return { owned, location: "pc" };
+    return atomic({ trainers: this.trainers }, async () => {
+      // o reserveIndex trava a linha do treinador: outro Pokémon chegando ao mesmo tempo espera e já vê esta vaga ocupada
+      const index = await this.trainers.reserveIndex(userId);
+      const party = await this.pokemon.party(userId);
+      if (party.length >= PARTY_SIZE && (await this.storageFull(userId))) throw new StorageFullError();
+      const owned = await this.pokemon.insert(userId, index, data, guildId);
+      if (party.length < PARTY_SIZE) {
+        await this.pokemon.setPartySlot(owned.id, party.length);
+        return { owned: { ...owned, partySlot: party.length }, location: "party" as const };
+      }
+      return { owned, location: "pc" as const };
+    });
   }
 
   async party(userId: string): Promise<OwnedPokemon[]> {

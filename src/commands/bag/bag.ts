@@ -5,7 +5,8 @@ import { argsOf } from "../../core/slash/options.js";
 import { defineSlash } from "../../core/slash/types.js";
 import { bagChoices, partyChoices } from "../slashChoices.js";
 import { customId, defineButton } from "../../core/interactions/types.js";
-import { giveHeldItem, heldChangeNotice } from "../../modules/items/heldItems.js";
+import { withCampaignLock } from "../../modules/campaign/lock.js";
+import { giveHeldItem, heldChangeNotice, type HeldChange } from "../../modules/items/heldItems.js";
 import { bagCard, canToss, isPocket } from "../../modules/trainers/presentBag.js";
 import { IN_BATTLE_MESSAGE, inBattle } from "../../modules/battle/BattleService.js";
 import { partyCard } from "../../modules/trainers/presentParty.js";
@@ -126,7 +127,11 @@ export const bagGiveButton = defineButton({
       await interaction.editReply({ ...(await choose(0, "⚠️ Esse Pokémon não está mais com você.")), attachments: [] });
       return;
     }
-    const change = await giveHeldItem(container, userId, owned, item);
+    // na vez do jogador e com o Pokémon lido de novo: outra tela pode ter mudado o item dele neste instante
+    const change = await withCampaignLock(userId, async (): Promise<HeldChange> => {
+      const current = await container.pokemon.findById(owned.id);
+      return current?.ownerId === userId ? giveHeldItem(container, userId, current, item) : { ok: false, reason: "Esse Pokémon não está mais com você." };
+    });
     if (!change.ok) {
       await interaction.editReply({ ...(await choose(slot, "⚠️ " + change.reason)), attachments: [] });
       return;

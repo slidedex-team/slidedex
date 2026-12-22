@@ -1,5 +1,6 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, type Client, type SendableChannels } from "discord.js";
 import type { Container } from "../../core/container.js";
+import { atomic } from "../../db/atomic.js";
 import { customId, defineButton } from "../../core/interactions/types.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { cryptoRng } from "../../domain/pokemon/rng.js";
@@ -188,9 +189,13 @@ async function claim(container: Container, interaction: Parameters<typeof chatWi
     scene,
     hold: true,
   };
+  // ele sai do chat e entra no jogo de quem clicou juntos: se o bot cai no meio, continua esperando no canal
+  await atomic(container, async () => {
+    await container.rooms?.delete("chat-wild", wild.channelId);
+    await saveSession(session);
+  });
   wilds.delete(wild.channelId);
   clearTimeout(wild.timer);
-  await dropWild(container, wild);
   // a batalha vai para o tópico de jogo de quem clicou: o cartão do chat só conta quem levou, e a tela nova sai lá
   const thread = await playerThread(interaction.client, container, interaction.guildId, userId);
   if (thread) {

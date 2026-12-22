@@ -2,6 +2,7 @@ import { clockTurn } from "../../core/clockLease.js";
 import { ContainerBuilder, MessageFlags, type Client, type Guild } from "discord.js";
 import { guildNames } from "../../commands/trainer/ranking.js";
 import type { Container } from "../../core/container.js";
+import { atomic } from "../../db/atomic.js";
 import { maxHpOf } from "../../domain/evolution/stats.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import type { MajorStatus } from "../../domain/pokemon/types.js";
@@ -92,12 +93,16 @@ export async function settleSightingBattle(container: Container, id: string, use
     return ["-# 🌟 O " + name + " do servidor ficou com " + hpPercent(updated) + "% do HP" + (updated.pokemon.status ? " e o status" : "") + " para o próximo que for enfrentar.", ...missions];
   }
   active.delete(updated.guildId);
-  await container.rooms?.delete("sighting", updated.guildId).catch(() => undefined);
   const rewards = helperRewards(updated);
-  for (const reward of rewards) {
-    await container.trainers.earn(reward.userId, reward.money);
-    if (reward.userId !== userId) await addSeasonPoints(container, reward.userId, SEASON_POINTS.sightingHelp, now);
-  }
+  // a aparição acabada e a parte de cada um valem juntas (quem ajudou não perde a dele nem recebe de novo)
+  await atomic(container, async () => {
+    await container.rooms?.delete("sighting", updated.guildId);
+    for (const reward of rewards) await container.trainers.earn(reward.userId, reward.money);
+  }).catch((error: unknown) => {
+    active.set(sighting.guildId, sighting);
+    throw error;
+  });
+  for (const reward of rewards) if (reward.userId !== userId) await addSeasonPoints(container, reward.userId, SEASON_POINTS.sightingHelp, now);
   await addSeasonPoints(container, userId, SEASON_POINTS.sighting, now);
   herald?.ended(updated, rewards);
   await herald?.schedule(updated.guildId, now);

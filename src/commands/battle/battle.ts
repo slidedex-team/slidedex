@@ -267,7 +267,7 @@ export default defineCommand({
       }
       const { view, npc } = currentBattleView(container, row);
       const sent = await message.reply(await battleCard(container, userId, view, row.log, await cardOptions(container, userId, row.state, view, npc)));
-      await container.battles.save({ ...row, channelId: message.channelId, messageId: sent.id });
+      await container.battles.setMessage(userId, { channelId: message.channelId, messageId: sent.id });
     });
   },
 });

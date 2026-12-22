@@ -1,11 +1,13 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, StringSelectMenuBuilder, type MessageActionRowComponentBuilder } from "discord.js";
 import type { Container } from "../../core/container.js";
+import { afterCommit, atomic } from "../../db/atomic.js";
 import { customId } from "../../core/interactions/types.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
 import { createShedinja, decidePendingMove, evolutionTarget, evolvePokemon, isHmMove, learnMoves } from "../../domain/evolution/index.js";
 import { fieldItem, useItem, type ItemMessage, type ItemUseFailure, type PendingEvolution } from "../../domain/items/index.js";
 import { MAX_MON_MOVES, type PokemonInstance } from "../../domain/pokemon/types.js";
 import { IN_BATTLE_MESSAGE, inBattle } from "../battle/BattleService.js";
+import { withCampaignLock } from "../campaign/lock.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
 import { monMention } from "../pokemon/monEmoji.js";
 import { STAT_LABELS } from "../presentation/labels.js";
@@ -100,22 +102,36 @@ function card(lines: string[], color: number = COLORS.success, rows: ActionRowBu
   return v2(container, image ? [image.file] : []);
 }
 
+/** O cartão pronto ou o desenho que falta (o GIF da evolução leva segundos: fica para depois da vez do jogador). */
+type Screen = V2Payload | (() => Promise<V2Payload>);
+
+/** Na vez do jogador, com tudo lido de novo: o item gasto e o efeito dele valem juntos, e duas telas não usam o mesmo. */
+async function inTurn(container: Container, userId: string, task: () => Promise<Screen>): Promise<V2Payload> {
+  const screen = await withCampaignLock(userId, async (): Promise<Screen> => {
+    if (await inBattle(container, userId)) return card([IN_BATTLE_MESSAGE], COLORS.error);
+    return atomic(container, task);
+  });
+  return typeof screen === "function" ? screen() : screen;
+}
+
 /**
  * Card do fluxo (golpes, evolução, Shedinja). Logo depois de uma evolução ele vem com o GIF da tela de evolução; a
  * versão parada (último quadro e botão de rever) fica guardada para a troca quando o GIF acabar.
  */
-async function present(container: Container, flow: PendingFlow, lines: string[], color: number = COLORS.success, rows: ActionRowBuilder<MessageActionRowComponentBuilder>[] = []): Promise<V2Payload> {
+function present(container: Container, flow: PendingFlow, lines: string[], color: number = COLORS.success, rows: ActionRowBuilder<MessageActionRowComponentBuilder>[] = []): () => Promise<V2Payload> {
   bumpEvolutionCard(flow.userId);
   if (flow.afterBattle && !rows.length) rows = [new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(new ButtonBuilder().setCustomId(customId("jg", flow.userId, "after")).setLabel("Continuar").setEmoji("▶️").setStyle(ButtonStyle.Primary))];
   const evolved = flow.evolved;
   flow.evolved = null;
-  const clip = evolved ? await renderEvolutionClip(container, evolved.before, evolved.after) : undefined;
-  if (!clip) return card(lines, color, rows);
-  const replayId = newReplayId();
-  const animated = card(lines, color, rows, attachment(clip.gif, "evolucao.gif"));
-  const still = card(lines, color, [...rows, replayButton(replayId)], attachment(clip.png, "evolucao.png"));
-  storeEvolutionReplay(replayId, { key: flow.userId, users: [flow.userId], animated, still, durationMs: clip.durationMs, bytes: clip.gif.length });
-  return animated;
+  return async () => {
+    const clip = evolved ? await renderEvolutionClip(container, evolved.before, evolved.after) : undefined;
+    if (!clip) return card(lines, color, rows);
+    const replayId = newReplayId();
+    const animated = card(lines, color, rows, attachment(clip.gif, "evolucao.gif"));
+    const still = card(lines, color, [...rows, replayButton(replayId)], attachment(clip.png, "evolucao.png"));
+    storeEvolutionReplay(replayId, { key: flow.userId, users: [flow.userId], animated, still, durationMs: clip.durationMs, bytes: clip.gif.length });
+    return animated;
+  };
 }
 
 function partyMemberLine(container: Container, data: PokemonInstance): string {
@@ -243,8 +259,11 @@ function movePicker(container: Container, userId: string, item: string, slot: nu
   return card([`Em qual golpe de ${monMention(container, owned.data.species, pokemonName(container, owned.data))} usar **${container.gameData.item(item)?.displayName ?? item}**?`], COLORS.neutral, [row]);
 }
 
-export async function useItemFromBag(container: Container, userId: string, item: string, slot: number, moveIndex?: number): Promise<V2Payload> {
-  if (await inBattle(container, userId)) return card([IN_BATTLE_MESSAGE], COLORS.error);
+export function useItemFromBag(container: Container, userId: string, item: string, slot: number, moveIndex?: number): Promise<V2Payload> {
+  return inTurn(container, userId, () => applyItem(container, userId, item, slot, moveIndex));
+}
+
+async function applyItem(container: Container, userId: string, item: string, slot: number, moveIndex?: number): Promise<Screen> {
   const party = await container.game.party(userId);
   const owned = party[slot];
   if (!owned) return card(["Esse Pokémon não está mais na equipe."], COLORS.error);
@@ -306,7 +325,7 @@ async function useSacredAsh(container: Container, userId: string, party: OwnedPo
 }
 
 /** A TM ou HM no Pokémon: "Ligou a TM. Ela contém CUT." e o golpe numa vaga livre ou no lugar de um esquecido. */
-async function teachMachine(container: Container, userId: string, item: string, move: string, owned: OwnedPokemon): Promise<V2Payload> {
+async function teachMachine(container: Container, userId: string, item: string, move: string, owned: OwnedPokemon): Promise<Screen> {
   const name = pokemonName(container, owned.data);
   const label = moveName(container, move);
   const check = machineCheck(container, owned.data, move);
@@ -329,7 +348,7 @@ async function applyEvolution(container: Container, owned: OwnedPokemon, evoluti
   // EVOSTATE_SET_MON_EVOLVED: GetSetPokedexFlag(FLAG_SET_SEEN) e (FLAG_SET_CAUGHT) da espécie nova
   await container.pokedex?.markCaught(owned.ownerId, [result.to]);
   flow.evolved = { before: owned.data, after: result.pokemon };
-  container.activity?.({ kind: "evolved", userId: owned.ownerId, from: owned.data, to: result.pokemon });
+  afterCommit(() => container.activity?.({ kind: "evolved", userId: owned.ownerId, from: owned.data, to: result.pokemon }));
   const target = container.gameData.species(result.to)!;
   lines.push(`🎉 Parabéns! Seu ${monMention(container, owned.data.species, before)} evoluiu para ${monMention(container, result.to, target.displayName)}!`);
   const after = pokemonName(container, result.pokemon);
@@ -340,7 +359,7 @@ async function applyEvolution(container: Container, owned: OwnedPokemon, evoluti
   if (result.spawnsShedinja) flow.shedinjaFrom = result.from;
 }
 
-async function continueFlow(container: Container, pokemonId: number, lines: string[], flow: PendingFlow): Promise<V2Payload> {
+async function continueFlow(container: Container, pokemonId: number, lines: string[], flow: PendingFlow): Promise<() => Promise<V2Payload>> {
   for (;;) {
     const owned = await container.pokemon.findById(pokemonId);
     if (!owned) {
@@ -412,9 +431,9 @@ async function continueFlow(container: Container, pokemonId: number, lines: stri
 }
 
 /** Evolução por nível depois de uma batalha vencida (TryEvolvePokemon): pergunta como no Rare Candy, dá para parar. */
-export function startBattleEvolution(container: Container, userId: string, owned: OwnedPokemon, evolution: PendingEvolution): Promise<V2Payload> {
+export async function startBattleEvolution(container: Container, userId: string, owned: OwnedPokemon, evolution: PendingEvolution): Promise<V2Payload> {
   const flow: PendingFlow = { userId, moves: [], evolution, shedinjaFrom: null, expiresAt: Date.now() + FLOW_TTL_MS, afterBattle: true };
-  return continueFlow(container, owned.id, [], flow);
+  return (await continueFlow(container, owned.id, [], flow))();
 }
 
 /**
@@ -429,7 +448,7 @@ export async function resumeMoveFlow(container: Container, userId: string, pokem
   const flow = takeFlow(userId, pokemonId);
   const owned = await container.pokemon.findById(pokemonId);
   if (!flow?.moves.length || !owned || owned.ownerId !== userId) return card(["Essa escolha expirou."], COLORS.error);
-  return continueFlow(container, pokemonId, [], flow);
+  return (await continueFlow(container, pokemonId, [], flow))();
 }
 
 function takeFlow(userId: string, pokemonId: number): PendingFlow | undefined {
@@ -460,18 +479,25 @@ export async function askStopLearning(container: Container, userId: string, poke
   return card([flow.scene ? `Parar de aprender **${label}**?` : `Parar de tentar ensinar **${label}**?`], COLORS.warning, [row]);
 }
 
-export async function decideMove(container: Container, userId: string, pokemonId: number, slot: number): Promise<V2Payload> {
+export function decideMove(container: Container, userId: string, pokemonId: number, slot: number): Promise<V2Payload> {
+  return inTurn(container, userId, () => applyMoveChoice(container, userId, pokemonId, slot));
+}
+
+async function applyMoveChoice(container: Container, userId: string, pokemonId: number, slot: number): Promise<Screen> {
   const flow = takeFlow(userId, pokemonId);
   const owned = await container.pokemon.findById(pokemonId);
-  if (!flow || !owned || owned.ownerId !== userId) return card(["Essa escolha expirou."], COLORS.error);
-  const move = flow.moves[0]!;
+  const move = flow?.moves[0];
+  if (!flow || !move || !owned || owned.ownerId !== userId) return card(["Essa escolha expirou."], COLORS.error);
   const name = pokemonName(container, owned.data);
   const decision = decidePendingMove(container.gameData, owned.data, flow.moves, slot < 0 ? null : slot);
   if (!decision.ok) return card([decision.reason === "hm-move" ? "Golpes de HM não podem ser esquecidos agora." : "Escolha inválida."], COLORS.error);
   // a TM só sai da mochila se o golpe foi aprendido
   const machine = flow.machine;
+  if (machine && decision.forgotten && !isHm(machine) && !(await container.bag.take(userId, machine, 1))) {
+    flows.delete(pokemonId);
+    return card([`Você não tem **${container.gameData.item(machine)?.displayName ?? machine}**.`], COLORS.error);
+  }
   flow.machine = undefined;
-  if (machine && decision.forgotten && !isHm(machine) && !(await container.bag.take(userId, machine, 1))) return card([`Você não tem **${container.gameData.item(machine)?.displayName ?? machine}**.`], COLORS.error);
   await container.pokemon.update(pokemonId, machine && decision.forgotten ? await learnedFromMachine(container, userId, decision.pokemon) : decision.pokemon);
   const lines = decision.forgotten
     ? [`1, 2 e… Pronto! ${monMention(container, owned.data.species, name)} esqueceu **${moveName(container, decision.forgotten)}** e aprendeu **${moveName(container, move)}**!`]
@@ -483,7 +509,11 @@ export async function decideMove(container: Container, userId: string, pokemonId
   return continueFlow(container, pokemonId, lines, flow);
 }
 
-export async function decideEvolution(container: Container, userId: string, pokemonId: number, evolve: boolean): Promise<V2Payload> {
+export function decideEvolution(container: Container, userId: string, pokemonId: number, evolve: boolean): Promise<V2Payload> {
+  return inTurn(container, userId, () => applyEvolutionChoice(container, userId, pokemonId, evolve));
+}
+
+async function applyEvolutionChoice(container: Container, userId: string, pokemonId: number, evolve: boolean): Promise<Screen> {
   const flow = takeFlow(userId, pokemonId);
   const owned = await container.pokemon.findById(pokemonId);
   if (!flow?.evolution || !owned || owned.ownerId !== userId) return card(["Essa escolha expirou."], COLORS.error);
@@ -503,8 +533,11 @@ export const POKE_FLUTE = "poke-flute";
  * FieldUseFunc_PokeFlute (item_use.c): fora da batalha a flauta passa o efeito da Awakening em cada Pokémon da equipe
  * e não sai da mochila; sem ninguém dormindo é só "que música animada!".
  */
-export async function usePokeFluteOnField(container: Container, userId: string): Promise<string> {
-  if (await inBattle(container, userId)) return IN_BATTLE_MESSAGE;
+export function usePokeFluteOnField(container: Container, userId: string): Promise<string> {
+  return withCampaignLock(userId, async () => ((await inBattle(container, userId)) ? IN_BATTLE_MESSAGE : atomic(container, () => playPokeFlute(container, userId))));
+}
+
+async function playPokeFlute(container: Container, userId: string): Promise<string> {
   const label = container.emojis.item(POKE_FLUTE, "") + " **" + (container.gameData.item(POKE_FLUTE)?.displayName ?? "Poké Flute") + "**";
   let woke = false;
   for (const owned of await container.game.party(userId)) {

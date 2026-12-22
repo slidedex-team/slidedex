@@ -1,6 +1,7 @@
 import { clockTurn } from "../../core/clockLease.js";
 import { ContainerBuilder, MessageFlags, type Client } from "discord.js";
 import type { Container } from "../../core/container.js";
+import { atomic } from "../../db/atomic.js";
 import type { TeamBattleRow } from "../../db/schema.js";
 import type { SiteFeedEvent, SiteTournament } from "../site/SiteSync.js";
 import { checkAchievements } from "../missions/service.js";
@@ -37,11 +38,20 @@ export function tournamentIn(guildId: string | null | undefined): Tournament | u
   return guildId ? tournaments.get(guildId) : undefined;
 }
 
-async function save(container: Container, tournament: Tournament): Promise<void> {
+/** Na memória (vale na hora, para duas ações ao mesmo tempo não decidirem a mesma partida). */
+function remember(tournament: Tournament): void {
   const before = tournaments.get(tournament.guildId);
   tournaments.set(tournament.guildId, tournament);
   herald?.changed(before, tournament);
-  await container.rooms?.save("tournament", tournament.guildId, tournament, (tournament.endedAt ?? tournament.closesAt) + 30 * 86_400_000).catch(() => undefined);
+}
+
+async function store(container: Container, tournament: Tournament): Promise<void> {
+  await container.rooms?.save("tournament", tournament.guildId, tournament, (tournament.endedAt ?? tournament.closesAt) + 30 * 86_400_000);
+}
+
+async function save(container: Container, tournament: Tournament): Promise<void> {
+  remember(tournament);
+  await store(container, tournament).catch(() => undefined);
 }
 
 /** Para os testes. */
@@ -149,25 +159,35 @@ export async function tournamentBattleEnded(container: Container, battle: TeamBa
 
 /** Guarda o torneio novo e avisa: a rodada que começou ou o campeão (com os prêmios). */
 async function settle(container: Container, before: Tournament, after: Tournament, now: number, headline?: string): Promise<void> {
-  await save(container, after);
   if (after.status === "fim" && before.status !== "fim") {
-    await payPrizes(container, after, now);
+    // o torneio acabado e os prêmios valem juntos: se o bot cai no meio, a final é decidida (e paga) de novo ao ligar
+    remember(after);
+    await atomic(container, async () => {
+      await store(container, after);
+      for (const [userId, prize] of [[after.champion, PRIZES.champion], [after.runnerUp, PRIZES.runnerUp]] as const) if (userId) await container.trainers.earn(userId, prize.money);
+    }).catch((error: unknown) => {
+      if (tournaments.get(after.guildId) === after) remember(before);
+      throw error;
+    });
+    await honorFinalists(container, after, now);
     await herald?.announce(after, endCard(container, after, headline));
-  } else if (after.rounds.length !== before.rounds.length) await herald?.announce(after, roundCard(container, after, headline));
+    return;
+  }
+  await save(container, after);
+  if (after.rounds.length !== before.rounds.length) await herald?.announce(after, roundCard(container, after, headline));
   else if (headline) await herald?.announce(after, new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(headline)));
 }
 
-async function payPrizes(container: Container, tournament: Tournament, now: number): Promise<void> {
+/** Os pontos na temporada e as conquistas da final (o dinheiro já foi, junto com o fim do torneio). */
+async function honorFinalists(container: Container, tournament: Tournament, now: number): Promise<void> {
   const finalists = [tournament.champion, tournament.runnerUp].filter((id): id is string => Boolean(id));
   if (finalists.length) await container.rooms?.save("tournament-final", tournament.guildId + ":" + tournament.id, { players: finalists }, FOREVER).catch(() => undefined);
   if (tournament.champion) {
-    await container.trainers.earn(tournament.champion, PRIZES.champion.money);
     await addSeasonPoints(container, tournament.champion, PRIZES.champion.points, now);
     await container.rooms?.save("tournament-win", tournament.guildId + ":" + tournament.id, { userId: tournament.champion }, FOREVER).catch(() => undefined);
     await checkAchievements(container, tournament.champion, now).catch(() => []);
   }
   if (tournament.runnerUp) {
-    await container.trainers.earn(tournament.runnerUp, PRIZES.runnerUp.money);
     await addSeasonPoints(container, tournament.runnerUp, PRIZES.runnerUp.points, now);
     await checkAchievements(container, tournament.runnerUp, now).catch(() => []);
   }
