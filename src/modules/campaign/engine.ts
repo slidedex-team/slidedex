@@ -1997,6 +1997,7 @@ export async function finishCredits(host: ScriptHost): Promise<void> {
 export function respawnPoint(world: World, id: string): { map: string; x: number; y: number } | undefined {
   const heal = world.healLocations.find((entry) => entry.id === id);
   if (!heal || heal.respawnMap === "MAP_PALLET_TOWN_PLAYERS_HOUSE_1F") return undefined;
+  if (!heal.respawnMap) return { map: heal.map, x: heal.x, y: heal.y };
   const map = world.maps[heal.respawnMap];
   if (!map) return undefined;
   const nurse = map.objects.find((object) => object.id === heal.respawnNpc);

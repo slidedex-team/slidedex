@@ -6,7 +6,9 @@ import { DecompSource } from "../decomp/source.js";
 import { DECOMP_COMMITS } from "../battle/scrapeBattleAssets.js";
 import { AssetWriter } from "../battle/assetWriter.js";
 import { compileCampaignScripts, writeCampaignScripts } from "./scripts.js";
-import { decodeIndexedPng, parseJascPalette, sliceTiles, type Palette, type RgbaImage } from "../battle/gba.js";
+import { decodeIndexedPng, parseJascPalette, sliceTiles, type IndexedImage, type Palette, type RgbaImage } from "../battle/gba.js";
+import type { RegionId } from "../../../src/domain/games.js";
+import { behaviorEncounters, EMERALD_TILESET_ANIMS, enumValues, type TilesetAnim } from "./emerald.js";
 
 /**
  * Mapas da campanha: Kanto, as Sevii Islands (com o 2º andar dos Centros, o Cable Club) e as ilhas dos bilhetes
@@ -20,7 +22,8 @@ export async function campaignMaps(source: DecompSource): Promise<string[]> {
       // salas de link: Union Room, Trade Center e os Colosseums (o Record Corner não existe no FRLG: o script é um nop)
       if (group === "gMapGroup_Link" && name === "RecordCorner") continue;
       // SaffronCity_Connection: a Saffron murada que as rotas 5 a 8 mostram na divisa (só cenário)
-      if (/Unused|SaffronCity_Connection/.test(name)) continue;
+      // Prototype: a Route 104 e a floricultura de teste do Emerald, sem entrada no jogo
+      if (/Unused|SaffronCity_Connection|_Prototype/.test(name)) continue;
       names.push(name);
     }
   }
@@ -43,6 +46,9 @@ const FIELD_SCRIPT_ROOTS = [
   "CableClub_EventScript_TooBusyToNotice",
 ];
 
+/** include/constants do Emerald com valores que os scripts usam (o resto são nomes que o motor já conhece). */
+const EMERALD_HEADERS = ["battle.h", "battle_setup.h", "cable_club.h", "coins.h", "daycare.h", "field_effects.h", "field_specials.h", "field_poison.h", "field_tasks.h", "game_stat.h", "global.h", "party_menu.h", "pokemon.h", "union_room.h", "event_object_movement.h", "event_objects.h", "apprentice.h", "battle_frontier.h", "battle_arena.h", "battle_dome.h", "battle_factory.h", "battle_palace.h", "battle_pike.h", "battle_pyramid.h", "battle_tent.h", "battle_tower.h", "berry.h", "contest.h", "decorations.h", "easy_chat.h", "frontier_util.h", "item.h", "lilycove_lady.h", "mauville_old_man.h", "mystery_gift.h", "pokemon_size_record.h", "roulette.h", "script_menu.h", "secret_bases.h", "slot_machine.h", "trade.h", "trainer_hill.h", "tv.h", "weather.h", "sound.h"];
+
 const EXTRA_GRAPHICS = [
   "OBJ_EVENT_GFX_RED_NORMAL",
   "OBJ_EVENT_GFX_GREEN_NORMAL",
@@ -63,9 +69,10 @@ const EXTRA_GRAPHICS = [
 ];
 
 // include/fieldmap.h
-const NUM_TILES_IN_PRIMARY = 640;
-const NUM_METATILES_IN_PRIMARY = 640;
-const NUM_PALS_IN_PRIMARY = 7;
+const FIELDMAP = {
+  kanto: { NUM_TILES_IN_PRIMARY: 640, NUM_METATILES_IN_PRIMARY: 640, NUM_PALS_IN_PRIMARY: 7 },
+  hoenn: { NUM_TILES_IN_PRIMARY: 512, NUM_METATILES_IN_PRIMARY: 512, NUM_PALS_IN_PRIMARY: 6 },
+} as const satisfies Record<RegionId, object>;
 
 export interface OverworldObject {
   localId: string | null;
@@ -102,13 +109,18 @@ export interface OverworldMap {
   warps: { x: number; y: number; elevation: number; dest: string; destWarp: number; landing?: true }[];
   objects: OverworldObject[];
   coords: { x: number; y: number; elevation: number; script: string; var: string; value: string }[];
-  bgs: { type: string; x: number; y: number; script: string | null; item?: string; flag?: string; facing?: string; quantity?: number; underfoot?: boolean }[];
+  bgs: { type: string; x: number; y: number; script: string | null; item?: string; flag?: string; facing?: string; quantity?: number; underfoot?: boolean; secretBase?: string }[];
   /** map.json: precisa de Flash (Rock Tunnel), dá para andar de Bicycle, usar Escape Rope/Dig e correr. */
   requiresFlash?: boolean;
   /** map.json battle_scene (GetBattleTerrainByMapScene): o fundo da batalha do mapa ("gym", "indoor-1", "lorelei"…); sem ele, o do chão. */
   battleScene?: string;
   /** map.json weather: WEATHER_SHADE escurece o mapa (Viridian Forest, Pokémon Mansion) e WEATHER_FOG_HORIZONTAL põe a névoa (Pokémon Tower, Lost Cave). */
-  weather?: "shade" | "fog";
+  weather?: string;
+  /** coord_events do tipo weather (Emerald): pisar no bloco troca o clima do mapa. */
+  weatherCoords?: { x: number; y: number; elevation: number; weather: string }[];
+  /** connections "dive" e "emerge" (Emerald): o mapa embaixo e em cima deste, bloco a bloco. */
+  dive?: string;
+  emerge?: string;
   allowCycling?: boolean;
   allowEscaping?: boolean;
   allowRunning?: boolean;
@@ -139,8 +151,9 @@ export interface OverworldHealLocation {
   map: string;
   x: number;
   y: number;
-  respawnMap: string;
-  respawnNpc: string;
+  /** Sem eles (Emerald), quem perde acorda no próprio (x, y), na porta do Centro. */
+  respawnMap?: string;
+  respawnNpc?: string;
 }
 
 export interface OverworldGraphics {
@@ -172,7 +185,7 @@ export interface OverworldTileAnims {
   variants: { anims: number[]; start: number }[];
 }
 
-const TILESET_ANIMS: Record<string, { dir: string; start: number; count: number; period: number; phase: number; sequence: number[] }[]> = {
+const TILESET_ANIMS: Record<string, TilesetAnim[]> = {
   InitTilesetAnim_General: [
     { dir: "data/tilesets/primary/general/anim/sandwatersedge", start: 464, count: 18, period: 8, phase: 0, sequence: [0, 1, 2, 3, 4, 5, 6, 7] },
     { dir: "data/tilesets/primary/general/anim/water_current_landwatersedge", start: 416, count: 48, period: 16, phase: 1, sequence: [0, 1, 2, 3, 4, 5, 6, 7] },
@@ -197,9 +210,54 @@ export interface OverworldManifest {
 }
 
 
-export async function scrapeOverworld(): Promise<OverworldManifest> {
-  const source = await DecompSource.open("pokefirered", path.join(paths.cache, "decomp"), DECOMP_COMMITS.pokefirered);
-  const writer = new AssetWriter(path.join(paths.assets, "overworld"));
+/**
+ * Os quadros de uma sPicTable_* lado a lado, na ordem da tabela (é a que as animações usam): o Kyogre de lado começa no
+ * terceiro desenho do arquivo, e o jogador junta o andar e o correr. Uma tabela que repete o mesmo quadro é um objeto parado.
+ */
+async function frameStrip(table: string, size: { width: number; height: number }, load: (symbol: string) => Promise<IndexedImage>): Promise<IndexedImage> {
+  const entries = [...table.matchAll(/(?:overworld_frame\((\w+),\s*(\d+),\s*(\d+),\s*(\d+)\)|obj_frame_tiles\((\w+)\))/g)].map((m) => ({ symbol: m[1] ?? m[5]!, frame: Number(m[4] ?? 0), rows: m[3] ? Number(m[3]) * 8 : size.height }));
+  const { width, height } = size;
+  const still = entries.every((entry) => entry.symbol === entries[0]!.symbol && entry.frame === entries[0]!.frame);
+  const frames = still ? entries.slice(0, 1) : entries;
+  const strip: IndexedImage = { width: width * frames.length, height, indices: new Uint8Array(width * frames.length * height), palette: [] };
+  for (const [at, { symbol, frame, rows }] of frames.entries()) {
+    const picture = await load(symbol);
+    const columns = Math.max(1, Math.floor(picture.width / width));
+    const sx = (frame % columns) * width;
+    const sy = Math.floor(frame / columns) * rows;
+    // a terra e o broto das Berries têm 16 de altura e ficam no pé do quadro de 32 da árvore
+    const top = height - rows;
+    for (let y = 0; y < rows && sy + y < picture.height; y++) {
+      for (let x = 0; x < width && sx + x < picture.width; x++) strip.indices[(top + y) * strip.width + at * width + x] = picture.indices[(sy + y) * picture.width + sx + x]!;
+    }
+  }
+  return strip;
+}
+
+/** O clima do mapa, os blocos que o trocam e os mapas de Dive do Emerald. */
+function emeraldWeather(json: { weather: string; coord_events?: { type: string; x: number; y: number; elevation: number; weather: string }[]; connections?: { map: string; direction: string }[] | null }): Pick<OverworldMap, "weather" | "weatherCoords" | "dive" | "emerge"> {
+  const weather = weatherName(json.weather.replace(/^WEATHER_/, ""));
+  const coords = (json.coord_events ?? []).filter((c) => c.type === "weather").map((c) => ({ x: c.x, y: c.y, elevation: c.elevation, weather: weatherName(c.weather.replace(/^COORD_EVENT_WEATHER_/, "")) }));
+  const linked = (direction: string) => json.connections?.find((c) => c.direction === direction)?.map;
+  const dive = linked("dive");
+  const emerge = linked("emerge");
+  return { ...(weather !== "none" && weather !== "sunny" ? { weather } : {}), ...(coords.length ? { weatherCoords: coords } : {}), ...(dive ? { dive } : {}), ...(emerge ? { emerge } : {}) };
+}
+
+/** WEATHER_FOG_HORIZONTAL é a névoa que o desenho já conhece; os outros climas levam o nome do Emerald em minúsculas. */
+const weatherName = (constant: string) => (constant === "FOG_HORIZONTAL" ? "fog" : constant.toLowerCase().replace(/_/g, "-"));
+
+export async function scrapeOverworld(region: RegionId = "kanto"): Promise<OverworldManifest> {
+  const hoenn = region === "hoenn";
+  const repo = hoenn ? "pokeemerald" : "pokefirered";
+  const { NUM_TILES_IN_PRIMARY, NUM_METATILES_IN_PRIMARY, NUM_PALS_IN_PRIMARY } = FIELDMAP[region];
+  const generated = hoenn ? path.join(paths.generatedData, "hoenn") : paths.generatedData;
+  const source = await DecompSource.open(repo, path.join(paths.cache, "decomp"), DECOMP_COMMITS[repo]);
+  const writer = new AssetWriter(path.join(paths.assets, ...(hoenn ? ["hoenn"] : []), "overworld"));
+  const behaviorSource = await source.read("include/constants/metatile_behaviors.h");
+  const behaviors: Record<string, number> = hoenn ? enumValues(behaviorSource) : {};
+  for (const match of behaviorSource.matchAll(/#define (MB_\w+) (0x[0-9a-fA-F]+|\d+)/g)) behaviors[match[1]!] = Number(match[2]);
+  const encounterTiles = hoenn ? await behaviorEncounters(source, behaviors) : undefined;
   const layouts: {
     id: string;
     width: number;
@@ -217,7 +275,7 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
   const graphics = (await source.read("src/data/tilesets/graphics.h")) + (await source.read("src/graphics.c"));
   const metatiles = await source.read("src/data/tilesets/metatiles.h");
   const incbin = (text: string, symbol: string) => {
-    const match = new RegExp(symbol + "\\[\\]\\s*=\\s*INCBIN_U(?:16|32)\\(\"([^\"]+)\"\\)").exec(text);
+    const match = new RegExp(symbol + "\\[\\]\\s*=\\s*INC(?:BIN|GFX)_U(?:16|32)\\(\"([^\"]+)\"").exec(text);
     if (!match) throw new Error("INCBIN não achado: " + symbol);
     return match[1]!;
   };
@@ -231,7 +289,7 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
         const field = (key: string) => new RegExp("\\." + key + " = (\\w+)").exec(body)![1]!;
         const tilesFile = incbin(graphics, field("tiles")).replace(/\.4bpp(\.lz)?$/, ".png");
         const paletteBlock = new RegExp(field("palettes") + "\\[\\]\\[16\\]\\s*=\\s*\\{([\\s\\S]*?)\\};").exec(graphics)![1]!;
-        const paletteFiles = [...paletteBlock.matchAll(/"([^"]+)\.gbapal"/g)].map((m) => m[1] + ".pal");
+        const paletteFiles = [...paletteBlock.matchAll(/"([^"]+)\.(?:gbapal|pal)"/g)].map((m) => m[1] + ".pal");
         const palettes = await Promise.all(paletteFiles.map(async (file) => parseJascPalette(await source.read(file))[0]!));
         return {
           tiles: sliceTiles(decodeIndexedPng(await source.readBinary(tilesFile))),
@@ -246,7 +304,7 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
   };
 
   // as animações de cada tileset (o .callback do header) com os desenhos de cada quadro, e as variantes já desenhadas
-  const animDefs: { period: number; phase: number; length: number; start: number; count: number; frames: Uint8Array[][]; sequence: number[] }[] = [];
+  const animDefs: { period: number; phase: number; length: number; start: number; count: number; frames: Uint8Array[][] }[] = [];
   const animsByTileset = new Map<string, Promise<number[]>>();
   const animsOf = (name: string) => {
     let cached = animsByTileset.get(name);
@@ -255,11 +313,10 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
         const body = new RegExp("const struct Tileset " + name + " =\\s*\\{([\\s\\S]*?)\\};").exec(headers)?.[1] ?? "";
         const callback = /\.callback = (\w+)/.exec(body)?.[1] ?? "NULL";
         const ids: number[] = [];
-        for (const def of TILESET_ANIMS[callback] ?? []) {
-          const files = [...new Set(def.sequence)].sort((a, b) => a - b);
-          const tiles = new Map<number, Uint8Array[]>();
-          for (const file of files) tiles.set(file, sliceTiles(decodeIndexedPng(await source.readBinary(def.dir + "/" + file + ".png"))));
-          ids.push(animDefs.push({ period: def.period, phase: def.phase, length: def.sequence.length, start: def.start, count: def.count, sequence: def.sequence, frames: def.sequence.map((file) => tiles.get(file)!) }) - 1);
+        for (const def of (hoenn ? EMERALD_TILESET_ANIMS : TILESET_ANIMS)[callback] ?? []) {
+          const tiles = new Map<number | string, Uint8Array[]>();
+          for (const file of new Set(def.sequence)) tiles.set(file, sliceTiles(decodeIndexedPng(await source.readBinary(def.dir + "/" + file + ".png"))));
+          ids.push(animDefs.push({ period: def.period, phase: def.phase, length: def.sequence.length, start: def.start, count: def.count, frames: def.sequence.map((file) => tiles.get(file)!) }) - 1);
         }
         return ids;
       })();
@@ -275,7 +332,7 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
   const wild = JSON.parse(await source.read("src/data/wild_encounters.json"));
   const encounterGroup = wild.wild_encounter_groups.find((group: { label: string }) => group.label === "gWildMonHeaders");
   const encountersOf = (mapId: string): OverworldEncounters | null => {
-    const entry = encounterGroup.encounters.find((e: { map: string; base_label: string }) => e.map === mapId && /FireRed/.test(e.base_label));
+    const entry = encounterGroup.encounters.find((e: { map: string; base_label: string }) => e.map === mapId && (hoenn || /FireRed/.test(e.base_label)));
     if (!entry) return null;
     const pick = (block: { encounter_rate: number; mons: { min_level: number; max_level: number; species: string }[] } | undefined) =>
       block ? { rate: block.encounter_rate, mons: block.mons.map((mon) => ({ min: mon.min_level, max: mon.max_level, species: mon.species })) } : undefined;
@@ -376,10 +433,12 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
         const set = metatile < NUM_METATILES_IN_PRIMARY ? primary : secondary;
         const local = metatile < NUM_METATILES_IN_PRIMARY ? metatile : metatile - NUM_METATILES_IN_PRIMARY;
         const view = new DataView(set.metatiles.buffer, set.metatiles.byteOffset, set.metatiles.byteLength);
-        const attributes = new DataView(set.attributes.buffer, set.attributes.byteOffset, set.attributes.byteLength).getUint32(local * 4, true);
-        const behavior = attributes & 0x1ff;
-        const encounter = (attributes >> 24) & 0x7;
-        const layer = (attributes >> 29) & 0x3;
+        const attributeView = new DataView(set.attributes.buffer, set.attributes.byteOffset, set.attributes.byteLength);
+        // o Emerald guarda 16 bits por bloco: comportamento (0-7) e camada (12-15)
+        const attributes = hoenn ? attributeView.getUint16(local * 2, true) : attributeView.getUint32(local * 4, true);
+        const behavior = attributes & (hoenn ? 0xff : 0x1ff);
+        const encounter = encounterTiles ? (encounterTiles.get(behavior) ?? 0) : (attributes >> 24) & 0x7;
+        const layer = hoenn ? attributes >> 12 : (attributes >> 29) & 0x3;
         cells.push(behavior | (encounter << 9) | (((raw >> 10) & 0x3) << 12) | (((raw >> 12) & 0xf) << 14));
         // METATILE_LAYER_TYPE_NORMAL: de baixo no BG2, de cima no BG1; COVERED: BG3 e BG2; SPLIT: BG3 e BG1
         const entries: number[][] = [[], []];
@@ -417,10 +476,19 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
   };
 
   const maps: Record<string, OverworldMap> = {};
-  const usedGraphics = new Set<string>(EXTRA_GRAPHICS);
+  const usedGraphics = new Set<string>(hoenn ? [] : EXTRA_GRAPHICS);
   const CAMPAIGN_MAPS = await campaignMaps(source);
-  for (const name of CAMPAIGN_MAPS) {
+  // shared_events_map e shared_scripts_map (Emerald): as salas dos Contests, as Secret Bases e a Battle Pyramid
+  const sharedScripts = new Map<string, string>();
+  const eventsOf = async (name: string) => {
     const json = JSON.parse(await source.read("data/maps/" + name + "/map.json"));
+    if (json.shared_scripts_map) sharedScripts.set(name, json.shared_scripts_map);
+    if (!json.shared_events_map) return json;
+    const { object_events, warp_events, coord_events, bg_events } = JSON.parse(await source.read("data/maps/" + json.shared_events_map + "/map.json"));
+    return { ...json, object_events, warp_events, coord_events, bg_events };
+  };
+  for (const name of CAMPAIGN_MAPS) {
+    const json = await eventsOf(name);
     const layout = layoutOf(json);
     const { below, above, cells, anim } = await drawLayout(layout, layout.blockdata_filepath, layout.width, layout.height);
     const objects: OverworldObject[] = (json.object_events ?? []).map((o: Record<string, string | number>) => ({
@@ -449,10 +517,10 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
       above: await writer.write("maps/" + name + "-above.png", above),
       border: await drawBorder(name, layout),
       ...(anim.length ? { anim } : {}),
-      connections: (json.connections ?? []).map((c: { map: string; offset: number; direction: string }) => ({ map: c.map, offset: c.offset, direction: c.direction })),
+      connections: (json.connections ?? []).filter((c: { direction: string }) => !/^(dive|emerge)$/.test(c.direction)).map((c: { map: string; offset: number; direction: string }) => ({ map: c.map, offset: c.offset, direction: c.direction })),
       warps: (json.warp_events ?? []).map((w: { x: number; y: number; elevation: number; dest_map: string; dest_warp_id: string | number }) => ({ x: w.x, y: w.y, elevation: w.elevation, dest: w.dest_map, destWarp: Number(w.dest_warp_id) })),
       objects,
-      coords: (json.coord_events ?? []).map((c: { x: number; y: number; elevation: number; script: string; var: string; var_value: string }) => ({ x: c.x, y: c.y, elevation: c.elevation, script: c.script, var: c.var, value: String(c.var_value) })),
+      coords: (json.coord_events ?? []).filter((c: { type: string }) => c.type !== "weather").map((c: { x: number; y: number; elevation: number; script: string; var: string; var_value: string }) => ({ x: c.x, y: c.y, elevation: c.elevation, script: c.script, var: c.var, value: String(c.var_value) })),
       bgs: (json.bg_events ?? []).map((b: Record<string, string | number>) => ({
         type: String(b.type),
         x: Number(b.x),
@@ -462,11 +530,12 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
         ...(b.flag ? { flag: String(b.flag) } : {}),
         ...(b.player_facing_dir ? { facing: String(b.player_facing_dir) } : {}),
         ...(b.type === "hidden_item" ? { quantity: Number(b.quantity ?? 1) || 1, underfoot: String(b.underfoot) === "true" } : {}),
+        ...(b.secret_base_id ? { secretBase: String(b.secret_base_id) } : {}),
       })),
       cells,
       encounters: encountersOf(json.id),
       ...(json.requires_flash ? { requiresFlash: true } : {}),
-      ...(json.weather === "WEATHER_SHADE" ? { weather: "shade" as const } : json.weather === "WEATHER_FOG_HORIZONTAL" ? { weather: "fog" as const } : {}),
+      ...(hoenn ? emeraldWeather(json) : json.weather === "WEATHER_SHADE" ? { weather: "shade" as const } : json.weather === "WEATHER_FOG_HORIZONTAL" ? { weather: "fog" as const } : {}),
       ...(json.battle_scene && json.battle_scene !== "MAP_BATTLE_SCENE_NORMAL" ? { battleScene: String(json.battle_scene).replace(/^MAP_BATTLE_SCENE_/, "").toLowerCase().replace(/_/g, "-") } : {}),
       allowCycling: json.allow_cycling !== false,
       allowEscaping: json.allow_escaping === true,
@@ -482,11 +551,20 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
   const movement = await source.read("src/event_object_movement.c");
   const paletteFiles = new Map<string, string>();
   for (const match of movement.matchAll(/\{(gObjectEventPal_\w+),\s*(OBJ_EVENT_PAL_TAG_\w+)\}/g)) {
-    const file = new RegExp(match[1] + "\\[\\]\\s*=\\s*INCBIN_U16\\(\"([^\"]+)\\.gbapal\"\\)").exec(objectGraphics)?.[1];
+    const file = new RegExp(match[1] + "\\[\\]\\s*=\\s*INC(?:BIN|GFX)_U16\\(\"([^\"]+)\\.(?:gbapal|pal)\"").exec(objectGraphics)?.[1];
     if (file && !paletteFiles.has(match[2]!)) paletteFiles.set(match[2]!, file + ".pal");
   }
   const graphicsManifest: Record<string, OverworldGraphics> = {};
+  const loadPic = async (symbol: string) => {
+    const file = new RegExp(symbol + "\\[\\]\\s*=\\s*INC(?:BIN|GFX)_U(?:16|32)\\(\"([^\"]+)\\.(?:4bpp|png)\"").exec(objectGraphics)?.[1];
+    if (!file) throw new Error("INCBIN da imagem não achado: " + symbol);
+    return decodeIndexedPng(await source.readBinary(file + ".png"));
+  };
+  // no Emerald entram todos: os scripts trocam o gráfico dos OBJ_EVENT_GFX_VAR_* por qualquer um deles
+  if (hoenn) for (const match of pointers.matchAll(/^\s*\[(OBJ_EVENT_GFX_\w+)\]/gm)) usedGraphics.add(match[1]!);
   for (const gfx of usedGraphics) {
+    // as árvores de Berry têm um desenho por Berry (BERRY_TREE_ORAN…), abaixo
+    if (gfx.startsWith("OBJ_EVENT_GFX_BERRY_TREE")) continue;
     const info = new RegExp("\\[" + gfx + "\\]\\s*=\\s*&(\\w+)").exec(pointers)?.[1];
     if (!info) {
       // OBJ_EVENT_GFX_VAR_*: o gráfico vem de uma variável no script
@@ -500,11 +578,9 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
     const pics = [...table.matchAll(/(?:overworld_frame|obj_frame_tiles)\((gObjectEventPic_\w+)/g)].map((m) => m[1]!);
     const pic = pics[0];
     if (!pic) throw new Error("Sem imagem para " + gfx);
-    const picFile = new RegExp(pic + "\\[\\]\\s*=\\s*INCBIN_U(?:16|32)\\(\"([^\"]+)\\.4bpp\"\\)").exec(objectGraphics)?.[1];
-    if (!picFile) throw new Error("INCBIN da imagem não achado: " + pic);
     const paletteFile = paletteFiles.get(value("paletteTag"));
     if (!paletteFile) throw new Error("Paleta não achada para " + gfx);
-    const image = decodeIndexedPng(await source.readBinary(picFile + ".png"));
+    const image = hoenn ? await frameStrip(table, { width: Number(value("width")), height: Number(value("height")) }, loadPic) : await loadPic(pic);
     const colors = parseJascPalette(await source.read(paletteFile))[0]!;
     const rgba: RgbaImage = { width: image.width, height: image.height, data: new Uint8Array(image.width * image.height * 4) };
     for (let i = 0; i < image.indices.length; i++) {
@@ -523,9 +599,28 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
     };
   }
 
-  const behaviorSource = await source.read("include/constants/metatile_behaviors.h");
-  const behaviors: Record<string, number> = {};
-  for (const match of behaviorSource.matchAll(/#define (MB_\w+) (0x[0-9a-fA-F]+|\d+)/g)) behaviors[match[1]!] = Number(match[2]);
+  // SetBerryTreeGraphics: os 9 quadros de cada Berry (0 a terra, 1-2 o broto, 3-4 crescida, 5-6 em flor, 7-8 com as
+  // Berries), cada fase com a sua paleta (gBerryTreePaletteSlotTable_*: 2 a 5 são as OBJ_EVENT_PAL_TAG_NPC_1 a 4)
+  if (hoenn) {
+    const berries = await source.read("src/data/object_events/berry_tree_graphics_tables.h");
+    const npcColors = await Promise.all([1, 2, 3, 4].map(async (n) => parseJascPalette(await source.read(paletteFiles.get("OBJ_EVENT_PAL_TAG_NPC_" + n)!))[0]!));
+    for (const match of berries.matchAll(/\[ITEM_(\w+)_BERRY - FIRST_BERRY_INDEX\]\s*=\s*(sPicTable_\w+),/g)) {
+      const table = new RegExp(match[2] + "\\[\\] = \\{([\\s\\S]*?)\\};").exec(berries)![1]!;
+      const slotTable = new RegExp("\\[ITEM_" + match[1] + "_BERRY - FIRST_BERRY_INDEX\\]\\s*=\\s*(gBerryTreePaletteSlotTable_\\w+)").exec(berries)![1]!;
+      const slots = new RegExp(slotTable + "\\[\\] = \\{([^}]*)\\}").exec(berries)![1]!.split(",").map(Number);
+      const image = await frameStrip(table, { width: 16, height: 32 }, loadPic);
+      const rgba: RgbaImage = { width: image.width, height: image.height, data: new Uint8Array(image.width * image.height * 4) };
+      for (let i = 0; i < image.indices.length; i++) {
+        const index = image.indices[i]! & 0xf;
+        if (index === 0) continue;
+        const color = npcColors[slots[Math.ceil(Math.floor((i % image.width) / 16) / 2)]! - 2]![index]!;
+        rgba.data.set([color[0], color[1], color[2], 255], i * 4);
+      }
+      const key = "BERRY_TREE_" + match[1];
+      graphicsManifest[key] = { file: await writer.write("objects/" + key.toLowerCase() + ".png", rgba), width: 16, height: 32, frames: image.width / 16 };
+    }
+  }
+
   // onde se cai de um buraco (MB_FALL_WARP): o bloco de chegada não é uma passagem de volta
   for (const map of Object.values(maps)) {
     for (const warp of map.warps) {
@@ -543,14 +638,15 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
     for (const coord of map.coords) roots.add(coord.script);
   }
   // scripts que o jogo chama do código C (safari_zone.c: tempo acabou, Safari Balls acabaram, desistir)
-  for (const label of FIELD_SCRIPT_ROOTS) roots.add(label);
-  const compiled = await compileCampaignScripts(source, CAMPAIGN_MAPS, [...roots]);
+  if (!hoenn) for (const label of FIELD_SCRIPT_ROOTS) roots.add(label);
+  const compiled = await compileCampaignScripts(source, CAMPAIGN_MAPS, [...roots], sharedScripts);
   // #define numéricos dos headers (B_OUTCOME_WON, PLAYER_HAS_TWO_USABLE_MONS...) que os scripts usam como valor
-  const HEADERS = ["battle.h", "battle_setup.h", "cable_club.h", "coins.h", "daycare.h", "fame_checker.h", "field_effects.h", "field_specials.h", "game_stat.h", "global.h", "help_system.h", "menu.h", "mystery_gift.h", "party_menu.h", "pokemon.h", "quest_log.h", "seagallop.h", "trainer_card.h", "trainer_fan_club.h", "trainer_tower.h", "union_room.h", "event_object_movement.h"];
+  const HEADERS = hoenn ? EMERALD_HEADERS : ["battle.h", "battle_setup.h", "cable_club.h", "coins.h", "daycare.h", "fame_checker.h", "field_effects.h", "field_specials.h", "game_stat.h", "global.h", "help_system.h", "menu.h", "mystery_gift.h", "party_menu.h", "pokemon.h", "quest_log.h", "seagallop.h", "trainer_card.h", "trainer_fan_club.h", "trainer_tower.h", "union_room.h", "event_object_movement.h"];
   const raw = new Map<string, string>();
   for (const header of HEADERS) {
     const text = await source.read("include/constants/" + header).catch(() => "");
     for (const match of text.matchAll(/^#define\s+([A-Z][A-Z0-9_]+)\s+([^\n/]+?)\s*(?:\/\/.*|\/\*.*)?$/gm)) if (!raw.has(match[1]!)) raw.set(match[1]!, match[2]!.trim());
+    if (hoenn) for (const [name, value] of Object.entries(enumValues(text))) if (!raw.has(name)) raw.set(name, String(value));
   }
   const resolved = new Map<string, number>();
   const evaluate = (name: string, depth = 0): number | undefined => {
@@ -575,20 +671,19 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
       }
     }
   }
-  await writeCampaignScripts({ scripts: compiled.scripts, texts: compiled.texts, next: compiled.next, constants });
+  await writeCampaignScripts({ scripts: compiled.scripts, texts: compiled.texts, next: compiled.next, constants }, generated);
   console.log("Constantes: " + Object.keys(constants).length);
   console.log("Scripts: " + Object.keys(compiled.scripts).length + " rótulos, " + Object.keys(compiled.texts).length + " textos; sem definição: " + compiled.missing.filter((name) => !name.startsWith("METATILE_")).join(", "));
 
   // setmetatile: cada bloco trocado pelos scripts do mapa, desenhado com o tileset do mapa
-  const CODE_METATILES: Record<string, string[]> = { FourIsland_IcefallCave_1F: ["METATILE_SeafoamIslands_CrackedIce", "METATILE_SeafoamIslands_IceHole"] };
+  const CODE_METATILES: Record<string, string[]> = hoenn ? {} : { FourIsland_IcefallCave_1F: ["METATILE_SeafoamIslands_CrackedIce", "METATILE_SeafoamIslands_IceHole"] };
   const metatileLabels = await source.read("include/constants/metatile_labels.h");
   const metatileId = (name: string) => {
     const match = new RegExp("#define " + name + "\\s+(0x[0-9a-fA-F]+|\\d+)").exec(metatileLabels);
     return match ? Number(match[1]) : undefined;
   };
   for (const map of Object.values(maps)) {
-    const json = JSON.parse(await source.read("data/maps/" + map.name + "/map.json"));
-    const layout = layoutOf(json);
+    const layout = layoutOf(JSON.parse(await source.read("data/maps/" + map.name + "/map.json")));
     // METATILE_SilphCo_Floor só vale nos mapas com o tileset SilphCo (as portas da Card Key são scripts comuns)
     const tilesets = new Set(["General", String(layout.primary_tileset).replace(/^gTileset_/, ""), String(layout.secondary_tileset).replace(/^gTileset_/, "")]);
     const names = new Set<string>();
@@ -630,7 +725,8 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
       for (let i = 0; i < layout.width * layout.height; i++) {
         const before = baseView.getUint16(i * 2, true);
         const after = otherView.getUint16(i * 2, true);
-        if (before === after) continue;
+        // no Emerald, com outro tileset o mesmo número é outro desenho
+        if (before === after && (!hoenn || (alt.primary_tileset === layout.primary_tileset && alt.secondary_tileset === layout.secondary_tileset))) continue;
         // o bloco inteiro (metatile, colisão e elevação), para liveCell devolver a célula como no layout novo
         const name = "LAYOUT_BLOCK_0x" + after.toString(16);
         if (!map.metatiles[name]) {
@@ -685,14 +781,14 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
     }
   }
 
-  const healLocations: OverworldHealLocation[] = (JSON.parse(await source.read("src/data/heal_locations.json")).heal_locations as { id: string; map: string; x: number; y: number; respawn_map: string; respawn_npc: string }[]).map((entry) => ({ id: entry.id, map: entry.map, x: entry.x, y: entry.y, respawnMap: entry.respawn_map, respawnNpc: entry.respawn_npc }));
+  const healLocations: OverworldHealLocation[] = (JSON.parse(await source.read("src/data/heal_locations.json")).heal_locations as { id: string; map: string; x: number; y: number; respawn_map?: string; respawn_npc?: string }[]).map((entry) => ({ id: entry.id, map: entry.map, x: entry.x, y: entry.y, ...(entry.respawn_map && entry.respawn_npc ? { respawnMap: entry.respawn_map, respawnNpc: entry.respawn_npc } : {}) }));
 
   // a prancha azul do Surf (gObjectEventPic_SurfBlob, 32x32, 6 quadros): sem paleta própria, usa a do jogador
-  for (const [key, playerInfo] of [["SURF_BLOB_RED", "gObjectEventGraphicsInfo_RedNormal"], ["SURF_BLOB_GREEN", "gObjectEventGraphicsInfo_GreenNormal"]] as const) {
+  for (const [key, playerInfo] of (hoenn ? [["SURF_BLOB_BRENDAN", "gObjectEventGraphicsInfo_BrendanNormal"], ["SURF_BLOB_MAY", "gObjectEventGraphicsInfo_MayNormal"]] : [["SURF_BLOB_RED", "gObjectEventGraphicsInfo_RedNormal"], ["SURF_BLOB_GREEN", "gObjectEventGraphicsInfo_GreenNormal"]]) as [string, string][]) {
     const body = new RegExp("const struct ObjectEventGraphicsInfo " + playerInfo + " = \\{([\\s\\S]*?)\\};").exec(infos)?.[1] ?? "";
     const paletteFile = paletteFiles.get(/\.paletteTag = (\w+)/.exec(body)?.[1] ?? "");
     if (!paletteFile) throw new Error("Paleta do jogador não achada para a prancha do Surf");
-    const image = decodeIndexedPng(await source.readBinary("graphics/object_events/pics/misc/surf_blob.png"));
+    const image = decodeIndexedPng(await source.readBinary(hoenn ? "graphics/field_effects/pics/surf_blob.png" : "graphics/object_events/pics/misc/surf_blob.png"));
     const colors = parseJascPalette(await source.read(paletteFile))[0]!;
     const rgba: RgbaImage = { width: image.width, height: image.height, data: new Uint8Array(image.width * image.height * 4) };
     for (let i = 0; i < image.indices.length; i++) {
@@ -723,7 +819,7 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
   // Tower e da Lost Cave, repetida pela tela e misturada com o mapa (EVA 12, EVB 8)
   {
     const image = decodeIndexedPng(await source.readBinary("graphics/weather/fog_horizontal.png"));
-    const colors = parseJascPalette(await source.read("graphics/weather/default.pal"))[0]!;
+    const colors = parseJascPalette(await source.read(hoenn ? "graphics/weather/fog.pal" : "graphics/weather/default.pal"))[0]!;
     const rgba: RgbaImage = { width: image.width, height: image.height, data: new Uint8Array(image.width * image.height * 4) };
     for (let i = 0; i < image.indices.length; i++) {
       const index = image.indices[i]! & 0xf;
@@ -734,8 +830,32 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
     graphicsManifest.FOG_HORIZONTAL = { file: await writer.write("objects/fog_horizontal.png", rgba), width: 64, height: 64, frames: 1 };
   }
 
+  // os desenhos dos outros climas do Emerald (field_weather_effect.c) e o mato altíssimo da Rota 119 (LongGrass)
+  if (hoenn) {
+    const sheets: [key: string, png: string, palette: string | null, width: number, height: number][] = [
+      ["WEATHER_RAIN", "graphics/weather/rain.png", "graphics/weather/fog.pal", 16, 32],
+      ["WEATHER_ASH", "graphics/weather/ash.png", "graphics/weather/fog.pal", 64, 64],
+      ["WEATHER_BUBBLE", "graphics/weather/bubble.png", "graphics/weather/fog.pal", 8, 8],
+      ["WEATHER_SANDSTORM", "graphics/weather/sandstorm.png", null, 64, 64],
+      ["WEATHER_CLOUD", "graphics/weather/cloud.png", null, 64, 64],
+      ["LONG_GRASS", "graphics/field_effects/pics/long_grass.png", "graphics/field_effects/palettes/general_1.pal", 16, 16],
+    ];
+    for (const [key, png, palette, width, height] of sheets) {
+      const image = decodeIndexedPng(await source.readBinary(png));
+      const colors = palette ? parseJascPalette(await source.read(palette))[0]! : image.palette;
+      const rgba: RgbaImage = { width: image.width, height: image.height, data: new Uint8Array(image.width * image.height * 4) };
+      for (let i = 0; i < image.indices.length; i++) {
+        const index = image.indices[i]! & 0xf;
+        if (index === 0) continue;
+        const color = colors[index]!;
+        rgba.data.set([color[0], color[1], color[2], 255], i * 4);
+      }
+      graphicsManifest[key] = { file: await writer.write("objects/" + key.toLowerCase() + ".png", rgba), width, height, frames: Math.max(1, Math.floor(image.width / width) * Math.floor(image.height / height)) };
+    }
+  }
+
   // OpenMuseumFossilPic: os fósseis do Museu de Pewter (64x64, a paleta vem no próprio PNG)
-  for (const fossil of ["kabutops", "aerodactyl"]) {
+  for (const fossil of hoenn ? [] : ["kabutops", "aerodactyl"]) {
     const image = decodeIndexedPng(await source.readBinary("graphics/script_menu/" + fossil + "_fossil.png"));
     const rgba: RgbaImage = { width: image.width, height: image.height, data: new Uint8Array(image.width * image.height * 4) };
     for (let i = 0; i < image.indices.length; i++) {
@@ -761,7 +881,7 @@ export async function scrapeOverworld(): Promise<OverworldManifest> {
     variants,
   };
   const manifest: OverworldManifest = { generatedAt: new Date().toISOString(), maps, scenery, graphics: graphicsManifest, behaviors, healLocations, tileAnims };
-  await writeFileAtomic(path.join(paths.generatedData, "overworld.json"), JSON.stringify(manifest));
-  console.log("Overworld: " + Object.keys(maps).length + " mapas, " + Object.keys(graphicsManifest).length + " gráficos -> data/generated/overworld.json");
+  await writeFileAtomic(path.join(generated, "overworld.json"), JSON.stringify(manifest));
+  console.log("Overworld: " + Object.keys(maps).length + " mapas, " + Object.keys(graphicsManifest).length + " gráficos -> " + path.relative(paths.root, path.join(generated, "overworld.json")));
   return manifest;
 }

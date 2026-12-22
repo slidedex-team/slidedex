@@ -1,8 +1,9 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { DEFAULT_REGION, type RegionId } from "../../domain/games.js";
 import { paths } from "../../shared/paths.js";
 
-/** Dados extraídos do pokefirered por tools/scraper/overworld (npm run assets). */
+/** Dados extraídos do pokefirered (Kanto) e do pokeemerald (Hoenn) por tools/scraper/overworld (npm run assets). */
 export interface WorldObject {
   /** LOCALID_* do decomp, ou "obj<n>" (posição na lista, como o local id do jogo) */
   id: string;
@@ -40,15 +41,23 @@ export interface WorldMap {
   warps: { x: number; y: number; elevation: number; dest: string; destWarp: number; landing?: true }[];
   objects: WorldObject[];
   coords: { x: number; y: number; elevation: number; script: string; var: string; value: string }[];
-  bgs: { type: string; x: number; y: number; script: string | null; item?: string; flag?: string; facing?: string; quantity?: number; underfoot?: boolean }[];
+  bgs: { type: string; x: number; y: number; script: string | null; item?: string; flag?: string; facing?: string; quantity?: number; underfoot?: boolean; secretBase?: string }[];
   cells: number[];
   encounters: { land?: EncounterTable; water?: EncounterTable; fishing?: EncounterTable; rockSmash?: EncounterTable } | null;
   /** Caverna escura (Rock Tunnel): sem Flash, só um pouquinho em volta do jogador aparece. */
   requiresFlash?: boolean;
   /** map.json battle_scene: o fundo da batalha do mapa ("gym", "indoor-1", "lorelei"…); sem ele, o do chão (BattleSetup_GetTerrainId). */
   battleScene?: string;
-  /** map.json weather: "shade" escurece o mapa (Viridian Forest, Pokémon Mansion) e "fog" põe a névoa (Pokémon Tower, Lost Cave). */
-  weather?: "shade" | "fog";
+  /**
+   * map.json weather: "shade" escurece o mapa (Viridian Forest, Pokémon Mansion) e "fog" põe a névoa (Pokémon Tower, Lost
+   * Cave). Hoenn tem também "volcanic-ash" e "underwater-bubbles".
+   */
+  weather?: string;
+  /** Blocos de Hoenn que trocam o clima do mapa: "rain", "sunny", "volcanic-ash", "route119-cycle"… */
+  weatherCoords?: { x: number; y: number; elevation: number; weather: string }[];
+  /** Hoenn: o mapa do fundo do mar embaixo deste (Dive) e, nele, o de cima. */
+  dive?: string;
+  emerge?: string;
   allowCycling?: boolean;
   /** Escape Rope e Dig funcionam aqui (cavernas e prédios como a Silph Co.). */
   allowEscaping?: boolean;
@@ -94,8 +103,9 @@ export interface HealLocation {
   map: string;
   x: number;
   y: number;
-  respawnMap: string;
-  respawnNpc: string;
+  /** Sem eles (Hoenn), quem perde acorda no próprio (x, y), na porta do Centro. */
+  respawnMap?: string;
+  respawnNpc?: string;
 }
 
 interface Manifest {
@@ -116,6 +126,7 @@ export interface ScriptBundle {
 }
 
 export interface World {
+  region: RegionId;
   maps: Record<string, WorldMap>;
   scenery: Record<string, WorldScenery>;
   graphics: Record<string, WorldGraphics>;
@@ -127,7 +138,7 @@ export interface World {
   texts: Record<string, string>;
 }
 
-let cached: World | undefined;
+const cached = new Map<RegionId, World>();
 
 /** EventScript_AccessProfOaksPC (data/scripts/pc.inc): avaliação da Pokédex pelo PC, depois volta ao menu do PC. */
 const OAKS_PC_SCRIPTS: Record<string, string[][]> = {
@@ -168,11 +179,25 @@ const RATING_TEXTS: Record<string, string> = {
   PokedexRating_Text_Complete: "A sua Pokédex está completa!\\nParabéns!!",
 };
 
-export function loadWorld(): World {
-  if (cached) return cached;
-  const manifest = JSON.parse(readFileSync(path.join(paths.generatedData, "overworld.json"), "utf8")) as Manifest;
-  const scripts = JSON.parse(readFileSync(path.join(paths.generatedData, "campaign-scripts.json"), "utf8")) as ScriptBundle;
-  const translated = JSON.parse(readFileSync(path.join(paths.translations, "pt-BR", "campaign.json"), "utf8")) as Record<string, { en: string; pt?: string }>;
+type Translations = Record<string, { en: string; pt?: string }>;
+
+/** Os textos em português: campaign.json em Kanto e todos os arquivos da pasta da região nas outras (docs/hoenn.md). */
+function translations(region: RegionId): Translations {
+  const root = path.join(paths.translations, "pt-BR");
+  if (region === "kanto") return JSON.parse(readFileSync(path.join(root, "campaign.json"), "utf8")) as Translations;
+  const folder = path.join(root, region);
+  const files = existsSync(folder) ? readdirSync(folder).filter((file) => file.endsWith(".json")).sort() : [];
+  return Object.assign({}, ...files.map((file) => JSON.parse(readFileSync(path.join(folder, file), "utf8")) as Translations)) as Translations;
+}
+
+/** O mundo de uma região: os mapas, os scripts e os textos em português. */
+export function loadWorld(region: RegionId = DEFAULT_REGION): World {
+  const loaded = cached.get(region);
+  if (loaded) return loaded;
+  const folder = region === "kanto" ? paths.generatedData : path.join(paths.generatedData, region);
+  const manifest = JSON.parse(readFileSync(path.join(folder, "overworld.json"), "utf8")) as Manifest;
+  const scripts = JSON.parse(readFileSync(path.join(folder, "campaign-scripts.json"), "utf8")) as ScriptBundle;
+  const translated = translations(region);
   const maps: Record<string, WorldMap> = {};
   for (const [id, map] of Object.entries(manifest.maps)) {
     maps[id] = {
@@ -183,15 +208,20 @@ export function loadWorld(): World {
   }
   const texts: Record<string, string> = {};
   for (const [label, en] of Object.entries(scripts.texts)) texts[label] = translated[label]?.pt ?? en;
-  Object.assign(scripts.scripts, OAKS_PC_SCRIPTS);
-  Object.assign(texts, OAKS_PC_TEXTS, RATING_TEXTS);
-  cached = { maps, scenery: manifest.scenery ?? {}, graphics: manifest.graphics, behaviors: manifest.behaviors, healLocations: manifest.healLocations ?? [], tileAnims: manifest.tileAnims ?? { atlas: "", columns: 1, anims: [], variants: [] }, scripts, texts };
-  return cached;
+  if (region === "kanto") {
+    Object.assign(scripts.scripts, OAKS_PC_SCRIPTS);
+    Object.assign(texts, OAKS_PC_TEXTS, RATING_TEXTS);
+  }
+  const world: World = { region, maps, scenery: manifest.scenery ?? {}, graphics: manifest.graphics, behaviors: manifest.behaviors, healLocations: manifest.healLocations ?? [], tileAnims: manifest.tileAnims ?? { atlas: "", columns: 1, anims: [], variants: [] }, scripts, texts };
+  cached.set(region, world);
+  return world;
 }
 
 export const cellBehavior = (cell: number) => cell & 0x1ff;
 
-const SURFABLE = ["MB_POND_WATER", "MB_FAST_WATER", "MB_DEEP_WATER", "MB_WATERFALL", "MB_OCEAN_WATER", "MB_SEMI_DEEP_WATER", "MB_EASTWARD_CURRENT", "MB_WESTWARD_CURRENT", "MB_NORTHWARD_CURRENT", "MB_SOUTHWARD_CURRENT"];
+const SURFABLE = ["MB_POND_WATER", "MB_FAST_WATER", "MB_DEEP_WATER", "MB_WATERFALL", "MB_OCEAN_WATER", "MB_SEMI_DEEP_WATER", "MB_EASTWARD_CURRENT", "MB_WESTWARD_CURRENT", "MB_NORTHWARD_CURRENT", "MB_SOUTHWARD_CURRENT",
+  // só no Emerald: o interior das casas e cavernas, Sootopolis e o fundo do mar
+  "MB_INTERIOR_DEEP_WATER", "MB_SOOTOPOLIS_DEEP_WATER", "MB_NO_SURFACING", "MB_SEAWEED", "MB_SEAWEED_NO_SURFACING", "MB_WATER_DOOR", "MB_WATER_SOUTH_ARROW_WARP"];
 
 /** MetatileBehavior_IsSurfable: água onde só dá para entrar surfando. */
 export function isSurfable(world: Pick<World, "behaviors">, cell: number): boolean {
