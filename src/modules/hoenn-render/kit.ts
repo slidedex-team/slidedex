@@ -71,6 +71,9 @@ export function textWidth(kit: EmeraldKit, font: EmeraldFont, text: string): num
   return Math.max(0, ...text.split("\n").map((line) => measureText(encodeText(line, kit.fonts.charmap), kit.fonts.faces, font)));
 }
 
+/** gSineTable: 256 passos por volta, em 8.8, cortando o resto. */
+export const sine = (angle: number): number => Math.trunc(Number((Math.sin((angle * Math.PI) / 128) * 256).toFixed(6)));
+
 /** Um quadro de uma folha com os quadros um embaixo do outro. */
 export function frameOf(sheet: RgbaImage, index: number, width: number, height = width): RgbaImage {
   return cropImage(sheet, 0, index * height, width, height);

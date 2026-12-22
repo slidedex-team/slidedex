@@ -3,7 +3,7 @@ import { paths } from "../../shared/paths.js";
 import { blit, createImage, cropImage, encodePng, setPixel, type Rgb, type RgbaImage } from "../battle-render/image.js";
 import { loadDefaultBattleAssets } from "../battle-render/scene.js";
 import { drawScaledSilhouette } from "../pokedex-render/area.js";
-import { centerX, emeraldKit, fitFont, frameOf, hoennImage, hoennManifest, ink, print, wrap, type EmeraldFont, type EmeraldKit, type Ink } from "./kit.js";
+import { centerX, emeraldKit, fitFont, frameOf, hoennImage, hoennManifest, ink, print, sine, wrap, type EmeraldFont, type EmeraldKit, type Ink } from "./kit.js";
 import { drawHoennPlayer, hoennSection, hoennSectionAt, MAP_LEFT, MAP_TOP } from "./region.js";
 
 /**
@@ -149,7 +149,6 @@ async function drawPagePic(target: RgbaImage, mon: EmeraldDexMon): Promise<void>
   if (pic) blit(target, pic, 16, 24);
 }
 
-const sine = (angle: number): number => Math.round(Math.sin((angle * Math.PI) / 128) * 256);
 const number3 = (value: number): string => "{NO}" + String(value).padStart(3, "0");
 
 /** POKEBALL_ROTATION_TOP: a faixa da Poké Ball da esquerda deitada no primeiro da lista, girando 16 a cada linha. */

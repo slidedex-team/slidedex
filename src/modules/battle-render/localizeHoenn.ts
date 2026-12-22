@@ -86,9 +86,12 @@ const LETTERS_4X7: Record<string, string[]> = {
   C: [".##.", "#..#", "#...", "#...", "#...", "#..#", ".##."],
   D: ["###.", "#..#", "#..#", "#..#", "#..#", "#..#", "###."],
   E: ["####", "#...", "#...", "###.", "#...", "#...", "####"],
+  F: ["####", "#...", "#...", "###.", "#...", "#...", "#..."],
   G: [".##.", "#..#", "#...", "#.##", "#..#", "#..#", ".##."],
   H: ["#..#", "#..#", "#..#", "####", "#..#", "#..#", "#..#"],
   I: ["###", ".#.", ".#.", ".#.", ".#.", ".#.", "###"],
+  K: ["#..#", "#..#", "#.#.", "##..", "#.#.", "#..#", "#..#"],
+  L: ["#...", "#...", "#...", "#...", "#...", "#...", "####"],
   M: ["#...#", "##.##", "#.#.#", "#...#", "#...#", "#...#", "#...#"],
   N: ["#..#", "##.#", "##.#", "#.##", "#.##", "#..#", "#..#"],
   O: [".##.", "#..#", "#..#", "#..#", "#..#", "#..#", ".##."],
@@ -98,6 +101,9 @@ const LETTERS_4X7: Record<string, string[]> = {
   T: ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
   U: ["#..#", "#..#", "#..#", "#..#", "#..#", "#..#", ".##."],
   V: ["#...#", "#...#", "#...#", ".#.#.", ".#.#.", "..#..", "..#.."],
+  Z: ["####", "...#", "..#.", "..#.", ".#..", "#...", "####"],
+  é: ["..#.", ".#..", ".##.", "#..#", "####", "#...", ".###"],
+  " ": ["..", "..", "..", "..", "..", "..", ".."],
 };
 
 /** Uma palavra de uma cor com a sombra do jogo (à direita, embaixo e na diagonal). */
@@ -169,6 +175,40 @@ function repaintAreaUnknown(image: RgbaImage): void {
 /** O botão A ▶ do grito é do GBA (no Discord é o botão Grito da mensagem). */
 const eraseCryButton = (image: RgbaImage): void => fillRect(image, 88, 72, 48, 16, at(image, 84, 70));
 
+/** COOL, BEAUTY, CUTE, SMART e TOUGH em volta do pentágono do PokéNav (letras de 7 linhas com contorno claro). */
+function repaintConditionGraph(image: RgbaImage): void {
+  const [back, color, outline, soft] = [at(image, 100, 62), at(image, 103, 65), at(image, 102, 64), at(image, 101, 64)];
+  const same = (a: Rgb, b: Rgb) => a.every((value, i) => value === b[i]);
+  // o que o rótulo antigo cobria do pentágono e dos círculos continua coberto pelo novo
+  const erase = (left: number, top: number, width: number, height: number) => {
+    for (let y = top; y < top + height; y++) for (let x = left; x < left + width; x++) if ([color, outline, soft].some((ink) => same(at(image, x, y), ink))) setPixel(image, x, y, back);
+  };
+  erase(144, 41, 26, 9);
+  erase(101, 64, 31, 9);
+  erase(178, 64, 33, 9);
+  erase(108, 124, 32, 9);
+  erase(172, 124, 26, 9);
+  const mark = (rows: string[], left: number, top: number) => paintWord(image, { "^": rows }, "^", left, top, rows.map(() => color), outline);
+  const word = (text: string, left: number, top: number) => paintWord(image, LETTERS_4X7, text, left, top, Array<Rgb>(7).fill(color), outline);
+  word("ESTILO", 143, 42);
+  mark(["..#.", ".#.."], 121, 72);
+  word("FORCA", 106, 65);
+  word("BELEZA", 180, 65);
+  mark([".##.", "#..#"], 137, 124);
+  word("INTELIGENCIA", 103, 127);
+  word("FOFURA", 169, 127);
+}
+
+/** As cores do mapa da cidade: CENTRO POKéMON, GINÁSIO e CONCURSO; POKé MART e BATTLE TENT ficam como no jogo. */
+function repaintCityLegend(image: RgbaImage): void {
+  for (const [row, word] of [[0, "CENTRO POKéMON"], [2, "GINASIO"], [4, "CONCURSO"]] as const) {
+    const color = at(image, 9, row * 8 + 1);
+    for (let y = row * 8; y < row * 8 + 8; y++) image.data.fill(0, (y * image.width + 14) * 4, (y + 1) * image.width * 4);
+    paintWord(image, LETTERS_4X7, word, 14, row * 8 + 1, Array<Rgb>(7).fill(color));
+    if (word === "GINASIO") setPixel(image, 14 + wordWidth(LETTERS_4X7, "GIN") + 3, row * 8, color);
+  }
+}
+
 const REPAINT: [RegExp, (image: RgbaImage, base: string) => void][] = [
   [/assets\/bag\/emerald\/money-label\.png$/, repaintMoney],
   [/assets\/hoenn\/dex\/\w+-(main|submenu)-(on|off)\.png$/, repaintDexTabs],
@@ -177,6 +217,8 @@ const REPAINT: [RegExp, (image: RgbaImage, base: string) => void][] = [
   [/assets\/hoenn\/dex\/national-label\.png$/, repaintNational],
   [/assets\/hoenn\/dex\/area-unknown\.png$/, repaintAreaUnknown],
   [/assets\/hoenn\/dex\/\w+-cry\.png$/, eraseCryButton],
+  [/assets\/hoenn\/pokenav\/graph(-search)?\.png$/, repaintConditionGraph],
+  [/assets\/hoenn\/pokenav\/legend\.png$/, repaintCityLegend],
 ];
 
 export function localizeHoennImage(name: string, image: RgbaImage): void {
