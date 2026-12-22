@@ -73,12 +73,12 @@ export default function Npc({ slug }: { slug: string }) {
             <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-3">
               <Heading className="mb-0!">{battle.titulo}</Heading>
               <span className="inline-flex items-center gap-2">
-                <span className="text-[16px] text-ink-2">Prêmio</span>
+                <span className="text-read text-ink-2">Prêmio</span>
                 <Price value={battle.premio} />
               </span>
             </div>
             {battle.itens ? (
-              <p className="mb-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[16px] text-ink-2">
+              <p className="mb-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-read text-ink-2">
                 <span>Usa na batalha</span>
                 {battle.itens.map((item) => (
                   <Link key={item.slug} to={"/itens/" + item.slug} className="inline-flex items-center gap-1 hover:text-red">
@@ -102,12 +102,12 @@ export default function Npc({ slug }: { slug: string }) {
                     <span className="shrink-0 pixel-1 text-ink-2 no-shade">Nv. {mon.nivel}</span>
                   </p>
                   {mon.item ? (
-                    <Link to={"/itens/" + mon.item.slug} className="inline-flex items-center gap-1 text-[16px] text-ink-2 hover:text-red">
+                    <Link to={"/itens/" + mon.item.slug} className="inline-flex items-center gap-1 text-read text-ink-2 hover:text-red">
                       <ItemIcon slug={mon.item.slug} size={24} />
                       {mon.item.nome}
                     </Link>
                   ) : null}
-                  <ul className="grid gap-0.5 text-[16px]">
+                  <ul className="grid gap-0.5 text-read">
                     {mon.golpes.map((move) => (
                       <li key={move.slug} className="border-t-2 border-line pt-0.5">
                         <Link to={"/golpes/" + move.slug} className="hover:text-red">
@@ -122,7 +122,7 @@ export default function Npc({ slug }: { slug: string }) {
           </Window>
         ))}
       </div>
-      <p className="mt-4 text-[16px] text-ink-2">Os golpes são os do jogo: os escolhidos para ele ou, sem escolha, os quatro últimos que o Pokémon aprende até aquele nível.</p>
+      <p className="mt-4 text-read text-ink-2">Os golpes são os do jogo: os escolhidos para ele ou, sem escolha, os quatro últimos que o Pokémon aprende até aquele nível.</p>
     </Page>
   );
 }

@@ -54,15 +54,15 @@ function Card({ trainer, now }: { trainer: Trainer; now: number }) {
       </span>
       <span className="flex min-w-0 flex-col gap-1">
         <span className="flex min-w-0 flex-wrap items-center gap-1.5">
-          <b className="truncate text-[16px] font-extrabold">{trainer.voce ? trainer.nome + " (você)" : trainer.nome}</b>
+          <b className="truncate text-read font-extrabold">{trainer.voce ? trainer.nome + " (você)" : trainer.nome}</b>
           {trainer.campeao ? (
             <Tag color="amber" icon="crown">
               Campeão
             </Tag>
           ) : null}
         </span>
-        {trainer.titulo ? <span className="truncate text-[16px] font-semibold text-red-ink">{trainer.titulo}</span> : null}
-        <span className="flex flex-wrap gap-x-3 gap-y-0.5 text-[16px] text-ink-2 [&_.i]:size-3.5">
+        {trainer.titulo ? <span className="truncate text-label font-semibold text-red-ink">{trainer.titulo}</span> : null}
+        <span className="flex flex-wrap gap-x-3 gap-y-0.5 text-read text-ink-2 [&_.i]:size-3.5">
           <span className="inline-flex items-center gap-1" data-tip="Insígnias de Kanto">
             <Icon name="shield" />
             {trainer.insignias}/8
@@ -72,7 +72,7 @@ function Card({ trainer, now }: { trainer: Trainer; now: number }) {
             {trainer.pokedex}
           </span>
         </span>
-        <span className={"truncate text-[16px] " + (trainer.online ? "font-semibold text-green" : "text-ink-3")}>{trainer.online ? "Jogando agora · " + trainer.lugar : "Visto " + ago(trainer.atualizado, now)}</span>
+        <span className={"truncate text-label " + (trainer.online ? "font-semibold text-green" : "text-ink-3")}>{trainer.online ? "Jogando agora · " + trainer.lugar : "Visto " + ago(trainer.atualizado, now)}</span>
       </span>
     </Link>
   );

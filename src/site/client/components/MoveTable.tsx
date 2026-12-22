@@ -13,7 +13,7 @@ export function MoveTable({ rows, first }: { rows: { first?: string; firstHref?:
   const head = "border-b-2 border-line px-2 py-2.5 text-left pixel-1 text-ink-2 whitespace-nowrap";
   return (
     <>
-      <table className="hidden w-full border-collapse text-[16px] sm:table">
+      <table className="hidden w-full border-collapse text-read sm:table">
         <thead>
           <tr>
             {first !== undefined ? <th className={head}>{first}</th> : null}
@@ -49,8 +49,8 @@ export function MoveTable({ rows, first }: { rows: { first?: string; firstHref?:
             <Link to={"/golpes/" + golpe.slug} className="box flex min-h-11 items-center gap-3 bg-raised px-3 py-2">
               {first !== undefined ? <span className="w-12 shrink-0 pixel-1 text-ink-2">{lead ?? "–"}</span> : null}
               <span className="min-w-0 flex-1">
-                <b className="block text-[16px]">{golpe.nome}</b>
-                <span className="text-[16px] text-ink-2">
+                <b className="block text-read">{golpe.nome}</b>
+                <span className="text-label text-ink-2">
                   {golpe.categoria}
                   {golpe.poder ? " · Poder " + golpe.poder : ""}
                   {golpe.precisao ? " · " + golpe.precisao + "%" : ""}

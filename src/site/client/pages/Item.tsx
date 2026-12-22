@@ -56,9 +56,9 @@ export default function Item({ slug }: { slug: string }) {
           </p>
           <h1>
             {data.nome}
-            {data.golpe ? <span className="pixel-1 text-ink-2"> {data.golpe.nome}</span> : null}
+            {data.golpe ? <span className="text-read text-ink-2"> {data.golpe.nome}</span> : null}
           </h1>
-          {data.texto ? <p className="mt-2 max-w-[42em] text-[16px] text-ink-2">{data.texto}</p> : null}
+          {data.texto ? <p className="mt-2 max-w-[42em] text-read text-ink-2">{data.texto}</p> : null}
         </div>
       </section>
       <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -67,8 +67,8 @@ export default function Item({ slug }: { slug: string }) {
             <span className="row-span-2 grid size-10 place-items-center rounded-md bg-bg-2">
               <Icon name={tile.icone} />
             </span>
-            <span className="text-[16px] text-ink-2">{tile.nome}</span>
-            <b className={"text-[16px] font-extrabold " + (tile.apagado ? "text-ink-3" : "")}>{tile.valor}</b>
+            <span className="text-label text-ink-2">{tile.nome}</span>
+            <b className={"text-read font-extrabold " + (tile.apagado ? "text-ink-3" : "")}>{tile.valor}</b>
           </div>
         ))}
       </div>
@@ -77,7 +77,7 @@ export default function Item({ slug }: { slug: string }) {
           <Heading>Golpe que ensina</Heading>
           <Link to={"/golpes/" + move.slug} className="box lift grid gap-2.5 bg-raised px-4.5 py-4">
             <span className="flex flex-wrap items-center gap-2">
-              <b className="text-[16px] font-extrabold">{move.nome}</b>
+              <b className="text-read font-extrabold">{move.nome}</b>
               {move.tipo ? <TypeBadge type={move.tipo} small link={false} /> : null}
               <span className="pill">{move.categoria}</span>
             </span>
@@ -87,13 +87,13 @@ export default function Item({ slug }: { slug: string }) {
                 ["Precisão", move.precisao ? move.precisao + "%" : "–"],
                 ["PP", move.pp ?? "–"],
               ].map(([label, value]) => (
-                <span key={label} className="flex flex-col text-[16px] font-extrabold">
+                <span key={label} className="flex flex-col text-read font-extrabold">
                   <small className="pixel-1 text-ink-3">{label}</small>
                   {value}
                 </span>
               ))}
             </span>
-            <span className="text-[16px] text-ink-2">{move.texto}</span>
+            <span className="text-read text-ink-2">{move.texto}</span>
             <span className="link">
               Ver quem aprende <Icon name="arrow-right" />
             </span>
@@ -110,7 +110,7 @@ export default function Item({ slug }: { slug: string }) {
           {data.parecidos.length ? (
             <div className="flex flex-wrap gap-1.5">
               {data.parecidos.map((other) => (
-                <Link key={other.slug} to={"/itens/" + other.slug} className="box inline-flex min-h-11 items-center gap-1.5 bg-raised py-1 pr-3 pl-1.5 text-[16px] font-bold hover:bg-bg-2">
+                <Link key={other.slug} to={"/itens/" + other.slug} className="box inline-flex min-h-11 items-center gap-1.5 bg-raised py-1 pr-3 pl-1.5 text-read font-bold hover:bg-bg-2">
                   <ItemIcon slug={other.slug} size={24} />
                   <span>{other.nome}</span>
                   {other.golpe ? <span className="text-ink-2">{other.golpe.nome}</span> : null}

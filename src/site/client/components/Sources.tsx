@@ -16,7 +16,7 @@ export function Sources({ list, empty = "Não aparece em nenhum lugar do mapa do
             <Link to={"/mapa?local=" + encodeURIComponent(source.mapa)} className="font-semibold hover:text-red">
               {source.lugar}
             </Link>
-            <span className="block text-[16px] text-ink-2">{source.como}</span>
+            <span className="block text-read text-ink-2">{source.como}</span>
           </div>
         </li>
       ))}

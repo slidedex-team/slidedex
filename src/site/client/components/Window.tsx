@@ -25,7 +25,7 @@ export function PageHeader({ title, children, aside }: { title: ReactNode; child
     <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 pt-6 pb-5 md:pt-11 md:pb-7">
       <div className="min-w-0">
         <h1>{title}</h1>
-        {children ? <p className="mt-2 text-[16px] text-ink-2">{children}</p> : null}
+        {children ? <p className="mt-2 text-read text-ink-2">{children}</p> : null}
       </div>
       {aside ? <div className="max-w-full">{aside}</div> : null}
     </header>

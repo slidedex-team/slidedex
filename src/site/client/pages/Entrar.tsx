@@ -75,13 +75,13 @@ export default function Entrar() {
         </div>
         <div className="my-auto flex max-w-md flex-col gap-5">
           <h1>Kanto é do nosso servidor.</h1>
-          <p className="text-[16px] text-ink-2">O SlideDex é o Pokémon FireRed jogado no Discord. Aqui ficam o mapa ao vivo da galera, a sua viagem, a Pokédex, o ranking e o seu perfil.</p>
+          <p className="text-read text-ink-2">O SlideDex é o Pokémon FireRed jogado no Discord. Aqui ficam o mapa ao vivo da galera, a sua viagem, a Pokédex, o ranking e o seu perfil.</p>
           {error ? (
             <div role="alert" className="win grid grid-cols-[auto_minmax(0,1fr)] gap-3 p-4 [&>.i]:mt-0.5 [&>.i]:text-red">
               <Icon name={error.icon as "lock"} />
               <div>
-                <p className="text-[16px] font-extrabold">{error.title}</p>
-                <span className="text-[16px] text-ink-2">{error.text}</span>
+                <p className="text-read font-extrabold">{error.title}</p>
+                <span className="text-read text-ink-2">{error.text}</span>
               </div>
             </div>
           ) : null}
@@ -99,12 +99,12 @@ export default function Entrar() {
           ) : (
             <p className="rounded-lg bg-amber-soft px-4 py-3 font-semibold text-amber-ink">O login com o Discord ainda não foi configurado neste site.</p>
           )}
-          <p className="flex items-start gap-2 text-[16px] text-ink-2 [&>.i]:mt-0.5 [&>.i]:shrink-0">
+          <p className="flex items-start gap-2 text-read text-ink-2 [&>.i]:mt-0.5 [&>.i]:shrink-0">
             <Icon name="users" />
             <span>Só para quem joga no nosso servidor do Discord. Quem não está nele não consegue entrar.</span>
           </p>
         </div>
-        <p className="max-w-md text-[16px] text-ink-2">Pedimos seu nome, seu avatar e a lista dos seus servidores, só para conferir se você está no nosso.</p>
+        <p className="max-w-md text-read text-ink-2">Pedimos seu nome, seu avatar e a lista dos seus servidores, só para conferir se você está no nosso.</p>
       </div>
     </div>
   );

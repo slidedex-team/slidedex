@@ -554,12 +554,12 @@ export function startMap(data: any): () => void {
     culledAt = { tx: NaN, ty: NaN, zoom: NaN, size: "" };
     // os lugares fechados pela moderação para você: um véu com "Fechado" (em Kanto, no contorno; dentro, no mapa todo)
     const closed = new Set<string>(personal() && !lens && me.fechados ? me.fechados : []);
-    if (closed.has(view.id)) stage.append(keep(el("div", { class: "soon-veil closed-veil", style: box({ x: 0, y: 0, w: view.width, h: view.height }) }, el("span", { style: "font-size:calc(16px*var(--inv))" }, "Fechado pela moderação"))));
+    if (closed.has(view.id)) stage.append(keep(el("div", { class: "soon-veil closed-veil", style: box({ x: 0, y: 0, w: view.width, h: view.height }) }, el("span", { style: "font-size:calc(var(--fs-1)*var(--inv))" }, "Fechado pela moderação"))));
     for (const area of view.areas) {
       if (view.id !== data.region) continue;
-      if (!area.soon && closed.has(area.map)) stage.append(keep(el("div", { class: "soon-veil closed-veil", style: box(area), "data-tip": area.label + ": fechado pela moderação do servidor" }, el("span", { style: "font-size:calc(16px*var(--inv))" }, "Fechado"))));
-      if (area.soon) stage.append(keep(el("div", { class: "soon-veil", style: box(area) }, el("span", { style: "font-size:calc(16px*var(--inv))" }, area.label + ": em breve"))));
-      else stage.append(keep(el("div", { class: "area-tag", style: "left:" + (area.x + 4) + "px;top:" + (area.y + 4) + "px;font-size:calc(16px*var(--inv));padding:calc(3px*var(--inv)) calc(6px*var(--inv))" }, area.label)));
+      if (!area.soon && closed.has(area.map)) stage.append(keep(el("div", { class: "soon-veil closed-veil", style: box(area), "data-tip": area.label + ": fechado pela moderação do servidor" }, el("span", { style: "font-size:calc(var(--fs-1)*var(--inv))" }, "Fechado"))));
+      if (area.soon) stage.append(keep(el("div", { class: "soon-veil", style: box(area) }, el("span", { style: "font-size:calc(var(--fs-1)*var(--inv))" }, area.label + ": em breve"))));
+      else stage.append(keep(el("div", { class: "area-tag", style: "left:" + (area.x + 4) + "px;top:" + (area.y + 4) + "px;font-size:calc(var(--fs-1)*var(--inv));padding:calc(3px*var(--inv)) calc(6px*var(--inv))" }, area.label)));
     }
     const addMarker = (marker, index: string) => {
       const now = personal() && me.agora[view.id] && me.agora[view.id][index];

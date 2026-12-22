@@ -58,8 +58,8 @@ function Podium({ rows }: { rows: Row[] }) {
             <span className={"box mb-2 grid place-items-center bg-raised group-hover:-translate-y-1 transition-transform " + (index === 1 ? "size-24 md:size-32" : "size-20 md:size-26")}>
               <TrainerPhoto player={row} size={128} className={index === 1 ? "size-22 md:size-30" : "size-18 md:size-24"} />
             </span>
-            <span className={"w-full truncate text-center text-[16px] font-extrabold " + (row.voce ? "text-red" : "")}>{nameOf(row)}</span>
-            <span className="mb-1.5 text-[16px] text-ink-2 tnum">{row.valor}</span>
+            <span className={"w-full truncate text-center text-read font-extrabold " + (row.voce ? "text-red" : "")}>{nameOf(row)}</span>
+            <span className="mb-1.5 text-label text-ink-2 tnum">{row.valor}</span>
             <span className={"box grid w-full place-items-start justify-center rounded-b-none pt-2 " + heights[index] + " " + colors[index]}>
               <span className="pixel-2 no-shade">{row.posicao}</span>
             </span>
@@ -81,13 +81,13 @@ function List({ rows, max }: { rows: Row[]; max: number }) {
             <span className="pixel-1 text-ink-2 tnum">{row.posicao}</span>
             <Avatar player={row} size={40} />
             <span className="min-w-0">
-              <b className="block truncate text-[16px]">{nameOf(row)}</b>
-              {row.detalhe ? <small className="block truncate text-[16px] text-ink-2">{row.detalhe}</small> : null}
+              <b className="block truncate text-read">{nameOf(row)}</b>
+              {row.detalhe ? <small className="block truncate text-label text-ink-2">{row.detalhe}</small> : null}
             </span>
             <span className="meter hidden md:block" aria-hidden="true">
               <i className="bg-red" style={{ width: (max ? Math.max(3, (row.numero / max) * 100) : 0).toFixed(1) + "%" }} />
             </span>
-            <span className="text-right text-[16px] font-extrabold tnum" data-tip={row.valor}>
+            <span className="text-right text-read font-extrabold tnum" data-tip={row.valor}>
               {row.curto}
             </span>
           </Link>
@@ -105,8 +105,8 @@ function HallOfFame({ rows }: { rows: Row[] }) {
           <span className="flex items-center gap-3">
             <Avatar player={row} size={44} />
             <span className="min-w-0 flex-1">
-              <b className="block truncate text-[16px]">{row.nome}</b>
-              <span className="text-[16px] text-ink-2">{row.detalhe || row.valor}</span>
+              <b className="block truncate text-read">{row.nome}</b>
+              <span className="text-read text-ink-2">{row.detalhe || row.valor}</span>
             </span>
             <span className={"tag" + (row.posicao === 1 ? " red" : "")}>{row.posicao}º</span>
           </span>
@@ -203,7 +203,7 @@ export default function RankingPage() {
           ) : (
             <List rows={rows} max={max} />
           )}
-          <p className="mt-5 flex items-start gap-2 text-[16px] text-ink-2 [&_.i]:mt-0.5 [&_.i]:text-red">
+          <p className="mt-5 flex items-start gap-2 text-read text-ink-2 [&_.i]:mt-0.5 [&_.i]:text-red">
             <Icon name={data.aba === "chat-week" || data.aba === "season" ? "calendar" : "trophy"} />
             <span>
               {data.voce ? (
