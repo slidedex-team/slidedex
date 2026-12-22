@@ -1,3 +1,4 @@
+import { gameOf } from "../../db/saves.js";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, StringSelectMenuBuilder, type MessageActionRowComponentBuilder } from "discord.js";
 import type { Container } from "../../core/container.js";
 import { afterCommit, atomic } from "../../db/atomic.js";
@@ -12,8 +13,6 @@ import { pokemonName } from "../pokemon/presentPokemon.js";
 import { monMention } from "../pokemon/monEmoji.js";
 import { STAT_LABELS } from "../presentation/labels.js";
 import { hpBar, hpOf, partyScreenMon, STATUS_LABELS, statusBadge } from "../trainers/presentParty.js";
-import { DEFAULT_REGION, REGIONS } from "../../domain/games.js";
-import { battleRenderVersionGroup } from "../battle-render/index.js";
 import { PARTY_DESCRIPTIONS, renderPartyScreen } from "../party-render/index.js";
 import { row as pickRow, selectMenu } from "../ui/picker.js";
 import { attachment, COLORS, componentEmoji, gallery, text, v2, type V2Payload } from "../ui/v2.js";
@@ -193,10 +192,10 @@ export function pickerMon(container: Container, data: PokemonInstance, item: str
  * "Usar em qual POKéMON?"; ▲▼ movem o cursor e o botão usa no Pokémon marcado.
  */
 export async function partyPicker(container: Container, userId: string, item: string, cursor = 0, guildId: string | null = null): Promise<V2Payload> {
-  const [party, settings] = await Promise.all([container.game.party(userId), guildId ? container.guildSettings.get(guildId) : undefined]);
+  const party = await container.game.party(userId);
   const itemData = container.gameData.item(item);
   const slot = party.length ? ((Math.trunc(cursor) % party.length) + party.length) % party.length : 0;
-  const versionGroup = battleRenderVersionGroup(REGIONS[settings?.region ?? DEFAULT_REGION].spritePriority[0]);
+  const versionGroup = gameOf(userId);
   // TM/HM: "Ensinar a qual POKéMON?" com APTO!/NÃO APTO!/APRENDIDO no lugar do HP (DisplayPartyPokemonDataToTeachMove)
   const move = machineMove(container, item);
   const question = move ? "Ensinar " + moveName(container, move) + " a qual Pokémon?" : "Usar em qual Pokémon?";

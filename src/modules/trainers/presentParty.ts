@@ -1,10 +1,9 @@
+import { gameOf } from "../../db/saves.js";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, StringSelectMenuBuilder, type MessageActionRowComponentBuilder } from "discord.js";
-import { DEFAULT_REGION, REGIONS } from "../../domain/games.js";
 import { pokemonStats } from "../../domain/pokemon/stats.js";
 import type { MajorStatus, PokemonInstance } from "../../domain/pokemon/types.js";
 import type { Container } from "../../core/container.js";
 import { customId } from "../../core/interactions/types.js";
-import { battleRenderVersionGroup } from "../battle-render/index.js";
 import { renderPartyScreen, type PartyScreenMon } from "../party-render/index.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
@@ -82,12 +81,11 @@ export async function partyCard(container: Container, userId: string, ownerName:
   const { give, notice } = options;
   const moving = give ? undefined : options.swap;
   const giveItem = give ? container.gameData.item(give.item) : undefined;
-  const [party, inPc, settings] = await Promise.all([
+  const [party, inPc] = await Promise.all([
     container.game.party(userId),
     container.pokemon.boxCount(userId),
-    guildId ? container.guildSettings.get(guildId) : undefined,
   ]);
-  const versionGroup = battleRenderVersionGroup(REGIONS[settings?.region ?? DEFAULT_REGION].spritePriority[0]);
+  const versionGroup = gameOf(userId);
   const slot = party.length ? ((Math.trunc(cursor) % party.length) + party.length) % party.length : 0;
 
   const title = give ? "### " + container.emojis.item(give.item, "🤲") + " Dar " + (giveItem?.displayName ?? give.item) : "### " + container.emojis.item("poke-ball", "🔴") + " Equipe de " + ownerName;

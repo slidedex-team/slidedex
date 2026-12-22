@@ -1,3 +1,4 @@
+import { gameOf } from "../../db/saves.js";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, MessageFlags, type MessageActionRowComponentBuilder } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
 import { slashCommand } from "../../core/slash/build.js";
@@ -8,8 +9,6 @@ import { customId, defineButton } from "../../core/interactions/types.js";
 import type { Container } from "../../core/container.js";
 import type { TrainerRow } from "../../db/schema.js";
 import { formatClock, gameTime } from "../../domain/clock.js";
-import { DEFAULT_REGION, REGIONS } from "../../domain/games.js";
-import { battleRenderVersionGroup } from "../../modules/battle-render/index.js";
 import { GENDER_LABELS, trainerGender } from "../../modules/registration/flow.js";
 import { hasAllHoennMons, hasAllKantoMons, hasAllMons, renderTrainerCard, trainerCardStars } from "../../modules/trainer-card-render/index.js";
 import { attachment, COLORS, errorNotice, gallery, separator, text, v2, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
@@ -33,8 +32,7 @@ type Side = "front" | "back";
  */
 export async function trainerCardInput(container: Container, trainer: TrainerRow, name: string, guildId: string | null, side: Side, link = false): Promise<{ input: TrainerCardInput; caughtCount: number }> {
   const gender = trainerGender(trainer.gender);
-  const settings = guildId ? await container.guildSettings.get(guildId) : undefined;
-  const versionGroup = battleRenderVersionGroup(REGIONS[settings?.region ?? DEFAULT_REGION].spritePriority[0]);
+  const versionGroup = gameOf(trainer.userId);
   const dexFlags = await pokedexFlags(container, trainer.userId);
   const caught = dexFlags.caught;
   const regional = new Set<number>();

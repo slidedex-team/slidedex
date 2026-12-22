@@ -1,3 +1,4 @@
+import type { SaveRepository } from "../db/saves.js";
 import type { AppConfig } from "../config/env.js";
 import type { ClockLease } from "./clockLease.js";
 import type { BagRepository } from "../db/repositories/BagRepository.js";
@@ -49,6 +50,8 @@ export interface Container {
   battles: BattleRepository;
   teamBattles: TeamBattleRepository;
   campaigns: CampaignRepository;
+  /** O save ativo de cada pessoa (db/saves.ts). */
+  saves?: SaveRepository;
   pokedex?: PokedexRepository;
   /** Trocas e salas de minijogo guardadas no banco (sobrevivem ao reinício). */
   rooms?: RoomRepository;

@@ -1,0 +1,100 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import region from "../../commands/game/region.js";
+import type { Container } from "../../core/container.js";
+import { openDatabase } from "../../db/client.js";
+import { BagRepository } from "../../db/repositories/BagRepository.js";
+import { BattleRepository } from "../../db/repositories/BattleRepository.js";
+import { CampaignRepository } from "../../db/repositories/CampaignRepository.js";
+import { PokemonRepository } from "../../db/repositories/PokemonRepository.js";
+import { RoomRepository } from "../../db/repositories/RoomRepository.js";
+import { TeamBattleRepository } from "../../db/repositories/TeamBattleRepository.js";
+import { TrainerRepository } from "../../db/repositories/TrainerRepository.js";
+import { gameOf, regionOf, SaveRepository } from "../../db/saves.js";
+import { newGame, type CampaignState } from "../campaign/state.js";
+import { GameData } from "../gamedata/GameData.js";
+import { registerGenderButton } from "../registration/flow.js";
+import { TrainerService } from "../trainers/TrainerService.js";
+import { switchRegion } from "./switch.js";
+
+const data = await GameData.load();
+const OWNER = "123456789012345678";
+const PLAYER = "223456789012345678";
+
+type Sent = { content?: string; components: { toJSON(): unknown }[] };
+const textOf = (payload: Sent) => (payload.content ?? "") + JSON.stringify(payload.components.map((part) => part.toJSON()));
+
+async function setup() {
+  const db = await openDatabase("file::memory:");
+  const saves = new SaveRepository(db);
+  await saves.load();
+  const trainers = new TrainerRepository(db);
+  const pokemon = new PokemonRepository(db);
+  const bag = new BagRepository(db);
+  const game = new TrainerService(data, trainers, pokemon, bag);
+  const container = {
+    gameData: data, saves, trainers, pokemon, bag, game,
+    battles: new BattleRepository(db), campaigns: new CampaignRepository(db), rooms: new RoomRepository(db), teamBattles: new TeamBattleRepository(db),
+    permissions: { isOwner: (id: string) => id === OWNER },
+    config: { discord: { prefix: "." } }, logger: { info() {}, warn() {} },
+  } as unknown as Container;
+  for (const id of [OWNER, PLAYER]) await game.register(id, { trainerId: 1, secretId: 2 }, { gender: "male", clockOffset: 90 });
+  const run = async (id: string, ...args: string[]) => {
+    const replies: string[] = [];
+    const message = { author: { id, username: "ash" }, reply: async (payload: Sent) => void replies.push(textOf(payload)) };
+    await region.execute({ message, args, prefix: ".", container } as never);
+    return replies.join("\n");
+  };
+  return { container, saves, trainers, run };
+}
+
+test("região: enquanto Hoenn está fechado só o dono do bot troca, e para os outros o comando não responde", async () => {
+  const { container, run } = await setup();
+  assert.equal(await run(PLAYER, "hoenn"), "");
+  assert.match(JSON.stringify(await switchRegion(container, PLAYER, "hoenn")), /ainda não abriu/);
+  assert.equal(regionOf(PLAYER), "kanto");
+  assert.match(await run(OWNER), /jogando em \*\*Kanto\*\*/);
+});
+
+test("região: entrar em Hoenn pede menino ou menina, cria um treinador novo e não encosta no de Kanto", async () => {
+  const { container, trainers, run } = await setup();
+  await trainers.setMoney(OWNER, 77);
+  assert.match(await run(OWNER, "hoenn"), /menino ou menina/i);
+  assert.equal(gameOf(OWNER), "emerald");
+  const updates: string[] = [];
+  const click = { user: { id: OWNER, username: "ash" }, update: async (payload: Sent) => void updates.push(textOf(payload)) };
+  await registerGenderButton.execute(click as never, [OWNER, "female"], container);
+  assert.match(updates[0]!, /caminhão da mudança/);
+  const hoenn = (await trainers.find(OWNER))!;
+  assert.deepEqual([hoenn.gender, hoenn.money, hoenn.clockOffset], ["female", 3000, 90], "os 3000 do começo e a hora do save de Kanto");
+  assert.match(await run(OWNER, "kanto"), /Agora você está em \*\*Kanto\*\*/);
+  const kanto = (await trainers.find(OWNER))!;
+  assert.deepEqual([kanto.gender, kanto.money], ["male", 77]);
+  assert.equal(gameOf(OWNER), "firered-leafgreen");
+  assert.match(await run(OWNER, "hoenn"), /Agora você está em \*\*Hoenn\*\*/, "o treinador de Hoenn já existe");
+});
+
+test("região: não troca no meio de uma batalha, viagem, cena, sala ou troca", async () => {
+  const { container } = await setup();
+  const { campaigns, battles, rooms } = container;
+  const tryIt = async () => JSON.stringify(await switchRegion(container, OWNER, "hoenn"));
+  const cases: [Partial<CampaignState>, RegExp][] = [
+    [{ journey: { key: "x" } as never }, /uma viagem/],
+    [{ link: { members: [OWNER, PLAYER], mode: "trade" } as never }, /Cable Club/],
+    [{ script: {} as never }, /uma cena do jogo/],
+    [{ battle: { kind: "wild", early: false } }, /uma batalha/],
+  ];
+  for (const [part, expected] of cases) {
+    await campaigns.save(OWNER, { ...newGame(), ...part });
+    assert.match(await tryIt(), expected);
+  }
+  await campaigns.save(OWNER, newGame());
+  await battles.save({ userId: OWNER, guildId: "g", channelId: "c", messageId: null, partyIds: [], state: "{}", log: [], updatedAt: new Date() });
+  assert.match(await tryIt(), /uma batalha/);
+  await battles.delete(OWNER);
+  await rooms!.save("trade", "t1", { sides: [{ userId: PLAYER }, { userId: OWNER }] }, Date.now() + 60_000);
+  assert.match(await tryIt(), /uma troca/);
+  assert.equal(regionOf(OWNER), "kanto", "nada mudou");
+  await rooms!.delete("trade", "t1");
+  assert.deepEqual(await switchRegion(container, OWNER, "hoenn"), { region: "hoenn", started: false });
+});

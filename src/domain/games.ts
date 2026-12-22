@@ -26,6 +26,11 @@ export function regionForVersionGroup(versionGroup: SpriteVersionGroup): RegionI
   return versionGroup === "firered-leafgreen" ? "kanto" : "hoenn";
 }
 
+/** O jogo de cada região: o FireRed em Kanto e o Emerald em Hoenn. */
+export function versionGroupOf(region: RegionId): "firered-leafgreen" | "emerald" {
+  return REGIONS[region].spritePriority[0];
+}
+
 export function isSpriteVersionGroup(value: string): value is SpriteVersionGroup {
   return (SPRITE_VERSION_GROUPS as readonly string[]).includes(value);
 }
