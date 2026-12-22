@@ -1,4 +1,4 @@
-import { ButtonLink } from "../components/Button.js";
+import { ButtonLink, JoinServer } from "../components/Button.js";
 import { Feed } from "../components/Feed.js";
 import { Icon } from "../components/Icon.js";
 import { EmojiText } from "../components/Emoji.js";
@@ -151,6 +151,7 @@ function HeroPanel({ me }: { me: Me | undefined }) {
           </div>
         </div>
         <div className="mt-auto flex flex-wrap gap-2 [&>*]:max-md:flex-1">
+          <JoinServer convite={me.convite} />
           <ButtonLink href="/comandos" variant="red" game>
             Como jogar
           </ButtonLink>
@@ -248,7 +249,7 @@ export default function Inicio() {
         <p className="mt-2.5 text-read text-ink-2">
           {ready ? (
             <>
-              <b className="font-semibold text-ink">{count === 1 ? "1 pessoa jogando agora" : count + " pessoas jogando agora"}</b>
+              <b className="font-semibold text-ink">{!count ? "Ninguém jogando agora" : count === 1 ? "1 pessoa jogando agora" : count + " pessoas jogando agora"}</b>
               {mine ? ". Você está em " + mine.lugar + "." : "."}
             </>
           ) : (

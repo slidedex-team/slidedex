@@ -7,8 +7,9 @@ import messageCreate from "../../core/events/messageCreate.js";
 import { closeDatabase, openDatabase } from "../../db/client.js";
 import { AccessRepository } from "../../db/repositories/AccessRepository.js";
 import { compareSnapshots, exportSnapshot, importSnapshot } from "../../db/transfer.js";
-import { AccessList, cleanText } from "./access.js";
+import { AccessList, cleanText, inviteLink } from "./access.js";
 import { accessCommand, idsOf, isAccessAction, plainQuote } from "./commands.js";
+import { Permissions } from "../permissions/Permissions.js";
 import { WaitlistNews } from "./news.js";
 
 const OWNER = "100000000000000001";
@@ -168,4 +169,36 @@ test("teste fechado: o backup leva a lista de acesso, e um backup de antes dela 
     await closeDatabase(from);
     await closeDatabase(to);
   }
+});
+
+test(".adm convite: só um convite que vale, de um servidor com o bot, e ele sobrevive ao reinício", async () => {
+  const { container, access, repository, isOwner } = await setup();
+  const guilds = new Map([["1", {}]]);
+  const invites: Record<string, unknown> = { bom: { guild: { id: "1", name: "Kanto" }, expiresAt: null }, curto: { guild: { id: "1", name: "Kanto" }, expiresAt: new Date(NOW) }, outro: { guild: { id: "2", name: "Hoenn" } } };
+  const client = { guilds: { cache: guilds }, users: { fetch: async () => undefined }, fetchInvite: async (link: string) => invites[link.split("/").at(-1)!] ?? Promise.reject(new Error("Unknown Invite")) };
+  const run = (line: string, author = OWNER) => accessCommand(container, { author: { id: author }, client } as never, line.split(" "), NOW);
+  let changes = 0;
+  access.onChange = () => changes++;
+  assert.match((await run("convite")).text, /não mostra nenhum convite/);
+  for (const wrong of ["https://exemplo.test/bom", "discord.gg/", "https://discord.gg/vencido", "https://discord.gg/outro"]) assert.equal((await run("convite " + wrong)).ok, false, wrong);
+  assert.equal((await run("convite discord.gg/bom", TESTER)).ok, false);
+  assert.equal(await access.invite(), undefined);
+  assert.equal(changes, 0);
+  assert.match((await run("convite https://discord.com/invite/bom")).text, /Kanto/);
+  assert.equal(changes, 1, "o site recebe o convite na hora");
+  assert.equal(await new AccessList(repository, isOwner).invite(), "https://discord.gg/bom");
+  assert.match((await run("permitir " + STRANGER)).text, /Não consegui avisar por DM.*https:\/\/discord\.gg\/bom/);
+  assert.match((await run("convite https://discord.gg/curto")).text, /vence/);
+  await run("convite tirar");
+  assert.equal(await new AccessList(repository, isOwner).invite(), undefined);
+  assert.equal(inviteLink("https://discord.gg/abc?x=<script>"), undefined);
+});
+
+test("dono do app: quem pergunta junto espera a mesma resposta, e uma falha não trava a próxima", async () => {
+  const permissions = new Permissions();
+  let calls = 0;
+  const client = { application: { fetch: async () => (++calls === 1 ? Promise.reject(new Error("fora do ar")) : { owner: { id: OWNER } }) } } as never;
+  await assert.rejects(permissions.loadApplicationOwners(client));
+  await Promise.all([permissions.loadApplicationOwners(client), permissions.loadApplicationOwners(client)]);
+  assert.deepEqual([calls, permissions.ownerIds], [2, [OWNER]]);
 });

@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { BadgeIcon, Tag } from "../components/Badge.js";
-import { ButtonLink } from "../components/Button.js";
+import { ButtonLink, JoinServer } from "../components/Button.js";
 import { EmptyState } from "../components/EmptyState.js";
 import { CardGrid, Loading, Skeleton } from "../components/Skeleton.js";
 import { Icon } from "../components/Icon.js";
@@ -379,14 +379,18 @@ export function MyProfile() {
 /** Quem entrou mas ainda não começou o jogo. */
 function NoGame() {
   useTitle("Perfil");
+  const me = useMe();
   return (
     <Page>
       <EmptyState
         title="Você ainda não começou"
         action={
-          <ButtonLink href="/comandos" variant="red" icon="sparkles">
-            Como jogar
-          </ButtonLink>
+          <>
+            <JoinServer convite={me?.convite} />
+            <ButtonLink href="/comandos" variant="red" icon="sparkles">
+              Como jogar
+            </ButtonLink>
+          </>
         }
       >
         Use .cadastro num canal com o SlideDex e escolha o seu personagem. O perfil aparece aqui depois.

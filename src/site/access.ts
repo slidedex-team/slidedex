@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { SiteAccessBody } from "../modules/access/SiteAccess.js";
-import { cleanText, NAME_MAX, REASON_MAX } from "../modules/access/access.js";
+import { cleanText, inviteLink, NAME_MAX, REASON_MAX } from "../modules/access/access.js";
 
 /**
  * O acesso de uma conta no teste fechado:
@@ -32,7 +32,9 @@ export function parseAccess(body: unknown): SiteAccessBody | undefined {
   if (![input.liberados, input.fila, input.encerrados, input.banidos].every(Array.isArray)) return undefined;
   const ids = (list: unknown) => (list as unknown[]).filter((id): id is string => typeof id === "string" && ID.test(id));
   const entries = (list: unknown) => (list as unknown[]).map((entry) => (entry ?? {}) as Record<string, unknown>).filter((entry) => typeof entry.id === "string" && ID.test(entry.id));
+  const convite = inviteLink(input.convite);
   return {
+    ...(convite ? { convite } : {}),
     liberados: ids(input.liberados),
     encerrados: ids(input.encerrados),
     fila: entries(input.fila).map((entry) => ({ id: String(entry.id), numero: Number(entry.numero) || 0, em: Number(entry.em) || 0, situacao: entry.situacao === "recusado" ? "recusado" : "esperando" })),
@@ -84,6 +86,11 @@ export class AccessStore {
     for (const id of this.joined.keys()) if (this.allowed.has(id) || this.ended.has(id) || this.queue.has(id)) this.joined.delete(id);
     this.persist();
     return [...this.joined.values()].slice(0, 500);
+  }
+
+  /** O convite do servidor: só vai para quem está liberado. */
+  inviteFor(userId: string): string | undefined {
+    return this.of(userId).situacao === "liberado" ? this.list?.convite : undefined;
   }
 
   of(userId: string, now = Date.now()): Access {

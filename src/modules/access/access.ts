@@ -7,6 +7,12 @@ export const NAME_MAX = 40;
 /** O texto que a pessoa escreveu, numa linha só, sem caracteres de controle ou invisíveis e no tamanho certo. */
 export const cleanText = (value: unknown, max: number): string => (typeof value === "string" ? value.replace(/[\p{Cc}\p{Cf}\s]+/gu, " ").trim().slice(0, max) : "");
 
+/** O convite de um servidor do Discord, sempre no mesmo formato (undefined: não é um convite). */
+export function inviteLink(value: unknown): string | undefined {
+  const code = typeof value === "string" ? /^<?(?:https?:\/\/)?(?:www\.)?(?:discord\.gg|discord(?:app)?\.com\/invite)\/([\w-]{2,64})\/?>?$/i.exec(value.trim())?.[1] : undefined;
+  return code && "https://discord.gg/" + code;
+}
+
 /**
  * Quem pode usar o SlideDex no teste fechado: a tabela access_list e uma cópia em memória, porque todo comando, clique e
  * mensagem passa por aqui. Só entra quem está "allowed" (e o dono do bot, sempre). Se o banco não responder, ninguém passa.
@@ -14,6 +20,7 @@ export const cleanText = (value: unknown, max: number): string => (typeof value 
 export class AccessList {
   private readonly rows = new Map<string, AccessRow>();
   private loading: Promise<void> | undefined;
+  private inviteUrl: string | undefined;
   /** A lista mudou: o site recebe a nova na hora. */
   onChange: (() => void) | undefined;
 
@@ -23,16 +30,17 @@ export class AccessList {
   ) {}
 
   private load(): Promise<void> {
-    this.loading ??= this.repository.all().then(
-      (rows) => {
-        for (const row of rows) this.rows.set(row.userId, row);
-      },
-      (error: unknown) => {
-        this.loading = undefined;
-        throw error;
-      },
-    );
+    this.loading ??= this.read().catch((error: unknown) => {
+      this.loading = undefined;
+      throw error;
+    });
     return this.loading;
+  }
+
+  private async read(): Promise<void> {
+    const rows = await this.repository.all();
+    this.inviteUrl = await this.repository.invite();
+    for (const row of rows) this.rows.set(row.userId, row);
   }
 
   async allowed(userId: string): Promise<boolean> {
@@ -44,6 +52,19 @@ export class AccessList {
   async get(userId: string): Promise<AccessRow | undefined> {
     await this.load();
     return this.rows.get(userId);
+  }
+
+  /** O convite do servidor que o site mostra para quem foi liberado e ainda não joga. */
+  async invite(): Promise<string | undefined> {
+    await this.load();
+    return this.inviteUrl;
+  }
+
+  async setInvite(link: string | undefined): Promise<void> {
+    await this.load();
+    await this.repository.setInvite(link);
+    this.inviteUrl = link;
+    this.onChange?.();
   }
 
   /** As linhas da tabela, pela ordem de inscrição (os liberados direto, sem número, vêm antes). */

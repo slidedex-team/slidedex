@@ -113,7 +113,8 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
       if (!ctx.auth) return ok({ configurado: false, logado: false });
       if (!user) return ok({ configurado: true, logado: false });
       const record = players.get(user.id);
-      return ok({ configurado: true, logado: true, nome: user.name, avatar: avatarUrl(user), perfil: record?.name || null, mapa: record ? stateVersion(record) : START_VERSION, jogo: record ? { lugar: mapLabel(record.state.map), atualizado: record.updatedAt, menina: record.female, ...(visualOf(record) ? { visual: visualOf(record) } : {}), ...playerStatus(catalog.world, record) } : null });
+      const convite = record ? undefined : ctx.list?.inviteFor(user.id);
+      return ok({ configurado: true, logado: true, ...(convite ? { convite } : {}), nome: user.name, avatar: avatarUrl(user), perfil: record?.name || null, mapa: record ? stateVersion(record) : START_VERSION, jogo: record ? { lugar: mapLabel(record.state.map), atualizado: record.updatedAt, menina: record.female, ...(visualOf(record) ? { visual: visualOf(record) } : {}), ...playerStatus(catalog.world, record) } : null });
     }
     if (slug === "eu" && extra === "missoes" && two) {
       if (!user) return fail("Entre com o Discord.", 401);

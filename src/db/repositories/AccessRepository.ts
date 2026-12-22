@@ -1,10 +1,28 @@
 import { eq, sql } from "drizzle-orm";
 import type { Database } from "../client.js";
 import { accessList, type AccessRow } from "../schema.js";
+import { RoomRepository } from "./RoomRepository.js";
+
+const INVITE = "convite";
+const FOREVER = 100 * 365 * 86_400_000;
 
 /** A lista de quem pode usar o SlideDex no teste fechado e a waitlist. */
 export class AccessRepository {
-  constructor(private readonly db: Database) {}
+  private readonly rooms: RoomRepository;
+
+  constructor(private readonly db: Database) {
+    this.rooms = new RoomRepository(db);
+  }
+
+  /** O convite do servidor do Discord que o site mostra para quem foi liberado e ainda não joga. */
+  async invite(): Promise<string | undefined> {
+    return (await this.rooms.get<{ link: string }>("config", INVITE))?.link;
+  }
+
+  async setInvite(link: string | undefined): Promise<void> {
+    if (link) await this.rooms.save("config", INVITE, { link }, Date.now() + FOREVER);
+    else await this.rooms.delete("config", INVITE);
+  }
 
   all(): Promise<AccessRow[]> {
     return this.db.select().from(accessList);

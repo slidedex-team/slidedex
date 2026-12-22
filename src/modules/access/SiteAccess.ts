@@ -10,12 +10,15 @@ export interface SiteAccessBody {
   encerrados: string[];
   /** servidor: o id do servidor do ban, ou "*" (todos). */
   banidos: { id: string; servidor: string; ate?: number; motivo?: string }[];
+  /** O convite do servidor, para quem foi liberado e ainda não joga. */
+  convite?: string;
 }
 
 export async function siteAccessBody(access: AccessList, moderation: Moderation | undefined, ownerIds: string[], now = Date.now()): Promise<SiteAccessBody> {
-  const [rows, bans] = await Promise.all([access.list(), moderation?.allBans(now) ?? []]);
+  const [rows, bans, convite] = await Promise.all([access.list(), moderation?.allBans(now) ?? [], access.invite()]);
   const others = rows.filter((row) => !ownerIds.includes(row.userId));
   return {
+    ...(convite ? { convite } : {}),
     liberados: [...ownerIds, ...others.filter((row) => row.status === "allowed").map((row) => row.userId)],
     fila: others.flatMap((row) => (row.status === "waiting" || row.status === "refused" ? [{ id: row.userId, numero: row.number ?? 0, em: row.requestedAt?.getTime() ?? 0, situacao: row.status === "waiting" ? ("esperando" as const) : ("recusado" as const) }] : [])),
     encerrados: others.filter((row) => row.status === "removed").map((row) => row.userId),

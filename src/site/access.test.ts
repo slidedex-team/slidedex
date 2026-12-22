@@ -52,6 +52,19 @@ test("teste fechado no site: do login à waitlist, a convocação, o fim do aces
     assert.equal((await get("/mapa", session(OWNER))).status, 200);
     assert.equal((await get("/waitlist", session(TESTER))).headers.get("location"), "/");
 
+    // o convite do servidor: só para quem está liberado e ainda não joga; o que não é convite do Discord não passa
+    const me = async (id: string) => (await (await get("/api/eu", session(id))).json()) as { convite?: string };
+    assert.equal((await me(TESTER)).convite, undefined);
+    await access.setInvite("https://discord.gg/kanto");
+    await bot.push();
+    assert.equal((await me(TESTER)).convite, "https://discord.gg/kanto");
+    assert.doesNotMatch(await (await get("/waitlist", session(STRANGER))).text(), /discord\.gg/);
+    assert.doesNotMatch(await (await get("/api/waitlist", session(STRANGER))).text(), /discord\.gg/);
+    assert.match(await (await get("/api/waitlist", session(TESTER))).text(), /discord\.gg\/kanto/);
+    await access.setInvite("javascript:alert(1)");
+    await bot.push();
+    assert.equal((await me(TESTER)).convite, undefined);
+
     // de fora: as páginas vão para a waitlist; a API e as imagens do jogo dizem 403; a sessão continua
     const stranger = session(STRANGER);
     const page = await get("/mapa", stranger);

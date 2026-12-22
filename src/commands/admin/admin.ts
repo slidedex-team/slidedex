@@ -56,7 +56,7 @@ export default defineCommand({
   name: "adm",
   description: "Comandos do dono do bot (itens, dinheiro e Pokémon dos jogadores).",
   aliases: ["admin", "dono"],
-  usage: "<ver|item|dinheiro|pokemon|curar|memoria|backup|erros|uso|canais|oak|banir|desbanir|banidos|registro|acesso|permitir|remover|fila|recusar> ...",
+  usage: "<ver|item|dinheiro|pokemon|curar|memoria|backup|erros|uso|canais|oak|banir|desbanir|banidos|registro|acesso|permitir|remover|fila|recusar|convite> ...",
   async execute({ message, args, prefix, container }) {
     // os canais do servidor: o dono do bot ou quem gerencia o servidor
     if (["canais", "canal", "canals"].includes(args[0]?.trim().toLowerCase() ?? "")) {

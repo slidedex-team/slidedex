@@ -1,8 +1,9 @@
 import type { Message } from "discord.js";
 import type { Container } from "../../core/container.js";
 import type { AccessRow } from "../../db/schema.js";
+import { inviteLink, type AccessList } from "./access.js";
 
-type Action = "permitir" | "remover" | "fila" | "recusar" | "acesso" | "situacao";
+type Action = "permitir" | "remover" | "fila" | "recusar" | "acesso" | "situacao" | "convite";
 
 /** Os subcomandos da lista de acesso do .adm (e os nomes que também valem). */
 const ACTIONS: Record<string, Action> = {
@@ -20,6 +21,7 @@ const ACTIONS: Record<string, Action> = {
   autorizados: "acesso",
   situacao: "situacao",
   situação: "situacao",
+  convite: "convite",
 };
 
 export const isAccessAction = (word: string | undefined): boolean => Boolean(word && Object.hasOwn(ACTIONS, word.toLowerCase()));
@@ -38,6 +40,7 @@ export function accessUsage(prefix: string): string {
     p + "fila [página]` a waitlist, com o que cada um escreveu",
     p + "recusar <id ou @> [outros]` a pessoa vê no site que não foi convocada desta vez",
     p + "situacao <id ou @>` como está o acesso de alguém",
+    p + "convite <link>` o servidor que o site mostra para quem foi liberado e ainda não joga (`" + prefix + "adm convite tirar` desfaz)",
     p + "banir <id ou @> global [tempo] [motivo]` bane do bot e do site",
   ].join("\n");
 }
@@ -61,6 +64,27 @@ export const plainQuote = (text: string): string => text.slice(0, 160).replace(/
 async function tell(message: Message, userId: string, content: string): Promise<boolean> {
   const user = await message.client?.users.fetch(userId).catch(() => undefined);
   return Boolean(await user?.send({ content }).catch(() => undefined));
+}
+
+/** .adm convite: mostra, troca ou tira o link. O Discord confere se ele vale, e o bot precisa estar no servidor. */
+async function inviteCommand(access: AccessList, message: Message, prefix: string, value: string | undefined): Promise<{ ok: boolean; text: string }> {
+  const how = "`" + prefix + "adm convite <link>`";
+  if (!value) {
+    const current = await access.invite();
+    return { ok: true, text: current ? "🔗 O site mostra este convite para quem foi liberado e ainda não joga: " + current + "\n-# Para trocar: " + how : "O site ainda não mostra nenhum convite. Quem for liberado sem estar num servidor com o bot não tem onde jogar.\n-# Para escolher: " + how };
+  }
+  if (["tirar", "remover", "apagar"].includes(value.toLowerCase())) {
+    await access.setInvite(undefined);
+    return { ok: true, text: "🔗 O site não mostra mais o convite." };
+  }
+  const link = inviteLink(value);
+  if (!link) return { ok: false, text: "Isso não é um convite do Discord. Use " + how + ", com um link como `https://discord.gg/abc123`." };
+  const invite = await message.client.fetchInvite(link).catch(() => undefined);
+  if (!invite?.guild) return { ok: false, text: "O Discord não reconheceu esse convite: ele pode ter vencido. Crie um que não expira e mande de novo." };
+  if (!message.client.guilds.cache.has(invite.guild.id)) return { ok: false, text: "O bot não está no servidor desse convite (**" + plainQuote(invite.guild.name) + "**), então ninguém conseguiria jogar lá." };
+  await access.setInvite(link);
+  const ends = invite.expiresAt ? "\n⚠️ Esse convite vence " + stamp(invite.expiresAt) + ". Prefira um que não expira." : "";
+  return { ok: true, text: "🔗 Pronto: quem for liberado e ainda não joga vê no site o botão para entrar em **" + plainQuote(invite.guild.name) + "**." + ends };
 }
 
 /** Um subcomando da lista de acesso, só do dono do bot: devolve o texto da resposta. */
@@ -91,6 +115,8 @@ export async function accessCommand(container: Container, message: Message, args
     return { ok: true, text: ["### ⏳ Waitlist (" + waiting.length + ")", ...lines, "-# " + (pages > 1 ? "Página " + page + " de " + pages + ". " : "") + "Para convocar: `" + prefix + "adm permitir <id>`."].join("\n") };
   }
 
+  if (action === "convite") return inviteCommand(access, message, prefix, rest[0]);
+
   const { ids, wrong } = idsOf(rest);
   if (!action || !ids.length || wrong.length) return { ok: false, text: (wrong.length ? "Não entendi **" + plainQuote(wrong[0]!.slice(0, 40)) + "**: use a menção ou o ID do Discord.\n" : "") + accessUsage(prefix) };
 
@@ -106,6 +132,7 @@ export async function accessCommand(container: Container, message: Message, args
   }
 
   const lines: string[] = [];
+  const invite = await access.invite();
   for (const id of ids.slice(0, MAX_IDS)) {
     const who = "<@" + id + ">";
     const before = (await access.get(id))?.status;
@@ -117,7 +144,7 @@ export async function accessCommand(container: Container, message: Message, args
       }
       await access.decide(id, "allowed", by, now);
       const sent = await tell(message, id, "🎉 **Você foi convocado para o teste do SlideDex!**\nUse `" + prefix + "cadastro` num canal com o bot para começar a sua aventura em Kanto. O site também já abriu para você: " + container.config.site.url.replace(/\/$/, ""));
-      lines.push("✅ " + who + " está liberado no bot e no site." + (sent ? " Avisei por DM." : " Não consegui avisar por DM."));
+      lines.push("✅ " + who + " está liberado no bot e no site." + (sent ? " Avisei por DM." : " Não consegui avisar por DM: a pessoa fechou as mensagens ou não está num servidor com o bot." + (invite ? " Convite: " + invite : "")));
     } else if (action === "remover") {
       if (before !== "allowed") {
         lines.push(who + " não estava liberado.");

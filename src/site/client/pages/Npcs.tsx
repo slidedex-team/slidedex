@@ -174,8 +174,8 @@ export default function Npcs() {
       </PageHeader>
       <div className="sticky top-(--head) z-5 -mx-4 mb-5 flex flex-wrap items-center gap-2.5 bg-bg/95 px-4 py-3 backdrop-blur-sm sm:mx-0 sm:px-0">
         <SearchInput value={filters.q} onChange={(value) => set("q", value)} placeholder="Buscar nome, classe, lugar ou Pokémon" className="w-full sm:w-auto sm:flex-[1_1_260px]" />
-        <Select className="min-w-0 flex-1 sm:flex-none" label="Lugar" value={filters.lugar} onChange={(value) => set("lugar", value)} options={[{ id: "", nome: "Todos os lugares" }, ...(data?.lugares ?? [])]} />
-        <Select className="min-w-0 flex-1 sm:flex-none" label="Classe de treinador" value={filters.classe} onChange={(value) => set("classe", value)} options={[{ id: "", nome: "Todas as classes" }, ...(data?.classes ?? [])]} />
+        <Select className="w-full sm:w-auto sm:min-w-0" label="Lugar" value={filters.lugar} onChange={(value) => set("lugar", value)} options={[{ id: "", nome: "Todos os lugares" }, ...(data?.lugares ?? [])]} />
+        <Select className="w-full sm:w-auto sm:min-w-0" label="Classe de treinador" value={filters.classe} onChange={(value) => set("classe", value)} options={[{ id: "", nome: "Todas as classes" }, ...(data?.classes ?? [])]} />
         {!data ? <ChipsSkeleton count={7} /> : <ChipGroup
           label="Tipo"
           className="basis-full"

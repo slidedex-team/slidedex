@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { boot } from "../boot.js";
-import { Button, ButtonLink } from "../components/Button.js";
+import { Button, ButtonLink, JoinServer } from "../components/Button.js";
 import { Spinner } from "../components/Skeleton.js";
 import { useMediaQuery } from "../hooks/useMediaQuery.js";
 import { useNow, useTitle } from "../hooks/usePage.js";
@@ -10,6 +10,8 @@ import { fetchJson } from "../hooks/useQuery.js";
 interface Reply {
   nome: string;
   avatar: string;
+  /** O servidor do Discord com o bot (só para quem foi liberado). */
+  convite?: string;
   acesso: {
     situacao: "liberado" | "fora" | "fila" | "recusado" | "encerrado" | "banido" | "conferindo";
     numero?: number;
@@ -267,7 +269,8 @@ function Called({ data }: { data: Reply }) {
         <ButtonLink href="/" data-reload="" variant="red" game>
           Entrar em Kanto
         </ButtonLink>
-        <p className="text-read text-ink-2">Para começar a jogar, use .cadastro num canal do Discord com o bot.</p>
+        <JoinServer convite={data.convite} />
+        <p className="text-read text-ink-2">{data.convite ? "O jogo roda no Discord: entre no servidor e use .cadastro num canal com o bot." : "Para começar a jogar, use .cadastro num canal do Discord com o bot."}</p>
       </div>
       <Speech pages={[data.nome + "!", "A sua própria lenda Pokémon está para começar!", "Um mundo de sonhos e aventuras com Pokémon espera por você! Vamos lá!"]} />
     </>

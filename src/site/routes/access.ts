@@ -6,7 +6,7 @@ import { json, redirect, type Reply, type Route, type SiteRequest } from "../htt
 import { DESCRIPTIONS, type PageSpec } from "./pages.js";
 
 /** O que as telas da waitlist e do ban recebem: só o que é da própria conta. */
-const view = (user: SiteUser, acesso: Access) => ({ nome: user.name, avatar: avatarUrl(user), acesso });
+const view = (user: SiteUser, acesso: Access, convite?: string) => ({ nome: user.name, avatar: avatarUrl(user), acesso, ...(convite ? { convite } : {}) });
 
 /**
  * O teste fechado: a waitlist (/waitlist), a tela de quem foi banido (/banido) e o /api/waitlist (GET: como está a conta;
@@ -35,7 +35,7 @@ export function accessRoutes(ctx: SiteContext, render: (request: SiteRequest, sp
     }
     if (!user) return json({ erro: "Entre com o Discord para entrar na waitlist.", entrar: "/entrar" }, 401);
     if (!ctx.list) return json(view(user, { situacao: "liberado" }));
-    if (request.method !== "POST") return json(view(user, ctx.list.of(user.id)));
+    if (request.method !== "POST") return json(view(user, ctx.list.of(user.id), ctx.list.inviteFor(user.id)));
     const result = ctx.list.join(user, (request.body as { motivo?: unknown } | null)?.motivo);
     return "erro" in result ? json({ erro: result.erro }, 503) : json(view(user, result));
   };

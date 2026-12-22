@@ -171,3 +171,7 @@ test("site: a casca só carrega a fonte do jogo (a outra baixa sozinha quando ap
   const preloads = [...html.matchAll(/<link rel="preload" href="([^"]+)" as="font"/g)].map((match) => match[1]!.split("?")[0]);
   assert.deepEqual(preloads, ["/fonte/frlg.ttf"]);
 });
+
+test("site: os comandos (<code>) e as teclas (<kbd>) também saem na fonte do jogo, e não na de código do Tailwind", () => {
+  assert.match(css.find((file) => file.name === "styles/components.css")!.text, /\bcode,\s*kbd\s*\{\s*font-family:\s*var\(--font-game\)/);
+});

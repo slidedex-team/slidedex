@@ -93,7 +93,7 @@ export default function Jogadores() {
   const online = (data?.treinadores ?? []).filter((trainer) => trainer.online).length;
   const header = (
     <PageHeader title="Jogadores" aside={<CommunityTabs active="jogadores" />}>
-      {data ? data.treinadores.length + (data.treinadores.length === 1 ? " treinador" : " treinadores") + " no servidor, " + online + " jogando agora." : <Skeleton className="inline-block h-[1em] w-[min(100%,26rem)] align-middle" />}
+      {data && !data.treinadores.length ? "Nenhum treinador no servidor ainda." : data ? data.treinadores.length + (data.treinadores.length === 1 ? " treinador" : " treinadores") + " no servidor, " + online + " jogando agora." : <Skeleton className="inline-block h-[1em] w-[min(100%,26rem)] align-middle" />}
     </PageHeader>
   );
   if (error)
@@ -119,7 +119,7 @@ export default function Jogadores() {
       {header}
       <div className="sticky top-(--head) z-5 -mx-4 mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 bg-bg/95 px-4 py-3 backdrop-blur-sm sm:mx-0 sm:px-0">
         <SearchInput value={filters.q} onChange={(value) => set("q", value)} placeholder="Buscar jogador" className="w-full sm:w-auto sm:flex-[1_1_260px]" />
-        <Select className="min-w-0 flex-1 sm:flex-none" label="Ordem" value={filters.ordem} onChange={(value) => set("ordem", value)} options={ORDERS} />
+        <Select className="min-w-max flex-1 sm:flex-none" label="Ordem" value={filters.ordem} onChange={(value) => set("ordem", value)} options={ORDERS} />
         <Toggle checked={filters.online === "1"} onChange={(checked) => set("online", checked ? "1" : "")}>
           Só quem está jogando
         </Toggle>
@@ -128,6 +128,8 @@ export default function Jogadores() {
         <Loading>
           <CardGrid count={9} className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3" item="h-[104px]" />
         </Loading>
+      ) : !data.treinadores.length ? (
+        <EmptyState title="Ninguém por aqui ainda">Os treinadores dos seus servidores aparecem aqui quando começam a jogar.</EmptyState>
       ) : !list.length ? (
         <EmptyState title="Ninguém encontrado" action={<button type="button" className="btn btn-ghost" onClick={clear}>Limpar filtros</button>}>
           Tente outro nome ou tire os filtros.

@@ -122,7 +122,7 @@ function MapMenu() {
           {ready ? (
             <p className="map-menu-online">
               <span className="pulse" />
-              {count === 1 ? "1 pessoa jogando agora" : count + " pessoas jogando agora"}
+              {!count ? "Ninguém jogando agora" : count === 1 ? "1 pessoa jogando agora" : count + " pessoas jogando agora"}
             </p>
           ) : null}
         </div>

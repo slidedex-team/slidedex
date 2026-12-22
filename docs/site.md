@@ -104,4 +104,5 @@ Enquanto o SlideDex não abre, só quem está na lista usa o bot e o site. A lis
 - **Site:** qualquer conta entra com o Discord. Quem não está liberado só abre a /waitlist (ou a /banido); a API e as imagens do jogo respondem 403. Sem a lista do bot, ninguém entra.
 - **Sincronia:** o bot manda a lista inteira em POST /api/bot/acesso ao ligar, a cada mudança e a cada 5 minutos. A resposta traz quem entrou na waitlist, e o bot grava e devolve o número da inscrição.
 - **Comandos do dono:** .adm acesso, permitir, remover, fila, recusar e situacao; o ban do bot e do site é o .adm banir <id> global. O ban feito só no servidor do site (DISCORD_GUILD_ID) também fecha o site.
+- **Convite:** .adm convite <link> guarda o convite do servidor (tabela rooms, config/convite). O site só o mostra para quem está liberado e ainda não joga: na convocação, no início e no perfil.
 - **Lançamento:** SLIDEDEX_ABERTO=1 no bot e no site abre para todo mundo (o site volta a pedir só que a pessoa esteja no servidor).

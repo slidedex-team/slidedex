@@ -264,8 +264,11 @@ async function main() {
     sightings.start().catch((error: unknown) => logger.warn("Não consegui ligar as aparições", error));
     container.usage?.start();
     tournaments.start().catch((error: unknown) => logger.warn("Não consegui ligar o torneio", error));
-    // só depois de conectar: aí já se sabe quem é o dono do app
-    void siteAccess?.start();
+    // a lista vai para o site já com o dono do app; sem saber quem é, vai assim mesmo e se acerta no envio seguinte
+    void permissions
+      .loadApplicationOwners(client)
+      .catch(() => undefined)
+      .then(() => siteAccess?.start());
     siteRequests?.start();
     if (feed && config.logChannelId) {
       names = async (userId) => (await client.users.fetch(userId).catch(() => undefined))?.username ?? "treinador " + userId.slice(-4);

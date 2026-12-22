@@ -26,6 +26,15 @@ export function Button({ variant, size, icon, game, children, className, ...rest
   );
 }
 
+/** Entrar no servidor do Discord em que o bot está (sem convite, nada). */
+export function JoinServer({ convite }: { convite: string | undefined }) {
+  return convite ? (
+    <ButtonLink href={convite} target="_blank" rel="noreferrer" variant="discord" icon="users" game>
+      Entrar no servidor
+    </ButtonLink>
+  ) : null;
+}
+
 export function ButtonLink({ variant, size, icon, game, children, className, ...rest }: Common & AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) {
   return (
     <a className={classes({ variant, size, game }, className)} {...rest}>
