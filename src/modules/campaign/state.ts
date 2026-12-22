@@ -32,14 +32,17 @@ export interface SceneFrame {
   text: string;
   speaker?: Speaker;
   map: string;
-  player: Position;
-  objects: (Position & { id: string; gfx: string })[];
+  /** elevation: a altura (state.player.elevation); em Hoenn ela decide se a pessoa passa por cima ou por baixo da ponte. */
+  player: Position & { elevation?: number };
+  objects: (Position & { id: string; gfx: string; elevation?: number })[];
   /** showmonpic: foto do Pokémon numa janela na tela (posição em tiles da tela do GBA). */
   monPic?: { species: number; x: number; y: number; fossil?: "kabutops" | "aerodactyl" };
   /** Blocos trocados por setmetatile no mapa atual. */
   tiles?: TileOverrides;
-  /** Como o jogador aparece: surfando na prancha ou de Bicycle. */
-  avatar?: "surf" | "bike";
+  /** Como o jogador aparece: surfando na prancha ou de Bicycle ("bike" é a Mach Bike em Hoenn); os outros são só de Hoenn. */
+  avatar?: "surf" | "bike" | "acro-bike" | "dive" | "fishing" | "field-move";
+  /** O clima de agora (setweather, coord de clima); sem ele, o do mapa. */
+  weather?: string;
   /** Caverna escura sem Flash: só o pedacinho em volta do jogador aparece. */
   dark?: boolean;
   /** showmoneybox / showcoinsbox: as caixas de dinheiro e de fichas na tela. */
@@ -378,7 +381,7 @@ export interface CampaignState {
   /** Resultado da última batalha, gravado pelo fim da batalha. */
   /** gRngValue: o LCG do jogador e o último quadro em que ele foi sincronizado (gameRng.ts). */
   rng?: { value: number; frame: number };
-  battleResult?: { victory: boolean; blackout: boolean; /** Pokémon capturado na batalha (para o apelido). */ caught?: number; /** B_OUTCOME_*: 1 venceu, 2 perdeu, 4 fugiu, 6 o selvagem fugiu, 7 capturou, 8 acabaram as Safari Balls. */ outcome?: number; /** Safari Balls que sobraram */ safariBalls?: number; /** HP e status do cão lendário no fim */ foe?: { hp: number; status: PokemonInstance["status"]; sleepTurns?: number | null } };
+  battleResult?: { victory: boolean; blackout: boolean; /** Pokémon capturado na batalha (para o apelido). */ caught?: number; /** B_OUTCOME_*: 1 venceu, 2 perdeu, 4 fugiu, 5 o jogador acabou com Teleport ou Roar, 6 o selvagem fugiu, 7 capturou, 8 acabaram as Safari Balls, 10 o selvagem acabou com Teleport ou Roar. */ outcome?: number; /** Safari Balls que sobraram */ safariBalls?: number; /** HP e status do cão lendário no fim */ foe?: { hp: number; status: PokemonInstance["status"]; sleepTurns?: number | null } };
   /** Último Pokémon recebido por givemon (para o apelido). */
   lastGiven?: number;
   /** Os recordes do Berry Crush, do Pokémon Jump e do Dodrio Berry Picking. */

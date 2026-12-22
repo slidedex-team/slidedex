@@ -1,0 +1,34 @@
+{
+  "GraniteCave_1F_Text_GetsDarkAheadHereYouGo": {
+    "en": "Hey, you.\\nIt gets awfully dark ahead.\\lIt'll be tough trying to explore.\\pThat guy who came by earlier…\\nSTEVEN, I think it was.\\pHe knew how to use FLASH, so he ought\\nto be all right, but…\\pWell, for us HIKERS, helping out those\\nthat we meet is our motto.\\pHere you go, I'll pass this on to you.",
+    "pt": "Ei, você. Mais à frente fica bem\\nescuro. Vai ser difícil explorar.\\pAquele cara que passou aqui\\nantes… Steven, acho que era.\\pEle sabia usar o Flash, então\\ndeve estar bem, mas…\\pBom, para nós, alpinistas,\\najudar quem a gente encontra\\lé o nosso lema.\\pTome, vou passar isto para você."
+  },
+  "GraniteCave_1F_Text_ExplainFlash": {
+    "en": "Teach that hidden move FLASH to\\na POKéMON and use it.\\pIt lights up even the inky darkness\\nof caves.\\pBut, to use it, you need the GYM BADGE\\nfrom DEWFORD's POKéMON GYM.",
+    "pt": "Ensine esse golpe secreto,\\nFlash, a um Pokémon e use.\\pEle ilumina até a escuridão mais\\nprofunda das cavernas.\\pMas, para usar, você precisa\\nda Insígnia do Ginásio\\lPokémon de Dewford."
+  },
+  "GraniteCave_StevensRoom_Text_ImStevenLetterForMe": {
+    "en": "My name is STEVEN.\\pI'm interested in rare stones,\\nso I travel here and there.\\pOh?\\nA LETTER for me?",
+    "pt": "Meu nome é Steven.\\pEu me interesso por pedras\\nraras, então viajo por aí.\\pAh? Uma carta para mim?"
+  },
+  "GraniteCave_StevensRoom_Text_ThankYouTakeThis": {
+    "en": "STEVEN: Okay, thank you.\\pYou went through all this trouble to\\ndeliver that. I need to thank you.\\pLet me see…\\nI'll give you this TM.\\pIt contains my favorite move,\\nSTEEL WING.",
+    "pt": "Steven: Certo, obrigado.\\pVocê teve todo este trabalho para me\\nentregar isto. Preciso te agradecer.\\pDeixe-me ver… Vou te dar esta TM.\\pEla contém o meu golpe\\nfavorito, Steel Wing."
+  },
+  "GraniteCave_StevensRoom_Text_CouldBecomeChampionLetsRegister": {
+    "en": "STEVEN: Your POKéMON appear quite\\ncapable.\\pIf you keep training, you could even\\nbecome the CHAMPION of the POKéMON\\lLEAGUE one day. That's what I think.\\pI know, since we've gotten to know each\\nother, let's register one another in\\lour POKéNAVS.\\p… … … … … …",
+    "pt": "Steven: Os seus Pokémon\\nparecem muito capazes.\\pSe continuar treinando, um dia\\nvocê pode até chegar a Campeão da\\lLiga Pokémon. É o que eu acho.\\pJá sei: agora que nos conhecemos,\\nvamos registrar um ao outro\\lnos nossos PokéNavs.\\p… … … … … …"
+  },
+  "GraniteCave_StevensRoom_Text_RegisteredSteven": {
+    "en": "Registered STEVEN\\nin the POKéNAV.",
+    "pt": "Steven foi registrado no PokéNav."
+  },
+  "GraniteCave_StevensRoom_Text_IveGotToHurryAlong": {
+    "en": "Now, I've got to hurry along.",
+    "pt": "Agora preciso me apressar."
+  },
+  "GraniteCave_StevensRoom_Text_OhBagIsFull": {
+    "en": "Oh, your BAG is full…\\nThat's too bad, then.",
+    "pt": "Ah, a sua Mochila está cheia…\\nQue pena, então."
+  }
+}

@@ -1,0 +1,250 @@
+{
+  "BerryBlender_Text_BlendWithTheBlendMaster": {
+    "en": "BLEND MASTER: Indeed I am!\\nThe BLEND MASTER am I!\\pBlend with me, and you shall witness\\nthe mastery I bring to blending!",
+    "pt": "Blend Master: Sou eu, de fato!\\nO Blend Master sou eu!\\pMisture comigo e você vai\\ntestemunhar a maestria que eu trago\\là arte de misturar!"
+  },
+  "BerryBlender_Text_SeeMyMasteryInAction": {
+    "en": "BLEND MASTER: Hmmm! So, you wish to\\nsee my mastery in action?",
+    "pt": "Blend Master: Hmmm! Então você\\ndeseja ver a minha maestria em ação?"
+  },
+  "BerryBlender_Text_TooBusyNowIsee": {
+    "en": "Hmmm!\\pSo, you are too busy now, I see!\\pBut fear not!\\nI shall be here all day!\\lHurry back from your errand!",
+    "pt": "Hmmm!\\pEntão você está sem tempo agora,\\nentendo!\\pMas não tema!\\nEstarei aqui o dia todo!\\lVolte logo dos seus afazeres!"
+  },
+  "BerryBlender_Text_BlendMasterNoBerries": {
+    "en": "Hmmm!\\pYou haven't got a single BERRY!\\pI shall be here all day!\\nHurry back with some BERRIES!",
+    "pt": "Hmmm!\\pVocê não tem nenhuma Berry!\\pEstarei aqui o dia todo!\\nVolte logo com algumas Berries!"
+  },
+  "BerryBlender_Text_BlendMasterKnowHowToMakePokeblocks": {
+    "en": "Of course!\\nOf course!\\pIncidentally…\\nYou do know how to blend {POKEBLOCK}S\\lfrom BERRIES?",
+    "pt": "Mas é claro!\\nMas é claro!\\pA propósito…\\nVocê sabe fazer {POKEBLOCK}s com Berries, não\\lsabe?"
+  },
+  "BerryBlender_Text_BlendMasterExplainBerryBlending": {
+    "en": "Hmmm!\\pAh, but it is a simple process!\\pWhen the BLENDER's arrow comes to\\nyour marker, just press the A Button.\\pThat's all you have to do.\\pWhen you see how precisely I press\\nthe A Button, you will understand.",
+    "pt": "Hmmm!\\pAh, mas o processo é simples!\\pQuando a seta do Berry Blender\\nchegar à sua marca, é só apertar o\\lbotão.\\pÉ só isso que você precisa fazer.\\pQuando vir a precisão com que eu\\naperto o botão, você vai entender."
+  },
+  "BerryBlender_Text_BlendMasterLetsBerryBlender": {
+    "en": "Fine!\\pLet's get started, then!\\pAll together with the BLEND MASTER,\\nlet's BERRY BLENDER!",
+    "pt": "Ótimo!\\pEntão vamos começar!\\pTodos juntos com o Blend Master:\\nvamos de Berry Blender!"
+  },
+  "BerryBlender_Text_BlendMasterNoPokeblockCase": {
+    "en": "Hmmm!\\pYou don't appear to have gotten\\nthe {POKEBLOCK} CASE!\\pI shall be here all day!\\nObtain the {POKEBLOCK} CASE and hurry back!",
+    "pt": "Hmmm!\\pParece que você ainda não conseguiu\\no {POKEBLOCK} Case!\\pEstarei aqui o dia todo!\\nConsiga o {POKEBLOCK} Case e volte logo!"
+  },
+  "BerryBlender_Text_BlendMasterPokeblockCaseFull": {
+    "en": "Hmmm!\\pYour {POKEBLOCK} CASE appears to be full!\\pI shall be here all day!\\nUse some {POKEBLOCK}S and hurry back!",
+    "pt": "Hmmm!\\pParece que o seu {POKEBLOCK} Case está cheio!\\pEstarei aqui o dia todo!\\nUse alguns {POKEBLOCK}s e volte logo!"
+  },
+  "BerryBlender_Text_WhoaAwesome": {
+    "en": "Whoa!\\nAwesome!",
+    "pt": "Uau!\\nQue demais!"
+  },
+  "BerryBlender_Text_WickedlyFast": {
+    "en": "Wickedly fast!",
+    "pt": "Que velocidade incrível!"
+  },
+  "BerryBlender_Text_WhatAnExpert": {
+    "en": "What an expert!",
+    "pt": "Que especialista!"
+  },
+  "BerryBlender_Text_MadeAmazingPokeblocksWithMaster": {
+    "en": "When I blended with the MASTER,\\nwe made amazing {POKEBLOCK}S!",
+    "pt": "Quando misturei com o mestre,\\nfizemos {POKEBLOCK}s incríveis!"
+  },
+  "BerryBlender_Text_QualitiesOfBlendMaster": {
+    "en": "Eyes that track the arrow with\\nmachinelike intensity…\\pA hand that taps the A Button\\nwith clockwork-like precision…\\pPossessing these qualities makes\\nthe BLEND MASTER truly great.",
+    "pt": "Olhos que acompanham a seta com a\\nintensidade de uma máquina…\\pUma mão que aperta o botão com a\\nprecisão de um relógio…\\pSão essas qualidades que fazem do\\nBlend Master alguém realmente\\lgrandioso."
+  },
+  "BerryBlender_Text_MasterWorksOnSkillsInMountains": {
+    "en": "The BLEND MASTER's supposed to work\\non his skills deep in the mountains.\\pSometimes, he comes to LILYCOVE\\nto blend BERRIES all day long.",
+    "pt": "Dizem que o Blend Master treina as\\nsuas habilidades no fundo das\\lmontanhas.\\pÀs vezes, ele vem a Lilycove\\nmisturar Berries o dia inteiro."
+  },
+  "BerryBlender_Text_WantToMakePokeblocks": {
+    "en": "Oh? Did you want to make some {POKEBLOCK}S\\nwith this old-timer?",
+    "pt": "Hã? Você quer fazer uns {POKEBLOCK}s com este\\nvelhinho?"
+  },
+  "BerryBlender_Text_Excellent": {
+    "en": "Excellent!",
+    "pt": "Excelente!"
+  },
+  "BerryBlender_Text_MadeOldTimerSad": {
+    "en": "Oh…\\nYou've made this old-timer sad…",
+    "pt": "Oh…\\nVocê deixou este velhinho triste…"
+  },
+  "BerryBlender_Text_KnowHowToMakePokeblocks": {
+    "en": "Do you know how to make a {POKEBLOCK}?",
+    "pt": "Você sabe como se faz um {POKEBLOCK}?"
+  },
+  "BerryBlender_Text_LetsBerryBlender": {
+    "en": "Let's get started, then!\\pLet's BERRY BLENDER!",
+    "pt": "Então vamos começar!\\pVamos de Berry Blender!"
+  },
+  "BerryBlender_Text_ExplainBerryBlending": {
+    "en": "Okay, a little explanation, then.\\pOh, don't worry, it's quite simple.\\pWhen the BLENDER's arrow comes to\\nyour marker, just press the A Button.\\pThat's all you have to do.\\nYou'll see how easy it is when you try.",
+    "pt": "Certo, então vai uma pequena\\nexplicação.\\pAh, não se preocupe, é bem simples.\\pQuando a seta do Berry Blender\\nchegar à sua marca, é só apertar o\\lbotão.\\pÉ só isso que você precisa fazer.\\nVocê vai ver como é fácil quando\\ltentar."
+  },
+  "BerryBlender_Text_DontHaveAnyBerries": {
+    "en": "Oh?\\nYou don't have any BERRIES?\\pIf you don't have any BERRIES,\\nyou can't make any {POKEBLOCK}S.",
+    "pt": "Hã?\\nVocê não tem nenhuma Berry?\\pSem Berries, não dá para fazer {POKEBLOCK}s."
+  },
+  "BerryBlender_Text_CanHaveOneOfMyBerries": {
+    "en": "Well, that won't do at all now, will it?\\pIf you don't mind leftovers, you can\\nhave one of my BERRIES.\\pThat way, we could make some {POKEBLOCK}S\\ntogether using the BERRY BLENDER.",
+    "pt": "Bom, assim não dá, não é?\\pSe não se importar com sobras, pode\\nficar com uma das minhas Berries.\\pAssim a gente pode fazer uns {POKEBLOCK}s\\njuntos com o Berry Blender."
+  },
+  "BerryBlender_Text_DontHaveAnyBerriesToSpare": {
+    "en": "If I had some BERRIES left over,\\nI'd gladly give you one…\\pBut, I don't have any to spare today.\\nWe'll have to do this another time.",
+    "pt": "Se eu tivesse alguma Berry sobrando,\\nte daria uma com prazer…\\pMas hoje não tenho nenhuma sobrando.\\nVai ter que ficar para outra vez."
+  },
+  "BerryBlender_Text_PokeblockCaseIsFull": {
+    "en": "But your {POKEBLOCK} CASE is full.\\pYou should use some {POKEBLOCK}S before\\nyou come see me again.",
+    "pt": "Mas o seu {POKEBLOCK} Case está cheio.\\pÉ melhor usar alguns {POKEBLOCK}s antes de vir\\nme ver de novo."
+  },
+  "BerryBlender_Text_DontHavePokeblockCase": {
+    "en": "But you don't have a {POKEBLOCK} CASE.\\pYou should get a {POKEBLOCK} CASE and then\\ncome see me.",
+    "pt": "Mas você não tem um {POKEBLOCK} Case.\\pÉ melhor conseguir um {POKEBLOCK} Case e depois\\nvir me ver."
+  },
+  "BerryBlender_Text_LetsGetBlendingAlready": {
+    "en": "Let's get blending already!",
+    "pt": "Vamos misturar logo!"
+  },
+  "BerryBlender_Text_WhatKindOfPokeblockWillIGet": {
+    "en": "I wonder what kind of {POKEBLOCK} I'll get?\\nThis is so exciting!",
+    "pt": "Que tipo de {POKEBLOCK} será que eu vou ganhar?\\nQue emoção!"
+  },
+  "BerryBlender_Text_WantToBlendPokeblocksWithUs": {
+    "en": "Hi, there! Did you want to blend some\\n{POKEBLOCK}S with us?",
+    "pt": "Oi! Quer misturar uns {POKEBLOCK}s com a gente?"
+  },
+  "BerryBlender_Text_Okay": {
+    "en": "Okay!",
+    "pt": "Tá bom!"
+  },
+  "BerryBlender_Text_ThatsTooBad": {
+    "en": "That's too bad…\\pBut we'll always be around whenever\\nyou get the urge to blend!",
+    "pt": "Que pena…\\pMas a gente vai estar sempre por\\naqui quando der vontade de misturar!"
+  },
+  "BerryBlender_Text_KnowHowToMakePokeblocks2": {
+    "en": "Of course, you do know how to\\nblend {POKEBLOCK}S, don't you?",
+    "pt": "Você sabe fazer {POKEBLOCK}s, é claro, não\\nsabe?"
+  },
+  "BerryBlender_Text_LetsBerryBlender2": {
+    "en": "Let's get started, then!\\pLet's BERRY BLENDER!",
+    "pt": "Então vamos começar!\\pVamos de Berry Blender!"
+  },
+  "BerryBlender_Text_ExplainBerryBlending2": {
+    "en": "Okay!\\nLet me explain it to you!\\pWhen the spinning BLENDER's arrow\\nreaches your marker, just press\\lthe A Button.\\pThat's all it takes.\\nPretty easy, don't you think?",
+    "pt": "Tá bom!\\nDeixa que eu explico!\\pQuando a seta do Berry Blender\\nchegar à sua marca, é só apertar o\\lbotão.\\pÉ só isso.\\nBem fácil, não acha?"
+  },
+  "BerryBlender_Text_DontHaveAnyBerries2": {
+    "en": "Oh, but wait a second here…\\nYou don't have any BERRIES.\\pYou can't make any {POKEBLOCK}S without\\nBERRIES…\\pWe'll always be around whenever you\\nget hold of some BERRIES to blend.",
+    "pt": "Ah, mas espere um segundo…\\nVocê não tem nenhuma Berry.\\pSem Berries, não dá para fazer {POKEBLOCK}s…\\pA gente vai estar sempre por aqui\\nquando você conseguir umas Berries\\lpara misturar."
+  },
+  "BerryBlender_Text_PokeblockCaseIsFull2": {
+    "en": "Oh, but wait a second here…\\nYour {POKEBLOCK} CASE is full.\\pYou should use some {POKEBLOCK}S and\\nthen come back.",
+    "pt": "Ah, mas espere um segundo…\\nO seu {POKEBLOCK} Case está cheio.\\pÉ melhor usar alguns {POKEBLOCK}s e depois\\nvoltar."
+  },
+  "BerryBlender_Text_DontHavePokeblockCase2": {
+    "en": "Oh, but wait a second here…\\nYou don't have a {POKEBLOCK} CASE.\\pYou should get a {POKEBLOCK} CASE and\\nthen come back.",
+    "pt": "Ah, mas espere um segundo…\\nVocê não tem um {POKEBLOCK} Case.\\pÉ melhor conseguir um {POKEBLOCK} Case e depois\\nvoltar."
+  },
+  "BerryBlender_Text_MakePokeblocksWithOurGroup": {
+    "en": "Oh, hello! Did you want to make some\\n{POKEBLOCK}S with our little group?",
+    "pt": "Ah, olá! Quer fazer uns {POKEBLOCK}s com o\\nnosso grupinho?"
+  },
+  "BerryBlender_Text_OhDear": {
+    "en": "Oh, dear!",
+    "pt": "Minha nossa!"
+  },
+  "BerryBlender_Text_LeftUsInShock": {
+    "en": "Oh, dear me…\\pYou've left us in shock!",
+    "pt": "Minha nossa…\\pVocê nos deixou em choque!"
+  },
+  "BerryBlender_Text_KnowHowToMakePokeblocks3": {
+    "en": "Naturally, you know how to make\\n{POKEBLOCK}S, don't you?",
+    "pt": "Naturalmente, você sabe fazer {POKEBLOCK}s, não\\nsabe?"
+  },
+  "BerryBlender_Text_LetsBerryBlender3": {
+    "en": "Okay, dear!\\nLet's get started!\\pLet's BERRY BLENDER!",
+    "pt": "Muito bem, meu bem!\\nVamos começar!\\pVamos de Berry Blender!"
+  },
+  "BerryBlender_Text_ExplainBerryBlending3": {
+    "en": "Oh, dear!\\pThen, I'll explain it to you nicely.\\pWhen the BLENDER's arrow spins to\\nyour marker, press the A Button.\\pThat's all it takes.\\nIsn't it simple?",
+    "pt": "Minha nossa!\\pEntão eu explico direitinho para\\nvocê.\\pQuando a seta do Berry Blender\\nchegar à sua marca, aperte o botão.\\pÉ só isso.\\nNão é simples?"
+  },
+  "BerryBlender_Text_DontHaveAnyBerries3": {
+    "en": "You don't have any BERRIES,\\ndo you?\\pIf you don't have any BERRIES,\\nyou can't make any {POKEBLOCK}S.\\pWe'll always be making {POKEBLOCK}S here,\\nso let's make some together when\\lyou get a BERRY or two.",
+    "pt": "Você não tem nenhuma Berry, não é?\\pSem Berries, não dá para fazer {POKEBLOCK}s.\\pVamos estar sempre aqui fazendo {POKEBLOCK}s,\\nentão vamos fazer alguns juntos\\lquando você conseguir uma ou duas\\lBerries."
+  },
+  "BerryBlender_Text_PokeblockCaseIsFull3": {
+    "en": "Your {POKEBLOCK} CASE is full,\\nit looks like.\\pYou should use some {POKEBLOCK}S up\\nand then come back.",
+    "pt": "O seu {POKEBLOCK} Case está cheio, pelo jeito.\\pÉ melhor usar alguns {POKEBLOCK}s e depois\\nvoltar."
+  },
+  "BerryBlender_Text_DontHavePokeblockCase3": {
+    "en": "You haven't gotten a {POKEBLOCK} CASE\\nyet, it looks like.\\pYou need to get a {POKEBLOCK} CASE before\\nyou come back.",
+    "pt": "Você ainda não tem um {POKEBLOCK} Case, pelo\\njeito.\\pVocê precisa conseguir um {POKEBLOCK} Case\\nantes de voltar."
+  },
+  "BerryBlender_Text_SetNewBlenderRecord": {
+    "en": "Okay! Today's going to be the day that\\nI set a new BLENDER speed record!",
+    "pt": "Beleza! Hoje vai ser o dia em que eu\\nvou bater um novo recorde de\\lvelocidade no Berry Blender!"
+  },
+  "BerryBlender_Text_LookGoodAtBlendingJoinUs": {
+    "en": "Oh, dear!\\nYou look as if you're good at blending.\\lWould you like to join us?",
+    "pt": "Minha nossa!\\nVocê tem cara de quem mistura bem.\\lQuer se juntar a nós?"
+  },
+  "BerryBlender_Text_MakeDeliciousPokeblocks": {
+    "en": "I'm going to make delicious {POKEBLOCK}S\\nand make my POKéMON cuter.",
+    "pt": "Vou fazer {POKEBLOCK}s deliciosos e deixar o\\nmeu Pokémon mais fofo."
+  },
+  "BerryBlender_Text_SaveGameBeforeBerryBlenderLink": {
+    "en": "{POKEBLOCK}S will be made with your friends \\nfrom BERRIES in the BERRY BLENDER.\\pIs it okay to save the game before\\nlinking with your friends?",
+    "pt": "Vocês vão fazer {POKEBLOCK}s com Berries no\\nBerry Blender, entre amigos.\\pTudo bem salvar o jogo antes de se\\nconectar com os seus amigos?"
+  },
+  "BerryBlender_Text_SearchingForFriends": {
+    "en": "Searching for your friends…\\n… … B Button: Cancel",
+    "pt": "Procurando os seus amigos…\\n… … Cancelar"
+  },
+  "BerryBlender_Text_Player1Arrived": {
+    "en": "{STR_VAR_1} arrived.",
+    "pt": "{STR_VAR_1} chegou."
+  },
+  "BerryBlender_Text_Player1And2Arrived": {
+    "en": "{STR_VAR_1} and {STR_VAR_2} arrived.",
+    "pt": "{STR_VAR_1} e {STR_VAR_2} chegaram."
+  },
+  "BerryBlender_Text_AllPlayersArrived": {
+    "en": "{STR_VAR_1}, {STR_VAR_2}, and\\n{STR_VAR_3} arrived.",
+    "pt": "{STR_VAR_1}, {STR_VAR_2} e {STR_VAR_3}\\nchegaram."
+  },
+  "BerryBlender_Text_NoBerriesLink": {
+    "en": "You have no BERRIES.\\nThe BERRY BLENDER can't be used.",
+    "pt": "Você não tem Berries.\\nNão dá para usar o Berry Blender."
+  },
+  "BerryBlender_Text_PokeblockCaseIsFullLink": {
+    "en": "Your {POKEBLOCK} CASE is full.\\nThe BERRY BLENDER can't be used.",
+    "pt": "O seu {POKEBLOCK} Case está cheio.\\nNão dá para usar o Berry Blender."
+  },
+  "BerryBlender_Text_DontHavePokeblockCaseLink": {
+    "en": "You don't have a {POKEBLOCK} CASE.\\nThe BERRY BLENDER can't be used.",
+    "pt": "Você não tem um {POKEBLOCK} Case.\\nNão dá para usar o Berry Blender."
+  },
+  "BerryBlender_Text_LoveMakingPokeblocks": {
+    "en": "I love making {POKEBLOCK}S.\\pI always have some BERRIES with me.",
+    "pt": "Eu adoro fazer {POKEBLOCK}s.\\pSempre ando com algumas Berries."
+  },
+  "BerryBlender_Text_MakePokeblocksUsingBerryBlender": {
+    "en": "If you'd like, we could make some\\n{POKEBLOCK}S together using the\\lBERRY BLENDER.",
+    "pt": "Se quiser, a gente pode fazer uns {POKEBLOCK}s\\njuntos com o Berry Blender."
+  },
+  "BerryBlender_Text_DontHaveAnyBerriesHaveOne": {
+    "en": "Oh?\\nYou don't have any BERRIES?\\pWell, that won't do at all now, will it?\\pIf you don't mind leftovers, you can\\nhave one of my BERRIES.",
+    "pt": "Hã?\\nVocê não tem nenhuma Berry?\\pBom, assim não dá, não é?\\pSe não se importar com sobras, pode\\nficar com uma das minhas Berries."
+  },
+  "BerryBlender_Text_UseItToMakePokeblocksTogether": {
+    "en": "We'll use it to make {POKEBLOCK}S together\\nusing the BERRY BLENDER.",
+    "pt": "Vamos usá-la para fazer {POKEBLOCK}s juntos com\\no Berry Blender."
+  },
+  "BerryBlender_Text_DontHaveAnyBerriesNoneToSpare": {
+    "en": "Oh?\\nYou don't have any BERRIES?\\pIf I had some left over, I'd gladly\\ngive you one…\\pBut, I don't have any to spare today.\\nSorry about that.",
+    "pt": "Hã?\\nVocê não tem nenhuma Berry?\\pSe eu tivesse alguma sobrando, te\\ndaria uma com prazer…\\pMas hoje não tenho nenhuma sobrando.\\nDesculpe."
+  }
+}

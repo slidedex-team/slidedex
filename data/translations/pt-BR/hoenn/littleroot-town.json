@@ -1,0 +1,482 @@
+{
+  "InsideOfTruck_Text_BoxPrintedWithMonLogo": {
+    "en": "The box is printed with a POKéMON logo.\\pIt's a POKéMON brand moving and\\ndelivery service.",
+    "pt": "A caixa tem o logotipo do Pokémon.\\pÉ de uma empresa de mudanças e\\nentregas da marca Pokémon."
+  },
+  "LittlerootTown_Text_OurNewHomeLetsGoInside": {
+    "en": "MOM: {PLAYER}, we're here, honey!\\pIt must be tiring riding with our things\\nin the moving truck.\\pWell, this is LITTLEROOT TOWN.\\pHow do you like it?\\nThis is our new home!\\pIt has a quaint feel, but it seems to be\\nan easy place to live, don't you think?\\pAnd, you get your own room, {PLAYER}!\\nLet's go inside.",
+    "pt": "Mãe: {PLAYER}, chegamos, meu bem!\\pDeve ser cansativo viajar no\\ncaminhão de mudança junto com\\las nossas coisas.\\pBom, esta é Littleroot Town.\\pO que achou? Aqui é a nossa\\ncasa nova!\\pA cidade tem um ar pitoresco,\\nmas parece um lugar fácil de\\lviver, não acha?\\pE você vai ter o seu próprio\\nquarto, {PLAYER}! Vamos entrar."
+  },
+  "LittlerootTown_Text_WaitPlayer": {
+    "en": "MOM: Wait, {PLAYER}!",
+    "pt": "Mãe: Espere, {PLAYER}!"
+  },
+  "LittlerootTown_Text_WearTheseRunningShoes": {
+    "en": "MOM: {PLAYER}! {PLAYER}! Did you\\nintroduce yourself to PROF. BIRCH?\\pOh! What an adorable POKéMON!\\nYou got it from PROF. BIRCH. How nice!\\pYou're your father's child, all right.\\nYou look good together with POKéMON!\\pHere, honey! If you're going out on an\\nadventure, wear these RUNNING SHOES.\\pThey'll put a zip in your step!",
+    "pt": "Mãe: {PLAYER}! {PLAYER}! Já se\\napresentou ao Prof. Birch?\\pAh! Que Pokémon mais adorável!\\nFoi o Prof. Birch que te\\ldeu? Que gentileza!\\pVocê puxou mesmo ao seu pai. Fica\\nmuito bem ao lado de um Pokémon!\\pTome, meu bem! Se vai sair numa\\naventura, use estes Running Shoes.\\pEles vão te dar mais velocidade!"
+  },
+  "LittlerootTown_Text_SwitchShoesWithRunningShoes": {
+    "en": "{PLAYER} switched shoes with the\\nRUNNING SHOES.",
+    "pt": "{PLAYER} trocou de sapatos e\\ncalçou os Running Shoes."
+  },
+  "LittlerootTown_Text_ExplainRunningShoes": {
+    "en": "MOM: {PLAYER}, those shoes came with\\ninstructions.\\p“Press the B Button while wearing these\\nRUNNING SHOES to run extra-fast!\\p“Slip on these RUNNING SHOES and race\\nin the great outdoors!”",
+    "pt": "Mãe: {PLAYER}, esses sapatos\\nvieram com um manual.\\p\"Com estes Running Shoes, você\\ncorre bem mais rápido!\\p\"Calce os Running Shoes e saia\\ncorrendo ao ar livre!\""
+  },
+  "LittlerootTown_Text_ComeHomeIfAnythingHappens": {
+    "en": "… … … … … … … …\\n… … … … … … … …\\pTo think that you have your very own\\nPOKéMON now…\\lYour father will be overjoyed.\\p…But please be careful.\\nIf anything happens, you can come home.\\pGo on, go get them, honey!",
+    "pt": "… … … … … … … … … … … … … … … …\\pE pensar que agora você tem\\no seu próprio Pokémon… O seu\\lpai vai ficar radiante.\\p…Mas tome cuidado, por favor.\\nSe acontecer alguma coisa,\\lpode voltar para casa.\\pVai lá, meu bem, mostre do\\nque é capaz!"
+  },
+  "LittlerootTown_Text_CanUsePCToStoreItems": {
+    "en": "If you use a PC, you can store items\\nand POKéMON.\\pThe power of science is staggering!",
+    "pt": "Usando um PC, você pode guardar\\nitens e Pokémon.\\pO poder da ciência é impressionante!"
+  },
+  "LittlerootTown_Text_BirchSpendsDaysInLab": {
+    "en": "PROF. BIRCH spends days in his LAB\\nstudying, then he'll suddenly go out in\\lthe wild to do more research…\\pWhen does PROF. BIRCH spend time\\nat home?",
+    "pt": "O Prof. Birch passa dias estudando\\nno laboratório e, de repente, sai\\lpela natureza para pesquisar mais…\\pQuando é que o Prof. Birch\\nfica em casa?"
+  },
+  "LittlerootTown_Text_IfYouGoInGrassPokemonWillJumpOut": {
+    "en": "Um, um, um!\\pIf you go outside and go in the grass,\\nwild POKéMON will jump out!",
+    "pt": "Ei, ei, ei!\\pSe você sair da cidade e entrar\\nna grama, Pokémon selvagens vão\\lpular em cima de você!"
+  },
+  "LittlerootTown_Text_DangerousIfYouDontHavePokemon": {
+    "en": "It's dangerous if you don't have\\nyour own POKéMON.",
+    "pt": "É perigoso sem ter o seu\\npróprio Pokémon."
+  },
+  "LittlerootTown_Text_CanYouGoSeeWhatsHappening": {
+    "en": "Um, hi!\\pThere are scary POKéMON outside!\\nI can hear their cries!\\pI want to go see what's going on,\\nbut I don't have any POKéMON…\\pCan you go see what's happening\\nfor me?",
+    "pt": "Ei, oi!\\pTem Pokémon assustadores lá fora!\\nDá para ouvir os gritos deles!\\pQueria ir ver o que está\\nacontecendo, mas não tenho\\lnenhum Pokémon…\\pVocê pode ir ver o que está\\nacontecendo por mim?"
+  },
+  "LittlerootTown_Text_YouSavedBirch": {
+    "en": "You saved PROF. BIRCH!\\nI'm so glad!",
+    "pt": "Você salvou o Prof. Birch!\\nQue alívio!"
+  },
+  "LittlerootTown_Text_GoodLuckCatchingPokemon": {
+    "en": "Are you going to catch POKéMON?\\nGood luck!",
+    "pt": "Você vai capturar Pokémon?\\nBoa sorte!"
+  },
+  "LittlerootTown_Text_TownSign": {
+    "en": "LITTLEROOT TOWN\\n“A town that can't be shaded any hue.”",
+    "pt": "Littleroot Town\\n\"Uma cidade que nenhuma cor\\lconsegue tingir.\""
+  },
+  "LittlerootTown_Text_ProfBirchsLab": {
+    "en": "PROF. BIRCH'S POKéMON LAB",
+    "pt": "Laboratório Pokémon do Prof. Birch"
+  },
+  "LittlerootTown_Text_PlayersHouse": {
+    "en": "{PLAYER}'s HOUSE",
+    "pt": "Casa de {PLAYER}"
+  },
+  "LittlerootTown_Text_ProfBirchsHouse": {
+    "en": "PROF. BIRCH'S HOUSE",
+    "pt": "Casa do Prof. Birch"
+  },
+  "LittlerootTown_Text_BirchSomethingToShowYouAtLab": {
+    "en": "PROF. BIRCH: Well, well, {PLAYER}{KUN}!\\nThat was good work out there!\\pI knew there was something special\\nabout you when I first saw you,\\lbut I never expected this.\\pOh, yes. Do you still have the POKéDEX\\nI gave you?\\pI have something to show you.\\nLet's go to my LAB.",
+    "pt": "Prof. Birch: Ora, ora,\\n{PLAYER}{KUN}! Bom trabalho lá fora!\\pQuando te vi pela primeira vez,\\nsoube que você tinha algo especial,\\lmas nunca esperei tanto.\\pAh, sim. Você ainda tem a\\nPokédex que eu te dei?\\pQuero te mostrar uma coisa.\\nVamos ao meu laboratório."
+  },
+  "PlayersHouse_1F_Text_IsntItNiceInHere": {
+    "en": "MOM: See, {PLAYER}?\\nIsn't it nice in here, too?",
+    "pt": "Mãe: Viu, {PLAYER}? Aqui dentro\\ntambém é bonito, não é?"
+  },
+  "PlayersHouse_1F_Text_MoversPokemonGoSetClock": {
+    "en": "The mover's POKéMON do all the work\\nof moving us in and cleaning up after.\\lThis is so convenient!\\p{PLAYER}, your room is upstairs.\\nGo check it out, dear!\\pDAD bought you a new clock to mark\\nour move here.\\lDon't forget to set it!",
+    "pt": "Os Pokémon da empresa de\\nmudanças fazem todo o trabalho\\lde carregar as coisas e limpar\\ldepois. É tão prático!\\p{PLAYER}, o seu quarto é lá em\\ncima. Vá dar uma olhada, meu bem!\\pO papai comprou um relógio novo para\\nmarcar a nossa mudança para cá. Não\\lse esqueça de acertar a hora!"
+  },
+  "PlayersHouse_1F_Text_ArentYouInterestedInRoom": {
+    "en": "MOM: Well, {PLAYER}?\\pAren't you interested in seeing your\\nvery own room?",
+    "pt": "Mãe: E então, {PLAYER}?\\pNão quer ver o seu próprio quarto?"
+  },
+  "PlayersHouse_1F_Text_GoSetTheClock": {
+    "en": "MOM: {PLAYER}.\\pGo set the clock in your room, honey.",
+    "pt": "Mãe: {PLAYER}.\\pVá acertar o relógio do seu\\nquarto, meu bem."
+  },
+  "PlayersHouse_1F_Text_OhComeQuickly": {
+    "en": "MOM: Oh! {PLAYER}, {PLAYER}!\\nQuick! Come quickly!",
+    "pt": "Mãe: Ah! {PLAYER}, {PLAYER}!\\nRápido! Venha rápido!"
+  },
+  "PlayersHouse_1F_Text_MaybeDadWillBeOn": {
+    "en": "MOM: Look! It's PETALBURG GYM!\\nMaybe DAD will be on!",
+    "pt": "Mãe: Olhe! É o Ginásio de Petalburg!\\nQuem sabe o papai aparece!"
+  },
+  "PlayersHouse_1F_Text_ItsOverWeMissedHim": {
+    "en": "MOM: Oh… It's over.\\pI think DAD was on, but we missed him.\\nToo bad.",
+    "pt": "Mãe: Ah… Acabou.\\pAcho que o papai apareceu, mas\\na gente perdeu. Que pena."
+  },
+  "PlayersHouse_1F_Text_GoIntroduceYourselfNextDoor": {
+    "en": "Oh, yes.\\nOne of DAD's friends lives in town.\\pPROF. BIRCH is his name.\\pHe lives right next door, so you should\\ngo over and introduce yourself.",
+    "pt": "Ah, é mesmo. Um dos amigos do\\npapai mora nesta cidade.\\pO nome dele é Prof. Birch.\\pEle mora na casa ao lado, então\\nvá até lá se apresentar."
+  },
+  "PlayersHouse_1F_Text_SeeYouHoney": {
+    "en": "MOM: See you, honey!",
+    "pt": "Mãe: Até logo, meu bem!"
+  },
+  "PlayersHouse_1F_Text_DidYouMeetProfBirch": {
+    "en": "MOM: Did you introduce yourself to\\nPROF. BIRCH?",
+    "pt": "Mãe: Já se apresentou ao\\nProf. Birch?"
+  },
+  "PlayersHouse_1F_Text_YouShouldRestABit": {
+    "en": "MOM: How are you doing, {PLAYER}?\\nYou look a little tired.\\pI think you should rest a bit.",
+    "pt": "Mãe: Como você está, {PLAYER}?\\nParece que o cansaço bateu.\\pAcho melhor descansar um pouco."
+  },
+  "PlayersHouse_1F_Text_TakeCareHoney": {
+    "en": "MOM: Take care, honey!",
+    "pt": "Mãe: Se cuida, meu bem!"
+  },
+  "PlayersHouse_1F_Text_GotDadsBadgeHeresSomethingFromMom": {
+    "en": "MOM: Oh? Did DAD give you that BADGE?\\pThen here's something from your MOM!",
+    "pt": "Mãe: Hã? O papai te deu\\naquela Insígnia?\\pEntão aqui está um presente\\nda mamãe!"
+  },
+  "PlayersHouse_1F_Text_DontPushYourselfTooHard": {
+    "en": "Don't push yourself too hard, dear.\\nYou can always come home.\\pGo for it, honey!",
+    "pt": "Não exagere, meu bem. Você sempre\\npode voltar para casa.\\pVai com tudo, meu amor!"
+  },
+  "PlayersHouse_1F_Text_IsThatAPokenav": {
+    "en": "MOM: What is that, honey? A POKéNAV?\\nSomeone from DEVON gave it to you?\\pWell, honey, how about registering\\nyour mom?\\p… … …",
+    "pt": "Mãe: O que é isso, meu bem? Um\\nPokéNav? Alguém da Devon te deu?\\pBom, meu bem, que tal\\nregistrar a sua mãe?\\p… … …"
+  },
+  "PlayersHouse_1F_Text_RegisteredMom": {
+    "en": "Registered MOM\\nin the POKéNAV.",
+    "pt": "A mãe foi registrada no PokéNav."
+  },
+  "PlayersHouse_1F_Text_Vigoroth1": {
+    "en": "Fugiiiiih!",
+    "pt": "Fugiiiiih!"
+  },
+  "PlayersHouse_1F_Text_Vigoroth2": {
+    "en": "Huggoh, uggo uggo…",
+    "pt": "Huggoh, uggo uggo…"
+  },
+  "PlayersHouse_1F_Text_ReportFromPetalburgGym": {
+    "en": "INTERVIEWER: …We brought you this\\nreport from in front of PETALBURG GYM.",
+    "pt": "Entrevistadora: …Trouxemos esta\\nreportagem direto da frente do\\lGinásio de Petalburg."
+  },
+  "PlayersHouse_1F_Text_TheresAMovieOnTV": {
+    "en": "There is a movie on TV.\\pTwo men are dancing on a big piano\\nkeyboard.\\pBetter get going!",
+    "pt": "Está passando um filme na TV.\\pDois homens estão dançando nas\\nteclas de um piano gigante.\\pMelhor ir andando!"
+  },
+  "PlayersHouse_1F_Text_RunningShoesManual": {
+    "en": "It's the instruction booklet for the\\nRUNNING SHOES.\\p“Press the B Button to run while\\nwearing your RUNNING SHOES.\\p“Lace up your RUNNING SHOES and hit\\nthe road running!”",
+    "pt": "É o manual de instruções\\ndos Running Shoes.\\p\"Com os Running Shoes nos\\npés, você corre.\\p\"Amarre os cadarços dos Running\\nShoes e pé na estrada!\""
+  },
+  "PlayersHouse_1F_Text_TicketFromBrineyCameForYou": {
+    "en": "DAD: Hm?\\pHey, it's {PLAYER}!\\pIt's been a while since I saw you,\\nbut you look…stronger, somehow.\\pThat's the impression I get.\\nBut your old man hasn't given up yet!\\pOh, yes, I have something for you.\\nThis came to you from someone named\\lMR. BRINEY.",
+    "pt": "Pai: Hum?\\pEi, é {PLAYER}!\\pFaz tempo que não te vejo, mas você\\nparece… mais forte, de algum jeito.\\pÉ a impressão que eu tenho. Mas o\\nseu velho ainda não se entregou!\\pAh, sim, tenho uma coisa para você.\\nChegou de um tal de Mr. Briney."
+  },
+  "PlayersHouse_1F_Text_PortsInSlateportLilycove": {
+    "en": "DAD: Hm, a TICKET for a ferry?\\pIf I recall, there are ferry ports in\\nSLATEPORT and LILYCOVE.",
+    "pt": "Pai: Hum, um Ticket para uma balsa?\\pSe não me engano, há portos de\\nbalsa em Slateport e Lilycove."
+  },
+  "PlayersHouse_1F_Text_BetterGetBackToGym": {
+    "en": "I'd better get back to PETALBURG GYM.\\pMOM, thanks for looking after the house\\nwhile I'm away.",
+    "pt": "É melhor eu voltar para o\\nGinásio de Petalburg.\\pMãe, obrigado por cuidar da\\ncasa enquanto estou fora."
+  },
+  "PlayersHouse_1F_Text_DadShouldStayLonger": {
+    "en": "MOM: That DAD of yours…\\pHe comes home for the first time in a\\nwhile, but all he talks about is POKéMON.\\pHe should relax and stay a little longer.",
+    "pt": "Mãe: Esse seu pai…\\pVolta para casa pela primeira vez em\\ntanto tempo e só fala de Pokémon.\\pEle devia relaxar e ficar\\nmais um pouquinho."
+  },
+  "PlayersHouse_1F_Text_IsThatABreakingStory": {
+    "en": "MOM: Is that a breaking news story?",
+    "pt": "Mãe: Isso é notícia de última hora?"
+  },
+  "PlayersHouse_1F_Text_LatiEmergencyNewsFlash": {
+    "en": "We bring you this emergency\\nnews flash!\\pIn various HOENN locales, there have\\nbeen reports of a BZZT…colored\\lPOKéMON in flight.\\pThe identity of this POKéMON is\\ncurrently unknown.\\pWe now return you to the regular\\nmovie program.",
+    "pt": "Interrompemos a programação\\npara uma notícia urgente!\\pEm vários lugares de Hoenn, há\\nrelatos de um Pokémon de cor\\lBZZT… voando pelos céus.\\pA identidade desse Pokémon\\nainda é desconhecida.\\pVoltamos agora à programação\\nnormal de filmes."
+  },
+  "PlayersHouse_1F_Text_WhatColorDidTheySay": {
+    "en": "MOM: {PLAYER}, did you catch that?\\pWhat color did the announcer say\\nthat POKéMON was?",
+    "pt": "Mãe: {PLAYER}, você ouviu isso?\\pQue cor o apresentador disse\\nque aquele Pokémon tinha?"
+  },
+  "PlayersHouse_1F_Text_StillUnknownPokemon": {
+    "en": "MOM: Well, isn't that something!\\nThere are still unknown POKéMON.",
+    "pt": "Mãe: Ora, veja só! Ainda existem\\nPokémon desconhecidos."
+  },
+  "PlayersHouse_2F_Text_ClockIsStopped": {
+    "en": "The clock is stopped…\\pBetter set it and start it!",
+    "pt": "O relógio está parado…\\pMelhor acertar a hora e dar corda!"
+  },
+  "PlayersHouse_2F_Text_HowDoYouLikeYourRoom": {
+    "en": "MOM: {PLAYER}, how do you like your\\nnew room?\\pGood! Everything's put away neatly!\\pThey finished moving everything in\\ndownstairs, too.\\pPOKéMON movers are so convenient!\\pOh, you should make sure that\\neverything's all there on your desk.",
+    "pt": "Mãe: {PLAYER}, o que achou\\ndo seu quarto novo?\\pQue bom! Está tudo arrumadinho!\\pLá embaixo também já terminaram\\nde arrumar tudo.\\pOs Pokémon de mudança são\\ntão práticos!\\pAh, veja se está tudo certo\\nna sua mesa."
+  },
+  "PlayersHouse_2F_Text_Notebook": {
+    "en": "{PLAYER} flipped open the notebook.\\pADVENTURE RULE NO. 1\\nOpen the MENU with START.\\pADVENTURE RULE NO. 2\\nRecord your progress with SAVE.\\pThe remaining pages are blank…",
+    "pt": "{PLAYER} abriu o caderno.\\pRegra da aventura nº 1\\nUse .mochila, .equipe e .pokemon\\lpara ver as suas coisas.\\pRegra da aventura nº 2\\nSalve o seu progresso sempre.\\pAs outras páginas estão em branco…"
+  },
+  "Common_Text_LookCloserAtMap": {
+    "en": "{PLAYER} took a closer look at the\\nHOENN region map.",
+    "pt": "{PLAYER} olhou mais de perto o\\nmapa da região de Hoenn."
+  },
+  "PlayersHouse_2F_Text_ItsAGameCube": {
+    "en": "It's a Nintendo GameCube.\\pA Game Boy Advance is connected to\\nserve as the Controller.",
+    "pt": "É um Nintendo GameCube.\\pTem um Game Boy Advance ligado\\nnele no lugar do controle."
+  },
+  "RivalsHouse_1F_Text_OhYoureTheNewNeighbor": {
+    "en": "Oh, hello. And you are?\\p… … … … … … … … …\\n… … … … … … … … …\\pOh, you're {PLAYER}{KUN}, our new next-door\\nneighbor! Hi!\\pWe have a {STR_VAR_1} about the same\\nage as you.\\pOur {STR_VAR_1} was excited about making\\na new friend.\\pOur {STR_VAR_1} is upstairs, I think.",
+    "pt": "Ah, olá. E você é…?\\p… … … … … … … … … … … … … … … … … …\\pAh, você é {PLAYER}{KUN}, da\\nmudança aqui do lado! Oi!\\pTemos em casa {STR_VAR_1} com\\nmais ou menos a sua idade.\\pNão via a hora de fazer uma\\namizade nova!\\pAcho que está lá em cima."
+  },
+  "RivalsHouse_1F_Text_LikeChildLikeFather": {
+    "en": "Like child, like father.\\pMy husband is as wild about POKéMON\\nas our child.\\pIf he's not at his LAB, he's likely\\nscrabbling about in grassy places.",
+    "pt": "Tal pai, tal filho, como dizem.\\pMeu marido é tão louco por Pokémon\\nquanto a nossa criança.\\pSe não está no laboratório, deve\\nestar se enfiando em algum matagal."
+  },
+  "RivalsHouse_1F_Text_TooBusyToNoticeVisit": {
+    "en": "That {RIVAL}!\\pI guess our child is too busy with\\nPOKéMON to notice that you came\\lto visit, {PLAYER}{KUN}.",
+    "pt": "Ai, {RIVAL}!\\pPelo jeito, está tão entretido\\ncom os Pokémon que nem percebeu\\la sua visita, {PLAYER}{KUN}."
+  },
+  "RivalsHouse_1F_Text_WentOutToRoute103": {
+    "en": "Oh, {RIVAL} went out to ROUTE 103\\njust a little while ago.\\pLike father, like child.\\n{RIVAL} can't stay quietly at home.",
+    "pt": "Ah, {RIVAL} saiu para a Route\\n103 agora há pouco.\\pPuxou ao pai. {RIVAL} não consegue\\nficar em casa quietinho."
+  },
+  "RivalsHouse_1F_Text_ShouldGoHomeEverySoOften": {
+    "en": "I think it's wonderful for people to\\ntravel with POKéMON.\\pBut you should go home every so often\\nto let your mother know you're okay.\\pShe might not say it, but I'm sure she\\nworries about you, {PLAYER}{KUN}.",
+    "pt": "Acho maravilhoso viajar\\ncom os Pokémon.\\pMas volte para casa de vez em\\nquando, para a sua mãe saber\\lque está tudo bem.\\pEla pode até não dizer, mas\\ntenho certeza de que se preocupa\\lcom você, {PLAYER}{KUN}."
+  },
+  "RivalsHouse_1F_Text_MayWhoAreYou": {
+    "en": "Huh?\\nWho… Who are you?\\p… … … … … … … …\\n… … … … … … … …\\pOh, you're {PLAYER}{KUN}.\\nSo your move was today.\\pUm… I'm MAY.\\nGlad to meet you!\\pI…\\nI have this dream of becoming friends\\lwith POKéMON all over the world.\\pI… I heard about you, {PLAYER}{KUN}, from\\nmy dad, PROF. BIRCH.\\pI was hoping that you would be nice,\\n{PLAYER}{KUN}, and that we could be friends.\\pOh, this is silly, isn't it?\\nI… I've just met you, {PLAYER}{KUN}.\\pEheheh…\\pOh, no! I forgot!\\pI was supposed to go help Dad catch\\nsome wild POKéMON!\\p{PLAYER}{KUN}, I'll catch you later!",
+    "pt": "Hã? Quem… Quem é você?\\p… … … … … … … … … … … … … … … …\\pAh, você é {PLAYER}{KUN}. Então\\na sua mudança era hoje.\\pHum… Eu sou a May. Prazer\\nem te conhecer!\\pEu… Eu tenho o sonho de ficar amiga\\nde Pokémon do mundo inteiro.\\pEu… eu ouvi falar de você,\\n{PLAYER}{KUN}, pelo meu pai,\\lo Prof. Birch.\\pEu estava torcendo para você\\nser legal, {PLAYER}{KUN}, e\\lpara a gente virar amigo.\\pAi, que bobagem a minha, né?\\nEu… eu acabei de te conhecer,\\l{PLAYER}{KUN}.\\pEheheh…\\pAh, não! Esqueci!\\pEu ia ajudar o meu pai a capturar\\nuns Pokémon selvagens!\\p{PLAYER}{KUN}, a gente se vê depois!"
+  },
+  "RivalsHouse_1F_Text_BrendanWhoAreYou": {
+    "en": "Hey!\\nYou…\\pWho are you?\\pOh, you're {PLAYER}, aren't you?\\nMoved in next door, right?\\pI didn't know that you're a girl.\\pDad, PROF. BIRCH, said that our new\\nnext-door neighbor is a GYM LEADER's\\lkid, so I assumed you'd be a guy.\\pMy name's BRENDAN.\\nSo, hi, neighbor!\\pHuh? Hey, {PLAYER}, don't you have\\na POKéMON?\\pDo you want me to go catch you one?\\pAw, darn, I forgot…\\pI'm supposed to go help my dad catch\\nsome wild POKéMON.\\pSome other time, okay?",
+    "pt": "Ei! Você…\\pQuem é você?\\pAh, você é {PLAYER}, né? Que se\\nmudou para a casa ao lado?\\pEu não sabia que você era menina.\\pMeu pai, o Prof. Birch, disse que\\nna casa ao lado ia morar alguém\\lda família de um Líder de Ginásio,\\laí achei que fosse um garoto.\\pMeu nome é Brendan. Então,\\noi, vizinha!\\pHã? Ei, {PLAYER}, você não\\ntem um Pokémon?\\pQuer que eu capture um para você?\\pAh, droga, esqueci…\\pEu fiquei de ajudar o meu pai a\\ncapturar uns Pokémon selvagens.\\pFica para outra hora, tá?"
+  },
+  "RivalsHouse_1F_Text_DoYouHavePokemon": {
+    "en": "Hi, neighbor!\\pDo you already have your\\nown POKéMON?",
+    "pt": "Oi, gente da casa do lado!\\pVocê já tem o seu próprio Pokémon?"
+  },
+  "RivalsHouse_2F_Text_MayWhoAreYou": {
+    "en": "Huh?\\nWho… Who are you?\\p… … … … … … … …\\n… … … … … … … …\\pOh, you're {PLAYER}{KUN}.\\nSo your move was today.\\pUm… I'm MAY.\\nGlad to meet you!\\pI…\\nI have this dream of becoming friends\\lwith POKéMON all over the world.\\pI… I heard about you, {PLAYER}{KUN}, from\\nmy dad, PROF. BIRCH.\\pI was hoping that you would be nice,\\n{PLAYER}{KUN}, and that we could be friends.\\pOh, this is silly, isn't it?\\nI… I've just met you, {PLAYER}{KUN}.\\pEheheh…\\pOh, no! I forgot!\\pI was supposed to go help Dad catch\\nsome wild POKéMON!\\p{PLAYER}{KUN}, I'll catch you later!",
+    "pt": "Hã? Quem… Quem é você?\\p… … … … … … … … … … … … … … … …\\pAh, você é {PLAYER}{KUN}. Então\\na sua mudança era hoje.\\pHum… Eu sou a May. Prazer\\nem te conhecer!\\pEu… Eu tenho o sonho de ficar amiga\\nde Pokémon do mundo inteiro.\\pEu… eu ouvi falar de você,\\n{PLAYER}{KUN}, pelo meu pai,\\lo Prof. Birch.\\pEu estava torcendo para você\\nser legal, {PLAYER}{KUN}, e\\lpara a gente virar amigo.\\pAi, que bobagem a minha, né?\\nEu… eu acabei de te conhecer,\\l{PLAYER}{KUN}.\\pEheheh…\\pAh, não! Esqueci!\\pEu ia ajudar o meu pai a capturar\\nuns Pokémon selvagens!\\p{PLAYER}{KUN}, a gente se vê depois!"
+  },
+  "RivalsHouse_2F_Text_MayGettingReady": {
+    "en": "POKéMON fully restored!\\nItems ready, and…",
+    "pt": "Pokémon totalmente recuperados!\\nItens prontos e…"
+  },
+  "RivalsHouse_2F_Text_BrendanWhoAreYou": {
+    "en": "Hey!\\nYou…\\pWho are you?\\pOh, you're {PLAYER}, aren't you?\\nMoved in next door, right?\\pI didn't know that you're a girl.\\pDad, PROF. BIRCH, said that our new\\nnext-door neighbor is a GYM LEADER's\\lkid, so I assumed you'd be a guy.\\pMy name's BRENDAN.\\nSo, hi, neighbor!\\pHuh? Hey, {PLAYER}, don't you have\\na POKéMON?\\pDo you want me to go catch you one?\\pAw, darn, I forgot…\\pI'm supposed to go help my dad catch\\nsome wild POKéMON.\\pSome other time, okay?",
+    "pt": "Ei! Você…\\pQuem é você?\\pAh, você é {PLAYER}, né? Que se\\nmudou para a casa ao lado?\\pEu não sabia que você era menina.\\pMeu pai, o Prof. Birch, disse que\\nna casa ao lado ia morar alguém\\lda família de um Líder de Ginásio,\\laí achei que fosse um garoto.\\pMeu nome é Brendan. Então,\\noi, vizinha!\\pHã? Ei, {PLAYER}, você não\\ntem um Pokémon?\\pQuer que eu capture um para você?\\pAh, droga, esqueci…\\pEu fiquei de ajudar o meu pai a\\ncapturar uns Pokémon selvagens.\\pFica para outra hora, tá?"
+  },
+  "RivalsHouse_2F_Text_BrendanGettingReady": {
+    "en": "POKéMON fully restored…\\nItems all packed, and…",
+    "pt": "Pokémon totalmente recuperados…\\nItens todos guardados e…"
+  },
+  "RivalsHouse_2F_Text_ItsRivalsPokeBall": {
+    "en": "It's {RIVAL}'s POKé BALL!\\pBetter leave it right where it is.",
+    "pt": "É a Poké Ball de {RIVAL}!\\pMelhor deixar onde está."
+  },
+  "RivalsHouse_2F_Text_MayJustCheckingMyPokedex": {
+    "en": "MAY: {PLAYER}{KUN}!\\pI was just checking my POKéDEX.\\pThere's still a lot of POKéMON that\\nI've seen but haven't caught.\\pAnd there are many others that\\nI think will evolve.\\pI wonder where I should go catch\\nsome POKéMON next?",
+    "pt": "May: {PLAYER}{KUN}!\\pEu estava justamente olhando\\na minha Pokédex.\\pAinda tem muitos Pokémon que\\neu vi, mas não capturei.\\pE tem vários outros que eu\\nacho que evoluem.\\pOnde será que eu vou capturar\\nos próximos Pokémon?"
+  },
+  "RivalsHouse_2F_Text_MayWhereShouldIGoNext": {
+    "en": "MAY: I wonder where I should go catch\\nsome POKéMON next?\\pWouldn't it be funny if we ran into each\\nother, {PLAYER}{KUN}?",
+    "pt": "May: Onde será que eu vou capturar\\nos próximos Pokémon?\\pNão ia ser engraçado se a gente\\nse esbarrasse, {PLAYER}{KUN}?"
+  },
+  "RivalsHouse_2F_Text_BrendanJustCheckingMyPokedex": {
+    "en": "BRENDAN: Hey, it's {PLAYER}.\\pI was just checking out my POKéDEX.\\pThere are still many POKéMON that\\nI need to catch, I know, but this\\lis looking pretty good.\\pChecking this POKéDEX out gives me\\nthe urge to hit the road again.",
+    "pt": "Brendan: Ei, é {PLAYER}.\\pEu estava dando uma olhada\\nna minha Pokédex.\\pEu sei que ainda falta capturar\\nmuitos Pokémon, mas até que\\lestá bem boa.\\pOlhar esta Pokédex me dá vontade\\nde pegar a estrada de novo."
+  },
+  "RivalsHouse_2F_Text_BrendanWhereShouldIGoNext": {
+    "en": "BRENDAN: I'm having a hard time deciding\\nwhere I should catch POKéMON next.\\pHey, {PLAYER}, if I see you while I'm out\\ncatching POKéMON, I can pitch you a\\lbattle if you'd like.",
+    "pt": "Brendan: Está difícil decidir onde\\nvou capturar os próximos Pokémon.\\pEi, {PLAYER}, se eu te encontrar\\nquando estiver capturando Pokémon, a\\lgente pode batalhar, se você quiser."
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_BirchAwayOnFieldwork": {
+    "en": "Hunh? PROF. BIRCH?\\pThe PROF's away on fieldwork.\\nErgo, he isn't here.\\pOh, let me explain what fieldwork is.\\pIt is to study things in the natural\\nenvironment, like fields and mountains,\\linstead of a laboratory.\\pThe PROF isn't one for doing desk work.\\nHe's the type of person who would\\lrather go outside and experience\\lthings than read about them here.",
+    "pt": "Hã? O Prof. Birch?\\pO professor saiu para o trabalho\\nde campo. Logo, não está aqui.\\pAh, deixe eu explicar o que\\né trabalho de campo.\\pÉ estudar as coisas na natureza,\\ncomo nos campos e nas montanhas,\\lem vez de num laboratório.\\pO professor não é de ficar atrás\\nde uma mesa. Ele é do tipo que\\lprefere sair e viver as coisas\\la ler sobre elas aqui."
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_BirchIsntOneForDeskWork": {
+    "en": "The PROF isn't one for doing desk work.\\nHe's the type of person who would\\lrather go outside and experience\\lthings than read about them here.",
+    "pt": "O professor não é de ficar atrás\\nde uma mesa. Ele é do tipo que\\lprefere sair e viver as coisas\\la ler sobre elas aqui."
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_BirchEnjoysRivalsHelpToo": {
+    "en": "PROF. BIRCH is studying the habitats\\nand distribution of POKéMON.\\pThe PROF enjoys {RIVAL}'s help, too.\\nThere's a lot of love there.",
+    "pt": "O Prof. Birch está estudando\\nos habitats e a distribuição\\ldos Pokémon.\\pO professor também gosta\\nmuito da ajuda de {RIVAL}.\\lTem muito carinho ali."
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_LikeYouToHavePokemon": {
+    "en": "PROF. BIRCH: So, {PLAYER}{KUN}.\\pI've heard so much about you from\\nyour father.\\pI've heard that you don't have your\\nown POKéMON yet.\\pBut the way you battled earlier,\\nyou pulled it off with aplomb!\\pI guess you have your father's blood\\nin your veins after all!\\pOh, yes. As thanks for rescuing me,\\nI'd like you to have the POKéMON you\\lused earlier.\\p{PLAYER} received the {STR_VAR_1}!",
+    "pt": "Prof. Birch: Então, {PLAYER}{KUN}.\\pOuvi falar muito de você\\npelo seu pai.\\pOuvi dizer que você ainda não\\ntem o seu próprio Pokémon.\\pMas, naquela batalha de agora há\\npouco, você mandou muito bem!\\pPelo visto, o sangue do seu pai\\ncorre mesmo nas suas veias!\\pAh, sim. Como agradecimento por\\nter me salvado, quero que você\\lfique com o Pokémon que usou.\\p{PLAYER} recebeu {STR_VAR_1}!"
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_WhyNotGiveNicknameToMon": {
+    "en": "PROF. BIRCH: While you're at it, why not\\ngive a nickname to that {STR_VAR_1}?",
+    "pt": "Prof. Birch: Já que estamos\\naqui, que tal dar um apelido\\lpara {STR_VAR_1}?"
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_MightBeGoodIdeaToGoSeeRival": {
+    "en": "PROF. BIRCH: If you work at POKéMON\\nand gain experience, I think you'll make\\lan extremely good TRAINER.\\pMy kid, {RIVAL}, is also studying\\nPOKéMON while helping me out.\\p{PLAYER}{KUN}, don't you think it might be\\na good idea to go see {RIVAL}?",
+    "pt": "Prof. Birch: Se você se dedicar aos\\nPokémon e ganhar experiência, acho\\lque vai longe como Treinador.\\p{RIVAL}, da minha família, também\\nestuda Pokémon enquanto me ajuda.\\p{PLAYER}{KUN}, não acha uma boa\\nideia ir ver {RIVAL}?"
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_GetRivalToTeachYou": {
+    "en": "PROF. BIRCH: Great!\\n{RIVAL} should be happy, too.\\pGet {RIVAL} to teach you what it\\nmeans to be a TRAINER.",
+    "pt": "Prof. Birch: Ótimo! {RIVAL}\\ntambém vai gostar.\\pPeça para {RIVAL} te ensinar o que\\nsignifica ser um Treinador."
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_DontBeThatWay": {
+    "en": "PROF. BIRCH: Oh, don't be that way.\\nYou should go meet my kid.",
+    "pt": "Prof. Birch: Ah, não seja assim. Vá\\nconhecer alguém da minha família."
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_BirchRivalGoneHome": {
+    "en": "PROF. BIRCH: {RIVAL}?\\nGone home, I think.\\pOr maybe that kid's scrabbling around\\nin tall grass again somewhere…\\pIf you or your POKéMON get tired,\\nyou should get some rest at home.",
+    "pt": "Prof. Birch: {RIVAL}? Acho\\nque foi para casa.\\pOu talvez esteja se enfiando na\\ngrama alta por aí de novo…\\pSe você ou os seus Pokémon\\nficarem cansados, descansem\\lum pouco em casa."
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_HeardYouBeatRivalTakePokedex": {
+    "en": "PROF. BIRCH: Oh, hi, {PLAYER}{KUN}!\\pI heard you beat {RIVAL} on\\nyour first try. That's excellent!\\p{RIVAL}'s been helping with my research\\nfor a long time.\\p{RIVAL} has an extensive history as\\na TRAINER already.\\pHere, {PLAYER}{KUN}, I ordered this for my\\nresearch, but I think you should have\\lthis POKéDEX.",
+    "pt": "Prof. Birch: Ah, oi, {PLAYER}{KUN}!\\pOuvi dizer que você venceu {RIVAL}\\nlogo de primeira. Excelente!\\p{RIVAL} me ajuda nas pesquisas\\nhá muito tempo.\\p{RIVAL} já tem uma longa\\nhistória como Treinador.\\pTome, {PLAYER}{KUN}. Eu encomendei\\nisto para a minha pesquisa,\\lmas acho que esta Pokédex\\ldeve ficar com você."
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_ReceivedPokedex": {
+    "en": "{PLAYER} received the POKéDEX!",
+    "pt": "{PLAYER} recebeu a Pokédex!"
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_ExplainPokedex": {
+    "en": "PROF. BIRCH: The POKéDEX is a high-tech\\ntool that automatically makes a record\\lof any POKéMON you meet or catch.\\pMy kid, {RIVAL}, goes everywhere\\nwith it.\\pWhenever my kid catches a rare POKéMON\\nand records its data in the POKéDEX,\\lwhy, {RIVAL} looks for me while I'm out\\ldoing fieldwork, and shows me.",
+    "pt": "Prof. Birch: A Pokédex é um aparelho\\nde alta tecnologia que registra\\lautomaticamente todo Pokémon que\\lvocê encontra ou captura.\\p{RIVAL} leva a sua para todo lugar.\\pQuando captura um Pokémon\\nraro e registra os dados na\\lPokédex, {RIVAL} me procura até\\lno meio do trabalho de campo\\lsó para me mostrar."
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_CountlessPokemonAwait": {
+    "en": "PROF. BIRCH: Countless POKéMON\\nawait you!\\pArgh, I'm getting the itch to get out\\nand do fieldwork again!",
+    "pt": "Prof. Birch: Inúmeros Pokémon\\nesperam por você!\\pArgh, está me dando aquela\\ncoceira de sair para o trabalho\\lde campo de novo!"
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_MayGotPokedexTooTakeThese": {
+    "en": "MAY: Oh, wow, {PLAYER}{KUN}!\\nYou got a POKéDEX, too!\\pThat's great! Just like me!\\nI've got something for you, too!",
+    "pt": "May: Ah, uau, {PLAYER}{KUN}! Você\\ntambém ganhou uma Pokédex!\\pQue legal! Igual a mim! Eu também\\ntenho uma coisa para você!"
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_CatchCutePokemonWithPokeBalls": {
+    "en": "MAY: It's fun if you can get a lot of\\nPOKéMON!\\pI'm going to look all over the place\\nbecause I want different POKéMON.\\pIf I find any cute POKéMON, I'll catch\\nthem with POKé BALLS!",
+    "pt": "May: É divertido ter um\\nmontão de Pokémon!\\pEu vou procurar por todo canto,\\nporque quero Pokémon diferentes.\\pSe eu achar algum Pokémon fofo,\\nvou capturar com as Poké Balls!"
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_OhYourBagsFull": {
+    "en": "Oh? Your BAG's full.",
+    "pt": "Ué? A sua Mochila está cheia."
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_MayWhereShouldIGoNext": {
+    "en": "MAY: I wonder where I should go look\\nfor POKéMON next?",
+    "pt": "May: Onde será que eu vou procurar\\nos próximos Pokémon?"
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_BrendanGotPokedexTooTakeThese": {
+    "en": "BRENDAN: Huh…\\nSo you got a POKéDEX, too.\\pWell then, here.\\nI'll give you these.",
+    "pt": "Brendan: Hã… Então você também\\nganhou uma Pokédex.\\pBom, então toma. Vou te\\ndar isto aqui."
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_CatchCoolPokemonWithPokeBalls": {
+    "en": "BRENDAN: You know it's more fun to\\nhave a whole bunch of POKéMON.\\pI'm going to explore all over the place\\nto find different POKéMON.\\pIf I find any cool POKéMON, you bet\\nI'll try to get them with POKé BALLS.",
+    "pt": "Brendan: Sabe, é mais divertido\\nter um monte de Pokémon.\\pEu vou explorar por todo canto\\npara achar Pokémon diferentes.\\pSe eu achar um Pokémon maneiro,\\npode apostar que vou tentar\\lcapturar com as Poké Balls."
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_HeyYourBagsFull": {
+    "en": "Hey, your BAG's full.",
+    "pt": "Ei, a sua Mochila está cheia."
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_BrendanWhereShouldIGoNext": {
+    "en": "BRENDAN: Where should I look for\\nPOKéMON next…",
+    "pt": "Brendan: Onde será que eu procuro\\nos próximos Pokémon…"
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_SeriousLookingMachine": {
+    "en": "It's a serious-looking machine.\\nThe PROF must use this for research.",
+    "pt": "É uma máquina com cara de\\ncoisa séria. O professor deve\\lusar nas pesquisas."
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_PCUsedForResearch": {
+    "en": "It's a PC used for research.\\nBetter not mess around with it.",
+    "pt": "É um PC usado nas pesquisas.\\nMelhor não mexer nele."
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_CrammedWithBooksOnPokemon": {
+    "en": "It's crammed with books on POKéMON.",
+    "pt": "Está abarrotada de livros\\nsobre Pokémon."
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_BookTooHardToRead": {
+    "en": "It's a book that's too hard to read.",
+    "pt": "É um livro difícil demais de ler."
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_OtherRegionsUpgradeToNational": {
+    "en": "PROF. BIRCH: Now…\\p{PLAYER}{KUN} and {RIVAL}, I've had the two\\nof you help me study POKéMON.\\pThanks to your help, new facts\\nare coming to light.\\pIt appears that in the HOENN region,\\nthere are also POKéMON from other\\lregions.\\pIt goes to show how rich and varied\\nthe natural environments of HOENN\\lhappen to be.\\pThat's why I think it's necessary for\\nme to upgrade your POKéDEX to\\lthe NATIONAL Mode.\\pHere, let me see your POKéDEX units.",
+    "pt": "Prof. Birch: Agora…\\p{PLAYER}{KUN} e {RIVAL}, vocês dois\\nme ajudaram a estudar os Pokémon.\\pGraças à ajuda de vocês, novos\\nfatos estão vindo à tona.\\pParece que, na região de\\nHoenn, também existem Pokémon\\lde outras regiões.\\pIsso mostra como os ambientes\\nnaturais de Hoenn são ricos\\le variados.\\pPor isso, acho necessário\\natualizar a Pokédex de vocês\\lpara o Modo Nacional.\\pVenham, me deem as suas Pokédex."
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_MayUpgradeSoCool": {
+    "en": "MAY: Eheheh!\\pIt's so cool that even my POKéDEX\\nis getting updated!\\pIt's because you went out and caught\\nso many POKéMON, {PLAYER}{KUN}!",
+    "pt": "May: Eheheh!\\pQue legal que até a minha Pokédex\\nvai ser atualizada!\\pÉ porque você saiu por aí e capturou\\num monte de Pokémon, {PLAYER}{KUN}!"
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_BrendanYouCanThankMe": {
+    "en": "BRENDAN: I went out all over HOENN\\nand checked out POKéMON.\\pYou can thank me for getting\\nthe NATIONAL Mode POKéDEX.\\pYep, you're lucky, {PLAYER}!",
+    "pt": "Brendan: Eu andei por Hoenn\\ninteira estudando os Pokémon.\\pPode me agradecer pela Pokédex\\nno Modo Nacional.\\pÉ, você tem sorte, {PLAYER}!"
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_OkayAllDone": {
+    "en": "PROF. BIRCH: Okay, all done!",
+    "pt": "Prof. Birch: Certo, tudo pronto!"
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_PokedexUpgradedToNational": {
+    "en": "{PLAYER}'s POKéDEX was upgraded\\nto the NATIONAL Mode!",
+    "pt": "A Pokédex de {PLAYER} foi atualizada\\npara o Modo Nacional!"
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_GrassyPatchWaiting2": {
+    "en": "PROF. BIRCH: But listen.\\nYou've become the CHAMPION,\\lbut your POKéMON journey isn't over.\\pThere is no end to the road\\nthat is POKéMON.\\pSomewhere, there is a grassy patch\\nthat's waiting for you!",
+    "pt": "Prof. Birch: Mas escute. Você\\nchegou a Campeão, mas a sua\\ljornada Pokémon não acabou.\\pO caminho dos Pokémon não tem fim.\\pEm algum lugar, há um pedaço de\\ngrama esperando por você!"
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_MayTakeBreakFromFieldwork": {
+    "en": "MAY: I think I'll take a short break\\nfrom fieldwork.\\pI think I'll help the PROF here for\\na while.",
+    "pt": "May: Acho que vou dar uma pausa\\nno trabalho de campo.\\pVou ajudar o professor aqui\\npor um tempo."
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_BrendanTakeBreakFromFieldwork": {
+    "en": "BRENDAN: For the time being,\\nI'm taking a break from fieldwork.\\pI'll be helping out the PROF here\\nfor a while.",
+    "pt": "Brendan: Por enquanto, vou dar uma\\npausa no trabalho de campo.\\pVou ficar um tempo ajudando\\no professor aqui."
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_CompletedDexChoosePokemon": {
+    "en": "PROF. BIRCH: Oh, {PLAYER}{KUN}!\\nLet's have a look at your POKéDEX.\\p… … … … … …\\n… … … … … …\\pYes, there's no doubt about it.\\pYou really have completed the HOENN\\nregion's POKéDEX.\\pThat's more than just impressive.\\pI have a gift for you.\\pConsider it my show of appreciation\\nfor the fantastic work you've done.\\pMy gift is a rare POKéMON only found\\nin another region!\\pYou can have any one of these\\nthree POKéMON!",
+    "pt": "Prof. Birch: Ah, {PLAYER}{KUN}!\\nVamos dar uma olhada na sua Pokédex.\\p… … … … … … … … … … … …\\pÉ, não há a menor dúvida.\\pVocê completou mesmo a Pokédex\\nda região de Hoenn.\\pIsso é mais do que impressionante.\\pTenho um presente para você.\\pConsidere uma prova da\\nminha gratidão pelo trabalho\\lfantástico que você fez.\\pO meu presente é um Pokémon raro,\\nque só se encontra em outra região!\\pVocê pode ficar com um destes\\ntrês Pokémon!"
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_CanHaveAnyOneOfRarePokemon": {
+    "en": "PROF. BIRCH: These are rare POKéMON\\nonly found in another region!\\pYou can have any one of these\\nthree POKéMON!",
+    "pt": "Prof. Birch: Estes são Pokémon\\nraros, que só se encontram\\lem outra região!\\pVocê pode ficar com um destes\\ntrês Pokémon!"
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_YoullTakeCyndaquil": {
+    "en": "PROF. BIRCH: The FIRE POKéMON\\nCYNDAQUIL caught your eye!\\pYou're as sharp as ever!\\pSo the CYNDAQUIL is your choice?",
+    "pt": "Prof. Birch: O Pokémon de Fogo\\nCyndaquil chamou a sua atenção!\\pVocê continua com um olho afiado!\\pEntão a sua escolha é o Cyndaquil?"
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_YoullTakeTotodile": {
+    "en": "PROF. BIRCH: The WATER POKéMON\\nTOTODILE is your choice!\\pYou know how to pick a good one.\\pSo, you'll take the TOTODILE?",
+    "pt": "Prof. Birch: O Pokémon de Água\\nTotodile é a sua escolha!\\pVocê sabe escolher bem.\\pEntão vai levar o Totodile?"
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_YoullTakeChikorita": {
+    "en": "PROF. BIRCH: The GRASS POKéMON\\nCHIKORITA is your choice!\\pYou sure know what you're doing.\\pSo, you'll take the CHIKORITA?",
+    "pt": "Prof. Birch: O Pokémon de Planta\\nChikorita é a sua escolha!\\pVocê sabe mesmo o que está fazendo.\\pEntão vai levar o Chikorita?"
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_TakeYourTimeAllInvaluable": {
+    "en": "PROF. BIRCH: Take your time before\\nyou decide.\\pThey're all invaluable POKéMON.",
+    "pt": "Prof. Birch: Pense com calma\\nantes de decidir.\\pTodos são Pokémon valiosíssimos."
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_PickedFinePokemon": {
+    "en": "PROF. BIRCH: I see!\\nYou picked a fine POKéMON!",
+    "pt": "Prof. Birch: Entendi! Você\\nescolheu um ótimo Pokémon!"
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_ReceivedJohtoStarter": {
+    "en": "{PLAYER} received the {STR_VAR_1}\\nfrom PROF. BIRCH!",
+    "pt": "{PLAYER} recebeu {STR_VAR_1}\\ndo Prof. Birch!"
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_NicknameJohtoStarter": {
+    "en": "Want to give a nickname to\\nthe {STR_VAR_1} you received?",
+    "pt": "Quer dar um apelido para\\n{STR_VAR_1}, que você recebeu?"
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_GrassyPatchWaiting": {
+    "en": "PROF. BIRCH: Listen, {PLAYER}{KUN}.\\nYou've completed the HOENN POKéDEX,\\lbut your POKéMON journey isn't over.\\pThere is no end to the road\\nthat is POKéMON.\\pSomewhere, there is a grassy patch\\nthat's waiting for you!",
+    "pt": "Prof. Birch: Escute, {PLAYER}{KUN}.\\nVocê completou a Pokédex\\lde Hoenn, mas a sua jornada\\lPokémon não acabou.\\pO caminho dos Pokémon não tem fim.\\pEm algum lugar, há um pedaço de\\ngrama esperando por você!"
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_BetterLeaveOthersAlone": {
+    "en": "You received the promised POKéMON.\\nBetter leave the others alone.",
+    "pt": "Você já recebeu o Pokémon prometido.\\nMelhor deixar os outros em paz."
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_DontHaveAnyRoomForPokemon": {
+    "en": "Oh, you don't have any room for\\nthis POKéMON.",
+    "pt": "Ah, você não tem espaço para\\neste Pokémon."
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_MayWhatNextImStayingHere": {
+    "en": "MAY: {PLAYER}{KUN}, after this…\\nWhat are you going to do?\\pAre you going to keep battling\\nand sharpening your skills?\\pOr are you going to try filling\\nthe NATIONAL POKéDEX?\\pI'm staying here to help the PROF.",
+    "pt": "May: {PLAYER}{KUN}, depois disso…\\nO que você vai fazer?\\pVai continuar batalhando e\\nmelhorando cada vez mais?\\pOu vai tentar completar a\\nPokédex Nacional?\\pEu vou ficar aqui ajudando\\no professor."
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_BrendanPreferCollectingSlowly": {
+    "en": "BRENDAN: Rather than collecting\\nPOKéMON, I prefer slowly and \\lsteadily raising the one I chose.",
+    "pt": "Brendan: Em vez de colecionar\\nPokémon, eu prefiro criar com calma\\le dedicação aquele que escolhi."
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_MayHaveYouGoneToBattleFrontier": {
+    "en": "MAY: Oh, hi, {PLAYER}{KUN}!\\nHave you gone to that place,\\lthe BATTLE FRONTIER?",
+    "pt": "May: Ah, oi, {PLAYER}{KUN}! Você já\\nfoi àquele lugar, a Battle Frontier?"
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_BrendanHaveYouGoneToBattleFrontier": {
+    "en": "BRENDAN: Hey, {PLAYER}!\\nHave you gone out to that place,\\lthe BATTLE FRONTIER?",
+    "pt": "Brendan: Ei, {PLAYER}! Você já foi\\nàquele lugar, a Battle Frontier?"
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_ScottAboardSSTidalCall": {
+    "en": "… … … … … …\\n… … … … … Beep!\\pSCOTT: Hi, hi, {PLAYER}!\\nIt's me, SCOTT.\\pI'm aboard the S.S. TIDAL now.\\nIt feels great to be on the sea!\\pBy the way…\\pThere's this place that I'd like to\\ninvite you to for a visit.\\pIf you're interested, board a ferry\\nat either SLATEPORT or LILYCOVE.\\pI'll fill you in on the details when\\nwe meet. I'll be waiting!\\p… … … … … …\\n… … … … … Click!",
+    "pt": "… … … … … … … … … … … Bip!\\pScott: Oi, oi, {PLAYER}!\\nSou eu, o Scott.\\pEstou a bordo do S.S. Tidal\\nagora. É ótimo estar no mar!\\pAliás…\\pTem um lugar que eu queria te\\nconvidar para conhecer.\\pSe tiver interesse, pegue uma balsa\\nem Slateport ou em Lilycove.\\pEu conto os detalhes quando\\na gente se encontrar. Vou\\lestar te esperando!\\p… … … … … … … … … … … Clique!"
+  }
+}

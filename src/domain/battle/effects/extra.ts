@@ -9,6 +9,7 @@ import { MAX_STAT_STAGE, partnerOf, raidOf, sideOf } from "../state.js";
 import type { BattlerId, BattleStat } from "../types.js";
 import { forceRandomSwitch } from "../switching.js";
 import { switchOutAbilities } from "../abilities.js";
+import { setTeleportOutcome } from "./builtin.js";
 import { hitFromAnimation, hitScript, noAccuracyCalc, safeguardBlocks, statEffect, statusEffect, substituteBlocks, targetHasSubstitute } from "./common.js";
 import { effectHandler, registerEffects, type EffectHandler } from "./registry.js";
 import { isRooted } from "./multiturn-state.js";
@@ -243,7 +244,7 @@ const roar: EffectHandler = (ctx) => {
   if (raidOf(ctx.core.state)) return ctx.fail();
   switchOutAbilities(ctx.core, ctx.defender);
   ctx.message("blown-away", { side: ctx.defender });
-  ctx.core.wildState.outcome = ctx.attacker === "player" ? { type: "foe-fled" } : { type: "fled" };
+  setTeleportOutcome(ctx, ctx.attacker === "player" ? "foe-fled" : "fled");
 };
 
 const curse: EffectHandler = (ctx) => {

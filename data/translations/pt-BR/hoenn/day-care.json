@@ -1,0 +1,130 @@
+{
+  "Route117_Text_SeeWifeIfYoudLikeMeToRaiseMon": {
+    "en": "I'm the DAY-CARE MAN.\\pI help take care of the precious\\nPOKéMON of TRAINERS.\\pIf you'd like me to raise your POKéMON,\\nhave a word with my wife.",
+    "pt": "Eu sou o senhor do Day-Care.\\pAjudo a cuidar dos preciosos\\nPokémon dos Treinadores.\\pSe quiser que eu crie o seu\\nPokémon, fale com a minha esposa."
+  },
+  "Route117_Text_DoYouWantEgg": {
+    "en": "Ah, it's you!\\pWe were raising your POKéMON,\\nand my goodness, were we surprised!\\pYour POKéMON had an EGG!\\pWe don't know how it got there,\\nbut your POKéMON had it.\\pYou do want it, yes?",
+    "pt": "Ah, é você!\\pEstávamos criando seus Pokémon e,\\nnossa, que surpresa tivemos!\\pSeu Pokémon tinha um ovo!\\pNão sabemos como ele foi parar lá,\\nmas seu Pokémon estava com ele.\\pVocê quer, não quer?"
+  },
+  "Route117_Text_YourMonIsDoingFine": {
+    "en": "Ah, it's you! Good to see you.\\nYour {STR_VAR_1}'s doing fine.",
+    "pt": "Ah, é você! Que bom te ver.\\nO seu {STR_VAR_1} está indo bem."
+  },
+  "Route117_Text_IllKeepIt": {
+    "en": "Well then, I'll keep it.\\nThanks!",
+    "pt": "Bom, então eu fico com ele.\\nObrigado!"
+  },
+  "Route117_Text_YouHaveNoRoomForIt": {
+    "en": "You have no room for it…\\nCome back when you've made room.",
+    "pt": "Você não tem espaço para ele…\\nVolte quando tiver liberado espaço."
+  },
+  "Route117_Text_ReceivedEgg": {
+    "en": "{PLAYER} received the EGG from\\nthe DAY-CARE MAN.",
+    "pt": "{PLAYER} recebeu o ovo do\\nsenhor do Day-Care."
+  },
+  "Route117_Text_TakeGoodCareOfIt": {
+    "en": "Take good care of it.",
+    "pt": "Cuide bem dele."
+  },
+  "Route117_Text_FriendlyWithOtherTrainersMon": {
+    "en": "By the way, about your {STR_VAR_1},\\nit seemed to be friendly with\\l{STR_VAR_2}'s {STR_VAR_3}.\\pI may even have seen it receiving\\na piece of MAIL.",
+    "pt": "A propósito, o seu {STR_VAR_1} parece\\nter feito amizade com o {STR_VAR_3} de\\l{STR_VAR_2}.\\pAcho que até vi ele recebendo uma\\ncarta."
+  },
+  "Route117_Text_SeeWifeIfYouWantToPickUpMon": {
+    "en": "If you want to pick up your POKéMON,\\nhave a word with my wife.",
+    "pt": "Se quiser buscar o seu Pokémon, fale\\ncom a minha esposa."
+  },
+  "Route117_Text_YourMonsAreDoingFine": {
+    "en": "Ah, it's you! Your {STR_VAR_1} and\\n{STR_VAR_2} are doing fine.",
+    "pt": "Ah, é você! O seu {STR_VAR_1} e\\no {STR_VAR_2} estão indo bem."
+  },
+  "Route117_Text_IWillKeepDoYouWantIt": {
+    "en": "I really will keep it.\\nYou do want this, yes?",
+    "pt": "Olha que eu vou ficar com ele mesmo.\\nVocê quer, não quer?"
+  },
+  "Route117_PokemonDayCare_Text_WouldYouLikeUsToRaiseAMon": {
+    "en": "I'm the DAY-CARE LADY.\\pWe can raise POKéMON for you.\\pWould you like us to raise one?",
+    "pt": "Eu sou a senhora do Day-Care.\\pPodemos criar Pokémon para você.\\pQuer que a gente crie um?"
+  },
+  "Route117_PokemonDayCare_Text_WhichMonShouldWeRaise": {
+    "en": "Which POKéMON should we raise for\\nyou?",
+    "pt": "Qual Pokémon devemos criar para\\nvocê?"
+  },
+  "Route117_PokemonDayCare_Text_WellRaiseYourMon": {
+    "en": "Fine, we'll raise your {STR_VAR_1}\\nfor a while.\\pCome back for it later.",
+    "pt": "Certo, vamos criar o seu {STR_VAR_1}\\npor um tempo.\\pVolte para buscá-lo depois."
+  },
+  "Route117_PokemonDayCare_Text_WeCanRaiseOneMore": {
+    "en": "We can raise two of your POKéMON.\\nWould you like us to raise one more?",
+    "pt": "Podemos criar dois dos seus Pokémon.\\nQuer que a gente crie mais um?"
+  },
+  "Route117_PokemonDayCare_Text_HusbandWasLookingForYou": {
+    "en": "My husband was looking for you.",
+    "pt": "Meu marido estava procurando você."
+  },
+  "Route117_PokemonDayCare_Text_FineThenComeAgain": {
+    "en": "Oh, fine, then.\\nCome again.",
+    "pt": "Ah, tudo bem, então.\\nVolte sempre."
+  },
+  "Route117_PokemonDayCare_Text_NotEnoughMoney": {
+    "en": "You don't have enough money…",
+    "pt": "Você não tem dinheiro suficiente…"
+  },
+  "Route117_PokemonDayCare_Text_TakeOtherOneBackToo": {
+    "en": "Will you take back the other one,\\ntoo?",
+    "pt": "Vai levar o outro de volta\\ntambém?"
+  },
+  "Route117_PokemonDayCare_Text_ComeAgain": {
+    "en": "Fine.\\nCome again.",
+    "pt": "Certo.\\nVolte sempre."
+  },
+  "Route117_PokemonDayCare_Text_GoodToSeeYou": {
+    "en": "Ah, it's you! Good to see you.\\nYour POKéMON can only be doing good!",
+    "pt": "Ah, é você! Que bom te ver.\\nOs seus Pokémon só podem estar indo\\lbem!"
+  },
+  "Route117_PokemonDayCare_Text_YourMonHasGrownXLevels": {
+    "en": "By level, your {STR_VAR_1} has\\ngrown by {STR_VAR_2}.",
+    "pt": "O nível do seu {STR_VAR_1}\\naumentou em {STR_VAR_2}."
+  },
+  "Route117_PokemonDayCare_Text_YourTeamIsFull": {
+    "en": "Your POKéMON team is full.\\nMake room, then come see me.",
+    "pt": "A sua equipe de Pokémon está cheia.\\nAbra espaço e depois venha falar\\lcomigo."
+  },
+  "Route117_PokemonDayCare_Text_TakeBackWhichMon": {
+    "en": "Which POKéMON will you take back?",
+    "pt": "Qual Pokémon você vai levar de\\nvolta?"
+  },
+  "Route117_PokemonDayCare_Text_ItWillCostX": {
+    "en": "If you want your {STR_VAR_1} back,\\nit will cost ¥{STR_VAR_2}.",
+    "pt": "Se quiser seu {STR_VAR_1} de volta,\\nvai custar ₽{STR_VAR_2}."
+  },
+  "Route117_PokemonDayCare_Text_HeresYourMon": {
+    "en": "Perfect!\\nHere's your POKéMON.",
+    "pt": "Perfeito!\\nAqui está o seu Pokémon."
+  },
+  "Route117_PokemonDayCare_Text_TookBackMon": {
+    "en": "{PLAYER} took back {STR_VAR_1} from\\nthe DAY-CARE LADY.",
+    "pt": "{PLAYER} pegou {STR_VAR_1} de volta com\\na senhora do Day-Care."
+  },
+  "Route117_PokemonDayCare_Text_YouHaveJustOneMon": {
+    "en": "Oh? But you have just one\\nPOKéMON.\\pCome back another time.",
+    "pt": "Hã? Mas você só tem um\\nPokémon.\\pVolte outra hora."
+  },
+  "Route117_PokemonDayCare_Text_TakeYourMonBack": {
+    "en": "Will you take your POKéMON back?",
+    "pt": "Vai levar seu Pokémon de volta?"
+  },
+  "Route117_PokemonDayCare_Text_WhatWillYouBattleWith": {
+    "en": "If you leave me that POKéMON,\\nwhat will you battle with?\\pCome back another time.",
+    "pt": "Se você deixar esse Pokémon comigo,\\ncom o que vai batalhar?\\pVolte outra hora."
+  },
+  "Text_EggHatchHuh": {
+    "en": "Huh?",
+    "pt": "Hã?"
+  },
+  "Route117_PokemonDayCare_Text_YoullBeLeftWithJustOne": {
+    "en": "Huh?\\nNow, now.\\pIf you leave that POKéMON with\\nme, you'll be left with just one.\\pYou will be better off if you catch\\nsome more, I dare say.",
+    "pt": "Hã?\\nOra, ora.\\pSe você deixar esse Pokémon comigo,\\nvai ficar só com um.\\pÉ melhor você capturar mais alguns,\\ndigo eu."
+  }
+}

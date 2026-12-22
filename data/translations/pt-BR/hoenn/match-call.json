@@ -1,0 +1,1270 @@
+{
+  "MatchCall_WildBattleText1": {
+    "en": "Hi! {PLAYER}{KUN}, hello!\\nThis is {STR_VAR_1}.\\pI saw this {STR_VAR_2} a while back\\nbut I couldn't catch it.\\pIt was so close, too!\\nWell, see you again!",
+    "pt": "Oi! {PLAYER}{KUN}, olá!\\nAqui é {STR_VAR_1}.\\pEu vi um {STR_VAR_2} um tempo atrás,\\nmas não consegui capturar.\\pE foi por tão pouco!\\nBom, até a próxima!"
+  },
+  "MatchCall_WildBattleText2": {
+    "en": "Hello, {PLAYER}{KUN}.\\nIt's {STR_VAR_1}.\\pI tried to catch a nice {STR_VAR_2}\\na little while ago.\\pBut, it got away.\\nI was sure disappointed!\\pOkay, bye!",
+    "pt": "Olá, {PLAYER}{KUN}.\\nÉ {STR_VAR_1}.\\pTentei capturar um {STR_VAR_2} bem\\nlegal agora há pouco.\\pMas ele escapou.\\nFiquei tão triste!\\pTá bom, tchau!"
+  },
+  "MatchCall_WildBattleText3": {
+    "en": "Hey there, {PLAYER}!\\nIt's me, {STR_VAR_1}.\\pI just took a shot at catching\\nthis {STR_VAR_2}, but it took off.\\pI came oh so close, too!\\pIt spoiled my day…\\nAll right, see you!",
+    "pt": "E aí, {PLAYER}!\\nSou eu, {STR_VAR_1}.\\pAcabei de tentar capturar um\\n{STR_VAR_2}, mas ele deu no pé.\\pE foi por muito pouco!\\pEstragou o meu dia…\\nBeleza, até mais!"
+  },
+  "MatchCall_WildBattleText4": {
+    "en": "Hey, {PLAYER}{KUN}.\\n{STR_VAR_1} here.\\pYou know the POKéMON {STR_VAR_2}?\\nI came close to getting one.\\pIt was just a while back.\\nI thought I had it but it escaped.\\pIf I see it again, I'll get it for\\nsure, though.\\pOkay, catch you later.",
+    "pt": "Ei, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\pSabe o Pokémon {STR_VAR_2}?\\nCheguei perto de pegar um.\\pFoi agora há pouco.\\nAchei que já era meu, mas ele fugiu.\\pMas, se eu vir outro, com certeza\\nvou pegar.\\pBeleza, a gente se fala depois."
+  },
+  "MatchCall_WildBattleText5": {
+    "en": "Hiya, {PLAYER}{KUN}!\\nIt's {STR_VAR_1}.\\lCatching any POKéMON lately?\\pA little while ago I came close to\\nnabbing one, but it got loose.\\pRight, take care!",
+    "pt": "Oi, {PLAYER}{KUN}!\\nÉ {STR_VAR_1}.\\lTem capturado Pokémon ultimamente?\\pAgora há pouco eu quase peguei um,\\nmas ele se soltou.\\pCerto, se cuida!"
+  },
+  "MatchCall_WildBattleText6": {
+    "en": "Hey, {PLAYER}{KUN}.\\n{STR_VAR_1} here.\\lCaught any POKéMON lately?\\pI nearly nabbed one the other day.\\nBut it evaded me somehow.\\pYou take care.",
+    "pt": "Ei, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\lCapturou algum Pokémon ultimamente?\\pEu quase peguei um outro dia.\\nMas, de algum jeito, ele me escapou.\\pSe cuida."
+  },
+  "MatchCall_WildBattleText7": {
+    "en": "…Uh, {PLAYER}{KUN}?\\nIt's me, {STR_VAR_1}.\\pOh, wait! Wait!\\nI can catch this {STR_VAR_2}…\\pAaarrrgh! It bolted loose!\\nThat wasn't just close!",
+    "pt": "…Hã, {PLAYER}{KUN}?\\nSou eu, {STR_VAR_1}.\\pAh, espera! Espera!\\nEu consigo pegar esse {STR_VAR_2}…\\pAaarrrgh! Ele se soltou e fugiu!\\nFoi mais do que por pouco!"
+  },
+  "MatchCall_WildBattleText8": {
+    "en": "Oh, {PLAYER}{KUN}, how do you do?\\nThis is {STR_VAR_1} speaking.\\pHave you had success catching\\nPOKéMON lately?\\pI came very close a little while\\nago, but my target got free.\\pI need to try harder!\\nSee you again!",
+    "pt": "Oh, {PLAYER}{KUN}, como vai?\\nQuem fala é {STR_VAR_1}.\\pTem conseguido capturar Pokémon\\nultimamente?\\pCheguei muito perto agora há pouco,\\nmas o meu alvo se soltou.\\pPreciso me esforçar mais!\\nAté a próxima!"
+  },
+  "MatchCall_WildBattleText9": {
+    "en": "Oh, {PLAYER}{KUN}, hi there!\\nThis is {STR_VAR_1}!\\pSo? Are you getting more POKéMON\\ntogether?\\pI'm having a rotten time of it!\\nThey all get away from me!\\pSee you!",
+    "pt": "Oh, {PLAYER}{KUN}, oi!\\nAqui é {STR_VAR_1}!\\pE então? Está juntando mais Pokémon?\\pEu estou numa fase péssima!\\nTodos eles fogem de mim!\\pAté mais!"
+  },
+  "MatchCall_WildBattleText10": {
+    "en": "Oh, {PLAYER}{KUN}, hello…\\nThis is {STR_VAR_1}.\\pListen, I came within a whisker of\\ncatching this {STR_VAR_2}…\\pBut, it gave me the slip…\\pI need to try harder.\\nSee you around.",
+    "pt": "Oh, {PLAYER}{KUN}, olá…\\nAqui é {STR_VAR_1}.\\pEscute, fiquei a um fio de capturar\\num {STR_VAR_2}…\\pMas ele me escapou…\\pPreciso me esforçar mais.\\nA gente se vê."
+  },
+  "MatchCall_WildBattleText11": {
+    "en": "Ah, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\lHow are things with you?\\pI tried to catch a wild {STR_VAR_2}\\nearlier, but it managed to flee.\\pI feel defeated…",
+    "pt": "Ah, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\lComo vão as coisas?\\pTentei capturar um {STR_VAR_2} selvagem\\nmais cedo, mas ele conseguiu fugir.\\pQue sensação de derrota…"
+  },
+  "MatchCall_WildBattleText12": {
+    "en": "Hello, {PLAYER}{KUN}.\\nIt's me, {STR_VAR_1}.\\lAre you still catching POKéMON?\\pI've been trying to catch them\\nmyself, but it's not so easy.\\pThe way of POKéMON is deep!",
+    "pt": "Olá, {PLAYER}{KUN}.\\nSou eu, {STR_VAR_1}.\\lVocê ainda captura Pokémon?\\pEu também venho tentando, mas não é\\ntão fácil.\\pO caminho dos Pokémon é profundo!"
+  },
+  "MatchCall_WildBattleText13": {
+    "en": "Ah, hello, {PLAYER}{KUN}!\\nThis is {STR_VAR_1}!\\lHave you been catching POKéMON?\\pI've been trying to catch them\\nmyself, but with little success.\\pThe way of POKéMON is deep!",
+    "pt": "Ah, olá, {PLAYER}{KUN}!\\nAqui é {STR_VAR_1}!\\lTem capturado Pokémon?\\pEu também venho tentando, mas com\\npouco sucesso.\\pO caminho dos Pokémon é profundo!"
+  },
+  "MatchCall_WildBattleText14": {
+    "en": "Oh, hi, {PLAYER}{KUN}, how do you do?\\nThis is {STR_VAR_1}.\\pJust now, I tried to catch a cute\\n{STR_VAR_2}.\\pIt got away, though!\\nOh, you bet I was disappointed!\\pBye-bye!",
+    "pt": "Oh, oi, {PLAYER}{KUN}, como vai?\\nAqui é {STR_VAR_1}.\\pAgorinha mesmo tentei capturar um\\n{STR_VAR_2} fofinho.\\pMas ele fugiu!\\nOh, que decepção que me deu!\\pTchauzinho!"
+  },
+  "MatchCall_WildBattleText15": {
+    "en": "Hey, {PLAYER}!\\nThis is {STR_VAR_1}!\\pI've been thinking about trying\\nto catch me some POKéMON.\\pBut I can't seem to find any.\\nIt's a real puzzler for me!\\pI'm at my wit's end!\\nSee you around!",
+    "pt": "Ei, {PLAYER}!\\nAqui é {STR_VAR_1}!\\pAndo pensando em tentar capturar uns\\nPokémon.\\pMas parece que não acho nenhum.\\nPara mim, é um verdadeiro mistério!\\pNão sei mais o que fazer!\\nA gente se vê!"
+  },
+  "MatchCall_NegativeBattleText1": {
+    "en": "Hi! {PLAYER}{KUN}, hello!\\nThis is {STR_VAR_1}.\\pI tried battling another TRAINER,\\nbut I lost.\\pIt was really disappointing.\\nWell, see you again!",
+    "pt": "Oi! {PLAYER}{KUN}, olá!\\nAqui é {STR_VAR_1}.\\pTentei batalhar com outro Treinador,\\nmas perdi.\\pFoi bem decepcionante.\\nBom, até a próxima!"
+  },
+  "MatchCall_NegativeBattleText2": {
+    "en": "Hello, {PLAYER}{KUN}.\\nIt's {STR_VAR_1}.\\pI challenged someone else after\\nwe battled.\\pI came close, but I ended up\\nlosing. Oh, well!",
+    "pt": "Olá, {PLAYER}{KUN}.\\nÉ {STR_VAR_1}.\\pDesafiei outra pessoa depois da\\nnossa batalha.\\pCheguei perto, mas acabei perdendo.\\nPaciência!"
+  },
+  "MatchCall_NegativeBattleText3": {
+    "en": "Hey there, {PLAYER}!\\nIt's me, {STR_VAR_1}.\\pI just got cleaned in a battle.\\pI guess I need to raise my team\\nsome more!",
+    "pt": "E aí, {PLAYER}!\\nSou eu, {STR_VAR_1}.\\pAcabei de levar uma surra numa\\nbatalha.\\pAcho que preciso treinar mais a\\nminha equipe!"
+  },
+  "MatchCall_NegativeBattleText4": {
+    "en": "Hey, {PLAYER}.\\n{STR_VAR_1} here.\\pI tried another battle yesterday,\\nbut I couldn't pull out the win.\\pMy team needs more raising.\\nOkay, catch you later.",
+    "pt": "Ei, {PLAYER}.\\nAqui é {STR_VAR_1}.\\pTentei outra batalha ontem, mas não\\nconsegui a vitória.\\pA minha equipe precisa treinar mais.\\nBeleza, a gente se fala depois."
+  },
+  "MatchCall_NegativeBattleText5": {
+    "en": "Hiya, {PLAYER}!\\nIt's {STR_VAR_1}.\\pHow are things with you?\\pI've been battling on,\\nbut I haven't won very often.\\pI can't get it together.\\nRight, take care!",
+    "pt": "Oi, {PLAYER}!\\nÉ {STR_VAR_1}.\\pComo vão as coisas?\\pContinuo batalhando, mas não tenho\\nvencido muito.\\pNão consigo me acertar.\\nCerto, se cuida!"
+  },
+  "MatchCall_NegativeBattleText6": {
+    "en": "Hey, {PLAYER}.\\n{STR_VAR_1} here.\\pHow's it going for you?\\pI've been battling hard lately,\\nbut to little success.\\pI can't get into the groove.\\nYou take care.",
+    "pt": "Ei, {PLAYER}.\\nAqui é {STR_VAR_1}.\\pComo vai tudo por aí?\\pTenho batalhado muito ultimamente,\\nmas com pouco sucesso.\\pNão consigo pegar o ritmo.\\nSe cuida."
+  },
+  "MatchCall_NegativeBattleText7": {
+    "en": "{STR_VAR_1} here.\\nHow's it going lately?\\pI lost a battle yesterday,\\nand it's filled my thoughts.\\pI have to devise a plan…\\nSee you.",
+    "pt": "Aqui é {STR_VAR_1}.\\nComo andam as coisas?\\pPerdi uma batalha ontem e não\\nconsigo pensar em outra coisa.\\pPreciso bolar um plano…\\nAté mais."
+  },
+  "MatchCall_NegativeBattleText8": {
+    "en": "Oh, {PLAYER}{KUN}, how do you do?\\nThis is {STR_VAR_1} speaking.\\pHow are your POKéMON doing?\\nI lost a match the other day.\\pI need to try harder!\\nSee you again!",
+    "pt": "Oh, {PLAYER}{KUN}, como vai?\\nQuem fala é {STR_VAR_1}.\\pComo vão os seus Pokémon?\\nEu perdi uma luta outro dia.\\pPreciso me esforçar mais!\\nAté a próxima!"
+  },
+  "MatchCall_NegativeBattleText9": {
+    "en": "Oh, {PLAYER}{KUN}, hi there!\\nThis is {STR_VAR_1}!\\pListen, listen, you have to hear\\nthis!\\pI had a POKéMON battle earlier,\\nbut I lost at the last second.\\pOh, it burns me up!",
+    "pt": "Oh, {PLAYER}{KUN}, oi!\\nAqui é {STR_VAR_1}!\\pEscuta, escuta, você tem que ouvir\\nisto!\\pTive uma batalha Pokémon mais cedo,\\nmas perdi no último segundo.\\pAi, que raiva que me dá!"
+  },
+  "MatchCall_NegativeBattleText10": {
+    "en": "Oh, {PLAYER}{KUN}, hello…\\nThis is {STR_VAR_1}.\\pA little earlier, I was in a battle.\\nI lost, though.\\pI need to raise my POKéMON more.\\nSee you around.",
+    "pt": "Oh, {PLAYER}{KUN}, olá…\\nAqui é {STR_VAR_1}.\\pAgora há pouco, eu tive uma batalha.\\nMas perdi.\\pPreciso treinar mais os meus\\nPokémon.\\lA gente se vê."
+  },
+  "MatchCall_NegativeBattleText11": {
+    "en": "Ah, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\lHow are your POKéMON?\\pI just lost yet another battle.\\pWell, see you!",
+    "pt": "Ah, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\lComo vão os seus Pokémon?\\pAcabei de perder mais uma batalha.\\pBom, até mais!"
+  },
+  "MatchCall_NegativeBattleText12": {
+    "en": "Hello, {PLAYER}{KUN}.\\nIt's me, {STR_VAR_1}.\\lAre you still battling hard?\\pAs for me, I lost recently, so I've\\nbeen training my team all over.\\pLet's meet again.",
+    "pt": "Olá, {PLAYER}{KUN}.\\nSou eu, {STR_VAR_1}.\\lContinua batalhando muito?\\pQuanto a mim, perdi há pouco tempo,\\nentão estou treinando a equipe toda\\lde novo.\\pVamos nos encontrar outra vez."
+  },
+  "MatchCall_NegativeBattleText13": {
+    "en": "Ah, hello, {PLAYER}{KUN}!\\nThis is {STR_VAR_1}!\\pI hope you've been keeping well.\\pI was in a battle just a little\\nwhile before this.\\p{PLAYER}{KUN}, try to be active like me.\\nSee you again!",
+    "pt": "Ah, olá, {PLAYER}{KUN}!\\nAqui é {STR_VAR_1}!\\pEspero que esteja tudo bem com você.\\pEu estava numa batalha agora há\\npouco.\\p{PLAYER}{KUN}, procure ter uma vida ativa\\ncomo a minha.\\lAté a próxima!"
+  },
+  "MatchCall_NegativeBattleText14": {
+    "en": "Oh, hi, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\pAre you doing good?\\pYou should go home every so often,\\nthough.\\pBye-bye!",
+    "pt": "Oh, oi, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\pEstá tudo bem com você?\\pMas é bom voltar para casa de vez em\\nquando, viu?\\pTchauzinho!"
+  },
+  "MatchCall_PositiveBattleText1": {
+    "en": "Hi! {PLAYER}{KUN}, hello!\\nThis is {STR_VAR_1}!\\pI battled another TRAINER earlier.\\nI won! I won!\\pMy {STR_VAR_2} really worked hard\\nfor me. This is so great!",
+    "pt": "Oi! {PLAYER}{KUN}, olá!\\nAqui é {STR_VAR_1}!\\pBatalhei com outro Treinador mais\\ncedo.\\lGanhei! Ganhei!\\pO meu {STR_VAR_2} se esforçou muito por\\nmim. Que maravilha!"
+  },
+  "MatchCall_PositiveBattleText2": {
+    "en": "Hello, {PLAYER}{KUN}!\\nIt's {STR_VAR_1}!\\pI had a battle yesterday and\\nI won! It's fantastic!",
+    "pt": "Olá, {PLAYER}{KUN}!\\nÉ {STR_VAR_1}!\\pTive uma batalha ontem e ganhei! É\\nfantástico!"
+  },
+  "MatchCall_PositiveBattleText3": {
+    "en": "Hey there, {PLAYER}!\\nIt's me, {STR_VAR_1}!\\lHow's your battling?\\pMe, I had a battle the other day,\\nand my {STR_VAR_2} came up huge!\\pThe next time I battle you,\\n{PLAYER}, it won't be me losing!",
+    "pt": "E aí, {PLAYER}!\\nSou eu, {STR_VAR_1}!\\lComo vão as batalhas?\\pEu tive uma outro dia, e o meu\\n{STR_VAR_2} deu um show!\\pNa próxima vez que eu batalhar com\\nvocê, {PLAYER}, não sou eu que vou\\lperder!"
+  },
+  "MatchCall_PositiveBattleText4": {
+    "en": "Hey, {PLAYER}.\\n{STR_VAR_1} here.\\pI had a match earlier.\\nI managed to win, but it was close.\\pMy {STR_VAR_2} put on one\\ninspired showing.",
+    "pt": "Ei, {PLAYER}.\\nAqui é {STR_VAR_1}.\\pTive uma luta mais cedo.\\nConsegui vencer, mas foi por pouco.\\pO meu {STR_VAR_2} lutou com muita\\ninspiração."
+  },
+  "MatchCall_PositiveBattleText5": {
+    "en": "Hiya, {PLAYER}{KUN}!\\nIt's {STR_VAR_1}.\\pHow are things with you?\\nBattling much?\\pI just won a while back!\\nMy {STR_VAR_2} was brilliant!\\pYou wait. I'm going to beat you\\nnext time! Right, take care!",
+    "pt": "Oi, {PLAYER}{KUN}!\\nÉ {STR_VAR_1}.\\pComo vão as coisas?\\nTem batalhado muito?\\pEu ganhei uma agora há pouco!\\nO meu {STR_VAR_2} foi genial!\\pPode esperar. Vou te vencer da\\npróxima vez! Certo, se cuida!"
+  },
+  "MatchCall_PositiveBattleText6": {
+    "en": "Hey, {PLAYER}{KUN}.\\n{STR_VAR_1} here.\\pHow's it going for you?\\pI've been riding a hot streak.\\nWhy, I just won a battle.\\pWhen we have our next battle,\\nI'm sure not going to lose!",
+    "pt": "Ei, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\pComo vai tudo por aí?\\pEu estou numa ótima fase.\\nAcabei até de ganhar uma batalha.\\pQuando a gente batalhar de novo, eu\\ncom certeza não vou perder!"
+  },
+  "MatchCall_PositiveBattleText7": {
+    "en": "{PLAYER}{KUN}?\\n{STR_VAR_1} here.\\pMy {STR_VAR_2} is a force!\\nIt won me another battle just now!\\pI can't wait to have a rematch\\nwith you.",
+    "pt": "{PLAYER}{KUN}?\\nAqui é {STR_VAR_1}.\\pO meu {STR_VAR_2} é uma potência!\\nAcabou de me dar mais uma vitória!\\pMal posso esperar por uma revanche\\ncom você."
+  },
+  "MatchCall_PositiveBattleText8": {
+    "en": "Oh, {PLAYER}{KUN}, how do you do?\\nThis is {STR_VAR_1} speaking.\\pI hope you've been well.\\nI wanted to tell you I just won.\\pMy {STR_VAR_2} worked especially\\nhard to get the win.\\pSee you again!",
+    "pt": "Oh, {PLAYER}{KUN}, como vai?\\nQuem fala é {STR_VAR_1}.\\pEspero que esteja tudo bem.\\nQueria te contar que acabei de\\lvencer.\\pO meu {STR_VAR_2} se esforçou de um\\njeito especial para conseguir a\\lvitória.\\pAté a próxima!"
+  },
+  "MatchCall_PositiveBattleText9": {
+    "en": "Oh, {PLAYER}{KUN}, hi there!\\nThis is {STR_VAR_1}!\\pHow are your POKéMON holding up?\\nMine just won a battle!\\pMy {STR_VAR_2} was spectacular,\\nI must say!\\pI wish I could've shown you!\\nSee you again!",
+    "pt": "Oh, {PLAYER}{KUN}, oi!\\nAqui é {STR_VAR_1}!\\pComo estão os seus Pokémon?\\nOs meus acabaram de ganhar uma\\lbatalha!\\pO meu {STR_VAR_2} foi espetacular,\\npreciso dizer!\\pEu queria tanto ter te mostrado!\\nAté a próxima!"
+  },
+  "MatchCall_PositiveBattleText10": {
+    "en": "Oh, {PLAYER}{KUN}, hello…\\nThis is {STR_VAR_1}.\\pHow has life been treating you?\\pMy POKéMON appear to be charged\\nwith energy.\\pI just won a battle with them.\\nSee you around.",
+    "pt": "Oh, {PLAYER}{KUN}, olá…\\nAqui é {STR_VAR_1}.\\pComo a vida tem te tratado?\\pOs meus Pokémon parecem carregados\\nde energia.\\pAcabei de ganhar uma batalha com\\neles.\\lA gente se vê."
+  },
+  "MatchCall_PositiveBattleText11": {
+    "en": "Ah, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\pBeen in any battles lately?\\nI just won another one today!\\pI'm on a roll! Gahahaha!\\nWell, see you!",
+    "pt": "Ah, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\pTem batalhado ultimamente?\\nEu ganhei mais uma hoje mesmo!\\pNinguém me segura! Gahahaha!\\nBom, até mais!"
+  },
+  "MatchCall_PositiveBattleText12": {
+    "en": "Hello, {PLAYER}{KUN}.\\nIt's me, {STR_VAR_1}.\\pI trust you've been well?\\nI'm still bursting with life!\\pWhy, just now, I won another match.\\nI'm not stepping aside to you\\lyoungsters yet!",
+    "pt": "Olá, {PLAYER}{KUN}.\\nSou eu, {STR_VAR_1}.\\pImagino que esteja tudo bem com\\nvocê.\\lEu continuo transbordando vida!\\pAgorinha mesmo ganhei outra luta.\\nAinda não vou dar lugar a vocês,\\ljovens!"
+  },
+  "MatchCall_PositiveBattleText13": {
+    "en": "Ah, hello, {PLAYER}{KUN}!\\nThis is {STR_VAR_1}!\\pI hope you've been keeping well.\\nI still have a bounce in my step!\\pWhy, I just won a battle yet again.\\nOh, I won't lose to young people\\lquite yet!\\pSee you again!",
+    "pt": "Ah, olá, {PLAYER}{KUN}!\\nAqui é {STR_VAR_1}!\\pEspero que esteja tudo bem com você.\\nEu ainda tenho muito pique!\\pAcabei de ganhar mais uma batalha.\\nOh, ainda não vou perder para os\\ljovens, não!\\pAté a próxima!"
+  },
+  "MatchCall_PositiveBattleText14": {
+    "en": "Oh, hi, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\pI was in a battle recently, and my\\n{STR_VAR_2} was exceptional!\\pI wish you could have seen it,\\n{PLAYER}{KUN}. Bye-bye!",
+    "pt": "Oh, oi, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\pTive uma batalha há pouco tempo, e o\\nmeu {STR_VAR_2} foi excepcional!\\pEu queria que você tivesse visto,\\n{PLAYER}{KUN}. Tchauzinho!"
+  },
+  "MatchCall_SameRouteBattleRequestText1": {
+    "en": "Hi! {PLAYER}, hello!\\nThis is {STR_VAR_1}.\\pHuh? Wait, you're near\\n{STR_VAR_2}?\\pOh, wow, we have to battle, then!\\nI'll be waiting! See you!",
+    "pt": "Oi! {PLAYER}, olá!\\nAqui é {STR_VAR_1}.\\pHã? Espera, você está perto de\\n{STR_VAR_2}?\\pUau, então a gente tem que batalhar!\\nVou ficar esperando! Até já!"
+  },
+  "MatchCall_SameRouteBattleRequestText2": {
+    "en": "Hello, {PLAYER}!\\nIt's {STR_VAR_1}.\\pOh? You happen to be around\\n{STR_VAR_2} right now?\\pWould you like to battle now?\\nI'll wait for you! See you!",
+    "pt": "Olá, {PLAYER}!\\nÉ {STR_VAR_1}.\\pOh? Por acaso você está perto de\\n{STR_VAR_2} agora?\\pQuer batalhar agora?\\nEu espero por você! Até já!"
+  },
+  "MatchCall_SameRouteBattleRequestText3": {
+    "en": "Hey there, {PLAYER}!\\nIt's me, {STR_VAR_1}.\\pOh, hey, are you near\\n{STR_VAR_2} right now?\\pHow would you like to battle with\\nme right now?\\pI'm not losing again!\\nI'll be waiting! Catch you soon!",
+    "pt": "E aí, {PLAYER}!\\nSou eu, {STR_VAR_1}.\\pEi, você está perto de {STR_VAR_2}\\nagora?\\pQue tal uma batalha comigo agora\\nmesmo?\\pDesta vez eu não perco!\\nVou ficar esperando! Até daqui a\\lpouco!"
+  },
+  "MatchCall_SameRouteBattleRequestText4": {
+    "en": "Hey, {PLAYER}{KUN}.\\n{STR_VAR_1} here.\\pWhereabouts are you now?\\nHuh? {STR_VAR_2}?\\pWant to battle now?\\nI'll wait for you. See you!",
+    "pt": "Ei, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\pPor onde você anda agora?\\nHã? {STR_VAR_2}?\\pQuer batalhar agora?\\nEu espero por você. Até já!"
+  },
+  "MatchCall_SameRouteBattleRequestText5": {
+    "en": "Hiya, {PLAYER}{KUN}!\\nIt's {STR_VAR_1}.\\lHow are things with you?\\pYou're where now?\\n{STR_VAR_2}?\\pWell, how about we have a quick\\nrematch right away?\\pI'll keep an eye out for you.\\nSee you soon!",
+    "pt": "Oi, {PLAYER}{KUN}!\\nÉ {STR_VAR_1}.\\lComo vão as coisas?\\pOnde você está agora?\\n{STR_VAR_2}?\\pEntão que tal uma revanche rápida,\\nagora mesmo?\\pVou ficar de olho para ver você\\nchegar.\\lAté logo!"
+  },
+  "MatchCall_SameRouteBattleRequestText6": {
+    "en": "Hey, {PLAYER}{KUN}.\\n{STR_VAR_1} here.\\lHow are your POKéMON keeping?\\pOh, is that right? You're around\\n{STR_VAR_2}?\\pWell, then, we'd better have\\na rematch.\\pI can wait, sure.\\nSee you!",
+    "pt": "Ei, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\lComo andam os seus Pokémon?\\pAh, é mesmo? Você está perto de\\n{STR_VAR_2}?\\pBom, então é melhor a gente ter uma\\nrevanche.\\pEu posso esperar, claro.\\nAté já!"
+  },
+  "MatchCall_SameRouteBattleRequestText7": {
+    "en": "…Er, {PLAYER}{KUN}?\\n{STR_VAR_1} here…\\pOh, you happen to be around\\n{STR_VAR_2}?\\pThen, let's battle.\\nRight away, I mean.\\pI'll show you my POKéMON.\\nI'll wait for you.",
+    "pt": "…Ér, {PLAYER}{KUN}?\\nAqui é {STR_VAR_1}…\\pAh, por acaso você está perto de\\n{STR_VAR_2}?\\pEntão vamos batalhar.\\nAgora mesmo, quero dizer.\\pVou te mostrar os meus Pokémon.\\nEu espero por você."
+  },
+  "MatchCall_SameRouteBattleRequestText8": {
+    "en": "Oh, {PLAYER}{KUN}, how do you do?\\nThis is {STR_VAR_1} speaking.\\pI hope you're doing well.\\nOh, you're near {STR_VAR_2}.\\pWould you like to have a battle\\nwith me, then?\\pI'll wait for you.\\nSee you soon!",
+    "pt": "Oh, {PLAYER}{KUN}, como vai?\\nQuem fala é {STR_VAR_1}.\\pEspero que esteja tudo bem.\\nOh, você está perto de {STR_VAR_2}.\\pEntão gostaria de batalhar comigo?\\pEu espero por você.\\nAté logo!"
+  },
+  "MatchCall_SameRouteBattleRequestText9": {
+    "en": "Oh, {PLAYER}{KUN}, hi there!\\nThis is {STR_VAR_1}!\\pAre you keeping up?\\nOh, you're near {STR_VAR_2}?\\pOh, well, then don't you think we\\nshould battle?\\pDon't keep me waiting too long!",
+    "pt": "Oh, {PLAYER}{KUN}, oi!\\nAqui é {STR_VAR_1}!\\pEstá dando conta de tudo?\\nOh, você está perto de {STR_VAR_2}?\\pEntão não acha que a gente devia\\nbatalhar?\\pNão me deixe esperando muito!"
+  },
+  "MatchCall_SameRouteBattleRequestText10": {
+    "en": "Oh, {PLAYER}{KUN}, hello…\\nThis is {STR_VAR_1}.\\pHow are things with you?\\nOh, you're near {STR_VAR_2}.\\pWe should have a battle now, then.\\pI'm ready and waiting.\\nBe quick!",
+    "pt": "Oh, {PLAYER}{KUN}, olá…\\nAqui é {STR_VAR_1}.\\pComo vão as coisas?\\nOh, você está perto de {STR_VAR_2}.\\pEntão a gente devia batalhar agora.\\pJá está tudo pronto por aqui.\\nVenha logo!"
+  },
+  "MatchCall_SameRouteBattleRequestText11": {
+    "en": "Ah, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\pAh, so where you are now is\\n{STR_VAR_2}?\\pWell, then, we just have to have\\na battle, don't you think?\\pI'll wait around for you!\\nSee you real quick!",
+    "pt": "Ah, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\pAh, então você está em {STR_VAR_2}\\nagora?\\pBom, então a gente tem que batalhar,\\nnão acha?\\pVou ficar por aqui te esperando!\\nAté daqui a pouquinho!"
+  },
+  "MatchCall_SameRouteBattleRequestText12": {
+    "en": "Hello, {PLAYER}{KUN}.\\nIt's me, {STR_VAR_1}.\\lWhere might you be now?\\p{STR_VAR_2}?\\nThat's quite close by!\\pWhat do you say we have a battle\\nnow?\\pI can wait.\\nSee you!",
+    "pt": "Olá, {PLAYER}{KUN}.\\nSou eu, {STR_VAR_1}.\\lPor onde você anda agora?\\p{STR_VAR_2}?\\nIsso é bem pertinho!\\pQue tal uma batalha agora?\\pEu posso esperar.\\nAté já!"
+  },
+  "MatchCall_SameRouteBattleRequestText13": {
+    "en": "Ah, hello, {PLAYER}{KUN}!\\nThis is {STR_VAR_1}!\\pI hope you've been keeping well.\\nOh, you're near {STR_VAR_2}?\\pSince that's not very far away,\\ncome see me for a battle.\\pI'll wait for you.\\nBye for now.",
+    "pt": "Ah, olá, {PLAYER}{KUN}!\\nAqui é {STR_VAR_1}!\\pEspero que esteja tudo bem com você.\\nOh, você está perto de {STR_VAR_2}?\\pComo não é muito longe, venha me ver\\npara uma batalha.\\pEu espero por você.\\nTchau por enquanto."
+  },
+  "MatchCall_SameRouteBattleRequestText14": {
+    "en": "Oh, hi, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\pYou're what? …{STR_VAR_2}?\\nThat's very close.\\pDon't you think we ought to have\\na battle?\\pI'll be looking for you!\\nBye-bye!",
+    "pt": "Oh, oi, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\pVocê está onde? …{STR_VAR_2}?\\nIsso é bem perto.\\pNão acha que a gente devia batalhar?\\pVou ficar de olho para ver você\\nchegar!\\lTchauzinho!"
+  },
+  "MatchCall_DifferentRouteBattleRequestText1": {
+    "en": "Hi! {PLAYER}, hello!\\nThis is {STR_VAR_1}.\\pWant to have a battle with me?\\pI'll be waiting for you around\\n{STR_VAR_2}!",
+    "pt": "Oi! {PLAYER}, olá!\\nAqui é {STR_VAR_1}.\\pQuer batalhar comigo?\\pVou ficar te esperando perto de\\n{STR_VAR_2}!"
+  },
+  "MatchCall_DifferentRouteBattleRequestText2": {
+    "en": "Hello, {PLAYER}!\\nIt's {STR_VAR_1}.\\pWould you like to have a battle\\nwith me again?\\pYou can find me around\\n{STR_VAR_2}. I'll be waiting!",
+    "pt": "Olá, {PLAYER}!\\nÉ {STR_VAR_1}.\\pQuer batalhar comigo de novo?\\pVocê me encontra perto de {STR_VAR_2}.\\nVou ficar esperando!"
+  },
+  "MatchCall_DifferentRouteBattleRequestText3": {
+    "en": "Hey there, {PLAYER}!\\nIt's me, {STR_VAR_1}.\\pMy POKéMON have grown a lot\\ntougher since last time.\\pI want to see how strong they've\\nbecome with your POKéMON, {PLAYER}.\\pSo, let's have a battle!\\pI'll be waiting for you around\\n{STR_VAR_2}.",
+    "pt": "E aí, {PLAYER}!\\nSou eu, {STR_VAR_1}.\\pOs meus Pokémon ficaram bem mais\\nfortes desde a última vez.\\pQuero ver como eles se saem contra\\nos seus Pokémon, {PLAYER}.\\pEntão vamos batalhar!\\pVou ficar te esperando perto de\\n{STR_VAR_2}."
+  },
+  "MatchCall_DifferentRouteBattleRequestText4": {
+    "en": "Hey, {PLAYER}{KUN}.\\n{STR_VAR_1} here.\\lHow are things with you?\\pMy POKéMON have grown pretty\\ntough lately.\\pHey, how would you like to have\\nanother battle with me?\\pLet's meet up around\\n{STR_VAR_2}, okay?",
+    "pt": "Ei, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\lComo vão as coisas?\\pOs meus Pokémon ficaram bem fortes\\nultimamente.\\pEi, que tal outra batalha comigo?\\pVamos nos encontrar perto de\\n{STR_VAR_2}, tá?"
+  },
+  "MatchCall_DifferentRouteBattleRequestText5": {
+    "en": "Hiya, {PLAYER}{KUN}!\\nIt's {STR_VAR_1}.\\pMy POKéMON are growing up in\\ndecent ways.\\pI'd really like to have another\\nbattle with you.\\pI'll keep an eye out for you around\\n{STR_VAR_2}. See you soon!",
+    "pt": "Oi, {PLAYER}{KUN}!\\nÉ {STR_VAR_1}.\\pOs meus Pokémon estão crescendo\\nmuito bem.\\pEu queria muito batalhar com você de\\nnovo.\\pVou ficar de olho em você perto de\\n{STR_VAR_2}. Até logo!"
+  },
+  "MatchCall_DifferentRouteBattleRequestText6": {
+    "en": "Hey, {PLAYER}{KUN}.\\n{STR_VAR_1} here.\\lI hope you're on top of things.\\pI was thinking I'd like another\\nbattle with you. What do you say?\\pIf you feel like a battle,\\ncome to {STR_VAR_2}.\\pSee you!",
+    "pt": "Ei, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\lEspero que esteja tudo em ordem.\\pEu queria outra batalha com você. O\\nque me diz?\\pSe der vontade de batalhar, venha a\\n{STR_VAR_2}.\\pAté mais!"
+  },
+  "MatchCall_DifferentRouteBattleRequestText7": {
+    "en": "…Er, {PLAYER}{KUN}?\\n{STR_VAR_1} here…\\lSo? Are your POKéMON growing?\\pMine sure got stronger.\\nI'd like to show you.\\pI'll be around {STR_VAR_2}.\\nCome see me for a match.\\pSee you around.",
+    "pt": "…Ér, {PLAYER}{KUN}?\\nAqui é {STR_VAR_1}…\\lE então? Os seus Pokémon estão\\lcrescendo?\\pOs meus ficaram mais fortes, com\\ncerteza.\\lEu queria te mostrar.\\pVou estar perto de {STR_VAR_2}.\\nVenha me ver para uma luta.\\pA gente se vê."
+  },
+  "MatchCall_DifferentRouteBattleRequestText8": {
+    "en": "Oh, {PLAYER}{KUN}, how do you do?\\nThis is {STR_VAR_1} speaking.\\pI hope you're doing well.\\nMy POKéMON are very frisky.\\pIf you're ever in the area, please\\ngive me a rematch.\\pI'll be around {STR_VAR_2}.\\nUntil then, good-bye!",
+    "pt": "Oh, {PLAYER}{KUN}, como vai?\\nQuem fala é {STR_VAR_1}.\\pEspero que esteja tudo bem.\\nOs meus Pokémon estão muito\\lanimados.\\pSe passar por aqui, por favor, me dê\\numa revanche.\\pVou estar perto de {STR_VAR_2}.\\nAté lá, adeus!"
+  },
+  "MatchCall_DifferentRouteBattleRequestText9": {
+    "en": "Oh, {PLAYER}{KUN}, hi there!\\nThis is {STR_VAR_1}!\\lHow are your POKéMON doing?\\pMy POKéMON keep getting better.\\nI'd like to show you, {PLAYER}{KUN}.\\pI'm around {STR_VAR_2} now,\\nso let's battle if you're close by.\\pHope I see you soon!",
+    "pt": "Oh, {PLAYER}{KUN}, oi!\\nAqui é {STR_VAR_1}!\\lComo vão os seus Pokémon?\\pOs meus estão cada vez melhores.\\nEu queria te mostrar, {PLAYER}{KUN}.\\pEstou perto de {STR_VAR_2} agora, então\\nvamos batalhar se você estiver por\\lperto.\\pEspero te ver logo!"
+  },
+  "MatchCall_DifferentRouteBattleRequestText10": {
+    "en": "Oh, {PLAYER}{KUN}, hello…\\nThis is {STR_VAR_1}.\\lSo, how are things with you?\\pMy POKéMON have grown much\\nstronger than before.\\pI'd love another battle with you,\\n{PLAYER}{KUN}.\\pI'll be around {STR_VAR_2}.\\nCome see me if you're close.",
+    "pt": "Oh, {PLAYER}{KUN}, olá…\\nAqui é {STR_VAR_1}.\\lE então, como vão as coisas?\\pOs meus Pokémon ficaram muito mais\\nfortes do que antes.\\pEu adoraria batalhar com você de\\nnovo, {PLAYER}{KUN}.\\pVou estar perto de {STR_VAR_2}.\\nVenha me ver se estiver por perto."
+  },
+  "MatchCall_DifferentRouteBattleRequestText11": {
+    "en": "Ah, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\lWhere might you be now?\\pMy POKéMON are full of life.\\nThey appear to be looking forward\\lto seeing your POKéMON, {PLAYER}{KUN}.\\pI'm around {STR_VAR_2} now.\\nI hope you'll seek us out.",
+    "pt": "Ah, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\lPor onde você anda agora?\\pOs meus Pokémon estão cheios de\\nvida.\\lParecem ansiosos para ver os seus\\lPokémon, {PLAYER}{KUN}.\\pEstou perto de {STR_VAR_2} agora.\\nEspero que você venha nos procurar."
+  },
+  "MatchCall_DifferentRouteBattleRequestText12": {
+    "en": "Hello, {PLAYER}{KUN}.\\nIt's me, {STR_VAR_1}.\\pI should tell you, my POKéMON have\\ngrown to be quite robust lately.\\pI would like to see them in a battle\\nwith you, {PLAYER}{KUN}.\\pWe'll be around {STR_VAR_2}.\\nCome see us anytime!",
+    "pt": "Olá, {PLAYER}{KUN}.\\nSou eu, {STR_VAR_1}.\\pPreciso te contar: os meus Pokémon\\nficaram bem robustos ultimamente.\\pEu gostaria de vê-los numa batalha\\ncom você, {PLAYER}{KUN}.\\pVamos estar perto de {STR_VAR_2}.\\nVenha nos ver quando quiser!"
+  },
+  "MatchCall_DifferentRouteBattleRequestText13": {
+    "en": "Ah, hello, {PLAYER}{KUN}!\\nThis is {STR_VAR_1}!\\lAre your POKéMON keeping well?\\pMy POKéMON have been so healthy,\\nthey don't look capable of losing!\\pI would surely love to have another\\nbattle with you.\\pIf you're near {STR_VAR_2},\\ndo come see us.",
+    "pt": "Ah, olá, {PLAYER}{KUN}!\\nAqui é {STR_VAR_1}!\\lOs seus Pokémon vão bem?\\pOs meus andam tão saudáveis que nem\\nparecem capazes de perder!\\pEu adoraria batalhar com você de\\nnovo.\\pSe estiver perto de {STR_VAR_2}, venha\\nnos ver."
+  },
+  "MatchCall_DifferentRouteBattleRequestText14": {
+    "en": "Oh, hi, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\lKeeping well, I hope.\\pOh, yes! My POKéMON are\\nmuch stronger than before.\\pDon't you think we ought to have\\na battle, {PLAYER}{KUN}?\\pWe'll be waiting for you around\\n{STR_VAR_2}.\\pCome see us anytime, okay?",
+    "pt": "Oh, oi, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\lTudo bem com você, espero.\\pAh, sim! Os meus Pokémon estão muito\\nmais fortes do que antes.\\pNão acha que a gente devia batalhar,\\n{PLAYER}{KUN}?\\pVamos ficar te esperando perto de\\n{STR_VAR_2}.\\pVenha nos ver quando quiser, tá?"
+  },
+  "MatchCall_PersonalizedText1": {
+    "en": "It's me, the mountain-loving\\n{STR_VAR_1}!\\pWell, since we met, have you grown\\nto appreciate the mountains more?\\pI rarely see you in the mountains…\\pNext time, we'll meet somewhere\\naround {STR_VAR_2}.",
+    "pt": "Sou eu, {STR_VAR_1}, que ama as\\nmontanhas!\\pE aí, desde que a gente se conheceu,\\nvocê passou a gostar mais das\\lmontanhas?\\pQuase nunca te vejo por elas…\\pDa próxima vez, vamos nos encontrar\\nperto de {STR_VAR_2}."
+  },
+  "MatchCall_PersonalizedText2": {
+    "en": "This is {STR_VAR_1}.\\nHello.\\pI was just telling a new TRAINER\\nabout you.\\pI told her about a strong TRAINER\\nwho raises POKéMON with care.\\pI hope you'll become a TRAINER\\nthat everyone will admire.\\pI hope we meet again!",
+    "pt": "Aqui é {STR_VAR_1}.\\nOlá.\\pEu estava agora mesmo falando de\\nvocê para uma Treinadora novata.\\pContei a ela que conheço alguém\\nforte, que cria os Pokémon com\\lcuidado.\\pEspero que um dia todo mundo admire\\nvocê.\\pEspero que a gente se encontre de\\nnovo!"
+  },
+  "MatchCall_PersonalizedText3": {
+    "en": "Hello! It's {STR_VAR_1}.\\pI love where I am now.\\nIt's pleasant with sweet aromas!\\pI think someone planted BERRIES,\\nand they burst into bloom.\\pSee you again sometime!",
+    "pt": "Olá! É {STR_VAR_1}.\\pEu adoro o lugar onde estou agora.\\nÉ agradável e tem um perfume doce!\\pAcho que alguém plantou Berries, e\\nelas floresceram de uma vez.\\pAté outro dia!"
+  },
+  "MatchCall_PersonalizedText4": {
+    "en": "Hello! Thirty years of exploration,\\n{STR_VAR_1} at your service!\\pIt seems that you're energetically\\ntraveling here and there.\\pHave you discovered any new ruins?\\nPlease tell if you have!\\pNow, if you'll excuse me,\\nI have ruins to explore.",
+    "pt": "Olá! Trinta anos de exploração,\\n{STR_VAR_1} às suas ordens!\\pParece que você anda viajando para\\nlá e para cá com muita energia.\\pDescobriu alguma ruína nova?\\nSe descobriu, me conte, por favor!\\pAgora, com licença, tenho ruínas\\npara explorar."
+  },
+  "MatchCall_PersonalizedText5": {
+    "en": "It's {STR_VAR_1}!\\pKnow what I'm doing today?\\nLooking at waves from the beach!\\pSigh… The waves are all sparkly.\\nThe sea is the prettiest from here.\\lI'm getting hungry, so bye-bye!",
+    "pt": "É {STR_VAR_1}!\\pSabe o que estou fazendo hoje?\\nOlhando as ondas da praia!\\pAh… As ondas estão todas brilhando.\\nDaqui, o mar é mais bonito do que de\\lqualquer lugar.\\lEstou ficando com fome, então\\ltchauzinho!"
+  },
+  "MatchCall_PersonalizedText6": {
+    "en": "Munch-chew…\\nOh, hi, it's {STR_VAR_1}.\\lI love eating on the beach.\\pMy POKéMON and I have been doing\\ngreat. We're fully fueled!\\lI'm going for a swim. Bye!",
+    "pt": "Nhoc, nhoc…\\nAh, oi, é {STR_VAR_1}.\\lEu adoro comer na praia.\\pOs meus Pokémon e eu estamos ótimos.\\nDe tanque cheio!\\lVou nadar um pouco. Tchau!"
+  },
+  "MatchCall_PersonalizedText7": {
+    "en": "Hello, this is {STR_VAR_1}…\\pI've grown a little jaded with this\\nwhole COOLTRAINER thing…\\pEveryone thinks I'm a perfect\\nTRAINER, and that makes me try to\\llive up to that expectation.\\pBut I guess that goes with being\\na COOLTRAINER.\\pI'll just have to buckle down…\\nand grin and bear it.\\pYou're the only person that I could\\nconfide in like this.\\pBut when I see you next,\\ndon't worry, I won't whine!",
+    "pt": "Olá, aqui é {STR_VAR_1}…\\pAndo meio cansado dessa história de\\nser Treinador Ás…\\pTodo mundo acha que sou um Treinador\\nperfeito, e isso me faz tentar\\lcorresponder à expectativa.\\pMas acho que faz parte de ser um\\nTreinador Ás.\\pVou ter que me esforçar…\\ne aguentar com um sorriso.\\pVocê é a única pessoa com quem eu\\npoderia desabafar assim.\\pMas não se preocupe: quando a gente\\nse vir de novo, eu não vou\\lchoramingar!"
+  },
+  "MatchCall_PersonalizedText8": {
+    "en": "Yahoo, it's {STR_VAR_1}!\\nHow do you do?\\pI've been raising my POKéMON with\\nyou as the target.\\pI don't intend to lose when we\\nbattle again.\\pIsn't it great to have TRAINER\\nfriends? Let's meet again!",
+    "pt": "Iuhu, é {STR_VAR_1}!\\nComo vai?\\pEstou criando os meus Pokémon com o\\nobjetivo de vencer você.\\pNão pretendo perder quando a gente\\nbatalhar de novo.\\pNão é ótimo ter amigos Treinadores?\\nVamos nos encontrar outra vez!"
+  },
+  "MatchCall_PersonalizedText9": {
+    "en": "It's {STR_VAR_1}…\\nRight now, behind you…\\lWasn't there something…?\\pThe power of the POKéMON that\\nsleep here at MT. PYRE…\\pIt's telling me about you…\\pYou should walk away quickly and\\nnever once look back…\\pGiggle…\\nFarewell…",
+    "pt": "É {STR_VAR_1}…\\nAgora mesmo, atrás de você…\\lNão tinha alguma coisa…?\\pO poder dos Pokémon que dormem aqui\\nno Mt. Pyre…\\pEle está me falando de você…\\pÉ melhor ir embora depressa e nunca\\nolhar para trás…\\pHihi…\\nAdeus…"
+  },
+  "MatchCall_PersonalizedText10": {
+    "en": "This is {STR_VAR_1}.\\nHow do you do?\\pIsn't it convenient that we can\\nchat like this at a distance?\\pBefore, if I wanted to speak with\\nanyone, I had to have my father\\ldrive me…\\pI should be going now.\\nI'm glad we had this chat.",
+    "pt": "Aqui é {STR_VAR_1}.\\nComo vai?\\pNão é prático poder conversar assim,\\nà distância?\\pAntes, se eu quisesse falar com\\nalguém, o meu pai tinha que me levar\\lde carro…\\pPreciso ir agora.\\nFoi muito bom conversar com você."
+  },
+  "MatchCall_PersonalizedText11": {
+    "en": "It's {STR_VAR_1}!\\nWill you listen to this?\\pI like the SAFARI ZONE a lot,\\nbut whenever I go, I get lost!\\pAll that tall grass!\\nAnd it's much too spread out!\\pI feel better getting that off\\nmy chest!\\pI'm off to the SAFARI ZONE again!\\nCatch you!",
+    "pt": "É {STR_VAR_1}!\\nQuer ouvir uma coisa?\\pEu gosto muito da Safari Zone, mas,\\ntoda vez que vou lá, eu me perco!\\pCom toda aquela grama alta!\\nE é grande demais!\\pQue alívio desabafar isso!\\pVou para a Safari Zone de novo!\\nA gente se fala!"
+  },
+  "MatchCall_PersonalizedText12": {
+    "en": "Hello, {STR_VAR_1} here.\\nYes, correct, I am rich, yes.\\pI should tell you, my wealth has\\ngrown since we last met.\\pWhat's more, my POKéMON have also\\ngrown stronger.\\pI can't shake the feeling that\\nthis world exists for me!\\pOh, no need to say a word!\\nEveryone knows it's true!\\pOh, you must excuse me, I have this\\nformal dinner to attend.",
+    "pt": "Olá, aqui é {STR_VAR_1}.\\nSim, correto, sou rico, sim.\\pSaiba que a minha fortuna cresceu\\ndesde o nosso último encontro.\\pE mais: os meus Pokémon também\\nficaram mais fortes.\\pNão consigo me livrar da sensação de\\nque este mundo existe para mim!\\pAh, não precisa dizer nada!\\nTodo mundo sabe que é verdade!\\pAh, com licença, tenho um jantar de\\ngala para ir."
+  },
+  "MatchCall_PersonalizedText13": {
+    "en": "Ufufufufu…\\nIt's me, {STR_VAR_1}…\\pCan you guess what I'm seeing?\\nA pair of {STR_VAR_2} in a battle.\\pMaybe I'll try catching the winner…\\nUfufufufufu…\\pI… I'm kind of busy now.\\nI have to go.",
+    "pt": "Ufufufufu…\\nSou eu, {STR_VAR_1}…\\pAdivinha o que estou vendo?\\nDois {STR_VAR_2} batalhando.\\pTalvez eu tente capturar o vencedor…\\nUfufufufufu…\\pE-estou meio ocupado agora.\\nTenho que ir."
+  },
+  "MatchCall_PersonalizedText14": {
+    "en": "Oh, it's {STR_VAR_1}!\\pI was just thinking I'm getting\\nbored of the ABANDONED SHIP.\\pBut since I'm already here,\\nand I want to beat you once,\\lI'll be sticking around a bit more.\\pIf you feel compelled, why don't\\nyou come see me?\\pI think today will be the day that\\nI finally challenge the man next\\ldoor to a match.\\pBe seeing you!",
+    "pt": "Oh, é {STR_VAR_1}!\\pEu estava agora mesmo pensando que\\nestou me cansando do Abandoned Ship.\\pMas, já que estou aqui e quero te\\nvencer uma vez, vou ficar mais um\\lpouco.\\pSe der vontade, por que não vem me\\nver?\\pAcho que hoje vai ser o dia em que\\nfinalmente vou desafiar o homem do\\lquarto ao lado para uma luta.\\pA gente se vê!"
+  },
+  "MatchCall_PersonalizedText15": {
+    "en": "I'm {STR_VAR_1}!\\nThe man of the sea!\\pYou know what I think?\\pThe TRAINERS out at sea are\\nthe toughest of the tough!\\pYou should learn from me and train\\nin the sea…\\pWhoops, giant surf rising!\\pIt's a great training opportunity!\\nSorry, but I have to go!",
+    "pt": "Eu sou {STR_VAR_1}!\\nO homem do mar!\\pSabe o que eu acho?\\pOs Treinadores do mar são os mais\\ndurões dos durões!\\pVocê devia aprender comigo e treinar\\nno mar…\\pOpa, onda gigante subindo!\\pÉ uma ótima chance de treinar!\\nDesculpe, mas tenho que ir!"
+  },
+  "MatchCall_PersonalizedText16": {
+    "en": "It's {STR_VAR_1}! Listen, I've been\\nteaching karate to my POKéMON.\\pBut now they're better than me!\\nI've done nothing but lose to them!\\pBut even though I may lose to\\nPOKéMON, I won't lose to another\\lTRAINER, no sir!\\pWe have to battle again!\\nUgwaah!",
+    "pt": "É {STR_VAR_1}! Escuta, eu ando\\nensinando caratê para os meus\\lPokémon.\\pMas agora eles são melhores que eu!\\nEu só faço perder para eles!\\pMas, mesmo que eu perca para os\\nPokémon, não perco para outro\\lTreinador, não, senhor!\\pA gente tem que batalhar de novo!\\nUgwaah!"
+  },
+  "MatchCall_PersonalizedText17": {
+    "en": "It's me, {STR_VAR_1}.\\nHow're your travels unwinding?\\p…Whoa, is that right?\\nSounds awfully stimulating!\\pI think I could write a song about\\none of your episodes.\\p…Oh, hey, I'm feeling it.\\nI hear the riffs in my head.\\pI'd better get this tune properly\\nwritten, so I've got to fly! Later!",
+    "pt": "Sou eu, {STR_VAR_1}.\\nComo está indo a sua viagem?\\p…Uau, é mesmo?\\nParece bem emocionante!\\pAcho que eu poderia escrever uma\\nmúsica sobre uma dessas suas\\laventuras.\\p…Ah, ei, estou sentindo.\\nEstou ouvindo os riffs na minha\\lcabeça.\\pÉ melhor eu escrever essa música\\ndireito, então fui! Até mais!"
+  },
+  "MatchCall_PersonalizedText18": {
+    "en": "This is {STR_VAR_1}…\\nHear my new song.\\pLalala, {STR_VAR_2}, {STR_VAR_2}!\\nWhy are you that {STR_VAR_2}?\\lWhy can't I be you, {STR_VAR_2}?\\lLala, {STR_VAR_2} and {STR_VAR_1},\\l{STR_VAR_1} and {STR_VAR_2}…\\pRepeat chorus, fade…",
+    "pt": "Aqui é {STR_VAR_1}…\\nOuça a minha música nova.\\pLalala, {STR_VAR_2}, {STR_VAR_2}!\\nPor que você é esse {STR_VAR_2}?\\lPor que não posso ser você,\\l{STR_VAR_2}?\\lLala, {STR_VAR_2} e {STR_VAR_1}, {STR_VAR_1}\\le {STR_VAR_2}…\\pRepete o refrão, vai sumindo…"
+  },
+  "MatchCall_PersonalizedText19": {
+    "en": "I'm {STR_VAR_1}, you know,\\nthe camping expert!\\pWhen we battled, I couldn't help\\nbut lose to you.\\pAfter all, my expertise is in\\ncamping.\\pBut win or lose, I like to battle\\nwhen I'm camping.\\pBattle with us again, okay?\\nOh, and let's go camping, too!",
+    "pt": "Eu sou {STR_VAR_1}, sabe, o\\nespecialista em acampar!\\pQuando a gente batalhou, não teve\\njeito, eu perdi.\\pAfinal, a minha especialidade é\\nacampar.\\pMas, ganhando ou perdendo, eu gosto\\nde batalhar enquanto acampo.\\pBatalhe com a gente de novo, tá?\\nAh, e vamos acampar também!"
+  },
+  "MatchCall_PersonalizedText20": {
+    "en": "It's me, me, {STR_VAR_1}!\\pI'd like to climb other mountains\\nthan this one, to be honest.\\pBut I'm not sure if there'd be any\\nladies like on MT. CHIMNEY.\\pIf you know any other mountain\\nwith ladies around, let me know!\\pEhehehe, see you around!",
+    "pt": "Sou eu, eu, {STR_VAR_1}!\\pPara falar a verdade, eu queria\\nescalar outras montanhas além desta.\\pMas não sei se nelas haveria moças\\ncomo no Mt. Chimney.\\pSe você souber de outra montanha com\\nmoças por perto, me avise!\\pEhehehe, a gente se vê!"
+  },
+  "MatchCall_PersonalizedText21": {
+    "en": "… … … … … …\\n… … … … … …\\lIt's {STR_VAR_1}…\\p… … … … … …\\n… … … … … …\\lThat's all today…",
+    "pt": "… … … … … …\\n… … … … … …\\lÉ {STR_VAR_1}…\\p… … … … … …\\n… … … … … …\\lPor hoje é só…"
+  },
+  "MatchCall_PersonalizedText22": {
+    "en": "This is {STR_VAR_1}. Today, I had\\nthis feeling I would chat with you.\\pMy desire to defeat you builds\\nby day and by night.\\pYou have a rival like that, yes?\\nI wish it were me…\\pI'm glad you heard me out.\\nSee you!",
+    "pt": "Aqui é {STR_VAR_1}. Hoje eu estava com\\na sensação de que ia falar com você.\\pA minha vontade de te derrotar\\ncresce dia e noite.\\pVocê tem um rival assim, não tem?\\nEu queria que fosse eu…\\pQue bom que você me ouviu.\\nAté mais!"
+  },
+  "MatchCall_PersonalizedText23": {
+    "en": "It's {STR_VAR_1}.\\pWhen there's a strong TRAINER\\nnearby, I can sometimes sense that\\lsomehow.\\pDid you pass close by, {PLAYER}{KUN}?\\nMaybe it was you.\\pI'll be waiting for your visit.\\nBye!",
+    "pt": "É {STR_VAR_1}.\\pQuando há um Treinador forte por\\nperto, às vezes eu consigo sentir,\\lde algum jeito.\\pVocê passou por perto, {PLAYER}{KUN}?\\nTalvez fosse você.\\pVou esperar a sua visita.\\nTchau!"
+  },
+  "MatchCall_PersonalizedText24": {
+    "en": "Hello, this is {STR_VAR_1}.\\nYou sound well, {PLAYER}{KUN}.\\pI've traveled around the world,\\nbut I must say I've taken a great\\lshine to this region.\\pI plan to stay here a while.\\nPerhaps we can meet again?\\pI've not forgotten your dazzling\\ntechniques.\\pI do hope for a rematch.",
+    "pt": "Olá, aqui é {STR_VAR_1}.\\nA sua voz parece ótima, {PLAYER}{KUN}.\\pJá viajei pelo mundo todo, mas devo\\ndizer que me encantei muito com esta\\lregião.\\pPretendo ficar aqui por um tempo.\\nQuem sabe a gente se encontra de\\lnovo?\\pNão me esqueci das suas técnicas\\ndeslumbrantes.\\pEspero mesmo ter uma revanche."
+  },
+  "MatchCall_PersonalizedText25": {
+    "en": "Snivel… It's… {STR_VAR_1}…\\n…Sob…\\pROXANNE chewed me out in class\\ntoday.\\pBut I don't dislike her or anything.\\pROXANNE tells me exactly what\\nI did wrong so I can learn from it.\\pYou bet I'll be going to\\nthe TRAINER'S SCHOOL tomorrow!\\pSee you later!",
+    "pt": "Snif… É… {STR_VAR_1}…\\n…Buá…\\pA Roxanne me deu uma bronca na aula\\nhoje.\\pMas não é que eu não goste dela, nem\\nnada disso.\\pA Roxanne me diz exatamente o que eu\\nfiz de errado, para eu aprender com\\lisso.\\pPode apostar que amanhã eu vou à\\nEscola de Treinadores!\\pAté mais!"
+  },
+  "MatchCall_PersonalizedText26": {
+    "en": "It's {STR_VAR_1}!\\pROXANNE let me battle with her\\nyesterday.\\pThe results…\\nTerrible, like you needed to ask.\\pBut I was delighted that ROXANNE\\nwould even let me challenge her!\\pYou wouldn't believe how much\\nmore I admire her!\\pI'm going to really focus and work!\\nI'd better go!",
+    "pt": "É {STR_VAR_1}!\\pA Roxanne me deixou batalhar com ela\\nontem.\\pO resultado…\\nPéssimo, nem precisava perguntar.\\pMas fiquei tão feliz só de a Roxanne\\nme deixar desafiá-la!\\pVocê não imagina como eu a admiro\\nainda mais agora!\\pVou me concentrar e me esforçar de\\nverdade!\\lTenho que ir!"
+  },
+  "MatchCall_PersonalizedText27": {
+    "en": "Hi, it's ANNA! I'm with my junior\\npartner MEG again today.\\pI really love caring for MEG and\\nPOKéMON. They're so cute!\\pI wish I could look after them\\nas if they were my siblings!\\pOh, hi, MEG!\\nDid you get the buns?\\pHuh? No, no, I'm not treating you\\nlike my personal slave!\\pYou lost the match, so you have\\nto go buy the bread as punishment!\\pI wouldn't treat you like a slave,\\nMEG! You're too special to me!\\pI have to go now.\\nIt's time for our snack!",
+    "pt": "Oi, é a Anna! Hoje estou de novo com\\na Meg, a minha parceira caçula.\\pEu adoro cuidar da Meg e dos\\nPokémon. Eles são tão fofos!\\pEu queria poder cuidar deles como se\\nfossem meus irmãos!\\pAh, oi, Meg!\\nComprou os pãezinhos?\\pHã? Não, não, não estou te tratando\\ncomo minha escrava particular!\\pVocê perdeu a luta, então tem que ir\\ncomprar o pão como castigo!\\pEu nunca te trataria como escrava,\\nMeg! Você é especial demais para\\lmim!\\pTenho que ir agora.\\nEstá na hora do nosso lanche!"
+  },
+  "MatchCall_PersonalizedText28": {
+    "en": "I love POKéMON!\\nIt's {STR_VAR_1} from the FAN CLUB!\\pYou have to hear this!\\nMy sweet POKéMON…\\pSnort! Wahaha!\\nI can't say any more! It's a secret!\\lIt's just too cute for words!\\pOh, my sweet {STR_VAR_2} is begging\\nfor a {POKEBLOCK}!\\pIt's the picture of cuteness!\\pSorry, but I can't talk now!\\nYou'll have to hear this next time!",
+    "pt": "Eu amo Pokémon!\\nÉ {STR_VAR_1}, do fã-clube!\\pVocê tem que ouvir isto!\\nO meu doce Pokémon…\\pPfft! Wahaha!\\nNão posso dizer mais nada! É\\lsegredo!\\lÉ fofo demais para explicar em\\lpalavras!\\pOh, o meu doce {STR_VAR_2} está\\nimplorando por um {POKEBLOCK}!\\pÉ a fofura em pessoa!\\pDesculpe, mas não posso falar agora!\\nVocê vai ter que ouvir isto na\\lpróxima vez!"
+  },
+  "MatchCall_PersonalizedText29": {
+    "en": "Ohoho!\\pThis is {STR_VAR_1}! I can't wait to\\ntell you about my darling POKéMON!\\pPlease, you must listen to this.\\nIt's about my darling {STR_VAR_2}.\\pWhenever anyone picks it up,\\nit leaps straight into my arms!\\pOh… Oh… Could there be anything\\nmore blissful?\\pOh, it feels so heavenly!\\pI'm so glad I could share some of\\nmy happiness with you.\\pWell, I must be going.\\nBye, now!",
+    "pt": "Ohoho!\\pAqui é {STR_VAR_1}! Mal posso esperar\\npara te contar do meu querido\\lPokémon!\\pPor favor, você tem que ouvir isto.\\nÉ sobre o meu querido {STR_VAR_2}.\\pSempre que alguém o pega no colo,\\nele pula direto para os meus braços!\\pOh… Oh… Será que existe felicidade\\nmaior?\\pOh, é como estar no céu!\\pQue bom que pude dividir um pouco da\\nminha felicidade com você.\\pBom, preciso ir.\\nTchau, tchau!"
+  },
+  "MatchCall_PersonalizedText30": {
+    "en": "I am… {STR_VAR_1}.\\nPeople call me an EXPERT.\\pBut there is one thing I know.\\nI could not be an EXPERT on my own\\lpower.\\pOnly with the help of POKéMON can\\na TRAINER become an EXPERT.\\pHumph! I believe I may have said\\nsomething deep and profound!\\pI shall leave you in good spirits!",
+    "pt": "Eu sou… {STR_VAR_1}.\\nAs pessoas me chamam de\\lEspecialista.\\pMas há uma coisa que eu sei.\\nEu não seria Especialista só com a\\lminha própria força.\\pÉ só com a ajuda dos Pokémon que um\\nTreinador se torna Especialista.\\pHunf! Creio que acabei de dizer algo\\nmuito profundo!\\pVou me despedir e deixar você de bom\\nhumor!"
+  },
+  "MatchCall_PersonalizedText31": {
+    "en": "It's {STR_VAR_1}.\\nI'm glad to chat with you!\\pI am feeling alive and refreshed\\nsoaking in this hot-spring tub.\\pI've been battling young TRAINERS\\nsince we met, but you're still\\lthe best of the lot.\\pI imagine you'll become an EXPERT\\nin your old age! Ohohoho…",
+    "pt": "É {STR_VAR_1}.\\nQue bom conversar com você!\\pEstou me sentindo viva e renovada,\\nde molho nesta fonte termal.\\pTenho batalhado com jovens\\nTreinadores desde que nos\\lconhecemos, mas você continua acima\\lde todos eles.\\pImagino que você será Especialista\\nquando chegar à velhice! Ohohoho…"
+  },
+  "MatchCall_PersonalizedText32": {
+    "en": "Yay! This is {STR_VAR_1}!\\nWhat's up?\\pI might be imagining this, but when\\nI win battles, my shorts seem to\\lfeel, like, better. Materially.\\pWhat do I mean by that?\\nIt's kind of hard to explain, but…\\lHow would I say this now…\\lMy shorts feel silkier!\\pAnd when I battled you, {PLAYER}{KUN},\\nmy shorts felt icky and coarse.\\p… … … … … …\\nYou didn't really believe that?\\lEhehehe, that's all! Bye now!",
+    "pt": "Oba! Aqui é {STR_VAR_1}!\\nTudo bem?\\pPode ser imaginação minha, mas,\\nquando ganho batalhas, o meu short\\lparece ficar, tipo, melhor. O tecido\\lmesmo.\\pO que eu quero dizer com isso?\\nÉ meio difícil de explicar, mas…\\lComo é que eu digo…\\lO meu short fica mais sedoso!\\pE, quando batalhei com você,\\n{PLAYER}{KUN}, o meu short ficou áspero e\\lesquisito.\\p… … … … … …\\nVocê não acreditou mesmo nisso, né?\\lEhehehe, é só isso! Tchau!"
+  },
+  "MatchCall_PersonalizedText33": {
+    "en": "Ahoy!\\n{STR_VAR_1} here!\\pAs always, I'm fishing with wild\\nabandon!\\pAre there other places I can fish\\nthan the sea and rivers?\\pI get these powerful urges to\\nfish just about anywhere!\\pOh, gosh, darn it!\\nMy line's tangled up!\\pGotta go!\\nFind me some new fishing spots!",
+    "pt": "Ahoy!\\nAqui é {STR_VAR_1}!\\pComo sempre, estou pescando sem\\nparar!\\pSerá que dá para pescar em outros\\nlugares além do mar e dos rios?\\pEu sinto uma vontade louca de pescar\\nem qualquer lugar!\\pAh, puxa, que droga!\\nA minha linha embolou toda!\\pTenho que ir!\\nAche uns lugares novos para eu\\lpescar!"
+  },
+  "MatchCall_PersonalizedText34": {
+    "en": "Hey, there! It's {STR_VAR_1}.\\nAre you taking it casually?\\pEver since I was a kid, you know,\\nI've always been placid, huh?\\pI never was much for getting all\\nstressed or rushing things.\\pBut wouldn't you know it,\\nI'm now a TRIATHLETE.\\pYou just can't tell where life will\\ntake you, if you get my drift.\\pYou're a TRAINER now, but who\\nknows what the future holds, huh?\\pImagine yourself as a teacher,\\nor maybe an artist. Cool, huh?\\pBut, hey, be cool. Take it casual.\\nSee you around.",
+    "pt": "E aí! É {STR_VAR_1}.\\nEstá levando a vida numa boa?\\pDesde criança, sabe, eu sempre fui\\ntranquilo, né?\\pNunca fui de me estressar nem de\\nfazer as coisas correndo.\\pE olha só: agora eu sou triatleta.\\pA gente nunca sabe aonde a vida vai\\nnos levar, se é que você me entende.\\pHoje você treina Pokémon, mas quem\\nsabe o que o futuro reserva, né?\\pImagine você dando aulas, ou quem\\nsabe fazendo arte. Legal, né?\\pMas, ei, relaxa. Leve na boa.\\nA gente se vê."
+  },
+  "MatchCall_PersonalizedText35": {
+    "en": "This is {STR_VAR_1}!\\nI'm cycling right now.\\pI love swimming and running,\\nbut cycling is my first love!\\pIt makes my whole body feel as if\\nI'm one with the wind.\\pIt exhilarates me as if I were\\nflying!\\pOkay! Today, I'm going to set a new\\nCYCLING ROAD record!\\pYou should make the challenge, too!\\nSee you!",
+    "pt": "Aqui é {STR_VAR_1}!\\nEstou pedalando agora.\\pEu adoro nadar e correr, mas pedalar\\né o meu primeiro amor!\\pFaz o meu corpo todo sentir que\\nvirou uma coisa só com o vento.\\pÉ emocionante, como se eu estivesse\\nvoando!\\pBeleza! Hoje vou bater um novo\\nrecorde na Cycling Road!\\pVocê devia encarar esse desafio\\ntambém!\\lAté mais!"
+  },
+  "MatchCall_PersonalizedText36": {
+    "en": "Yo, this is {STR_VAR_1}! I'm smack\\nin the middle of a triathlon!\\pBut, hey, I've always got time to\\nshoot the breeze!\\pWorking out with POKéMON feels\\nmighty good!\\pWithout exchanging words, we synch\\nas if we shared a heart.\\pIt's inspiring!\\pGasp… Chatting while running…\\nI'm getting run down…\\lGasp… Have…to…go…",
+    "pt": "Fala, aqui é {STR_VAR_1}! Estou bem no\\nmeio de um triatlo!\\pMas, ei, sempre tenho tempo para\\njogar conversa fora!\\pTreinar com os Pokémon é bom demais!\\pSem trocar uma palavra, a gente\\nentra em sintonia, como se dividisse\\lum só coração.\\pÉ inspirador!\\pArf… Conversar correndo…\\nEstou ficando sem gás…\\lArf… Tenho…que…ir…"
+  },
+  "MatchCall_PersonalizedText37": {
+    "en": "Hi, it's {STR_VAR_1}.\\nIf you want to improve endurance,\\lhigh-altitude training is it!\\pTry running on a mountaintop.\\nYou'll be gasping in no time!\\pI'm getting oxygen starved, too!\\nSee you!",
+    "pt": "Oi, é {STR_VAR_1}.\\nSe quiser mais resistência, o\\lsegredo é treinar em altitude!\\pTente correr no topo de uma\\nmontanha.\\lVocê vai ficar sem ar rapidinho!\\pEu também estou ficando sem\\noxigênio!\\lAté mais!"
+  },
+  "MatchCall_PersonalizedText38": {
+    "en": "Oh, it's {STR_VAR_1}, hello.\\pI've been swimming a lot but I still\\ncan't seem to reach EVERGRANDE.\\pMaybe I'm just going in circles.\\pNo, no, that can't be possible.\\nWahahaha.\\lTake care!",
+    "pt": "Oh, é {STR_VAR_1}, olá.\\pTenho nadado muito, mas parece que\\nnunca chego a Ever Grande.\\pTalvez eu só esteja nadando em\\ncírculos.\\pNão, não, isso não é possível.\\nWahahaha.\\lSe cuida!"
+  },
+  "MatchCall_PersonalizedText39": {
+    "en": "Hey, it's {STR_VAR_1}…\\nWhoops!\\pSplash!\\pBlug-blug-blug-blug…\\pSploosh!\\pWhiff-whiff! Whiff-whiff!\\pHey! Sorry about that!\\nI just put on some suntan oil.\\pSo my POKéNAV went whoopsy\\nout of my hand into the water!\\pBut, boy, DEVON's POKéNAV is built\\ntough. It survived that dunking!\\pAnyways, I'm busy sunbathing,\\nso let's chat another time.",
+    "pt": "Ei, é {STR_VAR_1}…\\nOpa!\\pSplash!\\pBlub-blub-blub-blub…\\pChuá!\\pFuu-fuu! Fuu-fuu!\\pEi! Desculpe por isso!\\nEu tinha acabado de passar\\lbronzeador.\\pAí o meu PokéNav escorregou da minha\\nmão e caiu na água!\\pMas, nossa, o PokéNav da Devon é\\nresistente. Sobreviveu ao mergulho!\\pEnfim, estou ocupado tomando sol,\\nentão a gente conversa outra hora."
+  },
+  "MatchCall_PersonalizedText40": {
+    "en": "Hello, this is {STR_VAR_1}.\\pOut of the three triathlon events,\\nI like swimming best.\\pBut if I stay in the sea too long,\\nwon't I get all prune-like?\\pOoh, triathlon is such a grueling\\ntest of human endurance! Bye!",
+    "pt": "Olá, aqui é {STR_VAR_1}.\\pDas três provas do triatlo, a que eu\\nmais gosto é a natação.\\pMas, se eu ficar tempo demais no\\nmar, não vou ficar toda enrugada?\\pUi, o triatlo é um teste tão duro da\\nresistência humana! Tchau!"
+  },
+  "MatchCall_PersonalizedText41": {
+    "en": "Hello, {PLAYER}{KUN}.\\n{STR_VAR_1} here.\\pHow are your POKéMON doing?\\pMy DRAGON POKéMON appear to be\\nin peak form. Bye for now.",
+    "pt": "Olá, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\pComo vão os seus Pokémon?\\pOs meus Pokémon do tipo Dragão\\nparecem estar no auge da forma.\\lTchau por enquanto."
+  },
+  "MatchCall_PersonalizedText42": {
+    "en": "{STR_VAR_1} here.\\pMy {STR_VAR_2} has grown even more\\ntough than that last time.\\pI'm not going to lose again to you.\\nYou wait till next time!\\pSee you around!",
+    "pt": "Aqui é {STR_VAR_1}.\\pO meu {STR_VAR_2} ficou ainda mais\\nforte do que da última vez.\\pNão vou perder para você de novo.\\nEspere só até a próxima!\\pA gente se vê!"
+  },
+  "MatchCall_PersonalizedText43": {
+    "en": "It is {STR_VAR_1} here.\\pI have continued with my studies\\nin the art of concealment.\\pBut I have been too successful.\\nNo one has been able to find me.\\lMy success makes me lonely…\\pLike smoke I disappear!\\nFarewell!",
+    "pt": "Aqui é {STR_VAR_1}.\\pContinuo os meus estudos na arte de\\nme esconder.\\pMas tive sucesso demais.\\nNinguém consegue me encontrar.\\lO meu sucesso me deixa solitário…\\pComo fumaça, eu desapareço!\\nAdeus!"
+  },
+  "MatchCall_PersonalizedText44": {
+    "en": "This is {STR_VAR_1}.\\nI kept up my training since we met.\\pMy {STR_VAR_2} is getting pretty\\ntough.\\pTraining on a beach is effective,\\njust as I thought. Bye now!",
+    "pt": "Aqui é {STR_VAR_1}.\\nContinuei treinando desde que a\\lgente se conheceu.\\pO meu {STR_VAR_2} está ficando bem\\nforte.\\pTreinar na praia dá resultado, como\\neu pensava. Tchau!"
+  },
+  "MatchCall_PersonalizedText45": {
+    "en": "How do you do?\\nThis is {STR_VAR_1}.\\pI wonder when this yucky volcanic\\nash will stop falling?\\pIf it gets too deep, it will cover\\nup the pattern on my parasol…\\pLet's promise to meet again!",
+    "pt": "Como vai?\\nAqui é {STR_VAR_1}.\\pQuando será que essa cinza vulcânica\\nnojenta vai parar de cair?\\pSe ela se acumular demais, vai\\ncobrir a estampa da minha sombrinha…\\pVamos prometer que a gente se\\nencontra de novo!"
+  },
+  "MatchCall_PersonalizedText46": {
+    "en": "Hi, {STR_VAR_1} here.\\pDid you know that it's easier to\\nfloat in the sea than a pool?\\pJust by lying still, your body will\\nfloat on its own.\\pBut if you float for too long,\\nwatch that you don't get carried\\loff too far out.\\p…Where am I, anyway?\\nI'd better go!",
+    "pt": "Oi, aqui é {STR_VAR_1}.\\pSabia que é mais fácil boiar no mar\\ndo que na piscina?\\pÉ só ficar parada que o corpo boia\\nsozinho.\\pMas, se você boiar por muito tempo,\\ncuidado para a água não te levar\\lpara longe demais.\\p…Aliás, onde é que eu estou?\\nÉ melhor eu ir!"
+  },
+  "MatchCall_PersonalizedText47": {
+    "en": "Oh, {PLAYER}{KUN}, hello!\\nThis is {STR_VAR_1}.\\lI'm up in the mountains now.\\pBut the ground is too bumpy.\\nI can't pitch my tent here…\\pOh, I had a brilliant idea!\\pMaybe I can get my POKéMON to tamp\\nthe ground flat here!\\pI'm going to try that!\\nBye-bye!",
+    "pt": "Oh, {PLAYER}{KUN}, olá!\\nAqui é {STR_VAR_1}.\\lEstou nas montanhas agora.\\pMas o chão é irregular demais.\\nNão dá para armar a minha barraca\\laqui…\\pAh, tive uma ideia genial!\\pTalvez os meus Pokémon consigam\\nalisar o chão para mim!\\pVou tentar isso!\\nTchauzinho!"
+  },
+  "MatchCall_PersonalizedText48": {
+    "en": "Oh, hi, hi, this is {STR_VAR_1}!\\pI'm raising POKéMON with LIV!\\nWe're trying very hard!\\pIf we try harder, can we become\\nnumber one? Bye-bye!",
+    "pt": "Oh, oi, oi, aqui é {STR_VAR_1}!\\pEstou criando Pokémon com a Liv!\\nA gente está se esforçando muito!\\pSe a gente se esforçar mais, será\\nque vira a número um? Tchauzinho!"
+  },
+  "MatchCall_PersonalizedText49": {
+    "en": "{STR_VAR_1} here!\\pI'm a SAILOR, but I'm not on a boat\\nnow.\\pIt makes me wonder--what should\\na SAILOR on land be called?\\pThat's what I've been thinking\\nwhile staring out across the waves.\\pAll right, next time!",
+    "pt": "Aqui é {STR_VAR_1}!\\pSou marinheiro, mas não estou num\\nbarco agora.\\pAí eu me pergunto: como se deve\\nchamar um marinheiro em terra firme?\\pÉ nisso que ando pensando enquanto\\nolho para as ondas.\\pBeleza, até a próxima!"
+  },
+  "MatchCall_PersonalizedText50": {
+    "en": "It's {STR_VAR_1}.\\nSo? Get any more POKéMON?\\pIf you catch a new POKéMON,\\nyou have to come show me.\\pI won't whine for it, honest.\\nI'll be waiting. See you.",
+    "pt": "É {STR_VAR_1}.\\nE então? Conseguiu mais Pokémon?\\pSe capturar um Pokémon novo, tem que\\nvir me mostrar.\\pNão vou ficar pedindo ele para mim,\\njuro.\\lVou ficar esperando. Até mais."
+  },
+  "MatchCall_PersonalizedText51": {
+    "en": "This is {STR_VAR_1}.\\pAre you raising your POKéMON\\nin the optimal way?\\pThe air is clean where I am.\\nIt's the perfect environment for\\lraising POKéMON.\\pIf you're going to focus on raising\\nPOKéMON, you should come out to\\l{STR_VAR_2}. Take care now.",
+    "pt": "Aqui é {STR_VAR_1}.\\pVocê está criando os seus Pokémon do\\nmelhor jeito possível?\\pO ar é puro aqui onde estou.\\nÉ o ambiente perfeito para criar\\lPokémon.\\pSe for se dedicar a criar Pokémon,\\nvenha até {STR_VAR_2}. Se cuida."
+  },
+  "MatchCall_PersonalizedText52": {
+    "en": "Hi, this is {STR_VAR_1}.\\pI gave a {POKEBLOCK} to my {STR_VAR_2}.\\nIt seemed to enjoy it very much.\\pIt looks like POKéMON have their\\nlikes and dislikes with {POKEBLOCK}S.\\pI find that quite fascinating.\\nPlease do take care.",
+    "pt": "Oi, aqui é {STR_VAR_1}.\\pDei um {POKEBLOCK} para o meu {STR_VAR_2}.\\nEle pareceu gostar muito.\\pParece que os Pokémon têm as suas\\npreferências quanto aos {POKEBLOCK}s.\\pAcho isso fascinante.\\nCuide-se bem, por favor."
+  },
+  "MatchCall_PersonalizedText53": {
+    "en": "{STR_VAR_1} here.\\pIf you cooperate with POKéMON,\\none can be comfortable in the wild.\\pEveryone should realize that and\\ncooperate with POKéMON more.\\pThat would be ideal.\\nI really think so.\\pI think you're on the right track!\\nCatch you later!",
+    "pt": "Aqui é {STR_VAR_1}.\\pQuem coopera com os Pokémon consegue\\nviver bem na natureza.\\pTodo mundo devia perceber isso e\\ncooperar mais com os Pokémon.\\pIsso seria o ideal.\\nEu acho mesmo.\\pAcho que você está no caminho certo!\\nA gente se fala!"
+  },
+  "MatchCall_PersonalizedText54": {
+    "en": "Hi, it's {STR_VAR_1}. You know,\\nthe TRAINER who's always prepared!\\p{PLAYER}{KUN}, do you have enough items?\\nAre your POKéMON fit for action?\\pKeeping everything perfect around\\nyou all the time is the secret to\\lkeeping your journey going.\\pI'd better go check my own\\nsupplies! Be vigilant!",
+    "pt": "Oi, é {STR_VAR_1}. Sabe, a Treinadora\\nque está sempre preparada!\\p{PLAYER}{KUN}, você tem itens suficientes?\\nOs seus Pokémon estão prontos para a\\lação?\\pManter tudo perfeito à sua volta o\\ntempo todo é o segredo para a\\ljornada continuar.\\pÉ melhor eu conferir as minhas\\npróprias coisas! Fique de olho!"
+  },
+  "MatchCall_PersonalizedText55": {
+    "en": "It's {STR_VAR_1}!\\nIt's {STR_VAR_1}!\\p{STR_VAR_2} is a very busy\\nthoroughfare, so I get challenged\\lby all kinds of TRAINERS every day.\\pToday, I won five battles and lost\\nonly three!\\pHow did you do today?\\nTell me about it next time, okay?",
+    "pt": "É {STR_VAR_1}!\\nÉ {STR_VAR_1}!\\pPassa muita gente por {STR_VAR_2},\\nentão todo tipo de Treinador me\\ldesafia todo dia.\\pHoje eu ganhei cinco batalhas e só\\nperdi três!\\pComo foi o seu dia?\\nMe conta na próxima vez, tá?"
+  },
+  "MatchCall_PersonalizedText56": {
+    "en": "It's me, {STR_VAR_1}.\\pI'm popular because I have lots\\nof BUG POKéMON, right?\\pWell, I took a bunch of my fave\\nbugs to school today.\\pThis girl I like started crying!\\nGo ahead and laugh if you want.\\pI have to try teaching her what\\nmakes BUG POKéMON so appealing.\\pSnivel…\\nSee you!",
+    "pt": "Sou eu, {STR_VAR_1}.\\pEu sou popular porque tenho muitos\\nPokémon Inseto, certo?\\pPois é, hoje levei um monte dos meus\\ninsetos favoritos para a escola.\\pUma menina de quem eu gosto começou\\na chorar!\\lPode rir, se quiser.\\pTenho que tentar ensinar para ela o\\nque os Pokémon Inseto têm de tão\\llegal.\\pSnif…\\nAté mais!"
+  },
+  "MatchCall_PersonalizedText57": {
+    "en": "Hah! Hah! Hah! Hah!\\pHi! It's {STR_VAR_1}! Hah! Hah!\\pTrying to chat…\\nWhile climbing…\\lIs harsh exercise… Hah! Hah!\\pUrgh! Oof…\\nIt's steeper now…\\lWe'll chat…another time…\\lHah! Hah! Hah!",
+    "pt": "Arf! Arf! Arf! Arf!\\pOi! É {STR_VAR_1}! Arf! Arf!\\pTentar conversar…\\nEnquanto escalo…\\lÉ puxado… Arf! Arf!\\pUrgh! Uff…\\nAgora é mais íngreme…\\lA gente conversa…outra hora…\\lArf! Arf! Arf!"
+  },
+  "MatchCall_PersonalizedText58": {
+    "en": "Oh, hi!\\pI'm still searching for treasures\\nwith KIRA!\\pMaybe there isn't any treasure\\nhere at all…\\pBut the important thing is for me\\nto search alongside KIRA.\\pOh, hey, KIRA!\\nWh-why are you angry?\\pI'm not ignoring you, honey!\\nYou're my one and only!\\p…{PLAYER}, I have to go, bye!",
+    "pt": "Oh, oi!\\pAinda estou procurando tesouros com\\na Kira!\\pTalvez não exista tesouro nenhum\\naqui…\\pMas o importante, para mim, é\\nprocurar ao lado da Kira.\\pAh, ei, Kira!\\nP-por que você está brava?\\pNão estou te ignorando, meu bem!\\nVocê é a única para mim!\\p…{PLAYER}, tenho que ir, tchau!"
+  },
+  "MatchCall_PersonalizedText59": {
+    "en": "This is {STR_VAR_1}!\\pI went to DEWFORD's GYM again\\nfor training.\\pBRAWLY, the GYM LEADER, seems\\nto be tougher now.\\pSomething about being toughened\\nby the wild waves…\\pBut he's still as cool as ever.\\nThe ladies adore him!\\lIt makes me envious, frankly.\\pI wonder… Is his friend BRUNO\\nthe same way as BRAWLY?\\pYou know, all sweaty or smelly,\\nand prone to calling people\\l“big wave,” that sort of thing.\\pBut, hey, this jealousy thing isn't\\nvery seemly, is it?\\pForget this chat ever happened,\\nhow about it? So long!",
+    "pt": "Aqui é {STR_VAR_1}!\\pFui de novo ao Ginásio de Dewford\\npara treinar.\\pParece que o Líder de Ginásio, o\\nBrawly, está mais forte agora.\\pAlgo sobre ter ficado durão com as\\nondas bravas…\\pMas ele continua tão descolado como\\nsempre.\\lAs moças o adoram!\\lSinceramente, me dá inveja.\\pEu me pergunto… Será que o amigo\\ndele, o Bruno, é igual ao Brawly?\\pSabe, todo suado ou fedido, e com\\nmania de chamar as pessoas de\\l\"ondona\", essas coisas.\\pMas, ei, esse ciúme não fica nada\\nbem, né?\\pQue tal esquecer que esta conversa\\naconteceu? Até mais!"
+  },
+  "MatchCall_PersonalizedText60": {
+    "en": "It's a pleasure to chat with\\na young TRAINER like you.\\pI imagine that you will continue to\\nenjoy POKéMON whatever your age.\\pWouldn't it be good if you had\\na partnership like ours?\\pOf course, {PLAYER}{KUN}, you already\\nenjoy the trust and companionship\\lof your POKéMON now.\\pYou have the makings of long and\\nenduring relationships already!\\pHahaha!\\nNever be discouraged!",
+    "pt": "É um prazer conversar com alguém tão\\njovem como você.\\pImagino que você vai continuar\\ngostando de Pokémon em qualquer\\lidade.\\pNão seria bom ter uma parceria como\\na nossa?\\pÉ claro, {PLAYER}{KUN}, que você já tem a\\nconfiança e a companhia dos seus\\lPokémon.\\pVocê já tem tudo para construir\\nlaços longos e duradouros!\\pHahaha!\\nNunca desanime!"
+  },
+  "MatchCall_PersonalizedText61": {
+    "en": "Hi, this is {STR_VAR_1}!\\nWe just won a battle!\\pWe don't win often, but it was this\\ncool SWIMMER guy.\\pMy sister was steamed!\\pShe wanted to pretend that she\\nwas weak to make an impression!\\pShe always chews me out whether\\nwe win or lose!\\p{PLAYER}{KUN}, can you say something\\nto her next time?\\pOkay, see you!",
+    "pt": "Oi, aqui é {STR_VAR_1}!\\nA gente acabou de ganhar uma\\lbatalha!\\pA gente não ganha muito, mas foi de\\num Nadador bem descolado.\\pA minha irmã ficou uma fera!\\pEla queria fingir que era fraca para\\nimpressionar o cara!\\pEla sempre briga comigo, seja quando\\na gente ganha ou quando perde!\\p{PLAYER}{KUN}, dá para falar com ela na\\npróxima vez?\\pTá bom, até mais!"
+  },
+  "MatchCall_PersonalizedText62": {
+    "en": "{STR_VAR_1} here, yes.\\nI headed out to sea yesterday.\\pI had been hoping to find a new\\nruin to explore.\\pBut the tides somehow seemed to\\ncarry me back where I started.\\pI'm still weak at battling, too…\\nFeel free to mock me…\\lBut I won't give up.\\pMy day will come when I discover\\na new ruin!\\pThat's all I have to say!\\nFarewell for now!",
+    "pt": "Aqui é {STR_VAR_1}, sim.\\nOntem eu parti para o mar.\\pEu esperava achar uma ruína nova\\npara explorar.\\pMas, de algum jeito, a maré me levou\\nde volta para onde eu comecei.\\pE continuo fraco nas batalhas…\\nPode zombar de mim…\\lMas eu não vou desistir.\\pVai chegar o dia em que vou\\ndescobrir uma ruína nova!\\pÉ só isso que eu tinha a dizer!\\nAdeus por enquanto!"
+  },
+  "MatchCall_PersonalizedText63": {
+    "en": "Ahoy there!\\nIt's me, {STR_VAR_1}!\\lI'm out on ROUTE 108 now!\\lIn other words, where I always am!\\pToday, a gorgeous SWIMMER \\nswam by me!\\pSo I startled her with a shout!\\pAnd she gave me a nasty glare!\\pThat's all from ROUTE 108!\\nBrought to you by {STR_VAR_1}!",
+    "pt": "Ahoy!\\nSou eu, {STR_VAR_1}!\\lEstou na Rota 108 agora!\\lOu seja, onde eu sempre estou!\\pHoje, uma Nadadora maravilhosa\\npassou nadando por mim!\\pAí eu dei um susto nela com um\\ngrito!\\pE ela me olhou muito feio!\\pEssas foram as notícias da Rota 108!\\nCom vocês, {STR_VAR_1}!"
+  },
+  "MatchCall_PersonalizedText64": {
+    "en": "It's {STR_VAR_1}!\\pI'm kind of busy, but I figured\\nI should let you know that I've\\lbeaten five TRAINERS again today.\\pIf I keep this pace up, I can\\nprobably beat you next time.\\pI think we'll be good rivals,\\nyou and I. Good-bye for now!",
+    "pt": "É {STR_VAR_1}!\\pEstou meio ocupada, mas achei que\\ndevia te contar que hoje venci cinco\\lTreinadores de novo.\\pSe eu continuar nesse ritmo, acho\\nque consigo te vencer da próxima\\lvez.\\pAcho que eu e você vamos ser bons\\nrivais. Tchau por enquanto!"
+  },
+  "MatchCall_BattleFrontierStreakText1": {
+    "en": "Hi! This is {STR_VAR_1}.\\nI heard the news!\\pThey say you did excellent at\\nthe {STR_VAR_2}.\\pIt's awesome, {STR_VAR_3} straight wins?\\nSee you!",
+    "pt": "Oi! Aqui é {STR_VAR_1}.\\nFiquei sabendo!\\pDizem que você foi muito bem no\\ndesafio {STR_VAR_2}.\\pQue incrível, {STR_VAR_3} vitórias\\nseguidas?\\lAté mais!"
+  },
+  "MatchCall_BattleFrontierStreakText2": {
+    "en": "Hello, it's {STR_VAR_1}!\\nI heard about you!\\pThey said you won {STR_VAR_3} straight\\nbattles at the {STR_VAR_2}.\\pThat's special! I should try\\nharder, too! See you!",
+    "pt": "Olá, é {STR_VAR_1}!\\nMe contaram de você!\\pDisseram que você ganhou {STR_VAR_3}\\nbatalhas seguidas no desafio\\l{STR_VAR_2}.\\pIsso é especial! Eu também devia me\\nesforçar mais! Até mais!"
+  },
+  "MatchCall_BattleFrontierStreakText3": {
+    "en": "Hey there, {PLAYER}!\\nIt's me, {STR_VAR_1}.\\pI heard you went on a tear at\\nthe {STR_VAR_2}!\\pA big {STR_VAR_3}-win streak…\\nThat is a big record, isn't it?\\pI'd better get it together, too!\\nCatch you soon!",
+    "pt": "E aí, {PLAYER}!\\nSou eu, {STR_VAR_1}.\\pFiquei sabendo que você arrasou no\\ndesafio {STR_VAR_2}!\\pUma sequência de {STR_VAR_3} vitórias…\\nÉ um recorde e tanto, né?\\pÉ melhor eu me mexer também!\\nAté daqui a pouco!"
+  },
+  "MatchCall_BattleFrontierStreakText4": {
+    "en": "Hey, {PLAYER}{KUN}.\\n{STR_VAR_1} here. What's up?\\pThere's a rumor going around that\\nyou strung together {STR_VAR_3} straight\\lwins at the {STR_VAR_2}.\\pI'd better step it up, too.\\nSee you!",
+    "pt": "Ei, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}. Tudo bem?\\pEstá correndo um boato de que você\\nemendou {STR_VAR_3} vitórias seguidas\\lno desafio {STR_VAR_2}.\\pÉ melhor eu acelerar o passo também.\\nAté mais!"
+  },
+  "MatchCall_BattleFrontierStreakText5": {
+    "en": "Hiya, {PLAYER}{KUN}!\\nIt's {STR_VAR_1}.\\pYou were at the {STR_VAR_2}\\nand won {STR_VAR_3} battles in a row?\\lIsn't that something!\\pI'd better work on my POKéMON more.\\nSee you soon!",
+    "pt": "Oi, {PLAYER}{KUN}!\\nÉ {STR_VAR_1}.\\pVocê encarou o desafio {STR_VAR_2} e\\nganhou {STR_VAR_3} batalhas seguidas?\\lQue coisa, hein!\\pÉ melhor eu treinar mais os meus\\nPokémon.\\lAté logo!"
+  },
+  "MatchCall_BattleFrontierStreakText6": {
+    "en": "Hey, {PLAYER}{KUN}.\\n{STR_VAR_1} here. How are you?\\pBy the way, I heard you pulled off\\nthe feat of {STR_VAR_3} straight wins at\\lthe {STR_VAR_2}.\\pThat inspires me to focus on\\nraising my team.",
+    "pt": "Ei, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}. Como vai?\\pAliás, fiquei sabendo que você\\nconseguiu a façanha de {STR_VAR_3}\\lvitórias seguidas no desafio\\l{STR_VAR_2}.\\pIsso me inspira a me dedicar a\\ntreinar a minha equipe."
+  },
+  "MatchCall_BattleFrontierStreakText7": {
+    "en": "…Er, {PLAYER}{KUN}?\\n{STR_VAR_1} here…\\pOh, yeah, you were over at\\nthe {STR_VAR_2}, right?\\pAnd you won {STR_VAR_3} battles in a row.\\pOh, there goes a rare POKéMON!\\nI have to go!",
+    "pt": "…Ér, {PLAYER}{KUN}?\\nAqui é {STR_VAR_1}…\\pAh, é, você encarou o desafio\\n{STR_VAR_2}, certo?\\pE ganhou {STR_VAR_3} batalhas seguidas.\\pAh, passou um Pokémon raro!\\nTenho que ir!"
+  },
+  "MatchCall_BattleFrontierStreakText8": {
+    "en": "Oh, {PLAYER}{KUN}, how do you do?\\nThis is {STR_VAR_1} speaking.\\lI hope you're doing well.\\pOh, but, you are. I've heard that\\nyou won {STR_VAR_3} matches in a row at\\lthe {STR_VAR_2}.\\pThat's very impressive!\\nI hope you stay successful.",
+    "pt": "Oh, {PLAYER}{KUN}, como vai?\\nQuem fala é {STR_VAR_1}.\\lEspero que esteja tudo bem.\\pOh, mas claro que está. Fiquei\\nsabendo que você ganhou {STR_VAR_3}\\llutas seguidas no desafio {STR_VAR_2}.\\pÉ muito impressionante!\\nEspero que o seu sucesso continue."
+  },
+  "MatchCall_BattleFrontierStreakText9": {
+    "en": "Oh, {PLAYER}{KUN}, hi there!\\nThis is {STR_VAR_1}!\\pI heard! Your {STR_VAR_3}-win streak at\\nthe {STR_VAR_2}!\\pThat is so cool!\\nI'd better try harder, too!",
+    "pt": "Oh, {PLAYER}{KUN}, oi!\\nAqui é {STR_VAR_1}!\\pFiquei sabendo! A sua sequência de\\n{STR_VAR_3} vitórias no desafio\\l{STR_VAR_2}!\\pQue demais!\\nÉ melhor eu me esforçar mais também!"
+  },
+  "MatchCall_BattleFrontierStreakText10": {
+    "en": "Oh, {PLAYER}{KUN}, hello…\\nThis is {STR_VAR_1}.\\pYou won {STR_VAR_3} straight battles at\\nthe {STR_VAR_2}?\\pThat's quite the accomplishment.\\nI need to work harder.",
+    "pt": "Oh, {PLAYER}{KUN}, olá…\\nAqui é {STR_VAR_1}.\\pVocê ganhou {STR_VAR_3} batalhas\\nseguidas no desafio {STR_VAR_2}?\\pÉ uma conquista e tanto.\\nEu preciso me esforçar mais."
+  },
+  "MatchCall_BattleFrontierStreakText11": {
+    "en": "Ah, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\pI hear you're the terror of\\nthe {STR_VAR_2}?\\pYou won, what, {STR_VAR_3} matches in\\na row?\\pYou're good, you.\\nI wonder how many I can win?",
+    "pt": "Ah, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\pOuvi dizer que você é o terror do\\ndesafio {STR_VAR_2}?\\pVocê ganhou, o quê, {STR_VAR_3} lutas\\nseguidas?\\pVocê é fera, hein.\\nQuantas será que eu consigo ganhar?"
+  },
+  "MatchCall_BattleFrontierStreakText12": {
+    "en": "Hello, {PLAYER}{KUN}.\\nIt's me, {STR_VAR_1}.\\lAre you keeping well?\\pSomeone passed on word about you.\\nHow you won {STR_VAR_3} straight battles\\lat a place named {STR_VAR_2}?\\pThat's quite the tale.\\nSee you!",
+    "pt": "Olá, {PLAYER}{KUN}.\\nSou eu, {STR_VAR_1}.\\lEstá tudo bem com você?\\pAlguém me contou de você.\\nQue você ganhou {STR_VAR_3} batalhas\\lseguidas num lugar chamado {STR_VAR_2}?\\pÉ uma história e tanto.\\nAté mais!"
+  },
+  "MatchCall_BattleFrontierStreakText13": {
+    "en": "Ah, hello, {PLAYER}{KUN}!\\nThis is {STR_VAR_1}!\\lI hope you've been keeping well.\\pThey say you won {STR_VAR_3} straight\\nbattles at the {STR_VAR_2}.\\pI admire your energy!\\nBye now.",
+    "pt": "Ah, olá, {PLAYER}{KUN}!\\nAqui é {STR_VAR_1}!\\lEspero que esteja tudo bem com você.\\pDizem que você ganhou {STR_VAR_3}\\nbatalhas seguidas no desafio\\l{STR_VAR_2}.\\pAdmiro a sua energia!\\nTchau."
+  },
+  "MatchCall_BattleFrontierStreakText14": {
+    "en": "Oh, hi, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\pI heard about you!\\nDidn't you just win {STR_VAR_3} battles in\\la row at the {STR_VAR_2}?\\pYou're an inspiration!\\nBye-bye!",
+    "pt": "Oh, oi, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\pMe contaram de você!\\nVocê não acabou de ganhar {STR_VAR_3}\\lbatalhas seguidas no desafio\\l{STR_VAR_2}?\\pVocê é uma inspiração!\\nTchauzinho!"
+  },
+  "MatchCall_BattleFrontierRecordStreakText1": {
+    "en": "Hi! This is {STR_VAR_1}.\\nI heard the news!\\pThey say you did excellent at\\nthe {STR_VAR_2}.\\pIt's awesome--{STR_VAR_3} straight wins?\\nSee you!",
+    "pt": "Oi! Aqui é {STR_VAR_1}.\\nFiquei sabendo!\\pDizem que você foi muito bem no\\ndesafio {STR_VAR_2}.\\pQue incrível, {STR_VAR_3} vitórias\\nseguidas?\\lAté mais!"
+  },
+  "MatchCall_BattleFrontierRecordStreakText2": {
+    "en": "Hello, it's {STR_VAR_1}!\\nI heard about you!\\pThey said you won {STR_VAR_3} straight\\nbattles at the {STR_VAR_2}.\\pThat's special! I should try\\nharder, too! See you!",
+    "pt": "Olá, é {STR_VAR_1}!\\nMe contaram de você!\\pDisseram que você ganhou {STR_VAR_3}\\nbatalhas seguidas no desafio\\l{STR_VAR_2}.\\pIsso é especial! Eu também devia me\\nesforçar mais! Até mais!"
+  },
+  "MatchCall_BattleFrontierRecordStreakText3": {
+    "en": "Hey there, {PLAYER}!\\nIt's me, {STR_VAR_1}.\\pI heard you went on a tear at\\nthe {STR_VAR_2}!\\pA big {STR_VAR_3}-win streak…\\nThat is a big record, isn't it?\\pI'd better get it together, too!\\nCatch you soon!",
+    "pt": "E aí, {PLAYER}!\\nSou eu, {STR_VAR_1}.\\pFiquei sabendo que você arrasou no\\ndesafio {STR_VAR_2}!\\pUma sequência de {STR_VAR_3} vitórias…\\nÉ um recorde e tanto, né?\\pÉ melhor eu me mexer também!\\nAté daqui a pouco!"
+  },
+  "MatchCall_BattleFrontierRecordStreakText4": {
+    "en": "Hey, {PLAYER}{KUN}.\\n{STR_VAR_1} here. What's up?\\pThere's a rumor going around that\\nyou strung together {STR_VAR_3} straight\\lwins at the {STR_VAR_2}.\\pI'd better step it up, too.\\nSee you!",
+    "pt": "Ei, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}. Tudo bem?\\pEstá correndo um boato de que você\\nemendou {STR_VAR_3} vitórias seguidas\\lno desafio {STR_VAR_2}.\\pÉ melhor eu acelerar o passo também.\\nAté mais!"
+  },
+  "MatchCall_BattleFrontierRecordStreakText5": {
+    "en": "Hiya, {PLAYER}{KUN}!\\nIt's {STR_VAR_1}.\\pYou were at the {STR_VAR_2}\\nand won {STR_VAR_3} battles in a row?\\lIsn't that something!\\pMe? I'd say I'm coming along.\\nSee you soon!",
+    "pt": "Oi, {PLAYER}{KUN}!\\nÉ {STR_VAR_1}.\\pVocê encarou o desafio {STR_VAR_2} e\\nganhou {STR_VAR_3} batalhas seguidas?\\lQue coisa, hein!\\pEu? Acho que estou evoluindo.\\nAté logo!"
+  },
+  "MatchCall_BattleFrontierRecordStreakText6": {
+    "en": "Hey, {PLAYER}{KUN}.\\n{STR_VAR_1} here. How are you?\\pBy the way, I heard you pulled off\\nthe feat of {STR_VAR_3} straight wins at\\lthe {STR_VAR_2}.\\pI'd better try harder myself!\\nSee you soon!",
+    "pt": "Ei, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}. Como vai?\\pAliás, fiquei sabendo que você\\nconseguiu a façanha de {STR_VAR_3}\\lvitórias seguidas no desafio\\l{STR_VAR_2}.\\pÉ melhor eu me esforçar mais também!\\nAté logo!"
+  },
+  "MatchCall_BattleFrontierRecordStreakText7": {
+    "en": "…Er, {PLAYER}{KUN}?\\n{STR_VAR_1} here…\\pOh, yeah, you were over at\\nthe {STR_VAR_2}, right?\\pAnd you won {STR_VAR_3} battles in a row.\\pOh, there goes a rare POKéMON!\\nI have to go!",
+    "pt": "…Ér, {PLAYER}{KUN}?\\nAqui é {STR_VAR_1}…\\pAh, é, você encarou o desafio\\n{STR_VAR_2}, certo?\\pE ganhou {STR_VAR_3} batalhas seguidas.\\pAh, passou um Pokémon raro!\\nTenho que ir!"
+  },
+  "MatchCall_BattleFrontierRecordStreakText8": {
+    "en": "Oh, {PLAYER}{KUN}, how do you do?\\nThis is {STR_VAR_1} speaking.\\lI hope you're doing well.\\pOh, but, you are. I've heard that\\nyou won {STR_VAR_3} matches in a row at\\lthe {STR_VAR_2}.\\pThat's very impressive!\\nI'd better work on my POKéMON, too!",
+    "pt": "Oh, {PLAYER}{KUN}, como vai?\\nQuem fala é {STR_VAR_1}.\\lEspero que esteja tudo bem.\\pOh, mas claro que está. Fiquei\\nsabendo que você ganhou {STR_VAR_3}\\llutas seguidas no desafio {STR_VAR_2}.\\pÉ muito impressionante!\\nÉ melhor eu treinar os meus Pokémon\\ltambém!"
+  },
+  "MatchCall_BattleFrontierRecordStreakText9": {
+    "en": "Oh, {PLAYER}{KUN}, hi there!\\nThis is {STR_VAR_1}!\\pI heard! Your {STR_VAR_3}-win streak at\\nthe {STR_VAR_2}!\\pThat is so cool!\\nI'd better try harder, too!",
+    "pt": "Oh, {PLAYER}{KUN}, oi!\\nAqui é {STR_VAR_1}!\\pFiquei sabendo! A sua sequência de\\n{STR_VAR_3} vitórias no desafio\\l{STR_VAR_2}!\\pQue demais!\\nÉ melhor eu me esforçar mais também!"
+  },
+  "MatchCall_BattleFrontierRecordStreakText10": {
+    "en": "Oh, {PLAYER}{KUN}, hello…\\nThis is {STR_VAR_1}.\\pYou won {STR_VAR_3} straight battles at\\nthe {STR_VAR_2}?\\pThat's quite the accomplishment.\\nI need to work harder.",
+    "pt": "Oh, {PLAYER}{KUN}, olá…\\nAqui é {STR_VAR_1}.\\pVocê ganhou {STR_VAR_3} batalhas\\nseguidas no desafio {STR_VAR_2}?\\pÉ uma conquista e tanto.\\nEu preciso me esforçar mais."
+  },
+  "MatchCall_BattleFrontierRecordStreakText11": {
+    "en": "Ah, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\pI hear you're the terror of\\nthe {STR_VAR_2}?\\pYou won, what, {STR_VAR_3} matches in\\na row?\\pYou're good, you.\\nI wonder how many I can win?",
+    "pt": "Ah, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\pOuvi dizer que você é o terror do\\ndesafio {STR_VAR_2}?\\pVocê ganhou, o quê, {STR_VAR_3} lutas\\nseguidas?\\pVocê é fera, hein.\\nQuantas será que eu consigo ganhar?"
+  },
+  "MatchCall_BattleFrontierRecordStreakText12": {
+    "en": "Hello, {PLAYER}{KUN}.\\nIt's me, {STR_VAR_1}.\\lAre you keeping well?\\pSomeone passed on word about you.\\nHow you won {STR_VAR_3} straight battles\\lat a place named {STR_VAR_2}?\\pThat's quite the tale.\\nSee you!",
+    "pt": "Olá, {PLAYER}{KUN}.\\nSou eu, {STR_VAR_1}.\\lEstá tudo bem com você?\\pAlguém me contou de você.\\nQue você ganhou {STR_VAR_3} batalhas\\lseguidas num lugar chamado {STR_VAR_2}?\\pÉ uma história e tanto.\\nAté mais!"
+  },
+  "MatchCall_BattleFrontierRecordStreakText13": {
+    "en": "Ah, hello, {PLAYER}{KUN}!\\nThis is {STR_VAR_1}!\\lI hope you've been keeping well.\\pThey say you won {STR_VAR_3} straight\\nbattles at the {STR_VAR_2}.\\pI admire your energy!\\nBye now.",
+    "pt": "Ah, olá, {PLAYER}{KUN}!\\nAqui é {STR_VAR_1}!\\lEspero que esteja tudo bem com você.\\pDizem que você ganhou {STR_VAR_3}\\nbatalhas seguidas no desafio\\l{STR_VAR_2}.\\pAdmiro a sua energia!\\nTchau."
+  },
+  "MatchCall_BattleFrontierRecordStreakText14": {
+    "en": "Oh, hi, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\lI heard about you!\\pDidn't you just win {STR_VAR_3} battles in\\na row at the {STR_VAR_2}?\\pYou're an inspiration!\\nBye-bye!",
+    "pt": "Oh, oi, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\lMe contaram de você!\\pVocê não acabou de ganhar {STR_VAR_3}\\nbatalhas seguidas no desafio\\l{STR_VAR_2}?\\pVocê é uma inspiração!\\nTchauzinho!"
+  },
+  "MatchCall_BattleDomeText1": {
+    "en": "Hi! {PLAYER}?\\nHello, this is {STR_VAR_1}!\\lI heard the news!\\pYou became the champion at\\nthe {STR_VAR_2} {STR_VAR_3} times?\\pIt's awesome! I have to do better!\\nSee you!",
+    "pt": "Oi! {PLAYER}?\\nOlá, aqui é {STR_VAR_1}!\\lFiquei sabendo!\\pVocê conquistou o título no {STR_VAR_2}\\n{STR_VAR_3} vez(es)?\\pQue incrível! Eu tenho que melhorar!\\nAté mais!"
+  },
+  "MatchCall_BattleDomeText2": {
+    "en": "Hello, it's {STR_VAR_1}!\\nI heard about you!\\pThey said you won {STR_VAR_3} titles\\nat the {STR_VAR_2}.\\pThat's super! I wonder if I can\\nbecome a champion?",
+    "pt": "Olá, é {STR_VAR_1}!\\nMe contaram de você!\\pDisseram que você ganhou {STR_VAR_3}\\ntítulo(s) no {STR_VAR_2}.\\pQue demais! Será que eu também\\nconsigo um título?"
+  },
+  "MatchCall_BattleDomeText3": {
+    "en": "Hey there, {PLAYER}!\\nIt's me, {STR_VAR_1}.\\lHow's it going?\\pI heard you won events {STR_VAR_3} times\\nat the {STR_VAR_2}!\\pMake it one more next time!\\nCatch you soon!",
+    "pt": "E aí, {PLAYER}!\\nSou eu, {STR_VAR_1}.\\lComo vai tudo?\\pFiquei sabendo que você venceu\\n{STR_VAR_3} torneio(s) no {STR_VAR_2}!\\pGanhe mais um da próxima vez!\\nAté daqui a pouco!"
+  },
+  "MatchCall_BattleDomeText4": {
+    "en": "Hey, {PLAYER}{KUN}.\\n{STR_VAR_1} here.\\pI heard you became the champion\\nat the {STR_VAR_2} {STR_VAR_3} times.\\pSounds like you're working hard.\\nI'll try to keep up!",
+    "pt": "Ei, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\pFiquei sabendo que você conquistou o\\ntítulo no {STR_VAR_2} {STR_VAR_3} vez(es).\\pParece que você está se esforçando\\nmuito.\\lVou tentar acompanhar!"
+  },
+  "MatchCall_BattleDomeText5": {
+    "en": "Hiya, {PLAYER}{KUN}!\\nIt's {STR_VAR_1}.\\pI heard you won {STR_VAR_3} times\\noutright at the {STR_VAR_2}.\\pI'd better get with it, too!\\nSee you soon!",
+    "pt": "Oi, {PLAYER}{KUN}!\\nÉ {STR_VAR_1}.\\pFiquei sabendo que você foi {STR_VAR_3}\\nvez(es) o melhor de todos no\\l{STR_VAR_2}.\\pÉ melhor eu me mexer também!\\nAté logo!"
+  },
+  "MatchCall_BattleDomeText6": {
+    "en": "Hey, {PLAYER}{KUN}?\\n{STR_VAR_1} here. How are you?\\pBy the way, I heard you became\\nthe champion {STR_VAR_3} times at\\lthe {STR_VAR_2}.\\pI'd better raise my POKéMON before\\nyou pull farther ahead.",
+    "pt": "Ei, {PLAYER}{KUN}?\\nAqui é {STR_VAR_1}. Como vai?\\pAliás, fiquei sabendo que você\\nconquistou o título {STR_VAR_3} vez(es)\\lno {STR_VAR_2}.\\pÉ melhor eu treinar os meus Pokémon\\nantes que você se distancie ainda\\lmais."
+  },
+  "MatchCall_BattleDomeText7": {
+    "en": "{PLAYER}{KUN}?\\n{STR_VAR_1} here.\\pYou were at the {STR_VAR_2}\\nand became the champ {STR_VAR_3} times?\\pThat's neat. By the way, have you\\ncaught any rare POKéMON lately?\\pOh, is that right.\\nOkay, bye.",
+    "pt": "{PLAYER}{KUN}?\\nAqui é {STR_VAR_1}.\\pVocê foi ao {STR_VAR_2} e conquistou o\\ntítulo {STR_VAR_3} vez(es)?\\pLegal. Aliás, você capturou algum\\nPokémon raro ultimamente?\\pAh, é mesmo?\\nTá bom, tchau."
+  },
+  "MatchCall_BattleDomeText8": {
+    "en": "Oh, {PLAYER}{KUN}, how do you do?\\nThis is {STR_VAR_1} speaking.\\lI hope you're doing well.\\lOh, but, you are.\\pI've heard that you won {STR_VAR_3} titles\\nat the {STR_VAR_2}.\\pI must raise my POKéMON like you.\\nSee you again.",
+    "pt": "Oh, {PLAYER}{KUN}, como vai?\\nQuem fala é {STR_VAR_1}.\\lEspero que esteja tudo bem.\\lOh, mas claro que está.\\pFiquei sabendo que você ganhou\\n{STR_VAR_3} título(s) no {STR_VAR_2}.\\pPreciso criar os meus Pokémon como\\nvocê.\\lAté a próxima."
+  },
+  "MatchCall_BattleDomeText9": {
+    "en": "Oh, {PLAYER}{KUN}, hi there!\\nThis is {STR_VAR_1}!\\pI heard! You took the title\\n{STR_VAR_3} times at the {STR_VAR_2}!\\pThat is so cool!\\nI'd better try harder, too!",
+    "pt": "Oh, {PLAYER}{KUN}, oi!\\nAqui é {STR_VAR_1}!\\pFiquei sabendo! Você levou o título\\n{STR_VAR_3} vez(es) no {STR_VAR_2}!\\pQue demais!\\nÉ melhor eu me esforçar mais também!"
+  },
+  "MatchCall_BattleDomeText10": {
+    "en": "Oh, {PLAYER}{KUN}, hello.\\nThis is {STR_VAR_1}.\\pYou won {STR_VAR_3} straight times at\\nthe {STR_VAR_2}?\\pThat's quite the accomplishment.\\nI need to work harder.",
+    "pt": "Oh, {PLAYER}{KUN}, olá.\\nAqui é {STR_VAR_1}.\\pVocê venceu {STR_VAR_3} vez(es)\\nseguidas no {STR_VAR_2}?\\pÉ uma conquista e tanto.\\nEu preciso me esforçar mais."
+  },
+  "MatchCall_BattleDomeText11": {
+    "en": "Ah, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\pI hear you're the terror of\\nthe {STR_VAR_2}?\\pYou won, what, {STR_VAR_3} straight times\\nnow?\\pI wonder if I can ever become\\na champion?\\p…Pretty well impossible?\\nWell, see you!",
+    "pt": "Ah, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\pOuvi dizer que você é o terror do\\n{STR_VAR_2}?\\pVocê já venceu, o quê, {STR_VAR_3}\\nvez(es) seguidas?\\pSerá que um dia eu consigo um\\ntítulo?\\p…Quase impossível?\\nBom, até mais!"
+  },
+  "MatchCall_BattleDomeText12": {
+    "en": "Hello, {PLAYER}{KUN}.\\nIt's me, {STR_VAR_1}.\\lAre you keeping well?\\pYou've won {STR_VAR_3} events at a place\\nnamed {STR_VAR_2}?\\pThat's quite the tale.\\nSee you!",
+    "pt": "Olá, {PLAYER}{KUN}.\\nSou eu, {STR_VAR_1}.\\lEstá tudo bem com você?\\pVocê venceu {STR_VAR_3} torneio(s) num\\nlugar chamado {STR_VAR_2}?\\pÉ uma história e tanto.\\nAté mais!"
+  },
+  "MatchCall_BattleDomeText13": {
+    "en": "Ah, hello, {PLAYER}{KUN}!\\nThis is {STR_VAR_1}!\\lI hope you've been keeping well.\\pThey say you won {STR_VAR_3} events\\nat the {STR_VAR_2}?\\pI admire your energy!\\nBye now.",
+    "pt": "Ah, olá, {PLAYER}{KUN}!\\nAqui é {STR_VAR_1}!\\lEspero que esteja tudo bem com você.\\pDizem que você venceu {STR_VAR_3}\\ntorneio(s) no {STR_VAR_2}?\\pAdmiro a sua energia!\\nTchau."
+  },
+  "MatchCall_BattleDomeText14": {
+    "en": "Oh, hi, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\lI heard about you!\\pDidn't you win {STR_VAR_3} titles\\nat the {STR_VAR_2}?\\pYou're an inspiration!\\nSee you again!",
+    "pt": "Oh, oi, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\lMe contaram de você!\\pVocê não ganhou {STR_VAR_3} título(s)\\nno {STR_VAR_2}?\\pVocê é uma inspiração!\\nAté a próxima!"
+  },
+  "MatchCall_BattlePikeText1": {
+    "en": "Hi! {PLAYER}?\\nHello, this is {STR_VAR_1}!\\lI heard the news!\\pYou got through {STR_VAR_3} rooms\\nat the {STR_VAR_2}!\\pThat's awesome!\\nSee you!",
+    "pt": "Oi! {PLAYER}?\\nOlá, aqui é {STR_VAR_1}!\\lFiquei sabendo!\\pVocê passou por {STR_VAR_3} salas na\\n{STR_VAR_2}!\\pQue incrível!\\nAté mais!"
+  },
+  "MatchCall_BattlePikeText2": {
+    "en": "Hello, it's {STR_VAR_1}!\\nI heard about you!\\pThey said you won your way through\\n{STR_VAR_3} rooms at the {STR_VAR_2}.\\pI have to try much harder!\\nBye!",
+    "pt": "Olá, é {STR_VAR_1}!\\nMe contaram de você!\\pDisseram que você abriu caminho por\\n{STR_VAR_3} salas na {STR_VAR_2}.\\pEu tenho que me esforçar muito mais!\\nTchau!"
+  },
+  "MatchCall_BattlePikeText3": {
+    "en": "Hey there, {PLAYER}!\\nIt's me, {STR_VAR_1}.\\lHow's it going?\\pI heard you won through {STR_VAR_3} rooms\\nat the {STR_VAR_2}!\\pTry to do even better next time!\\nCatch you soon!",
+    "pt": "E aí, {PLAYER}!\\nSou eu, {STR_VAR_1}.\\lComo vai tudo?\\pFiquei sabendo que você passou por\\n{STR_VAR_3} salas na {STR_VAR_2}!\\pTente ir ainda melhor da próxima\\nvez!\\lAté daqui a pouco!"
+  },
+  "MatchCall_BattlePikeText4": {
+    "en": "Hey, {PLAYER}{KUN}.\\n{STR_VAR_1} here.\\pI heard you blew through {STR_VAR_3} rooms\\nat the {STR_VAR_2}.\\pI'd better train my POKéMON and\\ntry to keep up!",
+    "pt": "Ei, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\pFiquei sabendo que você atropelou\\n{STR_VAR_3} salas na {STR_VAR_2}.\\pÉ melhor eu treinar os meus Pokémon\\ne tentar acompanhar!"
+  },
+  "MatchCall_BattlePikeText5": {
+    "en": "Hiya, {PLAYER}{KUN}!\\nIt's {STR_VAR_1}.\\pI heard you got past {STR_VAR_3} rooms\\nat the {STR_VAR_2}.\\pI'd better get with it, too!\\nSee you soon!",
+    "pt": "Oi, {PLAYER}{KUN}!\\nÉ {STR_VAR_1}.\\pFiquei sabendo que você passou por\\n{STR_VAR_3} salas na {STR_VAR_2}.\\pÉ melhor eu me mexer também!\\nAté logo!"
+  },
+  "MatchCall_BattlePikeText6": {
+    "en": "Hey, {PLAYER}{KUN}?\\n{STR_VAR_1} here. How are you?\\pBy the way, I heard you got through\\n{STR_VAR_3} rooms at the {STR_VAR_2}.\\pI'd better raise my POKéMON before\\nyou pull further ahead.",
+    "pt": "Ei, {PLAYER}{KUN}?\\nAqui é {STR_VAR_1}. Como vai?\\pAliás, fiquei sabendo que você\\npassou por {STR_VAR_3} salas na\\l{STR_VAR_2}.\\pÉ melhor eu treinar os meus Pokémon\\nantes que você se distancie ainda\\lmais."
+  },
+  "MatchCall_BattlePikeText7": {
+    "en": "{PLAYER}{KUN}?\\n{STR_VAR_1} here.\\pYou were at the {STR_VAR_2}\\nand won your way past {STR_VAR_3} rooms?\\pThat's wicked.\\pOh, there goes a rare POKéMON!\\nOkay, bye.",
+    "pt": "{PLAYER}{KUN}?\\nAqui é {STR_VAR_1}.\\pVocê foi à {STR_VAR_2} e abriu caminho\\npor {STR_VAR_3} salas?\\pQue irado.\\pAh, passou um Pokémon raro!\\nTá bom, tchau."
+  },
+  "MatchCall_BattlePikeText8": {
+    "en": "Oh, {PLAYER}{KUN}, how do you do?\\nThis is {STR_VAR_1} speaking.\\lI hope you're doing well.\\lOh, but, you are.\\pI've heard that you got through\\n{STR_VAR_3} rooms at the {STR_VAR_2}.\\pThat's quite impressive!\\nI must raise my POKéMON like you.\\lSee you again.",
+    "pt": "Oh, {PLAYER}{KUN}, como vai?\\nQuem fala é {STR_VAR_1}.\\lEspero que esteja tudo bem.\\lOh, mas claro que está.\\pFiquei sabendo que você passou por\\n{STR_VAR_3} salas na {STR_VAR_2}.\\pÉ muito impressionante!\\nPreciso criar os meus Pokémon como\\lvocê.\\lAté a próxima."
+  },
+  "MatchCall_BattlePikeText9": {
+    "en": "Oh, {PLAYER}{KUN}, hi there!\\nThis is {STR_VAR_1}!\\pI heard! You won your way through\\n{STR_VAR_3} rooms at the {STR_VAR_2}!\\pThat is so cool!\\nI'd better try harder, too!",
+    "pt": "Oh, {PLAYER}{KUN}, oi!\\nAqui é {STR_VAR_1}!\\pFiquei sabendo! Você abriu caminho\\npor {STR_VAR_3} salas na {STR_VAR_2}!\\pQue demais!\\nÉ melhor eu me esforçar mais também!"
+  },
+  "MatchCall_BattlePikeText10": {
+    "en": "Oh, {PLAYER}{KUN}, hello.\\nThis is {STR_VAR_1}.\\pYou won your way past {STR_VAR_3} rooms\\nat the {STR_VAR_2}?\\pThat's quite the accomplishment.\\nI need to work harder.",
+    "pt": "Oh, {PLAYER}{KUN}, olá.\\nAqui é {STR_VAR_1}.\\pVocê abriu caminho por {STR_VAR_3}\\nsalas na {STR_VAR_2}?\\pÉ uma conquista e tanto.\\nEu preciso me esforçar mais."
+  },
+  "MatchCall_BattlePikeText11": {
+    "en": "Ah, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\pI hear you're the terror of\\nthe {STR_VAR_2}?\\pYou got through, what, {STR_VAR_3} rooms?\\nThat's gotta count for something.\\pI wonder if I can ever become\\na champion?\\p…Pretty well impossible?\\nWell, see you!",
+    "pt": "Ah, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\pOuvi dizer que você é o terror da\\n{STR_VAR_2}?\\pVocê passou por, o quê, {STR_VAR_3}\\nsalas?\\lIsso tem que valer alguma coisa.\\pSerá que um dia eu consigo um\\ntítulo?\\p…Quase impossível?\\nBom, até mais!"
+  },
+  "MatchCall_BattlePikeText12": {
+    "en": "Hello, {PLAYER}{KUN}.\\nIt's me, {STR_VAR_1}.\\lAre you keeping well?\\pYou've won through {STR_VAR_3} rooms at\\na place named {STR_VAR_2}?\\pThat's quite the tale.\\nSee you!",
+    "pt": "Olá, {PLAYER}{KUN}.\\nSou eu, {STR_VAR_1}.\\lEstá tudo bem com você?\\pVocê passou por {STR_VAR_3} salas num\\nlugar chamado {STR_VAR_2}?\\pÉ uma história e tanto.\\nAté mais!"
+  },
+  "MatchCall_BattlePikeText13": {
+    "en": "Ah, hello, {PLAYER}{KUN}!\\nThis is {STR_VAR_1}!\\lI hope you've been keeping well.\\pThey say you won in {STR_VAR_3} rooms\\nat the {STR_VAR_2}?\\pI admire your energy!\\nBye now.",
+    "pt": "Ah, olá, {PLAYER}{KUN}!\\nAqui é {STR_VAR_1}!\\lEspero que esteja tudo bem com você.\\pDizem que você venceu em {STR_VAR_3}\\nsalas na {STR_VAR_2}?\\pAdmiro a sua energia!\\nTchau."
+  },
+  "MatchCall_BattlePikeText14": {
+    "en": "Oh, hi, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\lI heard about you!\\pDidn't you get through {STR_VAR_3} rooms\\nat the {STR_VAR_2}?\\pYou're an inspiration!\\nSee you again!",
+    "pt": "Oh, oi, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\lMe contaram de você!\\pVocê não passou por {STR_VAR_3} salas\\nna {STR_VAR_2}?\\pVocê é uma inspiração!\\nAté a próxima!"
+  },
+  "MatchCall_BattlePyramidText1": {
+    "en": "Hi! {PLAYER}?\\nHello, this is {STR_VAR_1}!\\lI heard the news!\\pYou climbed {STR_VAR_3} floors inside\\nthe {STR_VAR_2}, right?\\pThat's awesome!\\nI should try that challenge.",
+    "pt": "Oi! {PLAYER}?\\nOlá, aqui é {STR_VAR_1}!\\lFiquei sabendo!\\pVocê subiu {STR_VAR_3} andares dentro\\nda {STR_VAR_2}, certo?\\pQue incrível!\\nEu devia encarar esse desafio."
+  },
+  "MatchCall_BattlePyramidText2": {
+    "en": "Hello, it's {STR_VAR_1}!\\nI heard about you!\\pThey said you won your way through\\n{STR_VAR_3} floors in the {STR_VAR_2}.\\pWow, that's fantastic!\\nI'd better raise my POKéMON, too!",
+    "pt": "Olá, é {STR_VAR_1}!\\nMe contaram de você!\\pDisseram que você abriu caminho por\\n{STR_VAR_3} andares na {STR_VAR_2}.\\pUau, que fantástico!\\nÉ melhor eu treinar os meus Pokémon\\ltambém!"
+  },
+  "MatchCall_BattlePyramidText3": {
+    "en": "Hey there, {PLAYER}!\\nIt's me, {STR_VAR_1}.\\lHow's it going?\\pI heard you climbed {STR_VAR_3} floors\\nin the {STR_VAR_2}!\\pTry to do even better next time!\\nCatch you soon!",
+    "pt": "E aí, {PLAYER}!\\nSou eu, {STR_VAR_1}.\\lComo vai tudo?\\pFiquei sabendo que você subiu\\n{STR_VAR_3} andares na {STR_VAR_2}!\\pTente ir ainda melhor da próxima\\nvez!\\lAté daqui a pouco!"
+  },
+  "MatchCall_BattlePyramidText4": {
+    "en": "Hey, {PLAYER}{KUN}.\\n{STR_VAR_1} here.\\pI heard you scaled {STR_VAR_3} floors\\nin the {STR_VAR_2}.\\pI'd better work hard and try\\nto keep up!",
+    "pt": "Ei, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\pFiquei sabendo que você escalou\\n{STR_VAR_3} andares na {STR_VAR_2}.\\pÉ melhor eu me esforçar muito e\\ntentar acompanhar!"
+  },
+  "MatchCall_BattlePyramidText5": {
+    "en": "Hiya, {PLAYER}{KUN}!\\nIt's {STR_VAR_1}.\\pI heard you climbed {STR_VAR_3} floors\\nin the {STR_VAR_2}.\\pI'd better get with it, too!\\nSee you soon!",
+    "pt": "Oi, {PLAYER}{KUN}!\\nÉ {STR_VAR_1}.\\pFiquei sabendo que você subiu\\n{STR_VAR_3} andares na {STR_VAR_2}.\\pÉ melhor eu me mexer também!\\nAté logo!"
+  },
+  "MatchCall_BattlePyramidText6": {
+    "en": "Hey, {PLAYER}{KUN}?\\n{STR_VAR_1} here. How are you?\\pBy the way, I heard you got through\\n{STR_VAR_3} floors in the {STR_VAR_2}.\\pI'd better raise my POKéMON before\\nyou pull further ahead.",
+    "pt": "Ei, {PLAYER}{KUN}?\\nAqui é {STR_VAR_1}. Como vai?\\pAliás, fiquei sabendo que você\\npassou por {STR_VAR_3} andares na\\l{STR_VAR_2}.\\pÉ melhor eu treinar os meus Pokémon\\nantes que você se distancie ainda\\lmais."
+  },
+  "MatchCall_BattlePyramidText7": {
+    "en": "{PLAYER}{KUN}?\\n{STR_VAR_1} here.\\pYou were at the {STR_VAR_2}\\nand won your way up {STR_VAR_3} floors?\\pNeat. Were there any rare POKéMON\\nthere?\\pNo, huh?\\nOkay, bye.",
+    "pt": "{PLAYER}{KUN}?\\nAqui é {STR_VAR_1}.\\pVocê foi à {STR_VAR_2} e abriu caminho\\npor {STR_VAR_3} andares?\\pLegal. Tinha algum Pokémon raro lá?\\pNão, é?\\nTá bom, tchau."
+  },
+  "MatchCall_BattlePyramidText8": {
+    "en": "Oh, {PLAYER}{KUN}, how do you do?\\nThis is {STR_VAR_1} speaking.\\lI hope you're doing well.\\lOh, but, you are.\\pI've heard that you got through\\n{STR_VAR_3} floors in the {STR_VAR_2}.\\pThat's quite impressive!\\nI must raise my POKéMON like you.\\lSee you again.",
+    "pt": "Oh, {PLAYER}{KUN}, como vai?\\nQuem fala é {STR_VAR_1}.\\lEspero que esteja tudo bem.\\lOh, mas claro que está.\\pFiquei sabendo que você passou por\\n{STR_VAR_3} andares na {STR_VAR_2}.\\pÉ muito impressionante!\\nPreciso criar os meus Pokémon como\\lvocê.\\lAté a próxima."
+  },
+  "MatchCall_BattlePyramidText9": {
+    "en": "Oh, {PLAYER}{KUN}, hi there!\\nThis is {STR_VAR_1}!\\pI heard! You won your way through\\n{STR_VAR_3} floors in the {STR_VAR_2}!\\pThat is so cool!\\nI'd better try harder, too!",
+    "pt": "Oh, {PLAYER}{KUN}, oi!\\nAqui é {STR_VAR_1}!\\pFiquei sabendo! Você abriu caminho\\npor {STR_VAR_3} andares na {STR_VAR_2}!\\pQue demais!\\nÉ melhor eu me esforçar mais também!"
+  },
+  "MatchCall_BattlePyramidText10": {
+    "en": "Oh, {PLAYER}{KUN}, hello.\\nThis is {STR_VAR_1}.\\pYou climbed {STR_VAR_3} floors inside\\nthe {STR_VAR_2}?\\pThat's quite the accomplishment.\\nI need to work harder.",
+    "pt": "Oh, {PLAYER}{KUN}, olá.\\nAqui é {STR_VAR_1}.\\pVocê subiu {STR_VAR_3} andares dentro\\nda {STR_VAR_2}?\\pÉ uma conquista e tanto.\\nEu preciso me esforçar mais."
+  },
+  "MatchCall_BattlePyramidText11": {
+    "en": "Ah, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\pI hear you're the terror of\\nthe {STR_VAR_2}?\\pYou rose through, what, {STR_VAR_3} floors?\\nThat's gotta count for something.\\pI wonder if I can ever become\\na champion?\\p…Pretty well impossible?\\nWell, see you!",
+    "pt": "Ah, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\pOuvi dizer que você é o terror da\\n{STR_VAR_2}?\\pVocê subiu, o quê, {STR_VAR_3} andares?\\nIsso tem que valer alguma coisa.\\pSerá que um dia eu consigo um\\ntítulo?\\p…Quase impossível?\\nBom, até mais!"
+  },
+  "MatchCall_BattlePyramidText12": {
+    "en": "Hello, {PLAYER}{KUN}.\\nIt's me, {STR_VAR_1}.\\lAre you keeping well?\\pYou've won through {STR_VAR_3} floors in\\na place named {STR_VAR_2}?\\pThat's quite the tale.\\nSee you!",
+    "pt": "Olá, {PLAYER}{KUN}.\\nSou eu, {STR_VAR_1}.\\lEstá tudo bem com você?\\pVocê passou por {STR_VAR_3} andares num\\nlugar chamado {STR_VAR_2}?\\pÉ uma história e tanto.\\nAté mais!"
+  },
+  "MatchCall_BattlePyramidText13": {
+    "en": "Ah, hello, {PLAYER}{KUN}!\\nThis is {STR_VAR_1}!\\lI hope you've been keeping well.\\pThey say you climbed {STR_VAR_3} floors\\nin the {STR_VAR_2}?\\pI admire your energy!\\nBye now.",
+    "pt": "Ah, olá, {PLAYER}{KUN}!\\nAqui é {STR_VAR_1}!\\lEspero que esteja tudo bem com você.\\pDizem que você subiu {STR_VAR_3}\\nandares na {STR_VAR_2}?\\pAdmiro a sua energia!\\nTchau."
+  },
+  "MatchCall_BattlePyramidText14": {
+    "en": "Oh, hi, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\lI heard about you!\\pDidn't you get through {STR_VAR_3} floors\\nin the {STR_VAR_2}?\\pYou're an inspiration!\\nSee you again!",
+    "pt": "Oh, oi, {PLAYER}{KUN}.\\nAqui é {STR_VAR_1}.\\lMe contaram de você!\\pVocê não passou por {STR_VAR_3} andares\\nna {STR_VAR_2}?\\pVocê é uma inspiração!\\nAté a próxima!"
+  },
+  "MatchCall_Text_Mom1": {
+    "en": "MOM: Your father and you…\\nEveryone is captivated by POKéMON.\\pWhat is the charm of POKéMON?\\pMe?\\nI adore POKéMON that help me with\\lmy everyday chores.",
+    "pt": "Mãe: O seu pai e você…\\nTodo mundo é fascinado pelos\\lPokémon.\\pQual é o encanto dos Pokémon?\\pEu?\\nEu adoro os Pokémon que me ajudam\\lnas tarefas do dia a dia."
+  },
+  "MatchCall_Text_Mom2": {
+    "en": "MOM: Hi, {PLAYER}!\\nYour father keeps himself locked\\laway in the PETALBURG GYM.\\pHe comes home every so often.\\nBut he goes back to the GYM when\\lhe's eaten everything he can.\\pI'm guessing that losing to you\\nwas a big blow to his pride!",
+    "pt": "Mãe: Oi, {PLAYER}!\\nO seu pai vive trancado no Ginásio\\lde Petalburg.\\pDe vez em quando, ele volta para\\ncasa.\\lMas volta para o Ginásio assim que\\lcome tudo o que consegue.\\pAcho que perder para você foi um\\ngolpe e tanto no orgulho dele!"
+  },
+  "MatchCall_Text_Mom3": {
+    "en": "MOM: {PLAYER}…\\nDon't worry about me or the house.\\pWear those RUNNING SHOES until\\nthey fall apart, honey!",
+    "pt": "Mãe: {PLAYER}…\\nNão se preocupe comigo nem com a\\lcasa.\\pUse esses Running Shoes até eles se\\ndesmancharem, meu bem!"
+  },
+  "MatchCall_Text_Roxanne_Preparing": {
+    "en": "ROXANNE: Oh, hello, {PLAYER}!\\pI've been hard at work retraining\\nsince we met.\\pI will still need some more time\\nbefore I can reopen the GYM.\\pBut when I do, please visit my GYM\\nfor a rematch!",
+    "pt": "Roxanne: Oh, olá, {PLAYER}!\\pTenho treinado muito desde que nos\\nconhecemos.\\pAinda vou precisar de mais um tempo\\npara reabrir o Ginásio.\\pMas, quando eu reabrir, venha ao meu\\nGinásio para uma revanche, por\\lfavor!"
+  },
+  "MatchCall_Text_Roxanne_PreparingPostGame": {
+    "en": "ROXANNE: Is this {PLAYER}?\\nCongratulations!\\lI've been hearing about you!\\pAs for me, I need some more time\\nbefore I can reopen the GYM.\\pBut when I do, please visit my GYM\\nfor a rematch!",
+    "pt": "Roxanne: É você, {PLAYER}?\\nParabéns!\\lTenho ouvido falar de você!\\pQuanto a mim, preciso de mais um\\ntempo para reabrir o Ginásio.\\pMas, quando eu reabrir, venha ao meu\\nGinásio para uma revanche, por\\lfavor!"
+  },
+  "MatchCall_Text_Roxanne_RematchReady": {
+    "en": "ROXANNE: {PLAYER}!\\nMy GYM is ready!\\pPlease visit RUSTBORO whenever\\nyou can!",
+    "pt": "Roxanne: {PLAYER}!\\nO meu Ginásio está pronto!\\pVenha a Rustboro quando puder, por\\nfavor!"
+  },
+  "MatchCall_Text_Roxanne_PostRematch": {
+    "en": "ROXANNE: At the RUSTBORO GYM,\\nthe fact that we battled, {PLAYER},\\lis a matter of pride.",
+    "pt": "Roxanne: Para o Ginásio de Rustboro,\\né motivo de orgulho ter batalhado\\lcom você, {PLAYER}."
+  },
+  "MatchCall_Text_Brawly_Preparing": {
+    "en": "BRAWLY: Hey, there, {PLAYER}{KUN}!\\pI learned a lot from the battle we\\nhad together.\\pI intend to do my training over,\\nthen reopen the GYM.\\pIt's going to take some time before\\nI'm ready to run the GYM again.\\pBut if I can reopen the GYM,\\nI want you to challenge us again.",
+    "pt": "Brawly: E aí, {PLAYER}{KUN}!\\pAprendi muito com a batalha que\\ntivemos.\\pPretendo refazer o meu treino e\\ndepois reabrir o Ginásio.\\pVai levar um tempo até eu estar\\npronto para tocar o Ginásio de novo.\\pMas, se eu conseguir reabrir, quero\\nque você nos desafie outra vez."
+  },
+  "MatchCall_Text_Brawly_PreparingPostGame": {
+    "en": "BRAWLY: Hey, {PLAYER}{KUN}!\\nCongratulations!\\pWord about your exploits arrived\\non tidal winds!\\pIt appears as if I need to work on\\nmy training some more.\\pIt's going to take some time before\\nI'm ready to run the GYM again.\\pBut if I can reopen the GYM,\\nI want you to challenge us again.",
+    "pt": "Brawly: Ei, {PLAYER}{KUN}!\\nParabéns!\\pA notícia dos seus feitos chegou com\\no vento da maré!\\pParece que eu preciso treinar mais\\num pouco.\\pVai levar um tempo até eu estar\\npronto para tocar o Ginásio de novo.\\pMas, se eu conseguir reabrir, quero\\nque você nos desafie outra vez."
+  },
+  "MatchCall_Text_Brawly_RematchReady": {
+    "en": "BRAWLY: Hey, {PLAYER}{KUN}!\\nMy GYM's ready for action!\\pCome back to DEWFORD anytime\\nfor another challenge!",
+    "pt": "Brawly: Ei, {PLAYER}{KUN}!\\nO meu Ginásio está pronto para a\\lação!\\pVolte a Dewford quando quiser para\\noutro desafio!"
+  },
+  "MatchCall_Text_Brawly_PostRematch": {
+    "en": "BRAWLY: {PLAYER}{KUN}, I don't think\\nI'll ever get bored of battling you!",
+    "pt": "Brawly: {PLAYER}{KUN}, acho que nunca vou\\nme cansar de batalhar com você!"
+  },
+  "MatchCall_Text_Wattson_Preparing": {
+    "en": "WATTSON: Oh, it's you!\\pAfter you left, I've been redoing\\nmy training from scratch.\\pI'd say I could use a wee bit more\\ntime to reopen my GYM.\\pYou'll have to wait till then!\\nWahahahaha!",
+    "pt": "Wattson: Oh, é você!\\pDepois que você foi embora,\\nrecomecei o meu treino do zero.\\pEu diria que preciso só de mais um\\ntiquinho de tempo para reabrir o\\lGinásio.\\pAté lá, você vai ter que esperar!\\nWahahahaha!"
+  },
+  "MatchCall_Text_Wattson_PreparingPostGame": {
+    "en": "WATTSON: Wahahahaha!\\pYou've really done it, haven't you?\\nI've been getting word about you!\\pIt seems I need to retrain some\\nmore still.\\pI'd say I could use a wee bit more\\ntime to reopen my GYM.\\pYou'll have to wait till then!\\nWahahahaha!",
+    "pt": "Wattson: Wahahahaha!\\pVocê conseguiu mesmo, hein?\\nTenho recebido notícias suas!\\pParece que eu ainda preciso treinar\\nmais um pouco.\\pEu diria que preciso só de mais um\\ntiquinho de tempo para reabrir o\\lGinásio.\\pAté lá, você vai ter que esperar!\\nWahahahaha!"
+  },
+  "MatchCall_Text_Wattson_RematchReady": {
+    "en": "WATTSON: Oh, it's you!\\nMy GYM's ready!\\pVisit MAUVILLE anytime!\\nWahahahaha!",
+    "pt": "Wattson: Oh, é você!\\nO meu Ginásio está pronto!\\pVenha a Mauville quando quiser!\\nWahahahaha!"
+  },
+  "MatchCall_Text_Wattson_PostRematch": {
+    "en": "WATTSON: Wahahaha!\\pA battle with you is always charged\\nwith shocking power!",
+    "pt": "Wattson: Wahahaha!\\pUma batalha com você está sempre\\ncarregada de um poder eletrizante!"
+  },
+  "MatchCall_Text_Flannery_Preparing": {
+    "en": "FLANNERY: {PLAYER}…\\pWhen we battled, I learned exactly\\nhow immature I was.\\pBut I'm not done yet!\\pI'm going to redo my training and\\nreopen the GYM.\\pWhen the time comes, {PLAYER},\\nplease challenge us again.",
+    "pt": "Flannery: {PLAYER}…\\pQuando a gente batalhou, eu vi\\nexatamente como eu ainda era\\limatura.\\pMas ainda não acabou para mim!\\pVou refazer o meu treino e reabrir o\\nGinásio.\\pQuando chegar a hora, {PLAYER},\\ndesafie a gente de novo, por favor."
+  },
+  "MatchCall_Text_Flannery_PreparingPostGame": {
+    "en": "FLANNERY: Hello, {PLAYER}?\\nCongratulations!\\pWord of your success has reached\\nus like the heat of a volcano!\\pOur training is coming along very\\nwell here.\\pWhen the GYM's ready, a mark will\\nappear beside my name in the\\lMATCH CALL list.",
+    "pt": "Flannery: Olá, {PLAYER}?\\nParabéns!\\pA notícia do seu sucesso chegou até\\nnós como o calor de um vulcão!\\pO nosso treino aqui está indo muito\\nbem.\\pQuando o Ginásio estiver pronto, vai\\naparecer uma marca ao lado do meu\\lnome na lista do Match Call."
+  },
+  "MatchCall_Text_Flannery_RematchReady": {
+    "en": "FLANNERY: Oh, {PLAYER}?\\nOur GYM's ready!\\pCome to LAVARIDGE for a soak\\nin the hot spring and a challenge!",
+    "pt": "Flannery: Oh, {PLAYER}?\\nO nosso Ginásio está pronto!\\pVenha a Lavaridge para um banho na\\nfonte termal e um desafio!"
+  },
+  "MatchCall_Text_Flannery_PostRematch": {
+    "en": "FLANNERY: {PLAYER}…\\nI'm positive that you keep getting\\lbetter at training every time.",
+    "pt": "Flannery: {PLAYER}…\\nTenho certeza de que você melhora a\\lcada treino."
+  },
+  "MatchCall_Text_Winona_Preparing": {
+    "en": "WINONA: Hello, {PLAYER}!\\pThanks to our battle, I've come\\nto understand my weak points!\\pWhen I reopen the GYM, I won't go\\ndown in defeat again!",
+    "pt": "Winona: Olá, {PLAYER}!\\pGraças à nossa batalha, compreendi\\nos meus pontos fracos!\\pQuando eu reabrir o Ginásio, não\\nserei derrotada outra vez!"
+  },
+  "MatchCall_Text_Winona_PreparingPostGame": {
+    "en": "WINONA: You've done it, {PLAYER}!\\pNews about the new CHAMPION\\nhas reached us in FORTREE!\\pBut… The next time we battle,\\nit's not going to end the same way.",
+    "pt": "Winona: Você conseguiu, {PLAYER}!\\pA notícia da sua vitória na Liga\\nPokémon chegou até nós em Fortree!\\pMas… Na próxima vez que batalharmos,\\nnão vai terminar do mesmo jeito."
+  },
+  "MatchCall_Text_Winona_RematchReady": {
+    "en": "WINONA: Is this {PLAYER}?\\nOur GYM is back in operation!\\pWe're waiting for you in FORTREE!",
+    "pt": "Winona: É você, {PLAYER}?\\nO nosso Ginásio voltou a funcionar!\\pEstamos esperando você em Fortree!"
+  },
+  "MatchCall_Text_Winona_PostRematch": {
+    "en": "WINONA: {PLAYER}…\\nThough I have lost, my wings will\\lnever break.\\pYes, in exactly the same way that\\nyou never lost sight of your dream.",
+    "pt": "Winona: {PLAYER}…\\nEmbora eu tenha perdido, as minhas\\lasas nunca se quebrarão.\\pSim, do mesmo jeito que você nunca\\nperdeu o seu sonho de vista."
+  },
+  "MatchCall_Text_TateLiza_Preparing": {
+    "en": "TATE: Oh! You're…\\nLIZA: {PLAYER}!\\pTATE: We're in training again…\\nLIZA: So we can reopen our GYM!\\pTATE: When our GYM is ready…\\nLIZA: When our GYM is ready…\\pTATE: A mark'll appear by our name…\\nLIZA: On the MATCH CALL list.",
+    "pt": "Tate: Oh! É você…\\nLiza: {PLAYER}!\\pTate: Estamos treinando de novo…\\nLiza: Para reabrir o nosso Ginásio!\\pTate: Quando o Ginásio estiver\\npronto…\\lLiza: Quando o Ginásio estiver\\lpronto…\\pTate: Uma marca vai aparecer ao lado\\ndo nosso nome…\\lLiza: Na lista do Match Call."
+  },
+  "MatchCall_Text_TateLiza_PreparingPostGame": {
+    "en": "TATE: {PLAYER}, congratulations!\\nLIZA: {PLAYER}, congratulations!\\pTATE: The two of us are…\\nLIZA: Still in training!\\pTATE: We need some more time, but…\\nLIZA: When our GYM is ready…\\pTATE: A mark'll appear by our name…\\nLIZA: On the MATCH CALL list.",
+    "pt": "Tate: {PLAYER}, parabéns!\\nLiza: {PLAYER}, parabéns!\\pTate: Nós dois ainda…\\nLiza: Estamos treinando!\\pTate: Precisamos de mais tempo, mas…\\nLiza: Quando o Ginásio estiver\\lpronto…\\pTate: Uma marca vai aparecer ao lado\\ndo nosso nome…\\lLiza: Na lista do Match Call."
+  },
+  "MatchCall_Text_TateLiza_RematchReady": {
+    "en": "TATE: {PLAYER}!\\nLIZA: {PLAYER}!\\pTATE: Our GYM is ready!\\nLIZA: Our GYM is ready!\\pTATE: Please come visit…\\nLIZA: MOSSDEEP anytime!",
+    "pt": "Tate: {PLAYER}!\\nLiza: {PLAYER}!\\pTate: O nosso Ginásio está pronto!\\nLiza: O nosso Ginásio está pronto!\\pTate: Por favor, venha a…\\nLiza: Mossdeep quando quiser!"
+  },
+  "MatchCall_Text_TateLiza_PostRematch": {
+    "en": "TATE: {PLAYER}, the battle we had…\\nLIZA: Is an invaluable experience.\\pTATE: It would be nice if…\\nLIZA: We could all battle again!",
+    "pt": "Tate: {PLAYER}, a batalha que\\ntivemos…\\lLiza: É uma experiência valiosa.\\pTate: Seria bom se a gente…\\nLiza: Pudesse batalhar de novo!"
+  },
+  "MatchCall_Text_Juan_Preparing": {
+    "en": "JUAN: Hmm…\\n{PLAYER}{KUN}… Was it?\\pOur battle together--it brought\\nto me memories of when I first\\lencountered WALLACE.\\pPerhaps you are a genius who may\\nyet surpass WALLACE!",
+    "pt": "Juan: Hmm…\\n{PLAYER}{KUN}… Não é?\\pA nossa batalha… Ela me trouxe\\nlembranças de quando conheci o\\lWallace.\\pTalvez você seja um gênio capaz de\\nsuperar até o Wallace!"
+  },
+  "MatchCall_Text_Juan_PreparingPostGame": {
+    "en": "JUAN: Fufu… {PLAYER}{KUN}…\\nYou've finally achieved your goal.\\pMy eye for appraising talent wasn't\\nmistaken…\\pI wish for another chance to meet\\nyou, for you have scaled the peak\\lof power and prestige.",
+    "pt": "Juan: Fufu… {PLAYER}{KUN}…\\nVocê enfim alcançou o seu objetivo.\\pO meu olho para reconhecer talentos\\nnão se enganou…\\pDesejo outra chance de encontrar\\nvocê, pois você escalou o auge do\\lpoder e do prestígio."
+  },
+  "MatchCall_Text_Juan_RematchReady": {
+    "en": "JUAN: Hoho… {PLAYER}{KUN}…\\pOur SOOTOPOLIS GYM has finally\\nreopened.\\pIf you wish to see me, you are\\nwelcome to visit anytime.",
+    "pt": "Juan: Hoho… {PLAYER}{KUN}…\\pO nosso Ginásio de Sootopolis\\nfinalmente reabriu.\\pSe deseja me ver, a sua visita é\\nbem-vinda a qualquer hora."
+  },
+  "MatchCall_Text_Juan_PostRematch": {
+    "en": "JUAN: {PLAYER}{KUN}…\\pLike the finest music, the battles\\nwe wage together strike chords\\lof inspiration in my heart…\\pWhen I close my eyes, I see visions\\nof you soaring with the melody…",
+    "pt": "Juan: {PLAYER}{KUN}…\\pComo a mais bela música, as batalhas\\nque travamos juntos tocam acordes de\\linspiração no meu coração…\\pQuando fecho os olhos, vejo você\\nvoando nas asas da melodia…"
+  },
+  "MatchCall_Text_Sidney": {
+    "en": "SIDNEY: Yo, {PLAYER}!\\pIf you want to battle with me\\nagain, you come on back whenever\\lyou like to the POKéMON LEAGUE.\\pI'll always be here!\\nI'll be waiting!",
+    "pt": "Sidney: Fala, {PLAYER}!\\pSe quiser batalhar comigo de novo,\\nvolte à Liga Pokémon quando quiser.\\pEu vou estar sempre aqui!\\nEsperando você!"
+  },
+  "MatchCall_Text_Phoebe": {
+    "en": "PHOEBE: Hi, {PLAYER}!\\pHow about coming back here again\\nsometime?\\pI'd like to see how much tighter\\nyour bond has grown with your\\lPOKéMON.",
+    "pt": "Phoebe: Oi, {PLAYER}!\\pQue tal voltar aqui qualquer hora\\ndessas?\\pQuero ver como os laços com os seus\\nPokémon ficaram ainda mais fortes."
+  },
+  "MatchCall_Text_Glacia": {
+    "en": "GLACIA: Hello, {PLAYER}.\\pI trust you haven't become\\ncomplacent with your power?\\pIf you feel the need to cool your\\nhot emotions just a little, do come\\lto the POKéMON LEAGUE…",
+    "pt": "Glacia: Olá, {PLAYER}.\\pEspero que o seu poder não tenha\\nfeito você se acomodar.\\pSe sentir vontade de esfriar um\\npouco as suas emoções ardentes,\\lvenha à Liga Pokémon…"
+  },
+  "MatchCall_Text_Drake": {
+    "en": "DRAKE: That voice… {PLAYER}, is it?\\nYou sound well…\\pI understand that there is now\\na facility called the BATTLE\\lFRONTIER that tests the skills of\\lTRAINERS.\\pHowever, if you wish to have real\\nbattles, there is no substitute for\\lthe POKéMON LEAGUE!\\pDon't you agree, {PLAYER}?",
+    "pt": "Drake: Essa voz… É você, {PLAYER}?\\nVocê parece bem…\\pSoube que agora existe um lugar\\nchamado Battle Frontier, que testa\\las habilidades dos Treinadores.\\pMas, se deseja batalhas de verdade,\\nnada substitui a Liga Pokémon!\\pNão concorda, {PLAYER}?"
+  },
+  "MatchCall_Text_Wallace": {
+    "en": "WALLACE: Hello, {PLAYER}{KUN}.\\nHave you met STEVEN?\\pHe is…\\nActually incredibly skilled.\\pHowever, he's an odd soul who\\nrarely battles.\\pInstead, he would rather look for\\nrare stones.\\pI'm sure he's digging in a cave or\\na craggy mountain somewhere.\\pBut what is a rare stone exactly?\\nAll I can think of is a METEORITE…",
+    "pt": "Wallace: Olá, {PLAYER}{KUN}.\\nVocê já conheceu o Steven?\\pEle é…\\nNa verdade, incrivelmente\\lhabilidoso.\\pMas é uma alma peculiar, que\\nraramente batalha.\\pEm vez disso, prefere procurar\\npedras raras.\\pTenho certeza de que ele está\\ncavando em alguma caverna ou\\lmontanha rochosa por aí.\\pMas o que é exatamente uma pedra\\nrara?\\lSó consigo pensar num Meteorite…"
+  },
+  "MatchCall_Text_MayRayquazaCall": {
+    "en": "… … … … … …\\n… … … … … Beep!\\pMAY: Hi, {PLAYER}{KUN}!\\pI was just in PACIFIDLOG a little\\nwhile ago.\\pI saw a giant green POKéMON\\nflying high in the sky.\\pI…\\nI've never seen anything like it.\\pI wonder what it was.\\nIs this maybe a major discovery?\\p… … … … … …\\n… … … … … Click!",
+    "pt": "… … … … … …\\n… … … … … Bip!\\pMay: Oi, {PLAYER}{KUN}!\\pEu estava em Pacifidlog agora há\\npouco.\\pVi um Pokémon verde gigante voando\\nlá no alto do céu.\\pEu…\\nEu nunca vi nada parecido.\\pO que será que era?\\nSerá que é uma grande descoberta?\\p… … … … … …\\n… … … … … Clique!"
+  },
+  "MatchCall_Text_BrendanRayquazaCall": {
+    "en": "… … … … … …\\n… … … … … Beep!\\pBRENDAN: Hey, {PLAYER}!\\nI was in PACIFIDLOG just now.\\pI saw this huge green POKéMON\\nflying across the sky.\\pI've never seen anything that\\namazing before.\\pI wish you could've seen it,\\n{PLAYER}.\\p… … … … … …\\n… … … … … Click!",
+    "pt": "… … … … … …\\n… … … … … Bip!\\pBrendan: Ei, {PLAYER}!\\nEu estava em Pacifidlog agorinha.\\pVi um Pokémon verde enorme voando\\npelo céu.\\pNunca vi nada tão incrível antes.\\pEu queria que você tivesse visto,\\n{PLAYER}.\\p… … … … … …\\n… … … … … Clique!"
+  },
+  "MatchCall_Text_May1": {
+    "en": "MAY: Hi, {PLAYER}{KUN}!\\pMR. BRINEY retired as a SAILOR,\\nbut I still see him out on the sea\\lwith his pet PEEKO sometimes.\\pHe must love the sea still.",
+    "pt": "May: Oi, {PLAYER}{KUN}!\\pO Mr. Briney se aposentou como\\nmarinheiro, mas às vezes ainda vejo\\lele no mar com a Peeko, a\\lcompanheira dele.\\pEle ainda deve amar o mar."
+  },
+  "MatchCall_Text_May2": {
+    "en": "MAY: Hi, {PLAYER}{KUN}!\\pYou know how little towns like\\nPETALBURG and DEWFORD have GYMS?\\pFor some reason, the big port of\\nSLATEPORT doesn't have a GYM.\\pWhen they finally build a GYM there,\\nI should apply to be the LEADER.",
+    "pt": "May: Oi, {PLAYER}{KUN}!\\pSabe como cidadezinhas como\\nPetalburg e Dewford têm Ginásios?\\pPor algum motivo, Slateport, com\\naquele porto enorme, não tem um.\\pQuando enfim construírem um Ginásio\\nlá, vou me candidatar a Líder."
+  },
+  "MatchCall_Text_May3": {
+    "en": "MAY: Hi, {PLAYER}{KUN}!\\pDo you remember a man named\\nthe CUTTER in RUSTBORO?\\lHe had a house there, remember?\\pWell, I found out his younger\\nbrother lives in MAUVILLE.\\pCan you guess his name?\\p… … … … … …\\n… … … … … …\\pThe ROCK SMASH GUY!",
+    "pt": "May: Oi, {PLAYER}{KUN}!\\pVocê se lembra de um homem chamado\\nde Cutter, em Rustboro?\\lEle tinha uma casa lá, lembra?\\pPois eu descobri que o irmão mais\\nnovo dele mora em Mauville.\\pConsegue adivinhar o nome dele?\\p… … … … … …\\n… … … … … …\\pO Rock Smash Guy!"
+  },
+  "MatchCall_Text_May4": {
+    "en": "MAY: {PLAYER}{KUN}?\\pRUSTURF TUNNEL…\\nThey named it that because it\\ljoins RUSTBORO and VERDANTURF.",
+    "pt": "May: {PLAYER}{KUN}?\\pO Rusturf Tunnel…\\nEle tem esse nome porque liga\\lRustboro a Verdanturf."
+  },
+  "MatchCall_Text_May5": {
+    "en": "MAY: {PLAYER}{KUN}, how are you?\\pI'm out on ROUTE 111 now.\\pI'm going to get a rest at an old\\nlady's house.\\pShe lives just north of\\nthe desert.",
+    "pt": "May: {PLAYER}{KUN}, como vai?\\pEstou na Rota 111 agora.\\pVou descansar na casa de uma\\nvelhinha.\\pEla mora logo ao norte do deserto."
+  },
+  "MatchCall_Text_May6": {
+    "en": "MAY: Hi, {PLAYER}{KUN}!\\pDid you know about the MIRAGE\\nTOWER in the desert?\\pThey say, like a mirage, it seems\\nto mysteriously come and go.\\pI wish I could see it.",
+    "pt": "May: Oi, {PLAYER}{KUN}!\\pVocê sabia da Mirage Tower, no\\ndeserto?\\pDizem que, como uma miragem, ela\\naparece e some misteriosamente.\\pEu queria poder ver."
+  },
+  "MatchCall_Text_May7": {
+    "en": "MAY: {PLAYER}{KUN}, yahoo!\\nI'm on ROUTE 119 now.\\pThere's a big river here, and\\nit often rains.\\pI got soaked!",
+    "pt": "May: {PLAYER}{KUN}, iuhu!\\nEstou na Rota 119 agora.\\pTem um rio grande aqui, e chove\\nmuito.\\pFiquei encharcada!"
+  },
+  "MatchCall_Text_May8": {
+    "en": "MAY: {PLAYER}{KUN}, hi.\\pMT. PYRE is a memorial to POKéMON\\nwhose lives have ended.\\pMaybe as a result, it's infested\\nwith many GHOST-type POKéMON!",
+    "pt": "May: {PLAYER}{KUN}, oi.\\pO Mt. Pyre é um memorial aos Pokémon\\nque já se foram.\\pTalvez por isso ele seja cheio de\\nPokémon do tipo Fantasma!"
+  },
+  "MatchCall_Text_May9": {
+    "en": "MAY: Hi, {PLAYER}{KUN}!\\pI was thinking of going to the hot\\nspring in LAVARIDGE.\\pBut on the way, around JAGGED\\nPASS, I ran into some bad-looking\\lcharacters. The mood was ugly!",
+    "pt": "May: Oi, {PLAYER}{KUN}!\\pEu estava pensando em ir à fonte\\ntermal de Lavaridge.\\pMas, no caminho, perto do Jagged\\nPass, dei de cara com uns sujeitos\\lmal-encarados. O clima estava\\lpéssimo!"
+  },
+  "MatchCall_Text_May10": {
+    "en": "MAY: Hi, {PLAYER}{KUN}!\\nDid you see the news?\\pThey say CAPT. STERN discovered\\nthe SEAFLOOR CAVERN while on his\\lsubmarine expedition.",
+    "pt": "May: Oi, {PLAYER}{KUN}!\\nVocê viu as notícias?\\pDizem que o Capt. Stern descobriu a\\nSeafloor Cavern na expedição de\\lsubmarino dele."
+  },
+  "MatchCall_Text_May11": {
+    "en": "MAY: Hi, {PLAYER}{KUN}!\\nDon't you think it's neat?\\pEven if you don't have a boat,\\nyou can cross the sea using\\la POKéMON's move.\\pDid you know there's more?\\pThere's a POKéMON move that lets\\nyou go to the bottom of the sea.",
+    "pt": "May: Oi, {PLAYER}{KUN}!\\nNão acha isso legal?\\pMesmo sem um barco, dá para\\natravessar o mar usando um golpe de\\lPokémon.\\pE sabia que tem mais?\\pExiste um golpe de Pokémon que leva\\na gente ao fundo do mar."
+  },
+  "MatchCall_Text_May12": {
+    "en": "MAY: Hi, {PLAYER}{KUN}!\\nHope things are okay!\\pHave you been on the sea and\\nfound your way to the other side\\lblocked?\\pTry diving deep underwater and\\nfollowing trenches.\\pWhen you get to the other side,\\ncome up to the surface. Easy!",
+    "pt": "May: Oi, {PLAYER}{KUN}!\\nEspero que esteja tudo bem!\\pVocê já esteve no mar e achou o\\ncaminho para o outro lado bloqueado?\\pTente mergulhar bem fundo e seguir\\nas fossas.\\pQuando chegar ao outro lado, volte à\\nsuperfície. Fácil!"
+  },
+  "MatchCall_Text_May13": {
+    "en": "MAY: Hi, {PLAYER}{KUN}!\\pHow's it going?\\nAre you filling your POKéDEX?\\pI heard a rumor that there are\\nsuper-ancient POKéMON out there.\\lAnd there are three of them!\\pI would love to see even one…",
+    "pt": "May: Oi, {PLAYER}{KUN}!\\pComo vai tudo?\\nEstá completando a Pokédex?\\pOuvi um boato de que existem Pokémon\\nsuperancestrais por aí.\\lE são três!\\pEu adoraria ver nem que fosse um…"
+  },
+  "MatchCall_Text_May14": {
+    "en": "MAY: {PLAYER}{KUN}!\\nI heard the rumors!\\pYou beat the SOOTOPOLIS GYM\\nLEADER?\\pThat means you don't have far\\nto go, do you?",
+    "pt": "May: {PLAYER}{KUN}!\\nOuvi os boatos!\\pVocê venceu o Líder do Ginásio de\\nSootopolis?\\pEntão já não falta muito para você,\\nné?"
+  },
+  "MatchCall_Text_May15": {
+    "en": "MAY: There isn't a single TRAINER\\nleft in HOENN who doesn't know who\\lyou are, {PLAYER}{KUN}!\\pWhen I tell people that I'm friends\\nwith you, {PLAYER}{KUN}, they're all\\lsurprised!",
+    "pt": "May: Não sobrou nenhum Treinador em\\nHoenn que não saiba quem você é,\\l{PLAYER}{KUN}!\\pQuando eu conto que você e eu temos\\numa amizade, {PLAYER}{KUN}, todo mundo\\lfica surpreso!"
+  },
+  "MatchCall_Text_Brendan1": {
+    "en": "BRENDAN: Hey, {PLAYER}!\\pMR. BRINEY retired as a SAILOR,\\nbut I still see him out on the sea\\lwith his pet PEEKO sometimes.\\pI guess he must love\\nthe sea still.",
+    "pt": "Brendan: Ei, {PLAYER}!\\pO Mr. Briney se aposentou como\\nmarinheiro, mas às vezes ainda vejo\\lele no mar com a Peeko, a\\lcompanheira dele.\\pAcho que ele ainda deve amar o mar."
+  },
+  "MatchCall_Text_Brendan2": {
+    "en": "BRENDAN: Hey, {PLAYER}!\\pI don't get how little towns like\\nPETALBURG and DEWFORD have GYMS.\\pI mean, not when the big port of\\nSLATEPORT doesn't have a GYM.\\pWhen they finally build a GYM there,\\nI should apply to be the LEADER.",
+    "pt": "Brendan: Ei, {PLAYER}!\\pNão entendo como cidadezinhas como\\nPetalburg e Dewford têm Ginásios.\\pTipo, Slateport, com aquele porto\\nenorme, não tem um.\\pQuando enfim construírem um Ginásio\\nlá, vou me candidatar a Líder."
+  },
+  "MatchCall_Text_Brendan3": {
+    "en": "BRENDAN: Yo, {PLAYER}!\\pDo you remember a guy named\\nthe CUTTER in RUSTBORO?\\lHe had a house there, right?\\pWell, it turns out his little\\nbrother lives in MAUVILLE.\\pCan you guess his name?\\p… … … … … …\\n… … … … … …\\pThe ROCK SMASH GUY!",
+    "pt": "Brendan: Fala, {PLAYER}!\\pVocê se lembra de um cara chamado de\\nCutter, em Rustboro?\\lEle tinha uma casa lá, certo?\\pPois parece que o irmão mais novo\\ndele mora em Mauville.\\pConsegue adivinhar o nome dele?\\p… … … … … …\\n… … … … … …\\pO Rock Smash Guy!"
+  },
+  "MatchCall_Text_Brendan4": {
+    "en": "BRENDAN: This voice… {PLAYER}?\\pThey gave RUSTURF TUNNEL its name\\nbecause it joins RUSTBORO and\\lVERDANTURF.\\pDid you know that?",
+    "pt": "Brendan: Essa voz… {PLAYER}?\\pDeram esse nome ao Rusturf Tunnel\\nporque ele liga Rustboro a\\lVerdanturf.\\pSabia dessa?"
+  },
+  "MatchCall_Text_Brendan5": {
+    "en": "BRENDAN: {PLAYER}, what's up?\\pHey, I'm out on ROUTE 111 now.\\pI'm going to rest up at an old\\nlady's house north of the desert.\\pIf you're in the area, you should\\nvisit her, too.",
+    "pt": "Brendan: {PLAYER}, tudo bem?\\pEi, estou na Rota 111 agora.\\pVou descansar na casa de uma\\nvelhinha ao norte do deserto.\\pSe estiver por perto, faça uma\\nvisita para ela também."
+  },
+  "MatchCall_Text_Brendan6": {
+    "en": "BRENDAN: Hey, {PLAYER}!\\pDid you know about the MIRAGE\\nTOWER in the desert?\\pThey say, like a mirage, it can be\\nseen only sometimes.\\pI'd like to see that!",
+    "pt": "Brendan: Ei, {PLAYER}!\\pVocê sabia da Mirage Tower, no\\ndeserto?\\pDizem que, como uma miragem, ela só\\naparece às vezes.\\pEu queria ver isso!"
+  },
+  "MatchCall_Text_Brendan7": {
+    "en": "BRENDAN: Who's this? Oh, {PLAYER}?\\nGuess what? I'm on ROUTE 119 now.\\pThere's a big river here, and\\nit rains all the time.\\pI got soaked to the bone!",
+    "pt": "Brendan: Quem é? Ah, {PLAYER}?\\nAdivinha só! Estou na Rota 119\\lagora.\\pTem um rio grande aqui, e chove o\\ntempo todo.\\pFiquei encharcado até os ossos!"
+  },
+  "MatchCall_Text_Brendan8": {
+    "en": "BRENDAN: {PLAYER}!\\pMT. PYRE is a memorial to POKéMON\\nwhose lives have ended.\\pThat's probably why it's infested\\nwith many GHOST-type POKéMON!",
+    "pt": "Brendan: {PLAYER}!\\pO Mt. Pyre é um memorial aos Pokémon\\nque já se foram.\\pDeve ser por isso que ele é cheio de\\nPokémon do tipo Fantasma!"
+  },
+  "MatchCall_Text_Brendan9": {
+    "en": "BRENDAN: Hey there, {PLAYER}.\\pI was on my way back to the hot\\nspring in LAVARIDGE.\\pBut around JAGGED PASS, I ran into\\nsome nasty-looking characters.\\pThose creeps…\\nI think they were TEAM MAGMA.",
+    "pt": "Brendan: E aí, {PLAYER}.\\pEu estava voltando para a fonte\\ntermal de Lavaridge.\\pMas, perto do Jagged Pass, dei de\\ncara com uns sujeitos mal-encarados.\\pAqueles esquisitões…\\nAcho que eram da Equipe Magma."
+  },
+  "MatchCall_Text_Brendan10": {
+    "en": "BRENDAN: Hi, {PLAYER}!\\nDid you catch the news?\\pThey say CAPT. STERN discovered\\nthe SEAFLOOR CAVERN while on his\\lsubmarine expedition.",
+    "pt": "Brendan: Oi, {PLAYER}!\\nViu as notícias?\\pDizem que o Capt. Stern descobriu a\\nSeafloor Cavern na expedição de\\lsubmarino dele."
+  },
+  "MatchCall_Text_Brendan11": {
+    "en": "BRENDAN: Hey there, {PLAYER}!\\nDon't you think it's awesome?\\pEven if you don't have a boat,\\nyou can cross the sea using\\la POKéMON's move.\\pAnd, there's a move that lets you\\ntravel to the bottom of the sea.\\pMan, POKéMON can do anything!",
+    "pt": "Brendan: E aí, {PLAYER}!\\nNão acha isso demais?\\pMesmo sem um barco, dá para\\natravessar o mar usando um golpe de\\lPokémon.\\pE existe um golpe que leva a gente\\nao fundo do mar.\\pCara, os Pokémon conseguem fazer de\\ntudo!"
+  },
+  "MatchCall_Text_Brendan12": {
+    "en": "BRENDAN: Howdy, {PLAYER}!\\nHow are you holding up?\\pEver found your way to the other\\nside blocked while on the sea?\\pTry diving deep underwater and\\nfollowing trenches at the bottom.\\pWhen you get to the other side,\\ncome up to the surface. Simple!",
+    "pt": "Brendan: Olá, {PLAYER}!\\nComo você está?\\pJá achou o caminho para o outro lado\\nbloqueado quando estava no mar?\\pTente mergulhar bem fundo e seguir\\nas fossas lá embaixo.\\pQuando chegar ao outro lado, volte à\\nsuperfície. Simples!"
+  },
+  "MatchCall_Text_Brendan13": {
+    "en": "BRENDAN: Hey there, {PLAYER}!\\pHow's it going? Filling up your\\nPOKéDEX successfully?\\pI heard a rumor that there are\\nsuper-ancient POKéMON out there.\\lAnd not just one--three!\\pI'd love to catch even one…",
+    "pt": "Brendan: E aí, {PLAYER}!\\pComo vai tudo? Está conseguindo\\ncompletar a Pokédex?\\pOuvi um boato de que existem Pokémon\\nsuperancestrais por aí.\\lE não é só um: são três!\\pEu adoraria capturar nem que fosse\\num…"
+  },
+  "MatchCall_Text_Brendan14": {
+    "en": "BRENDAN: {PLAYER}!\\nI heard the rumors!\\pYou beat the SOOTOPOLIS GYM\\nLEADER? Awesome!\\pYou're getting awful close now!",
+    "pt": "Brendan: {PLAYER}!\\nOuvi os boatos!\\pVocê venceu o Líder do Ginásio de\\nSootopolis? Que demais!\\pAgora falta muito pouco para você!"
+  },
+  "MatchCall_Text_Brendan15": {
+    "en": "BRENDAN: There isn't a TRAINER in\\nall of HOENN who doesn't know who\\lyou are, {PLAYER}!\\pWhen I tell people that I'm friends\\nwith you, {PLAYER}, they get pretty\\lenvious!",
+    "pt": "Brendan: Não existe um Treinador em\\ntoda Hoenn que não saiba quem você\\lé, {PLAYER}!\\pQuando eu conto que você e eu temos\\numa amizade, {PLAYER}, todo mundo\\lfica com a maior inveja!"
+  },
+  "MatchCall_Text_Wally1": {
+    "en": "WALLY: Oh, {PLAYER}!\\pI've been getting healthier and\\nmore physically fit.\\pI hope I can become a TRAINER like\\nyou soon, {PLAYER}!",
+    "pt": "Wally: Oh, {PLAYER}!\\pA minha saúde está melhorando, e\\nestou ficando mais forte.\\pEspero logo ser um Treinador como\\nvocê, {PLAYER}!"
+  },
+  "MatchCall_Text_Wally2": {
+    "en": "WALLY: {PLAYER}, hello!\\pAfter RUSTURF TUNNEL went\\nthrough, WANDA's been very happy!",
+    "pt": "Wally: {PLAYER}, olá!\\pDesde que o Rusturf Tunnel ficou\\npronto, a Wanda anda muito feliz!"
+  },
+  "MatchCall_Text_Wally3": {
+    "en": "WALLY: Oh, {PLAYER}!\\pI… I left my uncle's place in\\nVERDANTURF without telling anyone.\\pI wonder if he's furious with me…\\p{PLAYER}, you understand how\\nI feel, don't you?",
+    "pt": "Wally: Oh, {PLAYER}!\\pEu… Eu saí da casa do meu tio, em\\nVerdanturf, sem contar para ninguém.\\pSerá que ele está furioso comigo…?\\p{PLAYER}, você entende como eu me\\nsinto, não entende?"
+  },
+  "MatchCall_Text_Wally4": {
+    "en": "WALLY: {PLAYER}?\\nIt's me, WALLY!\\pThe world of TRAINERS is amazing!\\pWhen I have my POKéMON with me,\\nall sorts of people say hi!\\pIt's as if everyone's getting\\nconnected through POKéMON!",
+    "pt": "Wally: {PLAYER}?\\nSou eu, o Wally!\\pO mundo dos Treinadores é incrível!\\pQuando estou com os meus Pokémon,\\ntodo tipo de gente me cumprimenta!\\pÉ como se todo mundo ficasse ligado\\npor meio dos Pokémon!"
+  },
+  "MatchCall_Text_Wally5": {
+    "en": "WALLY: {PLAYER}? It's awesome!\\nThat RALTS we caught together?\\lIt evolved, {PLAYER}!\\pMaybe I'm talented…\\pOh, but I shouldn't get a big head\\nlike that!\\pAfter all, it's the POKéMON that\\nshould be praised!",
+    "pt": "Wally: {PLAYER}? É incrível!\\nSabe aquele Ralts que a gente\\lcapturou?\\lEle evoluiu, {PLAYER}!\\pTalvez eu tenha talento…\\pOh, mas eu não devia ficar me\\nachando assim!\\pAfinal, quem merece os elogios é o\\nPokémon!"
+  },
+  "MatchCall_Text_Wally6": {
+    "en": "… … … … … …\\n… … … … … …\\pWALLY appears to be out of\\nthe POKéNAV's service area…",
+    "pt": "… … … … … …\\n… … … … … …\\pParece que o Wally está fora da área\\nde cobertura do PokéNav…"
+  },
+  "MatchCall_Text_Wally7": {
+    "en": "WALLY: Oh, {PLAYER}!\\pBefore I met you, I hardly ever\\nleft my house…\\pBut now, I'm on an adventure with\\nmy very own POKéMON…\\p{PLAYER}…\\nThank you…",
+    "pt": "Wally: Oh, {PLAYER}!\\pAntes de te conhecer, eu quase nunca\\nsaía de casa…\\pMas agora estou numa aventura com o\\nmeu próprio Pokémon…\\p{PLAYER}…\\nObrigado…"
+  },
+  "MatchCall_Text_Scott1": {
+    "en": "SCOTT: Howdy, {PLAYER}{KUN}!\\pYou know how POKéMON can be found\\neverywhere?\\pLike in the mountains, in the sea,\\nin tall grass anywhere?\\pJust like POKéMON, you can find\\nTRAINERS everywhere, too.\\pAs a result, I have to hurry\\neverywhere, too. Busy, busy!",
+    "pt": "Scott: Olá, {PLAYER}{KUN}!\\pSabe como dá para achar Pokémon em\\ntoda parte?\\pTipo nas montanhas, no mar, na grama\\nalta de qualquer lugar?\\pAssim como os Pokémon, também dá\\npara achar Treinadores em toda\\lparte.\\pPor isso, eu também tenho que correr\\npara toda parte. É uma correria!"
+  },
+  "MatchCall_Text_Scott2": {
+    "en": "SCOTT: I'm on ROUTE 119 right now.\\nIt's teeming with TRAINERS!\\pIt's also overgrown with tall grass\\neverywhere, it seems.\\pWalking around in shorts here\\nmakes me all ticklish!",
+    "pt": "Scott: Estou na Rota 119 agora.\\nEstá cheia de Treinadores!\\pE parece que está coberta de grama\\nalta por todo lado.\\pAndar de short por aqui me dá\\ncócegas!"
+  },
+  "MatchCall_Text_Scott3": {
+    "en": "SCOTT: Hi, hi, {PLAYER}{KUN}!\\pHave you had the chance to climb\\nMT. PYRE?\\pThe place is a memorial to POKéMON\\nthat have passed away.\\pIt's somewhere every TRAINER\\nshould climb to the top of once.",
+    "pt": "Scott: Oi, oi, {PLAYER}{KUN}!\\pVocê já teve a chance de subir o Mt.\\nPyre?\\pO lugar é um memorial aos Pokémon\\nque já se foram.\\pÉ um lugar que todo Treinador devia\\nsubir até o topo uma vez."
+  },
+  "MatchCall_Text_Scott4": {
+    "en": "SCOTT: Hi, {PLAYER}{KUN}!\\pI've been hearing about these odd\\ngangs being a nuisance.\\pTEAM MAGMA and TEAM AQUA,\\nI think they were.\\pI would think there'd be some\\nskilled TRAINERS among them.\\p…But if they're thugs…",
+    "pt": "Scott: Oi, {PLAYER}{KUN}!\\pAndo ouvindo falar de umas gangues\\nesquisitas causando problemas.\\pEquipe Magma e Equipe Aqua, acho que\\neram esses os nomes.\\pImagino que haja alguns Treinadores\\nhabilidosos entre eles.\\p…Mas, se forem uns bandidos…"
+  },
+  "MatchCall_Text_Scott5": {
+    "en": "SCOTT: Oh, hi, {PLAYER}{KUN}.\\pMight there be tough TRAINERS\\nat the bottom of the sea?\\pI can't go check for myself.\\nI can't swim, for one.\\lAnd I don't raise POKéMON…",
+    "pt": "Scott: Oh, oi, {PLAYER}{KUN}.\\pSerá que há Treinadores fortes no\\nfundo do mar?\\pNão dá para eu ir conferir.\\nPara começar, eu não sei nadar.\\lE eu não crio Pokémon…"
+  },
+  "MatchCall_Text_Scott6": {
+    "en": "SCOTT: Hi, hi, {PLAYER}{KUN}!\\pYou know that you can challenge\\nthe POKéMON LEAGUE when you've\\lcollected all the GYM BADGES?\\pWith your talent, becoming the\\nCHAMPION isn't a pipe dream.\\pBut did you know?\\nThere's somewhere even better.\\pBut, that's all I'm willing to say\\nfor the time being.\\pIt's something you can look\\nforward to.\\pWhen you've won your way through\\nthe POKéMON LEAGUE into the HALL\\lOF FAME!",
+    "pt": "Scott: Oi, oi, {PLAYER}{KUN}!\\pVocê sabe que dá para desafiar a\\nLiga Pokémon quando se juntam todas\\las Insígnias de Ginásio?\\pCom o seu talento, chegar ao título\\nda Liga não é um sonho impossível.\\pMas sabia de uma coisa?\\nExiste um lugar ainda melhor.\\pSó que, por enquanto, é tudo o que\\neu vou dizer.\\pÉ algo para você esperar com\\nansiedade.\\pPara quando você tiver vencido a\\nLiga Pokémon e entrado no Hall da\\lFama!"
+  },
+  "MatchCall_Text_Scott7": {
+    "en": "… … … … … …\\n… … … … … …\\pSCOTT appears to be out of\\nthe POKéNAV's service area…",
+    "pt": "… … … … … …\\n… … … … … …\\pParece que o Scott está fora da área\\nde cobertura do PokéNav…"
+  },
+  "MatchCall_Text_Norman1": {
+    "en": "DAD: In RUSTBORO, there's a man\\nthat goes by the odd name of\\lthe CUTTER.\\pIf you're in the area, you should\\npay him a visit.",
+    "pt": "Pai: Em Rustboro, há um homem que\\natende pelo nome esquisito de\\lCutter.\\pSe estiver por perto, faça uma\\nvisita a ele."
+  },
+  "MatchCall_Text_Norman2": {
+    "en": "DAD: Hm… Little by little, but also\\nvery surely, you're getting\\ltougher, {PLAYER}.\\pThe stronger you get, the farther\\nand higher you soar from Mother\\land me…\\pThis feeling is hard to explain.",
+    "pt": "Pai: Hm… Pouco a pouco, mas com toda\\na certeza, você está ficando mais\\lforte, {PLAYER}.\\pQuanto mais forte você fica, mais\\nlonge e mais alto voa, para longe da\\lsua mãe e de mim…\\pÉ um sentimento difícil de explicar."
+  },
+  "MatchCall_Text_Norman3": {
+    "en": "DAD: I see…\\nYou've collected four GYM BADGES…\\pThere's no avoiding it now.\\nWe will battle like I promised.\\pCome anytime.\\nWe'll all be waiting for you!",
+    "pt": "Pai: Entendo…\\nVocê já juntou quatro Insígnias de\\lGinásio…\\pAgora não há mais como evitar.\\nVamos batalhar, como eu prometi.\\pVenha quando quiser.\\nTodos nós estaremos esperando você!"
+  },
+  "MatchCall_Text_Norman4": {
+    "en": "DAD: {PLAYER}! You'd better go visit\\nMother every so often.\\pI'm going to remain here and\\nredouble my training.\\pThe way of battling is deep\\nand unforgiving!",
+    "pt": "Pai: {PLAYER}! É bom ir visitar a sua\\nmãe de vez em quando.\\pEu vou continuar aqui e treinar em\\ndobro.\\pO caminho das batalhas é profundo e\\nimplacável!"
+  },
+  "MatchCall_Text_Norman5": {
+    "en": "DAD: Oh, hi, {PLAYER}!\\pWhat's that? MAGMA EMBLEM?\\nI don't know what that's about.\\pBut with a name like that, it may\\nbe somehow linked to a volcano!",
+    "pt": "Pai: Oh, oi, {PLAYER}!\\pO que é isso? Magma Emblem?\\nNão sei do que se trata.\\pMas, com um nome desses, pode ter\\nalguma ligação com um vulcão!"
+  },
+  "MatchCall_Text_Norman_Preparing": {
+    "en": "DAD: Hiyah! Haah! Dwah!\\p…Oh? {PLAYER}!\\pYou caught me right in the middle\\nof a POKéMON training session!",
+    "pt": "Pai: Hiyah! Haah! Dwah!\\p…Oh? {PLAYER}!\\pVocê me pegou bem no meio de um\\ntreino com os Pokémon!"
+  },
+  "MatchCall_Text_Norman_PreparingPostGame": {
+    "en": "DAD: {PLAYER}!\\pWho would've thought you'd become\\nthe POKéMON LEAGUE CHAMPION…\\pOkay!\\nI won't be left behind!",
+    "pt": "Pai: {PLAYER}!\\pQuem diria que você conquistaria a\\nLiga Pokémon…\\pMuito bem!\\nEu não vou ficar para trás!"
+  },
+  "MatchCall_Text_Norman_RematchReady": {
+    "en": "DAD: Hm? {PLAYER}?\\nWhat good timing!\\pThis time, I'm going to challenge\\nyou to battle.\\pI'm waiting in the PETALBURG GYM.\\nAccept my challenge anytime!",
+    "pt": "Pai: Hm? {PLAYER}?\\nQue hora boa!\\pDesta vez, sou eu que vou desafiar\\nvocê para uma batalha.\\pEstou esperando no Ginásio de\\nPetalburg.\\lAceite o meu desafio quando quiser!"
+  },
+  "MatchCall_Text_Norman_PostRematch": {
+    "en": "DAD: …You amaze me, {PLAYER}.\\nHow much higher will you soar?",
+    "pt": "Pai: …Você me surpreende, {PLAYER}.\\nAté que altura você ainda vai voar?"
+  },
+  "MatchCall_Text_Steven1": {
+    "en": "STEVEN: Hi, {PLAYER}{KUN}!\\pHave you been to MAUVILLE\\nalready?\\pYou should visit the BIKE SHOP\\nand get a MACH BIKE.\\pThen, try exploring the GRANITE\\nCAVE thoroughly.\\pYou may make a new discovery\\nthere.",
+    "pt": "Steven: Oi, {PLAYER}{KUN}!\\pVocê já foi a Mauville?\\pPasse na loja de bicicletas e pegue\\numa Mach Bike.\\pDepois, tente explorar a Granite\\nCave de ponta a ponta.\\pPode ser que você faça uma nova\\ndescoberta lá."
+  },
+  "MatchCall_Text_Steven2": {
+    "en": "STEVEN: Hi, {PLAYER}{KUN}!\\pI've met a lot of different\\nTRAINERS so far.\\pBut you're one of a kind.\\nYou're not like anyone else.",
+    "pt": "Steven: Oi, {PLAYER}{KUN}!\\pJá conheci muitos Treinadores\\ndiferentes.\\pMas igual a você não existe.\\nNinguém mais se parece com você."
+  },
+  "MatchCall_Text_Steven3": {
+    "en": "STEVEN: Hi, {PLAYER}{KUN}!\\pWhen you're on an adventure with\\nyour POKéMON, what do you think?\\pDo you consider them to be strong\\npartners?\\pDo you think of them as fun\\ncompanions?\\pDepending on how you think, your\\nadventure's significance changes.",
+    "pt": "Steven: Oi, {PLAYER}{KUN}!\\pQuando está numa aventura com os\\nseus Pokémon, o que você pensa?\\pVocê os vê como parceiros fortes?\\pOu como companheiros divertidos?\\pDependendo do que você pensa, o\\nsignificado da sua aventura muda."
+  },
+  "MatchCall_Text_Steven4": {
+    "en": "STEVEN: Hello?\\n{PLAYER}{KUN}?\\pI'm involved in a spot of trouble\\nat the SPACE CENTER.\\pI'm sorry, but I can't talk now.\\nBye!",
+    "pt": "Steven: Alô?\\n{PLAYER}{KUN}?\\pEstou no meio de um probleminha no\\nSpace Center.\\pDesculpe, mas não posso falar agora.\\nTchau!"
+  },
+  "MatchCall_Text_Steven5": {
+    "en": "STEVEN: Oh!\\n{PLAYER}{KUN}!\\pThere's no need to talk.\\nIt's past time for talking.\\pYou have to believe in yourself\\nand do what's right.",
+    "pt": "Steven: Oh!\\n{PLAYER}{KUN}!\\pNão é preciso falar nada.\\nA hora de conversar já passou.\\pVocê tem que acreditar em si e fazer\\no que é certo."
+  },
+  "MatchCall_Text_Steven6": {
+    "en": "… … … … … …\\pSTEVEN appears not to be getting\\nthe call…",
+    "pt": "… … … … … …\\pParece que o Steven não está\\nrecebendo a ligação…"
+  },
+  "MatchCall_Text_Steven7": {
+    "en": "STEVEN: {PLAYER}{KUN}… Congratulations\\nfor entering the HALL OF FAME.\\p… … … … … …\\n… … … … … …\\pI hope we can meet again\\nsomewhere!",
+    "pt": "Steven: {PLAYER}{KUN}… Parabéns por entrar\\nno Hall da Fama.\\p… … … … … …\\n… … … … … …\\pEspero que a gente se encontre de\\nnovo em algum lugar!"
+  },
+  "MatchCall_Text_BirchRegisterCall": {
+    "en": "PROF. BIRCH: Oh, {PLAYER}{KUN}!\\nI've already heard about you!\\pIt seems your POKéNAV's been\\nupgraded with MATCH CALL.\\pWell, I should register, too!\\pThat way, I'd be able to examine\\nyour POKéDEX even while you're\\lout in the field.\\p… … … … … …",
+    "pt": "Prof. Birch: Oh, {PLAYER}{KUN}!\\nJá me contaram de você!\\pParece que o seu PokéNav ganhou a\\nfunção Match Call.\\pBom, então eu também devia me\\nregistrar!\\pAssim, vou poder avaliar a sua\\nPokédex mesmo quando você estiver em\\lcampo.\\p… … … … … …"
+  },
+  "MatchCall_Text_RegisteredBirch": {
+    "en": "Registered PROF. BIRCH\\nin the POKéNAV.",
+    "pt": "O Prof. Birch foi registrado no\\nPokéNav."
+  },
+  "MatchCall_Text_UnusedProfBirch": {
+    "en": "PROF. BIRCH: When one has both\\nthe POKéDEX and POKéNAV, studying\\lPOKéMON becomes more fun, eh?",
+    "pt": "Prof. Birch: Quando se tem a Pokédex\\ne o PokéNav, estudar Pokémon fica\\lmais divertido, hein?"
+  },
+  "MatchCall_Text_MrStone1": {
+    "en": "MR. STONE: Oh? {PLAYER}{KUN}!\\pSince you called me, the POKéNAV\\nmust be working properly!\\pOther people will be registered,\\nso try calling them up, too!\\pGood! Good!\\nYou seem to be quite happy!\\pHm…\\nHow could I know that?\\pIt's because I'm looking down at\\nyou from my office window!\\pWahahaha!\\nSee you again!",
+    "pt": "Mr. Stone: Oh? {PLAYER}{KUN}!\\pSe você me ligou, o PokéNav deve\\nestar funcionando direitinho!\\pOutras pessoas serão registradas,\\nentão tente ligar para elas também!\\pÓtimo! Ótimo!\\nVocê parece bem feliz!\\pHm…\\nComo é que eu sei disso?\\pÉ porque estou olhando para você\\naqui de cima, da janela do meu\\lescritório!\\pWahahaha!\\nAté a próxima!"
+  },
+  "MatchCall_Text_MrStone2": {
+    "en": "MR. STONE: Oh? {PLAYER}{KUN}!\\pWhat's wrong? Have you forgotten\\nabout that little errand of mine?\\pI need you to deliver my letter\\nto STEVEN in DEWFORD.\\pAfter that, deliver our parcel to\\nCAPT. STERN in SLATEPORT.\\pYou remember, don't you?\\pNow, since I am a busy PRESIDENT,\\nI have to go! Bye-bye!",
+    "pt": "Mr. Stone: Oh? {PLAYER}{KUN}!\\pO que houve? Esqueceu aquele meu\\npequeno pedido?\\pPreciso que você entregue a minha\\ncarta ao Steven, em Dewford.\\pDepois, entregue o nosso pacote ao\\nCapt. Stern, em Slateport.\\pVocê se lembra, não é?\\pAgora, como sou um presidente\\nocupado, tenho que ir! Tchauzinho!"
+  },
+  "MatchCall_Text_MrStone3": {
+    "en": "MR. STONE: Oh! {PLAYER}{KUN}!\\pAh, so you've met STEVEN!\\nI'd better reward you, then!\\pWhen you visit RUSTBORO again,\\ncome see me at my office.\\pI'll be waiting for you!",
+    "pt": "Mr. Stone: Oh! {PLAYER}{KUN}!\\pAh, então você encontrou o Steven!\\nNesse caso, você merece uma\\lrecompensa!\\pQuando voltar a Rustboro, venha me\\nver no meu escritório.\\pVou ficar esperando você!"
+  },
+  "MatchCall_Text_MrStone4": {
+    "en": "MR. STONE: Oh! {PLAYER}{KUN}!\\pDid you know that DEVON was\\ndigging the RUSTURF TUNNEL?\\pBut we shut down the operation to\\nprotect the POKéMON in the area.\\pIt's a no-brainer, really.\\pIt's more important to let POKéMON\\nlive in peace than worry about our\\lown convenience.",
+    "pt": "Mr. Stone: Oh! {PLAYER}{KUN}!\\pVocê sabia que era a Devon que\\nestava cavando o Rusturf Tunnel?\\pMas paramos a obra para proteger os\\nPokémon da área.\\pFoi uma decisão óbvia, na verdade.\\pÉ mais importante deixar os Pokémon\\nviverem em paz do que pensar na\\lnossa própria conveniência."
+  },
+  "MatchCall_Text_MrStone5": {
+    "en": "MR. STONE: Hello, hello, {PLAYER}{KUN}!\\pI heard from someone in PETALBURG\\nthat you're NORMAN's child!\\pNo wonder you're such a capable\\nbeing!",
+    "pt": "Mr. Stone: Alô, alô, {PLAYER}{KUN}!\\pAlguém de Petalburg me contou que o\\nNorman é o seu pai!\\pNão é à toa que você tem tanta\\ncapacidade!"
+  },
+  "MatchCall_Text_MrStone6": {
+    "en": "MR. STONE: What's that?\\pYou battled your own father and\\ndefeated him?\\pThat's astounding!\\pI had no idea that I befriended\\nsomeone so special! Wahaha!",
+    "pt": "Mr. Stone: O que é isso?\\pVocê batalhou contra o seu próprio\\npai e o derrotou?\\pÉ espantoso!\\pEu não fazia ideia de que tinha\\nfeito amizade com alguém tão\\lespecial! Wahaha!"
+  },
+  "MatchCall_Text_MrStone7": {
+    "en": "Hello!\\nThis is DEVON CORPORATI…\\lOh, hello, {PLAYER}!\\pOur PRESIDENT was here a little\\nwhile ago, but he's gone out.\\pOur PRESIDENT is busy, but you\\nseem to be just as busy, {PLAYER}.",
+    "pt": "Alô!\\nAqui é da Devon Corporati…\\lOh, olá, {PLAYER}!\\pO nosso presidente estava aqui agora\\nhá pouco, mas saiu.\\pO nosso presidente é ocupado, mas\\nvocê parece ter uma vida tão corrida\\lquanto a dele, {PLAYER}."
+  },
+  "MatchCall_Text_MrStone8": {
+    "en": "…Huh? …What's that?\\pGROU… Yes? …DON?\\pYou're breaking up…\\n…can't hear…\\pBZZZZ…",
+    "pt": "…Hã? …O que foi?\\pGROU… Sim? …DON?\\pA ligação está cortando…\\n…não consigo ouvir…\\pBZZZZ…"
+  },
+  "MatchCall_Text_MrStone9": {
+    "en": "…Huh? …What's that?\\pSeaflo… Yes? …Caver…?\\pYou're breaking up…\\n…can't hear…\\pBZZZZ…",
+    "pt": "…Hã? …O que foi?\\pSeaflo… Sim? …Caver…?\\pA ligação está cortando…\\n…não consigo ouvir…\\pBZZZZ…"
+  },
+  "MatchCall_Text_MrStone10": {
+    "en": "MR. STONE: {PLAYER}{KUN}! It's me!\\pYou were apparently involved in all\\nsorts of things, but I, being busy,\\lhaven't a clue exactly what!\\pHowever, I urge you to take\\nthe road you believe in and walk it.\\pI'll always be in your corner!\\nTake care!",
+    "pt": "Mr. Stone: {PLAYER}{KUN}! Sou eu!\\pParece que você se envolveu em todo\\ntipo de coisa, mas eu, ocupado como\\lsou, não faço ideia do quê!\\pMesmo assim, siga o caminho em que\\nvocê acredita, sem parar.\\pEu vou sempre torcer por você!\\nSe cuida!"
+  },
+  "MatchCall_Text_MrStone11": {
+    "en": "MR. STONE: … … … … … …\\nIs this maybe {PLAYER}{KUN}?\\pYour voice is so full of confidence,\\nI didn't recognize you right off!\\pHm! You must come visit us at DEVON\\nsometime!",
+    "pt": "Mr. Stone: … … … … … …\\nSerá que é você, {PLAYER}{KUN}?\\pA sua voz está tão cheia de\\nconfiança que eu nem reconheci na\\lhora!\\pHm! Venha nos visitar na Devon\\nqualquer dia desses!"
+  }
+}

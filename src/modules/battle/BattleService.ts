@@ -517,12 +517,14 @@ async function finalize(container: Container, row: BattleRow, outcome: BattleOut
   if (foe && end && isRareWild(foe)) container.activity?.({ kind: "rare-wild", userId: row.userId, pokemon: foe, end });
   // a aparição do servidor: o HP e o status com que ele saiu voltam para ela (capturado ou derrotado, ela acaba)
   const sighting = (JSON.parse(finalState) as { sighting?: string }).sighting;
-  if (sighting) extra.push(...(await settleSightingBattle(container, sighting, row.userId, outcomeCode(outcome), foe ? { hp: foe.hp ?? 0, status: foe.status, sleepTurns: foe.sleepTurns ?? null } : undefined).catch(() => [])));
+  if (sighting) extra.push(...(await settleSightingBattle(container, sighting, row.userId, outcomeCode(outcome, finalState), foe ? { hp: foe.hp ?? 0, status: foe.status, sleepTurns: foe.sleepTurns ?? null } : undefined).catch(() => [])));
   return [...log, ...extra];
 }
 
 /** B_OUTCOME_*: o script (dowildbattle) pergunta como a batalha acabou com GetBattleOutcome. */
-function outcomeCode(outcome: BattleOutcome): number {
+export function outcomeCode(outcome: BattleOutcome, state: string): number {
+  const { teleportedBy } = JSON.parse(state) as Pick<BattleState, "teleportedBy">;
+  if (teleportedBy) return teleportedBy === "player" ? 5 : 10;
   return outcome.type === "caught" ? 7 : outcome.type === "blackout" ? 2 : outcome.type === "foe-fainted" ? 1 : outcome.type === "foe-fled" ? 6 : outcome.type === "no-safari-balls" ? 8 : 4;
 }
 
@@ -566,7 +568,7 @@ async function settleWild(container: Container, row: BattleRow, outcome: BattleO
     );
   }
   await container.battles.delete(row.userId);
-  await container.campaigns?.noteBattle(row.userId, { victory: outcome.type !== "blackout", blackout: outcome.type === "blackout", outcome: outcomeCode(outcome), ...(caught !== undefined ? { caught } : {}), ...(safari ? { safariBalls: safari.balls } : {}), ...battleRng(finalState), ...roamerFoe(finalState) });
+  await container.campaigns?.noteBattle(row.userId, { victory: outcome.type !== "blackout", blackout: outcome.type === "blackout", outcome: outcomeCode(outcome, finalState), ...(caught !== undefined ? { caught } : {}), ...(safari ? { safariBalls: safari.balls } : {}), ...battleRng(finalState), ...roamerFoe(finalState) });
   return extra;
 }
 

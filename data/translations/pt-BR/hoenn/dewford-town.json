@@ -1,0 +1,378 @@
+{
+  "DewfordTown_Text_TinyIslandCommunity": {
+    "en": "DEWFORD is a tiny island community.\\nIf something gets trendy here,\\leveryone picks up on it right away.",
+    "pt": "Dewford é uma ilhazinha onde todo\\nmundo se conhece. Quando algo vira\\lmoda aqui, todos aderem na hora."
+  },
+  "DewfordTown_Text_TownSign": {
+    "en": "DEWFORD TOWN\\n“A tiny island in the blue sea.”",
+    "pt": "Dewford Town\\n\"Uma ilhazinha no mar azul.\""
+  },
+  "DewfordTown_Text_GymSign": {
+    "en": "DEWFORD TOWN POKéMON GYM\\nLEADER: BRAWLY\\l“A big wave in fighting!”",
+    "pt": "Ginásio Pokémon de Dewford Town\\nLíder: Brawly\\l\"Uma grande onda na luta!\""
+  },
+  "DewfordTown_Text_HallSign": {
+    "en": "DEWFORD HALL\\n“Everyone's information exchange!”",
+    "pt": "Dewford Hall\\n\"O ponto de encontro das novidades!\""
+  },
+  "Route104_Text_LandedInDewfordDeliverLetter": {
+    "en": "MR. BRINEY: Ahoy!\\nWe've hit land in DEWFORD.\\pI suppose you're off to deliver that\\nLETTER to, who was it now, STEVEN!",
+    "pt": "Mr. Briney: Ahoy! Chegamos\\na Dewford.\\pImagino que você vá entregar\\naquela carta para o… como\\lera mesmo? Steven!"
+  },
+  "DewfordTown_Text_SetSailBackToPetalburg": {
+    "en": "MR. BRINEY: Have you delivered your\\nLETTER?\\pOr were you meaning to sail back to\\nPETALBURG?",
+    "pt": "Mr. Briney: Já entregou a sua carta?\\pOu queria navegar de volta\\npara Petalburg?"
+  },
+  "DewfordTown_Text_PetalburgWereSettingSail2": {
+    "en": "MR. BRINEY: PETALBURG it is, then!\\pAnchors aweigh!\\nPEEKO, we're setting sail, my darling!",
+    "pt": "Mr. Briney: Então vamos a Petalburg!\\pLevantar âncora! Peeko, vamos\\nzarpar, minha querida!"
+  },
+  "DewfordTown_Text_GoDeliverIllBeWaiting": {
+    "en": "MR. BRINEY: Then you go on and deliver\\nthe LETTER. I'll be waiting.",
+    "pt": "Mr. Briney: Então vá lá entregar\\na carta. Eu fico esperando."
+  },
+  "DewfordTown_Text_BrineyLandedInDewford": {
+    "en": "MR. BRINEY: Ahoy!\\nWe've hit land in DEWFORD!\\pYou just go on and tell me whenever\\nyou want to set sail again!",
+    "pt": "Mr. Briney: Ahoy! Chegamos\\na Dewford!\\pQuando quiser zarpar de novo,\\né só me falar!"
+  },
+  "DewfordTown_Text_WhereAreWeBound": {
+    "en": "MR. BRINEY: Ahoy!\\nFor you, I'll go out to sea anytime!\\pNow, my friend, where are we bound?",
+    "pt": "Mr. Briney: Ahoy! Por você, eu saio\\npara o mar a qualquer hora!\\pE então, para onde vamos?"
+  },
+  "DewfordTown_Text_PetalburgWereSettingSail": {
+    "en": "MR. BRINEY: PETALBURG, is it?\\pAnchors aweigh!\\nPEEKO, we're setting sail, my darling!",
+    "pt": "Mr. Briney: Petalburg, é?\\pLevantar âncora! Peeko, vamos\\nzarpar, minha querida!"
+  },
+  "DewfordTown_Text_SlateportWereSettingSail": {
+    "en": "MR. BRINEY: SLATEPORT, is it?\\pAnchors aweigh!\\nPEEKO, we're setting sail, my darling!",
+    "pt": "Mr. Briney: Slateport, é?\\pLevantar âncora! Peeko, vamos\\nzarpar, minha querida!"
+  },
+  "DewfordTown_Text_JustTellMeWhenYouNeedToSetSail": {
+    "en": "MR. BRINEY: You just tell me whenever\\nyou need to set sail again!",
+    "pt": "Mr. Briney: Quando precisar zarpar\\nde novo, é só me falar!"
+  },
+  "DewfordTown_Text_GettingItchToFish": {
+    "en": "This is a renowned fishing spot.\\nAre you getting the itch to fish?",
+    "pt": "Este é um lugar famoso para\\npescar. Está sentindo aquela\\lcoceira de vontade de pescar?"
+  },
+  "DewfordTown_Text_GiveYouOneOfMyRods": {
+    "en": "I hear you, and I like what\\nyou're saying!\\pI'll give you one of my fishing RODS.",
+    "pt": "É isso aí, gostei de ouvir!\\pVou te dar uma das minhas\\nvaras de pescar."
+  },
+  "DewfordTown_Text_ThrowInFishingAdvice": {
+    "en": "And, as an added bonus, I'll even throw\\nin a little fishing advice!\\pFirst, you want to face the water,\\nthen use the ROD.\\pFocus your mind…\\nIf you get a bite, pull on the ROD.\\pSometimes you can snag something\\nimmediately, but with bigger catches,\\lyou need to time the pulls on your ROD\\lto haul them in.",
+    "pt": "E, de brinde, ainda te dou uns\\nconselhos de pesca!\\pPrimeiro, fique de frente para\\na água e use a vara.\\pConcentre-se… Se algo morder\\na isca, puxe a vara.\\pÀs vezes dá para fisgar na hora,\\nmas, com os maiores, é preciso\\lpuxar a vara no momento certo\\lpara tirá-los da água."
+  },
+  "DewfordTown_Text_ThatsTooBadThen": {
+    "en": "Oh, is that so?\\nThat's too bad, then.",
+    "pt": "Ah, é? Que pena, então."
+  },
+  "DewfordTown_Text_HowsYourFishing": {
+    "en": "Yo!\\nHow's your fishing?",
+    "pt": "E aí! Como vai a pesca?"
+  },
+  "DewfordTown_Text_GreatHaulInSomeBigOnes": {
+    "en": "Is that right! That's great!\\nHaul in some big ones!",
+    "pt": "É mesmo? Que ótimo! Fisgue\\nuns bem grandes!"
+  },
+  "DewfordTown_Text_FishingAdvice": {
+    "en": "Oh, hey, don't get down on yourself!\\nI'll give you a little fishing advice.\\pFirst, you want to face the water,\\nthen use the ROD.\\pFocus your mind…\\nIf you get a bite, pull the ROD.\\pSometimes you can snag something\\nimmediately, but with bigger catches,\\lyou need to time the pulls on your ROD\\lto haul them in.",
+    "pt": "Ah, ei, não desanime! Vou te dar\\nuns conselhos de pesca.\\pPrimeiro, fique de frente para\\na água e use a vara.\\pConcentre-se… Se algo morder\\na isca, puxe a vara.\\pÀs vezes dá para fisgar na hora,\\nmas, com os maiores, é preciso\\lpuxar a vara no momento certo\\lpara tirá-los da água."
+  },
+  "DewfordTown_Text_XIsTheBiggestHappeningThingRight": {
+    "en": "I like what's hip, happening, and trendy.\\nI'm always checking it out.\\pListen, have you heard about this new\\n“{STR_VAR_1}”?\\pThat's right!\\nOf course you know!\\pI mean, sheesh,\\n“{STR_VAR_1}”…\\lIt's the hottest thing in cool!\\pWherever you're from,\\n“{STR_VAR_1}”\\lis the biggest happening thing, right?",
+    "pt": "Eu gosto de tudo que é moderno\\ne está na moda. Vivo atrás\\ldas novidades.\\pEscuta, você já ouviu falar dessa\\nnovidade, \"{STR_VAR_1}\"?\\pIsso mesmo! Claro que você sabe!\\pQuer dizer, poxa, \"{STR_VAR_1}\"… É\\na coisa mais maneira que existe!\\pDe onde você vem, \"{STR_VAR_1}\"\\ntambém é a maior sensação, né?"
+  },
+  "DewfordTown_Text_TellMeWhatsNewAndIn": {
+    "en": "Hunh?\\nIt's not the hip and happening thing?\\pWell, hey, you have to tell me,\\nwhat's new and what's “in”?",
+    "pt": "Hã? Não é a coisa mais\\nmoderna do momento?\\pEntão você tem que me contar: qual\\né a novidade, o que está na moda?"
+  },
+  "DewfordTown_Text_OfCourseIKnowAboutThat": {
+    "en": "Hunh?\\n“{STR_VAR_2}”?\\p… …\\p…Uh… Yeah! That's right!\\nYeah, I knew that! Knew it all along!\\pOf course I know about that!\\n“{STR_VAR_2},” right?\\pYeah, that's it, it's there!\\nIsn't “{STR_VAR_2}”\\lthe coolest, or what?\\pIt's the hippest thing in hip.\\nYou think I'd not know about it?\\p“{STR_VAR_1}”…\\nIt's, like, so five minutes ago.\\pNow, “{STR_VAR_2}” is\\nwhat's vital and in tune with the times!",
+    "pt": "Hã? \"{STR_VAR_2}\"?\\p… …\\p…Ah… É! Isso mesmo! É, eu\\nsabia! Sempre soube!\\pClaro que eu conheço!\\n\"{STR_VAR_2}\", né?\\pÉ, é isso, é isso aí! \"{STR_VAR_2}\"\\nnão é o máximo?\\pÉ o mais moderno do moderno.\\nAchou que eu não ia saber?\\p\"{STR_VAR_1}\"… Isso já é\\ncoisa do passado.\\pAgora, \"{STR_VAR_2}\" é que\\né essencial e tem tudo a ver\\lcom os novos tempos!"
+  },
+  "DewfordTown_Text_XHuhIThinkYIsCool": {
+    "en": "Hmm…\\n“{STR_VAR_2},” huh?\\pBut personally, I think\\n“{STR_VAR_1}”\\lis what's real in cool.",
+    "pt": "Hum… \"{STR_VAR_2}\", é?\\pMas, para mim, maneiro mesmo\\né \"{STR_VAR_1}\"."
+  },
+  "DewfordTown_Text_HearOfAnyTrendsComeShareWithMe": {
+    "en": "Well, if you hear of any happening new\\ntrends, come share them with me, okay?",
+    "pt": "Bom, se ouvir falar de alguma moda\\nnova, venha me contar, tá?"
+  },
+  "DewfordTown_Text_YeahDefinitionOfInRightNow": {
+    "en": "Yeah, absolutely right!\\p“{STR_VAR_1}” is the\\ndefinition of “in” right now.",
+    "pt": "É isso aí, certíssimo!\\p\"{STR_VAR_1}\" é a própria definição\\ndo que está na moda."
+  },
+  "DewfordTown_Gym_Text_GymGuideAdvice": {
+    "en": "Hey, how's it going, CHAMPION-\\nbound {PLAYER}?\\pDEWFORD's GYM LEADER BRAWLY commands\\nFIGHTING-type POKéMON.\\pGoing against him with NORMAL-type\\nPOKéMON is asking for trouble.\\pFIGHTING POKéMON will lay a serious\\nsmack down on NORMAL POKéMON,\\lso be careful!\\pWhat's worse, the GYM is as dark as\\nthe ocean floor.\\pBut it will get brighter after defeating\\nthe TRAINERS in your way.\\pHey, okay, go for it!",
+    "pt": "E aí, tudo bem, {PLAYER}, rumo\\nao título de Campeão?\\pO Líder do Ginásio de Dewford,\\nBrawly, comanda Pokémon do\\ltipo Lutador.\\pEnfrentá-lo com Pokémon do tipo\\nNormal é pedir para ter problema.\\pPokémon Lutadores vão dar uma\\nsurra séria em Pokémon do tipo\\lNormal, então tome cuidado!\\pE o pior: o Ginásio é escuro\\ncomo o fundo do mar.\\pMas ele vai ficando mais\\nclaro conforme você vence os\\lTreinadores no caminho.\\pÉ isso, vai com tudo!"
+  },
+  "DewfordTown_Gym_Text_GymGuidePostVictory": {
+    "en": "Whoah! It's turned too bright in here!\\pYour future is bright, too!",
+    "pt": "Uou! Ficou claro demais aqui dentro!\\pO seu futuro também é brilhante!"
+  },
+  "DewfordTown_Gym_Text_TakaoIntro": {
+    "en": "Might is right!\\nCome on!",
+    "pt": "Quem tem força tem razão! Vem!"
+  },
+  "DewfordTown_Gym_Text_TakaoDefeat": {
+    "en": "Not enough power…",
+    "pt": "Faltou força…"
+  },
+  "DewfordTown_Gym_Text_TakaoPostBattle": {
+    "en": "Your skill overcame my strength!\\nYour technique is commendable!",
+    "pt": "Sua habilidade superou a minha\\nforça! Sua técnica é admirável!"
+  },
+  "DewfordTown_Gym_Text_JocelynIntro": {
+    "en": "There's no need for BRAWLY to be\\ninvolved!\\pI'll crush you!",
+    "pt": "O Brawly nem precisa se envolver!\\pEu vou te esmagar!"
+  },
+  "DewfordTown_Gym_Text_JocelynDefeat": {
+    "en": "But… How?\\nHow could I lose so easily?",
+    "pt": "Mas… Como? Como eu pude\\nperder tão fácil?"
+  },
+  "DewfordTown_Gym_Text_JocelynPostBattle": {
+    "en": "I'm not going to waste this loss.\\nI'll use it to motivate me to train!\\pOne day I'll become a GYM LEADER…\\pNo, I'll become the POKéMON LEAGUE\\nCHAMPION!",
+    "pt": "Não vou desperdiçar esta\\nderrota. Vou usá-la como\\lmotivação para treinar!\\pUm dia vou ser Líder de Ginásio…\\pNão, vou ser Campeã da Liga Pokémon!"
+  },
+  "DewfordTown_Gym_Text_LauraIntro": {
+    "en": "Don't you dare brush me off!\\nIt's not my fault if you cry!",
+    "pt": "Nem ouse me ignorar! Não é culpa\\nminha se você chorar!"
+  },
+  "DewfordTown_Gym_Text_LauraDefeat": {
+    "en": "Waaaaaaah!\\nI lost!",
+    "pt": "Buáááá! Eu perdi!"
+  },
+  "DewfordTown_Gym_Text_LauraPostBattle": {
+    "en": "I battle in the dark to make my heart\\nstronger.\\pBut because it's so dark, I can never\\nsee BRAWLY's face…",
+    "pt": "Eu batalho no escuro para deixar\\nmeu coração mais forte.\\pMas, como é tão escuro, nunca\\nconsigo ver o rosto do Brawly…"
+  },
+  "DewfordTown_Gym_Text_LilithIntro": {
+    "en": "Ufufu…\\nAre you stumbling around in the dark?",
+    "pt": "Ufufu… Você está tropeçando\\nno escuro?"
+  },
+  "DewfordTown_Gym_Text_LilithDefeat": {
+    "en": "Oh, you…\\nI don't want to know you!",
+    "pt": "Ah, você… Não quero nem te conhecer!"
+  },
+  "DewfordTown_Gym_Text_LilithPostBattle": {
+    "en": "You deserve to stay lost and end up\\nback at the entrance again!",
+    "pt": "Você merece continuar no escuro e\\nir parar de novo na entrada!"
+  },
+  "DewfordTown_Gym_Text_BrendenIntro": {
+    "en": "I'll show you the gumption of\\na sailing man!",
+    "pt": "Vou te mostrar a garra de\\num homem do mar!"
+  },
+  "DewfordTown_Gym_Text_BrendenDefeat": {
+    "en": "How'd this happen?\\nIt's not like me to lose this way!",
+    "pt": "Como isso aconteceu? Não é do\\nmeu feitio perder assim!"
+  },
+  "DewfordTown_Gym_Text_BrendenPostBattle": {
+    "en": "Oh, aye! You're worthy of seeing\\nour GYM LEADER.",
+    "pt": "Ah, sim! Você tem o meu\\nrespeito. Pode ir ver o nosso\\lLíder de Ginásio."
+  },
+  "DewfordTown_Gym_Text_CristianIntro": {
+    "en": "If you mean to pass, it has to be\\nthrough me!",
+    "pt": "Se você quer passar, vai ter\\nque passar por mim!"
+  },
+  "DewfordTown_Gym_Text_CristianDefeat": {
+    "en": "Grrrrr!\\nVastly overpowered!",
+    "pt": "Grrrrr! Que força esmagadora!"
+  },
+  "DewfordTown_Gym_Text_CristianPostBattle": {
+    "en": "You win!\\nGo after that BADGE!",
+    "pt": "Você venceu! Vá atrás\\ndaquela Insígnia!"
+  },
+  "DewfordTown_Gym_Text_BrawlyIntro": {
+    "en": "I'm BRAWLY!\\nDEWFORD's GYM LEADER!\\pI've been churned in the rough waves\\nof these parts, and I've grown tough\\lin the pitch-black cave!\\pSo you wanted to challenge me?\\nLet me see what you're made of!",
+    "pt": "Eu sou o Brawly! O Líder do\\nGinásio de Dewford!\\pFui sacudido pelas ondas bravas\\ndesta região e fiquei durão na\\lcaverna escura como breu!\\pEntão você queria me desafiar?\\nVamos ver do que você é capaz!"
+  },
+  "DewfordTown_Gym_Text_BrawlyDefeat": {
+    "en": "Whoah, wow! You made a much bigger\\nsplash than I expected!\\pYou swamped me!\\pOkay, you've got me.\\nTake this GYM BADGE!",
+    "pt": "Uou, nossa! Você fez uma onda bem\\nmaior do que eu esperava!\\pVocê me afogou!\\pTá bom, você me pegou. Pegue\\nesta Insígnia de Ginásio!"
+  },
+  "DewfordTown_Gym_Text_ReceivedKnuckleBadge": {
+    "en": "{PLAYER} received the KNUCKLE BADGE\\nfrom BRAWLY.",
+    "pt": "{PLAYER} recebeu a Knuckle\\nBadge do Brawly."
+  },
+  "DewfordTown_Gym_Text_KnuckleBadgeInfoTakeThis": {
+    "en": "The KNUCKLE BADGE makes all POKéMON\\nup to Level 30, even those you get in\\ltrades, obey without question.\\pAnd, you'll be able to use the HM move\\nFLASH outside of battle.\\pIf you'd like, use this TECHNICAL\\nMACHINE, too.",
+    "pt": "A Knuckle Badge faz todos os Pokémon\\naté o nível 30, até os recebidos em\\ltrocas, obedecerem sem questionar.\\pE você vai poder usar o golpe de\\nHM Flash fora de batalha.\\pSe quiser, use também esta\\nMáquina Técnica."
+  },
+  "DewfordTown_Gym_Text_ExplainBulkUp": {
+    "en": "That TM08 contains BULK UP.\\pIt's a move that raises both ATTACK\\nand DEFENSE stats.\\p… … … … … …",
+    "pt": "Essa TM08 contém Bulk Up.\\pÉ um golpe que aumenta o\\nAtaque e a Defesa.\\p… … … … … …"
+  },
+  "DewfordTown_Gym_Text_RegisteredBrawly": {
+    "en": "Registered GYM LEADER BRAWLY\\nin the POKéNAV.",
+    "pt": "O Líder de Ginásio Brawly foi\\nregistrado no PokéNav."
+  },
+  "DewfordTown_Gym_Text_BrawlyPostBattle": {
+    "en": "I can see your talent becoming a giant\\nwave to cause a storm of astonishment\\lamong TRAINERS one day!",
+    "pt": "Vejo o seu talento virando uma\\nonda gigante que um dia vai\\lcausar uma tempestade de espanto\\lentre os Treinadores!"
+  },
+  "DewfordTown_Gym_Text_GymStatue": {
+    "en": "DEWFORD TOWN POKéMON GYM",
+    "pt": "Ginásio Pokémon de Dewford Town"
+  },
+  "DewfordTown_Gym_Text_GymStatueCertified": {
+    "en": "DEWFORD TOWN POKéMON GYM\\pBRAWLY'S CERTIFIED TRAINERS:\\n{PLAYER}",
+    "pt": "Ginásio Pokémon de Dewford Town\\pTreinadores certificados\\npelo Brawly:\\l{PLAYER}"
+  },
+  "DewfordTown_Gym_Text_BrawlyPreRematch": {
+    "en": "BRAWLY: A wave may draw back, but it\\nalways returns to the shore.\\pA giant wave of a talent like you…\\nI knew you would return!\\pShow me how much higher\\nyou've gone!",
+    "pt": "Brawly: A onda pode recuar, mas\\nsempre volta para a praia.\\pUma onda gigante de talento como\\nvocê… Eu sabia que você voltaria!\\pMostre o quanto você subiu!"
+  },
+  "DewfordTown_Gym_Text_BrawlyRematchDefeat": {
+    "en": "Wow!\\nSwamped again!",
+    "pt": "Uau! Afogado de novo!"
+  },
+  "DewfordTown_Gym_Text_BrawlyPostRematch": {
+    "en": "BRAWLY: Battling is vast and it's deep.\\nYou can't see the bottom.\\lIt's just like the sea of HOENN!",
+    "pt": "Brawly: Batalhar é vasto e\\nprofundo. Não dá para ver o fundo.\\lÉ igualzinho ao mar de Hoenn!"
+  },
+  "DewfordTown_Gym_Text_BrawlyRematchNeedTwoMons": {
+    "en": "BRAWLY: A wave may draw back, but it\\nalways returns to the shore.\\pA giant wave of a talent like you…\\nI knew you would return!\\pOh? You only have one POKéMON\\nthat can battle.\\pI'm sorry, but I'd like you to come back\\nwith at least two POKéMON.",
+    "pt": "Brawly: A onda pode recuar, mas\\nsempre volta para a praia.\\pUma onda gigante de talento como\\nvocê… Eu sabia que você voltaria!\\pHã? Você só tem um Pokémon\\nque pode batalhar.\\pDesculpe, mas quero que você volte\\ncom pelo menos dois Pokémon."
+  },
+  "DewfordTown_Hall_Text_CantImagineLifeWithoutTrend": {
+    "en": "What's in vogue? Why, it has to be\\n“{STR_VAR_1}”!\\pI can't imagine what life would be like\\nwithout “{STR_VAR_1}”!",
+    "pt": "O que está na moda? Ora, só\\npode ser \"{STR_VAR_1}\"!\\pNão consigo imaginar a vida\\nsem \"{STR_VAR_1}\"!"
+  },
+  "DewfordTown_Hall_Text_GettingBoredOfTrend": {
+    "en": "What's in vogue? Why, it has to be\\n“{STR_VAR_1}”!\\pBut I'm getting kind of bored with it.\\pI should look for the next big thing.",
+    "pt": "O que está na moda? Ora, só\\npode ser \"{STR_VAR_1}\"!\\pMas eu já estou ficando meio\\ncansada disso.\\pPreciso procurar a próxima sensação."
+  },
+  "DewfordTown_Hall_Text_TeachingMonAboutTrend": {
+    "en": "I'm teaching my POKéMON about\\n“{STR_VAR_1},”\\lbut it's not going well.\\pIt's a bit too much, I think.",
+    "pt": "Estou ensinando \"{STR_VAR_1}\"\\npara o meu Pokémon, mas não\\lestá dando muito certo.\\pAcho que é um pouco demais para ele."
+  },
+  "DewfordTown_Hall_Text_DeepLinkBetweenXAndY": {
+    "en": "I'm studying up on the hip and trendy\\n“{STR_VAR_1}” now.\\pIs it true that there's a deep link\\nbetween “{STR_VAR_1}”\\land “{STR_VAR_2}”?",
+    "pt": "Estou estudando essa novidade que\\nestá na moda, \"{STR_VAR_1}\".\\pÉ verdade que existe uma ligação\\nprofunda entre \"{STR_VAR_1}\"\\le \"{STR_VAR_2}\"?"
+  },
+  "DewfordTown_Hall_Text_MyHunchWasRight": {
+    "en": "Oh!\\nSo, my hunch was right!\\pI'm one step closer to being hip and\\nhappening, yowza!",
+    "pt": "Ah! Então o meu palpite\\nestava certo!\\pEstou um passo mais perto de ser\\nmoderno e antenado, uhu!"
+  },
+  "DewfordTown_Hall_Text_NotEasyToKeepUp": {
+    "en": "What?!\\nIs that so?!\\pIt's not easy for an older fellow like\\nme to keep up with trends!",
+    "pt": "O quê?! É mesmo?!\\pNão é fácil para um cara mais velho\\ncomo eu acompanhar a moda!"
+  },
+  "DewfordTown_Hall_Text_TVShowAboutTrend": {
+    "en": "This whole business about\\n“{STR_VAR_1}”…\\lIsn't there a TV show on it?",
+    "pt": "Toda essa história de\\n\"{STR_VAR_1}\"… Não tem um\\lprograma de TV sobre isso?"
+  },
+  "DewfordTown_Hall_Text_IsTrendMorePopularAcrossSea": {
+    "en": "Across the sea…\\pIs “{STR_VAR_1}”\\neven more popular?",
+    "pt": "Do outro lado do mar…\\p\"{STR_VAR_1}\" faz ainda\\nmais sucesso?"
+  },
+  "DewfordTown_Hall_Text_CollectTrendMerchandise": {
+    "en": "I collect official\\n“{STR_VAR_1}”\\llicensed merchandise.\\pI have official\\n“{STR_VAR_1}” DOLLS…\\pOfficial “{STR_VAR_1}”\\nbrand clothing…\\pAnd officially licensed\\n“{STR_VAR_1}”\\lpicture books.\\pHeheh, I own!\\nI'm not sharing anything with you!",
+    "pt": "Eu coleciono produtos oficiais\\nde \"{STR_VAR_1}\".\\pTenho bonecos oficiais de\\n\"{STR_VAR_1}\"…\\pRoupas oficiais da marca\\n\"{STR_VAR_1}\"…\\pE livros ilustrados oficiais\\nde \"{STR_VAR_1}\".\\pHeheh, é tudo meu! Não divido\\nnada com você!"
+  },
+  "DewfordTown_Hall_Text_BooksAboutTrend": {
+    "en": "IDENTIFYING GOOD\\n“{STR_VAR_1}” &\\lBAD “{STR_VAR_1}”…\\pTHE LINK BETWEEN\\n“{STR_VAR_1}” AND\\lPOKéMON…\\pUSEFUL\\n“{STR_VAR_1}”…\\pIt's neatly jammed with books about\\n“{STR_VAR_1}.”",
+    "pt": "Como identificar \"{STR_VAR_1}\"\\nde qualidade e \"{STR_VAR_1}\"\\lde má qualidade…\\pA ligação entre \"{STR_VAR_1}\"\\ne os Pokémon…\\p\"{STR_VAR_1}\" no dia a dia…\\pA estante está cheia de livros bem\\narrumados sobre \"{STR_VAR_1}\"."
+  },
+  "DewfordTown_Hall_Text_TrendsScream": {
+    "en": "“{STR_VAR_1}'S\\nSCREAM” is the title.",
+    "pt": "O título é \"O Grito de {STR_VAR_1}\"."
+  },
+  "DewfordTown_Hall_Text_TrendsSmile": {
+    "en": "“{STR_VAR_1}'S\\nSMILE” is the title.",
+    "pt": "O título é \"O Sorriso de\\n{STR_VAR_1}\"."
+  },
+  "DewfordTown_Hall_Text_LastTrend": {
+    "en": "It's titled “THE LAST\\n{STR_VAR_1}”.",
+    "pt": "O título é\\n\"{STR_VAR_1}: o Fim\"."
+  },
+  "DewfordTown_Hall_Text_BirthOfTrend": {
+    "en": "It's titled “THE BIRTH OF\\n{STR_VAR_1}”.",
+    "pt": "O título é\\n\"{STR_VAR_1}: a Origem\"."
+  },
+  "DewfordTown_Hall_Text_SawTrendCoolestThing": {
+    "en": "I saw “{STR_VAR_1}”!\\nCool, huh?\\pIt's, like, the coolest thing going!\\pIt was awesome!\\nIt was the real thing, oh yeah!",
+    "pt": "Eu vi \"{STR_VAR_1}\"! Maneiro, né?\\pÉ, tipo, a coisa mais maneira\\nque existe!\\pFoi demais! Era de verdade\\nmesmo, pode crer!"
+  },
+  "DewfordTown_Hall_Text_AllegedTrendNotAuthentic": {
+    "en": "Oh, no, no, no.\\pThat alleged\\n“{STR_VAR_1}”\\lyou claim to have seen--it's not.\\pThe authentic article is much…\\nHow should I say it?\\lSharper, yet more mellow!\\pAh, no matter. It's astonishing!",
+    "pt": "Ah, não, não, não.\\pEsse suposto \"{STR_VAR_1}\" que\\nvocê diz ter visto… não é.\\pO autêntico é muito mais… Como\\nposso dizer? Mais marcante,\\lporém mais suave!\\pAh, não importa. É espantoso!"
+  },
+  "DewfordTown_Hall_Text_ComposedTrendThemeSong": {
+    "en": "Hey, listen, I composed a theme song\\nfor “{STR_VAR_1}.”\\p“{STR_VAR_1}”\\nis really popular right now.\\pOkay, listen!\\n… …\\pOh!\\n{STR_VAR_1}!\\pWonderful\\n{STR_VAR_1}!",
+    "pt": "Ei, escuta, eu compus uma\\nmúsica-tema para \"{STR_VAR_1}\".\\p\"{STR_VAR_1}\" está fazendo\\nmuito sucesso agora.\\pCerto, escuta! … …\\pÓ! {STR_VAR_1}!\\pQue maravilha! {STR_VAR_1}!"
+  },
+  "DewfordTown_Hall_Text_WorkOnYourSinging": {
+    "en": "… …\\pI dare say, chap, it would pay for you\\nto work on your singing before you\\ltrifle yourself with\\l“{STR_VAR_1}.”",
+    "pt": "… …\\pAtrevo-me a dizer, meu caro,\\nque valeria a pena treinar o\\lseu canto antes de se aventurar\\lcom \"{STR_VAR_1}\"."
+  },
+  "DewfordTown_Hall_Text_OrganizeTrendParty": {
+    "en": "Anyway, as I was saying earlier, we\\nshould get together and organize a\\l“{STR_VAR_1}” party\\lon the island.",
+    "pt": "Enfim, como eu estava dizendo,\\na gente devia se juntar\\le organizar uma festa de\\l\"{STR_VAR_1}\" aqui na ilha."
+  },
+  "DewfordTown_Hall_Text_BrilliantIndeed": {
+    "en": "Oh, a smashing good idea!\\pIt will settle once and for all\\nwho is the best at\\l“{STR_VAR_1}.”\\lBrilliant, indeed!\\pStarting today, our lives will revolve\\naround “{STR_VAR_1}”!",
+    "pt": "Ora, que ideia esplêndida!\\pVamos decidir de uma vez por todas\\nquem é o melhor em \"{STR_VAR_1}\".\\lBrilhante mesmo!\\pA partir de hoje, a nossa vida vai\\ngirar em torno de \"{STR_VAR_1}\"!"
+  },
+  "DewfordTown_Hall_Text_TrendHasBecomePartOfLife": {
+    "en": "I was thinking, though…\\pWouldn't you agree that\\n“{STR_VAR_1}” has\\lgrown from being something trendy to\\lbeing a part of our daily lives?",
+    "pt": "Mas eu estava pensando…\\pVocê não acha que \"{STR_VAR_1}\"\\ndeixou de ser só uma moda e virou\\lparte do nosso dia a dia?"
+  },
+  "DewfordTown_Hall_Text_TrendWeighsHeavilyOnMind": {
+    "en": "Beg pardon?\\nThat much, what?\\pHowever, it's true that\\n“{STR_VAR_1}”\\lweighs heavily on your mind, whether\\lyou're awake or asleep.\\pAbsolutely, you're the\\n“{STR_VAR_1}”\\lPROFESSOR, old sport!",
+    "pt": "Como disse? Tudo isso?\\pMas é verdade que \"{STR_VAR_1}\"\\nnão sai da sua cabeça,\\lacordado ou dormindo.\\pSem dúvida, você é o professor de\\n\"{STR_VAR_1}\", meu velho amigo!"
+  },
+  "DewfordTown_Hall_Text_IfWeTeamUpWellBeInvincible": {
+    "en": "If you and me team up as a combo,\\nwe'll be invincible when it comes to all\\lthings “{STR_VAR_1}”!",
+    "pt": "Se a gente formar uma dupla, vai\\nser invencível em tudo que tiver\\la ver com \"{STR_VAR_1}\"!"
+  },
+  "DewfordTown_Hall_Text_WellBeTrendDuo": {
+    "en": "Spot on, my friend!\\pWe shall be the\\n“{STR_VAR_1}” DUO!\\pIsn't that a ripe image?\\nHahahah!",
+    "pt": "Certíssimo, meu amigo!\\pNós seremos a Dupla \"{STR_VAR_1}\"!\\pNão é uma imagem magnífica? Hahahah!"
+  },
+  "DewfordTown_Hall_Text_GiveYouSludgeBomb": {
+    "en": "For me, SLUDGE BOMB is at the peak\\nof popularity. It's the one.\\pHunh? You're telling me that you don't\\nknow about SLUDGE BOMB?\\pThat's outright pitiful.\\nI'll give you one.",
+    "pt": "Para mim, Sludge Bomb está no auge\\nda popularidade. É o golpe.\\pHã? Vai me dizer que você não\\nconhece o Sludge Bomb?\\pQue coisa lamentável. Vou te dar um."
+  },
+  "DewfordTown_Hall_Text_LoveSludgeBombButTrendInToo": {
+    "en": "I love SLUDGE BOMB.\\pBut POKéMON with the move\\n“{STR_VAR_1}”\\lare in, too.",
+    "pt": "Eu adoro Sludge Bomb.\\pMas Pokémon com o golpe\\n\"{STR_VAR_1}\" também estão na moda."
+  },
+  "DewfordTown_House1_Text_LotToBeSaidForLivingOnIsland": {
+    "en": "There's a lot to be said for living on\\na small island like this in harmony with\\lPOKéMON and the family.",
+    "pt": "Tem muita coisa boa em viver numa\\nilhazinha como esta, em harmonia\\lcom os Pokémon e a família."
+  },
+  "DewfordTown_House1_Text_LifeGoesSlowlyOnIsland": {
+    "en": "I left the major port of SLATEPORT\\nCITY when I married my husband here.\\pLife goes by slowly on this little\\nisland. But being surrounded by the\\lbeautiful sea--that's happiness, too.",
+    "pt": "Eu deixei Slateport City, com\\no seu grande porto, quando me\\lcasei com o meu marido aqui.\\pA vida passa devagar nesta\\nilhazinha. Mas viver cercada por\\leste mar lindo também é felicidade."
+  },
+  "DewfordTown_House1_Text_Zigzagoon": {
+    "en": "ZIGZAGOON: Guguuh!",
+    "pt": "Zigzagoon: Guguuh!"
+  },
+  "DewfordTown_House2_Text_WantYouToHaveSilkScarf": {
+    "en": "Gorge your eyes on this!\\pIt's a SILK SCARF. It's right at the\\ncutting edge of fashion, yeah!\\pOh, I can see your eyes twinkling!\\nYou appreciate my dazzling style!\\pOh, you're a delight!\\nHere you go. I want you to have it!",
+    "pt": "Encha os olhos com isto!\\pÉ um Silk Scarf. É a última\\npalavra em moda, é sim!\\pAh, estou vendo os seus olhos\\nbrilharem! Você aprecia o meu\\lestilo deslumbrante!\\pAh, você é uma graça! Aqui está.\\nQuero que fique com ele!"
+  },
+  "DewfordTown_House2_Text_NoRoom": {
+    "en": "Oh, you don't have room?\\pNow, listen tight, this SCARF is a must-\\nhave! Why, I would sell all my items\\lin order to get it!",
+    "pt": "Ah, você não tem espaço?\\pEscute bem, este lenço é\\nindispensável! Ora, eu venderia\\ltodos os meus itens para ter um!"
+  },
+  "DewfordTown_House2_Text_ExplainSilkScarf": {
+    "en": "The SILK SCARF raises the power of\\nNORMAL-type moves.\\pIt's a marvelous SCARF that will go\\nwith almost all POKéMON!",
+    "pt": "O Silk Scarf aumenta o poder\\ndos golpes do tipo Normal.\\pÉ um lenço maravilhoso, que combina\\ncom quase todos os Pokémon!"
+  },
+  "DewfordTown_House2_Text_BrawlySoCool": {
+    "en": "Wow, you bothered to cross the sea\\nto visit DEWFORD?\\pDid you maybe come here because you\\nheard about BRAWLY?\\pHe's so cool…\\nEveryone idolizes him.",
+    "pt": "Uau, você se deu ao trabalho de\\ncruzar o mar para visitar Dewford?\\pSerá que veio porque ouviu\\nfalar do Brawly?\\pEle é tão maneiro… Todo\\nmundo é fã dele."
+  },
+  "DewfordTown_PokemonCenter_1F_Text_StoneCavern": {
+    "en": "There's a stone cavern at the edge\\nof town.\\pI've heard you can find rare stones\\nthere.",
+    "pt": "Tem uma caverna de pedra nos\\narredores da cidade.\\pOuvi dizer que dá para achar\\npedras raras lá."
+  },
+  "DewfordTown_PokemonCenter_1F_Text_FaintedMonCanUseHM": {
+    "en": "Even if a POKéMON faints and can't\\nbattle, it can still use a move learned\\lfrom a HIDDEN MACHINE (HM).",
+    "pt": "Mesmo que um Pokémon desmaie e\\nnão possa batalhar, ele ainda\\lpode usar um golpe aprendido com\\luma Máquina Oculta (HM)."
+  }
+}

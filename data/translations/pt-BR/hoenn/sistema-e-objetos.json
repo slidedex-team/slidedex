@@ -1,0 +1,346 @@
+{
+  "gText_PokemartSign": {
+    "en": "“Selected items for your convenience!”\\nPOKéMON MART",
+    "pt": "\"Itens escolhidos para a sua\\ncomodidade!\"\\lPoké Mart"
+  },
+  "gText_PokemonCenterSign": {
+    "en": "“Rejuvenate your tired partners!”\\nPOKéMON CENTER",
+    "pt": "\"Renove as forças dos seus parceiros\\ncansados!\"\\lCentro Pokémon"
+  },
+  "gText_MomOrDadMightLikeThisProgram": {
+    "en": "{STR_VAR_1} might like this program.\\n… … … … … … … … … … … … … … … …\\pBetter get going!",
+    "pt": "Talvez {STR_VAR_1} goste deste\\nprograma.\\l… … … … … … … …\\l… … … … … … … …\\pMelhor ir andando!"
+  },
+  "gText_WhichFloorWouldYouLike": {
+    "en": "Welcome to LILYCOVE DEPARTMENT STORE.\\pWhich floor would you like?",
+    "pt": "Boas-vindas à Lilycove Department\\nStore.\\pPara qual andar você quer ir?"
+  },
+  "gText_SandstormIsVicious": {
+    "en": "The sandstorm is vicious.\\nIt's impossible to keep going.",
+    "pt": "A tempestade de areia está violenta.\\nÉ impossível seguir em frente."
+  },
+  "gText_SelectWithoutRegisteredItem": {
+    "en": "An item in the BAG can be\\nregistered to SELECT for easy use.",
+    "pt": "Dá para registrar um item da Mochila\\ne usá-lo na hora pelo Menu do mapa."
+  },
+  "gText_PokemonTrainerSchoolEmail": {
+    "en": "There's an e-mail from POKéMON TRAINER\\nSCHOOL.\\p… … … … … …\\pA POKéMON may learn up to four moves.\\pA TRAINER's expertise is tested on the\\nmove sets chosen for POKéMON.\\p… … … … … …",
+    "pt": "Há um e-mail da Escola de\\nTreinadores Pokémon.\\p… … … … … …\\pUm Pokémon pode aprender até quatro\\ngolpes.\\pA perícia de um Treinador é testada\\nnos golpes que ele escolhe para os\\lPokémon.\\p… … … … … …"
+  },
+  "gText_PlayerHouseBootPC": {
+    "en": "{PLAYER} booted up the PC.",
+    "pt": "{PLAYER} ligou o PC."
+  },
+  "gText_PokeblockLinkCanceled": {
+    "en": "The link was canceled.",
+    "pt": "A conexão foi cancelada."
+  },
+  "gText_UnusedNicknameReceivedPokemon": {
+    "en": "Want to give a nickname to\\nthe {STR_VAR_2} you received?",
+    "pt": "Quer dar um apelido ao {STR_VAR_2} que\\nvocê recebeu?"
+  },
+  "gText_PlayerWhitedOut": {
+    "en": "{PLAYER} is out of usable\\nPOKéMON!\\p{PLAYER} whited out!",
+    "pt": "{PLAYER} não tem mais Pokémon em\\ncondição de lutar!\\p{PLAYER} apagou!"
+  },
+  "gText_RegisteredTrainerinPokeNav": {
+    "en": "Registered {STR_VAR_1} {STR_VAR_2}\\nin the POKéNAV.",
+    "pt": "{STR_VAR_1} {STR_VAR_2}: registro feito\\nno PokéNav."
+  },
+  "gText_ComeBackWithSecretPower": {
+    "en": "Do you know the TM SECRET POWER?\\pOur group, we love the TM SECRET\\nPOWER.\\pOne of our members will give it to you.\\nCome back and show me if you get it.\\pWe'll accept you as a member and sell\\nyou good stuff in secrecy.",
+    "pt": "Você conhece a TM Secret Power?\\pO nosso grupo adora a TM Secret\\nPower.\\pUm dos nossos membros vai te dar\\numa.\\lVolte e me mostre quando conseguir.\\pA gente vai aceitar você como membro\\ne te vender coisas boas em segredo."
+  },
+  "gText_PokerusExplanation": {
+    "en": "Your POKéMON may be infected with\\nPOKéRUS.\\pLittle is known about the POKéRUS\\nexcept that they are microscopic life-\\lforms that attach to POKéMON.\\pWhile infected, POKéMON are said to\\ngrow exceptionally well.",
+    "pt": "O seu Pokémon pode estar infectado\\ncom o Pokérus.\\pPouco se sabe sobre o Pokérus, só\\nque são formas de vida microscópicas\\lque se prendem aos Pokémon.\\pDizem que, enquanto infectados, os\\nPokémon crescem excepcionalmente\\lbem."
+  },
+  "gText_DoorOpenedFarAway": {
+    "en": "It sounded as if a door opened\\nsomewhere far away.",
+    "pt": "Parece que uma porta se abriu em\\nalgum lugar distante."
+  },
+  "gText_BigHoleInTheWall": {
+    "en": "There is a big hole in the wall.",
+    "pt": "Há um buraco enorme na parede."
+  },
+  "gText_SorryWirelessClubAdjustments": {
+    "en": "I'm terribly sorry.\\nThe POKéMON WIRELESS CLUB is\\lundergoing adjustments now.",
+    "pt": "Sinto muitíssimo.\\nO Pokémon Wireless Club está\\lem manutenção agora."
+  },
+  "gText_UndergoingAdjustments": {
+    "en": "It appears to be undergoing\\nadjustments…",
+    "pt": "Parece que está em manutenção…"
+  },
+  "gText_SorryTradeCenterInspections": {
+    "en": "I'm terribly sorry. The TRADE CENTER\\nis undergoing inspections.",
+    "pt": "Sinto muitíssimo. O Centro de Trocas\\nestá passando por uma inspeção."
+  },
+  "gText_SorryRecordCornerPreparation": {
+    "en": "I'm terribly sorry. The RECORD CORNER\\nis under preparation.",
+    "pt": "Sinto muitíssimo. O Record Corner\\nestá em preparação."
+  },
+  "gText_PlayerHandedOverTheItem": {
+    "en": "{PLAYER} handed over the\\n{STR_VAR_1}.",
+    "pt": "{PLAYER} entregou {STR_VAR_1}."
+  },
+  "gText_ThankYouForAccessingMysteryGift": {
+    "en": "Thank you for accessing the\\nMYSTERY GIFT System.",
+    "pt": "Obrigado por usar o\\nsistema Mystery Gift."
+  },
+  "gText_PlayerFoundOneTMHM": {
+    "en": "{PLAYER} found one {STR_VAR_1}\\n{STR_VAR_2}!",
+    "pt": "{PLAYER} achou uma {STR_VAR_1}\\n{STR_VAR_2}!"
+  },
+  "gText_Sudowoodo_Attacked": {
+    "en": "The weird tree doesn't like the\\nWAILMER PAIL!\\pThe weird tree attacked!",
+    "pt": "A árvore esquisita não gostou do\\nWailmer Pail!\\pA árvore esquisita atacou!"
+  },
+  "gText_LegendaryFlewAway": {
+    "en": "The {STR_VAR_1} flew away!",
+    "pt": "{STR_VAR_1} saiu voando!"
+  },
+  "Text_RepelWoreOff": {
+    "en": "REPEL's effect wore off…",
+    "pt": "O efeito do Repel passou…"
+  },
+  "Text_ThisIsATestSignpostMsg": {
+    "en": "This is a test message.\\nThis is a signpost.",
+    "pt": "Esta é uma mensagem de teste.\\nIsto é uma placa."
+  },
+  "Text_WantToCut": {
+    "en": "This tree looks like it can be\\nCUT down!\\pWould you like to CUT it?",
+    "pt": "Parece que esta árvore pode ser cortada\\ncom Cut!\\pQuer usar Cut nela?"
+  },
+  "Text_MonUsedFieldMove": {
+    "en": "{STR_VAR_1} used {STR_VAR_2}!",
+    "pt": "{STR_VAR_1} usou {STR_VAR_2}!"
+  },
+  "Text_CantCut": {
+    "en": "This tree looks like it can be\\nCUT down!",
+    "pt": "Parece que esta árvore pode ser cortada\\ncom Cut!"
+  },
+  "Text_WantToSmash": {
+    "en": "This rock appears to be breakable.\\nWould you like to use ROCK SMASH?",
+    "pt": "Parece que esta rocha pode ser quebrada.\\nQuer usar o Rock Smash?"
+  },
+  "Text_CantSmash": {
+    "en": "It's a rugged rock, but a POKéMON\\nmay be able to smash it.",
+    "pt": "É uma rocha áspera, mas um Pokémon\\ntalvez consiga quebrá-la."
+  },
+  "Text_WantToStrength": {
+    "en": "It's a big boulder, but a POKéMON\\nmay be able to push it aside.\\pWould you like to use STRENGTH?",
+    "pt": "É um pedregulho enorme, mas um Pokémon\\ntalvez consiga empurrá-lo para o lado.\\pQuer usar o Strength?"
+  },
+  "Text_MonUsedStrength": {
+    "en": "{STR_VAR_1} used STRENGTH!\\p{STR_VAR_1}'s STRENGTH made it\\npossible to move boulders around!",
+    "pt": "{STR_VAR_1} usou Strength!\\pO Strength de {STR_VAR_1} permitiu\\nmover pedregulhos!"
+  },
+  "Text_CantStrength": {
+    "en": "It's a big boulder, but a POKéMON\\nmay be able to push it aside.",
+    "pt": "É um pedregulho enorme, mas um Pokémon\\ntalvez consiga empurrá-lo para o lado."
+  },
+  "Text_StrengthActivated": {
+    "en": "STRENGTH made it possible to move\\nboulders around.",
+    "pt": "O Strength permitiu mover\\npedregulhos."
+  },
+  "Text_CantWaterfall": {
+    "en": "A wall of water is crashing down with\\na mighty roar.",
+    "pt": "Uma parede de água desaba com um\\nrugido poderoso."
+  },
+  "Text_WantToWaterfall": {
+    "en": "It's a large waterfall.\\nWould you like to use WATERFALL?",
+    "pt": "É uma cachoeira enorme.\\nQuer usar Waterfall?"
+  },
+  "Text_MonUsedWaterfall": {
+    "en": "{STR_VAR_1} used WATERFALL.",
+    "pt": "{STR_VAR_1} usou Waterfall."
+  },
+  "Text_CantDive": {
+    "en": "The sea is deep here. A POKéMON\\nmay be able to go underwater.",
+    "pt": "O mar é fundo aqui. Um Pokémon\\ntalvez consiga ir para debaixo\\ld'água."
+  },
+  "Text_WantToDive": {
+    "en": "The sea is deep here.\\nWould you like to use DIVE?",
+    "pt": "O mar é fundo aqui.\\nQuer usar Dive?"
+  },
+  "Text_MonUsedDive": {
+    "en": "{STR_VAR_1} used DIVE.",
+    "pt": "{STR_VAR_1} usou Dive."
+  },
+  "Text_CantSurface": {
+    "en": "Light is filtering down from above.\\nA POKéMON may be able to surface.",
+    "pt": "A luz entra lá de cima.\\nUm Pokémon talvez consiga subir à\\lsuperfície."
+  },
+  "Text_WantToSurface": {
+    "en": "Light is filtering down from above.\\nWould you like to use DIVE?",
+    "pt": "A luz entra lá de cima.\\nQuer usar Dive?"
+  },
+  "Text_FailSweetScent": {
+    "en": "Looks like there's nothing here…",
+    "pt": "Parece que não tem nada aqui…"
+  },
+  "gText_AbnormalWeatherEnded_Rain": {
+    "en": "The massive downpour appears to\\nhave stopped…",
+    "pt": "Parece que o aguaceiro parou…"
+  },
+  "gText_AbnormalWeatherEnded_Sun": {
+    "en": "The intense sunshine appears to\\nhave subsided…",
+    "pt": "Parece que o sol forte diminuiu…"
+  },
+  "Text_PictureBookShelf": {
+    "en": "There's a set of POKéMON picture books.",
+    "pt": "Há uma coleção de livros ilustrados\\nde Pokémon."
+  },
+  "Text_BookShelf": {
+    "en": "It's filled with all sorts of books.",
+    "pt": "Está cheia de livros de todo tipo."
+  },
+  "Text_PokemonCenterBookShelf": {
+    "en": "POKéMON magazines!\\nPOKéMON PAL…\\pPOKéMON HANDBOOK…\\nADORABLE POKéMON…",
+    "pt": "Revistas de Pokémon!\\nPokémon Pal…\\pPokémon Handbook…\\nAdorable Pokémon…"
+  },
+  "Text_Vase": {
+    "en": "This vase looks expensive…\\nPeered inside…\\pBut, it was empty.",
+    "pt": "Este vaso parece caro…\\nUma espiada lá dentro…\\pMas estava vazio."
+  },
+  "Text_EmptyTrashCan": {
+    "en": "It's empty.",
+    "pt": "Está vazia."
+  },
+  "Text_ShopShelf": {
+    "en": "The shelves brim with all sorts of\\nPOKéMON merchandise.",
+    "pt": "As prateleiras estão lotadas de todo\\ntipo de mercadoria de Pokémon."
+  },
+  "Text_Blueprint": {
+    "en": "A blueprint of some sort?\\nIt's too complicated!",
+    "pt": "Uma planta de alguma coisa?\\nÉ complicado demais!"
+  },
+  "gText_ObtainedTheItem": {
+    "en": "Obtained the {STR_VAR_2}!",
+    "pt": "Conseguiu {STR_VAR_2}!"
+  },
+  "gText_TheBagIsFull": {
+    "en": "The BAG is full…",
+    "pt": "A mochila está cheia…"
+  },
+  "gText_PutItemInPocket": {
+    "en": "{PLAYER} put away the {STR_VAR_2}\\nin the {STR_VAR_3} POCKET.",
+    "pt": "{PLAYER} guardou {STR_VAR_2}\\nno bolso de {STR_VAR_3}."
+  },
+  "gText_PlayerFoundOneItem": {
+    "en": "{PLAYER} found one {STR_VAR_2}!",
+    "pt": "{PLAYER} achou {STR_VAR_2}!"
+  },
+  "gText_TooBadBagIsFull": {
+    "en": "Too bad!\\nThe BAG is full…",
+    "pt": "Que pena!\\nA Mochila está cheia…"
+  },
+  "gText_PlayerPutItemInBag": {
+    "en": "{PLAYER} put away the {STR_VAR_2}\\nin the BAG.",
+    "pt": "{PLAYER} guardou {STR_VAR_2}\\nna Mochila."
+  },
+  "gText_ObtainedTheDecor": {
+    "en": "Obtained the {STR_VAR_2}!",
+    "pt": "Conseguiu {STR_VAR_2}!"
+  },
+  "gText_NoRoomLeftForAnother": {
+    "en": "Too bad! There's no room left for\\nanother {STR_VAR_2}…",
+    "pt": "Que pena! Não há mais espaço para\\noutro {STR_VAR_2}…"
+  },
+  "gText_TheDecorWasTransferredToThePC": {
+    "en": "The {STR_VAR_2} was transferred\\nto the PC.",
+    "pt": "{STR_VAR_2} foi transferido para o PC."
+  },
+  "Text_BootUpPC": {
+    "en": "{PLAYER} booted up the PC.",
+    "pt": "{PLAYER} ligou o PC."
+  },
+  "gText_WhichPCShouldBeAccessed": {
+    "en": "Which PC should be accessed?",
+    "pt": "Qual PC você quer acessar?"
+  },
+  "gText_AccessedSomeonesPC": {
+    "en": "Accessed SOMEONE'S PC.",
+    "pt": "Conectado ao PC de alguém."
+  },
+  "gText_StorageSystemOpened": {
+    "en": "POKéMON Storage System opened.",
+    "pt": "O Sistema de Armazenamento de\\nPokémon foi aberto."
+  },
+  "gText_AccessedPlayersPC": {
+    "en": "Accessed {PLAYER}'s PC.",
+    "pt": "Conectado ao PC de {PLAYER}."
+  },
+  "gText_AccessedLanettesPC": {
+    "en": "Accessed LANETTE's PC.",
+    "pt": "Conectado ao PC da Lanette."
+  },
+  "gText_PkmnTransferredSomeonesPC": {
+    "en": "{STR_VAR_2} was transferred to\\nSOMEONE'S PC.\\pIt was placed in \\nBOX “{STR_VAR_1}.”",
+    "pt": "{STR_VAR_2} foi transferido para o PC\\nde alguém.\\pEle foi colocado na\\nCaixa \"{STR_VAR_1}\"."
+  },
+  "gText_PkmnTransferredLanettesPC": {
+    "en": "{STR_VAR_2} was transferred to\\nLANETTE'S PC.\\pIt was placed in \\nBOX “{STR_VAR_1}.”",
+    "pt": "{STR_VAR_2} foi transferido para o PC\\nda Lanette.\\pEle foi colocado na\\nCaixa \"{STR_VAR_1}\"."
+  },
+  "gText_PkmnTransferredSomeonesPCBoxFull": {
+    "en": "BOX “{STR_VAR_3}” on\\nSOMEONE'S PC was full.\\p{STR_VAR_2} was transferred to\\nBOX “{STR_VAR_1}.”",
+    "pt": "A Caixa \"{STR_VAR_3}\" do PC de alguém\\nestava cheia.\\p{STR_VAR_2} foi transferido para a\\nCaixa \"{STR_VAR_1}\"."
+  },
+  "gText_PkmnTransferredLanettesPCBoxFull": {
+    "en": "BOX “{STR_VAR_3}” on\\nLANETTE'S PC was full.\\p{STR_VAR_2} was transferred to\\nBOX “{STR_VAR_1}.”",
+    "pt": "A Caixa \"{STR_VAR_3}\" do PC da Lanette\\nestava cheia.\\p{STR_VAR_2} foi transferido para a\\nCaixa \"{STR_VAR_1}\"."
+  },
+  "gText_NoMoreRoomForPokemon": {
+    "en": "There's no more room for POKéMON!\\pThe POKéMON BOXES are full and\\ncan't accept any more!",
+    "pt": "Não há mais espaço para Pokémon!\\pAs caixas de Pokémon estão cheias e\\nnão aceitam mais nenhum!"
+  },
+  "gText_NicknameThisPokemon": {
+    "en": "Do you want to give a nickname to\\nthis {STR_VAR_1}?",
+    "pt": "Quer dar um apelido a\\neste {STR_VAR_1}?"
+  },
+  "gText_ConfirmSave": {
+    "en": "Would you like to save the game?",
+    "pt": "Quer salvar o jogo?"
+  },
+  "gText_AlreadySavedFile": {
+    "en": "There is already a saved file.\\nIs it okay to overwrite it?",
+    "pt": "Já existe um jogo salvo.\\nTudo bem salvar por cima dele?"
+  },
+  "gText_SavingDontTurnOff": {
+    "en": "SAVING…\\nDON'T TURN OFF THE POWER.",
+    "pt": "Salvando…\\nNão desligue."
+  },
+  "gText_PlayerSavedGame": {
+    "en": "{PLAYER} saved the game.",
+    "pt": "{PLAYER} salvou o jogo."
+  },
+  "gText_DifferentSaveFile": {
+    "en": "WARNING!\\pThere is a different game file that\\nis already saved.\\pIf you save now, the other file's\\nadventure, including items and\\lPOKéMON, will be entirely lost.\\pAre you sure you want to save now\\nand overwrite the other save file?",
+    "pt": "Atenção!\\pJá existe outro jogo salvo,\\ndiferente deste.\\pSe você salvar agora, a aventura do\\noutro jogo, com os itens e os\\lPokémon, será totalmente perdida.\\pTem certeza de que quer salvar agora\\npor cima do outro jogo?"
+  },
+  "gText_SaveError": {
+    "en": "Save error.\\pPlease exchange the\\nbackup memory.",
+    "pt": "Erro ao salvar.\\pTroque a memória de backup."
+  },
+  "gText_SavingDontTurnOffPower": {
+    "en": "SAVING…\\nDON'T TURN OFF THE POWER.",
+    "pt": "Salvando…\\nNão desligue."
+  },
+  "gText_WantToUseSurf": {
+    "en": "The water is dyed a deep blue…\\nWould you like to SURF?",
+    "pt": "A água está tingida de um azul\\nprofundo…\\lQuer usar Surf?"
+  },
+  "gText_PlayerUsedSurf": {
+    "en": "{STR_VAR_1} used SURF!",
+    "pt": "{STR_VAR_1} usou Surf!"
+  },
+  "Text_WouldYouLikeToMixRecords": {
+    "en": "Would you like to mix records with\\nother TRAINERS?",
+    "pt": "Quer misturar os recordes com outros\\nTreinadores?"
+  },
+  "Text_WeHopeToSeeYouAgain": {
+    "en": "We hope to see you again!",
+    "pt": "Esperamos ver você de novo!"
+  }
+}

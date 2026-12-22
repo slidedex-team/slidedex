@@ -1,0 +1,162 @@
+{
+  "sText_MysteryGiftAlteringCave": {
+    "en": "Thank you for using the MYSTERY\\nGIFT System.\\pThere appears to be a rumor about\\nrare POKéMON sightings.\\pThe sightings reportedly came from\\nthe ALTERING CAVE on ROUTE 103.\\pPerhaps it would be worthwhile for\\nyou to investigate this rumor.",
+    "pt": "Obrigado por usar o sistema Mystery\\nGift.\\pParece que há um boato sobre\\naparições de Pokémon raros.\\pDizem que elas aconteceram na\\nAltering Cave, na Rota 103.\\pTalvez valha a pena você investigar\\nesse boato."
+  },
+  "sText_AuroraTicketForYou": {
+    "en": "Thank you for using the MYSTERY\\nGIFT System.\\pYou must be {PLAYER}.\\nThere is a ticket here for you.",
+    "pt": "Obrigado por usar o sistema Mystery\\nGift.\\pVocê deve ser {PLAYER}.\\nHá um bilhete aqui para você."
+  },
+  "sText_AuroraTicketUseAtPort": {
+    "en": "It appears to be for use at the\\nLILYCOVE CITY port.\\pWhy not give it a try and see what\\nit is about?",
+    "pt": "Parece que ele é para ser usado no\\nporto de Lilycove City.\\pQue tal experimentar e ver do que se\\ntrata?"
+  },
+  "sText_AuroraTicketThankYou": {
+    "en": "Thank you for using the MYSTERY\\nGIFT System.",
+    "pt": "Obrigado por usar o sistema Mystery\\nGift."
+  },
+  "sText_AuroraTicketBagFull": {
+    "en": "Oh, I'm sorry, {PLAYER}.\\nYour BAG's KEY ITEMS POCKET is full.\\pPlease store something on your PC,\\nthen come back for this.",
+    "pt": "Ah, desculpe, {PLAYER}.\\nO bolso de Itens-Chave da sua\\lMochila está cheio.\\pGuarde alguma coisa no seu PC e\\ndepois volte para buscar isto."
+  },
+  "sText_MysteryGiftBattleCountCard": {
+    "en": "Thank you for using the MYSTERY\\nGIFT System.\\pYour BATTLE COUNT CARD keeps\\ntrack of your battle record against\\lTRAINERS with the same CARD.\\pLook for and battle TRAINERS who\\nhave the same CARD as you.\\pYou may check the overall rankings\\nby reading the NEWS.\\pPlease do give it a try!",
+    "pt": "Obrigado por usar o sistema Mystery\\nGift.\\pO seu Battle Count Card registra o\\nseu histórico de batalhas contra\\lTreinadores com o mesmo cartão.\\pProcure Treinadores com o mesmo\\ncartão que o seu e batalhe com eles.\\pVocê pode ver a classificação geral\\nlendo as notícias.\\pExperimente, por favor!"
+  },
+  "sText_MysteryGiftBattleCountCard_WonPrize": {
+    "en": "Thank you for using the MYSTERY\\nGIFT System.\\pCongratulations!\\pYou have won a prize for winning\\nthree battles!\\pWe hope you will be inspired to\\nbattle some more.",
+    "pt": "Obrigado por usar o sistema Mystery\\nGift.\\pParabéns!\\pVocê ganhou um prêmio por vencer\\ntrês batalhas!\\pEsperamos que isso te inspire a\\nbatalhar ainda mais."
+  },
+  "sText_MysticTicketForYou": {
+    "en": "Thank you for using the MYSTERY\\nGIFT System.\\pYou must be {PLAYER}.\\nThere is a ticket here for you.",
+    "pt": "Obrigado por usar o sistema Mystery\\nGift.\\pVocê deve ser {PLAYER}.\\nHá um bilhete aqui para você."
+  },
+  "sText_MysticTicketUseAtPort": {
+    "en": "It appears to be for use at the\\nLILYCOVE CITY port.\\pWhy not give it a try and see what\\nit is about?",
+    "pt": "Parece que ele é para ser usado no\\nporto de Lilycove City.\\pQue tal experimentar e ver do que se\\ntrata?"
+  },
+  "sText_MysticTicketThankYou": {
+    "en": "Thank you for using the MYSTERY\\nGIFT System.",
+    "pt": "Obrigado por usar o sistema Mystery\\nGift."
+  },
+  "sText_MysticTicketBagFull": {
+    "en": "Oh, I'm sorry, {PLAYER}.\\nYour BAG's KEY ITEMS POCKET is full.\\pPlease store something on your PC,\\nthen come back for this.",
+    "pt": "Ah, desculpe, {PLAYER}.\\nO bolso de Itens-Chave da sua\\lMochila está cheio.\\pGuarde alguma coisa no seu PC e\\ndepois volte para buscar isto."
+  },
+  "sText_MysteryGiftOldSeaMapForYou": {
+    "en": "Thank you for using the MYSTERY\\nGIFT System.\\pLet me confirm--you are {PLAYER}?\\pWe received this OLD SEA MAP\\naddressed to you.",
+    "pt": "Obrigado por usar o sistema Mystery\\nGift.\\pDeixe-me confirmar: você é {PLAYER}?\\pRecebemos este Old Sea Map\\nendereçado a você."
+  },
+  "sText_MysteryGiftOldSeaMapUseAtPort": {
+    "en": "It appears to be for use at the\\nLILYCOVE CITY port.\\pWhy not give it a try and see what\\nit is about?",
+    "pt": "Parece que ele é para ser usado no\\nporto de Lilycove City.\\pQue tal experimentar e ver do que se\\ntrata?"
+  },
+  "sText_MysteryGiftOldSeaMapThankYou": {
+    "en": "Thank you for using the MYSTERY\\nGIFT System.",
+    "pt": "Obrigado por usar o sistema Mystery\\nGift."
+  },
+  "sText_MysteryGiftOldSeaMapBagFull": {
+    "en": "Oh, I'm sorry, {PLAYER}.\\nYour BAG's KEY ITEMS POCKET is full.\\pPlease store something on your PC,\\nthen come back for this.",
+    "pt": "Ah, desculpe, {PLAYER}.\\nO bolso de Itens-Chave da sua\\lMochila está cheio.\\pGuarde alguma coisa no seu PC e\\ndepois volte para buscar isto."
+  },
+  "sText_MysteryGiftEgg": {
+    "en": "Thank you for using the MYSTERY\\nGIFT System.\\pFrom the POKéMON CENTER we\\nhave a gift--a POKéMON EGG!\\pPlease raise it with love and\\nkindness.",
+    "pt": "Obrigado por usar o sistema Mystery\\nGift.\\pO Centro Pokémon tem um presente\\npara você: um ovo de Pokémon!\\pCrie-o com amor e carinho, por\\nfavor."
+  },
+  "sText_FullParty": {
+    "en": "Oh, your party appears to be full.\\pPlease come see me after storing\\na POKéMON on a PC.",
+    "pt": "Ah, parece que a sua equipe está\\ncheia.\\pGuarde um Pokémon num PC e depois\\nvenha falar comigo."
+  },
+  "sText_MysteryGiftStampCard": {
+    "en": "Thank you for using the STAMP CARD\\nSystem.\\pYou have {STR_VAR_1} more to collect to\\nfill your STAMP CARD.",
+    "pt": "Obrigado por usar o sistema Stamp\\nCard.\\pFaltam {STR_VAR_1} carimbos para você\\ncompletar o seu Stamp Card."
+  },
+  "sText_MysteryGiftVisitingTrainerInstructions": {
+    "en": "Thank you for using the MYSTERY\\nGIFT System.\\pBy holding this WONDER CARD, you\\nmay take part in a survey at a\\lPOKéMON MART.\\pUse these surveys to invite\\nTRAINERS to SOOTOPOLIS CITY.\\p…Let me give you a secret\\npassword for a survey:\\p“GIVE ME\\nAWESOME TRAINER”\\pWrite that in on a survey and send\\nit to the WIRELESS\\lCOMMUNICATION SYSTEM.",
+    "pt": "Obrigado por usar o sistema Mystery\\nGift.\\pCom este Wonder Card, você pode\\nresponder a uma pesquisa num Poké\\lMart.\\pUse essas pesquisas para convidar\\nTreinadores para Sootopolis City.\\p…Vou te contar uma senha secreta\\npara a pesquisa:\\p\"GIVE ME\\nAWESOME TRAINER\"\\pEscreva isso numa pesquisa e envie\\npelo Sistema de Comunicação\\lWireless."
+  },
+  "sText_MysteryGiftVisitingTrainerArrived": {
+    "en": "Thank you for using the MYSTERY\\nGIFT System.\\pA TRAINER has arrived in\\nSOOTOPOLIS CITY looking for you.\\pWe hope you will enjoy\\nbattling the visiting TRAINER.\\pYou may invite other TRAINERS by\\nentering other passwords.\\pTry looking for other passwords\\nthat may work.",
+    "pt": "Obrigado por usar o sistema Mystery\\nGift.\\pUm Treinador chegou a Sootopolis\\nCity procurando você.\\pEsperamos que você goste de batalhar\\ncom o Treinador visitante.\\pDá para convidar outros Treinadores\\ncom outras senhas.\\pTente descobrir outras senhas que\\nfuncionem."
+  },
+  "Questionnaire_Text_FillOut": {
+    "en": "There is a questionnaire.\\nWould you like to fill it out?",
+    "pt": "Há um questionário.\\nQuer preenchê-lo?"
+  },
+  "Questionnaire_Text_ThankYou": {
+    "en": "Thank you for taking the time to\\nfill out our questionnaire.\\pYour feedback will be used for\\nfuture reference.",
+    "pt": "Obrigado por responder ao nosso\\nquestionário.\\pA sua opinião será usada como\\nreferência no futuro."
+  },
+  "Questionnaire_Text_YouKnowThoseWordsGift": {
+    "en": "Oh, hello!\\nYou know those words?\\pThat means you must know about\\nthe MYSTERY GIFT.\\pFrom now on, you should be\\nreceiving MYSTERY GIFTS!",
+    "pt": "Ah, olá!\\nVocê conhece essas palavras?\\pEntão você deve saber sobre o\\nMystery Gift.\\pA partir de agora, você poderá\\nreceber Mystery Gifts!"
+  },
+  "Questionnaire_Text_YouCanAccessMysteryGift": {
+    "en": "Once you save your game, you can\\naccess the MYSTERY GIFT.",
+    "pt": "Depois de salvar o jogo, você poderá\\nacessar o Mystery Gift."
+  },
+  "Questionnaire_Text_YouKnowThoseWordsEvent": {
+    "en": "Oh, hello!\\nYou know those words?\\pThat means you must know about\\nthe MYSTERY EVENT.",
+    "pt": "Ah, olá!\\nVocê conhece essas palavras?\\pEntão você deve saber sobre o\\nMystery Event."
+  },
+  "Questionnaire_Text_YouCanAccessMysteryEvent": {
+    "en": "Once you save your game, you can\\naccess the MYSTERY EVENT.",
+    "pt": "Depois de salvar o jogo, você poderá\\nacessar o Mystery Event."
+  },
+  "MysteryGift_Text_TheresATicketForYou": {
+    "en": "Thank you for using the MYSTERY\\nEVENT System.\\pYou must be {PLAYER}.\\nThere is a ticket here for you.",
+    "pt": "Obrigado por usar o sistema Mystery\\nEvent.\\pVocê deve ser {PLAYER}.\\nHá um bilhete aqui para você."
+  },
+  "MysteryGift_Text_TryUsingItAtLilycovePort": {
+    "en": "It appears to be for use at\\nthe LILYCOVE CITY port.\\pWhy not give it a try and see what\\nit is about?",
+    "pt": "Parece que ele é para ser usado no\\nporto de Lilycove City.\\pQue tal experimentar e ver do que se\\ntrata?"
+  },
+  "ProfileMan_Text_CollectTrainerProfiles": {
+    "en": "Hello there, TRAINER!\\nYou've got a wonderful smile, there.\\pI have a hobby--collecting the profiles\\nof POKéMON TRAINERS.",
+    "pt": "Olá, Treinador!\\nQue sorriso maravilhoso você tem.\\pEu tenho um passatempo: colecionar\\nos perfis dos Treinadores Pokémon."
+  },
+  "ProfileMan_Text_MayISeeYourProfile": {
+    "en": "So, how about it?\\nMay I see your profile?",
+    "pt": "E então, que tal?\\nPosso ver o seu perfil?"
+  },
+  "ProfileMan_Text_EasyChatExplanation": {
+    "en": "You make your own profile by putting\\ntogether four words or phrases.\\pHere, I'll show you an example of a\\nprofile using four pieces of text.\\pYou can switch those four pieces with\\nother text pieces any which way you\\llike to make your own profile.\\pThere are a lot of text pieces that\\nyou can use.\\pThey are arranged in groups like\\nPOKéMON, lifestyles, and hobbies so\\lit is easier to look them up.\\pSo, first, choose the group of text\\npieces to display a list of choices.\\pThen, pick the choice you want.\\pRepeat for the remaining text choices,\\nand you'll have your very own profile.",
+    "pt": "Você faz o seu próprio perfil\\njuntando quatro palavras ou frases.\\pVeja, vou te mostrar um exemplo de\\nperfil com quatro textos.\\pVocê pode trocar esses quatro textos\\npor outros, do jeito que quiser,\\lpara fazer o seu próprio perfil.\\pExistem muitos textos que você pode\\nusar.\\pEles estão divididos em grupos, como\\nPokémon, estilos de vida e\\lpassatempos, para ficar mais fácil\\lde achar.\\pEntão, primeiro, escolha o grupo de\\ntextos para ver a lista de opções.\\pDepois, escolha a opção que quiser.\\pRepita com os outros textos, e você\\nterá um perfil só seu."
+  },
+  "ProfileMan_Text_LetsSeeItThen": {
+    "en": "Yes! Thank you!\\nSo, let's see it, then.",
+    "pt": "Isso! Obrigado!\\nEntão vamos ver."
+  },
+  "ProfileMan_Text_ImagineYouWouldHaveWonderfulProfile": {
+    "en": "Oh, no, really?\\pI imagine someone like you would have\\na wonderful profile…",
+    "pt": "Ah, não, sério?\\pImagino que alguém como você teria\\num perfil maravilhoso…"
+  },
+  "ProfileMan_Text_NotIntoItRightNow": {
+    "en": "Oh? You're not into it right now?\\pWell, anytime is good by me!",
+    "pt": "Hã? Você não está a fim agora?\\pBom, por mim, pode ser a qualquer\\nhora!"
+  },
+  "ProfileMan_Text_YouHaveWonderfulSmile": {
+    "en": "Hello there, TRAINER!\\nYou've got a wonderful smile.",
+    "pt": "Olá, Treinador!\\nQue sorriso maravilhoso você tem."
+  },
+  "ProfileMan_Text_MayISeeYourNewProfile": {
+    "en": "May I see your new profile?",
+    "pt": "Posso ver o seu novo perfil?"
+  },
+  "ProfileMan_Text_EvenBetterThanLastProfile": {
+    "en": "Yes! Thank you!\\pI hope it's even better than the profile\\nyou showed me before.",
+    "pt": "Isso! Obrigado!\\pEspero que seja ainda melhor que o\\nperfil que você me mostrou antes."
+  },
+  "ProfileMan_Text_LikeProfileWayItIs": {
+    "en": "Oh, you like your profile the way it is.\\pI don't blame you--it's a wonderful\\nprofile the way it is now.",
+    "pt": "Ah, você gosta do seu perfil do\\njeito que está.\\pEu te entendo: ele já é maravilhoso\\nassim."
+  },
+  "ProfileMan_Text_FantasticProfile": {
+    "en": "F-fantastic!\\pYour profile, it's wonderful!\\nIt really says what you're about.\\pWhy, anyone hearing this profile would\\nbe captivated by you!\\pThank you!",
+    "pt": "F-fantástico!\\pO seu perfil é maravilhoso!\\nEle diz mesmo quem você é.\\pOra, qualquer um que ouvir este\\nperfil vai se encantar com você!\\pObrigado!"
+  },
+  "ProfileMan_Text_YouKnowSecretSaying": {
+    "en": "Oh?\\nYou know the secret saying!\\pThat means you're now a fellow member\\nof the MYSTERY EVENT CLUB!",
+    "pt": "Oh?\\nVocê conhece a frase secreta!\\pIsso quer dizer que agora você\\ntambém é membro do Mystery Event\\lClub!"
+  }
+}

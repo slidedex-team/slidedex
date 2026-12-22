@@ -1,0 +1,454 @@
+{
+  "MossdeepCity_Text_WantKingsRockStevenGaveMe": {
+    "en": "I got this from STEVEN, but I don't\\nknow what it's good for.\\pI think it's called KING'S ROCK.\\nDo you want it?",
+    "pt": "Ganhei isto do Steven, mas não\\nsei para que serve.\\pAcho que se chama King's\\nRock. Você quer?"
+  },
+  "MossdeepCity_Text_YouCanKeepIt": {
+    "en": "Why would you want it?\\nYou're weird.\\pYou can keep it, but keep it a secret\\nfrom STEVEN.",
+    "pt": "Por que você ia querer isso?\\nQue gosto esquisito.\\pPode ficar, mas não conte\\nnada ao Steven."
+  },
+  "MossdeepCity_Text_StevensHouseOverThere": {
+    "en": "STEVEN's house is right over there!",
+    "pt": "A casa do Steven é bem ali!"
+  },
+  "MossdeepCity_Text_WhatToDoWithWeirdRock": {
+    "en": "Yeah, you think so, too! What are you\\nsupposed to do with some weird rock?",
+    "pt": "É, você também acha, né? O\\nque a gente vai fazer com\\luma pedra esquisita?"
+  },
+  "MossdeepCity_Text_WailmerWatching": {
+    "en": "Around MOSSDEEP, you can see wild\\nWAILMER.\\pIt's called, uh…\\nWhat was it now…\\pWAI, WAI, WAI…\\pWAILMER watching!",
+    "pt": "Perto de Mossdeep, dá para\\nver Wailmer selvagens.\\pIsso se chama, hã… Como era mesmo…\\pWai, wai, wai…\\pObservação de Wailmer!"
+  },
+  "MossdeepCity_Text_SpaceCenterReceivedLetter": {
+    "en": "The island's SPACE CENTER has been\\nlaunching huge rockets.\\pThere's been some kind of an uproar\\nover a letter they received recently.",
+    "pt": "O Space Center da ilha anda\\nlançando foguetes enormes.\\pHouve um alvoroço por causa de uma\\ncarta que eles receberam há pouco."
+  },
+  "MossdeepCity_Text_SpaceCenterLaunchingRockets": {
+    "en": "The island's SPACE CENTER has been\\nlaunching huge rockets.",
+    "pt": "O Space Center da ilha anda\\nlançando foguetes enormes."
+  },
+  "MossdeepCity_Text_MossdeepTargetedByMagma": {
+    "en": "I heard from a SAILOR buddy that\\nTEAM AQUA set up shop in LILYCOVE.\\pI also heard that someone came along\\nand wiped the floor with them!\\pBut MOSSDEEP here's been targeted\\nby that TEAM MAGMA.\\pIf you want to know what they're up to,\\ngo visit the SPACE CENTER.",
+    "pt": "Um amigo marinheiro me contou que a\\nEquipe Aqua se instalou em Lilycove.\\pTambém ouvi dizer que alguém\\napareceu e deu uma surra neles!\\pMas aqui em Mossdeep o alvo é\\ndaquela Equipe Magma.\\pSe quiser saber o que eles estão\\naprontando, visite o Space Center."
+  },
+  "MossdeepCity_Text_FeelReliefOnLand": {
+    "en": "I'm a SAILOR, so the sea's obviously\\nmore important to me.\\pBut you know? When I get back on land\\nafter a long voyage, I do feel relief!",
+    "pt": "Eu sou marinheiro, então é claro que\\no mar é mais importante para mim.\\pMas sabe de uma coisa? Quando\\nvolto à terra firme depois de uma\\llonga viagem, sinto um alívio!"
+  },
+  "MossdeepCity_Text_NiceIfWorldCoveredByFlowers": {
+    "en": "Wouldn't it be nice?\\pIf the whole world was covered in\\nplants and flowers like this island?",
+    "pt": "Não seria bom?\\pSe o mundo inteiro fosse coberto de\\nplantas e flores como esta ilha?"
+  },
+  "MossdeepCity_Text_LifeNeedsSeaToLive": {
+    "en": "All life needs the sea to live, even\\nthough it makes its home on the land.\\pLife, having run its course, becomes\\nsoil and returns to the land.\\pAnd the sea is always connected to\\nthe land.\\pYes, like the very shoreline here.",
+    "pt": "Toda vida precisa do mar para viver,\\nmesmo que more em terra firme.\\pA vida, quando chega ao fim, vira\\nsolo e volta para a terra.\\pE o mar está sempre ligado à terra.\\pSim, como nesta mesma praia."
+  },
+  "MossdeepCity_Text_SurfExhilarating": {
+    "en": "A voyage on a ship is fine.\\pBut crossing the sea with POKéMON\\nusing SURF…\\pNow that's an exhilarating trip!\\nWouldn't you agree, youngster?",
+    "pt": "Viajar de navio é bom.\\pMas cruzar o mar com um\\nPokémon usando Surf…\\pIsso, sim, é uma viagem emocionante!\\nNão concorda, jovem?"
+  },
+  "MossdeepCity_Text_SpecialSpaceCenterRock": {
+    "en": "This rock has a special meaning to\\nthe people at the SPACE CENTER.\\pThey put it here as their wish for\\ntheir rockets to fly safely.\\pWhen you make a wish, what do you use?\\nDo you wish upon a star?\\pI use a wish tag to make it happen.\\nThat's what I do.",
+    "pt": "Esta rocha tem um significado\\nespecial para o pessoal do\\lSpace Center.\\pEles a puseram aqui para pedir que\\nos foguetes voem em segurança.\\pQuando você faz um pedido, o que\\nusa? Você pede a uma estrela?\\pEu uso uma Wish Tag para o pedido\\nse realizar. É assim que eu faço."
+  },
+  "MossdeepCity_Text_ItsAWhiteRock": {
+    "en": "It's a white rock.",
+    "pt": "É uma rocha branca."
+  },
+  "MossdeepCity_Text_GymSign": {
+    "en": "MOSSDEEP CITY POKéMON GYM\\nLEADERS: LIZA & TATE\\p“The mystic combination!”",
+    "pt": "Ginásio Pokémon de Mossdeep City\\nLíderes: Liza e Tate\\p\"A combinação mística!\""
+  },
+  "MossdeepCity_Text_CitySign": {
+    "en": "MOSSDEEP CITY\\n“Our slogan: Cherish POKéMON!”",
+    "pt": "Mossdeep City\\n\"Nosso lema: tenha carinho\\lpelos Pokémon!\""
+  },
+  "MossdeepCity_Text_SpaceCenterSign": {
+    "en": "MOSSDEEP SPACE CENTER\\n“The closest place to space.”",
+    "pt": "Mossdeep Space Center\\n\"O lugar mais perto do espaço.\""
+  },
+  "MossdeepCity_Text_ScottSomethingWrongWithTown": {
+    "en": "SCOTT: {PLAYER}{KUN}, feeling good?\\nI'm doing great!\\pI'd heard MOSSDEEP's GYM LEADER is\\npretty strong, so I decided to come\\ltake a look-see for myself.\\pBut there's something wrong about\\nthis town.\\pPeople are going on about a warning\\nletter and the SPACE CENTER…\\pI don't think it concerns me in any\\nway, though.",
+    "pt": "Scott: {PLAYER}{KUN}, tudo\\nbem? Eu estou ótimo!\\pOuvi dizer que o Ginásio de Mossdeep\\né bem forte, então resolvi vir ver\\lcom os meus próprios olhos.\\pMas tem alguma coisa errada\\nnesta cidade.\\pEstá todo mundo falando de uma\\ncarta de aviso e do Space Center…\\pMas acho que não tem nada\\na ver comigo."
+  },
+  "MossdeepCity_Text_SootopolisNewGymLeader": {
+    "en": "Ahh… It feels great letting the waves\\nwash over my feet…\\pSpeaking of the waves, you know that\\nisland city SOOTOPOLIS?\\pI think the GYM there had a new\\nLEADER come in.\\pPeople tell me the new LEADER once\\nmentored WALLACE.",
+    "pt": "Ahh… É tão bom deixar as ondas\\nmolharem os meus pés…\\pFalando em ondas, você conhece\\naquela cidade numa ilha, Sootopolis?\\pAcho que o Ginásio de lá\\ntem um novo Líder.\\pDizem que o novo Líder já foi\\nmestre do Wallace."
+  },
+  "RS_MysteryEventsHouse_Text_OldManGreeting": {
+    "en": "When I was young, I traveled the world\\nas a POKéMON TRAINER.\\pNow that I've become an old buzzard,\\nmy only amusement is watching young\\lTRAINERS battle.",
+    "pt": "Quando eu era jovem, viajei pelo\\nmundo como Treinador Pokémon.\\pAgora que virei um velho caduco,\\na minha única diversão é ver os\\ljovens Treinadores batalharem."
+  },
+  "RS_MysteryEventsHouse_Text_DoorIsLocked": {
+    "en": "The door appears to be locked.",
+    "pt": "Parece que a porta está trancada."
+  },
+  "RS_MysteryEventsHouse_Text_ChallengeVisitingTrainer": {
+    "en": "A TRAINER named {STR_VAR_1} is\\nvisiting my home.\\pWould you like to challenge\\n{STR_VAR_1}?",
+    "pt": "Um Treinador chamado {STR_VAR_1}\\nestá visitando a minha casa.\\pQuer desafiar {STR_VAR_1}?"
+  },
+  "RS_MysteryEventsHouse_Text_YouWontBattle": {
+    "en": "You won't battle? I'm disappointed\\nthat I can't see you battle…",
+    "pt": "Não vai batalhar? Que decepção\\nnão poder ver a sua batalha…"
+  },
+  "RS_MysteryEventsHouse_Text_KeepItToA3On3": {
+    "en": "Oh, good, good!\\pBut my house isn't all that sturdy.\\pCould I ask you to keep it down to\\na 3-on-3 match?",
+    "pt": "Ah, que bom, que bom!\\pMas a minha casa não é lá\\nmuito resistente.\\pPosso pedir que façam só uma\\npartida de 3 contra 3?"
+  },
+  "RS_MysteryEventsHouse_Text_SaveYourProgress": {
+    "en": "Before you two battle, you should\\nsave your progress.",
+    "pt": "Antes da batalha, é bom você\\nsalvar o seu progresso."
+  },
+  "RS_MysteryEventsHouse_Text_HopeToSeeAGoodMatch": {
+    "en": "I hope to see a good match!",
+    "pt": "Espero ver uma boa partida!"
+  },
+  "RS_MysteryEventsHouse_Text_BattleTie": {
+    "en": "So, it became a standoff.\\pIt was a brilliant match in which\\nneither side conceded a step!",
+    "pt": "Então deu empate.\\pFoi uma partida brilhante, em que\\nnenhum lado cedeu um passo!"
+  },
+  "RS_MysteryEventsHouse_Text_BattleWon": {
+    "en": "That was superlative!\\pWhy, it was like seeing myself in\\nmy youth again!",
+    "pt": "Foi magnífico!\\pOra, foi como me ver jovem\\noutra vez!"
+  },
+  "RS_MysteryEventsHouse_Text_BattleLost": {
+    "en": "Ah, too bad for you!\\pBut it was a good match.\\nI hope you can win next time.",
+    "pt": "Ah, que azar o seu!\\pMas foi uma boa partida. Espero\\nque você vença da próxima vez."
+  },
+  "MossdeepCity_Gym_Text_GymGuideAdvice": {
+    "en": "Yo, how's it going, CHAMPION-bound\\n{PLAYER}?\\pThe GYM LEADERS here use\\nPSYCHIC-type POKéMON.\\pIf you go up against them with\\nFIGHTING- or POISON-type POKéMON,\\lthey'll inflict horrible damage!\\pPlus, they'll come at you with\\noutstanding combination attacks.\\pIf you want to win, you'll need to show\\nthem how tight you are with your\\lPOKéMON. Go for it!",
+    "pt": "E aí, tudo bem, {PLAYER}, rumo\\nao título de Campeão?\\pOs Líderes deste Ginásio usam\\nPokémon do tipo Psíquico.\\pSe você usar Pokémon dos tipos\\nLutador ou Venenoso, eles vão\\lcausar um estrago horrível!\\pE ainda vêm para cima com ataques\\ncombinados fora de série.\\pSe quiser vencer, mostre a eles\\ncomo você e os seus Pokémon são\\lunidos. Vai com tudo!"
+  },
+  "MossdeepCity_Gym_Text_GymGuidePostVictory": {
+    "en": "Wow, you're astounding!\\nYou're one great TRAINER!",
+    "pt": "Uau, você é incrível! Que\\nTreinador fora de série!"
+  },
+  "MossdeepCity_Gym_Text_PrestonIntro": {
+    "en": "Battles hinge on the strength of your\\nspirit! The weak-spirited will never win!",
+    "pt": "As batalhas dependem da força do\\nseu espírito! Quem tem espírito\\lfraco nunca vence!"
+  },
+  "MossdeepCity_Gym_Text_PrestonDefeat": {
+    "en": "I lost!\\nI must temper my spirit again!",
+    "pt": "Perdi! Preciso temperar o meu\\nespírito de novo!"
+  },
+  "MossdeepCity_Gym_Text_PrestonPostBattle": {
+    "en": "The indecisive lose.\\nThat's my warning to you.",
+    "pt": "Os indecisos perdem. Esse é o\\nmeu aviso para você."
+  },
+  "MossdeepCity_Gym_Text_VirgilIntro": {
+    "en": "Let me see your talent!",
+    "pt": "Mostre-me o seu talento!"
+  },
+  "MossdeepCity_Gym_Text_VirgilDefeat": {
+    "en": "You possess spectacular talent!",
+    "pt": "Você tem um talento espetacular!"
+  },
+  "MossdeepCity_Gym_Text_VirgilPostBattle": {
+    "en": "If there are prodigies in the world,\\nthen our GYM LEADERS are them!\\pHowever, you may be even more talented\\nthan them…",
+    "pt": "Se existem prodígios neste mundo,\\nsão os nossos Líderes de Ginásio!\\pMas talvez você tenha ainda\\nmais talento que eles…"
+  },
+  "MossdeepCity_Gym_Text_BlakeIntro": {
+    "en": "Fufufufu… Watch me levitate a POKé\\nBALL telekinetically!\\pWrooooooooaaaar!\\n… … … … … … …\\pSometimes, I'm out of sync…",
+    "pt": "Fufufufu… Veja só eu fazer uma Poké\\nBall levitar com telecinese!\\pUooooooooaaaar! … … … … … … …\\pÀs vezes eu fico fora de sintonia…"
+  },
+  "MossdeepCity_Gym_Text_BlakeDefeat": {
+    "en": "My POKéMON battling skills are out\\nof sync, too!",
+    "pt": "Minhas habilidades de batalha\\nPokémon também estão fora\\lde sintonia!"
+  },
+  "MossdeepCity_Gym_Text_BlakePostBattle": {
+    "en": "A POKé BALL was too heavy to lift\\npsychically. But this dust bunny…\\pWhoooooooooooooooh!\\n… … … … … …\\pNo, I'm not cheating!\\nI didn't blow on it! Honestly!",
+    "pt": "Uma Poké Ball era pesada demais\\npara erguer com a mente. Mas\\leste fiapo de poeira…\\pFuuuuuuuuuuuuuuh! … … … … … …\\pNão, não estou trapaceando!\\nEu não soprei! Sério!"
+  },
+  "MossdeepCity_Gym_Text_HannahIntro": {
+    "en": "When you lose to me, don't be too hard\\non yourself.\\pIt's not that you're weak--I'm just\\ntoo strong!",
+    "pt": "Quando perder para mim, não\\nse cobre demais.\\pNão é que te falte força… eu\\né que sou forte demais!"
+  },
+  "MossdeepCity_Gym_Text_HannahDefeat": {
+    "en": "You're just too strong!",
+    "pt": "Você é que é forte demais!"
+  },
+  "MossdeepCity_Gym_Text_HannahPostBattle": {
+    "en": "I'm not going to get down on myself for\\nlosing. I just need to train harder.\\pPositive thinking--that's my strong\\npoint!",
+    "pt": "Não vou ficar me lamentando por ter\\nperdido. Só preciso treinar mais.\\pPensamento positivo: esse é\\no meu ponto forte!"
+  },
+  "MossdeepCity_Gym_Text_SamanthaIntro": {
+    "en": "I see it…\\nI see your future…\\pIf you can beat me, I will tell you\\nyour future!",
+    "pt": "Eu vejo… Vejo o seu futuro…\\pSe você me vencer, eu conto\\no seu futuro!"
+  },
+  "MossdeepCity_Gym_Text_SamanthaDefeat": {
+    "en": "I surrender!",
+    "pt": "Eu me rendo!"
+  },
+  "MossdeepCity_Gym_Text_SamanthaPostBattle": {
+    "en": "You will wage a terrifically intense\\nbattle with our GYM LEADERS…\\pThe result…\\nYou won't hear it from me!",
+    "pt": "Você vai travar uma batalha\\nintensíssima com os nossos\\lLíderes de Ginásio…\\pO resultado… Isso você não\\nvai ouvir de mim!"
+  },
+  "MossdeepCity_Gym_Text_MauraIntro": {
+    "en": "The roads you have traveled…\\nWhat you have experienced…\\pCome at me with everything you've\\nlearned!",
+    "pt": "Os caminhos que você percorreu…\\nO que você viveu…\\pVenha com tudo o que aprendeu!"
+  },
+  "MossdeepCity_Gym_Text_MauraDefeat": {
+    "en": "You've traveled a path of greatness!",
+    "pt": "Você trilhou um caminho de grandeza!"
+  },
+  "MossdeepCity_Gym_Text_MauraPostBattle": {
+    "en": "A bright future awaits those who have\\nworked diligently.\\pFor those who lazed idly, there is\\nonly despair at the end.\\pWhat goes around comes around…",
+    "pt": "Um futuro brilhante espera quem\\nse dedicou com afinco.\\pPara quem ficou à toa, só resta\\no desespero no fim.\\pAqui se faz, aqui se paga…"
+  },
+  "MossdeepCity_Gym_Text_SylviaIntro": {
+    "en": "Even at the risk of life, I will win\\nthis battle!",
+    "pt": "Mesmo arriscando a vida, vou\\nvencer esta batalha!"
+  },
+  "MossdeepCity_Gym_Text_SylviaDefeat": {
+    "en": "What you do…\\nIt horrifies me…",
+    "pt": "O que você faz… Me horroriza…"
+  },
+  "MossdeepCity_Gym_Text_SylviaPostBattle": {
+    "en": "How dare you beat me…\\pIt won't be my fault if something\\nhorrible befalls you…",
+    "pt": "Como você ousa me vencer…\\pNão vai ser culpa minha se algo\\nhorrível te acontecer…"
+  },
+  "MossdeepCity_Gym_Text_NateIntro": {
+    "en": "Hohoho.\\pYou need me to show you how tenacious\\nthe PSYCHIC type can be.",
+    "pt": "Hohoho.\\pVocê precisa que eu te mostre como\\no tipo Psíquico pode ser tenaz."
+  },
+  "MossdeepCity_Gym_Text_NateDefeat": {
+    "en": "Oh! My, my!\\nYour battle style is fantastic!",
+    "pt": "Oh! Ora, ora! Seu estilo de\\nbatalha é fantástico!"
+  },
+  "MossdeepCity_Gym_Text_NatePostBattle": {
+    "en": "I… I don't let defeat rattle m-me,\\nhowever b-badly.",
+    "pt": "Eu… Eu não deixo a derrota me\\na-abalar, por p-pior que seja."
+  },
+  "MossdeepCity_Gym_Text_KathleenIntro": {
+    "en": "Let me show you a perfectly awful,\\nhorrifying time!",
+    "pt": "Deixe-me te proporcionar um momento\\nperfeitamente horrível e apavorante!"
+  },
+  "MossdeepCity_Gym_Text_KathleenDefeat": {
+    "en": "N-nooooo!",
+    "pt": "N-nããããão!"
+  },
+  "MossdeepCity_Gym_Text_KathleenPostBattle": {
+    "en": "Your vitality is contagious!\\nGet away from me quickly!",
+    "pt": "Sua vitalidade é contagiosa! Saia\\nde perto de mim, rápido!"
+  },
+  "MossdeepCity_Gym_Text_CliffordIntro": {
+    "en": "I may be past my prime, but I suggest\\nyou not patronize me.",
+    "pt": "Posso já ter passado do meu\\nauge, mas sugiro que não me\\lsubestime por isso."
+  },
+  "MossdeepCity_Gym_Text_CliffordDefeat": {
+    "en": "Ah, you overflow with the power\\nof youth!",
+    "pt": "Ah, você transborda com o\\npoder da juventude!"
+  },
+  "MossdeepCity_Gym_Text_CliffordPostBattle": {
+    "en": "It seems that I could not overcome\\nyour youthful energy.",
+    "pt": "Parece que não consegui superar\\nsua energia juvenil."
+  },
+  "MossdeepCity_Gym_Text_MaceyIntro": {
+    "en": "You're not getting through to the end!\\nNot if I can help it!",
+    "pt": "Você não vai chegar ao fim!\\nNão se depender de mim!"
+  },
+  "MossdeepCity_Gym_Text_MaceyDefeat": {
+    "en": "How could you be so ludicrously\\nstrong?",
+    "pt": "Como você pode ser tão\\nabsurdamente forte?"
+  },
+  "MossdeepCity_Gym_Text_MaceyPostBattle": {
+    "en": "Humph! You may be strong, but you're\\nnot suitable for the PSYCHIC type!\\pThe way you battle is somehow brutal!",
+    "pt": "Hunf! Você pode ser forte, mas não\\ncombina com o tipo Psíquico!\\pO seu jeito de batalhar é\\nmeio brutal!"
+  },
+  "MossdeepCity_Gym_Text_NicholasIntro": {
+    "en": "Wroooar! Have a taste of my super\\nPOKéMON hard-battling power!",
+    "pt": "Uoooar! Prove o meu super poder\\nde batalha Pokémon!"
+  },
+  "MossdeepCity_Gym_Text_NicholasDefeat": {
+    "en": "Oh!\\nDone in!",
+    "pt": "Oh! Acabou para mim!"
+  },
+  "MossdeepCity_Gym_Text_NicholasPostBattle": {
+    "en": "All right! I think I'll develop a special\\ninvincible POKéMON power next.",
+    "pt": "Muito bem! Acho que agora vou\\ndesenvolver um poder Pokémon\\lespecial e invencível."
+  },
+  "MossdeepCity_Gym_Text_TateAndLizaIntro": {
+    "en": "TATE: Hehehe… Were you surprised?\\pLIZA: Fufufu… Were you surprised?\\pTATE: That there are two GYM LEADERS?\\nLIZA: That there are two GYM LEADERS?\\pTATE: We're twins!\\nLIZA: We're twins!\\pTATE: We don't need to talk because…\\nLIZA: We can each determine what…\\pTATE: The other is thinking…\\nLIZA: All in our minds!\\pTATE: This combination of ours…\\nLIZA: Can you beat it?",
+    "pt": "Tate: Hehehe… Que surpresa, né?\\pLiza: Fufufu… Que surpresa, né?\\pTate: Dois Líderes de Ginásio?\\nLiza: Dois Líderes de Ginásio?\\pTate: Somos gêmeos!\\nLiza: Somos gêmeos!\\pTate: Não precisamos falar porque…\\nLiza: Cada um consegue saber o que…\\pTate: O outro está pensando…\\nLiza: Tudo na nossa mente!\\pTate: Esta nossa combinação…\\nLiza: Você consegue vencê-la?"
+  },
+  "MossdeepCity_Gym_Text_TateAndLizaDefeat": {
+    "en": "TATE: What?! Our combination…\\nLIZA: Was shattered!\\pTATE: It can't be helped. You've won…\\nLIZA: So, in recognition, take this.",
+    "pt": "Tate: O quê?! Nossa combinação…\\nLiza: Foi despedaçada!\\pTate: Não tem jeito. Você venceu…\\nLiza: Então, em reconhecimento,\\lpegue isto."
+  },
+  "MossdeepCity_Gym_Text_ReceivedMindBadge": {
+    "en": "{PLAYER} received the MIND BADGE\\nfrom TATE and LIZA.",
+    "pt": "{PLAYER} recebeu a Mind Badge\\nde Tate e Liza."
+  },
+  "MossdeepCity_Gym_Text_ExplainMindBadgeTakeThis": {
+    "en": "TATE: The MIND BADGE enhances the\\nSP. ATK and SP. DEF of POKéMON.\\pLIZA: It also lets you use the HM move\\nDIVE outside of battle.\\pTATE: You should also take this, too.",
+    "pt": "Tate: A Mind Badge aumenta o At.\\nEsp. e a Def. Esp. dos Pokémon.\\pLiza: Ela também permite usar o\\ngolpe de HM Dive fora de batalha.\\pTate: E leve isto também."
+  },
+  "MossdeepCity_Gym_Text_ExplainCalmMind": {
+    "en": "TATE: That TM04 contains…\\nLIZA: CALM MIND!\\pTATE: It raises SP. ATK and…\\nLIZA: It raises SP. DEF!\\pTATE: It's a move that's perfect…\\nLIZA: For PSYCHIC POKéMON!\\p… … … … … …",
+    "pt": "Tate: Essa TM04 contém…\\nLiza: Calm Mind!\\pTate: Ele aumenta o At. Esp. e…\\nLiza: Ele aumenta a Def. Esp.!\\pTate: É um golpe perfeito…\\nLiza: Para Pokémon Psíquicos!\\p… … … … … …"
+  },
+  "MossdeepCity_Gym_Text_RegisteredTateAndLiza": {
+    "en": "Registered GYM LEADERS TATE & LIZA\\nin the POKéNAV.",
+    "pt": "Os Líderes de Ginásio Tate e Liza\\nforam registrados no PokéNav."
+  },
+  "MossdeepCity_Gym_Text_TateAndLizaPostBattle": {
+    "en": "TATE: Looks like the bond between you\\nand your POKéMON is far stronger than\\lthe bond that we share as twins.\\pLIZA: You will become even stronger!\\nWe've battled you, so we know.",
+    "pt": "Tate: Parece que o laço entre você\\ne os seus Pokémon é muito mais forte\\ldo que o laço que temos como gêmeos.\\pLiza: Você vai ficar ainda\\nmais forte! Nós batalhamos com\\lvocê, então sabemos."
+  },
+  "MossdeepCity_Gym_Text_TateAndLizaNeedTwoMons": {
+    "en": "TATE: Hehehe… Were you surprised?\\pLIZA: That there are two GYM LEADERS?\\pTATE: Oops, you have only one…\\nLIZA: POKéMON that can battle.\\pTATE: We can't battle that way!\\pLIZA: If you want to challenge us,\\nbring some more POKéMON.",
+    "pt": "Tate: Hehehe… Que surpresa, né?\\pLiza: Dois Líderes de Ginásio?\\pTate: Opa, você só tem um…\\nLiza: Pokémon que pode batalhar.\\pTate: Assim não dá para batalhar!\\pLiza: Se quiser nos desafiar,\\ntraga mais Pokémon."
+  },
+  "MossdeepCity_Gym_Text_GymStatue": {
+    "en": "MOSSDEEP CITY POKéMON GYM",
+    "pt": "Ginásio Pokémon de Mossdeep City"
+  },
+  "MossdeepCity_Gym_Text_GymStatueCertified": {
+    "en": "MOSSDEEP CITY POKéMON GYM\\pLIZA AND TATE'S CERTIFIED TRAINERS:\\n{PLAYER}",
+    "pt": "Ginásio Pokémon de Mossdeep City\\pTreinadores certificados\\npor Liza e Tate:\\l{PLAYER}"
+  },
+  "MossdeepCity_Gym_Text_TateAndLizaPreRematch": {
+    "en": "TATE: POKéMON…\\nLIZA: POKéMON…\\pTATE: By changing the party's mix…\\nLIZA: The battle style changes.\\pTATE: But me…\\nLIZA: But me…\\pTATE: I'll always be with LIZA!\\nLIZA: I'll always be with TATE!\\pTATE: Our combination…\\nLIZA: We'll show you again and again!",
+    "pt": "Tate: Pokémon…\\nLiza: Pokémon…\\pTate: Mudando a composição\\nda equipe…\\lLiza: O estilo de batalha muda.\\pTate: Mas eu…\\nLiza: Mas eu…\\pTate: Sempre vou estar com a Liza!\\nLiza: Sempre vou estar com o Tate!\\pTate: Nossa combinação…\\nLiza: Vamos mostrá-la de\\lnovo e de novo!"
+  },
+  "MossdeepCity_Gym_Text_TateAndLizaRematchDefeat": {
+    "en": "TATE: You and your POKéMON…\\nLIZA: It's as if you were siblings!",
+    "pt": "Tate: Você e os seus Pokémon…\\nLiza: É como se fossem irmãos!"
+  },
+  "MossdeepCity_Gym_Text_TateAndLizaPostRematch": {
+    "en": "TATE: You can knock us down,\\nbut we'll never stay down!\\pLIZA: Because the two of us,\\nwe always support each other!",
+    "pt": "Tate: Você pode nos derrubar, mas\\nnunca vamos ficar no chão!\\pLiza: Porque nós dois sempre\\napoiamos um ao outro!"
+  },
+  "MossdeepCity_Gym_Text_TateAndLizaRematchNeedTwoMons": {
+    "en": "TATE: You're back again…\\nLIZA: You're back again…\\pTATE: To give us a rematch.\\nLIZA: To give us a rematch.\\pTATE: But…\\nLIZA: For our match…\\pTATE: You brought just one POKéMON!\\nLIZA: You brought just one POKéMON!\\pTATE: We need you to bring at least…\\nLIZA: Two POKéMON when you come back.",
+    "pt": "Tate: Você voltou de novo…\\nLiza: Você voltou de novo…\\pTate: Para nos dar uma revanche.\\nLiza: Para nos dar uma revanche.\\pTate: Mas…\\nLiza: Para a nossa partida…\\pTate: Você trouxe só um Pokémon!\\nLiza: Você trouxe só um Pokémon!\\pTate: Precisamos que traga\\npelo menos…\\lLiza: Dois Pokémon quando voltar."
+  },
+  "MossdeepCity_House1_Text_HmmYourPokemon": {
+    "en": "Hmm!\\nYour {STR_VAR_1}…",
+    "pt": "Hum! O seu {STR_VAR_1}…"
+  },
+  "MossdeepCity_House1_Text_ItLikesXPokeblocks": {
+    "en": "It likes {STR_VAR_1}S,\\ndoesn't it?\\pNo, I'm positive of it! It definitely\\nlikes {STR_VAR_1}S!",
+    "pt": "Ele gosta de {STR_VAR_1}, não gosta?\\pNão, eu tenho certeza! Ele gosta\\nde {STR_VAR_1}, sem dúvida!"
+  },
+  "MossdeepCity_House1_Text_DoesntLikeOrDislikePokeblocks": {
+    "en": "It doesn't appear to like or dislike\\nany {POKEBLOCK}S.",
+    "pt": "Parece que ele não gosta nem\\ndesgosta de nenhum {POKEBLOCK}."
+  },
+  "MossdeepCity_House1_Text_HusbandCanTellPokeblockMonLikes": {
+    "en": "My husband can tell what kind of\\n{POKEBLOCK}S a POKéMON likes at a glance.",
+    "pt": "O meu marido sabe de que tipo\\nde {POKEBLOCK} um Pokémon\\lgosta só de olhar."
+  },
+  "MossdeepCity_House2_Text_SisterMailsBoyfriendInFortree": {
+    "en": "My little sister exchanges MAIL with\\nher boyfriend in FORTREE.\\pI don't envy her one bit at all.",
+    "pt": "A minha irmãzinha troca cartas com\\no namorado dela em Fortree.\\pNão tenho nem um pouquinho\\nde inveja."
+  },
+  "MossdeepCity_House2_Text_PokemonCarriesMailBackAndForth": {
+    "en": "Even though I can't see my friend in\\nFORTREE, my POKéMON carries MAIL\\lback and forth for us.\\pI'm not lonesome, even though we're\\napart.",
+    "pt": "Mesmo sem poder ver a pessoa de quem\\neu gosto em Fortree, o meu Pokémon\\lleva e traz as nossas cartas.\\pEu não me sinto sozinha, mesmo\\ncom a distância."
+  },
+  "MossdeepCity_House2_Text_Wingull": {
+    "en": "WINGULL: Pihyoh!",
+    "pt": "Wingull: Pihyoh!"
+  },
+  "MossdeepCity_House3_Text_YouWantSuperRod": {
+    "en": "Hey there, TRAINER!\\nA SUPER ROD really is super!\\pSay all you want, but this baby can\\ncatch POKéMON off the seafloor!\\pWhat do you think?\\nYou want it, don't you?",
+    "pt": "E aí, Treinador! Uma Super\\nRod é mesmo super!\\pDigam o que quiserem, mas\\nesta belezinha pega Pokémon\\ldo fundo do mar!\\pO que você acha? Você\\nquer, não quer?"
+  },
+  "MossdeepCity_House3_Text_SuperRodIsSuper": {
+    "en": "You bet, you bet!\\nAfter all, a SUPER ROD is really super!",
+    "pt": "Pode apostar, pode apostar! Afinal,\\numa Super Rod é super mesmo!"
+  },
+  "MossdeepCity_House3_Text_TryDroppingRodInWater": {
+    "en": "If there's any water, try dropping in\\nyour ROD and see what bites!",
+    "pt": "Onde tiver água, jogue a vara e\\nveja o que morde a isca!"
+  },
+  "MossdeepCity_House3_Text_DontYouLikeToFish": {
+    "en": "Hunh?\\nDon't you like to fish?",
+    "pt": "Hã? Você não gosta de pescar?"
+  },
+  "MossdeepCity_House3_Text_GoAfterSeafloorPokemon": {
+    "en": "Go after the seafloor POKéMON with\\nyour SUPER ROD.",
+    "pt": "Vá atrás dos Pokémon do fundo do\\nmar com a sua Super Rod."
+  },
+  "MossdeepCity_House4_Text_BrotherLikesToFindBases": {
+    "en": "My little brother says he likes to go\\nfind people's SECRET BASES.",
+    "pt": "O meu irmãozinho diz que\\ngosta de procurar as Secret\\lBases das pessoas."
+  },
+  "MossdeepCity_House4_Text_BrotherLikesToVisitBasesAndBattle": {
+    "en": "My little brother says he likes to\\nvisit people's SECRET BASES and have\\lPOKéMON battles.",
+    "pt": "O meu irmãozinho diz que gosta\\nde visitar as Secret Bases das\\lpessoas e ter batalhas Pokémon."
+  },
+  "MossdeepCity_House4_Text_YouMadeSecretBaseNearX": {
+    "en": "Was it you who made a SECRET BASE\\nnear {STR_VAR_1}?",
+    "pt": "Foi você que fez uma Secret Base\\nperto de {STR_VAR_1}?"
+  },
+  "MossdeepCity_House4_Text_MakeSecretBase": {
+    "en": "You should make a SECRET BASE\\nsomewhere. I'll go find it!",
+    "pt": "Você devia fazer uma Secret Base\\nem algum lugar. Eu vou lá achar!"
+  },
+  "MossdeepCity_House4_Text_Skitty": {
+    "en": "SKITTY: Miyaan?",
+    "pt": "Skitty: Miyaan?"
+  },
+  "MossdeepCity_Mart_Text_ReviveIsFantastic": {
+    "en": "REVIVE is fantastic!\\pGive it to a fainted POKéMON,\\nand the POKéMON will arise.\\pBut be careful, REVIVE doesn't restore\\nthe used-up PP of moves.",
+    "pt": "O Revive é fantástico!\\pDê a um Pokémon desmaiado,\\ne ele se levanta.\\pMas cuidado: o Revive não recupera\\nos PP já usados dos golpes."
+  },
+  "MossdeepCity_Mart_Text_MaxRepelLastsLongest": {
+    "en": "MAX REPEL keeps all weak POKéMON away.\\pOut of all the REPEL sprays, it lasts\\nthe longest.",
+    "pt": "O Max Repel afasta todos os\\nPokémon fracos.\\pDe todos os Repel, é o\\nque dura mais."
+  },
+  "MossdeepCity_Mart_Text_NetAndDiveBallsRare": {
+    "en": "The NET and DIVE BALLS are rare POKé\\nBALLS that are only made in MOSSDEEP.\\pA NET BALL is effective against\\nBUG-type and WATER-type POKéMON.\\pA DIVE BALL works best on POKéMON\\nat the bottom of the sea.",
+    "pt": "A Net Ball e a Dive Ball são Poké\\nBalls raras, feitas só em Mossdeep.\\pA Net Ball funciona bem com Pokémon\\ndos tipos Inseto e Água.\\pA Dive Ball funciona melhor com\\nPokémon do fundo do mar."
+  },
+  "MossdeepCity_PokemonCenter_1F_Text_GymLeaderDuoFormidable": {
+    "en": "The GYM LEADERS in this town are\\na formidable duo.\\pTheir combination attacks are, like,\\nexcellent and wow!",
+    "pt": "Os Líderes do Ginásio desta cidade\\nsão uma dupla formidável.\\pOs ataques combinados deles são,\\ntipo, excelentes, uau!"
+  },
+  "MossdeepCity_PokemonCenter_1F_Text_AbilitiesMightChangeMoves": {
+    "en": "Depending on the special abilities of\\nPOKéMON, some moves might change\\lor not work at all.",
+    "pt": "Dependendo da habilidade especial\\ndo Pokémon, alguns golpes podem\\lmudar ou nem funcionar."
+  },
+  "MossdeepCity_PokemonCenter_2F_Text_Woman5": {
+    "en": "If I win a whole lot of link battles\\nand show everyone how good I am,\\lI might get a fan following!",
+    "pt": "Se eu ganhar um montão de\\nbatalhas por conexão e mostrar\\la todos como sou boa, posso\\laté ganhar um fã-clube!"
+  },
+  "MossdeepCity_StevensHouse_Text_YouveEarnedHMDive": {
+    "en": "STEVEN: {PLAYER}{KUN}…\\pAs you can see, there's not much here,\\nbut this is my home.\\pThank you for all that you've done.\\pThis is my token of appreciation.\\nIt's the HIDDEN MACHINE DIVE.\\pNo need to be shy--you've earned\\nthis HM.",
+    "pt": "Steven: {PLAYER}{KUN}…\\pComo pode ver, não tem muita coisa\\naqui, mas esta é a minha casa.\\pObrigado por tudo o que você fez.\\pEsta é uma prova da minha gratidão.\\nÉ a Máquina Oculta Dive.\\pNão precisa ter vergonha:\\nvocê mereceu esta HM."
+  },
+  "MossdeepCity_StevensHouse_Text_ExplainDive": {
+    "en": "STEVEN: While you're using SURF, you\\nshould notice dark patches of water.\\pUse DIVE if you come to deep water\\nlike it. You'll drop to the seafloor.\\pWhen you want to come back up, use\\nDIVE again.\\pIn some places, it won't be possible\\nfor you to surface, though.",
+    "pt": "Steven: Quando estiver usando\\no Surf, repare nas manchas\\lescuras na água.\\pUse Dive se chegar a uma água\\nfunda assim. Você vai descer\\laté o fundo do mar.\\pQuando quiser voltar à superfície,\\nuse Dive de novo.\\pMas, em alguns lugares, não\\nvai dar para subir."
+  },
+  "MossdeepCity_StevensHouse_Text_UnderwateCavernBetweenMossdeepSootopolis": {
+    "en": "STEVEN: Apparently, there's an\\nunderwater cavern between\\lMOSSDEEP and SOOTOPOLIS.\\pYou know, the one that CAPT. STERN\\nfound in his submarine.",
+    "pt": "Steven: Parece que existe\\numa caverna submarina entre\\lMossdeep e Sootopolis.\\pSabe, aquela que o Capt. Stern\\nachou com o submarino dele."
+  },
+  "MossdeepCity_StevensHouse_Text_TakeBallContainingBeldum": {
+    "en": "{PLAYER} checked the POKé BALL.\\pIt contained the POKéMON\\nBELDUM.\\pTake the POKé BALL?",
+    "pt": "{PLAYER} examinou a Poké Ball.\\pDentro dela estava o Pokémon Beldum.\\pQuer pegar a Poké Ball?"
+  },
+  "MossdeepCity_StevensHouse_Text_ObtainedBeldum": {
+    "en": "{PLAYER} obtained a BELDUM.",
+    "pt": "{PLAYER} recebeu um Beldum."
+  },
+  "MossdeepCity_StevensHouse_Text_NoSpaceForAnotherMon": {
+    "en": "There is no space for another POKéMON.",
+    "pt": "Não há espaço para mais um Pokémon."
+  },
+  "MossdeepCity_StevensHouse_Text_LeftPokeBallWhereItWas": {
+    "en": "{PLAYER} left the POKé BALL where\\nit was.",
+    "pt": "{PLAYER} deixou a Poké Ball\\nonde estava."
+  },
+  "MossdeepCity_StevensHouse_Text_LetterFromSteven": {
+    "en": "It's a letter.\\p… … … … … …\\pTo {PLAYER}{KUN}…\\pI've decided to do a little soul-\\nsearching and train on the road.\\pI don't plan to return home for some\\ntime.\\pI have a favor to ask of you.\\pI want you to take the POKé BALL on\\nthe desk.\\pInside it is a BELDUM, my favorite\\nPOKéMON.\\pI'm counting on you.\\pMay our paths cross someday.\\pSTEVEN STONE",
+    "pt": "É uma carta.\\p… … … … … …\\pPara {PLAYER}{KUN}…\\pDecidi viajar para treinar e\\nrefletir um pouco sobre mim mesmo.\\pNão pretendo voltar para casa\\npor um bom tempo.\\pTenho um favor para te pedir.\\pQuero que você fique com a Poké\\nBall que está na mesa.\\pDentro dela está um Beldum, o\\nmeu Pokémon favorito.\\pConto com você.\\pQue os nossos caminhos se\\ncruzem um dia.\\pSteven Stone"
+  },
+  "MossdeepCity_StevensHouse_Text_CollectionOfRareRocks": {
+    "en": "It's a collection of rare rocks and\\nstones assembled by STEVEN.",
+    "pt": "É uma coleção de pedras e rochas\\nraras reunida pelo Steven."
+  }
+}

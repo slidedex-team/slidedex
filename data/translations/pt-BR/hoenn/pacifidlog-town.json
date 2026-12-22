@@ -1,0 +1,138 @@
+{
+  "PacifidlogTown_Text_FastRunningCurrent": {
+    "en": "The sea between PACIFIDLOG and\\nSLATEPORT has a fast-running tide.\\pIf you decide to SURF, you could end\\nup swept away somewhere else.",
+    "pt": "O mar entre Pacifidlog e Slateport\\ntem uma correnteza muito rápida.\\pSe você resolver usar Surf, pode\\nacabar indo parar em outro lugar."
+  },
+  "PacifidlogTown_Text_NeatHousesOnWater": {
+    "en": "See, isn't it neat?\\nThese houses are on water!\\pI was born here!",
+    "pt": "Olha, não é legal?\\nEstas casas ficam em cima da água!\\pEu nasci aqui!"
+  },
+  "PacifidlogTown_Text_SkyPillarTooScary": {
+    "en": "The SKY PILLAR?\\p…Oh, you must mean that tall, tall\\ntower a little further out.\\pIf you asked me, I wouldn't climb it.\\nIt's too scary to get up that high.\\pLife at sea level in PACIFIDLOG,\\nthat suits me fine.",
+    "pt": "A Sky Pillar?\\p…Ah, você deve estar falando daquela\\ntorre bem alta mais para lá.\\pSe quer saber, eu não subiria nela.\\nÉ assustador demais ir tão alto.\\pA vida no nível do mar, aqui em\\nPacifidlog, está ótima para mim."
+  },
+  "PacifidlogTown_Text_TownSign": {
+    "en": "PACIFIDLOG TOWN\\p“Where the morning sun smiles upon\\nthe waters.”",
+    "pt": "Pacifidlog Town\\p\"Onde o sol da manhã sorri sobre as\\náguas.\""
+  },
+  "PacifidlogTown_House1_Text_RegiStory": {
+    "en": "In the HOENN region, there are three\\nPOKéMON that represent the power of\\lrock, ice, and steel.\\pEach of them is said to hide away deep\\ninside caves.\\pThat's the story I heard when I was\\njust a little kid.",
+    "pt": "Na região de Hoenn, existem três\\nPokémon que representam o poder da\\lpedra, do gelo e do aço.\\pDizem que cada um deles se esconde\\nbem no fundo de uma caverna.\\pFoi a história que eu ouvi quando\\nera bem pequeno."
+  },
+  "PacifidlogTown_House1_Text_SixDotsOpenThreeDoors": {
+    "en": "“Six dots open three doors.”\\pGrandpa used to say that, but I don't\\nknow what he meant.",
+    "pt": "\"Seis pontos abrem três portas.\"\\pO vovô vivia dizendo isso, mas eu\\nnão sei o que ele queria dizer."
+  },
+  "PacifidlogTown_House2_Text_ChairmansYoungerBrotherOnVacation": {
+    "en": "Er-hem!\\pI am the POKéMON FAN CLUB's most\\nimportant person, the CHAIRMAN's\\lyounger brother.\\pI'm here enjoying my vacation with\\nPOKéMON, yes, indeed.",
+    "pt": "Aham!\\pEu sou o irmão mais novo do\\nPresidente, a pessoa mais importante\\ldo Fã-Clube Pokémon.\\pEstou aqui aproveitando as férias\\ncom os Pokémon, sim, senhor."
+  },
+  "PacifidlogTown_House2_Text_AhYourPokemon": {
+    "en": "Ah!\\nYour POKéMON…",
+    "pt": "Ah!\\nO seu Pokémon…"
+  },
+  "PacifidlogTown_House2_Text_AdoringPokemonTakeThis": {
+    "en": "It clearly likes you very much.\\pA POKéMON that adoring and adorable\\ndeserves a TM like this, no?",
+    "pt": "Dá para ver que ele gosta muito de\\nvocê.\\pUm Pokémon tão carinhoso e adorável\\nmerece uma TM como esta, não é?"
+  },
+  "PacifidlogTown_House2_Text_PutInSomeMoreEffort": {
+    "en": "Hmm…\\nIt's not bad, but it's also not good.\\pYou, as the TRAINER, need to put in\\nsome more effort.",
+    "pt": "Hmm…\\nNão está ruim, mas também não está\\lbom.\\pVocê, que é quem treina, precisa se\\nesforçar um pouco mais."
+  },
+  "PacifidlogTown_House2_Text_ViciousPokemonTakeThis": {
+    "en": "It has a vicious look to it.\\pA frightening POKéMON like that\\ndeserves a TM like this.",
+    "pt": "Ele tem uma cara de mau.\\pUm Pokémon assustador assim merece\\numa TM como esta."
+  },
+  "PacifidlogTown_House2_Text_ExplainReturnFrustration": {
+    "en": "If a POKéMON likes you a lot, RETURN's\\npower is enhanced.\\pIf it doesn't like you, FRUSTRATION's\\npower goes up.",
+    "pt": "Se um Pokémon gosta muito de você, o\\npoder de Return aumenta.\\pSe ele não gosta de você, é o poder\\nde Frustration que sobe."
+  },
+  "PacifidlogTown_House2_Text_GetGoodTMInXDays": {
+    "en": "Oh, yes. In about {STR_VAR_1} or so days,\\nI should be getting a good TM or two.\\pYou should come see me then.\\nI'll give you a TM that's suitable for\\lyour POKéMON.",
+    "pt": "Ah, é. Daqui a uns {STR_VAR_1} dias,\\ndevo receber uma ou duas TMs boas.\\pVenha me ver quando chegar a hora.\\nVou te dar uma TM que combine com o\\lseu Pokémon."
+  },
+  "PacifidlogTown_House2_Text_Rurii": {
+    "en": "AZURILL: Rurii.",
+    "pt": "Azurill: Rurii."
+  },
+  "PacifidlogTown_House2_Text_VeryFriendlyWithTrainer": {
+    "en": "It appears to be very friendly with the\\nTRAINER.",
+    "pt": "Ele parece se dar muito bem com o\\nseu Treinador."
+  },
+  "PacifidlogTown_House2_Text_Rururi": {
+    "en": "AZURILL: Rururi!",
+    "pt": "Azurill: Rururi!"
+  },
+  "PacifidlogTown_House2_Text_DoesntLikeTrainerVeryMuch": {
+    "en": "It doesn't appear to like the TRAINER\\nvery much.",
+    "pt": "Ele parece não gostar muito do seu\\nTreinador."
+  },
+  "PacifidlogTown_House3_Text_WillingToTradeIt": {
+    "en": "Check out this {STR_VAR_2}!\\pIt's the {STR_VAR_2} that I caught\\nyesterday to celebrate my birthday!\\pOh, I can see that you want it!\\nAfter all, it's priceless!\\pI'll tell you what. I might be willing\\nto trade it for a {STR_VAR_1}.",
+    "pt": "Dá uma olhada neste {STR_VAR_2}!\\pÉ o {STR_VAR_2} que eu peguei ontem\\npara comemorar o meu aniversário!\\pAh, já vi que você quer ele!\\nTambém, ele não tem preço!\\pVamos fazer assim. Talvez eu aceite\\ntrocá-lo por um {STR_VAR_1}."
+  },
+  "PacifidlogTown_House3_Text_ItsSubtlyDifferentThankYou": {
+    "en": "Oh, so this is a {STR_VAR_1}?\\pIt's sort of like a {STR_VAR_2},\\nand yet it's subtly different.\\pThank you!",
+    "pt": "Ah, então este é um {STR_VAR_1}?\\pEle lembra um {STR_VAR_2}, mas tem\\nalguma coisa diferente.\\pObrigado!"
+  },
+  "PacifidlogTown_House3_Text_WontAcceptAnyLessThanRealMon": {
+    "en": "No, no, no! I won't accept any\\nless than a real {STR_VAR_1}!",
+    "pt": "Não, não, não! Não aceito nada menos\\nque um {STR_VAR_1} de verdade!"
+  },
+  "PacifidlogTown_House3_Text_NotDesperateOrAnything": {
+    "en": "Oh, so you're not going to go through\\nwith this?\\pThat's cool. I'm not desperate to make\\na trade or anything.",
+    "pt": "Ah, então você não vai querer\\ntrocar?\\pTudo bem. Também não estou\\ndesesperado para trocar nem nada."
+  },
+  "PacifidlogTown_House3_Text_ReallyWantedToGetBagon": {
+    "en": "I know I could go looking for one\\non my own, but…\\pBut I really wanted to get a BAGON\\nthat another TRAINER caught…",
+    "pt": "Eu sei que poderia sair procurando\\num sozinho, mas…\\pMas eu queria muito um Bagon que\\noutro Treinador tivesse pegado…"
+  },
+  "PacifidlogTown_House3_Text_IsThatAPokedex": {
+    "en": "Is that a POKéDEX?\\pDid you get to meet a lot of different\\nPOKéMON?\\pI wish I was like you.",
+    "pt": "Isso é uma Pokédex?\\pVocê já conheceu um monte de Pokémon\\ndiferentes?\\pQueria ser como você."
+  },
+  "PacifidlogTown_House4_Text_PeopleSawHighFlyingPokemon": {
+    "en": "People were saying they saw a POKéMON\\nflying high above HOENN.\\pIs it flying around all the time?\\nDoesn't it need to rest somewhere?",
+    "pt": "Umas pessoas disseram que viram um\\nPokémon voando bem alto sobre Hoenn.\\pSerá que ele fica voando o tempo\\ntodo?\\lEle não precisa descansar em algum\\llugar?"
+  },
+  "PacifidlogTown_House4_Text_SkyPokemon": {
+    "en": "A sky POKéMON!\\nA sky POKéMON!",
+    "pt": "Um Pokémon do céu!\\nUm Pokémon do céu!"
+  },
+  "PacifidlogTown_House4_Text_WhereDidYouComeFrom": {
+    "en": "Where did you come from?",
+    "pt": "De onde você veio?"
+  },
+  "PacifidlogTown_House4_Text_YesTown": {
+    "en": "Yes?\\nYES TOWN?\\pI've never heard of a place like that.",
+    "pt": "Sim?\\nCidade Sim?\\pNunca ouvi falar de um lugar assim."
+  },
+  "PacifidlogTown_House4_Text_YouHaveToComeFromSomewhere": {
+    "en": "No? That doesn't make any sense.\\nYou have to come from somewhere.\\pOh! Wait! You're not going to say you\\nwere born at the bottom of the sea?",
+    "pt": "Não? Isso não faz sentido nenhum.\\nVocê tem que ter vindo de algum\\llugar.\\pAh! Espera! Você não vai dizer que\\nnasceu no fundo do mar, vai?"
+  },
+  "PacifidlogTown_House5_Text_CantSeeMirageIslandToday": {
+    "en": "I can't see MIRAGE ISLAND today…",
+    "pt": "Hoje não dá para ver a Mirage\\nIsland…"
+  },
+  "PacifidlogTown_House5_Text_CanSeeMirageIslandToday": {
+    "en": "Oh! Oh my!\\nI can see MIRAGE ISLAND today!",
+    "pt": "Oh! Minha nossa!\\nHoje dá para ver a Mirage Island!"
+  },
+  "PacifidlogTown_House5_Text_MirageIslandAppearDependingOnWeather": {
+    "en": "MIRAGE ISLAND…\\pIt must become visible and invisible\\ndepending on the weather conditions\\lthat make mirages appear.\\pOr is it really appearing and\\ndisappearing?",
+    "pt": "A Mirage Island…\\pEla deve aparecer e sumir conforme\\nas condições do tempo que formam\\lmiragens.\\pOu será que ela aparece e desaparece\\nde verdade?"
+  },
+  "PacifidlogTown_PokemonCenter_1F_Text_WhatColorTrainerCard": {
+    "en": "What color is your TRAINER CARD?\\nMine's copper!",
+    "pt": "De que cor é o seu Cartão de\\nTreinador?\\lO meu é de cobre!"
+  },
+  "PacifidlogTown_PokemonCenter_1F_Text_OnColonyOfCorsola": {
+    "en": "PACIFIDLOG TOWN floats on top of\\na colony of CORSOLA.\\pIf I told you that, would you believe\\nme?",
+    "pt": "Pacifidlog Town flutua em cima de\\numa colônia de Corsola.\\pSe eu te contasse isso, você\\nacreditaria?"
+  },
+  "PacifidlogTown_PokemonCenter_1F_Text_AncestorsLivedOnBoats": {
+    "en": "The ancestors of the people in\\nPACIFIDLOG were said to have been\\lborn on boats and then lived and died \\laboard them.\\pI understand that they lived that way\\nbecause they were searching for\\lsomething.",
+    "pt": "Dizem que os antepassados do povo de\\nPacifidlog nasciam em barcos e\\lviviam e morriam a bordo deles.\\pPelo que sei, eles viviam assim\\nporque estavam procurando alguma\\lcoisa."
+  }
+}

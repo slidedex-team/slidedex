@@ -1,0 +1,154 @@
+{
+  "gTest_MissedTurn": {
+    "en": "Missed turn",
+    "pt": "Perdeu a vez"
+  },
+  "gText_LinkStandby4": {
+    "en": "Link standby!",
+    "pt": "Aguardando a conexão!"
+  },
+  "gText_WinnerIsPlayersMonCongrats": {
+    "en": "The winner is {STR_VAR_1}'s {STR_VAR_2}!\\nCongratulations!",
+    "pt": "Quem venceu foi {STR_VAR_2}, de\\n{STR_VAR_1}!\\lParabéns!"
+  },
+  "gText_WinnerIsPlayersMon": {
+    "en": "The winner is {STR_VAR_1}'s {STR_VAR_2}!{PAUSE_UNTIL_PRESS}",
+    "pt": "Quem venceu foi {STR_VAR_2}, de\\n{STR_VAR_1}!{PAUSE_UNTIL_PRESS}"
+  },
+  "gText_PrimaryJudgingNumX": {
+    "en": "Primary judging: No. {STR_VAR_1}{PAUSE_UNTIL_PRESS}",
+    "pt": "Primeira avaliação: nº {STR_VAR_1}{PAUSE_UNTIL_PRESS}"
+  },
+  "gText_SecondaryJudgingNumX": {
+    "en": "Secondary judging: No. {STR_VAR_1}{PAUSE_UNTIL_PRESS}",
+    "pt": "Segunda avaliação: nº {STR_VAR_1}{PAUSE_UNTIL_PRESS}"
+  },
+  "gText_SetEventNumX": {
+    "en": "Set event: No. {STR_VAR_1}{PAUSE_UNTIL_PRESS}",
+    "pt": "Evento definido: nº {STR_VAR_1}{PAUSE_UNTIL_PRESS}"
+  },
+  "gText_MoveUsedMostOften": {
+    "en": "The move used most often:\\n{STR_VAR_1}{PAUSE_UNTIL_PRESS}",
+    "pt": "O golpe mais usado:\\n{STR_VAR_1}{PAUSE_UNTIL_PRESS}"
+  },
+  "gText_MostImpressiveMon": {
+    "en": "The most impressive POKéMON:\\n{STR_VAR_1}'s {STR_VAR_2}{PAUSE_UNTIL_PRESS}",
+    "pt": "O Pokémon mais impressionante:\\n{STR_VAR_2}, de {STR_VAR_1}{PAUSE_UNTIL_PRESS}"
+  },
+  "gText_SetEventNumX2": {
+    "en": "Set event: No. {STR_VAR_1}{PAUSE_UNTIL_PRESS}",
+    "pt": "Evento definido: nº {STR_VAR_1}{PAUSE_UNTIL_PRESS}"
+  },
+  "gText_LinkTVProgramWillNotBeMadeTrainerLost": {
+    "en": "A link TV program will not be made\\nbecause the TRAINER lost.{PAUSE_UNTIL_PRESS}",
+    "pt": "O programa de TV da conexão não será\\nfeito porque o Treinador perdeu.{PAUSE_UNTIL_PRESS}"
+  },
+  "gContestHallPaintingCaption": {
+    "en": "{STR_VAR_1}\\n{STR_VAR_2}'s {STR_VAR_3}",
+    "pt": "{STR_VAR_1}\\n{STR_VAR_3}, de {STR_VAR_2}"
+  },
+  "gContestPaintingContest": {
+    "en": "CONTEST",
+    "pt": "CONCURSO"
+  },
+  "gContestRankNormal": {
+    "en": "NORMAL RANK",
+    "pt": "NORMAL RANK"
+  },
+  "gContestRankSuper": {
+    "en": "SUPER RANK",
+    "pt": "SUPER RANK"
+  },
+  "gContestRankHyper": {
+    "en": "HYPER RANK",
+    "pt": "HYPER RANK"
+  },
+  "gContestRankMaster": {
+    "en": "MASTER RANK",
+    "pt": "MASTER RANK"
+  },
+  "gContestLink": {
+    "en": "LINK",
+    "pt": "LINK"
+  },
+  "gContestCoolness": {
+    "en": "COOLNESS",
+    "pt": "ESTILO"
+  },
+  "gContestBeauty": {
+    "en": "BEAUTY",
+    "pt": "BELEZA"
+  },
+  "gContestCuteness": {
+    "en": "CUTENESS",
+    "pt": "FOFURA"
+  },
+  "gContestSmartness": {
+    "en": "SMARTNESS",
+    "pt": "INTELIGÊNCIA"
+  },
+  "gContestToughness": {
+    "en": "TOUGHNESS",
+    "pt": "FORÇA"
+  },
+  "gContestPaintingCool1": {
+    "en": "Nonstop supercool--\\nthe inestimable {STR_VAR_1}",
+    "pt": "Superestiloso sem parar:\\no inestimável {STR_VAR_1}"
+  },
+  "gContestPaintingCool2": {
+    "en": "Hey, there!\\nThe good-looking POKéMON {STR_VAR_1}",
+    "pt": "E aí!\\nO Pokémon boa-pinta {STR_VAR_1}"
+  },
+  "gContestPaintingCool3": {
+    "en": "The marvelous, wonderful, and\\nvery great {STR_VAR_1}",
+    "pt": "O magnífico, maravilhoso e grandioso\\n{STR_VAR_1}"
+  },
+  "gContestPaintingBeauty1": {
+    "en": "This century's last Venus--\\nthe beautiful {STR_VAR_1}",
+    "pt": "A última Vênus deste século:\\na beleza de {STR_VAR_1}"
+  },
+  "gContestPaintingBeauty2": {
+    "en": "{STR_VAR_1}'s dazzling,\\nglittering smile",
+    "pt": "O sorriso deslumbrante e cintilante\\nde {STR_VAR_1}"
+  },
+  "gContestPaintingBeauty3": {
+    "en": "POKéMON CENTER's super idol--\\nthe incomparable {STR_VAR_1}",
+    "pt": "O superídolo do Centro Pokémon:\\no incomparável {STR_VAR_1}"
+  },
+  "gContestPaintingCute1": {
+    "en": "The lovely and sweet {STR_VAR_1}",
+    "pt": "O doce e adorável {STR_VAR_1}"
+  },
+  "gContestPaintingCute2": {
+    "en": "The pretty {STR_VAR_1}'s\\nwinning portrait",
+    "pt": "O retrato da vitória do lindo\\n{STR_VAR_1}"
+  },
+  "gContestPaintingCute3": {
+    "en": "Give us a wink!\\nThe cutie POKéMON {STR_VAR_1}",
+    "pt": "Dê uma piscadinha!\\nO fofíssimo Pokémon {STR_VAR_1}"
+  },
+  "gContestPaintingSmart1": {
+    "en": "The smartness maestro--\\nthe wise POKéMON {STR_VAR_1}",
+    "pt": "O maestro da inteligência:\\no sábio Pokémon {STR_VAR_1}"
+  },
+  "gContestPaintingSmart2": {
+    "en": "{STR_VAR_1}--the one chosen\\nabove all POKéMON",
+    "pt": "{STR_VAR_1}: o escolhido acima de todos\\nos Pokémon"
+  },
+  "gContestPaintingSmart3": {
+    "en": "The excellent {STR_VAR_1}'s\\nmoment of elegance",
+    "pt": "O momento de elegância do excelente\\n{STR_VAR_1}"
+  },
+  "gContestPaintingTough1": {
+    "en": "The powerfully muscular\\nspeedster {STR_VAR_1}",
+    "pt": "O velocista de músculos poderosos\\n{STR_VAR_1}"
+  },
+  "gContestPaintingTough2": {
+    "en": "The strong, stronger, and\\nstrongest {STR_VAR_1}",
+    "pt": "O forte, mais forte e fortíssimo\\n{STR_VAR_1}"
+  },
+  "gContestPaintingTough3": {
+    "en": "The mighty tough\\nhyper POKéMON {STR_VAR_1}",
+    "pt": "O poderoso e resistente\\nhiper-Pokémon {STR_VAR_1}"
+  }
+}

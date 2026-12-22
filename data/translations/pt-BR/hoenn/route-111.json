@@ -1,0 +1,162 @@
+{
+  "Route111_Text_BattleOurFamily": {
+    "en": "Hello! I take it you're a traveler.\\pHow's this? What do you say to taking\\non our family of four in a series of\\lPOKéMON battles?",
+    "pt": "Olá! Pelo jeito, você está viajando.\\pQue tal? O que me diz de enfrentar a\\nnossa família de quatro numa série\\lde batalhas Pokémon?"
+  },
+  "Route111_Text_IsThatSo": {
+    "en": "Is that so?\\nDrop in, if you change your mind!",
+    "pt": "É mesmo?\\nApareça se mudar de ideia!"
+  },
+  "Route111_Text_VictorIntro": {
+    "en": "That's the spirit! I like you!",
+    "pt": "Esse é o espírito! Gostei de você!"
+  },
+  "Route111_Text_VictorDefeat": {
+    "en": "Aiyah!\\nYou're a lot tougher than I expected!",
+    "pt": "Aiyah! Você é bem mais forte do que\\neu esperava!"
+  },
+  "Route111_Text_VictorPostBattle": {
+    "en": "Hey, all!\\nI've found a pretty strong TRAINER!",
+    "pt": "Ei, pessoal! Encontrei um Treinador\\nbem forte!"
+  },
+  "Route111_Text_VictoriaIntro": {
+    "en": "Oh, my goodness! Aren't you young?\\pYou must be quite the TRAINER to beat\\nmy husband, though.\\pIt's my turn to battle now!",
+    "pt": "Ai, minha nossa! Mas que idade você\\ntem?\\pPara vencer o meu marido, você deve\\nmandar muito bem como Treinador.\\pAgora é a minha vez de batalhar!"
+  },
+  "Route111_Text_VictoriaDefeat": {
+    "en": "Oh, gosh!\\nI can't get over how strong you are!",
+    "pt": "Nossa! Não acredito no quanto você é\\nforte!"
+  },
+  "Route111_Text_VictoriaPostBattle": {
+    "en": "There's a strong TRAINER here!\\nThis one's really strong!",
+    "pt": "Tem um Treinador forte aqui! Esse é\\nforte mesmo!"
+  },
+  "Route111_Text_ViviIntro": {
+    "en": "You're stronger than Mommy? Wow!\\pBut I'm strong, too!\\nReally! Honestly!",
+    "pt": "Você é mais forte que a mamãe? Uau!\\pMas eu também sou forte! Sério! De\\nverdade!"
+  },
+  "Route111_Text_ViviDefeat": {
+    "en": "Huh? Did I just lose?",
+    "pt": "Hã? Eu acabei de perder?"
+  },
+  "Route111_Text_ViviPostBattle": {
+    "en": "This stinks…\\p…Snivel… Grandma!",
+    "pt": "Que droga…\\p…Snif… Vovó!"
+  },
+  "Route111_Text_VickyIntro": {
+    "en": "How dare you make my granddaughter\\ncry!\\pFor that, I'm going to smack you!\\nPrepare to lose!",
+    "pt": "Como você ousa fazer minha neta\\nchorar!\\pPor isso, vou te dar uma lição!\\nPrepare-se pra perder!"
+  },
+  "Route111_Text_VickyDefeat": {
+    "en": "Kwah! You are strong…\\nMy granddaughter was right…",
+    "pt": "Kwah! Você é forte… Minha neta tinha\\nrazão…"
+  },
+  "Route111_Text_VickyPostBattle": {
+    "en": "If you're not in any hurry,\\nvisit with us awhile.",
+    "pt": "Se não estiver com pressa, fique um\\npouco com a gente."
+  },
+  "Route111_Text_ToughToKeepWinningUpTheRanks": {
+    "en": "If you don't raise your POKéMON some\\nmore, it could be tough to keep winning\\lup through the ranks.\\pI've heard the POKéMON LEAGUE's\\nELITE FOUR are far stronger than\\lany GYM LEADER.",
+    "pt": "Se você não treinar mais os seus\\nPokémon, pode ficar difícil\\lcontinuar vencendo lá em cima.\\pOuvi dizer que a Elite dos Quatro da\\nLiga Pokémon é muito mais forte que\\lqualquer Líder de Ginásio."
+  },
+  "Route111_Text_WinstrateFamilyDestroyedMe": {
+    "en": "I challenged the WINSTRATE family,\\nbut four matches in a row is tough\\lgoing… They destroyed me.",
+    "pt": "Eu desafiei a família Winstrate, mas\\nquatro batalhas seguidas é dureza…\\lEles acabaram comigo."
+  },
+  "Route111_Text_RouteSignMauville": {
+    "en": "ROUTE 111\\n{DOWN_ARROW} MAUVILLE CITY",
+    "pt": "Rota 111\\n{DOWN_ARROW} Mauville City"
+  },
+  "Route111_Text_WinstrateHouseSign": {
+    "en": "“Our family's hearts beat as one!”\\nTHE WINSTRATE'S HOUSE",
+    "pt": "\"Os corações da nossa família batem\\ncomo um só!\"\\lCasa dos Winstrate"
+  },
+  "Route111_Text_RouteSign112": {
+    "en": "ROUTE 111\\n{LEFT_ARROW} ROUTE 112",
+    "pt": "Rota 111\\n{LEFT_ARROW} Rota 112"
+  },
+  "Route111_Text_RouteSign113": {
+    "en": "ROUTE 111\\n{LEFT_ARROW} ROUTE 113",
+    "pt": "Rota 111\\n{LEFT_ARROW} Rota 113"
+  },
+  "Route111_Text_OldLadysRestStopSign": {
+    "en": "OLD LADY'S REST STOP\\n“Come in and rest your tired bones.”",
+    "pt": "Old Lady's Rest Stop\\n\"Entre e descanse os ossos\\lcansados.\""
+  },
+  "Route111_Text_TrainerTipsSpAtkSpDef": {
+    "en": "TRAINER TIPS\\pOne of the indicators of a POKéMON's\\npowerfulness is SP. ATK. It stands for\\l“SPECIAL ATTACK.”\\pLikewise, SP. DEF stands for “SPECIAL\\nDEFENSE.”",
+    "pt": "Dicas de Treinador\\pUm dos sinais da força de um Pokémon\\né o At. Esp., que quer dizer \"Ataque\\lEspecial\".\\pDa mesma forma, Def. Esp. quer dizer\\n\"Defesa Especial\"."
+  },
+  "Route111_Text_ShouldBeMirageTowerAroundHere": {
+    "en": "There should be a tower made of sand\\naround here somewhere.\\pBut for some reason, it can be seen\\nsometimes, and sometimes not.\\pThat's why I call it the MIRAGE TOWER.",
+    "pt": "Devia ter uma torre feita de areia\\nem algum lugar por aqui.\\pMas, por algum motivo, às vezes dá\\npara vê-la, e às vezes não.\\pÉ por isso que eu a chamo de Mirage\\nTower."
+  },
+  "Route111_Text_MirageTowerClearlyVisible": {
+    "en": "I see it!\\nThe tower of sand!\\pThe sand tower they called a mirage\\nis clearly visible!\\pBut it looks so fragile…\\nIt could crumble away anytime…\\pI want to go inside it, but I can't\\nget my courage up for it…",
+    "pt": "Estou vendo!\\nA torre de areia!\\pA torre de areia que chamavam de\\nmiragem está bem visível!\\pMas ela parece tão frágil…\\nPode desmoronar a qualquer momento…\\pQuero entrar nela, mas não consigo\\ncriar coragem…"
+  },
+  "Route111_Text_ThatWasShockingSandRainedDown": {
+    "en": "Whoa…\\nThat was shocking.\\pSand rained down in chunks all of\\na sudden.\\pWhat was it like inside?\\nWere there sandy ghosts and such?",
+    "pt": "Nossa…\\nQue susto.\\pDe repente choveram blocos de areia.\\pComo era lá dentro?\\nTinha fantasmas de areia e coisas\\lassim?"
+  },
+  "Route111_Text_MirageTowerHasntBeenSeenSince": {
+    "en": "Since I spoke to you, the tower of sand\\nhasn't been seen.\\pPerhaps it really was\\nthe MIRAGE TOWER…",
+    "pt": "Desde que falei com você, a torre de\\nareia nunca mais foi vista.\\pTalvez fosse mesmo a Mirage Tower…"
+  },
+  "Route111_Text_ClawFossilDisappeared": {
+    "en": "The CLAW FOSSIL disappeared into\\nthe sand…",
+    "pt": "O Claw Fossil sumiu na areia…"
+  },
+  "Route111_Text_RootFossilDisappeared": {
+    "en": "The ROOT FOSSIL disappeared into\\nthe sand…",
+    "pt": "O Root Fossil sumiu na areia…"
+  },
+  "Route111_Text_MauvilleUncleToldMeToTakeRockSmash": {
+    "en": "Oh, no!\\pMy uncle in MAUVILLE told me to take\\nROCK SMASH with me if I was going to\\lROUTE 111!\\pMy uncle? He lives across from\\nthe bike shop in MAUVILLE.",
+    "pt": "Ah, não!\\pO meu tio de Mauville me disse para\\nlevar Rock Smash comigo se eu fosse\\lpara a Rota 111!\\pO meu tio? Ele mora em frente à loja\\nde bicicletas de Mauville."
+  },
+  "Route111_Text_TrainerHillSign": {
+    "en": "{RIGHT_ARROW} TRAINER HILL ENTRANCE\\p“Scale the heights, you hot-blooded\\nTRAINERS!”",
+    "pt": "{RIGHT_ARROW} Entrada da Trainer Hill\\p\"Cheguem ao topo, Treinadores de\\nsangue quente!\""
+  },
+  "Route111_OldLadysRestStop_Text_RestUpHere": {
+    "en": "Oh, dear, dear.\\nAren't your POKéMON exhausted?\\pIf you'd like, rest up here.\\nThat's a fine idea! You should do that.",
+    "pt": "Ai, ai, ai.\\nOs seus Pokémon não estão exaustos?\\pSe quiser, descanse aqui.\\nQue ótima ideia! Você devia mesmo."
+  },
+  "Route111_OldLadysRestStop_Text_TakeYourTimeRestUp": {
+    "en": "That's right.\\nTake your time and rest up!",
+    "pt": "Isso mesmo.\\nDescanse sem pressa!"
+  },
+  "Route111_OldLadysRestStop_Text_StillTiredTakeAnotherRest": {
+    "en": "Oh, dear, dear.\\nAre your POKéMON still tired?\\pYou should take another rest here.\\nThat's a fine idea. You should do that.",
+    "pt": "Ai, ai, ai.\\nOs seus Pokémon ainda estão\\lcansados?\\pVocê devia descansar aqui mais um\\npouco.\\lQue ótima ideia. Você devia mesmo."
+  },
+  "Route111_OldLadysRestStop_Text_DontNeedToBeShy": {
+    "en": "Is that so?\\nYou don't need to be shy about it.",
+    "pt": "É mesmo?\\nNão precisa ter vergonha."
+  },
+  "Route111_WinstrateFamilysHouse_Text_MySonIsStrongerThanYou": {
+    "en": "You're the first TRAINER I've seen who\\ndeploys POKéMON so masterfully.\\pBut, I should tell you--my son is\\nstronger than you.\\pHe even took the POKéMON LEAGUE\\nchallenge, I'll have you know.",
+    "pt": "Nunca vi alguém comandar os Pokémon\\ncom tanta maestria.\\pMas eu preciso avisar: o meu filho é\\nmais forte que você.\\pEle até foi desafiar a Liga Pokémon,\\nfique sabendo."
+  },
+  "Route111_WinstrateFamilysHouse_Text_LikeYouToHaveMachoBrace": {
+    "en": "We use this MACHO BRACE to more\\neffectively strengthen our POKéMON\\lin training.\\pSince you've beaten all of us here,\\nI don't know if you need it, but we\\lwould like you to have our MACHO BRACE.",
+    "pt": "Nós usamos este Macho Brace para\\nfortalecer melhor os nossos Pokémon\\lno treino.\\pComo você venceu todos nós, não sei\\nse vai precisar, mas gostaríamos que\\lficasse com o nosso Macho Brace."
+  },
+  "Route111_WinstrateFamilysHouse_Text_PassionateAboutBattles": {
+    "en": "When it comes to POKéMON battles,\\nwe tend to be pretty passionate.",
+    "pt": "Quando o assunto é batalha Pokémon,\\na gente se empolga bastante."
+  },
+  "Route111_WinstrateFamilysHouse_Text_StrongerFamilyMembers": {
+    "en": "Mommy is stronger than Daddy.\\pI'm stronger than Mommy.\\pAnd Grandma's stronger than me!\\pBut my big brother is even stronger\\nthan Grandma.",
+    "pt": "A mamãe é mais forte que o papai.\\pEu sou mais forte que a mamãe.\\pE a vovó é mais forte que eu!\\pMas o meu irmão mais velho é ainda\\nmais forte que a vovó."
+  },
+  "Route111_WinstrateFamilysHouse_Text_GrandsonStrong": {
+    "en": "There's no question that you're strong.\\pBut if you were to battle my grandson,\\nyou'd end up crying in frustration.\\pHe's much stronger than any TRAINER\\nour family knows.\\pHe must be challenging the POKéMON\\nLEAGUE CHAMPION by now.\\pKnowing my grandson, he could be the\\nCHAMPION already!",
+    "pt": "Não há dúvida de que você é forte.\\pMas, se enfrentasse o meu neto,\\nacabaria chorando de frustração.\\pEle é muito mais forte que qualquer\\nTreinador que a nossa família\\lconhece.\\pA esta altura, ele deve estar\\ndesafiando o Campeão da Liga\\lPokémon.\\pConhecendo o meu neto, ele já pode\\naté ser o Campeão!"
+  },
+  "Route111_WinstrateFamilysHouse_Text_GrandsonStrongShort": {
+    "en": "My grandson must be challenging the\\nPOKéMON LEAGUE CHAMPION by now.\\pKnowing my grandson, he could be the\\nCHAMPION already!",
+    "pt": "A esta altura, o meu neto deve estar\\ndesafiando o Campeão da Liga\\lPokémon.\\pConhecendo o meu neto, ele já pode\\naté ser o Campeão!"
+  }
+}

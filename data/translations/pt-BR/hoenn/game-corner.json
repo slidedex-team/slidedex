@@ -1,0 +1,54 @@
+{
+  "Roulette_Text_PlayMinimumWagerIsX": {
+    "en": "The minimum wager at this table\\nis {STR_VAR_1}. Do you want to play?",
+    "pt": "A aposta mínima nesta mesa é\\n{STR_VAR_1}. Quer jogar?"
+  },
+  "Roulette_Text_NotEnoughCoins": {
+    "en": "You don't have enough COINS.",
+    "pt": "Você não tem fichas suficientes."
+  },
+  "Roulette_Text_SpecialRateTable": {
+    "en": "Special rate table right now!",
+    "pt": "Mesa com aposta especial agora!"
+  },
+  "Roulette_Text_ControlsInstruction": {
+    "en": "Place your wager with the + Control\\nPad, then press the A Button.",
+    "pt": "Escolha onde apostar e confirme."
+  },
+  "Roulette_Text_ItsAHit": {
+    "en": "It's a hit!",
+    "pt": "Acertou!"
+  },
+  "Roulette_Text_Jackpot": {
+    "en": "Jackpot!",
+    "pt": "Jackpot!"
+  },
+  "Roulette_Text_NothingDoing": {
+    "en": "Nothing doing!",
+    "pt": "Não deu em nada!"
+  },
+  "Roulette_Text_YouveWonXCoins": {
+    "en": "You've won {STR_VAR_1} COINS!",
+    "pt": "Você ganhou {STR_VAR_1} fichas!"
+  },
+  "Roulette_Text_NoCoinsLeft": {
+    "en": "No COINS left…",
+    "pt": "Não sobrou nenhuma ficha…"
+  },
+  "Roulette_Text_KeepPlaying": {
+    "en": "Keep playing?",
+    "pt": "Continuar jogando?"
+  },
+  "Roulette_Text_BoardWillBeCleared": {
+    "en": "The ROULETTE board will be cleared.",
+    "pt": "O tabuleiro da roleta será limpo."
+  },
+  "Roulette_Text_YouDontHaveACoinCase": {
+    "en": "You don't have a COIN CASE.",
+    "pt": "Você não tem um Coin Case."
+  },
+  "Roulette_Text_CoinCaseIsFull": {
+    "en": "Your COIN CASE is full!\\nCoins can be exchanged for prizes.",
+    "pt": "O seu Coin Case está cheio!\\nDá para trocar as fichas por\\lprêmios."
+  }
+}

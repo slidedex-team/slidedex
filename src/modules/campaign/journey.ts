@@ -636,7 +636,7 @@ export function journeyPreview(host: Walker, plan: JourneyPlan): JourneyPreview 
     preview.wildSteps += wild;
     if (wild && !preview.wildMaps.includes(leg.map)) preview.wildMaps.push(leg.map);
     if (map.type === "MAP_TYPE_UNDERGROUND" && !preview.caves.includes(mapLabel(leg.map))) preview.caves.push(mapLabel(leg.map));
-    if (world.healLocations.some((location) => location.map === leg.map && /POKEMON_CENTER/.test(location.respawnMap))) {
+    if (world.healLocations.some((location) => location.map === leg.map && /POKEMON_CENTER/.test(location.respawnMap ?? ""))) {
       const label = /^MAP_ROUTE\d+$/.test(leg.map) ? mapLabel(leg.map) + " (Centro Pokémon)" : mapLabel(leg.map);
       if (!preview.centers.includes(label)) preview.centers.push(label);
     }

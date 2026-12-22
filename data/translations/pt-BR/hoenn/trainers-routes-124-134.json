@@ -1,0 +1,1130 @@
+{
+  "Route124_Text_SpencerIntro": {
+    "en": "Hey, are you lost at sea?\\pIf you can beat my POKéMON,\\nI can serve as your pilot.",
+    "pt": "Ei, você se perdeu no mar?\\pSe vencer meus Pokémon,\\nposso ser seu guia."
+  },
+  "Route124_Text_SpencerDefeat": {
+    "en": "I lost my bearings in battle!",
+    "pt": "Perdi o rumo na batalha!"
+  },
+  "Route124_Text_SpencerPostBattle": {
+    "en": "Many people lose their bearings at sea.\\pIf you're that sort, you should refer\\nto the POKéNAV's MAP.",
+    "pt": "Muita gente perde o rumo no mar.\\pSe você é desse tipo, consulte\\no Mapa do PokéNav."
+  },
+  "Route124_Text_RolandIntro": {
+    "en": "Hm! You're riding a POKéMON instead\\nof swimming yourself…\\pI am envious!",
+    "pt": "Hm! Você vai montando num\\nPokémon em vez de nadar…\\pQue inveja!"
+  },
+  "Route124_Text_RolandDefeat": {
+    "en": "Oh!\\nI can't…",
+    "pt": "Oh! Não consigo…"
+  },
+  "Route124_Text_RolandPostBattle": {
+    "en": "I'm getting chilled…\\nI've been in the water too long…\\pI wish I could ride a POKéMON like you…",
+    "pt": "Estou ficando com frio… Fiquei\\ntempo demais na água…\\pQueria poder montar num\\nPokémon como você…"
+  },
+  "Route124_Text_JennyIntro": {
+    "en": "If you just float in the sea like\\nthis, POKéMON come around to play.",
+    "pt": "Se você só ficar boiando no mar\\nassim, os Pokémon vêm brincar."
+  },
+  "Route124_Text_JennyDefeat": {
+    "en": "Oh, darn.\\nI've gone and lost.",
+    "pt": "Ah, droga. Acabei perdendo."
+  },
+  "Route124_Text_JennyPostBattle": {
+    "en": "While swimming, I noticed that some\\nPOKéMON attack, and some just watch.\\pI guess POKéMON have personalities\\nof their own.",
+    "pt": "Nadando, percebi que alguns Pokémon\\natacam e outros só ficam olhando.\\pAcho que os Pokémon têm\\npersonalidade própria."
+  },
+  "Route124_Text_JennyRegister": {
+    "en": "It's only on a whim, but maybe I'll get\\nyou to register me in your POKéNAV.",
+    "pt": "É só um capricho, mas talvez\\neu peça para você me registrar\\lno seu PokéNav."
+  },
+  "Route124_Text_JennyRematchIntro": {
+    "en": "If you just float in the sea like this,\\nTRAINERS challenge you!",
+    "pt": "Se você só ficar boiando no\\nmar assim, os Treinadores\\lvêm te desafiar!"
+  },
+  "Route124_Text_JennyRematchDefeat": {
+    "en": "That's strange…\\nI lost again…",
+    "pt": "Que estranho… Perdi de novo…"
+  },
+  "Route124_Text_JennyPostRematch": {
+    "en": "This has nothing to do with anything,\\nbut maybe I'll visit the TRICK HOUSE.",
+    "pt": "Não tem nada a ver com nada, mas\\nacho que vou visitar a Trick House."
+  },
+  "Route124_Text_GraceIntro": {
+    "en": "I'm growing bored of swimming…\\nHow about a battle?",
+    "pt": "Estou ficando entediada de nadar…\\nQue tal uma batalha?"
+  },
+  "Route124_Text_GraceDefeat": {
+    "en": "I had no idea that you were\\nthis strong!",
+    "pt": "Eu não fazia ideia de que\\nvocê era tão forte!"
+  },
+  "Route124_Text_GracePostBattle": {
+    "en": "All the effort you put in must have\\nmade you this strong.",
+    "pt": "Todo o esforço que você fez deve\\nter te deixado forte assim."
+  },
+  "Route124_Text_ChadIntro": {
+    "en": "Fufufufu… I dive deep underwater\\nto go deep under cover.\\lPlumbing the depths is where I excel!",
+    "pt": "Fufufufu… Mergulho fundo para\\nficar bem escondido. Explorar as\\lprofundezas é a minha especialidade!"
+  },
+  "Route124_Text_ChadDefeat": {
+    "en": "Glub, glub, glub…\\nI'm sinking…",
+    "pt": "Glub, glub, glub… Estou afundando…"
+  },
+  "Route124_Text_ChadPostBattle": {
+    "en": "I have it on good authority that\\nthere's a DIVE spot around here.\\pIt gives me the urge to go deep\\nagain…",
+    "pt": "Fiquei sabendo de fonte segura que\\ntem um ponto de Dive por aqui.\\pMe dá vontade de mergulhar\\nfundo de novo…"
+  },
+  "Route124_Text_LilaIntro": {
+    "en": "LILA: Sigh…\\pHere I am in the sea, but who's with me?\\nMy little brother!\\pLet's battle so I won't have to dwell\\non that!",
+    "pt": "Lila: Ai, ai…\\pAqui estou eu no mar, e quem está\\ncomigo? Meu irmãozinho!\\pVamos batalhar para eu não\\nficar pensando nisso!"
+  },
+  "Route124_Text_LilaDefeat": {
+    "en": "LILA: ROY! It's your fault we lost!\\nYou're in for it later!",
+    "pt": "Lila: Roy! A gente perdeu por sua\\nculpa! Depois você vai ver!"
+  },
+  "Route124_Text_LilaPostBattle": {
+    "en": "LILA: Sigh…\\pIf only it wasn't my little brother\\nnext to me, but a nice boyfriend…",
+    "pt": "Lila: Ai, ai…\\pSe ao menos do meu lado\\nestivesse um namorado legal,\\le não meu irmãozinho…"
+  },
+  "Route124_Text_LilaNotEnoughMons": {
+    "en": "LILA: You're planning to battle us?\\nNot unless you have two POKéMON.",
+    "pt": "Lila: Está pensando em batalhar com\\na gente? Só se tiver dois Pokémon."
+  },
+  "Route124_Text_RoyIntro": {
+    "en": "ROY: My big sister is tough at POKéMON!\\pDon't cry when you lose!",
+    "pt": "Roy: Minha irmã mais velha\\né fera com Pokémon!\\pNão vale chorar quando perder!"
+  },
+  "Route124_Text_RoyDefeat": {
+    "en": "ROY: Uh-oh…\\nMy big sister will chew me out…",
+    "pt": "Roy: Ih… Minha irmã vai me\\ndar uma bronca…"
+  },
+  "Route124_Text_RoyPostBattle": {
+    "en": "ROY: My big sister is really scary\\nwhen she gets angry.\\pThat's why she doesn't have a\\nboyfriend.",
+    "pt": "Roy: Minha irmã dá muito medo\\nquando fica brava.\\pÉ por isso que ela não tem namorado."
+  },
+  "Route124_Text_LilaRoyRegister": {
+    "en": "ROY: Will you battle with us again?\\nBut take it easy next time, okay?",
+    "pt": "Roy: Você batalha com a gente\\nde novo? Mas da próxima vez\\lpega leve, tá?"
+  },
+  "Route124_Text_RoyNotEnoughMons": {
+    "en": "ROY: Did you want to battle us?\\nBring two POKéMON, then.",
+    "pt": "Roy: Queria batalhar com a gente?\\nEntão traga dois Pokémon."
+  },
+  "Route124_Text_LilaRematchIntro": {
+    "en": "LILA: Sigh…\\pHere I am in the sea, but who's with me?\\nMy little brother!\\pOh, hi, it's been a while. Let's battle\\nso I won't have to dwell on things!",
+    "pt": "Lila: Ai, ai…\\pAqui estou eu no mar, e quem está\\ncomigo? Meu irmãozinho!\\pAh, oi, quanto tempo. Vamos\\nbatalhar para eu não ficar\\lpensando nas coisas!"
+  },
+  "Route124_Text_LilaRematchDefeat": {
+    "en": "LILA: ROY!\\nIt's your fault we lost again!\\pWe're having a training session later!",
+    "pt": "Lila: Roy! A gente perdeu de\\nnovo por sua culpa!\\pDepois vamos ter uma sessão\\nde treino!"
+  },
+  "Route124_Text_LilaPostRematch": {
+    "en": "LILA: Sigh…\\pIf I had a nice boyfriend, we'd beat\\nanyone with lovely combinations…",
+    "pt": "Lila: Ai, ai…\\pSe eu tivesse um namorado legal,\\na gente venceria qualquer um\\lcom combinações lindas…"
+  },
+  "Route124_Text_LilaRematchNotEnoughMons": {
+    "en": "LILA: You're planning to battle us?\\nNot unless you have two POKéMON.",
+    "pt": "Lila: Está pensando em batalhar com\\na gente? Só se tiver dois Pokémon."
+  },
+  "Route124_Text_RoyRematchIntro": {
+    "en": "ROY: If we lose, I'll catch heck.\\nI'm going to go totally all out!",
+    "pt": "Roy: Se a gente perder, vai sobrar\\npara mim. Vou com tudo!"
+  },
+  "Route124_Text_RoyRematchDefeat": {
+    "en": "ROY: Uh-oh…\\nMy big sister will chew me out again.",
+    "pt": "Roy: Ih… Minha irmã vai me dar\\numa bronca de novo."
+  },
+  "Route124_Text_RoyPostRematch": {
+    "en": "ROY: My big sister is really scary\\nwhen she gets angry.\\pShe's going to make me train really\\nhard with POKéMON later…",
+    "pt": "Roy: Minha irmã dá muito medo\\nquando fica brava.\\pDepois ela vai me fazer treinar\\npesado com os Pokémon…"
+  },
+  "Route124_Text_RoyRematchNotEnoughMons": {
+    "en": "ROY: Did you want to battle us?\\nBring two POKéMON, then.",
+    "pt": "Roy: Queria batalhar com a gente?\\nEntão traga dois Pokémon."
+  },
+  "Route124_Text_DeclanIntro": {
+    "en": "Here I am swimming by my lonesome\\non this wide, beautiful sea.\\pThere's no other word for it.\\nThis is pathetic!",
+    "pt": "Aqui estou eu, nadando sozinho\\nneste mar vasto e lindo.\\pNão tem outra palavra para\\nisso. Que patético!"
+  },
+  "Route124_Text_DeclanDefeat": {
+    "en": "I'm feeling blue.\\nBlue as the sky…",
+    "pt": "Para mim não está nada azul…\\nAzul, só o céu…"
+  },
+  "Route124_Text_DeclanPostBattle": {
+    "en": "I should chat up lady SWIMMERS\\nand invite them on a long swim.",
+    "pt": "Eu devia puxar papo com as nadadoras\\ne convidá-las para um longo nado."
+  },
+  "Route124_Text_IsabellaIntro": {
+    "en": "I'm not going to lose to some\\nsurfer TRAINER.",
+    "pt": "Eu não vou perder para um\\nTreinador surfista qualquer."
+  },
+  "Route124_Text_IsabellaDefeat": {
+    "en": "I've only got sweat in my eyes!\\nI am not crying!",
+    "pt": "É só suor nos meus olhos! Eu\\nnão estou chorando!"
+  },
+  "Route124_Text_IsabellaPostBattle": {
+    "en": "You can find pretty colored shards\\nof things around here.",
+    "pt": "Dá para encontrar uns cacos\\ncoloridos bem bonitos por aqui."
+  },
+  "Route125_Text_NolenIntro": {
+    "en": "I heard you approaching, so I hung\\naround for you!",
+    "pt": "Ouvi você chegando, então\\nfiquei te esperando!"
+  },
+  "Route125_Text_NolenDefeat": {
+    "en": "I surrender!",
+    "pt": "Eu me rendo!"
+  },
+  "Route125_Text_NolenPostBattle": {
+    "en": "Sound travels faster in water than\\nit does through air.",
+    "pt": "O som viaja mais rápido na\\nágua do que no ar."
+  },
+  "Route125_Text_StanIntro": {
+    "en": "Hey, there!\\nCheck out my sweet POKéMON!",
+    "pt": "Ei, você! Dá uma olhada nos\\nmeus Pokémon maneiros!"
+  },
+  "Route125_Text_StanDefeat": {
+    "en": "I floundered…",
+    "pt": "Me debati à toa…"
+  },
+  "Route125_Text_StanPostBattle": {
+    "en": "I was blown away by HORSEA's charm,\\nso I started swimming, too.",
+    "pt": "Fiquei encantado com o charme\\ndo Horsea, então comecei\\la nadar também."
+  },
+  "Route125_Text_TanyaIntro": {
+    "en": "I'm tired of swimming.\\nAre you up for a battle with me?",
+    "pt": "Cansei de nadar. Topa uma\\nbatalha comigo?"
+  },
+  "Route125_Text_TanyaDefeat": {
+    "en": "You're too much!",
+    "pt": "Você é demais!"
+  },
+  "Route125_Text_TanyaPostBattle": {
+    "en": "Whew…\\nWhich way is it to MOSSDEEP CITY?",
+    "pt": "Ufa… Para que lado fica\\nMossdeep City?"
+  },
+  "Route125_Text_SharonIntro": {
+    "en": "How would you like to take on the\\nWATER-type POKéMON I raised?",
+    "pt": "Que tal enfrentar os Pokémon do\\ntipo Água que eu treinei?"
+  },
+  "Route125_Text_SharonDefeat": {
+    "en": "Lost it…",
+    "pt": "Perdi…"
+  },
+  "Route125_Text_SharonPostBattle": {
+    "en": "Your power… You're the real deal.\\nI'm amazed!",
+    "pt": "Seu poder… Você é pra valer.\\nEstou impressionada!"
+  },
+  "Route125_Text_ErnestIntro": {
+    "en": "Ahoy! I'm a buff, tough SAILOR!\\nI've braved the world's seas!",
+    "pt": "Ahoy! Sou um marinheiro\\nforte e durão! Já enfrentei\\los mares do mundo!"
+  },
+  "Route125_Text_ErnestDefeat": {
+    "en": "Gwrroooar!\\nI couldn't win!",
+    "pt": "Gwrruuuar! Não consegui vencer!"
+  },
+  "Route125_Text_ErnestPostBattle": {
+    "en": "The tide ebbs and flows inside the\\nSHOAL CAVE.\\pBy the way, it's about six hours from\\nhigh tide to low tide. Did you know?",
+    "pt": "A maré sobe e desce dentro\\nda Shoal Cave.\\pAliás, são umas seis horas da maré\\nalta até a maré baixa. Sabia?"
+  },
+  "Route125_Text_ErnestRegister": {
+    "en": "Register me in your POKéNAV,\\nand I'll tell you something good.",
+    "pt": "Me registre no seu PokéNav e eu\\nte conto uma coisa boa."
+  },
+  "Route125_Text_ErnestRematchIntro": {
+    "en": "It's high time I get my payback\\nfrom you! Come on, we're battling!",
+    "pt": "Já passou da hora de eu me vingar\\nde você! Vamos, vamos batalhar!"
+  },
+  "Route125_Text_ErnestRematchDefeat": {
+    "en": "I couldn't win!\\nI flat out couldn't win!",
+    "pt": "Não consegui vencer! Simplesmente\\nnão consegui!"
+  },
+  "Route125_Text_ErnestRematchPostBattle": {
+    "en": "The SHOAL CAVE…\\pThere are places you can and can't\\nget to depending on the rise and fall\\lof the tide.\\pBy the way, it's about six hours from\\nhigh tide to low tide. Don't forget!",
+    "pt": "A Shoal Cave…\\pTem lugares que dá ou não dá\\npara chegar dependendo da subida\\le descida da maré.\\pAliás, são umas seis horas da maré\\nalta até a maré baixa. Não esqueça!"
+  },
+  "Route125_Text_KimIntro": {
+    "en": "KIM: A funny old man lives in the\\nSHOAL CAVE. Someone told me.\\lAre you going to see him, too?",
+    "pt": "Kim: Um velhinho engraçado mora\\nna Shoal Cave. Alguém me contou.\\lVocê também vai visitá-lo?"
+  },
+  "Route125_Text_KimDefeat": {
+    "en": "KIM: I thought we would win.",
+    "pt": "Kim: Achei que a gente ia vencer."
+  },
+  "Route125_Text_KimPostBattle": {
+    "en": "KIM: A funny old man lives in the\\nSHOAL CAVE, doesn't he?\\pLet's go see him, IRIS!",
+    "pt": "Kim: Um velhinho engraçado mora\\nna Shoal Cave, não é?\\pVamos visitá-lo, Iris!"
+  },
+  "Route125_Text_KimNotEnoughMons": {
+    "en": "KIM: No, no, no! You need two POKéMON,\\nor it's just no good!",
+    "pt": "Kim: Não, não, não! Você precisa\\nde dois Pokémon, senão não dá!"
+  },
+  "Route125_Text_IrisIntro": {
+    "en": "IRIS: KIM, can you tell me what we're\\nlooking for out here?",
+    "pt": "Iris: Kim, me conta o que a\\ngente está procurando aqui?"
+  },
+  "Route125_Text_IrisDefeat": {
+    "en": "IRIS: Oh, we came sort of close.",
+    "pt": "Iris: Ah, até que chegamos perto."
+  },
+  "Route125_Text_IrisPostBattle": {
+    "en": "IRIS: KIM, are we really going into\\nthe SHOAL CAVE?\\lWe'll get all wet.",
+    "pt": "Iris: Kim, a gente vai entrar\\nmesmo na Shoal Cave? Vamos\\lficar todas molhadas."
+  },
+  "Route125_Text_IrisNotEnoughMons": {
+    "en": "IRIS: Oh, we could never, ever do\\nanything like a 2-on-1 battle.",
+    "pt": "Iris: Ah, a gente nunca, jamais\\nfaria uma batalha de dois contra um."
+  },
+  "Route125_Text_PresleyIntro": {
+    "en": "Why would a BIRDKEEPER like me\\ncome out to the sea?",
+    "pt": "Por que um criador de pássaros\\ncomo eu viria até o mar?"
+  },
+  "Route125_Text_PresleyDefeat": {
+    "en": "Okay.\\nI'll tell you why I'm here.",
+    "pt": "Tá bom. Vou te contar por\\nque estou aqui."
+  },
+  "Route125_Text_PresleyPostBattle": {
+    "en": "I put a message in a bottle and put\\nit out to sea.\\pI'm sure that a girl SWIMMER will\\nfind it!",
+    "pt": "Coloquei uma mensagem numa\\ngarrafa e joguei no mar.\\pTenho certeza de que uma\\nnadadora vai encontrar!"
+  },
+  "Route125_Text_AuronIntro": {
+    "en": "Hey! Was it you throwing garbage\\ninto the sea?",
+    "pt": "Ei! Foi você que jogou lixo no mar?"
+  },
+  "Route125_Text_AuronDefeat": {
+    "en": "Oh, you weren't throwing trash into\\nthe sea.",
+    "pt": "Ah, não era você que estava\\njogando lixo no mar."
+  },
+  "Route125_Text_AuronPostBattle": {
+    "en": "I found an unsightly bottle bobbing\\nin the waves earlier.\\pIt angers me that someone would\\npollute the sea!",
+    "pt": "Mais cedo encontrei uma garrafa\\nfeia boiando nas ondas.\\pMe dá raiva que alguém polua o mar!"
+  },
+  "Route126_Text_BarryIntro": {
+    "en": "Swimming is a full-body workout!\\nYou will get fit!",
+    "pt": "Nadar exercita o corpo inteiro!\\nVocê vai entrar em forma!"
+  },
+  "Route126_Text_BarryDefeat": {
+    "en": "I admit it!\\nYou win!",
+    "pt": "Admito! Você venceu!"
+  },
+  "Route126_Text_BarryPostBattle": {
+    "en": "Thanks to my daily swimming routine…\\nLook! Feast your eyes on this physique!",
+    "pt": "Graças à minha rotina diária de\\nnatação… Olha! Admire este físico!"
+  },
+  "Route126_Text_DeanIntro": {
+    "en": "This towering white mountain of rock\\nis SOOTOPOLIS CITY.",
+    "pt": "Esta imponente montanha branca\\nde rocha é Sootopolis City."
+  },
+  "Route126_Text_DeanDefeat": {
+    "en": "I was done in?",
+    "pt": "Fui derrotado?"
+  },
+  "Route126_Text_DeanPostBattle": {
+    "en": "I can't find the entrance to\\nSOOTOPOLIS. Where could it be?",
+    "pt": "Não acho a entrada de Sootopolis.\\nOnde será que fica?"
+  },
+  "Route126_Text_NikkiIntro": {
+    "en": "Ufufufufu!\\nI'm a mermaid!",
+    "pt": "Hihihihihi! Eu sou uma sereia!"
+  },
+  "Route126_Text_NikkiDefeat": {
+    "en": "My fantasy burst as if it were a bubble!\\nBlub, blub, blub…",
+    "pt": "Minha fantasia estourou feito\\numa bolha! Blub, blub, blub…"
+  },
+  "Route126_Text_NikkiPostBattle": {
+    "en": "You thrashed me… I want to\\ndisappear in a wave of despair…",
+    "pt": "Você acabou comigo… Quero sumir\\nnuma onda de desespero…"
+  },
+  "Route126_Text_BrendaIntro": {
+    "en": "Hello, kiddo!\\nWant a battle with me?",
+    "pt": "Oi, criança! Quer batalhar comigo?"
+  },
+  "Route126_Text_BrendaDefeat": {
+    "en": "Oh, noooooh!",
+    "pt": "Ah, nããão!"
+  },
+  "Route126_Text_BrendaPostBattle": {
+    "en": "I love frolicking with POKéMON in\\nthe sea like this!",
+    "pt": "Eu adoro brincar com Pokémon\\nno mar assim!"
+  },
+  "Route126_Text_PabloIntro": {
+    "en": "Check out this sculpted body!\\nI'm more cut than a BLACK BELT!",
+    "pt": "Olha só este corpo esculpido! Sou\\nmais definido que um Faixa-Preta!"
+  },
+  "Route126_Text_PabloDefeat": {
+    "en": "Whoops! Too strong!\\nNot bad! Not bad at all!",
+    "pt": "Opa! Forte demais! Nada mal!\\nNada mal mesmo!"
+  },
+  "Route126_Text_PabloPostBattle": {
+    "en": "Losing to you stimulated my senses!\\nI'll train myself and POKéMON harder!",
+    "pt": "Perder para você despertou\\nmeus sentidos! Vou treinar mais\\lpesado, eu e meus Pokémon!"
+  },
+  "Route126_Text_PabloRegister": {
+    "en": "Yep, you're not bad at all!\\nI'd like to get to know you more!",
+    "pt": "É, você não é nada mal! Queria\\nte conhecer melhor!"
+  },
+  "Route126_Text_PabloRematchIntro": {
+    "en": "Check out this beautiful body!\\nI'm more shapely than a SWIMMER!",
+    "pt": "Olha só este corpo lindo! Sou\\nmais sarado que um Nadador!"
+  },
+  "Route126_Text_PabloRematchDefeat": {
+    "en": "Whoops! Really too strong!\\nNot bad! Not bad at all!",
+    "pt": "Opa! Forte demais! Nada mal!\\nNada mal mesmo!"
+  },
+  "Route126_Text_PabloPostRematch": {
+    "en": "I'm going to train even harder!\\nYou're a great motivator!\\lYou have to come back again!",
+    "pt": "Vou treinar ainda mais pesado!\\nVocê me motiva muito! Tem\\lque voltar de novo!"
+  },
+  "Route126_Text_LeonardoIntro": {
+    "en": "I couldn't even swim last year,\\nbut now I'm a decent SWIMMER.\\pI think I'm capable of anything now.",
+    "pt": "Ano passado eu nem sabia nadar, mas\\nagora sou um nadador razoável.\\pAcho que agora sou capaz de\\nqualquer coisa."
+  },
+  "Route126_Text_LeonardoDefeat": {
+    "en": "Sheesh, getting greedy didn't do\\na thing for me.",
+    "pt": "Puxa, ficar ganancioso não\\nme ajudou em nada."
+  },
+  "Route126_Text_LeonardoPostBattle": {
+    "en": "If you practice at something,\\nyou will get better at it.\\pYou're young--don't be afraid to\\ntry all sorts of things!",
+    "pt": "Se você praticar alguma coisa,\\nvai melhorar nela.\\pVocê é jovem, não tenha medo de\\nexperimentar todo tipo de coisa!"
+  },
+  "Route126_Text_IsobelIntro": {
+    "en": "If seawater gets up your nose,\\ndoesn't it feel terrible?",
+    "pt": "Quando entra água do mar no\\nnariz, não é horrível?"
+  },
+  "Route126_Text_IsobelDefeat": {
+    "en": "Ack! Why, you…\\nGlub!",
+    "pt": "Ack! Ora, você… Glub!"
+  },
+  "Route126_Text_IsobelPostBattle": {
+    "en": "Ooh, I choked on some water!\\nIt's bitter! It's salty!!",
+    "pt": "Ui, engasguei com água! Que\\namargo! Que salgado!!"
+  },
+  "Route126_Text_SiennaIntro": {
+    "en": "I'm throwing my whole heart\\ninto this!",
+    "pt": "Estou colocando todo o meu\\ncoração nisso!"
+  },
+  "Route126_Text_SiennaDefeat": {
+    "en": "You had more heart!",
+    "pt": "Você teve mais coração!"
+  },
+  "Route126_Text_SiennaPostBattle": {
+    "en": "I need to cool down now…\\nI think I'll go for a dive.",
+    "pt": "Agora preciso me acalmar… Acho\\nque vou dar um mergulho."
+  },
+  "Route127_Text_CamdenIntro": {
+    "en": "I can see it in your face.\\nYou want to challenge me.",
+    "pt": "Dá para ver na sua cara. Você\\nquer me desafiar."
+  },
+  "Route127_Text_CamdenDefeat": {
+    "en": "Awawawawawa…",
+    "pt": "Auauauauaua…"
+  },
+  "Route127_Text_CamdenPostBattle": {
+    "en": "A well-played match leaves me feeling\\nrefreshed and serene.",
+    "pt": "Uma batalha bem disputada me\\ndeixa revigorado e sereno."
+  },
+  "Route127_Text_DonnyIntro": {
+    "en": "Do you have a rival whom you just\\nhate to lose against?",
+    "pt": "Você tem um rival para quem\\nvocê odeia perder?"
+  },
+  "Route127_Text_DonnyDefeat": {
+    "en": "Arrrgh!\\nI hate losing!",
+    "pt": "Arrrgh! Odeio perder!"
+  },
+  "Route127_Text_DonnyPostBattle": {
+    "en": "If you have a rival, don't you get the\\nfeeling that you have to keep getting\\lbetter?",
+    "pt": "Quando você tem um rival, não sente\\nque precisa ficar cada vez melhor?"
+  },
+  "Route127_Text_JonahIntro": {
+    "en": "Through fishing, I have attained a\\nstate of becalmed serenity…\\pPlease, allow me to demonstrate…",
+    "pt": "Pescando, alcancei um estado\\nde serenidade tranquila…\\pPor favor, permita-me demonstrar…"
+  },
+  "Route127_Text_JonahDefeat": {
+    "en": "Though I have lost, my heart remains\\ncalm…",
+    "pt": "Embora eu tenha perdido, meu\\ncoração continua calmo…"
+  },
+  "Route127_Text_JonahPostBattle": {
+    "en": "It matters not that I catch nothing.\\nThe line remains in the water…",
+    "pt": "Não importa se eu não pegar nada.\\nA linha continua na água…"
+  },
+  "Route127_Text_HenryIntro": {
+    "en": "Whoops! Don't tell me I snagged\\na SURFING POKéMON?",
+    "pt": "Opa! Não me diga que fisguei\\num Pokémon surfando?"
+  },
+  "Route127_Text_HenryDefeat": {
+    "en": "I can't keep up!",
+    "pt": "Não consigo acompanhar!"
+  },
+  "Route127_Text_HenryPostBattle": {
+    "en": "It'd be a handful if I hooked\\nyour tough POKéMON!",
+    "pt": "Ia dar um trabalhão se eu fisgasse\\nos seus Pokémon fortes!"
+  },
+  "Route127_Text_RogerIntro": {
+    "en": "Well, hey! This is a match between\\na POKéMON fan and a fishing buff!",
+    "pt": "Ora, ei! Esta é uma batalha\\nentre alguém que ama Pokémon e\\lum apaixonado por pesca!"
+  },
+  "Route127_Text_RogerDefeat": {
+    "en": "No! My line's all tangled!\\nThe party's over!",
+    "pt": "Não! Minha linha está toda\\nembaraçada! A festa acabou!"
+  },
+  "Route127_Text_RogerPostBattle": {
+    "en": "My fishing line's doing a dance!\\nThe tangle tango! Hahaha, snarl!",
+    "pt": "Minha linha de pesca está dançando!\\nO tango do enrosco! Hahaha, que nó!"
+  },
+  "Route127_Text_AidanIntro": {
+    "en": "BIRD POKéMON have excellent vision.\\nThey spot prey from great heights.",
+    "pt": "Pokémon pássaro têm uma visão\\nexcelente. Eles avistam presas\\lde grandes alturas."
+  },
+  "Route127_Text_AidanDefeat": {
+    "en": "Whew… I give up.",
+    "pt": "Ufa… Eu desisto."
+  },
+  "Route127_Text_AidanPostBattle": {
+    "en": "There're lots of diving spots in\\nthe sea around here.\\pYou can spot them easily from the sky\\nbecause of their darker color.",
+    "pt": "Tem muitos pontos de mergulho\\nno mar por aqui.\\pDá para vê-los fácil lá do céu\\npor causa da cor mais escura."
+  },
+  "Route127_Text_KojiIntro": {
+    "en": "Run in your bare feet.\\nThat will toughen up your soles!",
+    "pt": "Corra com os pés descalços. Isso\\nvai fortalecer as solas!"
+  },
+  "Route127_Text_KojiDefeat": {
+    "en": "Yowch!\\nI got a pebble under a toenail!",
+    "pt": "Ai! Entrou uma pedrinha debaixo\\nda minha unha do pé!"
+  },
+  "Route127_Text_KojiPostBattle": {
+    "en": "Going barefoot feels great.\\nBut your RUNNING SHOES are cool, too.",
+    "pt": "Andar descalço é ótimo. Mas os seus\\nRunning Shoes também são maneiros."
+  },
+  "Route127_Text_KojiRegister": {
+    "en": "This is what I do to people who beat me!\\nI hope we can do this again.",
+    "pt": "É isto que eu faço com quem\\nme vence! Espero que a gente\\lpossa repetir a dose."
+  },
+  "Route127_Text_KojiRematchIntro": {
+    "en": "I still run in my bare feet daily.\\nMy soles are tough!",
+    "pt": "Ainda corro descalço todo dia.\\nMinhas solas estão duras!"
+  },
+  "Route127_Text_KojiRematchDefeat": {
+    "en": "Yowch!\\nPebbles dug into my arches!",
+    "pt": "Ai! Umas pedrinhas furaram\\na sola do meu pé!"
+  },
+  "Route127_Text_KojiPostRematch": {
+    "en": "Want to go barefoot for a while?\\nSo I can try your RUNNING SHOES?",
+    "pt": "Quer ficar sem sapatos um pouco?\\nPara eu poder experimentar os\\lseus Running Shoes?"
+  },
+  "Route127_Text_AthenaIntro": {
+    "en": "We should have a slow and methodical\\nmatch.",
+    "pt": "A gente devia ter uma batalha\\nlenta e metódica."
+  },
+  "Route127_Text_AthenaDefeat": {
+    "en": "You didn't give me the chance to\\ndo any strategizing.",
+    "pt": "Você não me deu chance de montar\\nnenhuma estratégia."
+  },
+  "Route127_Text_AthenaPostBattle": {
+    "en": "When I'm surrounded by the blue sea\\nand sky, it feels as if time slows down.",
+    "pt": "Quando estou cercada pelo mar\\ne pelo céu azuis, parece que o\\ltempo passa mais devagar."
+  },
+  "Route128_Text_IsaiahIntro": {
+    "en": "EVER GRANDE CITY is still a long ways\\naway…",
+    "pt": "Ever Grande City ainda está\\nmuito longe…"
+  },
+  "Route128_Text_IsaiahDefeat": {
+    "en": "My first victory seems to be far\\naway, too…",
+    "pt": "Minha primeira vitória também\\nparece estar longe…"
+  },
+  "Route128_Text_IsaiahPostBattle": {
+    "en": "My whole life has been about losing,\\nbut I will never give up!",
+    "pt": "Minha vida toda foi só perder,\\nmas eu nunca vou desistir!"
+  },
+  "Route128_Text_IsaiahRegister": {
+    "en": "I know I'm not good now, but I think\\nI can win eventually.\\pPlease register me in your POKéNAV.",
+    "pt": "Sei que agora não sou bom, mas\\nacho que um dia consigo vencer.\\pPor favor, me registre no\\nseu PokéNav."
+  },
+  "Route128_Text_IsaiahRematchIntro": {
+    "en": "I'm still feeling good. I'll keep on\\nswimming to EVER GRANDE CITY.",
+    "pt": "Ainda estou me sentindo bem.\\nVou continuar nadando até\\lEver Grande City."
+  },
+  "Route128_Text_IsaiahRematchDefeat": {
+    "en": "I've yet to taste my first victory…",
+    "pt": "Ainda não provei o gosto da\\nminha primeira vitória…"
+  },
+  "Route128_Text_IsaiahPostRematch": {
+    "en": "I'll eventually reach EVER GRANDE CITY\\nwhere I can eventually win…",
+    "pt": "Uma hora eu chego em Ever Grande\\nCity, onde uma hora eu vou vencer…"
+  },
+  "Route128_Text_KatelynIntro": {
+    "en": "You have to swim, cycle, and then run\\na marathon in a triathlon.\\pIt's a grueling race that consists\\nof three events.",
+    "pt": "No triatlo, você tem que\\nnadar, pedalar e depois\\lcorrer uma maratona.\\pÉ uma prova exaustiva composta\\nde três etapas."
+  },
+  "Route128_Text_KatelynDefeat": {
+    "en": "A POKéMON battle is grueling, too…",
+    "pt": "Batalha Pokémon também é exaustiva…"
+  },
+  "Route128_Text_KatelynPostBattle": {
+    "en": "I have to ride a BIKE next, but…\\nI'm about to throw in the towel…",
+    "pt": "Agora eu tenho que pedalar, mas…\\nEstou quase jogando a toalha…"
+  },
+  "Route128_Text_KatelynRegister": {
+    "en": "Well, I may as well make the best\\nof this. I'd like a rematch sometime.",
+    "pt": "Bom, vou tentar tirar algo de\\nbom disso. Quero uma revanche\\lum dia desses."
+  },
+  "Route128_Text_KatelynRematchIntro": {
+    "en": "A triathlon is long. But I guess the\\nroad to become the POKéMON CHAMPION\\lis also a long and grueling one.",
+    "pt": "O triatlo é longo. Mas acho que\\no caminho para se tornar Campeão\\lPokémon também é longo e exaustivo."
+  },
+  "Route128_Text_KatelynRematchDefeat": {
+    "en": "A POKéMON battle really is harsh\\nand unforgiving…",
+    "pt": "Batalha Pokémon é mesmo dura\\ne implacável…"
+  },
+  "Route128_Text_KatelynPostRematch": {
+    "en": "You should give serious thought to\\nchallenges on VICTORY ROAD.",
+    "pt": "Pense seriamente antes de encarar\\nos desafios da Victory Road."
+  },
+  "Route128_Text_AlexaIntro": {
+    "en": "We've been working so hard to mount\\na POKéMON LEAGUE challenge…\\pWe can't afford to lose now!",
+    "pt": "Temos nos esforçado tanto para\\ndesafiar a Liga Pokémon…\\pNão podemos perder agora!"
+  },
+  "Route128_Text_AlexaDefeat": {
+    "en": "Oh!\\nHow could this happen?!",
+    "pt": "Ah! Como isso foi acontecer?!"
+  },
+  "Route128_Text_AlexaPostBattle": {
+    "en": "After all I've done to get here,\\nI won't give up after one setback.",
+    "pt": "Depois de tudo que fiz para\\nchegar aqui, não vou desistir\\lpor causa de um tropeço."
+  },
+  "Route128_Text_RubenIntro": {
+    "en": "There is no stronger TRAINER than I!",
+    "pt": "Não existe Treinador mais\\nforte do que eu!"
+  },
+  "Route128_Text_RubenDefeat": {
+    "en": "This can't be!",
+    "pt": "Não pode ser!"
+  },
+  "Route128_Text_RubenPostBattle": {
+    "en": "There probably is no stronger TRAINER\\nthan you!",
+    "pt": "Provavelmente não existe Treinador\\nmais forte do que você!"
+  },
+  "Route128_Text_WayneIntro": {
+    "en": "I want to visit EVER GRANDE, so I\\ncaught myself a POKéMON that knows\\lthe move WATERFALL to crest the falls.",
+    "pt": "Quero visitar Ever Grande,\\nentão capturei um Pokémon que\\lconhece o golpe Waterfall para\\lsubir a cachoeira."
+  },
+  "Route128_Text_WayneDefeat": {
+    "en": "I'm crestfallen!",
+    "pt": "Que balde de água fria!"
+  },
+  "Route128_Text_WaynePostBattle": {
+    "en": "Awww, phooey!\\pMy POKéMON knows WATERFALL, but\\nI don't have the SOOTOPOLIS GYM BADGE!",
+    "pt": "Aaah, droga!\\pMeu Pokémon conhece Waterfall,\\nmas eu não tenho a Insígnia do\\lGinásio de Sootopolis!"
+  },
+  "Route128_Text_HarrisonIntro": {
+    "en": "You're looking awfully tough.\\nI wonder if I can win?",
+    "pt": "Você tem cara de ser bem forte.\\nSerá que eu consigo vencer?"
+  },
+  "Route128_Text_HarrisonDefeat": {
+    "en": "Ouch!\\nI guess it was impossible to win.",
+    "pt": "Ai! Acho que era impossível vencer."
+  },
+  "Route128_Text_HarrisonPostBattle": {
+    "en": "There are tough TRAINERS galore\\naround EVER GRANDE.\\pDo you think I may be out\\nof my league?",
+    "pt": "Tem Treinadores durões aos montes\\nperto de Ever Grande.\\pVocê acha que eu estou fora\\ndo meu nível?"
+  },
+  "Route128_Text_CarleeIntro": {
+    "en": "The sunlight seems to be more harsh\\nin this area.",
+    "pt": "O sol parece mais forte\\nnesta região."
+  },
+  "Route128_Text_CarleeDefeat": {
+    "en": "I couldn't see very well because of\\nthe sun's glare.",
+    "pt": "Não consegui enxergar direito\\npor causa do brilho do sol."
+  },
+  "Route128_Text_CarleePostBattle": {
+    "en": "I should go back soon.\\nI need to reapply my sunscreen.",
+    "pt": "Preciso voltar logo. Tenho que\\npassar protetor solar de novo."
+  },
+  "Route129_Text_ChaseIntro": {
+    "en": "This is my first triathlon.\\nI'm all tense and nervous!",
+    "pt": "Este é meu primeiro triatlo.\\nEstou todo tenso e nervoso!"
+  },
+  "Route129_Text_ChaseDefeat": {
+    "en": "Wroooaaar!\\nI failed to win!",
+    "pt": "Uooaaar! Não consegui vencer!"
+  },
+  "Route129_Text_ChasePostBattle": {
+    "en": "If I'm all tensed up, I won't be able to\\ngive it my all.",
+    "pt": "Se eu ficar todo tenso, não vou\\nconseguir dar o meu máximo."
+  },
+  "Route129_Text_AllisonIntro": {
+    "en": "I'm in the middle of a triathlon,\\nbut, sure, why don't we battle?",
+    "pt": "Estou no meio de um triatlo, mas\\nclaro, por que não batalhar?"
+  },
+  "Route129_Text_AllisonDefeat": {
+    "en": "I was sure I'd win!",
+    "pt": "Eu tinha certeza de que ia vencer!"
+  },
+  "Route129_Text_AllisonPostBattle": {
+    "en": "Do you know what's the greatest thing\\nabout triathlons?\\pTesting the limits of your own\\nstrength and endurance against\\lMother Nature!",
+    "pt": "Sabe qual é a melhor coisa\\ndo triatlo?\\pTestar os limites da sua força e\\nresistência contra a Mãe Natureza!"
+  },
+  "Route129_Text_ReedIntro": {
+    "en": "Say hey, hey!\\nLet's get on with it!",
+    "pt": "E aí, e aí! Vamos logo com isso!"
+  },
+  "Route129_Text_ReedDefeat": {
+    "en": "Beat, I'm beaten.\\nThat's it, done!",
+    "pt": "Perdi, fui derrotado. É\\nisso, acabou!"
+  },
+  "Route129_Text_ReedPostBattle": {
+    "en": "There's nothing for a loser.\\nTime for me to beat it home.",
+    "pt": "Não sobra nada para quem perde.\\nHora de dar o fora para casa."
+  },
+  "Route129_Text_TishaIntro": {
+    "en": "What's the hurry?\\nLet's take it slow and easy.",
+    "pt": "Qual é a pressa? Vamos com\\ncalma e tranquilidade."
+  },
+  "Route129_Text_TishaDefeat": {
+    "en": "Oh, my.\\nI wanted to relax a little more…",
+    "pt": "Ai, ai. Eu queria relaxar\\nmais um pouquinho…"
+  },
+  "Route129_Text_TishaPostBattle": {
+    "en": "Don't you hate making mistakes when\\nyou're in a rush?\\pThat's why I try to take things\\nslowly.",
+    "pt": "Você não odeia errar quando\\nestá com pressa?\\pÉ por isso que eu tento fazer\\nas coisas com calma."
+  },
+  "Route129_Text_ClarenceIntro": {
+    "en": "Surfing isn't as easy as it seems,\\nisn't that right?",
+    "pt": "Surfar não é tão fácil quanto\\nparece, não é mesmo?"
+  },
+  "Route129_Text_ClarenceDefeat": {
+    "en": "Winning sure isn't easy.",
+    "pt": "Vencer não é nada fácil mesmo."
+  },
+  "Route129_Text_ClarencePostBattle": {
+    "en": "You have your sights on the POKéMON\\nLEAGUE? Keep at it!",
+    "pt": "Você está de olho na Liga\\nPokémon? Continue assim!"
+  },
+  "Route130_Text_RodneyIntro": {
+    "en": "What a surprise! I didn't expect to\\nsee a TRAINER out in the sea.\\pI think we should battle!",
+    "pt": "Que surpresa! Não esperava ver\\num Treinador no meio do mar.\\pAcho que devemos batalhar!"
+  },
+  "Route130_Text_RodneyDefeat": {
+    "en": "This kid's awfully tough…",
+    "pt": "Essa criança é forte demais…"
+  },
+  "Route130_Text_RodneyPostBattle": {
+    "en": "Your eyes have that look of someone\\nwho's experienced harsh challenges\\land won. It suits you well!",
+    "pt": "Seus olhos têm o olhar de quem\\nenfrentou desafios duros e\\lvenceu. Combina com você!"
+  },
+  "Route130_Text_KatieIntro": {
+    "en": "In the deep blue sea,\\nmy shattered blue heart finds\\lcomfort among waves.",
+    "pt": "No profundo mar azul, meu\\ncoração azul despedaçado encontra\\lconforto entre as ondas."
+  },
+  "Route130_Text_KatieDefeat": {
+    "en": "Like the vast blue sea,\\nthe world of POKéMON spans\\ldepths beyond belief.",
+    "pt": "Como o vasto mar azul, o mundo\\ndos Pokémon tem profundezas\\linacreditáveis."
+  },
+  "Route130_Text_KatiePostBattle": {
+    "en": "The world's children dream\\nof one day becoming\\lthe POKéMON CHAMPION.",
+    "pt": "As crianças do mundo sonham em um\\ndia se tornar Campeão Pokémon."
+  },
+  "Route130_Text_SantiagoIntro": {
+    "en": "Floating on the open sea like this…\\nIt's peaceful.",
+    "pt": "Boiando assim em alto-mar…\\nÉ tão tranquilo."
+  },
+  "Route130_Text_SantiagoDefeat": {
+    "en": "I needed to be a little less peaceful!",
+    "pt": "Eu precisava ser um pouco\\nmenos tranquilo!"
+  },
+  "Route130_Text_SantiagoPostBattle": {
+    "en": "Swimming and battling like this…\\nI'm one happy guy…",
+    "pt": "Nadando e batalhando assim…\\nSou um cara feliz…"
+  },
+  "Route131_Text_RichardIntro": {
+    "en": "The sea is teeming with POKéMON.\\nIt's not easy swimming, I tell you.",
+    "pt": "O mar está cheio de Pokémon.\\nNão é fácil nadar, viu."
+  },
+  "Route131_Text_RichardDefeat": {
+    "en": "POKéMON raised by TRAINERS are\\nseriously tough…",
+    "pt": "Pokémon criados por Treinadores\\nsão fortes pra valer…"
+  },
+  "Route131_Text_RichardPostBattle": {
+    "en": "Gasp… Gasp…\\nI'm wiped out…\\pThe going's easy. It's the leaving\\nthat's the hard part.\\pWill I have any energy left to make\\nthe return trip?",
+    "pt": "Ufa… Ufa… Estou exausto…\\pA ida é fácil. A volta é\\nque é difícil.\\pSerá que vou ter energia\\npara voltar?"
+  },
+  "Route131_Text_HermanIntro": {
+    "en": "The sea… The sea… The sea…\\nThe sea as far as these eyes can see!\\lI'm sick and tired of the sea!",
+    "pt": "O mar… O mar… O mar… Mar até\\nonde a vista alcança! Estou\\lcansado e farto do mar!"
+  },
+  "Route131_Text_HermanDefeat": {
+    "en": "Bleah!",
+    "pt": "Bleh!"
+  },
+  "Route131_Text_HermanPostBattle": {
+    "en": "Bored I am by the sea, but swim I must.\\pI'm a born swimmer!\\nThat's what I am.",
+    "pt": "Entediado do mar eu estou,\\nmas nadar eu preciso.\\pSou um nadador nato! É isso\\nque eu sou."
+  },
+  "Route131_Text_SusieIntro": {
+    "en": "Hi, sweetie, wait!\\nWe should battle, you and I!",
+    "pt": "Oi, meu bem, espera! A gente\\ndevia batalhar, eu e você!"
+  },
+  "Route131_Text_SusieDefeat": {
+    "en": "You're tough in spite of the way\\nyou look!",
+    "pt": "Você é osso duro de roer,\\napesar da aparência!"
+  },
+  "Route131_Text_SusiePostBattle": {
+    "en": "Did you see a guy over there who whines\\nthat he's bored of the sea?\\pThat's all talk.\\nHe's hopelessly in love with the sea!",
+    "pt": "Você viu um cara ali que\\nvive reclamando que está\\lentediado do mar?\\pÉ só conversa. Ele é perdidamente\\napaixonado pelo mar!"
+  },
+  "Route131_Text_KaraIntro": {
+    "en": "Why do men love bathing suits so much?\\pThey all ogle me!",
+    "pt": "Por que os homens gostam tanto\\nde roupa de banho?\\pTodos ficam me secando!"
+  },
+  "Route131_Text_KaraDefeat": {
+    "en": "I'm out of my depth!",
+    "pt": "Aqui é fundo demais para mim!"
+  },
+  "Route131_Text_KaraPostBattle": {
+    "en": "Maybe it's not my bathing suit that\\nmakes men look. It must be my beauty!",
+    "pt": "Talvez não seja minha roupa de\\nbanho que faz os homens olharem.\\lDeve ser minha beleza!"
+  },
+  "Route131_Text_ReliIntro": {
+    "en": "RELI: We'll work together as siblings\\nto take you on!",
+    "pt": "Reli: Vamos trabalhar juntos como\\nirmãos para te enfrentar!"
+  },
+  "Route131_Text_ReliDefeat": {
+    "en": "RELI: We couldn't win even though we\\nworked together…",
+    "pt": "Reli: Não conseguimos vencer,\\nmesmo trabalhando juntos…"
+  },
+  "Route131_Text_ReliPostBattle": {
+    "en": "RELI: The people of PACIFIDLOG are\\ntogether with the sea and POKéMON from\\lthe time they are born.",
+    "pt": "Reli: O povo de Pacifidlog\\nvive junto ao mar e aos Pokémon\\ldesde que nasce."
+  },
+  "Route131_Text_ReliNotEnoughMons": {
+    "en": "RELI: You don't have two POKéMON?\\nWe can't enjoy a battle, then.",
+    "pt": "Reli: Você não tem dois\\nPokémon? Então não dá para\\lcurtir uma batalha."
+  },
+  "Route131_Text_IanIntro": {
+    "en": "IAN: I'm doing my best together with\\nmy sis!",
+    "pt": "Ian: Vou dar o meu melhor\\njunto com a minha irmã!"
+  },
+  "Route131_Text_IanDefeat": {
+    "en": "IAN: I did my best with my sis,\\nbut we still couldn't win…",
+    "pt": "Ian: Eu e a minha irmã demos\\no nosso melhor, mas nem assim\\ldeu para vencer…"
+  },
+  "Route131_Text_IanPostBattle": {
+    "en": "IAN: You know how PACIFIDLOG is\\na floating town?\\pSo, wherever there is the sea,\\nthat's a part of PACIFIDLOG!",
+    "pt": "Ian: Sabe que Pacifidlog é\\numa cidade flutuante?\\pEntão, onde tem mar, tem um\\npedaço de Pacifidlog!"
+  },
+  "Route131_Text_IanNotEnoughMons": {
+    "en": "IAN: If you have two POKéMON,\\nwe'll take you on!",
+    "pt": "Ian: Se você tiver dois Pokémon,\\na gente te enfrenta!"
+  },
+  "Route131_Text_TaliaIntro": {
+    "en": "If you can beat me, I'll give you some\\ngreat information!",
+    "pt": "Se você me vencer, te dou uma\\ninformação ótima!"
+  },
+  "Route131_Text_TaliaDefeat": {
+    "en": "Oh?\\nDid I lose?",
+    "pt": "Hã? Eu perdi?"
+  },
+  "Route131_Text_TaliaPostBattle": {
+    "en": "There is an odd place nearby.\\nThere's a huge tower there.\\lWhy don't you go take a look?",
+    "pt": "Tem um lugar estranho aqui perto.\\nTem uma torre enorme lá. Por que\\lvocê não vai dar uma olhada?"
+  },
+  "Route131_Text_KevinIntro": {
+    "en": "The people of PACIFIDLOG are\\na peaceful bunch.\\pThey never get angry.\\nThat goes for me, too.",
+    "pt": "O povo de Pacifidlog é\\nbem tranquilo.\\pNunca ficam bravos. Eu também não."
+  },
+  "Route131_Text_KevinDefeat": {
+    "en": "Oops!",
+    "pt": "Opa!"
+  },
+  "Route131_Text_KevinPostBattle": {
+    "en": "Tch! …Oh, wait.\\nI'm not angry. Honestly!\\pBut, boy, you're strong!\\nHahaha!",
+    "pt": "Tsc! …Ah, espera. Não estou\\nbravo. Sério!\\pMas, nossa, você é forte! Hahaha!"
+  },
+  "Route132_Text_GilbertIntro": {
+    "en": "I used to catch colds all the time as\\na kid, but I became totally fit after\\lI started swimming.",
+    "pt": "Quando criança eu vivia resfriado,\\nmas fiquei em plena forma depois\\lque comecei a nadar."
+  },
+  "Route132_Text_GilbertDefeat": {
+    "en": "I crave more power…",
+    "pt": "Quero mais poder…"
+  },
+  "Route132_Text_GilbertPostBattle": {
+    "en": "TRAINERS travel the fields and\\nmountains, so they must be fit, too.",
+    "pt": "Treinadores viajam por campos\\ne montanhas, então também\\ldevem estar em forma."
+  },
+  "Route132_Text_DanaIntro": {
+    "en": "I try not to swim where the currents\\nare too strong.",
+    "pt": "Tento não nadar onde a correnteza\\né forte demais."
+  },
+  "Route132_Text_DanaDefeat": {
+    "en": "Oh, please, no!",
+    "pt": "Ah, por favor, não!"
+  },
+  "Route132_Text_DanaPostBattle": {
+    "en": "If I get swept away, I'll lose all my\\nsense of place…",
+    "pt": "Se eu for arrastada, vou perder\\ntoda a noção de onde estou…"
+  },
+  "Route132_Text_RonaldIntro": {
+    "en": "Win or lose, you'll never know until\\nyou try!",
+    "pt": "Ganhar ou perder, você só\\nsabe quando tenta!"
+  },
+  "Route132_Text_RonaldDefeat": {
+    "en": "Waah!\\nI sank in defeat!",
+    "pt": "Uaah! Afundei na derrota!"
+  },
+  "Route132_Text_RonaldPostBattle": {
+    "en": "I never battle when I know I'll win.\\nI like to battle at the razor's edge of\\lvictory and defeat!",
+    "pt": "Eu nunca batalho quando sei que vou\\nganhar. Gosto de batalhar no fio da\\lnavalha entre a vitória e a derrota!"
+  },
+  "Route132_Text_KiyoIntro": {
+    "en": "I contemplate POKéMON 24 hours a day.\\nHow could you possibly beat me?",
+    "pt": "Eu medito sobre Pokémon 24 horas por\\ndia. Como você poderia me vencer?"
+  },
+  "Route132_Text_KiyoDefeat": {
+    "en": "I lose.\\nI will concede defeat.",
+    "pt": "Eu perdi. Admito a derrota."
+  },
+  "Route132_Text_KiyoPostBattle": {
+    "en": "Urggh…\\nYou're a POKéMON fanatic, aren't you?\\pYou must contemplate POKéMON 24 hours\\na day, don't you?",
+    "pt": "Urggh… Você vive para os\\nPokémon, não é?\\pDeve meditar sobre Pokémon 24\\nhoras por dia, não é?"
+  },
+  "Route132_Text_MakaylaIntro": {
+    "en": "I'm always with my husband,\\nbut I can win even without him.",
+    "pt": "Estou sempre com meu marido, mas\\nconsigo vencer mesmo sem ele."
+  },
+  "Route132_Text_MakaylaDefeat": {
+    "en": "Oh, I guess I wasn't good enough.",
+    "pt": "Ah, acho que não fui boa o bastante."
+  },
+  "Route132_Text_MakaylaPostBattle": {
+    "en": "That young man over there looks just\\nlike my husband when he was young.\\pHe's making me blush!",
+    "pt": "Aquele rapaz ali é a cara do meu\\nmarido quando era jovem.\\pEle está me fazendo corar!"
+  },
+  "Route132_Text_JonathanIntro": {
+    "en": "Someone's been watching me intently.\\nWas it you?",
+    "pt": "Alguém estava me observando\\natentamente. Foi você?"
+  },
+  "Route132_Text_JonathanDefeat": {
+    "en": "Wow!\\nThat's pretty strong, all right!",
+    "pt": "Uau! Isso é forte mesmo!"
+  },
+  "Route132_Text_JonathanPostBattle": {
+    "en": "I can't shake this feeling that\\nsomeone's watching me.\\pI can't concentrate!",
+    "pt": "Não consigo me livrar da sensação\\nde que alguém está me observando.\\pNão consigo me concentrar!"
+  },
+  "Route132_Text_PaxtonIntro": {
+    "en": "Now where could my wife have gone?\\nI'm always with her.\\lI wonder if I can win on my own.",
+    "pt": "Para onde será que minha esposa\\nfoi? Eu estou sempre com ela. Será\\lque consigo vencer sozinho?"
+  },
+  "Route132_Text_PaxtonDefeat": {
+    "en": "Ah, I see that I couldn't manage\\nto win on my own after all.",
+    "pt": "Ah, vejo que não consegui\\nvencer sozinho, afinal."
+  },
+  "Route132_Text_PaxtonPostBattle": {
+    "en": "My wife must be looking for me.\\nI'd best go find her right away.",
+    "pt": "Minha esposa deve estar me\\nprocurando. É melhor eu ir\\lencontrá-la agora mesmo."
+  },
+  "Route132_Text_DarcyIntro": {
+    "en": "I liked training here by myself.\\nIt's awful that all these people came!",
+    "pt": "Eu gostava de treinar aqui\\nsozinha. Que horror que toda\\lessa gente apareceu!"
+  },
+  "Route132_Text_DarcyDefeat": {
+    "en": "Okay! I won't complain about other\\npeople being here.",
+    "pt": "Tá bom! Não vou mais reclamar\\ndas outras pessoas aqui."
+  },
+  "Route132_Text_DarcyPostBattle": {
+    "en": "I suppose I can partner up with that\\nold man and challenge that other team.",
+    "pt": "Acho que posso formar dupla\\ncom aquele senhor e desafiar\\laquela outra equipe."
+  },
+  "Route133_Text_FranklinIntro": {
+    "en": "Did the currents carry you here, too?\\nThis must have been fated.\\lLet's battle!",
+    "pt": "As correntes te trouxeram\\naté aqui também? Deve ser o\\ldestino. Vamos batalhar!"
+  },
+  "Route133_Text_FranklinDefeat": {
+    "en": "Strong!\\nToo much so!",
+    "pt": "Forte! Forte demais!"
+  },
+  "Route133_Text_FranklinPostBattle": {
+    "en": "It's just my luck that a tough TRAINER\\nlike you would drift here…\\lI must be cursed…",
+    "pt": "Só podia ser azar meu um Treinador\\nforte como você vir parar aqui…\\lDevo estar amaldiçoado…"
+  },
+  "Route133_Text_DebraIntro": {
+    "en": "I've led a life of woe and misery…\\nI've been cast away, and this is where\\lI've drifted…",
+    "pt": "Levei uma vida de desgraça e\\nmiséria… Fui abandonada, e foi\\laqui que vim parar à deriva…"
+  },
+  "Route133_Text_DebraDefeat": {
+    "en": "Another loss…",
+    "pt": "Outra derrota…"
+  },
+  "Route133_Text_DebraPostBattle": {
+    "en": "A life adrift…\\nI don't want it anymore!",
+    "pt": "Uma vida à deriva… Não\\nquero mais isso!"
+  },
+  "Route133_Text_LindaIntro": {
+    "en": "Welcome!\\nI've been expecting you!",
+    "pt": "Boas-vindas! Eu estava te esperando!"
+  },
+  "Route133_Text_LindaDefeat": {
+    "en": "No! Please!",
+    "pt": "Não! Por favor!"
+  },
+  "Route133_Text_LindaPostBattle": {
+    "en": "A strong child TRAINER…\\nThat's so annoying!",
+    "pt": "Um Treinador criança e tão\\nforte… Que irritante!"
+  },
+  "Route133_Text_WarrenIntro": {
+    "en": "I want to win like everyone else, but I\\nwon't raise POKéMON like everyone else.",
+    "pt": "Quero vencer como todo mundo,\\nmas não vou criar Pokémon\\lcomo todo mundo."
+  },
+  "Route133_Text_WarrenDefeat": {
+    "en": "Darn it!\\nMy way is still too slack!",
+    "pt": "Droga! Meu jeito ainda está\\nmuito frouxo!"
+  },
+  "Route133_Text_WarrenPostBattle": {
+    "en": "It's way more fun to do things the way\\nI want than to be like everybody else.\\lI mean, that's obvious!",
+    "pt": "É muito mais divertido fazer\\nas coisas do meu jeito do que\\lser igual a todo mundo. Quer\\ldizer, isso é óbvio!"
+  },
+  "Route133_Text_BeckIntro": {
+    "en": "I came all the way out here with my\\nBIRD POKéMON.",
+    "pt": "Vim até aqui com meus\\nPokémon pássaro."
+  },
+  "Route133_Text_BeckDefeat": {
+    "en": "You…\\nYou're stunningly cool!",
+    "pt": "Você… Você tem um estilo incrível!"
+  },
+  "Route133_Text_BeckPostBattle": {
+    "en": "I'd like to go back to FORTREE,\\nbut I've grown to like this place, too.",
+    "pt": "Queria voltar para Fortree, mas\\nacabei gostando daqui também."
+  },
+  "Route133_Text_MollieIntro": {
+    "en": "I must have battled thousands\\nof times. I've lost count.",
+    "pt": "Devo ter batalhado milhares de\\nvezes. Já perdi a conta."
+  },
+  "Route133_Text_MollieDefeat": {
+    "en": "I may have lost thousands of times,\\nbut a loss still stings.",
+    "pt": "Posso ter perdido milhares de vezes,\\nmas uma derrota ainda dói."
+  },
+  "Route133_Text_MolliePostBattle": {
+    "en": "Keep at this, youngster. So you can\\nbecome like my husband and me.",
+    "pt": "Continue assim, jovem. Para você\\nficar como meu marido e eu."
+  },
+  "Route133_Text_ConorIntro": {
+    "en": "Young people are too happy to go with\\nthe flow. They're without direction.",
+    "pt": "Os jovens se deixam levar\\npela correnteza com muita\\lfacilidade. Não têm rumo."
+  },
+  "Route133_Text_ConorDefeat": {
+    "en": "You have a firm sense of purpose.",
+    "pt": "Você tem um forte senso\\nde propósito."
+  },
+  "Route133_Text_ConorPostBattle": {
+    "en": "Don't let others lead you astray.\\nDon't lose direction as you grow older.",
+    "pt": "Não deixe os outros te desviarem\\ndo caminho. Não perca o rumo\\lao envelhecer."
+  },
+  "Route134_Text_JackIntro": {
+    "en": "Even those POKéMON that can swim are\\ncarried along by the rapid currents.",
+    "pt": "Até os Pokémon que sabem nadar são\\nlevados pelas correntes rápidas."
+  },
+  "Route134_Text_JackDefeat": {
+    "en": "Aiyeeeeh!",
+    "pt": "Aiiiiiii!"
+  },
+  "Route134_Text_JackPostBattle": {
+    "en": "I think POKéMON enjoy the fast-running\\ncurrents around these parts.",
+    "pt": "Acho que os Pokémon curtem as\\ncorrentes rápidas daqui."
+  },
+  "Route134_Text_LaurelIntro": {
+    "en": "My LUVDISC are looking for a fun\\nmatch. Will you join us?",
+    "pt": "Meus Luvdisc estão procurando\\numa batalha divertida. Quer\\lse juntar a nós?"
+  },
+  "Route134_Text_LaurelDefeat": {
+    "en": "Oopsie!",
+    "pt": "Opa!"
+  },
+  "Route134_Text_LaurelPostBattle": {
+    "en": "There's a collector who's after\\nthe SCALES of LUVDISC.",
+    "pt": "Tem um colecionador que anda\\natrás das escamas de Luvdisc."
+  },
+  "Route134_Text_AlexIntro": {
+    "en": "Okeydokey! That's enough rest, gang!\\nIt's time for a match!",
+    "pt": "Beleza! Chega de descanso,\\npessoal! Hora da batalha!"
+  },
+  "Route134_Text_AlexDefeat": {
+    "en": "Tuckered out again…",
+    "pt": "Esgotados de novo…"
+  },
+  "Route134_Text_AlexPostBattle": {
+    "en": "My BIRD POKéMON get tired quickly after\\na long flight…",
+    "pt": "Meus Pokémon pássaro se cansam\\nrápido depois de um voo longo…"
+  },
+  "Route134_Text_HitoshiIntro": {
+    "en": "You're a POKéMON TRAINER.\\nNo need for words. We battle now.",
+    "pt": "Você é um Treinador Pokémon. Não\\nprecisa de palavras. Vamos batalhar."
+  },
+  "Route134_Text_HitoshiDefeat": {
+    "en": "… … … … … …\\n… … … … … …",
+    "pt": "… … … … … …\\n… … … … … …"
+  },
+  "Route134_Text_HitoshiPostBattle": {
+    "en": "It was I who challenged you, and yet\\nI lost. I am deeply shamed…",
+    "pt": "Fui eu quem te desafiou, e\\nmesmo assim perdi. Sinto uma\\lprofunda vergonha…"
+  },
+  "Route134_Text_AaronIntro": {
+    "en": "The savage tide in this area serves to\\nmake us stronger than ever.",
+    "pt": "A maré selvagem desta região nos\\ndeixa mais fortes do que nunca."
+  },
+  "Route134_Text_AaronDefeat": {
+    "en": "I willingly concede defeat.",
+    "pt": "Admito a derrota de bom grado."
+  },
+  "Route134_Text_AaronPostBattle": {
+    "en": "We will return for more training at\\nMETEOR FALLS.\\pIf you'd like, you should go, too.\\nIt will definitely toughen you up!",
+    "pt": "Vamos voltar a Meteor Falls\\npara treinar mais.\\pSe quiser, vá também. Com certeza\\nvai fortalecer você!"
+  },
+  "Route134_Text_KelvinIntro": {
+    "en": "O-our boat!\\nThe tide carried it away!",
+    "pt": "N-nosso barco! A maré levou\\nele embora!"
+  },
+  "Route134_Text_KelvinDefeat": {
+    "en": "Awawawawah!\\nPlease, stop! Please!",
+    "pt": "Auauauauah! Por favor,\\npare! Por favor!"
+  },
+  "Route134_Text_KelvinPostBattle": {
+    "en": "If we can't SURF, how are we supposed\\nto get home?\\pActually, I know a fainted POKéMON\\ncan still SURF, but it feels wrong.",
+    "pt": "Se a gente não puder usar Surf,\\ncomo vamos voltar para casa?\\pNa verdade, sei que um Pokémon\\ndesmaiado ainda pode usar Surf,\\lmas parece errado."
+  },
+  "Route134_Text_MarleyIntro": {
+    "en": "Can your POKéMON dodge our\\nlightning-quick attacks?",
+    "pt": "Seus Pokémon conseguem desviar dos\\nnossos ataques rápidos como um raio?"
+  },
+  "Route134_Text_MarleyDefeat": {
+    "en": "I never knew such a technique existed!\\nYou've defeated us thoroughly.",
+    "pt": "Eu não sabia que existia\\numa técnica dessas! Você nos\\lderrotou por completo."
+  },
+  "Route134_Text_MarleyPostBattle": {
+    "en": "I haven't lost my passion for speed.\\nI will try harder.",
+    "pt": "Não perdi minha paixão pela\\nvelocidade. Vou me esforçar mais."
+  },
+  "Route134_Text_ReynaIntro": {
+    "en": "My POKéMON can't be taken down\\neasily!",
+    "pt": "Meus Pokémon não caem fácil!"
+  },
+  "Route134_Text_ReynaDefeat": {
+    "en": "You're kidding!\\nExplain how I lost!",
+    "pt": "Tá brincando! Me explica\\ncomo eu perdi!"
+  },
+  "Route134_Text_ReynaPostBattle": {
+    "en": "Haha!\\nYou won, all right!\\pI'll work my way back up by taking on\\nTRAINERS I happen to meet!",
+    "pt": "Haha! Você venceu mesmo!\\pVou subir de novo enfrentando os\\nTreinadores que eu encontrar por aí!"
+  },
+  "Route134_Text_HudsonIntro": {
+    "en": "Listen, have you seen another SAILOR\\naround here?",
+    "pt": "Escuta, você viu outro\\nmarinheiro por aqui?"
+  },
+  "Route134_Text_HudsonDefeat": {
+    "en": "Now, that's something!",
+    "pt": "Olha, isso foi impressionante!"
+  },
+  "Route134_Text_HudsonPostBattle": {
+    "en": "Our boat drifted out to sea.\\pMy buddy's a timid fellow, so I'm\\nworried about him.",
+    "pt": "Nosso barco foi levado para o mar.\\pMeu parceiro é um sujeito medroso,\\nentão estou preocupado com ele."
+  }
+}

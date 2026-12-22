@@ -1,4 +1,5 @@
 import type { ItemData, MoveData } from "../gamedata.js";
+import type { SpriteVersionGroup } from "../games.js";
 import type { PokemonDataSource } from "../pokemon/types.js";
 import type { TypeMatchup } from "../types.js";
 
@@ -6,6 +7,24 @@ export interface BattleDataSource extends PokemonDataSource {
   move(name: string): MoveData | undefined;
   item(name: string): ItemData | undefined;
   readonly typeChart: readonly TypeMatchup[];
+}
+
+/** battle_moves.h: o que o Emerald muda nos golpes (linhas 1755, 3479 e 3770). O resto da tabela é igual ao do FireRed. */
+const EMERALD_MOVES: Readonly<Record<string, Partial<MoveData>>> = {
+  kinesis: { flags: ["PROTECT_AFFECTED", "MIRROR_MOVE_AFFECTED"] },
+  "nature-power": { accuracy: 95 },
+  snatch: { flags: ["MIRROR_MOVE_AFFECTED"] },
+};
+
+/** Os dados como o jogo da batalha os tem: no Emerald, com os golpes do Emerald. */
+export function battleData(data: BattleDataSource, versionGroup: SpriteVersionGroup): BattleDataSource {
+  if (versionGroup !== "emerald") return data;
+  const move = (name: string): MoveData | undefined => {
+    const base = data.move(name);
+    const change = base && EMERALD_MOVES[base.name];
+    return change ? { ...base, ...change } : base;
+  };
+  return Object.create(data, { move: { value: move } }) as BattleDataSource;
 }
 
 export interface HoldEffect {

@@ -1,0 +1,226 @@
+{
+  "MossdeepCity_SpaceCenter_1F_Text_RocketLaunchImminent": {
+    "en": "The rocket's launch is imminent!",
+    "pt": "O lançamento do foguete é iminente!"
+  },
+  "MossdeepCity_SpaceCenter_1F_Text_SuccessfulLaunchNumber": {
+    "en": "The rocket launched safely!\\nThat's successful launch no. {STR_VAR_1}!",
+    "pt": "O foguete decolou em segurança!\\nÉ o lançamento bem-sucedido\\lnº {STR_VAR_1}!"
+  },
+  "MossdeepCity_SpaceCenter_1F_Text_HaywireButRocketLaunchImminent": {
+    "en": "I know that things are a little\\nhaywire right now, but…\\pThe rocket's launch is imminent!",
+    "pt": "Eu sei que as coisas estão meio\\nconfusas agora, mas…\\pO lançamento do foguete é iminente!"
+  },
+  "MossdeepCity_SpaceCenter_1F_Text_HaywireButSuccessfulLaunchNumber": {
+    "en": "I know that things are a little\\nhaywire right now, but…\\pThe rocket launched safely!\\nThat's successful launch no. {STR_VAR_1}!",
+    "pt": "Eu sei que as coisas estão meio\\nconfusas agora, mas…\\pO foguete decolou em segurança!\\nÉ o lançamento bem-sucedido\\lnº {STR_VAR_1}!"
+  },
+  "MossdeepCity_SpaceCenter_1F_Text_RocketLaunchDemandsPerfection": {
+    "en": "A rocket launch demands perfection.\\nNot even a 1% margin of error is allowed.\\pEven if it's 99% okay, the whole thing\\nis useless if 1% happens to be no good.\\pDespite that, we never stop trying.\\nWhy? It's a dream that never ends.",
+    "pt": "O lançamento de um foguete exige\\nperfeição. Nem 1% de margem\\lde erro é permitido.\\pMesmo com 99% certo, tudo é\\ninútil se 1% der errado.\\pApesar disso, nunca paramos\\nde tentar. Por quê? É um sonho\\lque nunca acaba."
+  },
+  "MossdeepCity_SpaceCenter_1F_Text_MagmaHaveSightsOnSpaceCenter": {
+    "en": "Those MAGMA thugs have their sights\\nset on our SPACE CENTER.\\pBut we can't allow anything that minor\\nto interfere with our rocket launch!",
+    "pt": "Aqueles bandidos da Magma estão\\nde olho no nosso Space Center.\\pMas não podemos deixar que uma\\ncoisinha dessas atrapalhe o\\llançamento do nosso foguete!"
+  },
+  "MossdeepCity_SpaceCenter_1F_Text_FoundThisYouCanHaveIt": {
+    "en": "I was taking a stroll down the beach\\nwhen I found this.\\pIt's not anything I need, so you can\\nhave it.",
+    "pt": "Eu estava dando um passeio pela\\npraia quando achei isto.\\pNão é nada de que eu precise,\\nentão pode ficar."
+  },
+  "MossdeepCity_SpaceCenter_1F_Text_HoennFamousForMeteorShowers": {
+    "en": "The HOENN region has been famous for \\nits meteor showers for a long time.",
+    "pt": "A região de Hoenn é famosa há muito\\ntempo pelas chuvas de meteoros."
+  },
+  "MossdeepCity_SpaceCenter_1F_Text_MagmaCantStealFuelTakeThis": {
+    "en": "TEAM MAGMA can't be allowed to steal\\nthe rocket fuel.\\pOh, by the way, you can have this stone\\nI found on the beach.",
+    "pt": "Não dá para deixar a Equipe Magma\\nroubar o combustível do foguete.\\pAh, aliás, pode ficar com esta\\npedra que eu achei na praia."
+  },
+  "MossdeepCity_SpaceCenter_1F_Text_CantStrollOnBeachWithMagma": {
+    "en": "With TEAM MAGMA around, I guess\\nstrolls on the beach aren't safe.",
+    "pt": "Com a Equipe Magma por aqui, acho\\nque passear na praia não é seguro."
+  },
+  "MossdeepCity_SpaceCenter_1F_Text_DidPokemonComeFromSpace": {
+    "en": "Some people claim that POKéMON came\\nfrom space. Could it be true?",
+    "pt": "Tem gente que diz que os Pokémon\\nvieram do espaço. Será verdade?"
+  },
+  "MossdeepCity_SpaceCenter_1F_Text_AquaShouldBeatMagma": {
+    "en": "TEAM AQUA should take care of\\nTEAM MAGMA!\\pBut if they did that, TEAM AQUA will\\nbecome bold and brazen, won't they?",
+    "pt": "A Equipe Aqua devia dar um\\njeito na Equipe Magma!\\pMas, se fizesse isso, a Equipe Aqua\\nia ficar toda atrevida, não ia?"
+  },
+  "MossdeepCity_SpaceCenter_1F_Text_RocketsBoggleMyMind": {
+    "en": "A giant chunk of metal bursts through\\nthe skies and flies into space…\\pIt boggles my mind!",
+    "pt": "Um pedaço gigante de metal rasga\\no céu e voa para o espaço…\\pIsso é de cair o queixo!"
+  },
+  "MossdeepCity_SpaceCenter_1F_Text_MagmaWantsToSpoilMyDream": {
+    "en": "A giant chunk of metal bursts through\\nthe skies and flies into space…\\pBut TEAM MAGMA wants to spoil\\nthat dream of mine!\\pI'm not having any of that!",
+    "pt": "Um pedaço gigante de metal rasga\\no céu e voa para o espaço…\\pMas a Equipe Magma quer estragar\\nesse meu sonho!\\pIsso eu não vou aceitar!"
+  },
+  "MossdeepCity_SpaceCenter_1F_Text_StevenMagmaCantBeAllowedToTakeFuel": {
+    "en": "STEVEN: {PLAYER}{KUN}, have you read that\\nproclamation already?\\pTEAM MAGMA is coming after the rocket\\nfuel on this island.\\pI don't know what they'd need it for,\\nbut they can't be allowed to take it.\\pI'll keep an eye on things for\\na while longer.\\pIn the meantime, why don't you go\\ncheck out the town?",
+    "pt": "Steven: {PLAYER}{KUN}, você\\njá leu aquele aviso?\\pA Equipe Magma está vindo atrás do\\ncombustível de foguete desta ilha.\\pNão sei para que eles precisam\\ndisso, mas não podemos\\ldeixar que levem.\\pVou ficar de olho nas coisas\\npor mais um tempo.\\pEnquanto isso, que tal dar\\numa olhada na cidade?"
+  },
+  "MossdeepCity_SpaceCenter_1F_Text_Grunt3Intro": {
+    "en": "As promised, we've come for\\nthe rocket fuel!",
+    "pt": "Como prometido, viemos buscar\\no combustível de foguete!"
+  },
+  "MossdeepCity_SpaceCenter_1F_Text_Grunt3Defeat": {
+    "en": "Ran out of fuel…",
+    "pt": "Acabou o combustível…"
+  },
+  "MossdeepCity_SpaceCenter_1F_Text_Grunt3PostBattle": {
+    "en": "Don't think you're on a roll just\\nbecause you've beaten me!",
+    "pt": "Não pense que está com tudo\\nsó porque me venceu!"
+  },
+  "MossdeepCity_SpaceCenter_1F_Text_Grunt1Intro": {
+    "en": "We gave you fair warning!\\nThere's nothing sneaky about us!",
+    "pt": "A gente avisou direitinho! Não\\ntem nada de traiçoeiro em nós!"
+  },
+  "MossdeepCity_SpaceCenter_1F_Text_Grunt1Defeat": {
+    "en": "Grrr…\\nWe should've used sneaky treachery…",
+    "pt": "Grrr… Devíamos ter usado uma\\ntraição sorrateira…"
+  },
+  "MossdeepCity_SpaceCenter_1F_Text_Grunt1PostBattle": {
+    "en": "Okay, I get it already! The next time,\\nwe'll come unannounced.",
+    "pt": "Tá bom, já entendi! Da próxima\\nvez, a gente vem sem avisar."
+  },
+  "MossdeepCity_SpaceCenter_1F_Text_Grunt4Intro": {
+    "en": "The rocket fuel the SPACE CENTER has\\nin storage--that's what we're after.\\pWe mean to take every last bit of it!",
+    "pt": "O combustível de foguete que\\no Space Center tem guardado: é\\lisso que a gente quer.\\pVamos levar até a última gota!"
+  },
+  "MossdeepCity_SpaceCenter_1F_Text_Grunt4Defeat": {
+    "en": "Please, can you spare some fuel?\\nEven a chintzy cup will do!",
+    "pt": "Por favor, pode me arrumar um\\npouco de combustível? Nem que\\lseja um copinho mixuruca!"
+  },
+  "MossdeepCity_SpaceCenter_1F_Text_Grunt4PostBattle": {
+    "en": "What are we going to do with\\nthe rocket fuel?\\pHow would I know?\\nAsk our leader upstairs!",
+    "pt": "O que a gente vai fazer com o\\ncombustível de foguete?\\pComo é que eu vou saber? Pergunte\\nao nosso líder, lá em cima!"
+  },
+  "MossdeepCity_SpaceCenter_1F_Text_Grunt2Intro": {
+    "en": "Our leader said no one, but no one,\\ngets past me!",
+    "pt": "Nosso líder disse que ninguém, mas\\nninguém mesmo, passa por mim!"
+  },
+  "MossdeepCity_SpaceCenter_1F_Text_Grunt2Defeat": {
+    "en": "Ack! Ack! Aaack!",
+    "pt": "Ai! Ai! Aaai!"
+  },
+  "MossdeepCity_SpaceCenter_1F_Text_Grunt2PostBattle": {
+    "en": "Please, tell our leader that\\nI never abandoned my post.\\lThat I stayed to the bitter end…",
+    "pt": "Por favor, diga ao nosso líder que\\neu nunca abandonei o meu posto.\\lQue eu fiquei até o amargo fim…"
+  },
+  "MossdeepCity_SpaceCenter_1F_Text_MagmaIntentToStealNotice": {
+    "en": "This is…\\nAn intent-to-steal notice?\\p“To the staff of the SPACE CENTER:\\nHow are you? We are doing fine.\\p“We will soon visit you to take your\\nrocket fuel.\\p“Please don't try to stop us.\\nWe will take the fuel no matter what.\\p“Let there be more land!\\n                                          TEAM MAGMA”",
+    "pt": "Isto é… Um aviso de que vão roubar?\\p\"Para a equipe do Space Center:\\nComo vão? Nós vamos bem.\\p\"Em breve, vamos fazer uma\\nvisita para levar o seu\\lcombustível de foguete.\\p\"Por favor, não tentem nos\\nimpedir. Vamos levar o combustível\\lde qualquer jeito.\\p\"Que haja mais terra!\\nEquipe Magma\""
+  },
+  "MossdeepCity_SpaceCenter_2F_Text_MossdeepIdealForRockets": {
+    "en": "MOSSDEEP has mainly sunny weather,\\nand its winds are stable.\\pIt's an ideal location for launching\\nrockets.",
+    "pt": "Mossdeep tem quase sempre sol,\\ne os ventos são estáveis.\\pÉ o lugar ideal para lançar\\nfoguetes."
+  },
+  "MossdeepCity_SpaceCenter_2F_Text_WhyWouldMagmaStealRocketFuel": {
+    "en": "Why would TEAM MAGMA want to steal\\nour rocket fuel in the first place?",
+    "pt": "Mas por que a Equipe Magma\\nia querer roubar o nosso\\lcombustível de foguete?"
+  },
+  "MossdeepCity_SpaceCenter_2F_Text_WouldveLikedToBeAstronaut": {
+    "en": "If only I was a little younger, I would\\nhave liked being an astronaut…\\pNo… It's not too late!\\nI can and will try!",
+    "pt": "Se eu fosse um pouco mais jovem,\\nia gostar de ser astronauta…\\pNão… Não é tarde demais! Eu\\nposso e vou tentar!"
+  },
+  "MossdeepCity_SpaceCenter_2F_Text_MagmaCantGetAwayWithThis": {
+    "en": "If TEAM MAGMA takes the rocket fuel,\\nI won't be able to go to space!\\pThey can't be allowed to get away\\nwith such an outrage!",
+    "pt": "Se a Equipe Magma levar o\\ncombustível de foguete, eu não\\lvou poder ir ao espaço!\\pNão podemos deixar que façam um\\nabsurdo desses e saiam impunes!"
+  },
+  "MossdeepCity_SpaceCenter_2F_Text_WishOrdinaryPeopleCouldGoIntoSpace": {
+    "en": "I wish ordinary people could go into\\nspace one day…",
+    "pt": "Queria que um dia as pessoas\\ncomuns pudessem ir ao espaço…"
+  },
+  "MossdeepCity_SpaceCenter_2F_Text_DoesMagmaWantToGoToSpace": {
+    "en": "TEAM MAGMA…\\nDo they want to go to space, too?",
+    "pt": "A Equipe Magma… Será que eles\\ntambém querem ir ao espaço?"
+  },
+  "MossdeepCity_SpaceCenter_2F_Text_YoureOutnumberedTakeUsOn": {
+    "en": "What's wrong with you?\\pYou're outnumbered three to one,\\nbut you still want to take us on?",
+    "pt": "Qual é o seu problema?\\pSomos três contra um, e mesmo assim\\nvocê quer encarar a gente?"
+  },
+  "MossdeepCity_SpaceCenter_2F_Text_GoodAnswer": {
+    "en": "Good answer!\\nThat's what a smart person'll do!",
+    "pt": "Boa resposta! É o que uma\\npessoa inteligente faz!"
+  },
+  "MossdeepCity_SpaceCenter_2F_Text_Grunt5Intro": {
+    "en": "A reckless go-getter, are you?\\nOkay, I'll go first!",
+    "pt": "Gosta de partir para cima sem\\npensar, é? Certo, eu vou primeiro!"
+  },
+  "MossdeepCity_SpaceCenter_2F_Text_Grunt5Defeat": {
+    "en": "I lost!\\nBut!",
+    "pt": "Perdi! Mas!"
+  },
+  "MossdeepCity_SpaceCenter_2F_Text_Grunt6Intro": {
+    "en": "It's too soon to be relieved!\\nI'm up next!",
+    "pt": "Ainda é cedo para respirar\\naliviado! Agora é a minha vez!"
+  },
+  "MossdeepCity_SpaceCenter_2F_Text_Grunt6Defeat": {
+    "en": "I lost, too!\\nBut!",
+    "pt": "Eu também perdi! Mas!"
+  },
+  "MossdeepCity_SpaceCenter_2F_Text_Grunt7Intro": {
+    "en": "I bet you want to take a break.\\nBut I'm not about to let you do that!",
+    "pt": "Aposto que você quer fazer uma\\npausa. Mas eu não vou deixar!"
+  },
+  "MossdeepCity_SpaceCenter_2F_Text_Grunt7Defeat": {
+    "en": "We should've taken a break…\\nThat's what we should've done…",
+    "pt": "A gente devia ter feito uma\\npausa… Era isso que a gente\\ldevia ter feito…"
+  },
+  "MossdeepCity_SpaceCenter_2F_Text_Grunt6PostBattle": {
+    "en": "Three of us here, and look at the sorry\\nmess we got ourselves into.",
+    "pt": "Somos três aqui, e olha só a\\nenrascada em que nos metemos."
+  },
+  "MossdeepCity_SpaceCenter_2F_Text_Grunt7PostBattle": {
+    "en": "We three losing like this…\\nWe look worse than usual by triple!",
+    "pt": "Nós três perdendo assim… Passamos\\no triplo da vergonha de sempre!"
+  },
+  "MossdeepCity_SpaceCenter_2F_Text_Grunt5PostBattle": {
+    "en": "Are we being useful to our leader\\nat all?",
+    "pt": "Será que a gente está sendo\\nútil para o nosso líder?"
+  },
+  "MossdeepCity_SpaceCenter_2F_Text_WellTakeCareOfYou": {
+    "en": "Hehehe!\\pWe come all the way here to get some\\nfuel, and we're interfered with again!\\pIf you're going to mess with us too,\\nwe'll take care of you at the same time!",
+    "pt": "Hehehe!\\pViemos até aqui para pegar\\ncombustível, e de novo tem\\lgente atrapalhando!\\pSe você também vai se meter\\ncom a gente, damos um jeito em\\lvocê ao mesmo tempo!"
+  },
+  "MossdeepCity_SpaceCenter_2F_Text_MaxieDontInterfere": {
+    "en": "MAXIE: Clear out of the way!\\nDon't you dare interfere!",
+    "pt": "Maxie: Saia da frente! Não\\nouse interferir!"
+  },
+  "MossdeepCity_SpaceCenter_2F_Text_StevenWhyStealRocketFuel": {
+    "en": "STEVEN: TEAM MAGMA…\\pWhat's the point of stealing rocket\\nfuel?",
+    "pt": "Steven: Equipe Magma…\\pPara que roubar combustível\\nde foguete?"
+  },
+  "MossdeepCity_SpaceCenter_2F_Text_MaxieUseFuelToEruptVolcano": {
+    "en": "MAXIE: Fufufu… Since you're so\\ncurious, you deserve an explanation.\\pWe're going to jettison the entire\\nload into MT. CHIMNEY!\\pWith GROUDON gone, we have no need\\nfor that slag heap of a mountain!\\pSo we'll use the fuel's power to make\\nthe volcano erupt!\\pIt will be savage!",
+    "pt": "Maxie: Fufufu… Já que está tão\\ncurioso, você merece uma explicação.\\pVamos despejar a carga inteira\\nno Mt. Chimney!\\pSem o Groudon, não precisamos\\nmais daquele monte de escória\\lque chamam de montanha!\\pEntão vamos usar a força do\\ncombustível para fazer o vulcão\\lentrar em erupção!\\pVai ser selvagem!"
+  },
+  "MossdeepCity_SpaceCenter_2F_Text_StevenAreYouReadyToBattle": {
+    "en": "STEVEN: {PLAYER}{KUN}!\\nYou're going to help me?\\pLet's go into battle together!\\nAre you ready?",
+    "pt": "Steven: {PLAYER}{KUN}! Você\\nvai me ajudar?\\pVamos batalhar juntos! Tudo pronto?"
+  },
+  "MossdeepCity_SpaceCenter_2F_Text_StevenHurryGetReadyQuickly": {
+    "en": "STEVEN: Then, hurry!\\nGet ready quickly!",
+    "pt": "Steven: Então, rápido!\\nPrepare-se logo!"
+  },
+  "MossdeepCity_SpaceCenter_2F_Text_JustWantToExpandLand": {
+    "en": "All I want…\\nI just want to expand the land mass…",
+    "pt": "Tudo o que eu quero… Eu só quero\\nexpandir a terra firme…"
+  },
+  "MossdeepCity_SpaceCenter_Text_TabithaDefeat": {
+    "en": "I'm with our leader…",
+    "pt": "Eu estou com o nosso líder…"
+  },
+  "MossdeepCity_SpaceCenter_2F_Text_MaxieWeFailedIsAquaAlsoMisguided": {
+    "en": "MAXIE: We failed to make the volcano\\nerupt…\\pWe failed to control GROUDON after\\nwe had awoken it…\\pIs our goal to expand the land\\nmisguided?\\p… … … … … …\\n… … … … … …\\pIf…\\nIf we, TEAM MAGMA, are wrong…\\l… … … … … …\\pThen might TEAM AQUA's goal to expand\\nthe sea also be equally misguided?",
+    "pt": "Maxie: Não conseguimos fazer o\\nvulcão entrar em erupção…\\pNão conseguimos controlar o\\nGroudon depois de despertá-lo…\\pSerá que o nosso objetivo de\\nexpandir a terra é um engano?\\p… … … … … … … … … … … …\\pSe… Se nós, da Equipe Magma,\\nestamos errados… … … … … … …\\pEntão o objetivo da Equipe\\nAqua de expandir o mar também\\lnão seria um engano?"
+  },
+  "MossdeepCity_SpaceCenter_2F_Text_MaxieWeWillGiveUp": {
+    "en": "MAXIE: All right…\\nWe will give up on the fuel…\\pThere appear to be more important\\nmatters that I must examine…",
+    "pt": "Maxie: Muito bem… Vamos desistir\\ndo combustível…\\pParece que há questões mais\\nimportantes que eu preciso examinar…"
+  },
+  "MossdeepCity_SpaceCenter_2F_Text_StevenThankYouComeSeeMeAtHome": {
+    "en": "STEVEN: Whew, that was too tense.\\n{PLAYER}{KUN}, thank you.\\pI have something to give you as\\nthanks for your support.\\pPlease come see me at home\\nafter this.\\pOh, yes, I don't live in RUSTBORO CITY.\\nI live right here on this island.",
+    "pt": "Steven: Ufa, que tensão.\\n{PLAYER}{KUN}, obrigado.\\pTenho uma coisa para te dar em\\nagradecimento pela sua ajuda.\\pPor favor, venha me ver em\\ncasa depois disso.\\pAh, sim, eu não moro em Rustboro\\nCity. Moro aqui mesmo, nesta ilha."
+  }
+}
