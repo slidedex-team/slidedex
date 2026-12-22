@@ -6,7 +6,7 @@ import { defineButton, type ComponentInteraction } from "../../core/interactions
 import { busyOf } from "../../core/interactions/busy.js";
 import type { Container } from "../../core/container.js";
 import { itemKind } from "../../domain/battle/index.js";
-import type { BattlerId } from "../../domain/battle/types.js";
+import type { BattlerId, SafariAction } from "../../domain/battle/types.js";
 import {
   battleAction,
   battleCard,
@@ -44,7 +44,7 @@ function scheduleStill(interaction: ComponentInteraction, userId: string, payloa
 }
 
 /** Escolhas que rodam um turno (e podem virar GIF): enquanto processa, a mensagem fica travada com um aviso. */
-const ACTION_VERBS = new Set(["choose", "pick", "move", "switch", "send", "use", "run", "noshift", "target", "go", "learn"]);
+const ACTION_VERBS = new Set(["choose", "pick", "move", "switch", "send", "use", "run", "noshift", "target", "go", "learn", "pokeblock"]);
 const INTERACTIVE_TYPES = new Set([2, 3, 5, 6, 7, 8]);
 /** O clique não muda a tela (fica como está) ou a escolha não fez nada (volta a mensagem de antes). */
 const SKIP = Symbol("skip");
@@ -180,7 +180,11 @@ export const battleButton = defineButton({
           payload = await battleAction(container, userId!, { kind: "run" });
           break;
         case "safari":
-          payload = await battleAction(container, userId!, { kind: "safari", action: args[0] as "ball" | "bait" | "rock" });
+          payload = await battleAction(container, userId!, { kind: "safari", action: args[0] as SafariAction });
+          break;
+        case "pokeblock":
+          if (!interaction.isStringSelectMenu()) return SKIP;
+          payload = await battleAction(container, userId!, { kind: "pokeblock", index: Number(interaction.values[0]) });
           break;
         case "noshift":
           payload = await battleAction(container, userId!, { kind: "noshift" });

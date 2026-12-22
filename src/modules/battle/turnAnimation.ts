@@ -74,7 +74,7 @@ const MESSAGE_ANIM: Record<string, string> = {
   "ghost-get-out": "GhostGetOut",
 };
 /** BattleScript_ThrowRock/ThrowBait: o treinador joga do lado do jogador (playanimation BS_ATTACKER), mesmo sem Pokémon em campo */
-const THROW_ANIM: Record<string, string> = { "threw-rock": "SafariRockThrow", "threw-bait": "BaitThrow" };
+const THROW_ANIM: Record<string, string> = { "threw-rock": "SafariRockThrow", "threw-bait": "BaitThrow", "threw-pokeblock": "PokeblockThrow" };
 /** B_ANIM_STATUS_* tocadas junto com mensagens (paixão, Curse, Nightmare) */
 const MESSAGE_STATUS: Record<string, StatusAnimation> = {
   "in-love": "infatuation",
@@ -539,7 +539,8 @@ function sceneSteps({ container, before, after, roster, events, context, intro }
         const name =
           event.key === "took-future-attack" ? (params.move === "doom-desire" ? "DoomDesireHit" : "FutureSightHit") : MESSAGE_ANIM[event.key];
         const status = MESSAGE_STATUS[event.key];
-        if (!at || !monAt(scene, at) || (!name && !status)) {
+        // o Emerald não tem B_ANIM_SAFARI_REACTION: o selvagem observando é só a mensagem
+        if (!at || !monAt(scene, at) || (!name && !status) || (name === "SafariReaction" && scene.versionGroup === "emerald")) {
           message(line);
           break;
         }

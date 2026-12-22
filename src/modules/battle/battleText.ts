@@ -1,5 +1,5 @@
 import type { Container } from "../../core/container.js";
-import type { BattleEvent, BattlerId, BattleStat, BattleView, FieldEvent } from "../../domain/battle/types.js";
+import type { BattleEvent, BattlerId, BattleStat, BattleView, FieldEvent, PokeblockColor } from "../../domain/battle/types.js";
 import type { MajorStatus } from "../../domain/pokemon/types.js";
 import type { TrainerBattleView } from "../../domain/battle/index.js";
 import type { PokemonType } from "../../domain/types.js";
@@ -111,6 +111,13 @@ const MESSAGES: Record<string, string> = {
   "safari-watching": "{who} está observando com atenção!",
   "safari-angry": "{who} está furioso!",
   "safari-eating": "{who} está comendo!",
+  "crept-closer": "Você se aproximou de {who}!",
+  "cant-get-closer": "Você não consegue chegar mais perto!",
+  "threw-pokeblock": "Você jogou um Pokéblock em {who}!",
+  "pokeblock-curious": "{who} ficou curioso com o {pokeblock}!",
+  "pokeblock-enthralled": "{who} adorou o {pokeblock}!",
+  "pokeblock-ignored": "{who} nem ligou para o {pokeblock}!",
+  "dont-leave-birch": "Prof. Birch: Não me deixe aqui desse jeito!",
   "out-of-safari-balls": "Locutor: Suas Safari Balls acabaram! Fim de jogo!",
   "box-full": "A CAIXA está cheia.",
   "box-full-catch": "A CAIXA está cheia! Você não pode capturar mais!",
@@ -418,8 +425,31 @@ function fill(container: Container, template: string, context: TextContext, side
     if (key === "target") return params.partyIndex !== undefined ? (context.partyNames[Number(params.partyIndex)] ?? context.playerName) : context.playerName;
     if (key === "move") return container.gameData.move(String(params.move ?? ""))?.displayName ?? String(params.move ?? "");
     if (key === "item") return itemLabel(container, String(params.item ?? ""));
+    if (key === "pokeblock") return pokeblockName(params.pokeblock as PokeblockColor);
     return String(params[key] ?? "");
   });
+}
+
+/** gPokeblockNames (pokeemerald strings.c:312) */
+const POKEBLOCK_COLOR_NAMES: Record<PokeblockColor, string> = {
+  red: "vermelho",
+  blue: "azul",
+  pink: "rosa",
+  green: "verde",
+  yellow: "amarelo",
+  purple: "roxo",
+  indigo: "índigo",
+  brown: "marrom",
+  "lite-blue": "azul-claro",
+  olive: "oliva",
+  gray: "cinza",
+  black: "preto",
+  white: "branco",
+  gold: "dourado",
+};
+
+export function pokeblockName(color: PokeblockColor): string {
+  return "Pokéblock " + POKEBLOCK_COLOR_NAMES[color];
 }
 
 /** Item no registro: o ícone e o nome em negrito. */
