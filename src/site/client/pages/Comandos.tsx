@@ -58,7 +58,7 @@ const COMMAND_GROUPS: [string, string, [string, string, string, string, string][
   ],
 ];
 
-const C = ({ children }: { children: ReactNode }) => <code className="rounded bg-bg-2 px-1.5 py-0.5 font-mono text-[0.92em] font-semibold text-red-ink">{children}</code>;
+const C = ({ children }: { children: ReactNode }) => <code className="rounded bg-bg-2 px-1.5 py-0.5 font-semibold text-red-ink">{children}</code>;
 
 const STEPS: [string, ReactNode][] = [
   ["Crie o seu treinador", <>Use <C>.cadastro</C> num canal onde o SlideDex está, escolha menino ou menina e acerte o relógio do jogo. Perdeu o rumo? <C>.agora</C> mostra o próximo passo da história e o que vale a pena experimentar.</>],
@@ -102,8 +102,8 @@ export default function Comandos() {
             <li key={title} className="win grid grid-cols-[auto_minmax(0,1fr)] gap-3.5 p-4 md:gap-4 md:px-5">
               <span className="grid size-10 place-items-center rounded-md border-2 border-frame bg-red pixel-2 text-white shade-top">{index + 1}</span>
               <div className="min-w-0">
-                <h3 className="mb-1.5 pt-2 font-round text-[16px] font-extrabold [text-shadow:none] md:pt-0.5 md:pixel-2">{title}</h3>
-                <p className="text-[14.5px] leading-relaxed text-ink-2 [&_b]:font-semibold [&_b]:text-ink">{text}</p>
+                <h3 className="mb-1.5 pt-2 text-read md:pt-0.5 md:pixel-2">{title}</h3>
+                <p className="text-read leading-relaxed text-ink-2 [&_b]:font-semibold [&_b]:text-ink">{text}</p>
               </div>
             </li>
           ))}
@@ -124,9 +124,9 @@ export default function Comandos() {
                     data-tip={"Também: " + aliases.split(", ").map((alias) => "." + alias).join(", ")}
                     className="group grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 rounded-md px-2.5 py-2 text-left hover:bg-bg-2"
                   >
-                    <code className="font-mono text-[13.5px] font-bold text-red-ink">{dotted}</code>
+                    <code className="text-read font-bold text-red-ink">{dotted}</code>
                     <Icon name="copy" className="size-4! text-ink-3 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100" />
-                    <span className="col-span-2 text-[13px] leading-snug text-ink-2">{description}</span>
+                    <span className="col-span-2 text-read leading-snug text-ink-2">{description}</span>
                   </button>
                 ))}
               </div>

@@ -100,18 +100,37 @@ async function openPostgres(url: string, options: OpenOptions): Promise<Database
   return db as unknown as Database;
 }
 
+/** O banco na memória já migrado, guardado pelo primeiro banco do processo: os seguintes partem dele. */
+let memorySeed: Promise<Blob> | undefined;
+
 async function openPglite(dataDir?: string): Promise<Database> {
   const { PGlite } = await import("@electric-sql/pglite");
   const { drizzle: drizzlePglite } = await import("drizzle-orm/pglite");
   const { migrate: migratePglite } = await import("drizzle-orm/pglite/migrator");
   if (dataDir) mkdirSync(dataDir, { recursive: true });
-  // cada banco é um PGlite novo (~1 s com as migrações). Copiar um banco já migrado (loadDataDir) seria mais rápido, mas
-  // deixa o processo do teste sem terminar; dividir o WASM compilado entre eles derrubou o V8 (UnregisterWasmAllocation).
-  // Soltar instâncias também derruba o Node 24 de vez em quando (V8 13.6, nodejs/node#66366: o GC de código WASM libera
-  // duas vezes um wrapper de import); por isso o npm test roda com --no-wasm-code-gc.
-  const client = dataDir ? new PGlite(dataDir) : new PGlite();
+  // Cada banco continua sendo um PGlite novo e só dele, mas na memória só o primeiro do processo sobe do zero (o initdb,
+  // 2 a 5 s com a máquina carregada) e guarda uma cópia de si já migrado; os seguintes partem da cópia (loadDataDir) e
+  // sobem em ~0,3 s. A cópia vai com log_startup_progress_interval = 0: sem isso, o PGlite carregado deixa ligado o
+  // relógio de 10 s do progresso da partida e o processo do teste não termina. O WASM compilado não é dividido entre
+  // instâncias (derrubou o V8 com UnregisterWasmAllocation). Soltar instâncias também derruba o Node 24 de vez em quando
+  // (V8 13.6, nodejs/node#66366: o GC de código WASM libera duas vezes um wrapper de import); por isso o npm test roda
+  // com --no-wasm-code-gc.
+  const seed = dataDir ? undefined : memorySeed;
+  const client = dataDir ? new PGlite(dataDir) : seed ? new PGlite({ loadDataDir: await seed }) : new PGlite();
   const db = drizzlePglite(client, { schema });
-  await migratePglite(db, { migrationsFolder: MIGRATIONS_FOLDER });
+  if (dataDir || seed) {
+    await migratePglite(db, { migrationsFolder: MIGRATIONS_FOLDER });
+  } else {
+    memorySeed = (async () => {
+      await migratePglite(db, { migrationsFolder: MIGRATIONS_FOLDER });
+      await client.exec("ALTER SYSTEM SET log_startup_progress_interval = 0");
+      return client.dumpDataDir("none");
+    })().catch((error: unknown) => {
+      memorySeed = undefined;
+      throw error;
+    });
+    await memorySeed;
+  }
   closers.set(db, () => client.close());
   return db as unknown as Database;
 }

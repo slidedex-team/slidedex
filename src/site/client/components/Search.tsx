@@ -153,8 +153,8 @@ export function SearchDialog() {
         >
           <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-md bg-bg-2">{hit.imagem ? <img src={hit.imagem} alt="" className="max-h-10 max-w-10 object-contain" loading="lazy" /> : <Icon name="arrow-right" className="text-ink-3" />}</span>
           <span className="min-w-0 flex-1">
-            <b className="block truncate font-round text-[15px]">{hit.titulo}</b>
-            {hit.sub ? <span className="block truncate text-[12.5px] text-ink-2">{hit.sub}</span> : null}
+            <b className="block truncate text-read">{hit.titulo}</b>
+            {hit.sub ? <span className="block truncate text-label text-ink-2">{hit.sub}</span> : null}
           </span>
         </a>
       </li>
@@ -190,7 +190,7 @@ export function SearchDialog() {
             <>
               <p className="px-2.5 pt-1 pb-2 pixel-1 text-ink-2">Atalhos</p>
               <ul>{SHORTCUTS.map(row)}</ul>
-              {!me?.logado ? <p className="mt-3 rounded-md bg-bg-2 px-3 py-2.5 text-[13.5px] text-ink-2">Entre com o Discord para achar também os jogadores do servidor.</p> : null}
+              {!me?.logado ? <p className="mt-3 rounded-md bg-bg-2 px-3 py-2.5 text-read text-ink-2">Entre com o Discord para achar também os jogadores do servidor.</p> : null}
             </>
           ) : groups.length ? (
             groups.map((group) => (
@@ -208,8 +208,8 @@ export function SearchDialog() {
             <p className="px-3 py-6 text-center text-ink-2">Nada com "{query.trim()}". Tente outro nome.</p>
           )}
         </div>
-        <p className="hidden border-t-2 border-line px-4 py-2 text-[12px] text-ink-3 md:block">
-          <kbd className="font-mono">↑</kbd> <kbd className="font-mono">↓</kbd> escolhem · <kbd className="font-mono">Enter</kbd> abre · <kbd className="font-mono">Esc</kbd> fecha
+        <p className="hidden border-t-2 border-line px-4 py-2 text-label text-ink-3 md:block">
+          <kbd className="">↑</kbd> <kbd className="">↓</kbd> escolhem · <kbd className="">Enter</kbd> abre · <kbd className="">Esc</kbd> fecha
         </p>
       </div>
     </div>

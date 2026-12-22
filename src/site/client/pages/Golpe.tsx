@@ -67,10 +67,10 @@ export default function Golpe({ slug }: { slug: string }) {
               <h3 className="mt-4 mb-2 pixel-1">{group.titulo}</h3>
               <div className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-0.5">
                 {group.pokemon.map((mon) => (
-                  <Link key={mon.slug} to={"/pokedex/" + mon.slug} className="flex min-h-11 items-center gap-1.5 rounded-xl py-0.5 pr-2.5 pl-0.5 text-[14px] hover:bg-bg-2">
+                  <Link key={mon.slug} to={"/pokedex/" + mon.slug} className="flex min-h-11 items-center gap-1.5 rounded-xl py-0.5 pr-2.5 pl-0.5 text-read hover:bg-bg-2">
                     <PokemonSprite slug={mon.slug} kind="icon" size={32} />
                     <span className="truncate">{mon.nome}</span>
-                    {mon.como ? <small className="ml-auto text-[12px] whitespace-nowrap text-ink-3">{mon.como}</small> : null}
+                    {mon.como ? <small className="ml-auto text-label whitespace-nowrap text-ink-3">{mon.como}</small> : null}
                   </Link>
                 ))}
               </div>

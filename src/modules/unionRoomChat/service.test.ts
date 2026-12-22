@@ -6,6 +6,7 @@ import { openDatabase } from "../../db/client.js";
 import { RoomRepository } from "../../db/repositories/RoomRepository.js";
 import { createChat } from "./chat.js";
 import { chatOpened, guildChats, resetUnionChats, resumeUnionChats, startUnionChat } from "./service.js";
+import { until } from "../../testing/until.js";
 
 const client = { channels: { cache: new Map(), fetch: async () => null } } as unknown as Client;
 const container = { logger: { warn() {} } } as unknown as Container;
@@ -43,7 +44,7 @@ test("bate-papo depois de reiniciar: a sala que venceu com o bot desligado fecha
   const channel = { isTextBased: () => true, messages: { edit: async (id: string) => void edits.push(id) } };
   const restarted = { channels: { cache: new Map([["c", channel]]), fetch: async () => channel } } as unknown as Client;
   assert.equal(await resumeUnionChats(restarted, { ...container, rooms } as unknown as Container, now), 2);
-  await new Promise((resolve) => setTimeout(resolve, 1_500));
+  await until(async () => edits.includes("m1") && (await rooms.get("union-chat", "velho", 0)) === undefined);
   assert.deepEqual(edits, ["m1"], "só a que venceu fecha");
   assert.equal(await rooms.get("union-chat", "velho", 0), undefined, "e sai do banco");
   assert.deepEqual((await guildChats({ ...container, rooms } as unknown as Container, "g")).map((chat) => chat.id), ["novo"]);

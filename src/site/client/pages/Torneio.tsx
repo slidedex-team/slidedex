@@ -87,11 +87,11 @@ function PlayerRow({ id, tournament, match, me }: { id: string; tournament: Tour
   return (
     <div className={"flex min-w-0 items-center gap-2 px-2 py-1.5 " + (lost ? "opacity-45" : "") + (id === me ? " bg-red/8" : "")}>
       <Avatar player={player} size={28} className="shrink-0" />
-      <b className={"flex min-w-0 flex-1 font-round text-[14px] " + (won ? "font-extrabold" : "font-bold") + (lost ? " line-through" : "")}>
+      <b className={"flex min-w-0 flex-1 text-read " + (won ? "font-extrabold" : "font-bold") + (lost ? " line-through" : "")}>
         {name}
         {id === me ? <span className="ml-1 shrink-0 font-semibold text-red-ink">(você)</span> : null}
       </b>
-      {won ? <Icon name="check" className="size-4! shrink-0 text-green" /> : !decided && match.ready.includes(id) ? <span className="shrink-0 text-[12px] font-semibold text-ink-3" data-tip="Já chamou a batalha (.torneio jogar)">⚔️ chamou</span> : null}
+      {won ? <Icon name="check" className="size-4! shrink-0 text-green" /> : !decided && match.ready.includes(id) ? <span className="shrink-0 text-label font-semibold text-ink-3" data-tip="Já chamou a batalha (.torneio jogar)">⚔️ chamou</span> : null}
     </div>
   );
 }
@@ -99,7 +99,7 @@ function PlayerRow({ id, tournament, match, me }: { id: string; tournament: Tour
 function MatchCard({ match, tournament, me }: { match: Match | null; tournament: TournamentView; me: string | null }) {
   if (!match)
     return (
-      <div className="grid h-[78px] place-items-center rounded-md border-2 border-dashed border-line text-[13px] font-semibold text-ink-3" aria-label="Partida a definir">
+      <div className="grid h-[78px] place-items-center rounded-md border-2 border-dashed border-line text-read font-semibold text-ink-3" aria-label="Partida a definir">
         A definir
       </div>
     );
@@ -109,8 +109,8 @@ function MatchCard({ match, tournament, me }: { match: Match | null; tournament:
     <div className={"box overflow-hidden bg-raised " + (mine ? "ring-2 ring-red ring-offset-2 ring-offset-bg" : "")}>
       <PlayerRow id={match.a} tournament={tournament} match={match} me={me} />
       <div className="h-px bg-line" />
-      {match.b ? <PlayerRow id={match.b} tournament={tournament} match={match} me={me} /> : <div className="px-2 py-1.5 text-[13px] text-ink-3 italic">Sem adversário nesta rodada</div>}
-      {note ? <div className="border-t border-line bg-bg-2 px-2 py-1 text-[12px] font-semibold text-ink-3">{note}</div> : null}
+      {match.b ? <PlayerRow id={match.b} tournament={tournament} match={match} me={me} /> : <div className="px-2 py-1.5 text-read text-ink-3 italic">Sem adversário nesta rodada</div>}
+      {note ? <div className="border-t border-line bg-bg-2 px-2 py-1 text-label font-semibold text-ink-3">{note}</div> : null}
     </div>
   );
 }
@@ -124,7 +124,7 @@ function Bracket({ tournament, me }: { tournament: TournamentView; me: string | 
       <div className="grid auto-cols-[minmax(220px,1fr)] grid-flow-col gap-4">
         {list.map((column, index) => (
           <section key={index} aria-label={column.name} className="flex min-w-0 flex-col">
-            <h3 className={"mb-2 flex items-center gap-2 font-round text-[13px] font-extrabold tracking-wide uppercase " + (index === current ? "text-red-ink" : "text-ink-3")}>
+            <h3 className={"mb-2 flex items-center gap-2 text-read font-extrabold uppercase " + (index === current ? "text-red-ink" : "text-ink-3")}>
               {column.name}
               {index === current ? <span className="pulse" /> : null}
             </h3>
@@ -153,11 +153,11 @@ function Status({ tournament, me, now }: { tournament: TournamentView; me: strin
         <p className="text-ink-2">
           A 1ª rodada começa <b>{whenOf(tournament.closesAt, now)}</b> (em {duration(Math.max(0, tournament.closesAt - now))}). {joined ? "Você está inscrito." : "Para entrar, use .torneio entrar no Discord."}
         </p>
-        <p className="mt-4 mb-2 font-round text-[13px] font-extrabold tracking-wide text-ink-3 uppercase">Inscritos ({tournament.players.length})</p>
+        <p className="mt-4 mb-2 text-read font-extrabold text-ink-3 uppercase">Inscritos ({tournament.players.length})</p>
         {tournament.players.length ? (
           <div className="flex flex-wrap gap-2">
             {tournament.players.map((id) => (
-              <span key={id} className={"box inline-flex items-center gap-2 bg-raised py-1 pr-3 pl-1 font-round text-[14px] font-bold " + (id === me ? "ring-2 ring-red" : "")}>
+              <span key={id} className={"box inline-flex items-center gap-2 bg-raised py-1 pr-3 pl-1 text-read font-bold " + (id === me ? "ring-2 ring-red" : "")}>
                 <Avatar player={tournament.jogadores[id] ?? { menina: false }} size={26} />
                 {name(id)}
               </span>
@@ -208,7 +208,7 @@ function Status({ tournament, me, now }: { tournament: TournamentView; me: strin
           <div className="min-w-0">
             <p className="pixel-2 truncate">{champion.nome}</p>
             <p className="text-ink-2">Ganhou ₽20.000, 30 pontos na temporada e a conquista Campeão do Torneio.</p>
-            {tournament.runnerUp ? <p className="text-[14px] text-ink-3">
+            {tournament.runnerUp ? <p className="text-read text-ink-3">
                 <EmojiText text="🥈" /> Vice: {name(tournament.runnerUp)} (₽8.000 e 10 pontos)
               </p> : null}
           </div>
@@ -283,7 +283,7 @@ export default function Torneio() {
         {sorted.map((tournament) => (
           <section key={tournament.guildId + tournament.id} aria-label={"Torneio de " + tournament.servidor} className="flex flex-col gap-4">
             {list.length > 1 || sorted.some((other) => other.servidor !== tournament.servidor) ? (
-              <p className="flex items-center gap-2 font-round text-[14px] font-extrabold text-ink-2">
+              <p className="flex items-center gap-2 text-read font-extrabold text-ink-2">
                 <Icon name="users" className="size-4!" />
                 {tournament.servidor}
                 {tournament.status === "fim" ? <Tag>Encerrado</Tag> : <Tag color="green">Ao vivo</Tag>}
@@ -296,7 +296,7 @@ export default function Torneio() {
           </section>
         ))}
       </div>
-      <p className="mt-8 text-[13px] text-ink-3">{RULES}</p>
+      <p className="mt-8 text-read text-ink-3">{RULES}</p>
     </Page>
   );
 }

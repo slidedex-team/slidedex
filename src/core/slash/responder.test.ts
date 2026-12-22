@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { MessageFlags } from "discord.js";
 import { noticeCard, errorNotice } from "../../modules/ui/v2.js";
 import { personal, publicly, SlashResponder, slashMessage } from "./responder.js";
+import { until } from "../../testing/until.js";
 
 type Call = { method: string; options?: Record<string, unknown> };
 
@@ -77,7 +78,7 @@ test("responder: reserva sozinho depois do tempo e acaba a reserva se o handler 
   const responder = new SlashResponder(interaction as never, "public");
   let auto = 0;
   responder.autoDefer(5, () => auto++);
-  await new Promise((resolve) => setTimeout(resolve, 20));
+  await until(() => auto >= 1 && interaction.calls.length >= 1);
   assert.equal(auto, 1);
   assert.deepEqual(interaction.calls[0], { method: "deferReply", options: {} });
   await responder.finish();

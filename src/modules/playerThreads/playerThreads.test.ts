@@ -23,6 +23,7 @@ import { channelIdOf, channelSettings } from "./channels.js";
 import { notifyMode } from "./modes.js";
 import { deliverScreen, notifyPlayer, REOPENED, retireScreen } from "./notify.js";
 import { ensurePlayerThread, GAME_COMMANDS, playElsewhere, pointTo, threadName } from "./threads.js";
+import { until } from "../../testing/until.js";
 
 const data = await GameData.load();
 const json = (value: unknown) => JSON.stringify(value, (_key, part: unknown) => (part && typeof part === "object" && "toJSON" in part && typeof (part as { toJSON: unknown }).toJSON === "function" ? (part as { toJSON(): unknown }).toJSON() : part));
@@ -330,7 +331,7 @@ test("jogue em #canal e o aviso do tópico somem depois de alguns segundos (com 
     },
   };
   await pointTo(message as never, "🎮 Jogue em <#G>", 5);
-  await new Promise((resolve) => setTimeout(resolve, 30));
+  await until(() => removed.length >= 2);
   assert.deepEqual(removed.sort(), ["comando", "resposta"]);
 });
 

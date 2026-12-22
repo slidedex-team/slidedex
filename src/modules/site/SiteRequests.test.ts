@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseRequests, SiteRequests, type SiteRequest } from "./SiteRequests.js";
+import { until } from "../../testing/until.js";
 
 const warnings: unknown[] = [];
 const logger = { debug() {}, info() {}, warn: (...args: unknown[]) => warnings.push(args), error() {} } as never;
@@ -80,11 +81,11 @@ test("SiteRequests deixa a busca pendurada no site (long-poll) e faz o pedido as
     }) as typeof fetch,
   });
   requests.start();
-  await new Promise((resolve) => setTimeout(resolve, 20));
+  await until(() => urls.length >= 1);
   assert.equal(urls[0], "https://exemplo.test/api/bot/pedidos?espera=25000");
   const clicked = Date.now();
   release({ pedidos: [{ id: "a1", userId: "123456789012345678", acao: "cancelar", at: 1 }] });
-  await new Promise((resolve) => setTimeout(resolve, 30));
+  await until(() => handled.length >= 1 && urls.length >= 3);
   assert.equal(handled.length, 1);
   assert.ok(handled[0]! - clicked < 50, "o pedido é feito na hora, sem esperar a próxima rodada");
   assert.deepEqual(urls.slice(1), ["https://exemplo.test/api/bot/resultados", "https://exemplo.test/api/bot/pedidos?espera=25000"], "e já pendura a próxima busca");

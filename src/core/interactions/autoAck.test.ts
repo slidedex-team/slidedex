@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import { autoAcknowledge } from "./autoAck.js";
 import type { ComponentInteraction } from "./types.js";
+import { until } from "../../testing/until.js";
 
 function fakeInteraction() {
   const calls: string[] = [];
@@ -48,7 +49,7 @@ test("handler lento: o bot reserva a resposta e o que vem depois vira editReply/
   const { interaction, calls } = fakeInteraction();
   let warned = false;
   const stop = autoAcknowledge(interaction, () => (warned = true), 20);
-  await sleep(30);
+  await until(() => warned);
   await interaction.deferUpdate();
   await interaction.update({});
   await interaction.reply({});

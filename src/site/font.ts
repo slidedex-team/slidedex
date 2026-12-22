@@ -14,6 +14,47 @@ const EM = 16 * PX;
 // ã/õ não existem na Gen 3: a letra ganha o til do ñ (como o encodeText faz nas imagens)
 const TILDES: Record<string, [string, string, string]> = { ã: ["a", "ñ", "n"], õ: ["o", "ñ", "n"], Ã: ["A", "Ñ", "N"], Õ: ["O", "Ñ", "N"] };
 
+/**
+ * Sinais que o jogo tem com outro nome no charmap (pokefirered charmap.txt): o ¥ (0xB7, linha 90) é desenhado como o símbolo
+ * do Pokédollar, e as setas são UP_ARROW, DOWN_ARROW, LEFT_ARROW e RIGHT_ARROW (0x79 a 0x7C, linhas 59 a 62).
+ */
+const GAME_GLYPHS: Record<string, number> = { "₽": 0xb7, "↑": 0x79, "↓": 0x7a, "←": 0x7b, "→": 0x7c };
+
+/**
+ * Os sinais que o charset da Gen 3 não tem e o site usa, desenhados na grade do jogo: traço de 1 pixel, maiúsculas da linha 3 à
+ * 10 (como o A e o H), parênteses da 1 à 12, e a última coluna vazia para o espaço entre letras (a sombra vem do CSS).
+ * A chave é a linha da primeira fileira; cada fileira tem a largura do caractere, "#" é pixel aceso.
+ */
+const DRAWN: Record<string, [number, string[]]> = {
+  "#": [3, [".#.#..", ".#.#..", "#####.", ".#.#..", ".#.#..", "#####.", ".#.#..", ".#.#.."]],
+  '"': [1, ["#.#.", "#.#.", "#.#."]],
+  "*": [4, ["..#...", "#.#.#.", ".###..", "#.#.#.", "..#..."]],
+  "@": [3, ["..###...", ".#...#..", "#..##.#.", "#.#.#.#.", "#.#.#.#.", "#..###..", ".#......", "..####.."]],
+  _: [12, ["#####."]],
+  "[": [1, [".##.", ".#..", ".#..", ".#..", ".#..", ".#..", ".#..", ".#..", ".#..", ".#..", ".#..", ".##."]],
+  "]": [1, [".##.", "..#.", "..#.", "..#.", "..#.", "..#.", "..#.", "..#.", "..#.", "..#.", "..#.", ".##."]],
+  "{": [1, ["..##.", "..#..", "..#..", "..#..", "..#..", ".#...", "..#..", "..#..", "..#..", "..#..", "..#..", "..##."]],
+  "}": [1, [".##..", "..#..", "..#..", "..#..", "..#..", "...#.", "..#..", "..#..", "..#..", "..#..", "..#..", ".##.."]],
+  "|": [1, [".#.", ".#.", ".#.", ".#.", ".#.", ".#.", ".#.", ".#.", ".#.", ".#.", ".#.", ".#."]],
+  "\\": [1, ["#.....", "#.....", ".#....", ".#....", "..#...", "..#...", "...#..", "...#..", "....#.", "....#."]],
+  "~": [5, [".##..#.", "#..##.."]],
+  "^": [2, ["..#...", ".#.#..", "#...#."]],
+  "`": [1, ["#..", ".#."]],
+  "–": [6, ["######."]],
+  "—": [6, ["#########."]],
+  "°": [1, [".##..", "#..#.", "#..#.", ".##.."]],
+  "«": [5, ["..#..#.", ".#..#..", "#..#...", ".#..#..", "..#..#."]],
+  "»": [5, ["#..#...", ".#..#..", "..#..#.", ".#..#..", "#..#..."]],
+  "€": [3, ["..###..", ".#...#.", "####...", ".#.....", "####...", ".#.....", ".#...#.", "..###.."]],
+  "£": [3, ["..###..", ".#...#.", ".#.....", "####...", ".#.....", ".#.....", ".#.....", "######."]],
+  "©": [2, ["..####...", ".#....#..", "#..##..#.", "#.#....#.", "#.#....#.", "#..##..#.", ".#....#..", "..####..."]],
+};
+
+function drawn(top: number, rows: string[]): boolean[][] {
+  const width = rows[0]!.length;
+  return Array.from({ length: 14 }, (_, y) => Array.from({ length: width }, (_, x) => rows[y - top]?.[x] === "#"));
+}
+
 function pixels(face: FontFace, id: number): boolean[][] {
   const width = face.widths[id] ?? 0;
   const cellX = (id % face.columns) * face.cellWidth;
@@ -21,7 +62,7 @@ function pixels(face: FontFace, id: number): boolean[][] {
   return Array.from({ length: face.glyphHeight }, (_, y) => Array.from({ length: width }, (_, x) => face.image.indices[(cellY + y) * face.image.width + cellX + x] === 1));
 }
 
-interface Glyph {
+export interface Glyph {
   code: number;
   advance: number;
   /** Retângulos em unidades da fonte: [x0, y0, x1, y1], y para cima. */
@@ -184,31 +225,38 @@ export function buildTrueType(family: string, glyphs: Glyph[]): Buffer {
 let built: Promise<Buffer | undefined> | undefined;
 
 export function gameFont(): Promise<Buffer | undefined> {
-  built ??= (async () => {
-    const fonts = await (await loadDefaultBattleAssets()).fontSet("firered-leafgreen");
-    const face = fonts.faces.normal!;
-    const glyphs: Glyph[] = [];
-    const add = (char: string, grid: boolean[][], width: number) => glyphs.push({ code: char.codePointAt(0)!, advance: width * PX, boxes: boxes(grid) });
-    for (const [char, id] of Object.entries(fonts.charmap)) {
-      if ([...char].length !== 1 || char === "\n") continue;
-      add(char, pixels(face, id), face.widths[id] ?? 6);
-    }
-    for (const [char, [base, marked, plain]] of Object.entries(TILDES)) {
-      const [b, m, p] = [fonts.charmap[base], fonts.charmap[marked], fonts.charmap[plain]];
-      if (b === undefined || m === undefined || p === undefined || fonts.charmap[char] !== undefined) continue;
-      const grid = pixels(face, b);
-      const plainGrid = pixels(face, p);
-      let top = 0;
-      while (top < plainGrid.length && !plainGrid[top]!.some(Boolean)) top++;
-      const mark = pixels(face, m);
-      const offset = Math.round(((face.widths[b] ?? 0) - (face.widths[m] ?? 0)) / 2);
-      for (let y = 0; y < top; y++) mark[y]!.forEach((on, x) => on && grid[y] && x + offset >= 0 && x + offset < grid[y]!.length && (grid[y]![x + offset] = true));
-      add(char, grid, face.widths[b] ?? 6);
-    }
-    return buildTrueType("SlideDex GBA", glyphs);
-  })().catch((error: unknown) => {
+  built ??= gameGlyphs().then((glyphs) => buildTrueType("SlideDex GBA", glyphs)).catch((error: unknown) => {
     console.error("[site] não consegui montar a fonte do jogo", error);
     return undefined;
   });
   return built;
+}
+
+/** Os glifos da fonte do site: os do charmap do jogo, os sinais com outro nome no charmap, os desenhados aqui e o ã/õ. */
+export async function gameGlyphs(): Promise<Glyph[]> {
+  const fonts = await (await loadDefaultBattleAssets()).fontSet("firered-leafgreen");
+  const face = fonts.faces.normal!;
+  const glyphs: Glyph[] = [];
+  const add = (char: string, grid: boolean[][], width: number) => glyphs.push({ code: char.codePointAt(0)!, advance: width * PX, boxes: boxes(grid) });
+  for (const [char, id] of Object.entries(fonts.charmap)) {
+    if ([...char].length !== 1 || char === "\n") continue;
+    add(char, pixels(face, id), face.widths[id] ?? 6);
+  }
+  for (const [char, id] of Object.entries(GAME_GLYPHS)) if (fonts.charmap[char] === undefined) add(char, pixels(face, id), face.widths[id] ?? 6);
+  for (const [char, [top, rows]] of Object.entries(DRAWN)) if (fonts.charmap[char] === undefined) add(char, drawn(top, rows), rows[0]!.length);
+  // o espaço que não quebra (o Intl usa em números e datas) é o espaço do jogo
+  if (fonts.charmap[" "] !== undefined) add("\u00a0", pixels(face, fonts.charmap[" "]), face.widths[fonts.charmap[" "]] ?? 6);
+  for (const [char, [base, marked, plain]] of Object.entries(TILDES)) {
+    const [b, m, p] = [fonts.charmap[base], fonts.charmap[marked], fonts.charmap[plain]];
+    if (b === undefined || m === undefined || p === undefined || fonts.charmap[char] !== undefined) continue;
+    const grid = pixels(face, b);
+    const plainGrid = pixels(face, p);
+    let top = 0;
+    while (top < plainGrid.length && !plainGrid[top]!.some(Boolean)) top++;
+    const mark = pixels(face, m);
+    const offset = Math.round(((face.widths[b] ?? 0) - (face.widths[m] ?? 0)) / 2);
+    for (let y = 0; y < top; y++) mark[y]!.forEach((on, x) => on && grid[y] && x + offset >= 0 && x + offset < grid[y]!.length && (grid[y]![x + offset] = true));
+    add(char, grid, face.widths[b] ?? 6);
+  }
+  return glyphs;
 }
