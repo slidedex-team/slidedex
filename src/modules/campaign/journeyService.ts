@@ -10,7 +10,8 @@ import { advanceJourney, canJourney, JOURNEY_QUEUE, journeyBlocker, journeyStart
 import { currentMap, snapshot } from "./script.js";
 import { durationLabel, fieldAbilities, fieldParty, journeyDiary, openSession, REPELS, resolveEmoji, saveFieldParty, saveSession, teamHealth, withCampaignLock, type Session } from "./service.js";
 import type { Arrival, CampaignState, Journey } from "./state.js";
-import type { SiteRequest } from "../site/SiteRequests.js";
+import type { SiteRequest, SiteResult } from "../site/SiteRequests.js";
+import { sitePc } from "../site/pc.js";
 import { mapLabel } from "./world.js";
 import { decodeLook, decodeRedLook, isDefaultLook, isDefaultRedLook } from "../look/catalog.js";
 import { deliverScreen, notifyPlayer } from "../playerThreads/notify.js";
@@ -507,8 +508,9 @@ const plain = (text: string) => text.replace(/\*\*/g, "").replace(/<a?:\w+:\d+>\
  * por aqui). A tela nova do jogo vai para o tópico de jogo do jogador no servidor da última tela (sem notificar: foi o
  * próprio jogador que pediu).
  */
-export async function siteJourney(container: Container, request: SiteRequest): Promise<{ erro?: string; aviso?: string }> {
+export async function siteJourney(container: Container, request: SiteRequest): Promise<Omit<SiteResult, "id" | "userId">> {
   if (request.acao === "visual") return siteLook(container, request);
+  if (request.acao === "pc") return sitePcRequest(container, request.userId);
   const client = discord;
   if (!client) return { erro: "O bot ainda está ligando. Tente de novo em instantes." };
   const { userId } = request;
@@ -591,6 +593,18 @@ export async function siteJourney(container: Container, request: SiteRequest): P
  * O visual escolhido no site: o site manda o código, o bot confere e guarda no save. A Leaf e o Red têm peças e cores
  * (o código do Red começa com "r").
  */
+/**
+ * A página Pokémon Box: o PC de quem pediu (o site já conferiu quem é pelo login e só devolve para essa pessoa). Lê na
+ * vez do jogador (withCampaignLock), para a equipe e as caixas saírem do mesmo momento do jogo; não muda nada.
+ */
+async function sitePcRequest(container: Container, userId: string): Promise<Omit<SiteResult, "id" | "userId">> {
+  const user = await discord?.users.fetch(userId).catch(() => undefined);
+  return withCampaignLock(userId, async () => {
+    const pc = await sitePc(container, userId, user?.username ?? "Treinador");
+    return pc ? { pc } : { erro: "Você ainda não começou o jogo. Use " + container.config.discord.prefix + "jogar no Discord." };
+  });
+}
+
 async function siteLook(container: Container, request: SiteRequest): Promise<{ erro?: string; aviso?: string }> {
   const female = (await container.trainers.find(request.userId))?.gender === "female";
   const leaf = female ? decodeLook(request.item) : undefined;

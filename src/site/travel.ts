@@ -4,7 +4,9 @@ import type { Walker } from "../modules/campaign/engine.js";
 import { biking } from "../modules/campaign/script.js";
 import { decodeLook, decodeRedLook } from "../modules/look/catalog.js";
 import { mapLabel, type World } from "../modules/campaign/world.js";
+import type { SitePc } from "../modules/site/pc.js";
 import type { SiteRequest, SiteResult } from "../modules/site/SiteRequests.js";
+import { parsePc } from "./pc.js";
 import { darkMap, litFor, type MapSet } from "./map.js";
 import type { PlayerRecord, PlayerStore } from "./players.js";
 
@@ -202,6 +204,14 @@ export function travelInfo(world: World, maps: MapSet, players: PlayerStore, req
 const ACTIONS = new Set<SiteRequest["acao"]>(["partir", "cancelar", "continuar", "repel", "fila", "limparfila", "visual"]);
 const BOT_SILENCE_MS = 20_000;
 const REQUEST_TTL_MS = 30_000;
+const BOT_OFFLINE = "O bot não está respondendo agora (pode estar reiniciando). Tente de novo em instantes.";
+const BOT_SILENT = "O bot não respondeu. Ele pode estar reiniciando: tente de novo em instantes.";
+/** O PC que o bot mandou vale por 15 s (abrir de novo a página não pede outra vez) e sai da memória em 2 minutos. */
+const PC_FRESH_MS = 15_000;
+const PC_KEEP_MS = 120_000;
+
+/** A resposta do PC de um jogador: o PC (só para ele) ou o erro, e quando chegou. */
+export type PcReply = ({ pc: SitePc } | { erro: string }) & { at: number };
 
 /** Os pedidos do site esperando o bot buscar (um por jogador: o último vale) e a última resposta de cada um. */
 export class TravelRequests {
@@ -211,6 +221,16 @@ export class TravelRequests {
   private polledAt = 0;
   /** As buscas do bot penduradas esperando um pedido (long-poll): cada pedido novo acorda todas. */
   private readonly waiters = new Set<() => void>();
+  /**
+   * Os pedidos do PC (a página Pokémon Box), à parte dos de viagem: um por jogador, sem tirar a vez do pedido de viagem
+   * dele. pcAsked: o pedido em andamento de cada um (o bot ainda não buscou ou ainda não respondeu); pcQueue: os que o bot
+   * ainda não buscou. A resposta só vale com o id e o jogador do pedido em andamento.
+   */
+  private readonly pcAsked = new Map<string, SiteRequest>();
+  private readonly pcQueue = new Set<string>();
+  /** O último PC de cada um (só na memória e por pouco tempo) e quem está esperando por ele. */
+  private readonly pcs = new Map<string, PcReply>();
+  private readonly pcWaiters = new Map<string, Set<() => void>>();
   /** Cada resposta do bot (o site avisa na hora o navegador de quem pediu). */
   onResult: ((result: SiteResult & { at: number }) => void) | undefined;
 
@@ -225,7 +245,7 @@ export class TravelRequests {
    */
   async next(waitMs = 0, signal?: AbortSignal): Promise<SiteRequest[]> {
     this.polledAt = Date.now();
-    if (waitMs > 0 && !this.pending.size && !signal?.aborted) {
+    if (waitMs > 0 && !this.pending.size && !this.pcQueue.size && !signal?.aborted) {
       await new Promise<void>((resolve) => {
         const wake = () => {
           clearTimeout(timer);
@@ -257,7 +277,7 @@ export class TravelRequests {
     const item = acao === "visual" ? (decodeLook(input.item) || decodeRedLook(input.item) ? String(input.item) : undefined) : typeof input.item === "string" && /^(super-|max-)?repel$/.test(input.item) ? input.item : undefined;
     if (acao === "visual" && !item) return { erro: "Visual inválido." };
     if ((acao === "partir" || acao === "fila") && !lugar) return { erro: "Escolha para onde viajar." };
-    if (!this.online()) return { erro: "O bot não está respondendo agora (pode estar reiniciando). Tente de novo em instantes." };
+    if (!this.online()) return { erro: BOT_OFFLINE };
     if (acao === "repel" && !item) return { erro: "Escolha o Repel." };
     const pedido: SiteRequest = { id: randomUUID().slice(0, 8), userId, acao, ...(lugar ? { lugar } : {}), ...(item ? { item } : {}), ...(via ? { via } : {}), at: Date.now() };
     // escolheu o lugar errado e cancelou antes de o bot buscar: a viagem nem sai (não precisa do bot)
@@ -277,7 +297,7 @@ export class TravelRequests {
     // pedido que o bot não buscou (bot caiu logo depois) não fica pendurado
     if (request && Date.now() - request.at > REQUEST_TTL_MS) {
       this.pending.delete(userId);
-      this.result({ id: request.id, userId, erro: "O bot não respondeu. Ele pode estar reiniciando: tente de novo em instantes.", at: Date.now() });
+      this.result({ id: request.id, userId, erro: BOT_SILENT, at: Date.now() });
       return undefined;
     }
     return request;
@@ -292,7 +312,87 @@ export class TravelRequests {
     this.polledAt = Date.now();
     const list = [...this.pending.values()].filter((request) => Date.now() - request.at <= REQUEST_TTL_MS);
     for (const request of list) this.pending.delete(request.userId);
+    for (const userId of this.pcQueue) {
+      const asked = this.pcAsked.get(userId);
+      if (asked && Date.now() - asked.at <= REQUEST_TTL_MS) list.push(asked);
+    }
+    this.pcQueue.clear();
     return list;
+  }
+
+  /**
+   * O PC de quem entrou (a página Pokémon Box): o que o bot mandou há pouco ou, sem ele (ou com novo), um pedido ao bot,
+   * esperando a resposta até waitMs. Só volta o PC do próprio userId: o site nunca pede nem guarda um PC para outra pessoa.
+   * undefined: o bot ainda não respondeu (a página pergunta de novo).
+   */
+  async pcOf(userId: string, options: { waitMs?: number; novo?: boolean; signal?: AbortSignal } = {}): Promise<PcReply | undefined> {
+    const now = Date.now();
+    this.forgetPcs(now);
+    const known = this.pcs.get(userId);
+    let asked = this.pcAsked.get(userId);
+    if (!asked && known && "pc" in known && !options.novo && now - known.at <= PC_FRESH_MS) return known;
+    if (!asked) {
+      if (!this.online(now)) return { erro: BOT_OFFLINE, at: now };
+      asked = { id: randomUUID().slice(0, 8), userId, acao: "pc", at: now };
+      this.pcAsked.set(userId, asked);
+      this.pcQueue.add(userId);
+      for (const wake of [...this.waiters]) wake();
+    }
+    const request = asked;
+    const answered = () => {
+      const reply = this.pcs.get(userId);
+      return reply && reply.at >= request.at && this.pcAsked.get(userId) !== request ? reply : undefined;
+    };
+    const waitMs = Math.max(0, options.waitMs ?? 0);
+    if (!answered() && waitMs > 0 && !options.signal?.aborted) {
+      await new Promise<void>((resolve) => {
+        const waiters = this.pcWaiters.get(userId) ?? new Set<() => void>();
+        this.pcWaiters.set(userId, waiters);
+        const wake = () => {
+          clearTimeout(timer);
+          waiters.delete(wake);
+          if (!waiters.size) this.pcWaiters.delete(userId);
+          options.signal?.removeEventListener("abort", wake);
+          resolve();
+        };
+        const timer = setTimeout(wake, waitMs);
+        waiters.add(wake);
+        options.signal?.addEventListener("abort", wake);
+      });
+    }
+    const reply = answered();
+    if (reply) return reply;
+    // o bot não buscou ou não respondeu a tempo (caiu ou está reiniciando): o pedido não fica pendurado
+    if (this.pcAsked.get(userId) === request && Date.now() - request.at > REQUEST_TTL_MS) {
+      this.pcAsked.delete(userId);
+      this.pcQueue.delete(userId);
+      return { erro: BOT_SILENT, at: Date.now() };
+    }
+    return undefined;
+  }
+
+  /**
+   * A resposta de um pedido do PC: vale só se o id é o do pedido em andamento daquele mesmo jogador (uma resposta com o
+   * id de um e o userId de outro não entra). undefined: não é resposta de PC; false: era de PC, mas não vale.
+   */
+  private answerPc(result: SiteResult): boolean | undefined {
+    const asked = [...this.pcAsked.values()].find((request) => request.id === result.id);
+    if (!asked) return result.pc !== undefined ? false : undefined;
+    if (asked.userId !== result.userId) return false;
+    const now = Date.now();
+    const pc = result.pc !== undefined ? parsePc(result.pc) : undefined;
+    const erro = typeof result.erro === "string" ? result.erro.slice(0, 300) : "O bot não conseguiu abrir o PC agora. Tente de novo.";
+    this.pcAsked.delete(asked.userId);
+    this.pcQueue.delete(asked.userId);
+    this.pcs.set(asked.userId, pc ? { pc, at: now } : { erro, at: now });
+    for (const wake of [...(this.pcWaiters.get(asked.userId) ?? [])]) wake();
+    this.forgetPcs(now);
+    return true;
+  }
+
+  /** O PC não fica na memória do site: some 2 minutos depois de chegar. */
+  private forgetPcs(now: number): void {
+    for (const [userId, reply] of this.pcs) if (now - reply.at > PC_KEEP_MS) this.pcs.delete(userId);
   }
 
   /** As respostas do bot. */
@@ -303,6 +403,11 @@ export class TravelRequests {
     for (const entry of list.slice(0, 200)) {
       const result = (entry ?? {}) as Partial<SiteResult>;
       if (typeof result.id !== "string" || typeof result.userId !== "string") continue;
+      const pc = this.answerPc(result as SiteResult);
+      if (pc !== undefined) {
+        if (pc) count++;
+        continue;
+      }
       this.result({
         id: result.id,
         userId: result.userId,

@@ -30,6 +30,8 @@ export interface SiteApi {
 }
 
 const ok = (body: unknown): ApiResult => ({ status: 200, body });
+/** Quanto a leitura do PC espera a resposta do bot antes de devolver "carregando" (a página pergunta de novo). */
+const PC_WAIT_MS = 8000;
 const fail = (erro: string, status: number): ApiResult => ({ status, body: { erro } });
 
 /**
@@ -153,6 +155,14 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
       const ponto = search.get("ponto")?.slice(0, 80) ?? undefined;
       const via = search.get("via");
       return ok({ logado: true, jogo: true, ...travelInfo(catalog.world, maps, players, requests, record, { ...(lugar ? { lugar } : {}), ...(ponto ? { ponto } : {}), ...(via ? { via } : {}), leve: search.get("leve") === "1" }) });
+    }
+    // a Pokémon Box: o PC de quem entrou, e só o dele (não tem ?de=); o bot manda na hora e o site guarda por pouco tempo
+    if (slug === "eu" && extra === "pc" && two) {
+      if (!user) return fail("Entre com o Discord para ver o seu PC.", 401);
+      if (!players.get(user.id)) return ok({ jogo: false });
+      const reply = await requests.pcOf(user.id, { waitMs: PC_WAIT_MS, novo: search.get("novo") === "1", ...(request.signal ? { signal: request.signal } : {}) });
+      if (!reply) return ok({ jogo: true, carregando: true });
+      return ok("pc" in reply ? { jogo: true, pc: reply.pc, atualizado: reply.at } : { jogo: true, erro: reply.erro, bot: requests.online() });
     }
     if (slug === "jogadores" && one) return ok({ jogadores: views.playersFor(user?.id), agora: Date.now() });
     if (slug === "perfil" && two) {

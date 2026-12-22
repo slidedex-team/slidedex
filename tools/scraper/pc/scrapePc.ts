@@ -21,6 +21,9 @@ import { DecompSource } from "../decomp/source.js";
  * - message.png: os 14 tiles da caixa de mensagem (menu_message.png com stdpal_0, WindowFunc_DrawDialogueFrame);
  * - item-pc.png: o fundo do item_pc.c (gItemPcTiles/gItemPcTilemap com os 3 bancos de gItemPcBgPals);
  * - deposit-male.png e deposit-female.png: a mochila aberta pelo PC (gBagBg_ItemPC_Tilemap, item_menu.c).
+ * Os ícones dos Pokémon (para a Pokémon Box do site, que anima os dois quadros como o SpriteCB_MonIcon):
+ * - icons/<nº nacional>.png e icons/0201-<letra>.png: o icon.png de cada espécie (32x64, 2 quadros) com a paleta de
+ *   gMonIconPaletteIndices (icon_palette_0..2.pal), achados pelo gMonIconTable e pelo INCBIN de pokemon.h.
  */
 const DIR = "graphics/pokemon_storage";
 export const PC_WALLPAPERS = ["forest", "city", "desert", "savanna", "crag", "volcano", "snow", "cave", "beach", "seafloor", "river", "sky", "stars", "pokecenter", "tiles", "simple"] as const;
@@ -80,5 +83,32 @@ export async function scrapePcAssets(): Promise<number> {
   for (const [name, image] of Object.entries(files)) await writeFileAtomic(path.join(paths.assets, "pc", name), await encodePng(image));
   await writeFileAtomic(path.join(paths.assets, "pc", "text.json"), JSON.stringify({ window: scrollingPal.slice(0, 8) }));
   console.log("PC: " + Object.keys(files).length + " imagens -> assets/pc");
-  return Object.keys(files).length;
+  return Object.keys(files).length + (await scrapePcIcons(source));
+}
+
+/** As letras do Unown no nome das pastas de assets/pokemon/0201-unown (SPECIES_UNOWN_B.. e EMARK/QMARK). */
+const unownForm = (suffix: string) => (suffix === "EMARK" ? "exclamation" : suffix === "QMARK" ? "question" : suffix.toLowerCase());
+
+async function scrapePcIcons(source: DecompSource): Promise<number> {
+  const iconC = await source.read("src/pokemon_icon.c");
+  const table = (name: string) => iconC.slice(iconC.indexOf(name), iconC.indexOf("};", iconC.indexOf(name)));
+  const icons = new Map([...table("gMonIconTable[]").matchAll(/\[SPECIES_(\w+)\]\s*=\s*(gMonIcon_\w+)/g)].map((match) => [match[1]!, match[2]!]));
+  const paletteOf = new Map([...table("gMonIconPaletteIndices[]").matchAll(/\[SPECIES_(\w+)\]\s*=\s*(\d)/g)].map((match) => [match[1]!, Number(match[2])]));
+  const files = new Map([...(await source.read("src/data/graphics/pokemon.h")).matchAll(/(gMonIcon_\w+)\[\]\s*=\s*INCBIN_U8\(\s*"([^"]+)\.4bpp"/g)].map((match) => [match[1]!, match[2]! + ".png"]));
+  const dexEnum = (await source.read("include/constants/pokedex.h")).match(/enum\s*\{([^}]*)\}/)?.[1] ?? "";
+  const national = new Map([...dexEnum.matchAll(/NATIONAL_DEX_(\w+)/g)].map((match, index) => [match[1]!, index]));
+  const palettes = await Promise.all([0, 1, 2].map(async (index) => parseJascPalette(await source.read(`graphics/pokemon/icon_palettes/icon_palette_${index}.pal`))[0]!));
+  let count = 0;
+  for (const [species, symbol] of icons) {
+    const unown = /^UNOWN_(\w+)$/.exec(species)?.[1];
+    const dex = national.get(unown ? "UNOWN" : species);
+    const file = files.get(symbol);
+    if (!dex || dex > 386 || !file || symbol === "gMonIcon_QuestionMark") continue;
+    const image = decodeIndexedPng(await source.readBinary(file));
+    const name = String(dex).padStart(4, "0") + (unown ? "-" + unownForm(unown) : "");
+    await writeFileAtomic(path.join(paths.assets, "pc", "icons", name + ".png"), await encodePng(renderSprite(image, palettes[paletteOf.get(species) ?? 0]!)));
+    count++;
+  }
+  console.log("PC: " + count + " ícones -> assets/pc/icons");
+  return count;
 }
