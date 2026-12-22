@@ -127,6 +127,10 @@ interface MapDot {
   /** O desenho da peça no mapa tem outra cor que a da foto (a Misty é loira no mapa e ruiva na foto): vale a cor da foto. */
   repaint?: boolean;
   line?: boolean;
+  /** A cor que entra na conta no lugar da do pixel. */
+  as?: number;
+  /** O pixel só aparece com alguns visuais (o pedaço da mochila que a folha tem no quadro dos pés). */
+  when?: (look: DressLook) => boolean;
   /** Acerto do cabelo debaixo do chapéu da Leaf: vale com o cabelo e o chapéu dela, mesmo com outra roupa. */
   head?: boolean;
 }
@@ -134,6 +138,16 @@ interface MapDot {
 interface MapLayer {
   under: MapDot[];
   over: MapDot[];
+}
+
+/** O que um modelo diz de um pixel da peça no mapa (MapSpec.dot): a parte, a cor do desenho e a que entra na conta. */
+export interface MapDotRule {
+  group: ColorPart | null;
+  color?: number;
+  as?: number;
+  /** Pinta mesmo com a cor da própria peça. */
+  repaint?: boolean;
+  when?: (look: DressLook) => boolean;
 }
 
 /** As regras do boneco do mapa de um modelo (a Leaf, o Red). */
@@ -154,6 +168,10 @@ export interface MapSpec {
   waistColor: number;
   /** A parte de cor que uma roupa decide sozinha (a blusa e a saia da Leaf; null: fica como está, como a mochila do Red). */
   clothes?(id: string, color: number, below: boolean): ColorPart | null | undefined;
+  /** A cor da peça no mapa que vira a escolhida (sem ela, a mais usada no quadro de frente). */
+  principal?(part: PiecePart, id: string): Partial<Record<ColorPart, number>> | undefined;
+  /** A regra de um pixel da peça, antes das automáticas (same: o pixel é igual ao da base, e sem regra não é da peça). */
+  dot?(part: PiecePart, id: string, frame: number, at: number, color: number, same: boolean): MapDotRule | undefined;
   shoesOver: ReadonlySet<string>;
   /** Os quadros dos arquivos do jogo, na ordem de cada arquivo. */
   graphics: Record<string, string[]>;
@@ -289,6 +307,7 @@ export function mapModel(spec: MapSpec) {
         byGroup.set(group, [...(byGroup.get(group) ?? []), color]);
       }
       for (const [group, colors] of byGroup) anchors[group] = mainOf(colors)!;
+      Object.assign(anchors, spec.principal?.(part, id));
       mapAnchors.set(key, anchors);
     }
     return anchors;
@@ -310,6 +329,13 @@ export function mapModel(spec: MapSpec) {
       const dots: MapDot[] = [];
       for (let at = 0; at < PIXELS; at++) {
         const color = cell[at]!;
+        const rule = spec.dot?.(part, id, frame, at, color, color === base[at]);
+        if (rule) {
+          const { group, color: drawn = color, ...rest } = rule;
+          const anchor = group === "pele" ? spec.skinMain : ((group && anchors[group]) ?? drawn);
+          dots.push({ at, color: drawn, group, anchor, photo: group === "pele" ? photoSkin() : ((group && photo[group]) ?? -1), ...rest });
+          continue;
+        }
         if (color === base[at]) continue;
         const group = color < 0 ? null : photoGroup(part, id, groupOf(part, id, frame, at, color));
         const anchor = group === "pele" ? spec.skinMain : group ? (anchors[group] ?? color) : color;
@@ -360,8 +386,8 @@ export function mapModel(spec: MapSpec) {
     const canvas = new Int32Array(PIXELS).fill(-1);
     for (const dot of baseLayer(frame)) canvas[dot.at] = paint(dot);
     const pieces = new Map(UNDER_ORDER.map((part) => [part, mapLayer(part, look[part], frame)]));
-    for (const part of UNDER_ORDER) for (const dot of pieces.get(part)?.under ?? []) canvas[dot.at] = paint(dot);
-    for (const part of overOrder(look, frameAt(frame).facing)) for (const dot of pieces.get(part)?.over ?? []) canvas[dot.at] = paint(dot);
+    for (const part of UNDER_ORDER) for (const dot of pieces.get(part)?.under ?? []) if (!dot.when || dot.when(look)) canvas[dot.at] = paint(dot);
+    for (const part of overOrder(look, frameAt(frame).facing)) for (const dot of pieces.get(part)?.over ?? []) if (!dot.when || dot.when(look)) canvas[dot.at] = paint(dot);
     if (withFits && spec.fits && look.cabelo === own.cabelo && look.chapeu === own.chapeu) {
       const all = PIECE_PARTS.every((part) => look[part] === own[part]);
       for (const dot of gameFits(frame)) if (all || dot.head) canvas[dot.at] = paint(dot);
@@ -419,7 +445,7 @@ export function mapModel(spec: MapSpec) {
       }
       const to = dot.group ? chosen[dot.group] : undefined;
       if (dot.color < 0 || to === undefined || (to === dot.photo && !dot.repaint)) return dot.color;
-      return relate(dot.color, dot.anchor, to);
+      return relate(dot.as ?? dot.color, dot.anchor, to);
     };
   }
 

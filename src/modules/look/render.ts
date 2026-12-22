@@ -3,7 +3,7 @@ import UPNG from "upng-js";
 import { paths } from "../../shared/paths.js";
 import type { RgbaImage } from "../battle-render/image.js";
 import { COLORS, decodeLook, DEFAULT_LOOK, encodeLook, PIECES, RED_CODE, type ColorPart, type DressLook, type LeafLook, type LookColor, type LookPiece, type PiecePart } from "./catalog.js";
-import { darkTone, lightness, relate } from "./color.js";
+import { darkTone, fromLch, lightness, relate, toLch } from "./color.js";
 import { dressedRed } from "./red.js";
 
 /**
@@ -84,11 +84,30 @@ export function sheetCell(row: number, column: number): Cell {
 const ROW: Record<PiecePart, number> = { roupa: 0, cabelo: 1, chapeu: 2, sapato: 3 };
 
 /**
+ * O ajuste da conta das outras cores (color.ts) quando a cor escolhida não é a da peça: a cor do desenho que vira a
+ * escolhida (meio, se não é a principal; na roupa, só na camisa) e, para algumas cores, a cor que entra na conta no lugar dela (tons).
+ */
+export interface Tones {
+  meio?: number;
+  tons?: Record<number, number>;
+}
+
+/** Um retângulo do desenho (colunas x e linhas y, com as pontas) em que essas cores são da parte dada (null: ficam como estão). */
+export interface Region {
+  x: readonly [number, number];
+  y: readonly [number, number];
+  cores: number[];
+  parte: ColorPart | null;
+}
+
+/**
  * A parte de baixo (calça) de cada roupa: as cores que são só dela (baixo), as que são só da de cima (cima) e, para as
  * cores que aparecem nas duas, a linha da cintura. Vestidos e roupas inteiriças ficam todas na camisa. As fixas ficam
  * como estão (a mochila do Red, o "R" da Equipe Rocket).
  */
-export interface Clothes {
+export interface Clothes extends Tones {
+  /** Trechos do desenho em que uma cor é de outra parte (ou fica como está): valem antes das listas abaixo. */
+  trechos?: Region[];
   cima?: number[];
   baixo?: number[];
   cintura?: number;
@@ -104,16 +123,23 @@ export interface Clothes {
  * Os sapatos: as cores do sapato em si (a meia fica como está) e a cor principal. O "Sapato" é todo preto no desenho:
  * por dentro do contorno ele pinta com a cor escolhida (no preto da lista, o desenho), e o contorno fica preto.
  */
-export interface Shoes {
+export interface Shoes extends Tones {
   cores: number[];
   principal: number;
   preto?: boolean;
 }
 
-/** Cabelos com cor de pele (o da Leaf é marrom como o contorno da pele): essas cores são cabelo, menos nas sombras. */
-export interface Hair {
+/**
+ * Cabelos com cor de pele (o da Leaf é marrom como o contorno da pele): essas cores são cabelo, menos nas sombras. As
+ * fixas são os enfeites (a faixa) e ficam como estão; as de pele são o rosto que aparece junto do cabelo.
+ */
+export interface Hair extends Tones {
   cores: number[];
   sombra: [number, number][];
+  /** Pixels do cabelo iguais aos da base (o contorno da cabeça raspada). */
+  iguais?: [number, number][];
+  fixas?: number[];
+  pele?: number[];
 }
 
 export interface Adjust {
@@ -143,6 +169,8 @@ export interface PhotoSpec {
   hairs: Record<string, Hair>;
   adjusts: Partial<Record<PiecePart, Record<string, Adjust>>>;
   shoesOver: ReadonlySet<string>;
+  /** Numa cor muito clara, o brilho das peças vira uma sombra leve (shineAsShade). */
+  shineAsShade?: boolean;
   /** Os ajustes do desenho do jogo: acima da linha neck valem para o par da cabeça, abaixo para o do corpo. */
   fits?: { neck: number; head: [PiecePart, PiecePart]; body: [PiecePart, PiecePart] };
 }
@@ -155,6 +183,9 @@ export interface Dot {
   group: ColorPart | null;
   /** A cor principal da parte nesta peça (a cor do pixel acompanha a escolhida a partir dela). */
   anchor: number;
+  /** As cores que entram na conta no lugar da principal (from) e da cor do pixel (as), quando a peça diz (Tones). */
+  from?: number;
+  as?: number;
   /** Pinta com a cor escolhida em si (o miolo do sapato preto), menos com a cor da própria peça. */
   flat?: boolean;
   /** O preto do cabelo: com uma cor clara de cabelo (que não é a da peça), vira um tom escuro dela. */
@@ -204,6 +235,20 @@ export function hairLines(dots: Dot[], anchors: Partial<Record<ColorPart, number
   }
 }
 
+/** O ganho de luz (OKLCH) a partir do qual um brilho ainda aparece. */
+const MIN_SHINE = 0.03;
+
+/**
+ * Numa cor escolhida muito clara (o branco) o brilho da peça some, porque quase não há cor mais clara que ela (a conta
+ * de relate), e a peça vira uma mancha sem desenho: ali o que era brilho vira uma sombra leve.
+ */
+function shineAsShade(color: number, from: number, to: number): number {
+  const [light, chroma, hue] = toLch(color);
+  const main = toLch(from)[0];
+  if (light <= main || ((light - main) / (1 - main)) * (1 - toLch(to)[0]) * 1.4 >= MIN_SHINE) return color;
+  return fromLch([main - Math.min(0.1, (light - main) * 0.6), chroma, hue]);
+}
+
 /** A partir de que luz (HSL) o cabelo conta como claro, para o preto dele virar um tom escuro da cor. */
 export const LIGHT_HAIR = 0.5;
 
@@ -247,7 +292,10 @@ export function photoModel(spec: PhotoSpec) {
     const under = base()[at]!;
     const hair = part === "cabelo" ? spec.hairs[id] : undefined;
     if (hair?.sombra.some(([sx, sy]) => sx === x && sy === y)) return "pele";
-    if (color === 0x000000) return null;
+    if (color === 0x000000 || hair?.fixas?.includes(color)) return null;
+    if (hair?.pele?.includes(color)) return "pele";
+    const region = part === "roupa" ? spec.clothes[id]?.trechos?.find((entry) => entry.cores.includes(color) && x >= entry.x[0] && x <= entry.x[1] && y >= entry.y[0] && y <= entry.y[1]) : undefined;
+    if (region) return region.parte;
     if (part === "roupa" && spec.clothes[id]?.pele?.includes(color)) return "pele";
     if (spec.skin.has(color) && spec.skin.has(under) && !hair?.cores.includes(color)) return "pele";
     if (part === "cabelo") return "cabelo";
@@ -311,14 +359,23 @@ export function photoModel(spec: PhotoSpec) {
       const plain = base();
       const raw: Omit<Dot, "anchor">[] = [];
       for (let at = 0; at < PIXELS; at++) {
-        if (cell[at] === plain[at]) continue;
         const color = cell[at]!;
+        if (color === plain[at]) {
+          if (part === "cabelo" && spec.hairs[id]?.iguais?.some(([x, y]) => y * SIZE + x === at)) raw.push({ at, color, group: "cabelo" });
+          continue;
+        }
         raw.push({ at, color, group: color < 0 ? null : groupOf(part, id, at, color) });
       }
       adoptCovered(raw, cell);
       if (part === "sapato" && spec.shoes[id]?.preto) shoeInside(raw, cell);
       const principal = part === "roupa" ? { camisa: spec.clothes[id]?.principal } : part === "sapato" ? { sapato: spec.shoes[id]?.principal } : {};
       const { dots: plainDots, anchors } = withAnchors(raw, principal, part === "cabelo" ? spec.hairs[id]?.cores : undefined);
+      const tones: Tones | undefined = part === "roupa" ? spec.clothes[id] : part === "cabelo" ? spec.hairs[id] : part === "sapato" ? spec.shoes[id] : undefined;
+      for (const dot of plainDots) {
+        if (!dot.group || dot.group === "pele") continue;
+        if (tones?.meio !== undefined && dot.group !== "calca") dot.from = tones.meio;
+        if (tones?.tons?.[dot.color] !== undefined) dot.as = tones.tons[dot.color];
+      }
       if (part === "cabelo") hairLines(plainDots, anchors, SIZE);
       const dots = adjustDots(plainDots, spec.adjusts[part]?.[id], SIZE);
       layer = { under: dots.filter((dot) => dot.color < 0 || dot.group === "pele"), over: dots.filter((dot) => dot.color >= 0 && dot.group !== "pele"), anchors };
@@ -393,7 +450,10 @@ export function photoModel(spec: PhotoSpec) {
       }
       const to = dot.group ? chosen[dot.group] : undefined;
       if (dot.color < 0 || to === undefined || to === dot.anchor) return dot.color;
-      return dot.flat ? to : relate(dot.color, dot.anchor, to);
+      if (dot.flat) return to;
+      const as = dot.as ?? dot.color;
+      const from = dot.from ?? dot.anchor;
+      return relate(spec.shineAsShade ? shineAsShade(as, from, to) : as, from, to);
     };
   }
 
