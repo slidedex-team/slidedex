@@ -1,0 +1,14 @@
+{
+  "gText_HowMayIServeYou": {
+    "en": "Welcome!\\pHow may I serve you?",
+    "pt": "Boas-vindas!\\pEm que posso ajudar?"
+  },
+  "gText_PleaseComeAgain": {
+    "en": "Please come again!",
+    "pt": "Volte sempre!"
+  },
+  "gText_PlayerWhatCanIDoForYou": {
+    "en": "{PLAYER}{KUN}, welcome!\\pWhat can I do for you?",
+    "pt": "Boas-vindas, {PLAYER}{KUN}!\\pEm que posso ajudar?"
+  }
+}

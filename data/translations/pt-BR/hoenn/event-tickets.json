@@ -1,0 +1,74 @@
+{
+  "EventTicket_Text_ShowOldSeaMap": {
+    "en": "The ferry to SLATEPORT is…\\pI beg your pardon?\\nCan we sail to this place on the map?\\pI know someone who will help you better.\\nPlease wait.",
+    "pt": "A balsa para Slateport está…\\pComo disse?\\nSe dá para navegar até este lugar do\\lmapa?\\pConheço alguém que pode ajudar você\\nmelhor.\\lAguarde, por favor."
+  },
+  "EventTicket_Text_ThatPass": {
+    "en": "The ferry to SLATEPORT is…\\pOh?\\nThat PASS…",
+    "pt": "A balsa para Slateport está…\\pHã?\\nEsse Pass…"
+  },
+  "EventTicket_Text_ShowEonTicket": {
+    "en": "Aye, mate, are you the one who brought\\nthat mighty odd PASS?\\pI'll tell you, you're trying to reach a\\ntiny spit of an island far in the south.\\pThere's no telling what we'll encounter\\nonce we reach there, aye.\\lThat shivers my timbers!\\pAll aboard!",
+    "pt": "Ei, camarada, foi você que trouxe\\naquele Pass esquisitíssimo?\\pVou te contar: você quer chegar a\\numa ilhota minúscula lá no extremo\\lsul.\\pNão dá para saber o que vamos\\nencontrar quando chegarmos lá, não.\\lAté me arrepia o casco!\\pTodos a bordo!"
+  },
+  "EventTicket_Text_SouthernIslandSailBack": {
+    "en": "Aye, mate, there's nothing here to\\nsee or do on this forgettable island.\\pWhat say we sail back to LILYCOVE?",
+    "pt": "Ei, camarada, não há nada para ver\\nnem fazer nesta ilha esquecida.\\pQue tal a gente navegar de volta\\npara Lilycove?"
+  },
+  "EventTicket_Text_SailHome": {
+    "en": "Aye, right, then!\\nSail home we will!",
+    "pt": "Certo, então!\\nVamos navegar para casa!"
+  },
+  "EventTicket_Text_AsYouLike": {
+    "en": "Aye, right, as you like, then.",
+    "pt": "Certo, como você quiser, então."
+  },
+  "SouthernIsland_Interior_Text_Sign": {
+    "en": "“All dreams are but another reality.\\nNever forget…”",
+    "pt": "\"Todos os sonhos são apenas outra\\nrealidade.\\lNunca se esqueça…\""
+  },
+  "SouthernIsland_Exterior_Text_Sign": {
+    "en": "“Those whose memories fade seek to\\ncarve them in their hearts…”",
+    "pt": "\"Aqueles cujas lembranças se apagam\\nprocuram gravá-las no coração…\""
+  },
+  "EventTicket_Text_OldSeaMapTooFar": {
+    "en": "What's up, youngster?\\pWhat, it's you who's supposed to have\\na tattered old map?\\pLet's have a look.\\n… … … … … …\\pBoy, this is quite a ways away.\\nI'm afraid I can't help you…",
+    "pt": "E aí, criança?\\pO quê, é você que estaria com um\\nmapa velho e esfarrapado?\\pVamos dar uma olhada.\\n… … … … … …\\pRapaz, isso fica bem longe daqui.\\nAcho que não posso te ajudar…"
+  },
+  "EventTicket_Text_BrineyHoldOnASecond": {
+    "en": "BRINEY: Hold on a second!\\pWhat's the idea of turning down\\nsomeone that I owe so much to?",
+    "pt": "Briney: Espere aí!\\pQue história é essa de mandar embora\\nalguém a quem eu devo tanto?"
+  },
+  "EventTicket_Text_BrineyLetsSail": {
+    "en": "{PLAYER}{KUN}, I'm terribly sorry.\\pYou came to me seeking my help,\\nand we almost turned you away.\\pWell, let me make things right.\\pWe'll sail right away, of course!\\pLet's find this island on\\nthis OLD SEA MAP!",
+    "pt": "{PLAYER}{KUN}, peço mil desculpas.\\pVocê veio pedir a minha ajuda, e\\nquase mandamos você embora.\\pBom, deixe-me consertar as coisas.\\pVamos zarpar agora mesmo, é claro!\\pVamos achar a ilha deste Old Sea\\nMap!"
+  },
+  "EventTicket_Text_OddTicketGetOnBoard": {
+    "en": "Is it you who brought that odd\\nticket?\\pWhere you're trying to go is an island\\nthat's far, far away.\\pNo one knows what awaits there…\\pThe very thought excites my blood\\nas a sailing man!\\pGet on board, youngster!",
+    "pt": "Foi você que trouxe aquele bilhete\\nesquisito?\\pO lugar aonde você quer ir é uma\\nilha muito, muito distante.\\pNinguém sabe o que espera por lá…\\pSó de pensar, o meu sangue de\\nmarinheiro ferve!\\pSuba a bordo, criança!"
+  },
+  "FarawayIsland_Entrance_Text_SailorReturn": {
+    "en": "CAPT. BRINEY can be so maddeningly\\nfickle…\\pDo you want to return to LILYCOVE?",
+    "pt": "O Capt. Briney é de uma inconstância\\nde enlouquecer…\\pQuer voltar para Lilycove?"
+  },
+  "BirthIsland_Harbor_Text_SailorReturn": {
+    "en": "What an oddly shaped island, eh?\\nDo you want to return to LILYCOVE?",
+    "pt": "Que ilha de formato esquisito, hein?\\nQuer voltar para Lilycove?"
+  },
+  "EventTicket_Text_OddTicketsWhereTo": {
+    "en": "Is it you who brought those\\nodd tickets?\\p… … …Hm.\\pThese tickets will get you to islands\\nthat are far, far away.\\pNo one knows what awaits there,\\nor what may happen there.\\pThe very thought excites my blood\\nas a sailing man!\\pGet on board, youngster!\\nWhere shall we sail first?",
+    "pt": "Foi você que trouxe aqueles bilhetes\\nesquisitos?\\p… … …Hm.\\pEstes bilhetes levam você a ilhas\\nmuito, muito distantes.\\pNinguém sabe o que espera por lá,\\nnem o que pode acontecer.\\pSó de pensar, o meu sangue de\\nmarinheiro ferve!\\pSuba a bordo, criança!\\nPara onde vamos navegar primeiro?"
+  },
+  "NavelRock_Harbor_Text_SailorReturn": {
+    "en": "Did… Did you hear that?\\nThat low growling from deep in there.\\pAre you sure it's safe?\\nDo you think we should leave?",
+    "pt": "V-você ouviu isso?\\nEsse rosnado baixo vindo lá do\\lfundo.\\pTem certeza de que é seguro?\\nAcha que a gente devia ir embora?"
+  },
+  "FarawayIsland_Entrance_Text_Sign": {
+    "en": "The writing is fading as if it was\\nwritten a long time ago…\\p“…ber, 6th day\\nIf any human…sets foot here…\\lagain…et it be a kindhearted pers…\\l…ith that hope, I depar…”",
+    "pt": "A escrita está se apagando, como se\\ntivesse sido feita há muito tempo…\\p\"…bro, dia 6 Se algum ser\\nhumano…pisar aqui…\\l…de novo…que seja uma pessoa de bom\\lcora…\\l…om essa esperança, eu par…\""
+  },
+  "FarawayIsland_Interior_Text_Mew": {
+    "en": "Myuu…",
+    "pt": "Myuu…"
+  }
+}
