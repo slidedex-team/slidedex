@@ -7,6 +7,8 @@ import { paths } from "../../shared/paths.js";
 
 /** KANTO_DEX_COUNT (include/constants/pokedex.h): sem a National Dex a Pokédex só mostra 001 a 151. */
 export const KANTO_DEX_COUNT = 151;
+/** HasAllHoennMons: os 200 primeiros da Pokédex de Hoenn; Jirachi (201) e Deoxys (202) não contam. */
+export const HOENN_DEX_COMPLETE = 200;
 /** NATIONAL_DEX_COUNT: com a National Dex (EnableNationalPokedex) vai até 386. */
 export const NATIONAL_DEX_COUNT = 386;
 
@@ -74,6 +76,11 @@ export async function pokedexFlags(container: Container, userId: string): Promis
 }
 
 /** DexScreen_GetDexCount(…, 0): só os 151 de Kanto. */
+/** GetHoennPokedexCount: os da Pokédex de Hoenn (202, com Jirachi e Deoxys). */
+export function hoennCount(data: Container["gameData"], set: Set<number>): number {
+  return [...set].filter((dex) => data.species(dex)?.pokedex.hoenn).length;
+}
+
 export function kantoCount(set: Set<number>): number {
   let count = 0;
   for (const dex of set) if (dex >= 1 && dex <= KANTO_DEX_COUNT) count++;
