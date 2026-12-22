@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { paths } from "../shared/paths.js";
@@ -24,6 +24,14 @@ const bootOf = (page: string) => JSON.parse(/<script type="application\/json" id
 test("html escapa o que vem de fora e não escapa trechos prontos", () => {
   assert.equal(esc(`<a href="x">'&'</a>`), "&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;");
   assert.equal(html`<b>${"<i>"}</b>${html`<i>ok</i>`}`.value, "<b>&lt;i&gt;</b><i>ok</i>");
+});
+
+test("site: os textos ensinam os comandos com o ponto (.cadastro), nunca com barra", () => {
+  const client = path.join(paths.root, "src", "site", "client");
+  const wrong = readdirSync(client, { recursive: true, encoding: "utf8" })
+    .filter((file) => /\.tsx?$/.test(file))
+    .flatMap((file) => [...readFileSync(path.join(client, file), "utf8").matchAll(/(?:use|digite|mande|comando) \/[a-z]+/gi)].map((match) => file + ": " + match[0]));
+  assert.deepEqual(wrong, []);
 });
 
 test("site: o CSS do Tailwind sai com as classes que as telas usam, o tema escuro e a arte em pixels nítidos", async () => {

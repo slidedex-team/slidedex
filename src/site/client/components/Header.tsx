@@ -173,7 +173,7 @@ export function AccountMenu() {
             <Link role="menuitem" to="/comandos" className={item}>
               <Icon name="sparkles" />
               <span>
-                Começar a jogar<small className={sub}>Use /cadastro no Discord</small>
+                Começar a jogar<small className={sub}>Use .cadastro no Discord</small>
               </span>
             </Link>
           )}

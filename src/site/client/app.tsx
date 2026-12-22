@@ -16,7 +16,7 @@ import Mapa from "./pages/Mapa.js";
 import NaoEncontrado from "./pages/NaoEncontrado.js";
 import Npc from "./pages/Npc.js";
 import Npcs from "./pages/Npcs.js";
-import Perfil, { NoGame } from "./pages/Perfil.js";
+import Perfil, { MyProfile } from "./pages/Perfil.js";
 import Personagem from "./pages/Personagem.js";
 import Box from "./pages/Box.js";
 import Pokedex from "./pages/Pokedex.js";
@@ -44,7 +44,7 @@ const ROUTES: [string, (params: Record<string, string>) => ReactNode, Layout?][]
   ["/npcs", () => <Npcs />],
   ["/npcs/:slug", ({ slug }) => <Npc slug={slug!} />],
   ["/comandos", () => <Comandos />],
-  ["/perfil", () => <NoGame />],
+  ["/perfil", () => <MyProfile />],
   ["/perfil/:nome", ({ nome }) => <Perfil name={nome!} />],
   ["/personagem", () => <Personagem />],
   ["/pokemon-box", () => <Box />],

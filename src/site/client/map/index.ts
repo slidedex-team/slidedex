@@ -1012,7 +1012,7 @@ export function startMap(data: any): () => void {
       el(
         "div",
         { class: "acts" },
-        p.nome && !p.voce ? el("a", { class: "btn btn-s btn-ghost", href: "/perfil/" + encodeURIComponent(p.nome) }, "Ver perfil") : p.voce ? el("a", { class: "btn btn-s btn-ghost", href: "/perfil" }, "Meu perfil") : null,
+        p.nome && !p.voce ? el("a", { class: "btn btn-s btn-ghost", href: "/perfil/" + encodeURIComponent(p.nome) }, "Ver perfil") : p.voce ? el("a", { class: "btn btn-s btn-ghost", href: p.nome ? "/perfil/" + encodeURIComponent(p.nome) : "/perfil" }, "Meu perfil") : null,
         following === p.id ? el("button", { type: "button", class: "btn btn-s btn-ink", onclick: stopFollowing }, "Parar de seguir") : el("button", { type: "button", class: "btn btn-s btn-ink", onclick: () => startFollowing(p.id) }, icon("locate-fixed"), "Seguir"),
       ),
       // quem divide servidor com você: ver o mapa como está no jogo dele (as pessoas, as portas, as árvores e as cenas)

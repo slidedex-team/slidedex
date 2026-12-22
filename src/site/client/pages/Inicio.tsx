@@ -147,7 +147,7 @@ function HeroPanel({ me }: { me: Me | undefined }) {
           {photo({ menina: false })}
           <div>
             <h2>Comece o seu jogo</h2>
-            <p className="mt-1 text-ink-2">Use /cadastro num canal com o SlideDex e escolha o seu personagem.</p>
+            <p className="mt-1 text-ink-2">Use .cadastro num canal com o SlideDex e escolha o seu personagem.</p>
           </div>
         </div>
         <div className="mt-auto flex flex-wrap gap-2 [&>*]:max-md:flex-1">

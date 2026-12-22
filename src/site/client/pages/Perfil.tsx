@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { BadgeIcon, Tag } from "../components/Badge.js";
 import { ButtonLink } from "../components/Button.js";
 import { EmptyState } from "../components/EmptyState.js";
@@ -9,9 +9,10 @@ import { PokemonSprite, TrainerPhoto } from "../components/Sprites.js";
 import { Page, Window } from "../components/Window.js";
 import { ago, capital, dateOf, fmt } from "../format.js";
 import { usePlayers } from "../hooks/useLive.js";
+import { useMe } from "../hooks/useMe.js";
 import { useNow, useTitle } from "../hooks/usePage.js";
 import { useQuery } from "../hooks/useQuery.js";
-import { Link } from "../router.js";
+import { Link, navigate } from "../router.js";
 import type { MapMeta, Player } from "../types.js";
 import { navBox } from "./Pokemon.js";
 
@@ -264,6 +265,18 @@ function Achievements({ list }: { list: NonNullable<Profile["conquistas"]> }) {
   );
 }
 
+/** O lugar das partes do perfil enquanto ele carrega. */
+const ProfileLoading = () => (
+  <Loading>
+    <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+      <Skeleton variant="card" className="h-[330px] rounded-[var(--radius-win)]" />
+      <Skeleton variant="card" className="h-[330px] rounded-[var(--radius-win)]" />
+    </div>
+    <Skeleton className="mt-9 mb-3.5 h-7 w-36 md:mt-12" />
+    <CardGrid count={6} className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6" item="h-44" />
+  </Loading>
+);
+
 /** O perfil: o Cartão de Treinador, onde ele está agora, a equipe, o placar e as conquistas. */
 export default function Perfil({ name }: { name: string }) {
   const { data: p, error, status } = useQuery<Profile>("/api/perfil/" + encodeURIComponent(name));
@@ -302,14 +315,7 @@ export default function Perfil({ name }: { name: string }) {
     return (
       <Page>
         {back}
-        <Loading>
-          <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-            <Skeleton variant="card" className="h-[330px] rounded-[var(--radius-win)]" />
-            <Skeleton variant="card" className="h-[330px] rounded-[var(--radius-win)]" />
-          </div>
-          <Skeleton className="mt-9 mb-3.5 h-7 w-36 md:mt-12" />
-          <CardGrid count={6} className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6" item="h-44" />
-        </Loading>
+        <ProfileLoading />
       </Page>
     );
   const got = (p.conquistas ?? []).filter((entry) => entry.tem).length;
@@ -355,8 +361,23 @@ export default function Perfil({ name }: { name: string }) {
   );
 }
 
-/** /perfil de quem entrou mas ainda não começou o jogo. */
-export function NoGame() {
+/** /perfil, o endereço sem nome: leva ao perfil de quem entrou (ou à entrada), como o servidor faz ao abrir direto. */
+export function MyProfile() {
+  const me = useMe();
+  const to = !me ? undefined : !me.logado ? "/entrar?volta=%2Fperfil" : me.perfil ? "/perfil/" + encodeURIComponent(me.perfil) : undefined;
+  useEffect(() => {
+    if (to) navigate(to, { replace: true });
+  }, [to]);
+  if (me && !to) return <NoGame />;
+  return (
+    <Page>
+      <ProfileLoading />
+    </Page>
+  );
+}
+
+/** Quem entrou mas ainda não começou o jogo. */
+function NoGame() {
   useTitle("Perfil");
   return (
     <Page>
@@ -368,7 +389,7 @@ export function NoGame() {
           </ButtonLink>
         }
       >
-        Use /cadastro num canal com o SlideDex e escolha o seu personagem. O perfil aparece aqui depois.
+        Use .cadastro num canal com o SlideDex e escolha o seu personagem. O perfil aparece aqui depois.
       </EmptyState>
     </Page>
   );
