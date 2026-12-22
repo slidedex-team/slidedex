@@ -1,0 +1,314 @@
+{
+  "FortreeCity_Text_SawGiganticPokemonInSky": {
+    "en": "No one believes me, but I saw this\\ngigantic POKéMON in the sky.\\pIt seemed to squirm as it flew toward\\nROUTE 131.\\pBy the way… Sniff…\\nUm… You, uh…smell singed.\\pWere you at a volcano or something?",
+    "pt": "Ninguém acredita em mim, mas eu vi\\num Pokémon gigantesco no céu.\\pParecia se contorcer enquanto\\nvoava na direção da Route 131.\\pAliás… Snif… Hum… Você está…\\ncom cheiro de queimado.\\pEstava num vulcão ou algo assim?"
+  },
+  "FortreeCity_Text_SomethingBlockingGym": {
+    "en": "I want to go to the POKéMON GYM,\\nbut something's blocking the way.\\pAfter all the bother I went through\\ntraining on ROUTE 120…",
+    "pt": "Quero ir ao Ginásio Pokémon, mas tem\\nalguma coisa bloqueando o caminho.\\pDepois de todo o trabalho que\\ntive treinando na Route 120…"
+  },
+  "FortreeCity_Text_ThisTimeIllBeatWinona": {
+    "en": "I've got my pride-and-joy POKéMON\\nwith me. This time, I'll beat WINONA.",
+    "pt": "Estou com o Pokémon que é o\\nmeu orgulho. Desta vez, vou\\lvencer a Winona."
+  },
+  "FortreeCity_Text_TreesGrowByDrinkingRainwater": {
+    "en": "The ground absorbs rainwater, and\\ntrees grow by drinking that water…\\pOur FORTREE CITY exists because\\nthere's both water and soil.",
+    "pt": "O solo absorve a água da chuva, e as\\nárvores crescem bebendo essa água…\\pA nossa Fortree City existe\\nporque aqui há água e solo."
+  },
+  "FortreeCity_Text_EveryoneHealthyAndLively": {
+    "en": "The CITY consists of homes built on\\ntrees.\\pPerhaps because of that lifestyle,\\neveryone is healthy and lively.\\pWhy, even myself--I feel as if I've\\ngrown thirty years younger.",
+    "pt": "A cidade é feita de casas\\nconstruídas nas árvores.\\pTalvez por causa desse\\nestilo de vida, todo mundo é\\lsaudável e animado.\\pOra, até eu! Sinto como se tivesse\\nficado trinta anos mais jovem."
+  },
+  "FortreeCity_Text_BugPokemonComeThroughWindow": {
+    "en": "Living on top of trees is okay.\\pBut sometimes BUG POKéMON come in\\nthrough windows.\\lIt can be really startling.",
+    "pt": "Morar em cima das árvores é bom.\\pMas, às vezes, Pokémon\\nInsetos entram pela janela.\\lDá um baita susto."
+  },
+  "FortreeCity_Text_PokemonThatEvolveWhenTraded": {
+    "en": "There are POKéMON that evolve when\\nyou trade them! That's what I heard.",
+    "pt": "Tem Pokémon que evoluem quando são\\ntrocados! Foi o que eu ouvi."
+  },
+  "FortreeCity_Text_SomethingUnseeable": {
+    "en": "Something unseeable is in the way.",
+    "pt": "Alguma coisa invisível está\\nno caminho."
+  },
+  "FortreeCity_Text_UnseeableUseDevonScope": {
+    "en": "Something unseeable is in the way.\\pWant to use the DEVON SCOPE?",
+    "pt": "Alguma coisa invisível está\\nno caminho.\\pQuer usar o Devon Scope?"
+  },
+  "FortreeCity_Text_UsedDevonScopePokemonFled": {
+    "en": "{PLAYER} used the DEVON SCOPE.\\pAn invisible POKéMON became completely\\nvisible!\\pThe startled POKéMON fled!",
+    "pt": "{PLAYER} usou o Devon Scope.\\pUm Pokémon invisível ficou\\ntotalmente visível!\\pAssustado, o Pokémon fugiu!"
+  },
+  "FortreeCity_Text_CitySign": {
+    "en": "FORTREE CITY\\n“The treetop city that frolics with\\lnature.”",
+    "pt": "Fortree City\\n\"A cidade no alto das árvores\\lque brinca com a natureza.\""
+  },
+  "FortreeCity_Text_GymSign": {
+    "en": "FORTREE CITY POKéMON GYM\\nLEADER: WINONA\\p“The bird user taking flight into\\nthe world.”",
+    "pt": "Ginásio Pokémon de Fortree City\\nLíder: Winona\\p\"A usuária de pássaros que\\nalça voo para o mundo.\""
+  },
+  "FortreeCity_DecorationShop_Text_MerchandiseSentToPC": {
+    "en": "Merchandise you buy here is sent to\\nyour own PC.\\pThat's fantastic! I wish they could\\nalso deliver me home like that.",
+    "pt": "As coisas que você compra aqui são\\nenviadas para o seu próprio PC.\\pÉ fantástico! Queria que também me\\nentregassem em casa desse jeito."
+  },
+  "FortreeCity_DecorationShop_Text_BuyingDeskForDolls": {
+    "en": "I'm buying a pretty desk and I'm\\nputting my cute DOLLS on it.\\pIf I don't, when I decorate my\\nSECRET BASE, my DOLLS will get\\ldirty or poked with splinters.",
+    "pt": "Vou comprar uma mesa bonita para\\npôr os meus bonecos fofos em cima.\\pSenão, quando eu decorar a minha\\nSecret Base, os bonecos vão se\\lsujar ou ficar cheios de farpas."
+  },
+  "FortreeCity_Gym_Text_GymGuideAdvice": {
+    "en": "Yo, how's it going, CHAMPION-\\nbound {PLAYER}?\\pFORTREE GYM LEADER WINONA is\\na master of FLYING-type POKéMON.\\pShe's waiting at the back of this GYM,\\nbehind the rotating doors.\\pShe's waiting for new challengers\\nwho are trying to take wing!\\pOkay, go for it!",
+    "pt": "E aí, tudo bem, {PLAYER}, rumo\\nao título de Campeão?\\pA Líder do Ginásio de Fortree,\\nWinona, é mestre em Pokémon\\ldo tipo Voador.\\pEla espera no fundo deste Ginásio,\\natrás das portas giratórias.\\pEstá esperando novos desafiantes\\nque queiram alçar voo!\\pCerto, vai com tudo!"
+  },
+  "FortreeCity_Gym_Text_GymGuidePostVictory": {
+    "en": "You did it!\\nYou've achieved liftoff!",
+    "pt": "Você conseguiu! Decolagem completa!"
+  },
+  "FortreeCity_Gym_Text_JaredIntro": {
+    "en": "Behold the elegant battle style of\\nBIRD POKéMON!",
+    "pt": "Contemple o elegante estilo de\\nbatalha dos Pokémon pássaros!"
+  },
+  "FortreeCity_Gym_Text_JaredDefeat": {
+    "en": "You…\\nYou're strong…",
+    "pt": "Você… Você é forte…"
+  },
+  "FortreeCity_Gym_Text_JaredPostBattle": {
+    "en": "A TRAINER has to be smart to keep\\nup with unexpected turns of events.\\pDo you have the smarts to get to\\nour LEADER?",
+    "pt": "Um Treinador precisa ser\\nesperto para acompanhar as\\lreviravoltas inesperadas.\\pVocê tem esperteza para chegar\\naté a nossa Líder?"
+  },
+  "FortreeCity_Gym_Text_EdwardoIntro": {
+    "en": "The lovers of BIRD POKéMON aspire\\nto join this GYM.\\pAs a member of the FORTREE GYM,\\nI'm not allowed to lose!",
+    "pt": "Os amantes de Pokémon pássaros\\nsonham em entrar neste Ginásio.\\pComo membro do Ginásio de Fortree,\\nnão tenho permissão para perder!"
+  },
+  "FortreeCity_Gym_Text_EdwardoDefeat": {
+    "en": "It was too much of a load for me\\nto bear…",
+    "pt": "Era peso demais para mim…"
+  },
+  "FortreeCity_Gym_Text_EdwardoPostBattle": {
+    "en": "The world is huge, and there are\\ncountless tough TRAINERS.\\pI'm going to keep training and make\\nmyself even stronger.",
+    "pt": "O mundo é enorme e há incontáveis\\nTreinadores durões.\\pVou continuar treinando e\\nficar ainda mais forte."
+  },
+  "FortreeCity_Gym_Text_FlintIntro": {
+    "en": "There's no need for WINONA, our GYM\\nLEADER, to deal with you!\\pI'm plenty good enough for you!",
+    "pt": "A Winona, nossa Líder de Ginásio,\\nnem precisa se ocupar com você!\\pEu dou conta de você muito bem!"
+  },
+  "FortreeCity_Gym_Text_FlintDefeat": {
+    "en": "WINONA, I…\\nI lost!",
+    "pt": "Winona, eu… Eu perdi!"
+  },
+  "FortreeCity_Gym_Text_FlintPostBattle": {
+    "en": "WINONA is cute and she's strong.\\nShe's the ultimate LEADER!\\pBlush…",
+    "pt": "A Winona é fofa e é forte.\\nÉ a Líder suprema!\\pQue vergonha…"
+  },
+  "FortreeCity_Gym_Text_AshleyIntro": {
+    "en": "WINONA taught me personally!\\nYou can't beat me easily!",
+    "pt": "A Winona me ensinou pessoalmente!\\nVocê não vai me vencer fácil!"
+  },
+  "FortreeCity_Gym_Text_AshleyDefeat": {
+    "en": "I was beaten…",
+    "pt": "Fui derrotada…"
+  },
+  "FortreeCity_Gym_Text_AshleyPostBattle": {
+    "en": "Thanks to WINONA, the people of\\nFORTREE can live without fear.",
+    "pt": "Graças à Winona, o povo de\\nFortree pode viver sem medo."
+  },
+  "FortreeCity_Gym_Text_HumbertoIntro": {
+    "en": "When WINONA takes to battle, her face\\nshines with beautiful determination…\\pI'm not letting you witness that\\nlovely sight!",
+    "pt": "Quando a Winona vai para a\\nbatalha, o rosto dela brilha\\lcom uma bela determinação…\\pNão vou deixar você testemunhar\\nessa cena encantadora!"
+  },
+  "FortreeCity_Gym_Text_HumbertoDefeat": {
+    "en": "Urk!\\nI couldn't stop you.",
+    "pt": "Urk! Não consegui te deter."
+  },
+  "FortreeCity_Gym_Text_HumbertoPostBattle": {
+    "en": "You'd better watch it!\\nDon't get distracted staring at WINONA\\lor you'll go crashing down in a heap!",
+    "pt": "É bom você tomar cuidado! Não se\\ndistraia olhando para a Winona,\\lou vai despencar lá embaixo!"
+  },
+  "FortreeCity_Gym_Text_DariusIntro": {
+    "en": "You'd better know that there are all\\nsorts of FLYING-type POKéMON.\\pYou do know that, right?",
+    "pt": "É bom você saber que existe todo\\ntipo de Pokémon Voador.\\pVocê sabe disso, né?"
+  },
+  "FortreeCity_Gym_Text_DariusDefeat": {
+    "en": "You seem to know your stuff!",
+    "pt": "Parece que você entende do assunto!"
+  },
+  "FortreeCity_Gym_Text_DariusPostBattle": {
+    "en": "Sure, you beat me all right.\\nBut you'd better watch it! Our LEADER\\lWINONA's POKéMON are all business.",
+    "pt": "Tá, você me venceu, sim. Mas é\\nmelhor tomar cuidado! Os Pokémon\\lda nossa Líder, Winona, não\\lestão para brincadeira."
+  },
+  "FortreeCity_Gym_Text_WinonaIntro": {
+    "en": "I am WINONA. I am the LEADER of\\nthe FORTREE POKéMON GYM.\\pI have become one with BIRD POKéMON\\nand have soared the skies…\\pHowever grueling the battle, we have\\ntriumphed with grace…\\pWitness the elegant choreography\\nof BIRD POKéMON and I!",
+    "pt": "Eu sou a Winona. Sou a Líder do\\nGinásio Pokémon de Fortree.\\pTornei-me uma só com os Pokémon\\npássaros e voei pelos céus…\\pPor mais dura que fosse a batalha,\\ntriunfamos com graça…\\pTestemunhe a coreografia elegante\\ndos Pokémon pássaros e minha!"
+  },
+  "FortreeCity_Gym_Text_WinonaDefeat": {
+    "en": "Never before have I seen a TRAINER\\ncommand POKéMON with more grace\\lthan I…\\pIn recognition of your prowess,\\nI present to you this GYM BADGE.",
+    "pt": "Nunca antes vi um Treinador comandar\\nPokémon com mais graça do que eu…\\pEm reconhecimento à sua\\nhabilidade, eu te entrego esta\\lInsígnia de Ginásio."
+  },
+  "FortreeCity_Gym_Text_ReceivedFeatherBadge": {
+    "en": "{PLAYER} received the FEATHER BADGE\\nfrom WINONA.",
+    "pt": "{PLAYER} recebeu a Feather\\nBadge da Winona."
+  },
+  "FortreeCity_Gym_Text_ExplainFeatherBadgeTakeThis": {
+    "en": "With the FEATHER BADGE, all POKéMON up\\nto LV 70, even those received through\\ltrades, will obey your every command.\\pYou will also be able to use\\nthe HM move FLY outside of battle.\\pAnd this…\\nThis is a gift from me.",
+    "pt": "Com a Feather Badge, todos os\\nPokémon até o Nv. 70, mesmo os\\lrecebidos em trocas, vão obedecer\\la todas as suas ordens.\\pVocê também vai poder usar o golpe\\nde HM Fly fora de batalha.\\pE isto… Isto é um presente meu."
+  },
+  "FortreeCity_Gym_Text_ExplainAerialAce": {
+    "en": "TM40 contains AERIAL ACE.\\pIts speed…\\nNo POKéMON should be able to avoid it.\\p… … … … … …",
+    "pt": "A TM40 contém Aerial Ace.\\pA velocidade dele… Nenhum Pokémon\\ndeve conseguir desviar.\\p… … … … … …"
+  },
+  "FortreeCity_Gym_Text_RegisteredWinona": {
+    "en": "Registered GYM LEADER WINONA\\nin the POKéNAV.",
+    "pt": "A Líder de Ginásio Winona foi\\nregistrada no PokéNav."
+  },
+  "FortreeCity_Gym_Text_WinonaPostBattle": {
+    "en": "Though I fell to you, I will remain\\ndevoted to BIRD POKéMON.",
+    "pt": "Mesmo tendo caído diante de\\nvocê, continuarei fiel aos\\lPokémon pássaros."
+  },
+  "FortreeCity_Gym_Text_GymStatue": {
+    "en": "FORTREE CITY POKéMON GYM",
+    "pt": "Ginásio Pokémon de Fortree City"
+  },
+  "FortreeCity_Gym_Text_GymStatueCertified": {
+    "en": "FORTREE CITY POKéMON GYM\\pWINONA'S CERTIFIED TRAINERS:\\n{PLAYER}",
+    "pt": "Ginásio Pokémon de Fortree City\\pTreinadores certificados\\npela Winona:\\l{PLAYER}"
+  },
+  "FortreeCity_Gym_Text_WinonaPreRematch": {
+    "en": "WINONA: We humans can never escape\\ngravity's pull on the ground.\\pBut by striving for excellence,\\nwe have the power to soar!\\pYou have scaled the pinnacle as\\nthe reigning CHAMPION.\\pPlease, allow me to see your power\\nat full flight!",
+    "pt": "Winona: Nós, humanos, nunca\\nescapamos da gravidade que\\lnos prende ao chão.\\pMas, buscando a excelência,\\ntemos o poder de voar alto!\\pVocê escalou até o topo e detém\\no título de Campeão.\\pPor favor, permita-me ver o\\nseu poder em pleno voo!"
+  },
+  "FortreeCity_Gym_Text_WinonaRematchDefeat": {
+    "en": "I failed to reach your height again…",
+    "pt": "Não consegui alcançar a sua\\naltura de novo…"
+  },
+  "FortreeCity_Gym_Text_WinonaPostRematch": {
+    "en": "WINONA: Even though I have lost,\\nthe wings of my heart remain unbroken.\\pI can rise and soar again and\\nyet again.\\pI am convinced of it!",
+    "pt": "Winona: Mesmo tendo perdido, as asas\\ndo meu coração continuam inteiras.\\pPosso me erguer e voar outra\\nvez, e mais outra.\\pTenho certeza disso!"
+  },
+  "FortreeCity_Gym_Text_WinonaRematchNeedTwoMons": {
+    "en": "WINONA: We humans can never escape\\ngravity's pull on the ground.\\pBut by striving for excellence,\\nwe have the power to soar!\\pYou have scaled the pinnacle as\\nthe reigning CHAMPION.\\pPlease, allow me to see your power\\nat full flight!\\pOh, no… Do you have but one\\nPOKéMON with you?\\pPlease return with two POKéMON\\nat the very least.",
+    "pt": "Winona: Nós, humanos, nunca\\nescapamos da gravidade que\\lnos prende ao chão.\\pMas, buscando a excelência,\\ntemos o poder de voar alto!\\pVocê escalou até o topo e detém\\no título de Campeão.\\pPor favor, permita-me ver o\\nseu poder em pleno voo!\\pAh, não… Você só tem um\\nPokémon com você?\\pPor favor, volte com pelo\\nmenos dois Pokémon."
+  },
+  "FortreeCity_House1_Text_YouWillTradeWontYou": {
+    "en": "Wrooooaaar! I need it!\\nI have to get me a {STR_VAR_1}!\\lI'll do anything for it!\\p…Uh… Did you hear that?\\nMy shout from the bottom of my heart?\\pHaving heard that, you will trade\\nyour {STR_VAR_1} for my {STR_VAR_2},\\lwon't you?",
+    "pt": "Uooooaaar! Eu preciso! Preciso\\narranjar um {STR_VAR_1}! Faço\\lqualquer coisa por isso!\\p…Hã… Você ouviu? O meu grito\\ndo fundo do coração?\\pDepois de ouvir isso, você vai\\ntrocar o seu {STR_VAR_1} pelo\\lmeu {STR_VAR_2}, não vai?"
+  },
+  "FortreeCity_House1_Text_MonYouTakeCare": {
+    "en": "Oh, yeah, right on!\\p{STR_VAR_1}, welcome!\\n{STR_VAR_2}, you take care!",
+    "pt": "É isso aí, valeu!\\p{STR_VAR_1}, que bom que veio!\\n{STR_VAR_2}, se cuida!"
+  },
+  "FortreeCity_House1_Text_ThisIsntAMon": {
+    "en": "Uh, no, I don't think so.\\nThat isn't a {STR_VAR_1}.",
+    "pt": "Hum, não, acho que não. Isso\\nnão é um {STR_VAR_1}."
+  },
+  "FortreeCity_House1_Text_YouWontTradeMe": {
+    "en": "No? You won't trade me?\\nEven after I bared my heart to you?",
+    "pt": "Não? Não vai trocar comigo?\\nMesmo depois de eu abrir o\\lmeu coração para você?"
+  },
+  "FortreeCity_House1_Text_GoingToMakeVolbeatStrong": {
+    "en": "I'm going to make VOLBEAT super\\nstrong from this moment on!\\pI hope you do the same with PLUSLE!",
+    "pt": "A partir de agora, vou deixar\\no Volbeat superforte!\\pEspero que você faça o mesmo\\ncom o Plusle!"
+  },
+  "FortreeCity_House1_Text_TradingMemoriesWithOthers": {
+    "en": "Trading POKéMON with others…\\pIt's as if you're trading your own\\nmemories with other people.",
+    "pt": "Trocar Pokémon com os outros…\\pÉ como se você trocasse as\\nsuas próprias lembranças com\\loutras pessoas."
+  },
+  "FortreeCity_House1_Text_Zigzagoon": {
+    "en": "ZIGZAGOON: Gumomoh?",
+    "pt": "Zigzagoon: Gumomoh?"
+  },
+  "FortreeCity_House2_Text_HiddenPowersArousedByNature": {
+    "en": "People… POKéMON…\\pTheir hidden powers are aroused by\\nliving in natural environments…",
+    "pt": "Pessoas… Pokémon…\\pOs poderes ocultos deles despertam\\nquando vivem na natureza…"
+  },
+  "FortreeCity_House2_Text_CoinInWhichHand": {
+    "en": "Let this old woman see if your hidden\\npower has awoken…\\pI hold a coin in my hand.\\pNow, tell me, have I palmed it in\\nthe right hand? Or in the left?",
+    "pt": "Deixe esta velha ver se o seu\\npoder oculto já despertou…\\pTenho uma moeda na mão.\\pAgora me diga: eu a escondi na\\nmão direita? Ou na esquerda?"
+  },
+  "FortreeCity_House2_Text_CorrectTryAgainWhichHand": {
+    "en": "Oh! Yes, correct!\\pWe shall try again.\\pIn which hand have I palmed the coin?\\nThe right or left?",
+    "pt": "Ah! Sim, certo!\\pVamos tentar de novo.\\pEm qual mão eu escondi a moeda?\\nNa direita ou na esquerda?"
+  },
+  "FortreeCity_House2_Text_CorrectTryAgainWhichHand2": {
+    "en": "Oh! Yes, correct!\\pWe shall try again.\\pIn which hand have I palmed the coin?\\nThe right or left?",
+    "pt": "Ah! Sim, certo!\\pVamos tentar de novo.\\pEm qual mão eu escondi a moeda?\\nNa direita ou na esquerda?"
+  },
+  "FortreeCity_House2_Text_YourHiddenPowerHasAwoken": {
+    "en": "Oh! Splendid!\\nYour hidden power has awoken!\\pHere, take this and awaken the hidden\\npower of your POKéMON.",
+    "pt": "Ah! Esplêndido! O seu poder\\noculto despertou!\\pTome, leve isto e desperte o\\npoder oculto do seu Pokémon."
+  },
+  "FortreeCity_House2_Text_ExplainHiddenPower": {
+    "en": "HIDDEN POWER is a move that changes\\nwith the POKéMON.",
+    "pt": "Hidden Power é um golpe que muda\\nde acordo com o Pokémon."
+  },
+  "FortreeCity_House2_Text_YouGuessedWrong": {
+    "en": "No, too bad.\\nYou guessed wrong.",
+    "pt": "Não, que pena. Você errou."
+  },
+  "FortreeCity_House3_Text_MetStevenHadAmazingPokemon": {
+    "en": "While speaking about POKéDEXES,\\nI remembered something.\\pI met this TRAINER, STEVEN, when\\nI was searching for rare stones.\\pHoo, boy, he had some amazing POKéMON\\nwith him.\\pThey weren't just rare, they were\\ntrained to terrifying extremes!\\pHe might even be stronger than the\\nGYM LEADER in this town…",
+    "pt": "Falando em Pokédex, eu me\\nlembrei de uma coisa.\\pConheci um Treinador, o Steven,\\nquando estava procurando\\lpedras raras.\\pNossa, ele tinha uns Pokémon\\nincríveis!\\pNão eram só raros: eram treinados\\na um ponto assustador!\\pTalvez ele seja até mais forte que\\na Líder de Ginásio desta cidade…"
+  },
+  "FortreeCity_House3_Text_OhYouHavePokedex": {
+    "en": "What's that thing you have there?\\p… … … … … …\\pOh, it's called a POKéDEX?\\nIt's really awesome!",
+    "pt": "O que é isso que você tem aí?\\p… … … … … …\\pAh, se chama Pokédex? É muito legal!"
+  },
+  "FortreeCity_House4_Text_BringsWorldCloserTogether": {
+    "en": "By being together with POKéMON,\\npeople make more and more friends.\\pAnd that brings the world closer\\ntogether. I think it's wonderful!",
+    "pt": "Vivendo ao lado dos Pokémon, as\\npessoas fazem cada vez mais amigos.\\pE isso aproxima o mundo.\\nAcho maravilhoso!"
+  },
+  "FortreeCity_House4_Text_GoBirdPokemon": {
+    "en": "There!\\nGo, BIRD POKéMON!",
+    "pt": "Pronto! Vai, Pokémon pássaro!"
+  },
+  "FortreeCity_House4_Text_AskedWingullToRunErrand": {
+    "en": "Heheh, I asked my WINGULL to run\\nan errand for me.",
+    "pt": "Heheh, pedi para o meu Wingull\\nfazer uma entrega para mim."
+  },
+  "FortreeCity_House4_Text_WelcomeWingullTakeMentalHerb": {
+    "en": "Good!\\nWelcome back, WINGULL!\\pHuh? What is this?\\nWhat is it holding?\\pA MENTAL HERB?\\nIt must have picked it up somewhere.\\pBut I'm not a TRAINER, so you can\\nhave it.",
+    "pt": "Boa! Que bom que voltou, Wingull!\\pHã? O que é isso? O que ele\\nestá segurando?\\pUma Mental Herb? Deve ter\\npegado em algum lugar.\\pMas eu não sou Treinador, então\\npode ficar com ela."
+  },
+  "FortreeCity_House4_Text_FriendsFarAwayThanksToWingull": {
+    "en": "Thanks to my WINGULL, I have friends\\nwho live far away.",
+    "pt": "Graças ao meu Wingull, tenho\\namigos que moram longe."
+  },
+  "FortreeCity_House4_Text_Wingull": {
+    "en": "WINGULL: Pihyoh!",
+    "pt": "Wingull: Pihyoh!"
+  },
+  "FortreeCity_House5_Text_TreeHousesAreGreat": {
+    "en": "The tree houses of FORTREE are great!\\pI think it's the number one town for\\nliving together with POKéMON.",
+    "pt": "As casas na árvore de Fortree\\nsão ótimas!\\pAcho que é a melhor cidade para\\nse viver junto com os Pokémon."
+  },
+  "FortreeCity_House5_Text_AdaptedToNature": {
+    "en": "POKéMON and people have adapted to\\nnature for survival.\\pThere's no need to make nature\\nconform to the way we want to live.",
+    "pt": "Os Pokémon e as pessoas se adaptaram\\nà natureza para sobreviver.\\pNão é preciso fazer a natureza\\nse ajustar ao jeito como\\lqueremos viver."
+  },
+  "FortreeCity_House5_Text_Zigzagoon": {
+    "en": "ZIGZAGOON: Bufuu!",
+    "pt": "Zigzagoon: Bufuu!"
+  },
+  "FortreeCity_Mart_Text_SuperRepelBetter": {
+    "en": "SUPER REPEL lasts a long time,\\nand it gets the job done.\\pIt's much better than an ordinary\\nREPEL.",
+    "pt": "O Super Repel dura bastante\\ne dá conta do recado.\\pÉ muito melhor que um Repel comum."
+  },
+  "FortreeCity_Mart_Text_StockUpOnItems": {
+    "en": "I always stock up on more items than\\nI'm sure I'll need.\\pYou never know what might happen.\\nBetter to be safe than sorry!",
+    "pt": "Eu sempre faço um estoque com mais\\nitens do que acho que vou precisar.\\pNunca se sabe o que pode acontecer.\\nÉ melhor prevenir do que remediar!"
+  },
+  "FortreeCity_Mart_Text_RareCandyMakesMonGrow": {
+    "en": "A RARE CANDY makes a POKéMON grow\\nimmediately by one level.",
+    "pt": "Uma Rare Candy faz o Pokémon\\nsubir um nível na hora."
+  },
+  "FortreeCity_PokemonCenter_1F_Text_GoToSafariZone": {
+    "en": "Listen, kid, are you working\\non a POKéDEX?\\pHmm… Go to the SAFARI ZONE.\\nThat's my suggestion.",
+    "pt": "Escute, você está completando\\na Pokédex?\\pHum… Vá à Safari Zone. É a\\nminha sugestão."
+  },
+  "FortreeCity_PokemonCenter_1F_Text_RecordCornerIsNeat": {
+    "en": "Have you done anything at\\nthe RECORD CORNER?\\pIt's pretty neat. It mixes and matches\\nthe records of TRAINERS.\\pI don't know quite how it works,\\nbut it's cool. It's exciting, even!",
+    "pt": "Você já fez alguma coisa no\\nRecord Corner?\\pÉ bem legal. Ele mistura e combina\\nos registros dos Treinadores.\\pNão sei bem como funciona, mas é\\nmaneiro. É até emocionante!"
+  },
+  "FortreeCity_PokemonCenter_1F_Text_DoYouKnowAboutPokenav": {
+    "en": "Oh, wow, you have a POKéNAV!\\nAnd it's just like mine!\\pDo you know about POKéNAV's\\nMATCH CALL system?\\pAccess it, and you can chat with\\nregistered TRAINERS anytime.\\pIt also shows you which TRAINERS\\nwant a rematch with you.\\pIt's really nifty! Those DEVON guys\\nsure know what they're doing!",
+    "pt": "Ah, uau, você tem um PokéNav!\\nE é igualzinho ao meu!\\pVocê conhece o Match Call\\ndo PokéNav?\\pCom ele, dá para conversar\\ncom os Treinadores registrados\\la qualquer hora.\\pEle também mostra quais Treinadores\\nquerem uma revanche com você.\\pÉ muito prático! O pessoal da\\nDevon sabe mesmo o que faz!"
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "LilycoveCity_DepartmentStoreRooftop_Text_SetDatesForClearOutSales": {
+    "en": "Don't they have set dates for their\\nclear-out sales?\\pI watch TV, but they never show any\\ncommercials.",
+    "pt": "Será que eles não têm data\\ncerta para a liquidação?\\pEu vejo TV, mas nunca passa\\nnenhum comercial."
+  },
+  "LilycoveCity_DepartmentStoreRooftop_Text_BeenWaitingForClearOutSale": {
+    "en": "Yes! I've been waiting a long time for\\nthis clear-out sale.\\pThey have items that you can only get\\nhere. I'm going to load up, that I am!",
+    "pt": "Isso! Esperei muito tempo\\npor esta liquidação.\\pTem itens que só dá para\\nconseguir aqui. Vou encher a\\lsacola, ah, se vou!"
+  },
+  "LilycoveCity_DepartmentStoreRooftop_Text_BoneDryThirsty": {
+    "en": "Ohh… I'm bone-dry thirsty!",
+    "pt": "Ohh… Estou morrendo de sede!"
+  },
+  "LilycoveCity_DepartmentStoreRooftop_Text_WhichDrinkWouldYouLike": {
+    "en": "It's a VENDING MACHINE.\\nWhich drink would you like?",
+    "pt": "É uma máquina de venda. Qual\\nbebida você quer?"
+  },
+  "LilycoveCity_DepartmentStoreRooftop_Text_CanOfDrinkDroppedDown": {
+    "en": "Clang!\\pA can of {STR_VAR_1} dropped down.",
+    "pt": "Clang!\\pCaiu uma lata de {STR_VAR_1}!"
+  },
+  "LilycoveCity_DepartmentStoreRooftop_Text_ExtraCanOfDrinkDroppedDown": {
+    "en": "Clang!\\pScore! An extra can of {STR_VAR_1}\\ndropped down!",
+    "pt": "Clang!\\pQue sorte! Caiu mais uma lata\\nde {STR_VAR_1}!"
+  },
+  "LilycoveCity_DepartmentStoreRooftop_Text_NotEnoughMoney": {
+    "en": "Not enough money…",
+    "pt": "O dinheiro não é suficiente…"
+  },
+  "LilycoveCity_DepartmentStoreRooftop_Text_DecidedAgainstBuyingDrink": {
+    "en": "Decided against buying a drink.",
+    "pt": "Você desistiu de comprar uma bebida."
+  },
+  "LilycoveCity_DepartmentStore_1F_Text_WelcomeToDeptStore": {
+    "en": "Welcome to LILYCOVE DEPARTMENT STORE.",
+    "pt": "Boas-vindas à Lilycove\\nDepartment Store."
+  },
+  "LilycoveCity_DepartmentStore_1F_Text_IBuyAllSortsOfThings": {
+    "en": "Whenever I come to the DEPARTMENT\\nSTORE, I always end up buying all sorts\\lof things because it's so fun.",
+    "pt": "Sempre que venho à Department\\nStore, acabo comprando um monte de\\lcoisas, de tão divertido que é."
+  },
+  "LilycoveCity_DepartmentStore_1F_Text_MomBuyingMeFurniture": {
+    "en": "Today, my mom is going to buy me some\\nnice furniture.",
+    "pt": "Hoje a minha mãe vai comprar uns\\nmóveis bonitos para mim."
+  },
+  "LilycoveCity_DepartmentStore_1F_Text_BuyingSomethingForAzumarill": {
+    "en": "I'm buying something for my AZUMARILL\\nas a reward for winning a CONTEST.",
+    "pt": "Vou comprar uma coisa para o\\nmeu Azumarill, de prêmio por\\lter ganhado um Concurso."
+  },
+  "LilycoveCity_DepartmentStore_1F_Text_Azumarill": {
+    "en": "AZUMARILL: Maririroo!",
+    "pt": "Azumarill: Maririruu!"
+  },
+  "LilycoveCity_DepartmentStore_1F_Text_FloorNamesSign": {
+    "en": "1F: SERVICE COUNTER\\n    LOTTERY CORNER\\p2F: TRAINER'S ZONE\\p3F: BATTLE COLLECTION\\p4F: TM CORNER\\p5F: POKé DOLL FLOOR\\pROOFTOP: ROOFTOP PLAZA",
+    "pt": "1º andar: Balcão de atendimento\\nLottery Corner\\p2º andar: Zona do Treinador\\p3º andar: Coleção de Batalha\\p4º andar: Setor de TMs\\p5º andar: Bonecos Pokémon\\pCobertura: Praça da Cobertura"
+  },
+  "LilycoveCity_DepartmentStore_1F_Text_WirelessCommIsFun": {
+    "en": "Wireless Communication is a\\nlot of fun, isn't it?\\pI think it lets you do things that\\nweren't possible before.\\pFor instance, you can now trade\\nwith people you couldn't before.\\pI think it's going to be exciting!",
+    "pt": "A Comunicação Wireless é\\nmuito divertida, né?\\pAcho que ela permite fazer coisas\\nque antes não eram possíveis.\\pPor exemplo, agora dá para trocar\\ncom pessoas com quem antes não dava.\\pAcho que vai ser muito legal!"
+  },
+  "LilycoveCity_DepartmentStore_1F_Text_SpreadWordAboutWirelessComm": {
+    "en": "I want to spread the word about how\\nfun Wireless Communication can be.",
+    "pt": "Quero espalhar por aí como\\na Comunicação Wireless pode\\lser divertida."
+  },
+  "LilycoveCity_DepartmentStore_2F_Text_LearnToUseItemsProperly": {
+    "en": "Learn to use items properly.\\nThat's basic, really.",
+    "pt": "Aprenda a usar bem os itens. Isso\\né o básico, de verdade."
+  },
+  "LilycoveCity_DepartmentStore_2F_Text_GoodGiftForHusband": {
+    "en": "My husband is waiting at home.\\nWhat would make a good gift for him?",
+    "pt": "O meu marido está me esperando\\nem casa. O que seria um bom\\lpresente para ele?"
+  },
+  "LilycoveCity_DepartmentStore_2F_Text_StockUpOnItems": {
+    "en": "I'm leaving on a long journey soon.\\nI need to stock up on items.",
+    "pt": "Vou partir em breve numa\\nlonga viagem. Preciso fazer\\lum estoque de itens."
+  },
+  "LilycoveCity_DepartmentStore_3F_Text_ItemsBestForTougheningPokemon": {
+    "en": "For quickly toughening up POKéMON,\\nitems are the best.\\pPROTEIN boosts ATTACK,\\nand CALCIUM raises SP. ATK.",
+    "pt": "Para fortalecer os Pokémon depressa,\\nnada melhor que os itens.\\pProtein aumenta o Ataque, e\\nCalcium aumenta o At. Esp."
+  },
+  "LilycoveCity_DepartmentStore_3F_Text_WantMoreEndurance": {
+    "en": "I want my POKéMON to have more\\nendurance.\\pI'm trying to decide whether to raise\\nDEFENSE with IRON, or SP. DEF with ZINC.",
+    "pt": "Quero que o meu Pokémon seja\\nmais resistente.\\pEstou decidindo se aumento a Defesa\\ncom Iron ou a Def. Esp. com Zinc."
+  },
+  "LilycoveCity_DepartmentStore_3F_Text_GaveCarbosToSpeedUpMon": {
+    "en": "I gave a CARBOS to my POKéMON,\\nand its SPEED went up.",
+    "pt": "Dei um Carbos ao meu Pokémon, e\\na Velocidade dele aumentou."
+  },
+  "LilycoveCity_DepartmentStore_4F_Text_AttackOrDefenseTM": {
+    "en": "Hmm…\\pAn attacking move…\\nOr a defensive move…\\pIt's no easy matter to decide which TM\\nmoves should be taught to POKéMON…",
+    "pt": "Hum…\\pUm golpe de ataque… Ou um\\ngolpe de defesa…\\pNão é nada fácil decidir quais\\ngolpes de TM ensinar aos Pokémon…"
+  },
+  "LilycoveCity_DepartmentStore_4F_Text_FiftyDifferentTMs": {
+    "en": "There are so many different kinds of\\nTM moves.\\pA catalog I read said there are fifty\\ndifferent kinds.",
+    "pt": "São tantos tipos diferentes\\nde golpes de TM.\\pUm catálogo que eu li dizia que\\nexistem cinquenta tipos."
+  },
+  "LilycoveCity_DepartmentStore_4F_Text_PokemonOnlyHaveFourMoves": {
+    "en": "I'd like to get all the different TMs,\\nbut a POKéMON learns only four moves.",
+    "pt": "Eu queria ter todas as TMs, mas um\\nPokémon só aprende quatro golpes."
+  },
+  "LilycoveCity_DepartmentStore_5F_Text_PlaceFullOfCuteDolls": {
+    "en": "This place is full of cute DOLLS.\\pI should buy some for me, instead of\\njust for my children.",
+    "pt": "Este lugar está cheio de\\nbonecos fofos.\\pEu devia comprar uns para mim, em\\nvez de só para os meus filhos."
+  },
+  "LilycoveCity_DepartmentStore_5F_Text_GettingDollInsteadOfPokemon": {
+    "en": "I'm not big enough to raise POKéMON,\\nso I'm getting a cute DOLL instead.",
+    "pt": "Ainda não tenho idade para criar\\num Pokémon, então vou ganhar\\lum boneco fofo no lugar."
+  },
+  "LilycoveCity_DepartmentStore_5F_Text_SellManyCuteMatsHere": {
+    "en": "They sell many cute MATS here.\\pI wonder which one I should get?\\nMaybe I'll buy them all…",
+    "pt": "Aqui vendem muitos tapetes fofos.\\pQual será que eu levo? Talvez\\neu compre todos…"
+  },
+  "LilycoveCity_DepartmentStore_5F_Text_ClosedRooftopForWeather": {
+    "en": "I think they closed the rooftop\\nbecause the weather is wild today.",
+    "pt": "Acho que fecharam a cobertura porque\\no tempo está uma loucura hoje."
+  }
+}

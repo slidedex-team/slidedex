@@ -1,0 +1,526 @@
+{
+  "MauvilleCity_Text_UncleHesTooPeppy": {
+    "en": "UNCLE: It's because of POKéMON that\\nthis boy's got more pep, I suppose…\\lBut he's become a bit too peppy…",
+    "pt": "Tio: Acho que é por causa dos\\nPokémon que este menino está\\lmais animado… Mas ele ficou\\lanimado até demais…"
+  },
+  "MauvilleCity_Text_WallyWantToChallengeGym": {
+    "en": "WALLY: Aww, UNCLE, please?\\pI want to challenge this GYM and see\\nhow much better I've become.\\pPlease? May I, please?",
+    "pt": "Wally: Ahh, tio, por favor?\\pEu quero desafiar este Ginásio\\ne ver o quanto eu melhorei.\\pPor favor? Posso, por favor?"
+  },
+  "MauvilleCity_Text_UncleYourePushingIt": {
+    "en": "UNCLE: Now hold on, WALLY.\\pSince you started living with POKéMON,\\nyou have grown quite a lot stronger.\\pBut don't you think you're pushing it\\nto suddenly challenge a GYM?",
+    "pt": "Tio: Calma aí, Wally.\\pDesde que começou a viver com os\\nPokémon, você ficou bem mais forte.\\pMas não acha que é exagero desafiar\\num Ginásio assim, de repente?"
+  },
+  "MauvilleCity_Text_WallyWeCanBeatAnyone": {
+    "en": "WALLY: I'm not pushing it.\\pIf I combine forces with RALTS,\\nwe can beat anyone!",
+    "pt": "Wally: Não é exagero.\\pSe eu juntar forças com o Ralts,\\na gente vence qualquer um!"
+  },
+  "MauvilleCity_Text_WallyWillYouBattleMe": {
+    "en": "WALLY: Oh! Hi, {PLAYER}!\\pI've gotten a lot stronger since\\nwe met.\\p{PLAYER}, I want you and my UNCLE to\\nunderstand that.\\p{PLAYER}, please, will you have\\na battle with me?",
+    "pt": "Wally: Ah! Oi, {PLAYER}!\\pEu fiquei muito mais forte desde\\nque a gente se conheceu.\\p{PLAYER}, quero que você e o\\nmeu tio entendam isso.\\p{PLAYER}, por favor, quer\\nbatalhar comigo?"
+  },
+  "MauvilleCity_Text_WallyMyUncleWontKnowImStrong": {
+    "en": "WALLY: Oh… If you won't battle me,\\n{PLAYER}, my UNCLE won't know that I've\\lbecome really strong.",
+    "pt": "Wally: Ah… Se você não batalhar\\ncomigo, {PLAYER}, o meu tio\\lnão vai saber que eu fiquei\\lforte de verdade."
+  },
+  "MauvilleCity_Text_UncleCanYouBattleWally": {
+    "en": "UNCLE: {PLAYER}{KUN}, was it?\\nOn WALLY's behalf, can I ask you to\\lbattle with him just this once?\\pI don't think he's going to listen to\\nany reason the way he is now.",
+    "pt": "Tio: É {PLAYER}{KUN}, não é?\\nPelo Wally, posso te pedir para\\lbatalhar com ele só desta vez?\\pDo jeito que ele está agora, acho\\nque não vai dar ouvidos à razão."
+  },
+  "MauvilleCity_Text_WallyPleaseBattleMe": {
+    "en": "WALLY: {PLAYER}, please!\\nBattle with me, please.",
+    "pt": "Wally: {PLAYER}, por favor!\\nBatalhe comigo, por favor."
+  },
+  "MauvilleCity_Text_WallyHereICome": {
+    "en": "WALLY: {PLAYER}, thank you.\\pOkay… Here I come!",
+    "pt": "Wally: {PLAYER}, obrigado.\\pCerto… Lá vou eu!"
+  },
+  "MauvilleCity_Text_WallyDefeat": {
+    "en": "WALLY: … … … … … … …\\p… … … … … … … …\\pI lost…",
+    "pt": "Wally: … … … … … … …\\p… … … … … … … …\\pEu perdi…"
+  },
+  "MauvilleCity_Text_WallyIllGoBackToVerdanturf": {
+    "en": "WALLY: UNCLE…\\nI'll go back to VERDANTURF…",
+    "pt": "Wally: Tio… Vou voltar para\\nVerdanturf…"
+  },
+  "MauvilleCity_Text_ThankYouNotEnoughToBattle": {
+    "en": "{PLAYER}, thank you.\\nBeing a TRAINER is tough, isn't it?\\pIt's not enough just to have POKéMON\\nand make them battle. That isn't what\\lbeing a real TRAINER is about.",
+    "pt": "{PLAYER}, obrigado. Ser um\\nTreinador é difícil, né?\\pNão basta só ter Pokémon e fazê-los\\nbatalhar. Ser um Treinador de\\lverdade não é isso."
+  },
+  "MauvilleCity_Text_UncleNoNeedToBeDown": {
+    "en": "UNCLE: WALLY, there's no need to be so\\ndown on yourself.\\pWhy, what's keeping you from becoming\\nstronger and stronger?\\pCome on, let's go home.\\nEveryone's waiting for you.",
+    "pt": "Tio: Wally, não precisa ficar\\ntão para baixo.\\pOra, o que te impede de ficar\\ncada vez mais forte?\\pVenha, vamos para casa. Está\\ntodo mundo te esperando."
+  },
+  "MauvilleCity_Text_UncleVisitUsSometime": {
+    "en": "UNCLE: {PLAYER}{KUN}, it just dawned on me\\nthat you must be the TRAINER who kept\\lan eye out for WALLY when he caught\\lhis POKéMON.\\pWhy don't you visit us in VERDANTURF\\nsometime?\\lI'm sure WALLY would enjoy it.",
+    "pt": "Tio: {PLAYER}{KUN}, acabei de\\nme dar conta: você deve ser quem\\lficou de olho no Wally quando\\lele capturou o Pokémon dele.\\pPor que não nos visita em Verdanturf\\nqualquer dia? Tenho certeza de\\lque o Wally ia adorar."
+  },
+  "MauvilleCity_Text_WallyPokenavCall": {
+    "en": "… … … … … …\\n… … … … … Beep!\\pWALLY: Oh, hello, {PLAYER}!\\pI just wanted to tell you that\\nmy uncle bought me a POKéNAV!\\pNow I can get in touch with you\\nanytime, {PLAYER}!\\p… … … … … …\\n… … … … … Click!",
+    "pt": "… … … … … … … … … … … Bip!\\pWally: Ah, oi, {PLAYER}!\\pEu só queria contar que o meu tio\\ncomprou um PokéNav para mim!\\pAgora posso falar com você a\\nqualquer hora, {PLAYER}!\\p… … … … … … … … … … … Clique!"
+  },
+  "MauvilleCity_Text_RegisteredWally": {
+    "en": "Registered WALLY\\nin the POKéNAV.",
+    "pt": "Wally foi registrado no PokéNav."
+  },
+  "MauvilleCity_Text_ScottYouDidntHoldBack": {
+    "en": "SCOTT: Hehe…\\nI was watching that match!\\pYou're friends with that boy WALLY,\\naren't you?\\pBut you didn't hold anything back\\nand beat him impressively.\\pYeah! That's what a real POKéMON\\nbattle is all about!\\pI idolize TRAINERS like that!\\p… … … … … …\\nI'll be cheering for you!",
+    "pt": "Scott: Hehe… Eu assisti\\nàquela partida!\\pVocê é da turma daquele garoto,\\no Wally, não é?\\pMas não pegou leve nem um pouco e\\nvenceu de um jeito impressionante.\\pÉ! É isso que é uma batalha\\nPokémon de verdade!\\pEu sou fã de Treinadores assim!\\p… … … … … … Vou estar\\ntorcendo por você!"
+  },
+  "MauvilleCity_Text_WattsonNeedFavorTakeKey": {
+    "en": "WATTSON: Oh, {PLAYER}{KUN}!\\nYou look like you have a lot of zip!\\lThat's a good thing, wahahahaha!\\pFine! I've decided!\\nI need a favor, {PLAYER}{KUN}!\\pMAUVILLE CITY has an underground\\nsector called NEW MAUVILLE.\\p{PLAYER}{KUN}, I'd like you to go there and\\nswitch off the GENERATOR.\\pThe GENERATOR has been running a bit\\nhaywire. It's getting unsafe.\\pHere, this is the KEY to get into\\nNEW MAUVILLE.",
+    "pt": "Wattson: Ah, {PLAYER}{KUN}! Você\\nparece ter energia de sobra!\\lIsso é bom, wahahahaha!\\pMuito bem! Está decidido! Preciso\\nde um favor, {PLAYER}{KUN}!\\pMauville City tem um setor\\nsubterrâneo chamado New Mauville.\\p{PLAYER}{KUN}, quero que você vá\\naté lá e desligue o gerador.\\pO gerador anda meio descontrolado.\\nEstá ficando perigoso.\\pTome, esta é a chave para\\nentrar em New Mauville."
+  },
+  "MauvilleCity_Text_WattsonWontBeChallenge": {
+    "en": "WATTSON: Don't you worry about it.\\nIt won't be a challenge to you.\\pThe entrance to NEW MAUVILLE is just\\na short SURF away from ROUTE 110.\\pThat's it, then, you have my trust!\\nWahahahaha!",
+    "pt": "Wattson: Não se preocupe. Não vai\\nser um desafio para você.\\pA entrada de New Mauville\\nfica pertinho da Route 110,\\lé só usar o Surf.\\pÉ isso, então. Confio em\\nvocê! Wahahahaha!"
+  },
+  "MauvilleCity_Text_WattsonThanksTakeTM": {
+    "en": "WATTSON: Wahahahaha!\\pI knew it, {PLAYER}{KUN}! I knew I'd made\\nthe right choice asking you!\\pThis is my thanks--a TM containing\\nTHUNDERBOLT!\\pGo on, you've earned it!",
+    "pt": "Wattson: Wahahahaha!\\pEu sabia, {PLAYER}{KUN}! Sabia\\nque tinha feito a escolha certa\\lao pedir para você!\\pEste é o meu agradecimento: uma\\nTM com o Thunderbolt!\\pVamos, você mereceu!"
+  },
+  "MauvilleCity_Text_WattsonYoungTakeCharge": {
+    "en": "WATTSON: Wahahahaha!\\pIt pleases me to no end to see\\nthe young step up and take charge!",
+    "pt": "Wattson: Wahahahaha!\\pFico contente demais em ver\\nos jovens tomando a frente e\\lassumindo o comando!"
+  },
+  "MauvilleCity_Text_NurseHurtMonBackToHealth": {
+    "en": "You know, it's cool to have POKéMON\\nbattles and stuff…\\pBut if your POKéMON gets hurt,\\nyou have to nurse it back to health.",
+    "pt": "Sabe, é maneiro ter batalhas\\nPokémon e tal…\\pMas, se o seu Pokémon se\\nmachucar, você tem que cuidar\\ldele até ele ficar bom."
+  },
+  "MauvilleCity_Text_AllSortsOfPeopleComeThrough": {
+    "en": "The roads of this town stretch north\\nand south, and east and west.\\pBecause of that, we get all sorts of\\npeople coming through.",
+    "pt": "As estradas desta cidade vão\\npara o norte e o sul, para\\lo leste e o oeste.\\pPor causa disso, passa todo\\ntipo de gente por aqui."
+  },
+  "MauvilleCity_Text_RydelVeryGenerous": {
+    "en": "Have you been to RYDEL'S CYCLES yet?\\pRYDEL, the owner, is a very generous\\nman.",
+    "pt": "Você já foi à Rydel's Cycles?\\pO Rydel, o dono, é um homem\\nmuito generoso."
+  },
+  "MauvilleCity_Text_PokemonCanJumpYouOnBike": {
+    "en": "Even if you're riding a BIKE,\\nwild POKéMON could jump you.",
+    "pt": "Mesmo andando de bicicleta,\\nPokémon selvagens podem pular\\lem cima de você."
+  },
+  "MauvilleCity_Text_CitySign": {
+    "en": "MAUVILLE CITY\\n“The bright and shiny city of fun!”",
+    "pt": "Mauville City\\n\"A cidade brilhante e reluzente\\lda diversão!\""
+  },
+  "MauvilleCity_Text_GymSign": {
+    "en": "MAUVILLE CITY POKéMON GYM\\nLEADER: WATTSON\\l“The cheerfully electrifying man!”",
+    "pt": "Ginásio Pokémon de Mauville City\\nLíder: Wattson\\l\"O homem alegre e eletrizante!\""
+  },
+  "MauvilleCity_Text_BikeShopSign": {
+    "en": "“Ride in gravel and shake up your\\nsoul!”\\lRYDEL'S CYCLES",
+    "pt": "\"Pedale no cascalho e\\nsacuda a alma!\"\\lRydel's Cycles"
+  },
+  "MauvilleCity_Text_GameCornerSign": {
+    "en": "“The play spot for all!”\\nMAUVILLE GAME CORNER",
+    "pt": "\"O lugar de diversão para todos!\"\\nMauville Game Corner"
+  },
+  "MauvilleCity_Text_ExplainTV": {
+    "en": "Hi, do you check out TV at all?\\pThey've added a bunch of cool new\\nshows recently.\\pTV is so cool. I've seen my friends on\\nTV just out of the blue.\\pAnd, sometimes, they even put you on TV\\nwithout telling you.\\pI wish I would be on TV sometime.\\pThat's why I think you should check\\nout TVs whenever you can.",
+    "pt": "Oi, você costuma ver TV?\\pColocaram um monte de programas\\nnovos bem legais.\\pA TV é muito legal. Já vi os meus\\namigos na TV assim, do nada.\\pE, às vezes, até te botam\\nna TV sem avisar.\\pQueria aparecer na TV algum dia.\\pPor isso, acho que você devia dar\\numa olhada na TV sempre que puder."
+  },
+  "MauvilleCity_Text_BeenCheckingOutTV": {
+    "en": "Hi, have you been checking out TVs?",
+    "pt": "Oi, você tem visto TV?"
+  },
+  "MauvilleCity_BikeShop_Text_RydelGreeting": {
+    "en": "Well, well, what have we here?\\nA most energetic customer!\\pMe? You may call me RYDEL.\\nI'm the owner of this cycle shop.",
+    "pt": "Ora, ora, quem temos aqui? Que\\nfreguesia cheia de energia!\\pEu? Pode me chamar de Rydel. Sou o\\ndono desta loja de bicicletas."
+  },
+  "MauvilleCity_BikeShop_Text_DidYouComeFromFarAway": {
+    "en": "RYDEL: Your RUNNING SHOES…\\nThey're awfully filthy.\\pDid you come from far away?",
+    "pt": "Rydel: Os seus Running Shoes…\\nEstão imundos.\\pVocê veio de longe?"
+  },
+  "MauvilleCity_BikeShop_Text_GuessYouDontNeedBike": {
+    "en": "RYDEL: Is that right?\\pThen, I guess you have no need for\\nany of my BIKES.",
+    "pt": "Rydel: É mesmo?\\pEntão acho que você não precisa de\\nnenhuma das minhas bicicletas."
+  },
+  "MauvilleCity_BikeShop_Text_ExplainBikesChooseWhichOne": {
+    "en": "RYDEL: Hm, hm… … … … …\\pYou're saying that you came all this\\nway from LITTLEROOT?\\pMy goodness!\\nThat's ridiculously far!\\pIf you had one of my BIKES, you could\\ngo anywhere easily while feeling the\\lgentle caress of the wind!\\pI'll tell you what!\\nI'll give you a BIKE!\\pOh, wait a second!\\pI forgot to tell you that there are\\ntwo kinds of BIKES!\\pThey are the MACH BIKE and\\nthe ACRO BIKE!\\pThe MACH BIKE is for cyclists who want\\nto feel the wind with their bodies!\\pAnd an ACRO BIKE is for those who\\nprefer technical rides!\\pI'm a real sweetheart, so you can\\nhave whichever one you like!\\pWhich one will you choose?",
+    "pt": "Rydel: Hum, hum… … … … …\\pEstá me dizendo que veio de\\nLittleroot até aqui?\\pMinha nossa! Isso é longe demais!\\pSe tivesse uma das minhas\\nbicicletas, iria a qualquer\\llugar com facilidade, sentindo\\lo carinho suave do vento!\\pVamos fazer o seguinte! Eu te\\ndou uma bicicleta!\\pAh, espere aí!\\pEsqueci de dizer que existem\\ndois tipos de bicicleta!\\pSão a Mach Bike e a Acro Bike!\\pA Mach Bike é para quem quer\\nsentir o vento no corpo!\\pE a Acro Bike é para quem prefere\\npedalar com técnica!\\pEu tenho um coração de ouro, então\\nvocê pode ficar com a que quiser!\\pQual delas você vai escolher?"
+  },
+  "MauvilleCity_BikeShop_Text_ChoseMachBike": {
+    "en": "{PLAYER} chose the MACH BIKE.",
+    "pt": "{PLAYER} escolheu a Mach Bike."
+  },
+  "MauvilleCity_BikeShop_Text_ChoseAcroBike": {
+    "en": "{PLAYER} chose the ACRO BIKE.",
+    "pt": "{PLAYER} escolheu a Acro Bike."
+  },
+  "MauvilleCity_BikeShop_Text_ComeBackToSwitchBikes": {
+    "en": "RYDEL: If you get the urge to switch\\nBIKES, just come see me!",
+    "pt": "Rydel: Se der vontade de trocar\\nde bicicleta, é só vir me ver!"
+  },
+  "MauvilleCity_BikeShop_Text_WantToSwitchBikes": {
+    "en": "RYDEL: Oh? Were you thinking about\\nswitching BIKES?",
+    "pt": "Rydel: Oh? Estava pensando em\\ntrocar de bicicleta?"
+  },
+  "MauvilleCity_BikeShop_Text_IllSwitchBikes": {
+    "en": "RYDEL: Okay, no problem!\\nI'll switch BIKES for you!",
+    "pt": "Rydel: Certo, sem problema! Eu\\ntroco a bicicleta para você!"
+  },
+  "MauvilleCity_BikeShop_Text_ExchangedMachForAcro": {
+    "en": "{PLAYER} got the MACH BIKE exchanged\\nfor an ACRO BIKE.",
+    "pt": "{PLAYER} trocou a Mach Bike\\npor uma Acro Bike."
+  },
+  "MauvilleCity_BikeShop_Text_ExchangedAcroForMach": {
+    "en": "{PLAYER} got the ACRO BIKE exchanged\\nfor a MACH BIKE.",
+    "pt": "{PLAYER} trocou a Acro Bike\\npor uma Mach Bike."
+  },
+  "MauvilleCity_BikeShop_Text_HappyYouLikeIt": {
+    "en": "RYDEL: Good, good!\\nI'm happy that you like it!",
+    "pt": "Rydel: Ótimo, ótimo! Que bom\\nque você gostou!"
+  },
+  "MauvilleCity_BikeShop_Text_OhYourBikeIsInPC": {
+    "en": "Oh? What happened to that BIKE\\nI gave you?\\pOh, I get it, you stored it using your PC.\\pWell, take it out of PC storage,\\nand I'll be happy to exchange it!\\pMay the wind always be at your back\\non your adventure!",
+    "pt": "Ué? O que aconteceu com a\\nbicicleta que eu te dei?\\pAh, entendi, você guardou no PC.\\pBom, tire a bicicleta do PC, e\\neu troco com o maior prazer!\\pQue o vento sempre sopre a\\nfavor da sua aventura!"
+  },
+  "MauvilleCity_BikeShop_Text_HandbooksAreInBack": {
+    "en": "I'm learning about BIKES while\\nI work here.\\pIf you need advice on how to ride your\\nBIKE, there're a couple handbooks in\\lthe back.",
+    "pt": "Estou aprendendo sobre bicicletas\\nenquanto trabalho aqui.\\pSe precisar de dicas para andar na\\nsua, tem uns manuais lá no fundo."
+  },
+  "MauvilleCity_BikeShop_Text_MachHandbookWhichPage": {
+    "en": "It's a handbook on the MACH BIKE.\\pWhich page do you want to read?",
+    "pt": "É um manual da Mach Bike.\\pQual página você quer ler?"
+  },
+  "MauvilleCity_BikeShop_Text_HowToRideMachBike": {
+    "en": "A BIKE moves in the direction that\\nthe + Control Pad is pressed.\\pIt will speed up once it gets rolling.\\pTo stop, release the + Control Pad.\\nThe BIKE will slow to a stop.\\pWant to read a different page?",
+    "pt": "A bicicleta anda na direção\\nque você apertar.\\pEla vai ganhando velocidade\\ndepois que embala.\\pPara parar, solte a direção. A\\nbicicleta vai freando até parar.\\pQuer ler outra página?"
+  },
+  "MauvilleCity_BikeShop_Text_HowToTurnMachBike": {
+    "en": "A MACH BIKE is speedy, but it can't\\nstop very quickly.\\pIt gets a little tricky to get around\\na corner.\\pRelease the + Control Pad a little\\nbefore the corner and slow down.\\pWant to read a different page?",
+    "pt": "A Mach Bike é veloz, mas não\\nconsegue parar muito depressa.\\pFazer as curvas é meio complicado.\\pSolte a direção um pouco antes da\\ncurva e diminua a velocidade.\\pQuer ler outra página?"
+  },
+  "MauvilleCity_BikeShop_Text_SandySlopes": {
+    "en": "There are small sandy slopes\\nthroughout the HOENN region.\\pThe loose, crumbly sand makes it\\nimpossible to climb normally.\\pBut if you have a MACH BIKE, you can\\nzip up a sandy slope.\\pWant to read a different page?",
+    "pt": "Existem pequenas ladeiras de areia\\npor toda a região de Hoenn.\\pA areia fofa se desmancha, e não\\ndá para subir do jeito normal.\\pMas, com uma Mach Bike, você sobe\\na ladeira de areia voando.\\pQuer ler outra página?"
+  },
+  "MauvilleCity_BikeShop_Text_AcroHandbookWhichPage": {
+    "en": "It's a handbook on the ACRO BIKE.\\pWhich page do you want to read?",
+    "pt": "É um manual da Acro Bike.\\pQual página você quer ler?"
+  },
+  "MauvilleCity_BikeShop_Text_Wheelies": {
+    "en": "Press the B Button while riding,\\nand the front wheel lifts up.\\pYou can zip around with the front\\nwheel up using the + Control Pad.\\pThis technique is called a wheelie.\\pWant to read a different page?",
+    "pt": "Puxe o guidão enquanto anda, e a\\nroda da frente se levanta.\\pDá para passear por aí só\\nna roda de trás.\\pEssa técnica se chama empinar.\\pQuer ler outra página?"
+  },
+  "MauvilleCity_BikeShop_Text_BunnyHops": {
+    "en": "Keeping the B Button pressed,\\nyour BIKE can hop on the spot.\\pThis technique is called a bunny hop.\\pYou can ride while hopping, too.\\pWant to read a different page?",
+    "pt": "Continue puxando o guidão, e a\\nbicicleta pula no lugar.\\pEssa técnica se chama bunny hop.\\pTambém dá para andar pulando.\\pQuer ler outra página?"
+  },
+  "MauvilleCity_BikeShop_Text_Jumps": {
+    "en": "Press the B Button and the + Control\\nPad at the same time to jump.\\pPress the + Control Pad to the side\\nto jump sideways.\\pPress it backwards to make the BIKE\\nchange directions while jumping.\\pWant to read a different page?",
+    "pt": "Puxe o guidão e aperte uma direção\\nao mesmo tempo para saltar.\\pAperte para o lado para\\nsaltar de lado.\\pAperte para trás para a bicicleta\\nmudar de direção durante o salto.\\pQuer ler outra página?"
+  },
+  "MauvilleCity_GameCorner_Text_ThisIsMauvilleGameCorner": {
+    "en": "This is MAUVILLE GAME CORNER.",
+    "pt": "Este é o Mauville Game Corner."
+  },
+  "MauvilleCity_GameCorner_Text_NeedCoinCaseForCoins": {
+    "en": "Okay, you wanted some COINS for\\nthe games?\\pBut you don't have a COIN CASE for\\nstowing the COINS.",
+    "pt": "Certo, você quer umas fichas\\npara os jogos?\\pMas você não tem um Coin Case\\npara guardar as fichas."
+  },
+  "MauvilleCity_GameCorner_Text_WereYouLookingForCoins": {
+    "en": "Were you looking for COINS?\\pIt's ¥1000 for 50 COINS.\\nWould you like some?",
+    "pt": "Está procurando fichas?\\pSão 50 fichas por ₽1000. Vai querer?"
+  },
+  "MauvilleCity_GameCorner_Text_ThankYouHereAreYourCoins": {
+    "en": "Thank you very much!\\nHere are your COINS!",
+    "pt": "Muito obrigada! Aqui estão\\nas suas fichas!"
+  },
+  "MauvilleCity_GameCorner_Text_DontHaveEnoughMoney": {
+    "en": "Um… You don't appear to have\\nenough money…",
+    "pt": "Hum… Parece que você não tem\\ndinheiro suficiente…"
+  },
+  "MauvilleCity_GameCorner_Text_CoinCaseIsFull": {
+    "en": "Oh?\\nYour COIN CASE is full.",
+    "pt": "Oh? O seu Coin Case está cheio."
+  },
+  "MauvilleCity_GameCorner_Text_DontNeedCoinsThen": {
+    "en": "Oh… You don't need COINS, then?\\nGood luck on your adventure!",
+    "pt": "Ah… Então não precisa de fichas?\\nBoa sorte na sua aventura!"
+  },
+  "MauvilleCity_GameCorner_Text_ExchangeCoinsForPrizes": {
+    "en": "Welcome.\\pYou can exchange your COINS for\\nprizes here.",
+    "pt": "Boas-vindas.\\pAqui você pode trocar as suas\\nfichas por prêmios."
+  },
+  "MauvilleCity_GameCorner_Text_WhichPrize": {
+    "en": "Which prize would you like?",
+    "pt": "Qual prêmio você quer?"
+  },
+  "MauvilleCity_GameCorner_Text_SoYourChoiceIsTheTMX": {
+    "en": "So your choice is\\nthe {STR_VAR_1} {STR_VAR_2}?",
+    "pt": "Então a sua escolha é a\\n{STR_VAR_1} {STR_VAR_2}?"
+  },
+  "MauvilleCity_GameCorner_Text_SendToYourHomePC": {
+    "en": "Thank you!\\nWe'll send it to your PC at home.",
+    "pt": "Obrigada! Vamos enviar para\\no PC da sua casa."
+  },
+  "MauvilleCity_GameCorner_Text_NotEnoughCoins": {
+    "en": "You don't have enough COINS.",
+    "pt": "Você não tem fichas suficientes."
+  },
+  "MauvilleCity_GameCorner_Text_NoRoomForPlacingDecor": {
+    "en": "There isn't any room available for\\nplacing {STR_VAR_1}.",
+    "pt": "Não há espaço para guardar\\n{STR_VAR_1}."
+  },
+  "MauvilleCity_GameCorner_Text_OhIsThatSo": {
+    "en": "Oh, is that so? \\nYou need to save some COINS before\\lcoming back here.",
+    "pt": "Ah, é mesmo? Você precisa juntar\\numas fichas antes de voltar aqui."
+  },
+  "MauvilleCity_GameCorner_Text_SoYourChoiceIsX": {
+    "en": "So your choice is {STR_VAR_1}?",
+    "pt": "Então a sua escolha é {STR_VAR_1}?"
+  },
+  "MauvilleCity_GameCorner_Text_HereYouGo": {
+    "en": "Here you go!",
+    "pt": "Aqui está!"
+  },
+  "MauvilleCity_GameCorner_Text_CantCarryAnyMore": {
+    "en": "Oh, you can't carry any more than that.",
+    "pt": "Ah, você não consegue carregar\\nmais do que isso."
+  },
+  "MauvilleCity_GameCorner_Text_GotTwoOfSameDollWantOne": {
+    "en": "I made a mistake and got two of\\nthe same DOLLS.\\pWould you like one of them?",
+    "pt": "Eu me enganei e peguei dois\\nbonecos iguais.\\pQuer um deles?"
+  },
+  "MauvilleCity_GameCorner_Text_HereYouGo2": {
+    "en": "Here you go!",
+    "pt": "Aqui está!"
+  },
+  "MauvilleCity_GameCorner_Text_YouWantItButNotNow": {
+    "en": "Huh?\\nYou want it, but not right now?",
+    "pt": "Hã? Você quer, mas não agora?"
+  },
+  "MauvilleCity_GameCorner_Text_DontBeNegative": {
+    "en": "Oh, don't be so negative!\\nYou can have this!",
+    "pt": "Ah, não seja do contra!\\nFique com isto!"
+  },
+  "MauvilleCity_GameCorner_Text_CantWinJackpot": {
+    "en": "There's a prize I want, but I can't win\\nthe jackpot.",
+    "pt": "Tem um prêmio que eu quero, mas\\nnão consigo ganhar a bolada."
+  },
+  "MauvilleCity_GameCorner_Text_NeedCoinCaseGoNextDoor": {
+    "en": "Hey, kid, if you want to play here,\\nyou need a COIN CASE.\\pI think the young lady next door\\nhad one. Go see her!",
+    "pt": "Ei, se quiser jogar aqui, você\\nprecisa de um Coin Case.\\pAcho que a moça da casa ao lado\\ntinha um. Vá falar com ela!"
+  },
+  "MauvilleCity_GameCorner_Text_LuckOnlyLastSoLongTakeCoins": {
+    "en": "My luck can only last so long.\\nThis is too much for me.\\lHere, take some COINS!",
+    "pt": "A minha sorte não dura para\\nsempre. Isto é demais para mim.\\lTome, leve umas fichas!"
+  },
+  "MauvilleCity_GameCorner_Text_MauvilleSomethingForEveryone": {
+    "en": "MAUVILLE has something for\\neveryone.\\pFor me, it's the GAME CORNER.",
+    "pt": "Mauville tem alguma coisa\\npara todo mundo.\\pPara mim, é o Game Corner."
+  },
+  "MauvilleCity_GameCorner_Text_RouletteTablesDifferentRates": {
+    "en": "The ROULETTE tables have different\\nrates.\\pCheck your COINS if you're going to\\npick a table.",
+    "pt": "As mesas de roleta têm\\napostas diferentes.\\pConfira as suas fichas antes\\nde escolher uma mesa."
+  },
+  "MauvilleCity_GameCorner_Text_EasyToLoseTrackOfTime": {
+    "en": "It's easy to lose track of time in here. \\nI should get back to work.",
+    "pt": "É fácil perder a noção do tempo aqui\\ndentro. Preciso voltar ao trabalho."
+  },
+  "MauvilleCity_GameCorner_Text_CoinsAreNeededToPlay": {
+    "en": "COINS are needed to play here\\nin the GAME CORNER.",
+    "pt": "É preciso ter fichas para jogar\\naqui no Game Corner."
+  },
+  "MauvilleCity_GameCorner_Text_RouletteOnlyLuck": {
+    "en": "This ROULETTE thing…\\nIt's rather demanding.\\pWin or lose, it's only by luck.",
+    "pt": "Essa tal de roleta… É bem exigente.\\pGanhar ou perder é só\\nquestão de sorte."
+  },
+  "MauvilleCity_GameCorner_Text_UpTo3CoinsCanBeUsed": {
+    "en": "Up to three COINS can be used to play\\nthe SLOTS.",
+    "pt": "Dá para usar até três fichas\\nnos caça-níqueis."
+  },
+  "MauvilleCity_GameCorner_Text_DifficultToStopOn7": {
+    "en": "It's very difficult to make it stop\\nright on “7.”\\pIf it stops on “7” during the REEL TIME\\nbonus game, you'll receive extra COINS.",
+    "pt": "É muito difícil fazer parar\\nbem no \"7\".\\pSe parar no \"7\" durante o\\njogo bônus, o Reel Time, você\\lganha fichas extras."
+  },
+  "MauvilleCity_GameCorner_Text_HeresSomeSlotsInfo": {
+    "en": "Here's some information for you\\nabout the SLOTS.\\pThe more lightning bolts you stock,\\nthe more REEL TIME chances you get.\\pIn a game with the maximum five\\nREEL TIME chances…\\pIt is possible to receive four regular\\nbonuses, then a big bonus.\\pThat would total 660 COINS, but it's\\nvery difficult to get.",
+    "pt": "Aqui vai uma informação sobre\\nos caça-níqueis para você.\\pQuanto mais raios você acumular,\\nmais chances de Reel Time vai ter.\\pNum jogo com o máximo de cinco\\nchances de Reel Time…\\pDá para conseguir quatro bônus\\nnormais e depois um bônus grande.\\pO total seria de 660 fichas, mas\\né muito difícil conseguir."
+  },
+  "MauvilleCity_GameCorner_Text_CantPlayWithNoCoinCase": {
+    "en": "You can't play if you don't have\\na COIN CASE.",
+    "pt": "Você não pode jogar sem\\num Coin Case."
+  },
+  "MauvilleCity_Gym_Text_GymGuideAdvice": {
+    "en": "Hey, how's it going, CHAMPION-\\nbound {PLAYER}?\\pWATTSON, the LEADER of MAUVILLE\\nGYM, uses ELECTRIC-type POKéMON.\\pIf you challenge him with WATER-type\\nPOKéMON, he'll zap them! Bzzt!\\pAnd, he's put in switch-controlled\\ndoors all over his GYM! Eccentric!\\pHey, go for it!",
+    "pt": "E aí, tudo bem, {PLAYER}, rumo\\nao título de Campeão?\\pO Wattson, Líder do Ginásio\\nde Mauville, usa Pokémon do\\ltipo Elétrico.\\pSe você o desafiar com Pokémon\\ndo tipo Água, eles vão levar\\lum choque! Bzzt!\\pE ele espalhou portas controladas\\npor interruptores pelo Ginásio\\linteiro! Que excêntrico!\\pEi, vai com tudo!"
+  },
+  "MauvilleCity_Gym_Text_GymGuidePostVictory": {
+    "en": "Whoa, you're electrifying!\\nYou've powered the door open!",
+    "pt": "Uau, você é eletrizante! Sua\\nenergia abriu a porta!"
+  },
+  "MauvilleCity_Gym_Text_KirkIntro": {
+    "en": "My electric soul, it'll shatter your\\ndreams whole, whoa-yeahah!",
+    "pt": "Minha alma elétrica vai despedaçar\\ntodos os seus sonhos, uou-yeah!"
+  },
+  "MauvilleCity_Gym_Text_KirkDefeat": {
+    "en": "That was plugged in, amped up,\\nover-driven electric, man!",
+    "pt": "Isso foi ligado na tomada,\\namplificado, elétrico no talo, cara!"
+  },
+  "MauvilleCity_Gym_Text_KirkPostBattle": {
+    "en": "POKéMON and rock, it's all about heart,\\nwhoa-yeah!",
+    "pt": "Pokémon e rock, os dois vêm\\ndo coração, uou-yeah!"
+  },
+  "MauvilleCity_Gym_Text_ShawnIntro": {
+    "en": "I trained under WATTSON!\\nThere ain't no way I'll lose easily!",
+    "pt": "Eu treinei com o Wattson! Não\\nvou perder tão fácil!"
+  },
+  "MauvilleCity_Gym_Text_ShawnDefeat": {
+    "en": "Unplugged and turned off…",
+    "pt": "Desplugado e desligado…"
+  },
+  "MauvilleCity_Gym_Text_ShawnPostBattle": {
+    "en": "WATTSON, our GYM LEADER, has been\\naround for a long, long time.\\pHe was battling even before your\\ndaddy was born, that tough coot.",
+    "pt": "O Wattson, nosso Líder de Ginásio,\\nestá na ativa há muito, muito tempo.\\pEle já batalhava antes de o seu\\npai nascer, aquele velho durão."
+  },
+  "MauvilleCity_Gym_Text_BenIntro": {
+    "en": "This GYM's got puzzles!\\nIsn't it fun?",
+    "pt": "Este Ginásio tem quebra-cabeças!\\nNão é divertido?"
+  },
+  "MauvilleCity_Gym_Text_BenDefeat": {
+    "en": "It's no fun to lose…",
+    "pt": "Perder não tem graça nenhuma…"
+  },
+  "MauvilleCity_Gym_Text_BenPostBattle": {
+    "en": "WATTSON says he likes setting up\\nlittle traps with switches.",
+    "pt": "O Wattson diz que gosta de\\nmontar pequenas armadilhas\\lcom interruptores."
+  },
+  "MauvilleCity_Gym_Text_VivianIntro": {
+    "en": "With my charm and my POKéMON's moves,\\nyou'll be shocked!",
+    "pt": "Com o meu charme e os golpes\\ndos meus Pokémon, você vai\\llevar um choque!"
+  },
+  "MauvilleCity_Gym_Text_VivianDefeat": {
+    "en": "I'm shocked by your power!",
+    "pt": "Fiquei chocada com o seu poder!"
+  },
+  "MauvilleCity_Gym_Text_VivianPostBattle": {
+    "en": "I've heard that MAUVILLE was founded\\nby WATTSON.\\pHe was a TRAINER long before we\\nbecame TRAINERS.\\lHe must know all sorts of things!",
+    "pt": "Ouvi dizer que Mauville foi\\nfundada pelo Wattson.\\pEle era Treinador muito antes\\nde a gente virar Treinador.\\lEle deve saber de tudo!"
+  },
+  "MauvilleCity_Gym_Text_AngeloIntro": {
+    "en": "I love shiny things!",
+    "pt": "Eu amo coisas brilhantes!"
+  },
+  "MauvilleCity_Gym_Text_AngeloDefeat": {
+    "en": "Oh…\\nMy eyes are frazzled…",
+    "pt": "Ah… Meus olhos estão ofuscados…"
+  },
+  "MauvilleCity_Gym_Text_AngeloPostBattle": {
+    "en": "MAUVILLE GYM's WATTSON has a shiny\\nforehead. It makes me happy!",
+    "pt": "O Wattson, do Ginásio de Mauville,\\ntem uma testa brilhante. Isso\\lme deixa feliz!"
+  },
+  "MauvilleCity_Gym_Text_WattsonIntro": {
+    "en": "I've given up on my plans to convert\\nthe city, I have.\\pAnd so, I put my time into making\\ndoor traps in my GYM.\\pOh? Now, what are you doing here?\\pWhat's that? You say you've gotten\\npast all my rigged doors?\\pWahahahah!\\nNow, that is amusing!\\pThen, I, WATTSON, the LEADER of\\nMAUVILLE GYM, shall electrify you!",
+    "pt": "Eu desisti dos meus planos de\\ntransformar a cidade, desisti.\\pEntão passei a gastar meu tempo\\nfazendo portas com armadilhas\\lno meu Ginásio.\\pHã? E o que você está fazendo aqui?\\pComo é? Você diz que passou por\\ntodas as minhas portas armadas?\\pWahahahah! Ora, isso é divertido!\\pEntão eu, Wattson, o Líder\\ndo Ginásio de Mauville, vou\\lte eletrizar!"
+  },
+  "MauvilleCity_Gym_Text_WattsonDefeat": {
+    "en": "Wahahahah!\\nFine, I lost!\\pYou ended up giving me a thrill!\\nTake this BADGE!",
+    "pt": "Wahahahah! Tudo bem, eu perdi!\\pNo fim, você me fez vibrar!\\nPegue esta Insígnia!"
+  },
+  "MauvilleCity_Gym_Text_ReceivedDynamoBadge": {
+    "en": "{PLAYER} received the DYNAMO BADGE\\nfrom WATTSON.",
+    "pt": "{PLAYER} recebeu a Dynamo\\nBadge do Wattson."
+  },
+  "MauvilleCity_Gym_Text_ExplainDynamoBadgeTakeThis": {
+    "en": "With the DYNAMO BADGE, POKéMON can\\nuse ROCK SMASH out of battle.\\pAnd, it will make your POKéMON a little\\nbit faster, too.\\pHmm…\\nYou should take this, too!",
+    "pt": "Com a Dynamo Badge, os Pokémon podem\\nusar Rock Smash fora de batalha.\\pE ela também deixa os seus Pokémon\\num pouquinho mais rápidos.\\pHum… Leve isto também!"
+  },
+  "MauvilleCity_Gym_Text_ExplainShockWave": {
+    "en": "That TM34 there contains SHOCK WAVE.\\pIt's a trustworthy move that never\\nmisses! You can count on it!\\p… … … … … …",
+    "pt": "Essa TM34 contém Shock Wave.\\pÉ um golpe confiável, que nunca\\nerra! Pode contar com ele!\\p… … … … … …"
+  },
+  "MauvilleCity_Gym_Text_RegisteredWattson": {
+    "en": "Registered GYM LEADER WATTSON\\nin the POKéNAV.",
+    "pt": "O Líder de Ginásio Wattson foi\\nregistrado no PokéNav."
+  },
+  "MauvilleCity_Gym_Text_WattsonPostBattle": {
+    "en": "I swell with optimism, seeing a promising\\nyoung TRAINER like you!",
+    "pt": "Eu me encho de otimismo\\nao ver alguém tão jovem e\\lpromissor como você!"
+  },
+  "MauvilleCity_Gym_Text_WattsonGoForthAndEndeavor": {
+    "en": "Wahahahah!\\nGo forth and endeavor, youngster!",
+    "pt": "Wahahahah! Siga em frente e\\nse esforce, jovem!"
+  },
+  "MauvilleCity_Gym_Text_GymStatue": {
+    "en": "MAUVILLE CITY POKéMON GYM",
+    "pt": "Ginásio Pokémon de Mauville City"
+  },
+  "MauvilleCity_Gym_Text_GymStatueCertified": {
+    "en": "MAUVILLE CITY POKéMON GYM\\pWATTSON'S CERTIFIED TRAINERS:\\n{PLAYER}",
+    "pt": "Ginásio Pokémon de Mauville City\\pTreinadores certificados\\npelo Wattson:\\l{PLAYER}"
+  },
+  "MauvilleCity_Gym_Text_WattsonPreRematch": {
+    "en": "WATTSON: Ah-ha! Here at last!\\nI know what you want.\\lYou want to battle my POKéMON!\\pWahahahaha!\\pI'll make sparks fly from you!\\nDon't say I didn't warn you!",
+    "pt": "Wattson: Ah-há! Finalmente! Eu\\nsei o que você quer. Quer batalhar\\lcom os meus Pokémon!\\pWahahahaha!\\pVou fazer saírem faíscas de você!\\nNão diga que não avisei!"
+  },
+  "MauvilleCity_Gym_Text_WattsonRematchDefeat": {
+    "en": "Oof…\\nOur batteries ran dry…",
+    "pt": "Uff… As nossas baterias\\ndescarregaram…"
+  },
+  "MauvilleCity_Gym_Text_WattsonPostRematch": {
+    "en": "WATTSON: We'll have to recharge our\\nbatteries again.\\pWhen we're fully charged up, we'll\\ngladly accept your challenge.\\pSo, come back again sometime,\\nwon't you?",
+    "pt": "Wattson: Vamos ter que recarregar\\nas baterias de novo.\\pQuando estivermos com a carga\\ncompleta, aceitaremos o seu\\ldesafio com prazer.\\pEntão volte outra hora, sim?"
+  },
+  "MauvilleCity_Gym_Text_WattsonRematchNeedTwoMons": {
+    "en": "WATTSON: Ah-ha! Here at last!\\nI know what you want.\\lYou want to battle my POKéMON!\\pWahahahaha!\\pOops! Wait!\\nYou've only one POKéMON with you!\\pCome see me with two or more\\nPOKéMON, all right?",
+    "pt": "Wattson: Ah-há! Finalmente! Eu\\nsei o que você quer. Quer batalhar\\lcom os meus Pokémon!\\pWahahahaha!\\pOpa! Espere! Você só tem um\\nPokémon com você!\\pVenha me ver com dois ou mais\\nPokémon, combinado?"
+  },
+  "MauvilleCity_House1_Text_ImRockSmashDudeTakeThis": {
+    "en": "Woohoo!\\pI hear people call me the ROCK SMASH\\nGUY, but I find that sort of degrading.\\pI think I deserve a bit more respect,\\nlike maybe the ROCK SMASH DUDE.\\pWoohoo!\\pAnyways, your POKéMON look pretty\\nstrong.\\pI like that!\\nHere, take this HIDDEN MACHINE!",
+    "pt": "Uhuu!\\pOuvi dizer que me chamam de\\n\"Sujeito do Rock Smash\", mas\\lacho isso meio humilhante.\\pAcho que mereço um pouco mais\\nde respeito, tipo \"O Cara\\ldo Rock Smash\".\\pUhuu!\\pEnfim, os seus Pokémon\\nparecem bem fortes.\\pGostei! Tome, leve esta\\nMáquina Oculta!"
+  },
+  "MauvilleCity_House1_Text_ExplainRockSmash": {
+    "en": "That HM contains ROCK SMASH.\\pIf you come across large boulders\\nthat block your path…\\pWell, use that HM move and smash\\nthem right out of your way!\\pYes, sir! Smash rocks aside, I say!\\nWoohoo!",
+    "pt": "Essa HM contém Rock Smash.\\pSe encontrar pedras grandes\\nbloqueando o caminho…\\pOra, use esse golpe de HM e quebre\\ntodas para tirar da frente!\\pIsso mesmo! Quebre as pedras! Uhuu!"
+  },
+  "MauvilleCity_House1_Text_MonCanFlyOutOfSmashedRock": {
+    "en": "Oh, yes, if you smash a rock, a POKéMON\\ncould come flying out of hiding.\\pWoohoo!",
+    "pt": "Ah, sim, se você quebrar uma\\npedra, pode sair voando um Pokémon\\lque estava escondido.\\pUhuu!"
+  },
+  "MauvilleCity_House2_Text_BuyHarborMailAtSlateport": {
+    "en": "If I had a BIKE, it'd be easy to cycle to\\nSLATEPORT for some shopping.\\pI'd be able to buy HARBOR MAIL at the\\nPOKéMON MART in SLATEPORT…",
+    "pt": "Se eu tivesse uma bicicleta,\\nseria fácil pedalar até Slateport\\lpara fazer compras.\\pAí eu poderia comprar Harbor Mail\\nno Poké Mart de Slateport…"
+  },
+  "MauvilleCity_House2_Text_TradeHarborMailForCoinCase": {
+    "en": "Oh! You have HARBOR MAIL?\\nWill you trade it for a COIN CASE?",
+    "pt": "Ah! Você tem Harbor Mail? Quer\\ntrocar por um Coin Case?"
+  },
+  "MauvilleCity_House2_Text_IllTradeYouCoinCase": {
+    "en": "Oh, I'm so happy!\\nOkay, I'll trade you a COIN CASE!",
+    "pt": "Ah, que alegria! Certo, troco\\ncom você por um Coin Case!"
+  },
+  "MauvilleCity_House2_Text_UseCoinCaseAtGameCorner": {
+    "en": "That COIN CASE can be used\\nat the GAME CORNER.",
+    "pt": "Esse Coin Case pode ser usado\\nno Game Corner."
+  },
+  "MauvilleCity_House2_Text_ThatsDisappointing": {
+    "en": "Oh, that's disappointing.\\pA COIN CASE is needed for the\\nGAME CORNER.",
+    "pt": "Ah, que decepção.\\pÉ preciso ter um Coin Case\\npara o Game Corner."
+  },
+  "MauvilleCity_Mart_Text_ItemsToTemporarilyElevateStats": {
+    "en": "There are items that temporarily\\nelevate the stats of POKéMON.\\pThe ones I know you use in battle\\nare X ATTACK and X DEFEND…\\pI do believe that there are others\\nlike them.",
+    "pt": "Tem itens que aumentam os atributos\\ndos Pokémon por um tempo.\\pOs que eu sei que se usam em\\nbatalha são X Attack e X Defend…\\pAcho que existem outros parecidos."
+  },
+  "MauvilleCity_Mart_Text_DecisionsDetermineBattle": {
+    "en": "Use a certain move, or use an item\\ninstead…\\pThe TRAINER's decisions determine how\\nbattles turn out, I think.",
+    "pt": "Usar um certo golpe ou usar um item…\\pAcho que são as decisões\\ndo Treinador que definem o\\lresultado da batalha."
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_ManOverThereSaysWeirdThings": {
+    "en": "That man over there, he says weird\\nthings!\\pHe's funny in a weird way.\\nI doubt I'll forget about him!",
+    "pt": "Aquele homem ali fala umas\\ncoisas esquisitas!\\pEle é engraçado de um jeito\\nesquisito. Duvido que eu\\lme esqueça dele!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_MyDataUpdatedFromRecordCorner": {
+    "en": "When I accessed the RECORD CORNER,\\nthe data for what's hot in DEWFORD\\lgot updated.\\pNow that bit of data is the same\\nas my friend's!",
+    "pt": "Quando usei o Record Corner, os\\ndados sobre o que está na moda em\\lDewford foram atualizados.\\pAgora esses dados estão iguais\\naos do meu amigo!"
+  },
+  "MauvilleCity_PokemonCenter_1F_Text_RecordCornerSoundsFun": {
+    "en": "A RECORD CORNER opened upstairs in\\nthe POKéMON CENTER.\\pI don't know what it's about, but it\\nsounds fun. I'll go check it out!",
+    "pt": "Abriu um Record Corner no andar\\nde cima do Centro Pokémon.\\pNão sei bem o que é, mas parece\\ndivertido. Vou lá conferir!"
+  },
+  "MauvilleCity_PokemonCenter_2F_Text_Youngster": {
+    "en": "Did you know that you can link battle\\nat the COLOSSEUM here?\\pThey put up your record on the wall\\nfor everyone to see.\\pIt's embarrassing if you lose more\\noften than you win…",
+    "pt": "Sabia que dá para batalhar por\\nconexão no Colosseum daqui?\\pEles colocam o seu histórico na\\nparede para todo mundo ver.\\pÉ uma vergonha se você perde\\nmais do que ganha…"
+  }
+}
