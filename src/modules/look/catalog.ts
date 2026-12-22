@@ -342,7 +342,7 @@ export const RED_COLORS: Record<ColorPart, LookColor[]> = {
     { id: "red-descolado", nome: "Carmim", cor: 0xcd3952 },
     { id: "red-lutador", nome: "Areia", cor: 0xcdbdbd },
     { id: "red-magico", nome: "Ardósia", cor: 0x4a4a62 },
-    { id: "red-cientista", nome: "Branco", cor: 0xffffff },
+    { id: "red-cientista", nome: "Branco puro", cor: 0xffffff },
     { id: "red-rocket", nome: "Chumbo", cor: 0x39394a },
     { id: "red-brock", nome: "Cinza-escuro", cor: 0x4a4a52 },
     { id: "red-giovanni", nome: "Cinza-esverdeado", cor: 0x4a5252 },
@@ -362,7 +362,8 @@ export const RED_COLORS: Record<ColorPart, LookColor[]> = {
     { id: "red-giovanni", nome: "Cinza-esverdeado", cor: 0x4a5252 },
     { id: "red-rival", nome: "Roxo-claro", cor: 0x9c6aac },
   ],
-  sapato: COLORS.sapato,
+  // o sapato do Red do jogo é azul-marinho com um detalhe vermelho; o vermelho de verdade vem no fim
+  sapato: [{ id: "leaf", nome: "Azul-marinho", cor: 0x182952 }, ...COLORS.sapato.slice(1), { id: "vermelho", nome: "Vermelho", cor: 0xc54141 }],
 };
 
 /** O Red do jogo: a roupa, o cabelo, o boné e o sapato dele, com as cores do desenho. */

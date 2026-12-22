@@ -86,7 +86,7 @@ const GRAY = 0.03;
 /** Quanto a matiz de uma sombra ou de um brilho pode fugir da matiz da cor escolhida (em graus). */
 const HUE_DRIFT = 6;
 /** O amarelo escurece para o laranja (como o loiro do jogo), não para o verde-oliva: até quantos graus a sombra vira. */
-const WARM_SHADE = 14;
+const WARM_SHADE = 12;
 
 /** O brilho mais claro: um pouco abaixo do branco puro, para não estourar. */
 const BRIGHTEST = 0.975;
@@ -95,15 +95,17 @@ const clamp = (value: number, low: number, high: number) => Math.max(low, Math.m
 
 /**
  * A luz de um brilho: a distância que ele tinha da principal, sem estourar. Numa cor escura o brilho abre pouco (o
- * cabelo preto não fica cinza) e numa cor clara ele só usa o que falta para o branco. Quando a peça era escura (as mechas
+ * cabelo preto não fica cinza) e numa cor clara ele usa no máximo metade do que falta para o branco (o peito claro de uma
+ * camiseta branca pintada de amarelo continua amarelo). Quando a peça era escura (as mechas
  * claras são o desenho dela) e a cor escolhida é quase branca, não cabe brilho nenhum: a mecha vira uma sombra leve, para
  * o cabelo branco e o loiro não virarem uma mancha lisa.
  */
 function shine(step: number, from: number, to: number): number {
-  if (to > 0.88 && from < 0.7) return to - Math.min(0.1, step * 0.35);
+  if (to > 0.88 && from < 0.7) return to - Math.min(0.12, step * 0.5);
   const open = clamp(0.35 + ((to - 0.35) / 0.25) * 0.65, 0.35, 1);
   const soft = step <= 0.12 ? step : 0.12 + (step - 0.12) * open;
-  return Math.max(to, Math.min(to + Math.min(soft, (step / (1 - from)) * (1 - to)), BRIGHTEST));
+  const ratio = step / (1 - from);
+  return Math.max(to, Math.min(to + Math.min(soft, ratio * (1 - ratio / 2) * (1 - to)), BRIGHTEST));
 }
 
 /**
@@ -123,7 +125,7 @@ export function relate(color: number, from: number, to: number): number {
   // a mecha que virou sombra tem o croma da escolhida; um brilho pode ser mais pálido que ela, mas não outra cor
   const ratio = fc < GRAY || (step > 0 && light < tl) ? 1 : clamp(c / fc, step > 0 ? 0.75 : 0.55, 1.1);
   const drift = c < GRAY || fc < GRAY || tc < GRAY ? 0 : clamp(((h - fh + 540) % 360) - 180, -HUE_DRIFT, HUE_DRIFT);
-  return fromLch([light, tc * ratio, th + drift - warmShade(tl, light, th)]);
+  return fromLch([light, tc * ratio, th + Math.max(drift - warmShade(tl, light, th), -WARM_SHADE)]);
 }
 
 /** Quanto a sombra de um amarelo vira para o laranja: tudo a partir de 0,3 de luz a menos, nada fora dos amarelos. */
@@ -144,7 +146,10 @@ export const lightness = (color: number) => toHsl(color)[2];
 export const hslOf = (color: number): Hsl => toHsl(color);
 
 /** Um tom escuro da cor (a mesma matiz): o preto do cabelo quando o cabelo é claro. */
-export function darkTone(color: number): number {
+export function darkTone(color: number, light = 0.32): number {
   const [l, c, h] = toLch(color);
-  return fromLch([0.32, Math.min(c, 0.07), h - warmShade(l, 0.32, h)]);
+  return fromLch([light, Math.min(c, 0.07), h - warmShade(l, light, h)]);
 }
+
+/** O preto de um cabelo em que ele é a sombra do próprio cabelo: um tom bem escuro da cor, sempre mais escuro que as sombras dela (num cabelo preto, quase preto). */
+export const deepTone = (color: number): number => darkTone(color, Math.min(0.32, toLch(color)[0] * 0.45));

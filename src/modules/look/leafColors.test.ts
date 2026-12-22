@@ -101,6 +101,8 @@ const NOT_MOST_COMMON: Record<string, string> = {
   "foto cabelo elegante cabelo": "a mais usada é a sombra do cabelo comprido; o que se vê é o dourado do alto",
   "foto cabelo psiquico cabelo": "a mais usada é o contorno roxo-escuro; o que se vê é a mecha média",
   "foto cabelo misty cabelo": "a mais usada é a sombra entre as mechas; o que se vê é o laranja claro",
+  "foto cabelo erika cabelo": "todo o preto grosso do desenho é um tom bem escuro da cor, e tem mais pixels que as mechas",
+  "mapa cabelo erika cabelo": "nos passos, o contorno (o tom bem escuro) tem mais pixels que cada tom das mechas",
   "foto roupa artista calca": "uma perna está na luz e a outra na sombra; a cor escolhida é a do meio",
   "mapa roupa moca calca": "a saia tem dois tons quase do mesmo tamanho",
   "mapa roupa aventureiro camisa": "a mais usada nos passos é o contorno verde-escuro",
@@ -261,6 +263,38 @@ test("cores da Leaf: o cabelo preto, branco, loiro e rosa continua com mechas, s
       assert.ok(seen >= area.length * 0.15, shown.name + " " + id + ": só " + seen + " de " + area.length + " pixels têm outro tom");
       assert.ok(white(cell) <= area.filter((at) => labOf(shown.own[at]!).l > 0.95).length, shown.name + " " + id + ": brilho estourado em " + white(cell) + " pixels");
     }
+  }
+});
+
+test("cores da Leaf: no cabelo Erika, todo o preto vira um tom bem escuro da cor, com qualquer cor e pele, e o rosto e a faixa ficam", () => {
+  /** O contorno do cabelo que na folha coincide com o preto da base: na foto, a ponta de cima da franja e o lado direito; no mapa, os lados da cabeça. */
+  const outline: Record<string, number[]> = { foto: [16 * 64 + 26, 17 * 64 + 26, 17 * 64 + 38], andar0: [19 * 32 + 10, 20 * 32 + 10, 21 * 32 + 10, 19 * 32 + 21], andar1: [19 * 32 + 10, 20 * 32 + 21] };
+  /** O preto que é do corpo: o contorno do rosto na foto, os olhos no mapa. */
+  const body: Record<string, number[]> = { foto: [18 * 64 + 28, 18 * 64 + 32, 22 * 64 + 27, 24 * 64 + 31], andar0: [21 * 32 + 14, 21 * 32 + 17] };
+  for (const place of ["foto", "mapa"] as const)
+    for (const shown of shownOf("cabelo", "erika", "cabelo", place)) {
+      const black = [...shown.drawn.keys()].filter((at) => shown.drawn[at] === 0 && shown.base[at] !== 0 && !isStray(place, "cabelo", shown, at)).concat(outline[shown.row] ?? []);
+      const strands = areaOf(shown).filter((at) => shown.drawn[at]! > 0);
+      assert.ok(black.length >= 10, shown.name);
+      for (const [id, cell] of shown.cells) {
+        const want = labOf(chosenOf("cabelo", id).cor);
+        const darkest = Math.min(...strands.map((at) => labOf(cell[at]!).l));
+        for (const at of black) {
+          const got = labOf(cell[at]!);
+          const where = shown.name + " " + id + " em " + (at % Math.sqrt(cell.length)) + "," + Math.floor(at / Math.sqrt(cell.length)) + ": " + hex(cell[at]!);
+          assert.ok(cell[at]! > 0, where + " continua preto");
+          assert.ok(got.l < darkest - 0.03, where + " não é mais escuro que as sombras");
+          assert.ok(got.l < 0.36, where + " não é bem escuro");
+          if (want.c >= 0.03 && got.l > 0.2) assert.ok(hueGap(got.h, want.h) <= 24, where + " fora da matiz");
+        }
+        for (const at of body[shown.row] ?? []) assert.equal(cell[at], 0, shown.name + " " + id + ": o contorno do rosto mudou em " + at);
+      }
+    }
+  const look = withPiece(BARE, "cabelo", "erika");
+  const dress = (pele: string, cabelo: string) => composeLook({ ...look, cores: { ...look.cores, pele, cabelo } });
+  for (const { id } of COLORS.cabelo) {
+    const [light, dark] = [dress("clara", id), dress(COLORS.pele.at(-1)!.id, id)];
+    for (const at of [...light.keys()]) if (pieceCell("cabelo", "erika")[at] === 0) assert.equal(light[at], dark[at], id + ": o preto do cabelo mudou com a pele");
   }
 });
 

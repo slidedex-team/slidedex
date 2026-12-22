@@ -3,7 +3,7 @@ import UPNG from "upng-js";
 import { paths } from "../../shared/paths.js";
 import type { RgbaImage } from "../battle-render/image.js";
 import { COLORS, decodeLook, DEFAULT_LOOK, encodeLook, PIECES, RED_CODE, type ColorPart, type DressLook, type LeafLook, type LookColor, type LookPiece, type PiecePart } from "./catalog.js";
-import { darkTone, lightness, relate } from "./color.js";
+import { darkTone, deepTone, lightness, relate } from "./color.js";
 import { dressedRed } from "./red.js";
 
 /**
@@ -83,25 +83,31 @@ export function sheetCell(row: number, column: number): Cell {
 
 const ROW: Record<PiecePart, number> = { roupa: 0, cabelo: 1, chapeu: 2, sapato: 3 };
 
+/** Um pedaço do desenho (colunas x e linhas y, com as pontas; sem x, a largura toda) em que essas cores são da parte dada (null: ficam como estão). */
+export interface Region {
+  x?: readonly [number, number];
+  y: readonly [number, number];
+  cores: number[];
+  parte: ColorPart | null;
+}
+
 /**
  * A parte de baixo (calça) de cada roupa: as cores que são só dela (baixo), as que são só da de cima (cima) e, para as
  * cores que aparecem nas duas, a linha da cintura. Vestidos e roupas inteiriças ficam todas na camisa. As fixas ficam
  * como estão (a mochila do Red, o "R" da Equipe Rocket).
  */
 export interface Clothes {
+  /** Pedaços do desenho em que uma cor é de outra parte (ou fica como está): valem antes das listas abaixo. */
+  trechos?: Region[];
   cima?: number[];
   baixo?: number[];
   cintura?: number;
   principal?: number;
   fixas?: number[];
-  /** Cores que ficam como estão só acima da cintura (o azul-marinho da jaqueta do Red, que embaixo é a sombra do jeans). */
-  fixasEmCima?: number[];
   /** Cores de pele que a roupa descobre onde a base tinha roupa de baixo (o calção de banho, menor que a cueca). */
   pele?: number[];
-  /** As colunas da parte de baixo, quando não são as do modelo (a calça larga do Artista). */
-  pernas?: readonly [number, number];
-  /** A cor que a pessoa vê na maior parte da parte, quando a da lista é a sombra dela (ver PhotoSpec). */
-  corpo?: Partial<Record<"camisa" | "calca", number>>;
+  /** A cor que a pessoa vê na maior parte da parte, quando a da lista é a sombra dela (ver PhotoSpec); mais de uma, se o corpo tem tons quase iguais. */
+  corpo?: Partial<Record<"camisa" | "calca", number | number[]>>;
 }
 
 /**
@@ -118,14 +124,19 @@ export interface Shoes {
 
 /** As regras de um cabelo. */
 export interface Hair {
-  /** As cores de pele que são cabelo (o da Leaf é marrom como o contorno da pele), menos nas sombras. */
+  /** As cores de pele que são cabelo (o da Leaf é marrom como o contorno da pele). */
   cores?: number[];
-  sombra?: [number, number][];
+  /** Pedaços do desenho em que uma cor é de outra parte (a sombra na testa, o brilho cor de pele do cabelo do Red). */
+  trechos?: Region[];
   /** Os enfeites (a presilha, a faixa, o prendedor): ficam como no desenho. */
   fixas?: number[];
   /** A cor principal, quando não é a mais usada. */
   principal?: number;
-  /** O preto de dentro do cabelo é cabelo na sombra (não contorno): muda junto com ele. */
+  /** As cores do rosto que aparecem junto do cabelo. */
+  pele?: number[];
+  /** Pixels do cabelo iguais aos da base (o contorno da cabeça raspada). */
+  iguais?: [number, number][];
+  /** Todo o preto do cabelo, por fora e por dentro, é a sombra dele: com qualquer cor que não a da peça vira um tom bem escuro dela (deepTone). */
   mechas?: boolean;
 }
 
@@ -185,12 +196,9 @@ export interface Dot {
   flat?: boolean;
   /** O preto do cabelo: com uma cor clara de cabelo (que não é a da peça), vira um tom escuro dela. */
   line?: boolean;
-  /** O preto de dentro do cabelo, que é cabelo na sombra. */
-  strand?: boolean;
+  /** O preto que muda com qualquer cor de cabelo, não só com as claras (Hair.mechas). */
+  deep?: boolean;
 }
-
-/** A luz do cabelo na sombra (Hair.mechas) para a conta da cor: o preto puro não diz quanto ele é mais escuro. */
-const STRAND = 0x202020;
 
 interface Layer {
   /** A pele e o que a peça apaga: vai por baixo de tudo. */
@@ -230,11 +238,34 @@ export function hairLines(dots: Dot[], anchors: Partial<Record<ColorPart, number
   const anchor = anchors.cabelo;
   if (anchor === undefined) return;
   for (const dot of dots) {
-    if (dot.color !== 0 || dot.strand) continue;
+    if (dot.color !== 0 || dot.line) continue;
     const x = dot.at % width;
     const around = [x > 0 ? dot.at - 1 : -1, x < width - 1 ? dot.at + 1 : -1, dot.at - width, dot.at + width];
     if (around.some((next) => groups.get(next) === "cabelo")) Object.assign(dot, { line: true, anchor });
   }
+}
+
+/**
+ * O preto da folha que é do cabelo mas coincide com o preto da base (o contorno da cabeça raspada): o que encosta no
+ * cabelo (hair) sem encostar no corpo, ou está entre dois pixels dele. O contorno do rosto encosta na pele e fica.
+ */
+export function coveredBlack(cell: ArrayLike<number>, hair: ReadonlySet<number>, piece: ReadonlySet<number>, width: number): number[] {
+  const known = new Set(hair);
+  const found: number[] = [];
+  for (let size = -1; size !== found.length; ) {
+    size = found.length;
+    for (let at = 0; at < cell.length; at++) {
+      if (cell[at] !== 0 || known.has(at)) continue;
+      const x = at % width;
+      const [left, right, up, down] = [x > 0 ? at - 1 : -1, x < width - 1 ? at + 1 : -1, at - width, at + width];
+      const around = [left, right, up, down] as number[];
+      const between = (known.has(left!) && known.has(right!)) || (known.has(up!) && known.has(down!));
+      if (!between && (!around.some((next) => known.has(next)) || around.some((next) => (cell[next] ?? -1) > 0 && !piece.has(next)))) continue;
+      known.add(at);
+      found.push(at);
+    }
+  }
+  return found;
 }
 
 /** A partir de que luz (HSL) o cabelo conta como claro, para o preto dele virar um tom escuro da cor. */
@@ -282,8 +313,11 @@ export function photoModel(spec: PhotoSpec) {
     const [x, y] = xy(at);
     const under = base()[at]!;
     const hair = part === "cabelo" ? spec.hairs[id] : undefined;
-    if (hair?.sombra?.some(([sx, sy]) => sx === x && sy === y)) return "pele";
+    const regions = part === "roupa" ? spec.clothes[id]?.trechos : hair?.trechos;
+    const region = regions?.find((entry) => entry.cores.includes(color) && (!entry.x || (x >= entry.x[0] && x <= entry.x[1])) && y >= entry.y[0] && y <= entry.y[1]);
+    if (region) return region.parte;
     if (color === 0x000000 || hair?.fixas?.includes(color)) return null;
+    if (hair?.pele?.includes(color)) return "pele";
     if (part === "roupa" && spec.clothes[id]?.pele?.includes(color)) return "pele";
     if (spec.skin.has(color) && spec.skin.has(under) && !hair?.cores?.includes(color)) return "pele";
     // a orelha entre as mechas é pele mesmo onde a careca não tinha pele; o contorno escuro da pele ali é o do cabelo
@@ -292,14 +326,12 @@ export function photoModel(spec: PhotoSpec) {
     if (part === "chapeu") return null;
     const clothes = spec.clothes[id] ?? {};
     if (clothes.fixas?.includes(color)) return null;
-    if (clothes.fixasEmCima?.includes(color) && clothes.cintura !== undefined && y < clothes.cintura) return null;
     if (clothes.baixo?.includes(color)) return "calca";
     if (clothes.cima?.includes(color)) return "camisa";
-    const legs = clothes.pernas ?? spec.legs;
-    return clothes.cintura !== undefined && y >= clothes.cintura && x >= legs[0] && x <= legs[1] ? "calca" : "camisa";
+    return clothes.cintura !== undefined && y >= clothes.cintura && x >= spec.legs[0] && x <= spec.legs[1] ? "calca" : "camisa";
   }
 
-  function withAnchors(dots: Omit<Dot, "anchor">[], principal: Partial<Record<ColorPart, number | undefined>>, corpo: Partial<Record<ColorPart, number | undefined>>, own?: readonly number[]): Pick<Layer, "anchors" | "bodies"> & { dots: Dot[] } {
+  function withAnchors(dots: Omit<Dot, "anchor">[], principal: Partial<Record<ColorPart, number | undefined>>, corpo: Partial<Record<ColorPart, number | number[] | undefined>>, own?: readonly number[]): Pick<Layer, "anchors" | "bodies"> & { dots: Dot[] } {
     const anchors: Partial<Record<ColorPart, number>> = { pele: skinAnchor() };
     for (const group of new Set(dots.map((dot) => dot.group))) {
       if (!group || group === "pele") continue;
@@ -307,11 +339,12 @@ export function photoModel(spec: PhotoSpec) {
       if (main !== undefined) anchors[group] = main;
     }
     const bodies = { ...anchors };
-    for (const group of Object.keys(anchors) as ColorPart[]) bodies[group] = corpo[group] ?? anchors[group];
+    const tones = (group: ColorPart) => [corpo[group] ?? []].flat();
+    for (const group of Object.keys(anchors) as ColorPart[]) bodies[group] = tones(group)[0] ?? anchors[group];
     const dressed = dots.map((dot): Dot => {
       const main = dot.group ? anchors[dot.group] : undefined;
       const anchor = (dot.group && bodies[dot.group]) ?? dot.color;
-      return { ...dot, anchor, ...(main !== undefined && main !== anchor ? { own: main } : {}) };
+      return { ...dot, anchor, ...(main !== undefined && main !== anchor ? { own: main } : {}), ...(dot.group && tones(dot.group).includes(dot.color) ? { flat: true } : {}) };
     });
     return { dots: dressed, anchors, bodies };
   }
@@ -329,7 +362,7 @@ export function photoModel(spec: PhotoSpec) {
         const color = cell[at]!;
         if (groups.has(at) || color <= 0) continue;
         // a pele cercada pela peça (a orelha entre as mechas, o pescoço na gola) continua pele; o contorno dela vira cabelo
-        if (spec.skin.has(color) && !own.includes(color) && (part !== "cabelo" || lightness(color) > SKIN_LINE)) continue;
+        if (spec.skin.has(color) && !own.includes(color) && lightness(color) > SKIN_LINE) continue;
         const [x, y] = xy(at);
         const around = [x > 0 ? at - 1 : -1, x < SIZE - 1 ? at + 1 : -1, y > 0 ? at - SIZE : -1, y < SIZE - 1 ? at + SIZE : -1].map((next) => (next >= 0 ? groups.get(next) : undefined));
         const piece = around.filter((group): group is ColorPart => !!group && group !== "pele");
@@ -355,9 +388,10 @@ export function photoModel(spec: PhotoSpec) {
     }
   }
 
-  /** O preto de dentro do cabelo (não encosta no fundo): cabelo na sombra. */
-  function hairInside(raw: Omit<Dot, "anchor">[], cell: Cell): void {
-    for (const dot of raw) if (dot.color === 0 && near(dot.at).length === 4 && near(dot.at).every((next) => cell[next]! >= 0)) Object.assign(dot, { group: "cabelo", strand: true });
+  /** O preto do cabelo (Hair.mechas), com o que coincide com o contorno da base. */
+  function hairBlack(raw: Omit<Dot, "anchor">[], cell: Cell): void {
+    for (const at of coveredBlack(cell, new Set(raw.filter((dot) => dot.color === 0 || dot.group === "cabelo").map((dot) => dot.at)), new Set(raw.filter((dot) => dot.group !== "pele").map((dot) => dot.at)), SIZE)) raw.push({ at, color: 0, group: null });
+    for (const dot of raw) if (dot.color === 0) Object.assign(dot, { line: true, deep: true });
   }
 
   /** O miolo do sapato todo preto: o preto que não encosta no fundo (o contorno de fora fica preto). */
@@ -376,19 +410,23 @@ export function photoModel(spec: PhotoSpec) {
       const plain = base();
       const raw: Omit<Dot, "anchor">[] = [];
       for (let at = 0; at < PIXELS; at++) {
-        if (cell[at] === plain[at]) continue;
         const color = cell[at]!;
+        if (color === plain[at]) {
+          if (part === "cabelo" && spec.hairs[id]?.iguais?.some(([x, y]) => y * SIZE + x === at)) raw.push({ at, color, group: "cabelo" });
+          continue;
+        }
         raw.push({ at, color, group: color < 0 ? null : groupOf(part, id, at, color) });
       }
       const hair = part === "cabelo" ? spec.hairs[id] : undefined;
       adoptCovered(part, raw, cell, hair?.cores);
       if (part === "roupa") adoptUnderwear(id, raw, cell);
-      if (hair?.mechas) hairInside(raw, cell);
+      if (hair?.mechas) hairBlack(raw, cell);
       if (part === "sapato" && spec.shoes[id]?.preto) shoeInside(raw, cell);
       const principal = part === "roupa" ? { camisa: spec.clothes[id]?.principal } : part === "sapato" ? { sapato: spec.shoes[id]?.principal } : { cabelo: hair?.principal };
       const corpo = part === "roupa" ? (spec.clothes[id]?.corpo ?? {}) : part === "sapato" ? { sapato: spec.shoes[id]?.corpo } : {};
       const { dots: plainDots, anchors, bodies } = withAnchors(raw, principal, corpo, hair?.cores);
       if (part === "cabelo") hairLines(plainDots, anchors, SIZE);
+      if (hair?.mechas) for (const dot of plainDots) if (dot.deep) dot.anchor = anchors.cabelo!;
       const dots = adjustDots(plainDots, spec.adjusts[part]?.[id], SIZE);
       layer = { under: dots.filter((dot) => dot.color < 0 || dot.group === "pele"), over: dots.filter((dot) => dot.color >= 0 && dot.group !== "pele"), anchors, bodies };
       layers.set(key, layer);
@@ -458,11 +496,11 @@ export function photoModel(spec: PhotoSpec) {
     return (dot) => {
       if (dot.line) {
         const hair = chosen.cabelo;
-        return hair !== undefined && hair !== dot.anchor && lightness(hair) >= LIGHT_HAIR ? darkTone(hair) : dot.color;
+        return hair === undefined || hair === dot.anchor ? dot.color : dot.deep ? deepTone(hair) : lightness(hair) >= LIGHT_HAIR ? darkTone(hair) : dot.color;
       }
       const to = dot.group ? chosen[dot.group] : undefined;
       if (dot.color < 0 || to === undefined || to === (dot.own ?? dot.anchor)) return dot.color;
-      return dot.flat ? to : relate(dot.strand ? STRAND : dot.color, dot.anchor, to);
+      return dot.flat ? to : relate(dot.color, dot.anchor, to);
     };
   }
 
@@ -534,14 +572,14 @@ const LEAF = photoModel({
     banho: { cintura: 34, pele: BARE_SKIN },
     // a camisa branca debaixo do avental verde e a Poké Ball dele
     empregada: { baixo: [0xb89038, 0xe8a850], fixas: [0xd0d8e0, 0xf8f8f8, 0x8090a8, 0x786050, 0xb89068], pele: BARE_SKIN },
-    artista: { cintura: 36, pernas: [0, 63], corpo: { calca: 0x586090 } },
+    artista: { cintura: 36, trechos: [{ y: [36, 63], cores: [0x586090, 0xa0a8c0, 0x303850], parte: "calca" }], corpo: { calca: 0x586090 } },
     // o zíper e a barra cinza
     descolado: { cima: [0xc83850, 0xe88060, 0xa82038, 0x785850], baixo: [0x486078], fixas: [0xd8d8e0, 0xf8f8f8, 0xa0b0b8, 0xc88870] },
     misty: { cintura: 35, pele: BARE_SKIN },
     // as flores cinza das mangas e o fio de cabelo na gola
     erika: { cintura: 33, cima: [0xd8d870, 0x989830, 0xf8f8c0], baixo: [0xb05858, 0xc86860, 0xf07870], fixas: [0x505050, 0x708098, 0xb8c0c8, 0xffffff], pele: BARE_SKIN },
     // as luvas brancas (embaixo o cinza-claro é o brilho da calça) e o contorno preto
-    sabrina: { baixo: [0x506088, 0x7888b0, 0x98b0c8, 0xc8c8c8], cintura: 41, fixas: [0xf8f8f8, 0x101010], fixasEmCima: [0xc8c8c8], cima: [0xc86860, 0xa84038, 0xe8a098, 0x785850] },
+    sabrina: { baixo: [0x506088, 0x7888b0, 0x98b0c8, 0xc8c8c8], cintura: 41, fixas: [0xf8f8f8, 0x101010], trechos: [{ y: [0, 40], cores: [0xc8c8c8], parte: null }], cima: [0xc86860, 0xa84038, 0xe8a098, 0x785850] },
     lorelei: { baixo: [0x9870c8, 0xc8a0f8], fixas: [0xffffff, 0x9090a0], pele: BARE_SKIN },
     // o avental branco e o broche
     agatha: { fixas: [0xf8f8f8, 0xc8c8d8, 0x98a098, 0xffffff, 0x585040, 0x887858, 0x705850, 0xe0e0b8, 0xb8c088] },
@@ -552,7 +590,7 @@ const LEAF = photoModel({
     sapato: { cores: [], principal: 0x383840, preto: true },
   },
   hairs: {
-    leaf: { cores: [0x7b5a52, 0xcd9473], sombra: [[30, 18]], fixas: [0x182952] },
+    leaf: { cores: [0x7b5a52, 0xcd9473], trechos: [{ x: [30, 30], y: [18, 18], cores: [0xcd9473], parte: "pele" }], fixas: [0x182952] },
     // a presilha azul
     moca: { fixas: [0x404870, 0x4068a0, 0x40a8d0] },
     jovem: { fixas: [0x405880, 0x98b8f0] },
