@@ -336,6 +336,13 @@ export interface CampaignState {
   look?: LeafLook | RedLook | string;
   /** As caixas do PC do Bill que o jogador mudou (NAME e WALLPAPER do jogo): o nome e o papel de parede de cada uma. */
   pcBoxes?: Record<number, { name?: string; wallpaper?: number }>;
+  /**
+   * As vagas do PC (trainers/pcSlots.ts): o id do Pokémon em cada uma das 420 vagas (caixa * 30 + vaga), 0 = vazia. Sem
+   * ela (save de antes), o PC monta na ordem em que chegaram e grava a lista na primeira vez que abre.
+   */
+  pcSlots?: number[];
+  /** A caixa atual do PC (VAR_PC_BOX_TO_SEND_MON / StorageGetCurrentBox): quem chega sem vaga entra a partir dela. */
+  pcBox?: number;
   /** O último Repel usado (e os passos dele): o que o Repel automático usa de novo. */
   lastRepel?: { item: string; steps: number };
   /** De onde saiu a última viagem que chegou: o atalho "Voltar para…" do menu Viajar. */

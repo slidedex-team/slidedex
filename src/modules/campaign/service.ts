@@ -61,6 +61,7 @@ import { renderHofAnimation, renderHofPcScreen, type HofMon } from "../hall-of-f
 import { renderCredits } from "../credits-render/index.js";
 import { gifEnding } from "../battle/turnAnimation.js";
 import { Icon, ICON_NAMES, LINES, MAX_BET, Payout, PAYOUTS, visibleIcons, type SlotMachine } from "./slots.js";
+import { layoutPc, pcVersion } from "../trainers/pcSlots.js";
 import { pcDefaultWallpaper, PC_BOX_COUNT, PC_BOX_NAME_LENGTH, PC_BOX_SIZE, PC_TEXT, PC_WALLPAPERS, renderPcScreen, type PcCursor, type PcMon } from "../pc-render/index.js";
 import { EGG_FRONT, EGG_ICON, hpOf, partyScreenMon } from "../trainers/presentParty.js";
 import { PARTY_DESCRIPTIONS, renderPartyScreen } from "../party-render/index.js";
@@ -2184,22 +2185,39 @@ async function martControls(session: Session, card: ContainerBuilder, items: str
 
 type OwnedMon = Awaited<ReturnType<Container["game"]["party"]>>[number];
 
-/** O PC como no jogo: caixas de 30 (na ordem em que os Pokémon chegaram) e a equipe. */
-async function pcState(session: Session, view: PcView = {}) {
-  const { container, userId } = session;
-  const party = await container.game.party(userId);
-  const all = await container.pokemon.page(userId, 0, 1000);
-  const away = daycareIds(session.state);
+/**
+ * O PC com as vagas de verdade (trainers/pcSlots.ts): a equipe, as 420 vagas conferidas com o banco e a versão. A lista do
+ * estado é consertada aqui (migração do save de antes, quem chegou, saiu ou foi para a equipe ou a Day-Care) e fica no
+ * state para o próximo save; quem chama já está na vez do jogador (withCampaignLock).
+ */
+export async function pcStorage(container: Container, userId: string, state: CampaignState) {
+  const [party, all] = await Promise.all([container.game.party(userId), container.pokemon.page(userId, 0, 5000)]);
+  const away = daycareIds(state);
   const boxed = all.items.filter((owned) => owned.partySlot === null && !away.includes(owned.id));
+  const layout = layoutPc(state.pcSlots, boxed, state.pcBox ?? 0);
+  if (layout.changed) state.pcSlots = layout.ids;
+  const version = pcVersion({ ids: layout.ids, party: party.map((owned) => owned.id), overflow: layout.overflow.map((owned) => owned.id), boxes: state.pcBoxes ?? {} });
+  return { party, layout, version };
+}
+
+/** O PC como no jogo: as 14 caixas de 30 com as vagas (e os buracos) de cada Pokémon, e a equipe. */
+async function pcState(session: Session, view: PcView = {}) {
+  const { container, userId, state } = session;
+  const { party, layout } = await pcStorage(container, userId, state);
   // as 14 caixas do jogo (TOTAL_BOXES_COUNT), mesmo vazias
   const boxes = PC_BOX_COUNT;
   const inParty = view.pick === undefined ? -1 : party.findIndex((owned) => owned.id === view.pick);
-  const inBox = view.pick === undefined ? -1 : boxed.findIndex((owned) => owned.id === view.pick);
-  const box = inBox >= 0 ? Math.floor(inBox / PC_BOX_SIZE) : Math.max(0, Math.min(boxes - 1, view.box ?? 0));
+  const inBox = view.pick === undefined ? -1 : layout.slots.findIndex((owned) => owned?.id === view.pick);
+  const box = inBox >= 0 ? Math.floor(inBox / PC_BOX_SIZE) : Math.max(0, Math.min(boxes - 1, view.box ?? state.pcBox ?? 0));
   const showParty = inParty >= 0 || (inBox < 0 && !!view.party);
-  const picked = inParty >= 0 ? party[inParty] : inBox >= 0 ? boxed[inBox] : undefined;
+  // a caixa que ficou aberta é a atual (StorageGetCurrentBox): quem chega sem vaga entra a partir dela
+  if (!showParty) state.pcBox = box;
+  const picked = inParty >= 0 ? party[inParty] : inBox >= 0 ? layout.slots[inBox]! : undefined;
   const cursor: PcCursor = showParty ? { area: "party", index: Math.max(0, inParty) } : { area: "box", index: inBox >= 0 ? inBox % PC_BOX_SIZE : 0 };
-  return { party, boxed, boxes, box, showParty, picked, cursor, inBox: boxed.slice(box * PC_BOX_SIZE, (box + 1) * PC_BOX_SIZE) };
+  const slots = layout.slots.slice(box * PC_BOX_SIZE, (box + 1) * PC_BOX_SIZE);
+  const boxed = [...layout.slots.filter((owned): owned is OwnedMon => owned !== null), ...layout.overflow];
+  const counts = Array.from({ length: boxes }, (_, index) => layout.slots.slice(index * PC_BOX_SIZE, (index + 1) * PC_BOX_SIZE).filter(Boolean).length);
+  return { party, boxed, boxes, box, showParty, picked, cursor, slots, counts, overflow: layout.overflow, inBox: slots.filter((owned): owned is OwnedMon => owned !== null) };
 }
 
 function pcMon(container: Container, owned: OwnedMon): PcMon {
@@ -2216,7 +2234,7 @@ function pcMon(container: Container, owned: OwnedMon): PcMon {
 async function pcImage(session: Session, view: PcView) {
   const { container } = session;
   const pc = await pcState(session, view);
-  const mons = Array.from({ length: PC_BOX_SIZE }, (_, index) => (pc.inBox[index] ? pcMon(container, pc.inBox[index]) : null));
+  const mons = pc.slots.map((owned) => (owned ? pcMon(container, owned) : null));
   const png = await renderPcScreen({
     box: { name: pcBoxName(session.state, pc.box), wallpaper: view.wallpaper ?? pcBoxWallpaper(session.state, pc.box), mons },
     party: pc.party.map((owned) => pcMon(container, owned)),
@@ -2627,6 +2645,8 @@ async function storageControls(session: Session, card: ContainerBuilder, view: P
   const mention = (owned: OwnedMon) => (container.emojis.pokemon(owned.data.species) + " **" + pokemonName(container, owned.data) + "**").trim();
   const option = (owned: OwnedMon): PickOption => ({ label: pokemonName(container, owned.data) + " Nv. " + owned.data.level, value: String(owned.id), emoji: componentEmoji(container.emojis.pokemon(owned.data.species)) });
   card.addTextDisplayComponents(text("**Sistema de armazenamento de Pokémon** · equipe " + pc.party.length + "/6, " + pc.boxed.length + " no PC."));
+  // um PC com mais de 420 (de antes do limite): quem não tem vaga aparece aqui, nunca some
+  if (pc.overflow.length) card.addTextDisplayComponents(text("-# Sem vaga no PC (as 14 caixas estão cheias): " + pc.overflow.map((owned) => pokemonName(container, owned.data) + " Nv. " + owned.data.level).join(", ") + "."));
   // WALLPAPER do menu da caixa: escolher no select mostra na caixa, o botão Usar troca
   if (!pc.showParty && view.wallpaper !== undefined) {
     const current = pcBoxWallpaper(session.state, pc.box);
@@ -2646,7 +2666,7 @@ async function storageControls(session: Session, card: ContainerBuilder, view: P
         "Equipe ou caixa",
         [
           { label: "Equipe (" + pc.party.length + "/6)", value: "p", emoji: componentEmoji("👥") },
-          ...Array.from({ length: pc.boxes }, (_, box) => ({ label: pcBoxName(session.state, box) + " (" + pc.boxed.slice(box * PC_BOX_SIZE, (box + 1) * PC_BOX_SIZE).length + ")", value: String(box), emoji: componentEmoji("🗃️") })),
+          ...Array.from({ length: pc.boxes }, (_, box) => ({ label: pcBoxName(session.state, box) + " (" + pc.counts[box] + ")", value: String(box), emoji: componentEmoji("🗃️") })),
         ],
         where,
       ),

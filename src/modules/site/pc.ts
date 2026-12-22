@@ -2,8 +2,7 @@ import type { Container } from "../../core/container.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
 import { abilityOf } from "../../domain/pokemon/stats.js";
 import { NATURE_NAMES } from "../../domain/stats.js";
-import { pcBoxName, pcBoxWallpaper } from "../campaign/service.js";
-import { daycareIds } from "../campaign/state.js";
+import { pcBoxName, pcBoxWallpaper, pcStorage } from "../campaign/service.js";
 import { summaryMon } from "../pokemon/summary.js";
 import { memoInput } from "../summary-render/common.js";
 import { SUMMARY_TEXT } from "../summary-render/labels.js";
@@ -55,6 +54,10 @@ export interface SitePcBox {
 export interface SitePc {
   caixas: SitePcBox[];
   equipe: SitePcEntry[];
+  /** A versão do PC (pcVersion): as escritas pelo site levam a que a pessoa viu, e o bot recusa se mudou. */
+  versao?: string;
+  /** Quem não tem vaga (só um PC com mais de 420, de antes do limite): aparece à parte, nunca some. */
+  semVaga?: SitePcEntry[];
 }
 
 const oneLine = (text: string) => text.replace(/\s*\n\s*/g, " ").trim();
@@ -99,26 +102,25 @@ export function sitePcEntry(container: Container, owned: OwnedPokemon, owner: Pa
 }
 
 /**
- * O PC de quem pediu no site, montado como o PC do Bill no Discord (pcState): as caixas de 30 na ordem em que os
- * Pokémon chegaram, sem a equipe e sem os da Day-Care, com o nome e o papel de parede de cada caixa. undefined: sem jogo.
+ * O PC de quem pediu no site, o mesmo do PC do Bill no Discord (pcStorage): cada Pokémon na caixa e na vaga dele, com
+ * os buracos, sem a equipe e sem os da Day-Care, e o nome e o papel de parede de cada caixa. undefined: sem jogo.
  */
 export async function sitePc(container: Container, userId: string, ownerName: string): Promise<SitePc | undefined> {
   const [row, trainer] = await Promise.all([container.campaigns.get(userId), container.trainers.find(userId)]);
   if (!row || !trainer) return undefined;
-  const [party, all] = await Promise.all([container.game.party(userId), container.pokemon.page(userId, 0, 1000)]);
-  const away = daycareIds(row.state);
+  const { party, layout, version } = await pcStorage(container, userId, row.state);
+  // a lista de vagas consertada (ou criada, no save de antes) fica guardada: a próxima tela é a mesma
+  if (layout.changed) await container.campaigns.save(userId, row.state);
   const owner = { name: ownerName, gender: trainer.gender === "female" ? ("female" as const) : ("male" as const), otId: container.game.otId(trainer) };
-  const boxed = all.items.filter((owned) => owned.partySlot === null && !away.includes(owned.id)).slice(0, PC_BOX_COUNT * PC_BOX_SIZE);
   const entry = (owned: OwnedPokemon) => sitePcEntry(container, owned, owner);
   return {
     caixas: Array.from({ length: PC_BOX_COUNT }, (_, box) => ({
       nome: pcBoxName(row.state, box),
       papel: pcBoxWallpaper(row.state, box),
-      pokemon: Array.from({ length: PC_BOX_SIZE }, (_, slot) => {
-        const owned = boxed[box * PC_BOX_SIZE + slot];
-        return owned ? entry(owned) : null;
-      }),
+      pokemon: layout.slots.slice(box * PC_BOX_SIZE, (box + 1) * PC_BOX_SIZE).map((owned) => (owned ? entry(owned) : null)),
     })),
     equipe: party.slice(0, 6).map(entry),
+    versao: version,
+    ...(layout.overflow.length ? { semVaga: layout.overflow.map(entry) } : {}),
   };
 }

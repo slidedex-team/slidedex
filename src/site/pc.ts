@@ -68,5 +68,7 @@ export function parsePc(value: unknown): SitePc | undefined {
       pokemon: Array.from({ length: PC_BOX_SIZE }, (_, slot) => parsePcEntry(list[slot])),
     };
   });
-  return { caixas, equipe: pc.equipe.slice(0, 6).flatMap((entry) => parsePcEntry(entry) ?? []) };
+  const versao = typeof pc.versao === "string" && /^[a-z0-9]{1,16}$/.test(pc.versao) ? pc.versao : undefined;
+  const semVaga = Array.isArray(pc.semVaga) ? pc.semVaga.slice(0, 100).flatMap((entry) => parsePcEntry(entry) ?? []) : [];
+  return { caixas, equipe: pc.equipe.slice(0, 6).flatMap((entry) => parsePcEntry(entry) ?? []), ...(versao ? { versao } : {}), ...(semVaga.length ? { semVaga } : {}) };
 }
