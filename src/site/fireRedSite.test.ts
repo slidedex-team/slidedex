@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { paths } from "../shared/paths.js";
@@ -237,6 +237,18 @@ test("habilidades do site x abilities.h: o texto de cada uma", { skip }, () => {
 test("itens do site x items.json: preço, venda, bolso, uso em batalha, efeito segurando e texto da mochila", { skip }, () => {
   const items = (JSON.parse(read("src/data/items.json")) as { items: { itemId: string; english: string; price: number; description_english: string; battleUsage: number; holdEffect: string; pocket: string }[] }).items.filter((item) => item.itemId !== "ITEM_NONE" && item.english !== "????????");
   const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
+  // os Poké Marts: o pokemart de cada mapa (data/maps/*/scripts.inc) e a lista .2byte ITEM_* até o ITEM_NONE
+  const marts = new Set<string>();
+  for (const map of readdirSync(path.join(DECOMP, "data/maps"))) {
+    const file = path.join("data/maps", map, "scripts.inc");
+    if (!existsSync(path.join(DECOMP, file))) continue;
+    const source = read(file);
+    for (const [, label] of source.matchAll(/^\s+pokemart (\w+)/gm)) {
+      const block = new RegExp("^" + label + "::\\n([\\s\\S]*?)\\.2byte ITEM_NONE", "m").exec(source)?.[1] ?? "";
+      for (const [, constant] of block.matchAll(/\.2byte (ITEM_\w+)/g)) marts.add(constant!);
+    }
+  }
+  assert.ok(marts.has("ITEM_POKE_BALL") && !marts.has("ITEM_NUGGET"));
   const pockets: Record<string, string> = { POCKET_ITEMS: "items", POCKET_KEY_ITEMS: "key-items", POCKET_POKE_BALLS: "poke-balls", POCKET_TM_CASE: "tm-hm", POCKET_BERRY_POUCH: "berries" };
   const found = differences((compare) => {
     for (const entry of items) {
@@ -247,7 +259,7 @@ test("itens do site x items.json: preço, venda, bolso, uso em batalha, efeito s
       }
       const detail = itemDetail(catalog, item);
       const tile = (name: string) => detail.quadros.find((quadro) => quadro.nome === name)?.valor;
-      compare(item.name + " preço", tile("Preço na loja"), entry.price ? money(entry.price) : "Não está à venda");
+      compare(item.name + " preço", tile("Preço na loja"), !entry.price ? "Não está à venda" : marts.has(entry.itemId) ? money(entry.price) : "Nenhuma loja vende");
       compare(item.name + " venda", tile("Vende por"), entry.price ? money(Math.floor(entry.price / 2)) : "Não dá para vender");
       compare(item.name + " bolso", item.pocket, pockets[entry.pocket]);
       if (tile("Em batalha") !== undefined && item.pocket !== "poke-balls") compare(item.name + " em batalha", tile("Em batalha"), entry.battleUsage ? "Pode ser usado" : "Não pode ser usado");

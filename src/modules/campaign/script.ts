@@ -287,7 +287,7 @@ const DAYCARE_COMPATIBILITY_TEXT: Record<number, string> = {
 };
 
 /** Opções dos multichoice usados até Viridian (data/text/multichoice). */
-const MULTICHOICES: Record<string, string[]> = {
+export const MULTICHOICES: Record<string, string[]> = {
   MULTICHOICE_TRAINER_SCHOOL_WHITEBOARD: ["Sono", "Veneno", "Paralisia", "Queimadura", "Congelado", "Sair"],
   MULTICHOICE_EEVEELUTIONS: ["Eevee", "Flareon", "Jolteon", "Vaporeon", "Sair"],
   MULTICHOICE_BIKE_SHOP: ["Bicycle (₽1.000.000)", "Sair"],
@@ -402,8 +402,8 @@ function seagallopChoice(origin: number, page: number, result: number): number {
   return result >= origin ? result + 1 : result;
 }
 
-/** bufferstdstring: os nomes das insígnias (gStdStrings). */
-const STD_STRINGS: Record<string, string> = {
+/** bufferstdstring: gStdStrings (script_menu.c:590), as insígnias e os bolsos da mochila. */
+export const STD_STRINGS: Record<string, string> = {
   STDSTRING_BOULDER_BADGE: "Boulder Badge",
   STDSTRING_CASCADE_BADGE: "Cascade Badge",
   STDSTRING_THUNDER_BADGE: "Thunder Badge",
@@ -412,6 +412,12 @@ const STD_STRINGS: Record<string, string> = {
   STDSTRING_MARSH_BADGE: "Marsh Badge",
   STDSTRING_VOLCANO_BADGE: "Volcano Badge",
   STDSTRING_EARTH_BADGE: "Earth Badge",
+  STDSTRING_COINS: "fichas",
+  STDSTRING_ITEMS_POCKET: "bolso de Itens",
+  STDSTRING_KEY_ITEMS_POCKET: "bolso de Itens-chave",
+  STDSTRING_POKEBALLS_POCKET: "bolso de Poké Balls",
+  STDSTRING_TM_CASE: "TM Case",
+  STDSTRING_BERRY_POUCH: "Berry Pouch",
 };
 
 /** sDeoxysCoords (field_specials.c): onde o triângulo da Birth Island aparece a cada toque. */
