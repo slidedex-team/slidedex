@@ -125,7 +125,7 @@ export const HOENN_MAP_TEXT = {
 } as const;
 
 /** GetPositionOfCursorWithinMapSec: a ordem da casa dentro da seção, da esquerda para a direita e de cima para baixo. */
-function cellInSection(x: number, y: number): number {
+export function cellInSection(x: number, y: number): number {
   const id = hoennSectionAt(x, y);
   return hoennRegion().layout.flat().slice(0, y * HOENN_MAP_WIDTH + x).filter((other) => other === id).length;
 }
