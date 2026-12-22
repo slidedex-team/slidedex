@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { loadStatic } from "./bundle.js";
 import { gameFont, gameGlyphs } from "./font.js";
 import { shellPage } from "./shell.js";
 
@@ -155,8 +157,17 @@ test("site: o que falta na fonte do jogo vem de outra fonte só nesses caractere
   assert.deepEqual(portuguese.filter((char) => !game.has(char.codePointAt(0)!)), [], "o português e a pontuação do site saem na fonte do jogo");
 });
 
+test("site: a fonte do jogo leva a versão dela no endereço, a mesma no CSS e na casca", async () => {
+  const files = await loadStatic();
+  const css = files.get("site.css")!.body.toString("utf8");
+  const [url] = [...css.matchAll(/url\((\/fonte\/[^)]+)\)/g)].map((match) => match[1]!);
+  const version = createHash("sha1").update((await gameFont())!).digest("hex").slice(0, 10);
+  assert.equal(url, "/fonte/frlg.ttf?v=" + version);
+  assert.ok(shellPage({ title: "SlideDex" }).includes('<link rel="preload" href="' + url + '" as="font"'), "a casca pede o mesmo endereço");
+});
+
 test("site: a casca só carrega a fonte do jogo (a outra baixa sozinha quando aparece um caractere dela)", () => {
   const html = shellPage({ title: "SlideDex" });
-  const preloads = [...html.matchAll(/<link rel="preload" href="([^"]+)" as="font"/g)].map((match) => match[1]);
+  const preloads = [...html.matchAll(/<link rel="preload" href="([^"]+)" as="font"/g)].map((match) => match[1]!.split("?")[0]);
   assert.deepEqual(preloads, ["/fonte/frlg.ttf"]);
 });

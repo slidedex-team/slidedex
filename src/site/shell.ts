@@ -15,6 +15,10 @@ export const LOOK_RENDER = { version: "" };
 
 export const asset = (name: string) => "/static/" + name + (STATIC_VERSIONS[name] ? "?v=" + STATIC_VERSIONS[name] : "");
 
+/** A fonte do jogo, com a versão dela: sem isso o navegador e a Cloudflare seguem com a fonte velha quando um sinal novo entra. */
+export const GAME_FONT = "/fonte/frlg.ttf";
+export const gameFontUrl = () => GAME_FONT + (STATIC_VERSIONS[GAME_FONT] ? "?v=" + STATIC_VERSIONS[GAME_FONT] : "");
+
 export interface ShellOptions {
   title: string;
   description?: string;
@@ -50,7 +54,7 @@ export function shellPage(options: ShellOptions): string {
     '<meta name="theme-color" content="#d83820">',
     '<link rel="icon" href="/img/item/poke-ball.png">',
     "<script>" + THEME_BOOT + "</script>",
-    '<link rel="preload" href="/fonte/frlg.ttf" as="font" type="font/ttf" crossorigin>',
+    '<link rel="preload" href="' + gameFontUrl() + '" as="font" type="font/ttf" crossorigin>',
     '<link rel="stylesheet" href="' + asset("site.css") + '">',
     '<script src="' + asset("site.js") + '" defer></script>',
     "</head>",

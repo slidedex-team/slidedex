@@ -7,7 +7,8 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { build, transform } from "esbuild";
 import { compile } from "tailwindcss";
-import { STATIC_VERSIONS } from "./shell.js";
+import { gameFont } from "./font.js";
+import { GAME_FONT, gameFontUrl, STATIC_VERSIONS } from "./shell.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(HERE, "public");
@@ -95,9 +96,10 @@ function entry(body: Buffer, type: string): StaticFile {
 export async function loadStatic(): Promise<StaticFiles> {
   const files: StaticFiles = new Map();
   for (const name of readdirSync(path.join(PUBLIC, "fonts"))) if (name.endsWith(".woff2")) files.set("fonts/" + name, entry(readFileSync(path.join(PUBLIC, "fonts", name)), TYPES[".woff2"]!));
-  const [raw, js] = await Promise.all([buildCss(), buildClient()]);
+  const [raw, js, font] = await Promise.all([buildCss(), buildClient(), gameFont()]);
+  if (font) STATIC_VERSIONS[GAME_FONT] = entry(font, "font/ttf").version;
   // as fontes com a mesma versão do preload da casca (senão o navegador baixa duas vezes)
-  const css = raw.replace(/url\(\/static\/(fonts\/[\w.-]+\.woff2)\)/g, (all, name: string) => (files.has(name) ? "url(/static/" + name + "?v=" + files.get(name)!.version + ")" : all));
+  const css = raw.replace(/url\(\/static\/(fonts\/[\w.-]+\.woff2)\)/g, (all, name: string) => (files.has(name) ? "url(/static/" + name + "?v=" + files.get(name)!.version + ")" : all)).replaceAll("url(" + GAME_FONT + ")", "url(" + gameFontUrl() + ")");
   files.set("site.css", entry(Buffer.from(css, "utf8"), TYPES[".css"]!));
   files.set("site.js", entry(Buffer.from(js.code, "utf8"), TYPES[".js"]!));
   for (const [name, file] of files) STATIC_VERSIONS[name] = file.version;
