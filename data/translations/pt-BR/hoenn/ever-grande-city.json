@@ -1,0 +1,146 @@
+{
+  "EverGrandeCity_Text_EnteringVictoryRoad": {
+    "en": "ENTERING VICTORY ROAD",
+    "pt": "Entrada da Victory Road"
+  },
+  "EverGrandeCity_Text_EnteringPokemonLeague": {
+    "en": "ENTERING POKéMON LEAGUE\\nCENTER GATE",
+    "pt": "Entrada da Liga Pokémon\\nPortão central"
+  },
+  "EverGrandeCity_Text_CitySign": {
+    "en": "EVER GRANDE CITY\\p“The paradise of flowers, the sea,\\nand POKéMON.”",
+    "pt": "Ever Grande City\\p\"O paraíso das flores, do\\nmar e dos Pokémon.\""
+  },
+  "EverGrandeCity_ChampionsRoom_Text_IntroSpeech": {
+    "en": "WALLACE: Welcome, {PLAYER}{KUN}.\\pThat incident in SOOTOPOLIS CITY…\\nThat was superb work, putting an end\\lto that crisis all by yourself.\\pOops!\\pIt wouldn't be fair to say that you\\nalone ended the crisis.\\pYou overcame that difficult situation\\nby working as one with your POKéMON.\\pWe TRAINERS raise POKéMON by giving\\nthem items and by teaching them new\\ltechniques for battle.\\pBut we ourselves also learn many\\nthings from POKéMON.\\pAnd this is where your achievements\\nare put to the test against what\\lothers like you have achieved.\\pNow!\\pWho can most elegantly dance with\\ntheir POKéMON in HOENN?\\pShow me right here and now!",
+    "pt": "Wallace: Boas-vindas, {PLAYER}{KUN}.\\pAquele incidente em Sootopolis City…\\nFoi um trabalho soberbo, pôr fim\\làquela crise por conta própria.\\pOpa!\\pNão seria justo dizer que você\\nacabou com a crise sem ajuda.\\pVocê superou aquela situação\\ndifícil trabalhando em harmonia\\lcom os seus Pokémon.\\pNós, Treinadores, criamos Pokémon\\ndando itens a eles e ensinando\\lnovas técnicas de batalha.\\pMas nós mesmos também aprendemos\\nmuito com os Pokémon.\\pE é aqui que as suas conquistas\\nsão postas à prova contra as\\lde outros como você.\\pAgora!\\pQuem consegue dançar com\\nmais elegância com os seus\\lPokémon em Hoenn?\\pMostre-me aqui e agora!"
+  },
+  "EverGrandeCity_ChampionsRoom_Text_Defeat": {
+    "en": "I, the CHAMPION, fall in defeat…\\pThat was wonderful work.\\nYou were elegant, infuriatingly so.\\lAnd yet it was utterly glorious!\\pKudos to you, {PLAYER}{KUN}!\\pYou are a truly noble POKéMON\\nTRAINER!",
+    "pt": "Eu, o Campeão, caio em derrota…\\pFoi um trabalho maravilhoso.\\nVocê foi elegante, irritantemente\\lelegante. E, ainda assim, foi\\labsolutamente glorioso!\\pMeus parabéns, {PLAYER}{KUN}!\\pVocê é um Treinador Pokémon\\nverdadeiramente nobre!"
+  },
+  "EverGrandeCity_ChampionsRoom_Text_PostBattleSpeech": {
+    "en": "WALLACE: The POKéMON you sent into\\nbattle…\\pAt times they danced like a spring\\nbreeze, and at times they struck\\llike lightning.\\pIt was with light, yet surefooted,\\nelegance that you led your POKéMON.\\pEven I felt bedazzled by your\\nmasterful performance!\\pYou now stand at the glorious peak\\nof the POKéMON LEAGUE.\\pI now proclaim you to be the new\\nHOENN region…",
+    "pt": "Wallace: Os Pokémon que você\\nmandou para a batalha…\\pÀs vezes dançavam como uma\\nbrisa de primavera, e às vezes\\latacavam como um relâmpago.\\pFoi com uma elegância leve,\\nmas segura, que você conduziu\\los seus Pokémon.\\pAté eu fiquei deslumbrado com\\na sua atuação magistral!\\pAgora você está no pico glorioso\\nda Liga Pokémon.\\pEu proclamo que o novo título\\nda região de Hoenn é seu…"
+  },
+  "EverGrandeCity_ChampionsRoom_Text_MayAdvice": {
+    "en": "MAY: {PLAYER}{KUN}!\\pHere's some advice before you challenge\\nthe CHAMPION…",
+    "pt": "May: {PLAYER}{KUN}!\\pUm conselho antes de você\\ndesafiar o Campeão…"
+  },
+  "EverGrandeCity_ChampionsRoom_Text_MayItsAlreadyOver": {
+    "en": "MAY: Huh?\\nWhat, what, what?\\p{PLAYER}{KUN}…\\nCould it be that…\\lIt's already over?",
+    "pt": "May: Hã? O quê, o quê, o quê?\\p{PLAYER}{KUN}… Será que… já acabou?"
+  },
+  "EverGrandeCity_ChampionsRoom_Text_BrendanAdvice": {
+    "en": "BRENDAN: {PLAYER}!\\pHow would you like some advice before\\nyou challenge the CHAMPION?…",
+    "pt": "Brendan: {PLAYER}!\\pQue tal um conselho antes de\\nvocê desafiar o Campeão?…"
+  },
+  "EverGrandeCity_ChampionsRoom_Text_BrendanYouveWon": {
+    "en": "BRENDAN: {PLAYER}…\\pAre you trying to tell me…\\nYou've beaten the CHAMPION?",
+    "pt": "Brendan: {PLAYER}…\\pVocê está querendo me dizer\\nque… já venceu o Campeão?"
+  },
+  "EverGrandeCity_ChampionsRoom_Text_BirchArriveRatePokedex": {
+    "en": "PROF. BIRCH: See?\\nWhat did I tell you, {RIVAL}?\\pDidn't I tell you that you don't need\\nto worry about {PLAYER}{KUN}?\\p… … … … … … … …\\n{PLAYER}{KUN}, you've finally done it.\\pWhen I heard that you defeated your\\nown father at the PETALBURG GYM,\\lI thought perhaps you had a chance…\\pBut to think you've actually become\\nthe CHAMPION!\\pAh, yes!\\pWhat became of your POKéDEX?\\nHere, let me see.",
+    "pt": "Prof. Birch: Viu só? O que foi\\nque eu disse, {RIVAL}?\\pNão falei que não precisava se\\npreocupar com {PLAYER}{KUN}?\\p… … … … … … … … {PLAYER}{KUN},\\nvocê finalmente conseguiu.\\pQuando soube que você derrotou o\\npróprio pai no Ginásio de Petalburg,\\lachei que talvez tivesse uma chance…\\pMas pensar que você chegou\\nmesmo a Campeão!\\pAh, sim! E como ficou a sua\\nPokédex? Venha, deixe eu ver."
+  },
+  "EverGrandeCity_ChampionsRoom_Text_BirchCongratulations": {
+    "en": "PROF. BIRCH: Anyways,\\ncongratulations!\\pNow, go proudly into the final room!",
+    "pt": "Prof. Birch: Enfim, parabéns!\\pAgora entre com orgulho na\\núltima sala!"
+  },
+  "EverGrandeCity_ChampionsRoom_Text_WallaceComeWithMe": {
+    "en": "WALLACE: {PLAYER}{KUN}…\\pNo, let me rephrase that properly.\\pThe new CHAMPION!\\pCome with me.",
+    "pt": "Wallace: {PLAYER}{KUN}…\\pNão, deixe-me dizer isso direito.\\pVossa Excelência, o título de\\nCampeão agora é seu!\\pVenha comigo."
+  },
+  "EverGrandeCity_ChampionsRoom_Text_WallaceWaitOutside": {
+    "en": "WALLACE: I'm sorry, but…\\pFrom here on, only those TRAINERS who\\nhave become CHAMPIONS may enter.\\pYou'll have to wait outside with\\nPROF. BIRCH.",
+    "pt": "Wallace: Sinto muito, mas…\\pDaqui em diante, só podem entrar os\\nTreinadores que chegaram a Campeão.\\pVocê vai ter que esperar lá\\nfora com o Prof. Birch."
+  },
+  "EverGrandeCity_ChampionsRoom_Text_MayCongratulations": {
+    "en": "MAY: Groan…\\p… … … … … … … …\\n… … … … … … … …\\pI'm just joking! That's okay!\\nThat's the rule!\\p{PLAYER}{KUN}!\\nHonestly, congratulations!",
+    "pt": "May: Aff…\\p… … … … … … … … … … … … … … … …\\pBrincadeirinha! Tudo bem! É a regra!\\p{PLAYER}{KUN}! De verdade, parabéns!"
+  },
+  "EverGrandeCity_ChampionsRoom_Text_BrendanCongratulations": {
+    "en": "BRENDAN: Whaaaat?! … … … … …\\n… … … … … … … …\\pIt can't be helped if that's the rule.\\p{PLAYER}, way to go!\\nCongratulations!",
+    "pt": "Brendan: O quêêê?! … … … …\\n… … … … … … … … …\\pSe é a regra, não tem jeito.\\p{PLAYER}, mandou bem! Parabéns!"
+  },
+  "EverGrandeCity_DrakesRoom_Text_IntroSpeech": {
+    "en": "I am the last of the POKéMON LEAGUE\\nELITE FOUR, DRAKE the DRAGON master!\\pIn their natural state, POKéMON are\\nwild living things. They are free.\\pAt times, they hinder us.\\nAt times, they help us.\\pFor us to battle with POKéMON as\\npartners, do you know what it takes?\\pDo you know what is needed?\\pIf you don't, then you will never\\nprevail over me!",
+    "pt": "Eu sou o último da Elite dos\\nQuatro da Liga Pokémon: Drake,\\lo mestre dos Dragões!\\pEm seu estado natural, os\\nPokémon são seres vivos\\lselvagens. São livres.\\pÀs vezes, nos atrapalham. Às\\nvezes, nos ajudam.\\pPara batalharmos tendo os\\nPokémon como parceiros, sabe\\lo que é preciso?\\pSabe o que é necessário?\\pSe não sabe, jamais vai\\nprevalecer sobre mim!"
+  },
+  "EverGrandeCity_DrakesRoom_Text_Defeat": {
+    "en": "Superb, it should be said.",
+    "pt": "Soberbo, é preciso admitir."
+  },
+  "EverGrandeCity_DrakesRoom_Text_PostBattleSpeech": {
+    "en": "You deserve every credit for coming\\nthis far as a TRAINER of POKéMON.\\pYou do seem to know what is needed.\\pYes, what a TRAINER needs is a\\nvirtuous heart.\\pPOKéMON touch the good hearts of\\nTRAINERS and learn good from wrong.\\pThey touch the good hearts of\\nTRAINERS and grow strong.\\pGo! Go onwards!\\nThe CHAMPION is waiting!",
+    "pt": "Você merece todo o crédito\\npor ter chegado até aqui como\\lTreinador de Pokémon.\\pParece mesmo saber o que\\né necessário.\\pSim, o que um Treinador precisa\\né de um coração virtuoso.\\pOs Pokémon tocam o bom coração\\ndos Treinadores e aprendem\\lo certo e o errado.\\pEles tocam o bom coração dos\\nTreinadores e ficam fortes.\\pVá! Siga em frente! O Campeão\\nestá esperando!"
+  },
+  "EverGrandeCity_GlaciasRoom_Text_IntroSpeech": {
+    "en": "Welcome, my name is GLACIA\\nof the ELITE FOUR.\\pI've traveled from afar to HOENN\\nso that I may hone my ice skills.\\pBut all I have seen are challenges by\\nweak TRAINERS and their POKéMON.\\pWhat about you?\\pIt would please me to no end if I could\\ngo all out against you!",
+    "pt": "Boas-vindas. Meu nome é Glacia,\\nda Elite dos Quatro.\\pVim de longe até Hoenn para\\naprimorar as minhas habilidades\\lcom o gelo.\\pMas só vi desafios de Treinadores\\nfracos e seus Pokémon.\\pE você?\\pEu ficaria imensamente feliz se\\npudesse dar tudo de mim contra você!"
+  },
+  "EverGrandeCity_GlaciasRoom_Text_Defeat": {
+    "en": "You and your POKéMON…\\nHow hot your spirits burn!\\pThe all-consuming heat overwhelms.\\pIt's no surprise that my icy skills\\nfailed to harm you.",
+    "pt": "Você e os seus Pokémon… Como\\narde o espírito de vocês!\\pEsse calor que tudo consome\\né avassalador.\\pNão é surpresa que as minhas\\nhabilidades de gelo não\\ltenham te ferido."
+  },
+  "EverGrandeCity_GlaciasRoom_Text_PostBattleSpeech": {
+    "en": "Advance to the next room.\\pAnd there, confirm the truly fearsome\\nside of the POKéMON LEAGUE.",
+    "pt": "Avance para a próxima sala.\\pE lá, conheça o lado verdadeiramente\\ntemível da Liga Pokémon."
+  },
+  "EverGrandeCity_HallOfFame_Text_HereWeHonorLeagueChampions": {
+    "en": "WALLACE: This room…\\pThis is where we keep records of\\nPOKéMON that prevailed through\\lharsh battles.\\pIt is here that the LEAGUE CHAMPIONS\\nare honored.",
+    "pt": "Wallace: Esta sala…\\pÉ aqui que guardamos os registros\\ndos Pokémon que triunfaram em\\lbatalhas duríssimas.\\pÉ aqui que os Campeões da Liga\\nsão homenageados."
+  },
+  "EverGrandeCity_HallOfFame_Text_LetsRecordYouAndYourPartnersNames": {
+    "en": "WALLACE: Come on, let's record your\\nname as a TRAINER who triumphed over\\lthe POKéMON LEAGUE, and the names of\\lthe partners who battled with you.",
+    "pt": "Wallace: Venha, vamos registrar\\no seu nome, como o Treinador\\lque triunfou na Liga Pokémon,\\le o nome dos parceiros que\\lbatalharam com você."
+  },
+  "EverGrandeCity_PhoebesRoom_Text_IntroSpeech": {
+    "en": "Ahahaha!\\pI'm PHOEBE of the ELITE FOUR.\\nI did my training on MT. PYRE.\\pWhile I trained, I gained the ability\\nto commune with GHOST-type POKéMON.\\pYes, the bond I developed with POKéMON\\nis extremely tight.\\pSo, come on, just try and see if you can\\neven inflict damage on my POKéMON!",
+    "pt": "Ahahaha!\\pEu sou Phoebe, da Elite dos Quatro.\\nFiz meu treinamento no Mt. Pyre.\\pEnquanto treinava, ganhei a\\ncapacidade de me comunicar com\\lPokémon do tipo Fantasma.\\pSim, o laço que criei com os\\nPokémon é muito forte.\\pEntão venha, tente ver se\\nconsegue ao menos causar dano\\laos meus Pokémon!"
+  },
+  "EverGrandeCity_PhoebesRoom_Text_Defeat": {
+    "en": "Oh, darn.\\nI've gone and lost.",
+    "pt": "Ah, droga. Acabei perdendo."
+  },
+  "EverGrandeCity_PhoebesRoom_Text_PostBattleSpeech": {
+    "en": "There's a definite bond between you\\nand your POKéMON, too.\\pI didn't recognize it, so it's only\\nnatural that I lost.\\pYup, I'd like to see how far your bond\\nwill carry you.\\pGo ahead, move on to the next room.",
+    "pt": "Também existe um laço claro entre\\nvocê e os seus Pokémon.\\pEu não percebi isso, então é\\nnatural que eu tenha perdido.\\pÉ, quero ver até onde esse\\nlaço vai te levar.\\pPode ir, siga para a próxima sala."
+  },
+  "EverGrandeCity_PokemonCenter_1F_Text_LeagueAfterVictoryRoad": {
+    "en": "The POKéMON LEAGUE is only a short\\ndistance after the VICTORY ROAD.\\pIf you've come this far, what choice\\ndo you have but to keep going?",
+    "pt": "A Liga Pokémon fica bem perto,\\nlogo depois da Victory Road.\\pSe você chegou até aqui, que escolha\\ntem a não ser seguir em frente?"
+  },
+  "EverGrandeCity_PokemonCenter_1F_Text_BelieveInYourPokemon": {
+    "en": "The long and harrowing VICTORY ROAD…\\pIt's like reliving the path one has\\ntraveled in life…\\pBelieve in your POKéMON and give it\\nyour very best!",
+    "pt": "A longa e angustiante Victory Road…\\pÉ como reviver o caminho que a\\ngente trilhou na vida…\\pAcredite nos seus Pokémon e\\ndê o melhor de si!"
+  },
+  "EverGrandeCity_PokemonCenter_1F_Text_ScottHappyForYou": {
+    "en": "SCOTT: {PLAYER}{KUN}, you've clawed your\\nway up to face the POKéMON LEAGUE!\\pI'm happy for you!\\nYou made my cheering worthwhile!\\p{PLAYER}{KUN}, if you were to become\\nthe POKéMON LEAGUE CHAMPION…\\pI'll get in touch with you then.\\pOkay, {PLAYER}{KUN}.\\nGo for greatness!",
+    "pt": "Scott: {PLAYER}{KUN}, você lutou\\nmuito para chegar até aqui e\\lencarar a Liga Pokémon!\\pEstou feliz por você! Valeu\\na pena torcer tanto!\\p{PLAYER}{KUN}, se você chegar a\\nCampeão da Liga Pokémon…\\pEu entro em contato com você.\\pCerto, {PLAYER}{KUN}. Busque\\na grandeza!"
+  },
+  "EverGrandeCity_PokemonLeague_1F_Text_MustHaveAllGymBadges": {
+    "en": "Beyond this point, only those TRAINERS\\nwho have collected all the GYM BADGES\\lare permitted to enter.\\pTRAINER, let us confirm that you have\\nall the GYM BADGES.",
+    "pt": "Daqui em diante, só podem entrar\\nos Treinadores que reuniram todas\\las Insígnias de Ginásio.\\pPermita-nos confirmar se você tem\\ntodas as Insígnias de Ginásio."
+  },
+  "EverGrandeCity_PokemonLeague_1F_Text_HaventObtainedAllBadges": {
+    "en": "You haven't obtained all the BADGES.\\pIf you're bound for the POKéMON\\nLEAGUE, you must return with them.",
+    "pt": "Você ainda não conseguiu\\ntodas as Insígnias.\\pSe o seu destino é a Liga Pokémon,\\nvolte quando estiver com todas."
+  },
+  "EverGrandeCity_PokemonLeague_1F_Text_GoForth": {
+    "en": "TRAINER! Believe in yourself and your\\nPOKéMON, and go forth!",
+    "pt": "Acredite em si e nos seus\\nPokémon e siga em frente!"
+  },
+  "EverGrandeCity_SidneysRoom_Text_IntroSpeech": {
+    "en": "Welcome, challenger!\\nI'm SIDNEY of the ELITE FOUR.\\pI like that look you're giving me.\\nI guess you'll give me a good match.\\lThat's good! Looking real good!\\pAll right! You and me, let's enjoy\\na battle that can only be staged\\lhere in the POKéMON LEAGUE!",
+    "pt": "Que bom que veio me desafiar! Eu\\nsou o Sidney, da Elite dos Quatro.\\pGosto desse seu olhar. Acho que\\nvocê vai me dar uma boa luta.\\lIsso é bom! Muito bom mesmo!\\pMuito bem! Você e eu, vamos curtir\\numa batalha que só pode acontecer\\laqui, na Liga Pokémon!"
+  },
+  "EverGrandeCity_SidneysRoom_Text_Defeat": {
+    "en": "Well, how do you like that? I lost!\\nEh, it was fun, so it doesn't matter.",
+    "pt": "Ora, quem diria? Eu perdi! Ah, foi\\ndivertido, então tanto faz."
+  },
+  "EverGrandeCity_SidneysRoom_Text_PostBattleSpeech": {
+    "en": "Well, listen to what this loser has\\nto say.\\pYou've got what it takes to go far.\\nNow, go on to the next room and enjoy\\lyour next battle!",
+    "pt": "Bom, escute o que este\\nperdedor tem a dizer.\\pVocê tem o que é preciso para ir\\nlonge. Agora siga para a próxima\\lsala e aproveite a próxima batalha!"
+  }
+}

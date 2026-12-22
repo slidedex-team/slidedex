@@ -1,0 +1,10 @@
+{
+  "DesertUnderpass_Text_FoundRootFossil": {
+    "en": "{PLAYER} found the ROOT FOSSIL.",
+    "pt": "{PLAYER} encontrou o Root Fossil."
+  },
+  "DesertUnderpass_Text_FoundClawFossil": {
+    "en": "{PLAYER} found the CLAW FOSSIL.",
+    "pt": "{PLAYER} encontrou o Claw Fossil."
+  }
+}

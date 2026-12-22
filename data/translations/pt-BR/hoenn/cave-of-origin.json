@@ -1,0 +1,26 @@
+{
+  "CaveOfOrigin_B1F_Text_WallaceStory": {
+    "en": "Ah, so you are {PLAYER}{KUN}?\\nI've heard tales of your exploits.\\pMy name is WALLACE.\\pI was once the GYM LEADER of\\nSOOTOPOLIS, but something came up.\\pSo now, I've entrusted my mentor JUAN\\nwith the GYM's operation.\\p… … … … … …\\n… … … … … …\\pGROUDON and KYOGRE, the two POKéMON\\nwreaking havoc here, are considered\\lto be super-ancient POKéMON.\\pBut there aren't just two super-\\nancient POKéMON.\\pThere is one more somewhere.\\pSomewhere, there is a super-\\nancient POKéMON named RAYQUAZA.\\pIt's said that it was RAYQUAZA that\\nbecalmed the two combatants in\\lthe distant past.\\pBut even I have no clue as to\\nRAYQUAZA's whereabouts…",
+    "pt": "Ah, então você é {PLAYER}{KUN}? Ouvi\\nhistórias sobre os seus feitos.\\pMeu nome é Wallace.\\pJá fui o Líder do Ginásio\\nde Sootopolis, mas surgiu\\lum imprevisto.\\pPor isso, confiei o Ginásio\\nao meu mestre, Juan.\\p… … … … … … … … … … … …\\pGroudon e Kyogre, os dois\\nPokémon que estão causando todo\\leste estrago, são considerados\\lPokémon ultra-antigos.\\pMas não existem só dois\\nPokémon ultra-antigos.\\pHá mais um em algum lugar.\\pEm algum lugar existe um Pokémon\\nultra-antigo chamado Rayquaza.\\pDizem que foi Rayquaza quem acalmou\\nos dois rivais num passado distante.\\pMas nem eu tenho ideia do\\nparadeiro de Rayquaza…"
+  },
+  "CaveOfOrigin_B1F_Text_WhereIsRayquaza": {
+    "en": "WALLACE: {PLAYER}{KUN}, do you perhaps\\nknow where RAYQUAZA is now?\\pIf you do, please tell me.",
+    "pt": "Wallace: {PLAYER}{KUN}, por acaso\\nvocê sabe onde Rayquaza está agora?\\pSe souber, por favor, me diga."
+  },
+  "CaveOfOrigin_B1F_Text_ButWereInCaveOfOrigin": {
+    "en": "WALLACE: The CAVE OF ORIGIN?\\pBut that's right here!\\nI need you to do better than that!\\pPlease, I need you to think about\\nwhere RAYQUAZA might be right now.",
+    "pt": "Wallace: Cave of Origin?\\pMas é bem aqui! Preciso que\\nvocê se esforce mais!\\pPor favor, pense em onde Rayquaza\\npode estar agora."
+  },
+  "CaveOfOrigin_B1F_Text_OldLadyDidntMentionThat": {
+    "en": "WALLACE: MT. PYRE?\\pBut when I met the old lady there\\nearlier, she made no mention of it.\\pI very much doubt that the old lady\\nwould try to hide something from me…\\p{PLAYER}{KUN}, could you think about this\\nmore carefully for me?",
+    "pt": "Wallace: Mt. Pyre?\\pMas, quando encontrei a\\nsenhora de lá há pouco, ela\\lnão falou nada disso.\\pDuvido muito que ela tentasse\\nesconder alguma coisa de mim…\\p{PLAYER}{KUN}, você pode pensar\\nnisso com mais calma, por favor?"
+  },
+  "CaveOfOrigin_B1F_Text_CantYouRememberSomehow": {
+    "en": "WALLACE: Huh? You don't remember?\\nHmm… That's a problem…\\pCan't you remember somehow?",
+    "pt": "Wallace: Hã? Não se lembra?\\nHum… Isso é um problema…\\pNão consegue se lembrar de\\nalgum jeito?"
+  },
+  "CaveOfOrigin_B1F_Text_WellHeadToSkyPillar": {
+    "en": "WALLACE: The SKY PILLAR?\\pThat's it!\\nIt must be the SKY PILLAR!\\p{PLAYER}{KUN}, there's not a moment to lose!\\nWe'll head to the SKY PILLAR right away!",
+    "pt": "Wallace: A Sky Pillar?\\pÉ isso! Só pode ser a Sky Pillar!\\p{PLAYER}{KUN}, não há um segundo\\na perder! Vamos agora mesmo\\lpara a Sky Pillar!"
+  }
+}

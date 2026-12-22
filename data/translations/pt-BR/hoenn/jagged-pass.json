@@ -1,0 +1,110 @@
+{
+  "JaggedPass_Text_EricIntro": {
+    "en": "MT. CHIMNEY's JAGGED PASS…\\pNow this is what I've always wanted\\nin a mountain.\\pThis jagged bumpiness…\\nIt rocks my soul!",
+    "pt": "O Jagged Pass do Mt. Chimney…\\pÉ isso que eu sempre quis\\nnuma montanha.\\pEsse terreno todo acidentado…\\nIsso mexe com a minha alma!"
+  },
+  "JaggedPass_Text_EricDefeat": {
+    "en": "Losing left me bitter!",
+    "pt": "Perder me deixou amargurado!"
+  },
+  "JaggedPass_Text_EricPostBattle": {
+    "en": "Yes, I did lose at POKéMON…\\pBut, when it comes to the love of\\nthe mountains, I have you beat!",
+    "pt": "Sim, eu perdi na batalha Pokémon…\\pMas, quando o assunto é amor pelas\\nmontanhas, eu ganho de você!"
+  },
+  "JaggedPass_Text_DianaIntro": {
+    "en": "This place isn't your casual hike.\\nIt's not suited for a picnic.",
+    "pt": "Este lugar não é para uma caminhada\\nqualquer. Não serve para piquenique."
+  },
+  "JaggedPass_Text_DianaDefeat": {
+    "en": "Ohhh, no!\\nThe ground is too bumpy…",
+    "pt": "Ahhh, não! O chão é\\nirregular demais…"
+  },
+  "JaggedPass_Text_DianaPostBattle": {
+    "en": "Did you know?\\pSome people cleverly ride their\\nbicycles up this horribly bumpy pass.",
+    "pt": "Sabia?\\pTem gente habilidosa que sobe\\nde bicicleta por esta trilha\\ltoda esburacada."
+  },
+  "JaggedPass_Text_DianaRegister": {
+    "en": "Will you ever be back in this area?\\nIf you do return, I'd like a rematch.",
+    "pt": "Você ainda vai passar por aqui de\\nnovo? Se voltar, quero uma revanche."
+  },
+  "JaggedPass_Text_DianaRematchIntro": {
+    "en": "Picnics are fun wherever you go.\\nJust like POKéMON!",
+    "pt": "Piquenique é divertido em qualquer\\nlugar. Igual a Pokémon!"
+  },
+  "JaggedPass_Text_DianaRematchDefeat": {
+    "en": "I only lost because the ground is\\ntoo bumpy!",
+    "pt": "Só perdi porque o chão é\\nirregular demais!"
+  },
+  "JaggedPass_Text_DianaPostRematch": {
+    "en": "I'll forget about losing and just\\nenjoy this bumpy hike.",
+    "pt": "Vou esquecer a derrota e só curtir\\nesta trilha cheia de buracos."
+  },
+  "JaggedPass_Text_EthanIntro": {
+    "en": "JAGGED PASS is hard to walk on.\\nIt's a good place for training.",
+    "pt": "É difícil andar no Jagged Pass.\\nÉ um bom lugar para treinar."
+  },
+  "JaggedPass_Text_EthanDefeat": {
+    "en": "It was all over while we were still\\ntrying to find a good footing…",
+    "pt": "Acabou tudo enquanto a gente ainda\\nprocurava um lugar firme para pisar…"
+  },
+  "JaggedPass_Text_EthanPostBattle": {
+    "en": "If I had an ACRO BIKE, I'd be able to\\njump ledges.",
+    "pt": "Se eu tivesse uma Acro Bike,\\nconseguiria pular os desníveis."
+  },
+  "JaggedPass_Text_EthanRegister": {
+    "en": "When I get more used to this bumpiness,\\nI'll be sure to win!\\pCan you register me in your POKéNAV?",
+    "pt": "Quando eu me acostumar mais com este\\nterreno, vou vencer com certeza!\\pVocê me registra no seu PokéNav?"
+  },
+  "JaggedPass_Text_EthanRematchIntro": {
+    "en": "I got used to this bumpiness.\\nI sing while I climb now.",
+    "pt": "Já me acostumei com esses buracos.\\nAgora até canto enquanto subo."
+  },
+  "JaggedPass_Text_EthanRematchDefeat": {
+    "en": "It's still not easy to battle on this\\nbumpy ground…",
+    "pt": "Ainda não é fácil batalhar\\nneste chão esburacado…"
+  },
+  "JaggedPass_Text_EthanPostRematch": {
+    "en": "I should get an ACRO BIKE from RYDEL\\nin MAUVILLE CITY…",
+    "pt": "Eu devia pegar uma Acro Bike com\\no Rydel em Mauville City…"
+  },
+  "JaggedPass_Text_GruntIntro": {
+    "en": "Wah!\\nWhat are you doing here?\\pWhat am I doing in a place like this?\\pWhat business is it of yours?",
+    "pt": "Uah! O que você está fazendo aqui?\\pO que eu estou fazendo num\\nlugar como este?\\pE o que você tem a ver com isso?"
+  },
+  "JaggedPass_Text_GruntDefeat": {
+    "en": "Urrrgh…\\pI should've ducked into our HIDEOUT\\nright away…",
+    "pt": "Urrrgh…\\pEu devia ter me enfiado no nosso\\nEsconderijo logo de cara…"
+  },
+  "JaggedPass_Text_GoWhereverYouWant": {
+    "en": "Okay, oh-kay!\\nI admit it--you're strong!\\pDon't worry about me.\\nGo wherever you want!",
+    "pt": "Tá, tá bom! Eu admito, você é forte!\\pNão se preocupe comigo. Pode\\nir aonde quiser!"
+  },
+  "JaggedPass_Text_BoulderShakingInResponseToEmblem": {
+    "en": "Oh! This boulder is shaking in response\\nto the MAGMA EMBLEM!",
+    "pt": "Ah! Esta rocha está tremendo em\\nresposta ao Magma Emblem!"
+  },
+  "JaggedPass_Text_JulioIntro": {
+    "en": "Aiyeeh! It's awfully scary to shoot\\ndown the mountain in one go!",
+    "pt": "Aiiii! Dá um medo danado descer\\na montanha de uma vez só!"
+  },
+  "JaggedPass_Text_JulioDefeat": {
+    "en": "I feel like I'm falling apart…",
+    "pt": "Sinto que estou desmontando…"
+  },
+  "JaggedPass_Text_JulioPostBattle": {
+    "en": "My bicycle bounced around so much,\\nmy rear end's sore…",
+    "pt": "Minha bicicleta pulou tanto que\\nestou com o traseiro dolorido…"
+  },
+  "JaggedPass_Text_AutumnIntro": {
+    "en": "I climb this hill every day.\\nI have confidence in my strength!",
+    "pt": "Subo esta colina todo dia.\\nConfio na minha força!"
+  },
+  "JaggedPass_Text_AutumnDefeat": {
+    "en": "Hmm…\\nWhat went wrong?",
+    "pt": "Hmm… O que deu errado?"
+  },
+  "JaggedPass_Text_AutumnPostBattle": {
+    "en": "What is that odd rock protrusion\\na little up the hill from here?",
+    "pt": "O que será aquela rocha estranha\\ne saliente um pouco mais acima?"
+  }
+}

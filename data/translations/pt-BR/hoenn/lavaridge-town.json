@@ -1,0 +1,278 @@
+{
+  "LavaridgeTown_Text_MayNiceBadgesTakeThis": {
+    "en": "MAY: {PLAYER}{KUN}! Long time no see!\\pOh? While I visited the hot springs,\\nyou got the LAVARIDGE GYM BADGE.\\pYou must have collected\\ngood POKéMON…\\lNo, I believe you raised some.\\pI guess it would be okay for you to\\nhave this.",
+    "pt": "May: {PLAYER}{KUN}! Quanto tempo!\\pUé? Enquanto eu visitava as fontes\\ntermais, você ganhou a Insígnia\\ldo Ginásio de Lavaridge.\\pVocê deve ter juntado bons\\nPokémon… Não, acho que você\\ltreinou bem os seus.\\pAcho que posso te dar isto."
+  },
+  "LavaridgeTown_Text_MayExplainGoGogglesChallengeDad": {
+    "en": "MAY: With those GO-GOGGLES, you'll\\nhave no trouble getting through the\\ldesert near ROUTE 111.\\pBut, wow, {PLAYER}{KUN}…\\nChallenging GYMS…\\pYou're trying hard because you don't\\nwant to lose to me, I bet!\\p{PLAYER}{KUN}, I think I should challenge\\nyour dad in PETALBURG GYM.\\pSee you again!",
+    "pt": "May: Com esses Go-Goggles, você\\nvai atravessar sem problema o\\ldeserto perto da Route 111.\\pMas, uau, {PLAYER}{KUN}…\\nDesafiar os Ginásios…\\pAposto que você está se esforçando\\nporque não quer perder para mim!\\p{PLAYER}{KUN}, acho que eu\\ndevia desafiar o seu pai no\\lGinásio de Petalburg.\\pAté a próxima!"
+  },
+  "LavaridgeTown_Text_BrendanNiceBadgesTakeThis": {
+    "en": "BRENDAN: {PLAYER}, hey, it's been a while.\\nHow's it going?\\pHmm…\\nThat's a decent collection of BADGES.\\pAll right, then.\\nYou may as well have this.",
+    "pt": "Brendan: {PLAYER}, ei, quanto\\ntempo. Tudo bem?\\pHum… Até que é uma boa coleção\\nde Insígnias.\\pCerto, então. Pode ficar com isto."
+  },
+  "LavaridgeTown_Text_BrendanExplainGoGogglesChallengeDad": {
+    "en": "BRENDAN: Keep those with you if you're\\nplanning on going into that desert near\\lROUTE 111.\\pThere should be some POKéMON that\\nare exclusively desert-dwellers.\\lYou might look around for those.\\pAs for me…\\nI'm considering challenging NORMAN,\\lthe GYM LEADER of PETALBURG.\\pUnlike you, {PLAYER}, your dad looks like\\nhe really is tough.\\pSee you around!",
+    "pt": "Brendan: Leve isso com você\\nse for entrar naquele deserto\\lperto da Route 111.\\pDeve ter uns Pokémon que só vivem\\nno deserto. Vale a pena procurar.\\pQuanto a mim… Estou pensando\\nem desafiar o Norman, o Líder\\ldo Ginásio de Petalburg.\\pDiferente de você, {PLAYER}, o seu\\npai parece forte de verdade.\\pA gente se vê!"
+  },
+  "LavaridgeTown_Text_HaveEggWillYouTakeIt": {
+    "en": "I have here an EGG.\\pI'd hoped to hatch it by covering it in\\nhot sand by the hot springs.\\lBut that doesn't seem to be enough…\\pI've heard it would be best if it were\\nkept together with POKéMON and\\lcarried about.\\pYou are a TRAINER, yes?\\nAnd your POKéMON radiate vitality.\\pSo, what say you?\\nWill you take this EGG to hatch?",
+    "pt": "Tenho aqui um ovo.\\pEu queria chocá-lo cobrindo-o\\ncom areia quente, perto das\\lfontes termais. Mas parece\\lque isso não basta…\\pOuvi dizer que o melhor é deixá-lo\\njunto com Pokémon e levá-lo por aí.\\pVocê treina Pokémon, não é? E os\\nseus Pokémon irradiam vitalidade.\\pEntão, o que me diz? Quer levar\\neste ovo para chocar?"
+  },
+  "LavaridgeTown_Text_HopeYoullWalkPlentyWithEgg": {
+    "en": "Good! I hope you'll walk plenty with\\nthis here EGG!",
+    "pt": "Que bom! Espero que você caminhe\\nbastante com este ovo!"
+  },
+  "LavaridgeTown_Text_ReceivedTheEgg": {
+    "en": "{PLAYER} received the EGG.",
+    "pt": "{PLAYER} recebeu o ovo."
+  },
+  "LavaridgeTown_Text_NoRoomForThisEgg": {
+    "en": "Oh? You've too many POKéMON.\\nThere's no room for this EGG…",
+    "pt": "Oh? Você tem Pokémon demais. Não\\nhá espaço para este ovo…"
+  },
+  "LavaridgeTown_Text_AsYouWishThen": {
+    "en": "As you wish, then…\\pIf you have a change of heart about\\nhatching this EGG, I will be here.",
+    "pt": "Como quiser, então…\\pSe mudar de ideia sobre chocar\\neste ovo, eu vou estar aqui."
+  },
+  "LavaridgeTown_Text_EverySoOftenEggFoundAtDayCare": {
+    "en": "Every so often, an EGG will be found at\\nthe POKéMON DAY CARE.\\pOr at least that's how the rumor goes.",
+    "pt": "De vez em quando, aparece um\\novo na Pokémon Day Care.\\pPelo menos é o que dizem por aí."
+  },
+  "LavaridgeTown_Text_HotSpringsNeverRunDry": {
+    "en": "We draw as much hot water as we need,\\nand yet the hot springs never run dry.\\pIsn't it magical?\\pThese hot springs appear near active\\nvolcanoes. Veins of water under the\\lground are heated by magma to well up\\las hot springs.",
+    "pt": "A gente tira quanta água quente\\nprecisar, e mesmo assim as fontes\\ltermais nunca secam.\\pNão é mágico?\\pEstas fontes termais surgem perto\\nde vulcões ativos. O magma aquece\\los veios de água do subsolo, e\\lela brota como fonte termal."
+  },
+  "LavaridgeTown_Text_PokemonNippedBackside": {
+    "en": "Being buried in this hot sand is…\\nSigh…\\pSo warm and heavenly…\\pEh? Gyaah! Ouch!\\pA POKéMON nipped my backside!",
+    "pt": "Ficar enterrado nesta areia\\nquente é… Aah…\\pTão quentinho e divino…\\pHein? Gyaah! Ai!\\pUm Pokémon mordeu o meu traseiro!"
+  },
+  "LavaridgeTown_Text_OhYouLikeHotSprings": {
+    "en": "Oh, you like hot springs, do you?\\pThat's surprising for one as young\\nas you.",
+    "pt": "Ah, você gosta de fontes termais?\\pQue surpresa, com a sua pouca idade."
+  },
+  "LavaridgeTown_Text_BatheInHotSpringsEveryDay": {
+    "en": "I bathe in the hot springs every day.\\pI want to become a beautiful and strong\\nGYM LEADER like FLANNERY.",
+    "pt": "Eu tomo banho nas fontes\\ntermais todo dia.\\pQuero ser uma Líder de Ginásio\\nlinda e forte como a Flannery."
+  },
+  "LavaridgeTown_Text_IfPokemonInHotSprings": {
+    "en": "If people put POKéMON in hot springs,\\nit might be seriously strange.\\pWhy, it might be an electric bath, or\\na bubble bath, or even a lava bath…",
+    "pt": "Se a gente colocasse Pokémon\\nnas fontes termais, ia ficar\\lbem estranho.\\pOra, podia virar um banho\\nelétrico, um banho de espuma\\lou até um banho de lava…"
+  },
+  "LavaridgeTown_Text_HotSpringsClaims": {
+    "en": "They're claiming that these hot springs\\nare good for calming nervous tension,\\lrelieving aching muscles, solving\\lromantic problems, and attracting\\lmoney…",
+    "pt": "Dizem que estas fontes termais são\\nboas para acalmar os nervos, aliviar\\ldores musculares, resolver problemas\\ldo coração e atrair dinheiro…"
+  },
+  "LavaridgeTown_Text_TownSign": {
+    "en": "LAVARIDGE TOWN\\p“POKéMON CENTER HOT SPRINGS\\nAn excellent place for relaxing!”",
+    "pt": "Lavaridge Town\\p\"Fontes termais do Centro Pokémon.\\nUm ótimo lugar para relaxar!\""
+  },
+  "LavaridgeTown_Text_GymSign": {
+    "en": "LAVARIDGE TOWN POKéMON GYM\\nLEADER: FLANNERY\\l“One with a fiery passion that burns!”",
+    "pt": "Ginásio Pokémon de Lavaridge Town\\nLíder: Flannery\\l\"A dona de uma paixão ardente!\""
+  },
+  "LavaridgeTown_Text_HerbShopSign": {
+    "en": "POKéMON HERB SHOP\\n“Bitter taste--better cure!”",
+    "pt": "Loja de ervas Pokémon\\n\"Gosto amargo, cura melhor!\""
+  },
+  "LavaridgeTown_Gym_1F_Text_GymGuideAdvice": {
+    "en": "Hey, how's it going, CHAMPION-\\nbound {PLAYER}?\\pLAVARIDGE's GYM LEADER FLANNERY\\nuses FIRE-type POKéMON.\\pHer passion for POKéMON burns stronger\\nand hotter than a volcano.\\pDon't get too close to her--you'll burn!\\nHose her down with water and then\\lgo for it!",
+    "pt": "E aí, tudo bem, {PLAYER}, rumo\\nao título de Campeão?\\pA Líder do Ginásio de Lavaridge,\\nFlannery, usa Pokémon do tipo Fogo.\\pA paixão dela por Pokémon arde mais\\nforte e mais quente que um vulcão.\\pNão chegue muito perto, senão\\nvocê se queima! Jogue água\\lnela e vai com tudo!"
+  },
+  "LavaridgeTown_Gym_1F_Text_GymGuidePostVictory": {
+    "en": "Yow! That was a scorching-hot battle!",
+    "pt": "Uau! Essa batalha foi escaldante!"
+  },
+  "LavaridgeTown_Gym_1F_Text_ColeIntro": {
+    "en": "Owowowowow!\\nYikes, it's hot!",
+    "pt": "Aiaiaiaiai! Nossa, que quente!"
+  },
+  "LavaridgeTown_Gym_1F_Text_ColeDefeat": {
+    "en": "I'm blinded by sweat in my eyes…",
+    "pt": "O suor está me cegando…"
+  },
+  "LavaridgeTown_Gym_1F_Text_ColePostBattle": {
+    "en": "Being buried in hot sand promotes\\ncirculation.\\pIt's effective for healing pain in\\nyour joints.",
+    "pt": "Ficar enterrado na areia quente\\nmelhora a circulação.\\pÉ ótimo para aliviar dor nas juntas."
+  },
+  "LavaridgeTown_Gym_1F_Text_AxleIntro": {
+    "en": "I'm trying to relieve my stress.\\nDon't come along and stress me out!",
+    "pt": "Estou tentando aliviar o estresse.\\nNão venha me estressar!"
+  },
+  "LavaridgeTown_Gym_1F_Text_AxleDefeat": {
+    "en": "I hope FLANNERY flames you good!",
+    "pt": "Espero que a Flannery te\\ntorre direitinho!"
+  },
+  "LavaridgeTown_Gym_1F_Text_AxlePostBattle": {
+    "en": "Haaah… Whew…\\pIf you spend too much time buried in\\nhot sand, it tuckers you out…",
+    "pt": "Haaah… Ufa…\\pFicar tempo demais enterrado\\nna areia quente cansa…"
+  },
+  "LavaridgeTown_Gym_B1F_Text_KeeganIntro": {
+    "en": "You must be getting tired by now.\\nYou'd like to rest in the hot sand,\\lwouldn't you?\\pBut you should know that maintaining\\nyour willpower is an important ability\\lfor all TRAINERS.",
+    "pt": "A essa altura, o cansaço já deve\\nter batido. Deu vontade de descansar\\lna areia quente, não deu?\\pMas saiba que manter a força de\\nvontade é uma habilidade importante\\lpara todo Treinador."
+  },
+  "LavaridgeTown_Gym_B1F_Text_KeeganDefeat": {
+    "en": "Play with fire, and be burned…",
+    "pt": "Quem brinca com fogo se queima…"
+  },
+  "LavaridgeTown_Gym_B1F_Text_KeeganPostBattle": {
+    "en": "Your skill is real…\\nBut our LEADER FLANNERY is strong.\\pIf you don't watch yourself, you'll be\\nburned seriously.",
+    "pt": "Sua habilidade é de verdade… Mas a\\nnossa Líder, Flannery, é forte.\\pSe não tomar cuidado, você\\nvai se queimar feio."
+  },
+  "LavaridgeTown_Gym_1F_Text_GeraldIntro": {
+    "en": "Can your POKéMON withstand\\n392-degree heat?",
+    "pt": "Seus Pokémon aguentam um\\ncalor de 200 graus?"
+  },
+  "LavaridgeTown_Gym_1F_Text_GeraldDefeat": {
+    "en": "It didn't burn hotly enough…",
+    "pt": "Não queimou forte o bastante…"
+  },
+  "LavaridgeTown_Gym_1F_Text_GeraldPostBattle": {
+    "en": "The temperature of magma is\\n392 degrees.\\pYour POKéMON beat me, so they should\\neasily survive in magma.",
+    "pt": "A temperatura do magma é\\nde 200 graus.\\pSeus Pokémon me venceram, então\\ndevem sobreviver fácil no magma."
+  },
+  "LavaridgeTown_Gym_1F_Text_DanielleIntro": {
+    "en": "Um…\\nOkay, I'll battle with you.",
+    "pt": "Hum… Tá bom, eu batalho com você."
+  },
+  "LavaridgeTown_Gym_1F_Text_DanielleDefeat": {
+    "en": "Oh, but you're too strong.",
+    "pt": "Ah, mas você é forte demais."
+  },
+  "LavaridgeTown_Gym_1F_Text_DaniellePostBattle": {
+    "en": "I'm going to be a pretty and strong\\nTRAINER just like FLANNERY.",
+    "pt": "Vou ser uma Treinadora bonita e\\nforte igualzinha à Flannery."
+  },
+  "LavaridgeTown_Gym_B1F_Text_JaceIntro": {
+    "en": "Come on, get with it!\\nLet's go before my feelings cool!",
+    "pt": "Vamos, se anime! Vamos logo antes\\nque meu entusiasmo esfrie!"
+  },
+  "LavaridgeTown_Gym_B1F_Text_JaceDefeat": {
+    "en": "It's so hot, and yet my heart is\\nclutched by ice…",
+    "pt": "Está tão quente, e mesmo assim meu\\ncoração está tomado pelo gelo…"
+  },
+  "LavaridgeTown_Gym_B1F_Text_JacePostBattle": {
+    "en": "The way the battling spirit burns\\nwithin you, you may stand a chance\\lagainst our LEADER.",
+    "pt": "Do jeito que o espírito de batalha\\narde em você, talvez você tenha\\lchance contra a nossa Líder."
+  },
+  "LavaridgeTown_Gym_B1F_Text_JeffIntro": {
+    "en": "See how the flames blaze wildly?\\nThey flare in anticipation of my win!",
+    "pt": "Está vendo como as chamas ardem\\ndescontroladas? Elas se agitam já\\lesperando a minha vitória!"
+  },
+  "LavaridgeTown_Gym_B1F_Text_JeffDefeat": {
+    "en": "Something didn't go right.",
+    "pt": "Alguma coisa deu errado."
+  },
+  "LavaridgeTown_Gym_B1F_Text_JeffPostBattle": {
+    "en": "Well, so what? I say so what?\\nI can walk on hot coals barefoot!\\p…Don't even think about trying it!",
+    "pt": "E daí? Eu digo: e daí? Eu consigo\\nandar descalço em brasas!\\p…Nem pense em tentar!"
+  },
+  "LavaridgeTown_Gym_B1F_Text_EliIntro": {
+    "en": "As much as I love mountains,\\nI especially love volcanoes.",
+    "pt": "Por mais que eu ame montanhas,\\namo principalmente vulcões."
+  },
+  "LavaridgeTown_Gym_B1F_Text_EliDefeat": {
+    "en": "Well, it seems to me I lost without\\never being in control.",
+    "pt": "Bom, parece que perdi sem\\nnunca ter o controle."
+  },
+  "LavaridgeTown_Gym_B1F_Text_EliPostBattle": {
+    "en": "I stay here because I became a fan\\nof FLANNERY's power.\\pHehehehe.",
+    "pt": "Eu fico aqui porque virei fã\\ndo poder da Flannery.\\pHehehehe."
+  },
+  "LavaridgeTown_Gym_1F_Text_FlanneryIntro": {
+    "en": "Welcome… No, wait.\\pPuny TRAINER, how good to see you've\\nmade it here!\\pI have been entrusted with the…\\nNo, wait.\\pI am FLANNERY, and I'm the GYM\\nLEADER here!\\pUh…\\nDare not underestimate me, though\\lI have been LEADER only a short time!\\pWith skills inherited from my grand-\\nfather, I shall, uh…demonstrate the\\lhot moves we have honed on this land!",
+    "pt": "Boas-vindas… Não, espera.\\pReles Treinador, que bom ver\\nque você chegou até aqui!\\pFui encarregada de… Não, espera.\\pEu sou a Flannery, e sou a\\nLíder deste Ginásio!\\pHã… Não ouse me subestimar, mesmo\\nque eu seja Líder há pouco tempo!\\pCom as habilidades herdadas do\\nmeu avô, eu vou, hã… demonstrar\\los golpes ardentes que\\laprimoramos nesta terra!"
+  },
+  "LavaridgeTown_Gym_1F_Text_FlanneryDefeat": {
+    "en": "Oh…\\nI guess I was trying too hard…\\pI… I've only recently become\\na GYM LEADER.\\pI tried too hard to be someone\\nI'm not.\\pI have to do things my natural way. If\\nI don't, my POKéMON will be confused.\\pThanks for teaching me that.\\nFor that, you deserve this.",
+    "pt": "Ah… Acho que eu estava me\\nesforçando demais…\\pEu… Eu virei Líder de Ginásio\\nhá pouco tempo.\\pTentei demais ser alguém\\nque eu não sou.\\pPreciso fazer as coisas do meu\\njeito. Senão, os meus Pokémon\\lvão ficar confusos.\\pObrigada por me ensinar isso.\\nPor isso, você merece isto."
+  },
+  "LavaridgeTown_Gym_1F_Text_ReceivedHeatBadge": {
+    "en": "{PLAYER} received the HEAT BADGE\\nfrom FLANNERY.",
+    "pt": "{PLAYER} recebeu a Heat\\nBadge da Flannery."
+  },
+  "LavaridgeTown_Gym_1F_Text_ExplainHeatBadgeTakeThis": {
+    "en": "If you have a HEAT BADGE, all POKéMON\\nup to Level 50, even those you get in\\ltrades from other people, will obey\\lyou completely.\\pAnd, it lets POKéMON use the HM move\\nSTRENGTH outside of battle.\\pThis is a token of my appreciation.\\nDon't be shy about taking it!",
+    "pt": "Com a Heat Badge, todos os Pokémon\\naté o nível 50, até os recebidos\\lem trocas com outras pessoas, vão\\lte obedecer completamente.\\pE ela permite que os Pokémon\\nusem o golpe de HM Strength\\lfora de batalha.\\pIsto é uma prova da minha gratidão.\\nNão tenha vergonha de aceitar!"
+  },
+  "LavaridgeTown_Gym_1F_Text_ExplainOverheat": {
+    "en": "That TM50 contains OVERHEAT.\\pThat move inflicts serious damage on\\nthe opponent.\\pBut it also sharply cuts the SP. ATK\\nof the POKéMON using it. It might not\\lbe suitable for longer battles.",
+    "pt": "Essa TM50 contém Overheat.\\pEsse golpe causa um dano\\nsério no oponente.\\pMas também diminui muito o At. Esp.\\ndo Pokémon que o usa. Talvez não\\lseja bom para batalhas longas."
+  },
+  "LavaridgeTown_Gym_1F_Text_RegisteredFlannery": {
+    "en": "Registered GYM LEADER FLANNERY\\nin the POKéNAV.",
+    "pt": "A Líder de Ginásio Flannery foi\\nregistrada no PokéNav."
+  },
+  "LavaridgeTown_Gym_1F_Text_FlanneryPostBattle": {
+    "en": "Your power reminds me of someone…\\pOh! I know! You battle like NORMAN,\\nthe GYM LEADER of PETALBURG.",
+    "pt": "Seu poder me lembra alguém…\\pAh! Já sei! Você batalha\\ncomo o Norman, o Líder do\\lGinásio de Petalburg."
+  },
+  "LavaridgeTown_Gym_1F_Text_GymStatue": {
+    "en": "LAVARIDGE TOWN POKéMON GYM",
+    "pt": "Ginásio Pokémon de Lavaridge Town"
+  },
+  "LavaridgeTown_Gym_1F_Text_GymStatueCertified": {
+    "en": "LAVARIDGE TOWN POKéMON GYM\\pFLANNERY'S CERTIFIED TRAINERS:\\n{PLAYER}",
+    "pt": "Ginásio Pokémon de Lavaridge Town\\pTreinadores certificados\\npela Flannery:\\l{PLAYER}"
+  },
+  "LavaridgeTown_Gym_1F_Text_FlanneryPreRematch": {
+    "en": "FLANNERY: Losing a battle isn't going\\nto deflate me.\\pI love POKéMON.\\nI love to battle.\\lAnd… I love this GYM!\\pLet's exchange superhot moves\\nin another battle!",
+    "pt": "Flannery: Perder uma batalha\\nnão vai me desanimar.\\pEu amo Pokémon. Amo batalhar.\\nE… amo este Ginásio!\\pVamos trocar golpes superquentes\\nem outra batalha!"
+  },
+  "LavaridgeTown_Gym_1F_Text_FlanneryRematchDefeat": {
+    "en": "Whew!\\nOn the verge of eruption!",
+    "pt": "Ufa! À beira da erupção!"
+  },
+  "LavaridgeTown_Gym_1F_Text_FlanneryPostRematch": {
+    "en": "FLANNERY: I lost the match,\\nbut I'm completely satisfied.\\pIt's not often I get to enjoy a battle\\nthis heated.\\pLet's have another one like this\\nagain sometime!",
+    "pt": "Flannery: Perdi a partida, mas\\nestou completamente satisfeita.\\pNão é sempre que consigo curtir\\numa batalha tão quente.\\pVamos ter outra assim qualquer hora!"
+  },
+  "LavaridgeTown_Gym_1F_Text_FlanneryRematchNeedTwoMons": {
+    "en": "FLANNERY: Losing a battle isn't going\\nto deflate me.\\pI love POKéMON.\\nI love to battle.\\lAnd… I love this GYM!\\pLet's exchange superhot moves\\nin another battle!\\pOh, wait. Do you only have one POKéMON\\nthat can battle?\\pI hate to say this, but when you come\\nsee me, bring at least two POKéMON.",
+    "pt": "Flannery: Perder uma batalha\\nnão vai me desanimar.\\pEu amo Pokémon. Amo batalhar.\\nE… amo este Ginásio!\\pVamos trocar golpes superquentes\\nem outra batalha!\\pAh, espere. Você só tem um\\nPokémon que pode batalhar?\\pDetesto dizer isto, mas,\\nquando vier me ver, traga pelo\\lmenos dois Pokémon."
+  },
+  "LavaridgeTown_HerbShop_Text_WelcomeToHerbShop": {
+    "en": "Welcome to the HERB SHOP, home of\\neffective and inexpensive medicine!",
+    "pt": "Boas-vindas à loja de ervas, a casa\\ndos remédios bons e baratos!"
+  },
+  "LavaridgeTown_HerbShop_Text_YouveComeToLookAtHerbalMedicine": {
+    "en": "You've come to look at herbal medicine\\nin LAVARIDGE?\\pThat's rather commendable.\\pI like you! Take this!",
+    "pt": "Você veio conhecer as ervas\\nmedicinais de Lavaridge?\\pIsso é admirável.\\pGostei de você! Leve isto!"
+  },
+  "LavaridgeTown_HerbShop_Text_ExplainCharcoal": {
+    "en": "That CHARCOAL I gave you, it's used\\nfor making herbal medicine.\\pIt also does wonders when held by\\na POKéMON.\\pIt intensifies the power of FIRE-type\\nmoves.",
+    "pt": "Esse Charcoal que eu te dei é usado\\npara fazer remédio de ervas.\\pEle também faz maravilhas quando\\num Pokémon o segura.\\pAumenta o poder dos golpes\\ndo tipo Fogo."
+  },
+  "LavaridgeTown_HerbShop_Text_HerbalMedicineWorksButMonWillDislike": {
+    "en": "Herbal medicine works impressively well.\\nBut your POKéMON will dislike you for it.\\lIt must be horribly bitter!",
+    "pt": "O remédio de ervas funciona que\\né uma beleza. Mas o seu Pokémon\\lvai ficar chateado com você.\\lDeve ser amargo demais!"
+  },
+  "LavaridgeTown_House_Text_WifeWarmingEggInHotSprings": {
+    "en": "My wife's warming an EGG in the hot\\nsprings. This is what she told me.\\pShe left two POKéMON with the DAY CARE.\\nAnd they discovered that EGG!",
+    "pt": "A minha esposa está aquecendo\\num ovo nas fontes termais. Foi\\lo que ela me contou.\\pEla deixou dois Pokémon na Day\\nCare. E eles acharam aquele ovo!"
+  },
+  "LavaridgeTown_House_Text_Zigzagoon": {
+    "en": "ZIGZAGOON: Pshoo!",
+    "pt": "Zigzagoon: Pshoo!"
+  },
+  "LavaridgeTown_Mart_Text_XSpeedFirstStrike": {
+    "en": "Use X SPEED to add to a POKéMON's\\nSPEED in battle.\\pThat will help it get in the first\\nstrike--a decided advantage!",
+    "pt": "Use X Speed para aumentar a\\nVelocidade de um Pokémon em batalha.\\pIsso ajuda a atacar primeiro, o\\nque é uma bela vantagem!"
+  },
+  "LavaridgeTown_Mart_Text_LocalSpecialtyOnMtChimney": {
+    "en": "On MT. CHIMNEY's peak, there's a local\\nspecialty that you can buy only there.\\pGive it to a POKéMON--it will be elated.",
+    "pt": "No pico do Mt. Chimney, vendem\\numa especialidade local que\\lsó existe lá.\\pDê a um Pokémon e ele vai\\nficar radiante."
+  },
+  "LavaridgeTown_PokemonCenter_1F_Text_TrainersPokemonSpendTimeTogether": {
+    "en": "I think POKéMON get closer to their\\nTRAINERS if they spend time together.\\pThe longer the better.\\nThat's what I think.",
+    "pt": "Acho que os Pokémon ficam mais\\npróximos do Treinador quando\\lpassam tempo juntos.\\pQuanto mais tempo, melhor.\\nÉ o que eu acho."
+  },
+  "LavaridgeTown_PokemonCenter_1F_Text_HotSpringCanInvigorate": {
+    "en": "It's sort of magical how just sitting\\nin a hot-spring pool can invigorate.\\pI wish I could let my POKéMON\\nsoak, too.",
+    "pt": "É meio mágico como só ficar\\nsentado numa fonte termal\\lrenova as energias.\\pQueria poder deixar os meus\\nPokémon entrarem também."
+  },
+  "LavaridgeTown_PokemonCenter_1F_Text_TrainersShouldRestToo": {
+    "en": "Hohoho! Hey, kid, you can reach\\nthe hot springs from here.\\pIf POKéMON are getting rest, so too\\nshould their TRAINERS.",
+    "pt": "Hohoho! Ei, dá para chegar às\\nfontes termais por aqui.\\pSe os Pokémon descansam, os\\nTreinadores também deviam descansar."
+  }
+}
