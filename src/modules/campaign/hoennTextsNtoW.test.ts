@@ -29,6 +29,7 @@ const FILES = [
   "battle-tower",
   "berries",
   "berry-blender",
+  "braille",
   "centro-pokemon",
   "concursos-apresentacoes",
   "concursos-resultados",
@@ -107,6 +108,9 @@ test("textos de Hoenn, mapas de N a W e comuns: os mesmos rótulos e o mesmo ing
   const into: CampaignScripts = { scripts: {}, texts: {}, next: {} };
   for (const file of [...maps, "event_scripts.s", ...common]) {
     if (existsSync(path.join(data, file))) parseScriptFile(readFileSync(path.join(data, file), "utf8"), into);
+  }
+  for (const match of readFileSync(path.join(data, "text", "braille.inc"), "utf8").matchAll(/^(\w+)::?\s*(?:brailleformat [^\n]*\s*)?((?:\.braille "[^"]*"\s*)+)/gm)) {
+    into.texts[match[1]!] = [...match[2]!.matchAll(/"([^"]*)"/g)].map((line) => line[1]!).join("").replace(/\$$/, "");
   }
   const labels = new Set(entries.map((entry) => entry.label));
   assert.equal(labels.size, entries.length, "rótulo em dois arquivos");
