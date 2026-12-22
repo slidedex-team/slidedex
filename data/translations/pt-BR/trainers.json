@@ -1537,11 +1537,11 @@
   },
   "emerald.MauvilleCity_Gym_Text_KirkPostBattle": {
     "en": "POKéMON and rock, it's all about heart, whoa-yeah!",
-    "pt": "Pokémon e rock, é tudo questão de coração, uou-yeah!"
+    "pt": "Pokémon e rock, os dois vêm do coração, uou-yeah!"
   },
   "emerald.MauvilleCity_Gym_Text_ShawnIntro": {
     "en": "I trained under WATTSON! There ain't no way I'll lose easily!",
-    "pt": "Eu treinei com o Wattson! Não tem como eu perder fácil!"
+    "pt": "Eu treinei com o Wattson! Não vou perder tão fácil!"
   },
   "emerald.MauvilleCity_Gym_Text_ShawnDefeat": {
     "en": "Unplugged and turned off…",
@@ -1549,7 +1549,7 @@
   },
   "emerald.MauvilleCity_Gym_Text_ShawnPostBattle": {
     "en": "WATTSON, our GYM LEADER, has been around for a long, long time.\nHe was battling even before your daddy was born, that tough coot.",
-    "pt": "O Wattson, nosso Líder de Ginásio, está por aí há muito, muito tempo.\nEle já batalhava antes do seu pai nascer, aquele velho durão."
+    "pt": "O Wattson, nosso Líder de Ginásio, está na ativa há muito, muito tempo.\nEle já batalhava antes de o seu pai nascer, aquele velho durão."
   },
   "emerald.LavaridgeTown_Gym_1F_Text_ColeIntro": {
     "en": "Owowowowow! Yikes, it's hot!",
@@ -1633,7 +1633,7 @@
   },
   "emerald.MossdeepCity_Gym_Text_VirgilPostBattle": {
     "en": "If there are prodigies in the world, then our GYM LEADERS are them!\nHowever, you may be even more talented than them…",
-    "pt": "Se existem prodígios neste mundo, são os nossos Líderes de Ginásio!\nMas talvez você seja ainda mais talentoso que eles…"
+    "pt": "Se existem prodígios neste mundo, são os nossos Líderes de Ginásio!\nMas talvez você tenha ainda mais talento que eles…"
   },
   "emerald.MossdeepCity_Gym_Text_BlakeIntro": {
     "en": "Fufufufu… Watch me levitate a POKé BALL telekinetically!\nWrooooooooaaaar! … … … … … … …\nSometimes, I'm out of sync…",
@@ -1649,7 +1649,7 @@
   },
   "emerald.MossdeepCity_Gym_Text_HannahIntro": {
     "en": "When you lose to me, don't be too hard on yourself.\nIt's not that you're weak--I'm just too strong!",
-    "pt": "Quando perder para mim, não seja muito duro consigo mesmo.\nNão é que você seja fraco… eu é que sou forte demais!"
+    "pt": "Quando perder para mim, não se cobre demais.\nNão é que te falte força… eu é que sou forte demais!"
   },
   "emerald.MossdeepCity_Gym_Text_HannahDefeat": {
     "en": "You're just too strong!",
@@ -1761,11 +1761,11 @@
   },
   "emerald.MauvilleCity_Gym_Text_WattsonDefeat": {
     "en": "Wahahahah! Fine, I lost!\nYou ended up giving me a thrill! Take this BADGE!",
-    "pt": "Wahahahah! Tudo bem, eu perdi!\nNo fim você me deu uma emoção! Pegue esta Insígnia!"
+    "pt": "Wahahahah! Tudo bem, eu perdi!\nNo fim, você me fez vibrar! Pegue esta Insígnia!"
   },
   "emerald.MauvilleCity_Gym_Text_WattsonPostBattle": {
     "en": "I swell with optimism, seeing a promising young TRAINER like you!",
-    "pt": "Eu me encho de otimismo ao ver um jovem Treinador promissor como você!"
+    "pt": "Eu me encho de otimismo ao ver alguém tão jovem e promissor como você!"
   },
   "emerald.LavaridgeTown_Gym_1F_Text_FlanneryIntro": {
     "en": "Welcome… No, wait.\nPuny TRAINER, how good to see you've made it here!\nI have been entrusted with the… No, wait.\nI am FLANNERY, and I'm the GYM LEADER here!\nUh… Dare not underestimate me, though I have been LEADER only a short time!\nWith skills inherited from my grand- father, I shall, uh…demonstrate the hot moves we have honed on this land!",
@@ -1805,7 +1805,7 @@
   },
   "emerald.MossdeepCity_Gym_Text_TateAndLizaIntro": {
     "en": "TATE: Hehehe… Were you surprised?\nLIZA: Fufufu… Were you surprised?\nTATE: That there are two GYM LEADERS? LIZA: That there are two GYM LEADERS?\nTATE: We're twins! LIZA: We're twins!\nTATE: We don't need to talk because… LIZA: We can each determine what…\nTATE: The other is thinking… LIZA: All in our minds!\nTATE: This combination of ours… LIZA: Can you beat it?",
-    "pt": "Tate: Hehehe… Ficou surpreso?\nLiza: Fufufu… Ficou surpreso?\nTate: Por haver dois Líderes de Ginásio? Liza: Por haver dois Líderes de Ginásio?\nTate: Somos gêmeos! Liza: Somos gêmeos!\nTate: Não precisamos falar porque… Liza: Cada um consegue saber o que…\nTate: O outro está pensando… Liza: Tudo na nossa mente!\nTate: Esta nossa combinação… Liza: Você consegue vencê-la?"
+    "pt": "Tate: Hehehe… Que surpresa, né?\nLiza: Fufufu… Que surpresa, né?\nTate: Dois Líderes de Ginásio? Liza: Dois Líderes de Ginásio?\nTate: Somos gêmeos! Liza: Somos gêmeos!\nTate: Não precisamos falar porque… Liza: Cada um consegue saber o que…\nTate: O outro está pensando… Liza: Tudo na nossa mente!\nTate: Esta nossa combinação… Liza: Você consegue vencê-la?"
   },
   "emerald.MossdeepCity_Gym_Text_TateAndLizaDefeat": {
     "en": "TATE: What?! Our combination… LIZA: Was shattered!\nTATE: It can't be helped. You've won… LIZA: So, in recognition, take this.",
@@ -1813,7 +1813,7 @@
   },
   "emerald.MossdeepCity_Gym_Text_TateAndLizaNeedTwoMons": {
     "en": "TATE: Hehehe… Were you surprised?\nLIZA: That there are two GYM LEADERS?\nTATE: Oops, you have only one… LIZA: POKéMON that can battle.\nTATE: We can't battle that way!\nLIZA: If you want to challenge us, bring some more POKéMON.",
-    "pt": "Tate: Hehehe… Ficou surpreso?\nLiza: Por haver dois Líderes de Ginásio?\nTate: Opa, você só tem um… Liza: Pokémon que pode batalhar.\nTate: Assim não dá para batalhar!\nLiza: Se quiser nos desafiar, traga mais Pokémon."
+    "pt": "Tate: Hehehe… Que surpresa, né?\nLiza: Dois Líderes de Ginásio?\nTate: Opa, você só tem um… Liza: Pokémon que pode batalhar.\nTate: Assim não dá para batalhar!\nLiza: Se quiser nos desafiar, traga mais Pokémon."
   },
   "emerald.MossdeepCity_Gym_Text_TateAndLizaPostBattle": {
     "en": "TATE: Looks like the bond between you and your POKéMON is far stronger than the bond that we share as twins.\nLIZA: You will become even stronger! We've battled you, so we know.",
@@ -2061,7 +2061,7 @@
   },
   "emerald.MossdeepCity_Gym_Text_CliffordIntro": {
     "en": "I may be past my prime, but I suggest you not patronize me.",
-    "pt": "Posso já ter passado do meu auge, mas sugiro que não me trate com condescendência."
+    "pt": "Posso já ter passado do meu auge, mas sugiro que não me subestime por isso."
   },
   "emerald.MossdeepCity_Gym_Text_CliffordDefeat": {
     "en": "Ah, you overflow with the power of youth!",
@@ -2081,7 +2081,7 @@
   },
   "emerald.MossdeepCity_Gym_Text_NicholasPostBattle": {
     "en": "All right! I think I'll develop a special invincible POKéMON power next.",
-    "pt": "Muito bem! Acho que vou desenvolver um poder Pokémon especial e invencível na próxima."
+    "pt": "Muito bem! Acho que agora vou desenvolver um poder Pokémon especial e invencível."
   },
   "emerald.MossdeepCity_Gym_Text_MaceyIntro": {
     "en": "You're not getting through to the end! Not if I can help it!",
@@ -2217,7 +2217,7 @@
   },
   "emerald.MauvilleCity_Gym_Text_WattsonRematchDefeat": {
     "en": "Oof… Our batteries ran dry…",
-    "pt": "Ufa… Nossas baterias descarregaram…"
+    "pt": "Uff… As nossas baterias descarregaram…"
   },
   "emerald.MauvilleCity_Gym_Text_WattsonRematchNeedTwoMons": {
     "en": "WATTSON: Ah-ha! Here at last! I know what you want. You want to battle my POKéMON!\nWahahahaha!\nOops! Wait! You've only one POKéMON with you!\nCome see me with two or more POKéMON, all right?",
@@ -2285,7 +2285,7 @@
   },
   "emerald.MossdeepCity_Gym_Text_TateAndLizaRematchNeedTwoMons": {
     "en": "TATE: You're back again… LIZA: You're back again…\nTATE: To give us a rematch. LIZA: To give us a rematch.\nTATE: But… LIZA: For our match…\nTATE: You brought just one POKéMON! LIZA: You brought just one POKéMON!\nTATE: We need you to bring at least… LIZA: Two POKéMON when you come back.",
-    "pt": "Tate: Você voltou de novo… Liza: Você voltou de novo…\nTate: Para nos dar uma revanche. Liza: Para nos dar uma revanche.\nTate: Mas… Liza: Para a nossa partida…\nTate: Você trouxe só um Pokémon! Liza: Você trouxe só um Pokémon!\nTate: Precisamos que você traga pelo menos… Liza: Dois Pokémon quando voltar."
+    "pt": "Tate: Você voltou de novo… Liza: Você voltou de novo…\nTate: Para nos dar uma revanche. Liza: Para nos dar uma revanche.\nTate: Mas… Liza: Para a nossa partida…\nTate: Você trouxe só um Pokémon! Liza: Você trouxe só um Pokémon!\nTate: Precisamos que traga pelo menos… Liza: Dois Pokémon quando voltar."
   },
   "emerald.MossdeepCity_Gym_Text_TateAndLizaPostRematch": {
     "en": "TATE: You can knock us down, but we'll never stay down!\nLIZA: Because the two of us, we always support each other!",
@@ -2317,7 +2317,7 @@
   },
   "emerald.MauvilleCity_Gym_Text_AngeloPostBattle": {
     "en": "MAUVILLE GYM's WATTSON has a shiny forehead. It makes me happy!",
-    "pt": "O Wattson do Ginásio de Mauville tem uma testa brilhante. Isso me deixa feliz!"
+    "pt": "O Wattson, do Ginásio de Mauville, tem uma testa brilhante. Isso me deixa feliz!"
   },
   "emerald.FortreeCity_Gym_Text_DariusIntro": {
     "en": "You'd better know that there are all sorts of FLYING-type POKéMON.\nYou do know that, right?",
@@ -7677,7 +7677,7 @@
   },
   "emerald.MossdeepCity_SpaceCenter_1F_Text_Grunt1Intro": {
     "en": "We gave you fair warning! There's nothing sneaky about us!",
-    "pt": "Nós te avisamos direitinho! Não tem nada de traiçoeiro em nós!"
+    "pt": "A gente avisou direitinho! Não tem nada de traiçoeiro em nós!"
   },
   "emerald.MossdeepCity_SpaceCenter_1F_Text_Grunt1Defeat": {
     "en": "Grrr… We should've used sneaky treachery…",
@@ -7685,15 +7685,15 @@
   },
   "emerald.MossdeepCity_SpaceCenter_1F_Text_Grunt1PostBattle": {
     "en": "Okay, I get it already! The next time, we'll come unannounced.",
-    "pt": "Tá bom, já entendi! Da próxima vez, viremos sem avisar."
+    "pt": "Tá bom, já entendi! Da próxima vez, a gente vem sem avisar."
   },
   "emerald.MtPyre_Summit_Text_Grunt1Intro": {
     "en": "No! Those TEAM MAGMA goons got here ahead of us!\nWe can't fall behind!",
-    "pt": "Não! Aqueles capangas da Team Magma chegaram antes de nós!\nNão podemos ficar para trás!"
+    "pt": "Não! Aqueles capangas da Equipe Magma chegaram antes de nós!\nNão podemos ficar para trás!"
   },
   "emerald.MtPyre_Summit_Text_Grunt1Defeat": {
     "en": "I thought you were one of the MAGMAS who happened to come back…",
-    "pt": "Achei que você fosse um dos Magmas que tinha voltado…"
+    "pt": "Achei que fosse alguém da Magma que tinha voltado…"
   },
   "emerald.MtPyre_Summit_Text_Grunt1PostBattle": {
     "en": "Yeah, so you are strong… But there're a lot of us!",
@@ -7701,11 +7701,11 @@
   },
   "emerald.MtPyre_Summit_Text_Grunt2Intro": {
     "en": "Hah! Too bad for you!\nIf you came earlier, you only would've had to battle the wimpy TEAM MAGMA.\nBut since you arrived now, you have to take on us toughies!",
-    "pt": "Rá! Azar o seu!\nSe tivesse chegado antes, só teria que enfrentar a fracote da Team Magma.\nMas como chegou agora, vai ter que encarar a gente, os durões!"
+    "pt": "Rá! Azar o seu!\nSe tivesse chegado antes, só teria que enfrentar a molenga da Equipe Magma.\nMas, como chegou agora, vai ter que encarar a gente, os durões!"
   },
   "emerald.MtPyre_Summit_Text_Grunt2Defeat": {
     "en": "Urgh… I should've let you take on TEAM MAGMA first…",
-    "pt": "Argh… Devia ter deixado você enfrentar a Team Magma primeiro…"
+    "pt": "Argh… Eu devia ter deixado você enfrentar a Equipe Magma primeiro…"
   },
   "emerald.MtPyre_Summit_Text_Grunt2PostBattle": {
     "en": "You don't know anything! So why are you messing with us?",
@@ -7713,11 +7713,11 @@
   },
   "emerald.MtPyre_Summit_Text_Grunt3Intro": {
     "en": "You… We saw you at MT. CHIMNEY.\nYou don't belong to either TEAM, so why would you be here?",
-    "pt": "Você… Nós te vimos no Mt. Chimney.\nVocê não pertence a nenhuma das equipes, então por que estaria aqui?"
+    "pt": "Você… A gente te viu no Mt. Chimney.\nVocê não é de nenhuma das duas Equipes, então por que estaria aqui?"
   },
   "emerald.MtPyre_Summit_Text_Grunt3Defeat": {
     "en": "If you're going to mess with anyone, let it be TEAM MAGMA…",
-    "pt": "Se for para se meter com alguém, que seja com a Team Magma…"
+    "pt": "Se for para se meter com alguém, que seja com a Equipe Magma…"
   },
   "emerald.MtPyre_Summit_Text_Grunt3PostBattle": {
     "en": "Heh, it doesn't matter! We bought ourselves some time!\nThe BOSS should have snatched what he was after!",
@@ -7837,7 +7837,7 @@
   },
   "emerald.MtPyre_2F_Text_LeahDefeat": {
     "en": "Hmm… You're durable.",
-    "pt": "Hmm… Você é resistente."
+    "pt": "Hum… Você é resistente."
   },
   "emerald.MtPyre_2F_Text_LeahPostBattle": {
     "en": "Our family has been TRAINERS here since my great-grandmother's time…\nIt is my duty to protect this mountain…",
@@ -8573,7 +8573,7 @@
   },
   "emerald.MtPyre_2F_Text_MarkIntro": {
     "en": "Hey! Are you searching for POKéMON? You came along after me! You're rude!",
-    "pt": "Ei! Você está procurando Pokémon? Você veio atrás de mim! Que falta de educação!"
+    "pt": "Ei! Você está procurando Pokémon? Veio atrás de mim! Que falta de educação!"
   },
   "emerald.MtPyre_2F_Text_MarkDefeat": {
     "en": "Ayieeeeh! I'm sorry, forgive me, please!",
@@ -9329,11 +9329,11 @@
   },
   "emerald.MtPyre_3F_Text_KaylaIntro": {
     "en": "Ahahahaha!\nThis is no place for children, least of all you!",
-    "pt": "Ahahahaha!\nAqui não é lugar pra criança, muito menos pra você!"
+    "pt": "Ahahahaha!\nAqui não é lugar para criança, muito menos para você!"
   },
   "emerald.MtPyre_3F_Text_KaylaDefeat": {
     "en": "I lost that cleanly…",
-    "pt": "Perdi de lavada…"
+    "pt": "Perdi feio…"
   },
   "emerald.MtPyre_3F_Text_KaylaPostBattle": {
     "en": "This means my training is still not enough…\nI've got to keep working toward the summit…\nGo, me!",
@@ -10977,7 +10977,7 @@
   },
   "emerald.MtPyre_6F_Text_CedricDefeat": {
     "en": "Weren't you lost?",
-    "pt": "Você não estava perdido?"
+    "pt": "Você não estava sem rumo?"
   },
   "emerald.MtPyre_6F_Text_CedricPostBattle": {
     "en": "I had this feeling that a lost TRAINER would be panicked and easy to beat.\nIt's dirty and I won't try it again…",
@@ -11593,15 +11593,15 @@
   },
   "emerald.MtPyre_Summit_Text_Grunt4Intro": {
     "en": "Oh, I know! You tried to join TEAM MAGMA, but they wouldn't have you!\nWell, don't think that we'll let you join our TEAM AQUA!",
-    "pt": "Ah, já sei! Você tentou entrar na Team Magma, mas eles não te aceitaram!\nBom, nem pense que a gente vai te deixar entrar na nossa Team Aqua!"
+    "pt": "Ah, já sei! Você tentou entrar na Equipe Magma, mas eles não te aceitaram!\nBom, nem pense que a gente vai te deixar entrar na nossa Equipe Aqua!"
   },
   "emerald.MtPyre_Summit_Text_Grunt4Defeat": {
     "en": "If you want to join TEAM AQUA that badly, we can consider it…",
-    "pt": "Se você quer tanto assim entrar na Team Aqua, a gente pode pensar no caso…"
+    "pt": "Se você quer tanto assim entrar na Equipe Aqua, a gente pode pensar no caso…"
   },
   "emerald.MtPyre_Summit_Text_Grunt4PostBattle": {
     "en": "We have a great combination going with us members and our leader.",
-    "pt": "Nós, membros, e o nosso líder formamos uma ótima combinação."
+    "pt": "Os membros e o nosso líder formam uma ótima combinação."
   },
   "emerald.JaggedPass_Text_GruntDefeat": {
     "en": "Urrrgh…\nI should've ducked into our HIDEOUT right away…",
@@ -11693,7 +11693,7 @@
   },
   "emerald.MossdeepCity_SpaceCenter_1F_Text_Grunt4PostBattle": {
     "en": "What are we going to do with the rocket fuel?\nHow would I know? Ask our leader upstairs!",
-    "pt": "O que a gente vai fazer com o combustível de foguete?\nComo é que eu vou saber? Pergunta pro nosso líder lá em cima!"
+    "pt": "O que a gente vai fazer com o combustível de foguete?\nComo é que eu vou saber? Pergunte ao nosso líder, lá em cima!"
   },
   "emerald.MossdeepCity_SpaceCenter_2F_Text_Grunt5Defeat": {
     "en": "I lost! But!",
@@ -11701,11 +11701,11 @@
   },
   "emerald.MossdeepCity_SpaceCenter_2F_Text_Grunt5Intro": {
     "en": "A reckless go-getter, are you? Okay, I'll go first!",
-    "pt": "Um afobado imprudente, é? Certo, eu vou primeiro!"
+    "pt": "Gosta de partir para cima sem pensar, é? Certo, eu vou primeiro!"
   },
   "emerald.MossdeepCity_SpaceCenter_2F_Text_Grunt6Intro": {
     "en": "It's too soon to be relieved! I'm up next!",
-    "pt": "Ainda é cedo pra ficar aliviado! Agora é a minha vez!"
+    "pt": "Ainda é cedo para respirar aliviado! Agora é a minha vez!"
   },
   "emerald.MossdeepCity_SpaceCenter_2F_Text_Grunt6Defeat": {
     "en": "I lost, too! But!",
@@ -12109,7 +12109,7 @@
   },
   "emerald.MtPyre_2F_Text_LukeIntro": {
     "en": "LUKE: We're here on a dare.\nHeheh, if I show her how cool I am, she'll fall for me. I know it!\nI know! I'll cream you and show her how cool I am!",
-    "pt": "Luke: Estamos aqui por causa de um desafio.\nHehe, se eu mostrar a ela o quanto sou legal, ela vai se apaixonar por mim. Eu sei!\nJá sei! Vou acabar com você e mostrar o quanto sou legal!"
+    "pt": "Luke: Estamos aqui por causa de um desafio.\nHeheh, se eu mostrar a ela como sou maneiro, ela vai se apaixonar por mim. Eu sei!\nJá sei! Vou acabar com você e mostrar como sou maneiro!"
   },
   "emerald.MtPyre_2F_Text_LukeDefeat": {
     "en": "LUKE: Whoopsie!",
@@ -12117,7 +12117,7 @@
   },
   "emerald.MtPyre_2F_Text_LukeNotEnoughMons": {
     "en": "LUKE: If you want to take me on, bring some more POKéMON.\nIf you don't, I won't be able to show off to my girl how cool I am!",
-    "pt": "Luke: Se quiser me enfrentar, traga mais Pokémon.\nSe não trouxer, não vou poder mostrar pra minha garota o quanto sou legal!"
+    "pt": "Luke: Se quiser me enfrentar, traga mais Pokémon.\nSenão, não vou poder mostrar para a minha garota como sou maneiro!"
   },
   "emerald.MtPyre_2F_Text_LukePostBattle": {
     "en": "LUKE: Well, we lost but that's okay! I'm right here by your side. We'll make it through this dare!",
@@ -12245,11 +12245,11 @@
   },
   "emerald.LilycoveCity_Text_BrendanDefeat": {
     "en": "Humph… You've done a lot of raising.\nThat stings a bit--I had a head start on you as a TRAINER…",
-    "pt": "Hunf… Você treinou bastante.\nIsso dói um pouco, eu comecei antes de você como Treinador…"
+    "pt": "Hunf… Você treinou bastante.\nIsso dói um pouco, já que eu comecei como Treinador antes de você…"
   },
   "emerald.LilycoveCity_Text_BrendanGoingBackToLittleroot": {
     "en": "BRENDAN: I… I plan on going home to LITTLEROOT.\nYou know I'm helping out my dad on his POKéDEX. It's coming together pretty decently, so I should go show him.",
-    "pt": "Brendan: Eu… Eu pretendo voltar pra casa, em Littleroot.\nVocê sabe que estou ajudando meu pai com a Pokédex dele. Ela está ficando bem decente, então eu devia ir mostrar pra ele."
+    "pt": "Brendan: Eu… Eu pretendo voltar para casa, em Littleroot.\nVocê sabe que estou ajudando o meu pai com a Pokédex dele. Ela está ficando bem decente, então vou lá mostrar para ele."
   },
   "emerald.LilycoveCity_Text_MayDefeat": {
     "en": "… … … … … … … …\nI remember the battle I had with you, {PLAYER}, on ROUTE 103.\nThat battle helped you become this strong, {PLAYER}, didn't it?",
@@ -12257,7 +12257,7 @@
   },
   "emerald.LilycoveCity_Text_MayGoingBackToLittleroot": {
     "en": "MAY: I'm thinking of going back to LITTLEROOT soon.\nI've caught a decent group of POKéMON, and my POKéDEX is coming along, so I'm going home to show my dad.",
-    "pt": "May: Estou pensando em voltar pra Littleroot logo.\nCapturei um grupo decente de Pokémon, e minha Pokédex está avançando, então vou pra casa mostrar pro meu pai."
+    "pt": "May: Estou pensando em voltar para Littleroot logo.\nJá capturei um bom grupo de Pokémon, e a minha Pokédex está avançando, então vou para casa mostrar para o meu pai."
   },
   "emerald.Route127_Text_JonahIntro": {
     "en": "Through fishing, I have attained a state of becalmed serenity…\nPlease, allow me to demonstrate…",
@@ -13033,7 +13033,7 @@
   },
   "emerald.MossdeepCity_SpaceCenter_2F_Text_JustWantToExpandLand": {
     "en": "All I want… I just want to expand the land mass…",
-    "pt": "Tudo o que eu quero… Eu só quero expandir a massa de terra…"
+    "pt": "Tudo o que eu quero… Eu só quero expandir a terra firme…"
   },
   "emerald.Route103_Text_PeteIntro": {
     "en": "This sort of distance… You should just swim it!",
