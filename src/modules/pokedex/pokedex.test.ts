@@ -98,6 +98,13 @@ test("listas: numérica até o último visto, A a Z dos vistos, tipo/leves/menor
   assert.deepEqual(orderedRows("numerical", flags([], []), species), []);
 });
 
+test("mais leves e menores: empates na ordem de gPokedexOrder_Weight e gPokedexOrder_Height (pokedex_orders.h), não na do número", () => {
+  const national = { ...flags([], [10, 13, 172, 188, 200, 358]), national: true };
+  assert.deepEqual(orderedRows("lightest", national, species).map((row) => row.dex).filter((dex) => [188, 200, 358].includes(dex)), [200, 358, 188], "Misdreavus, Chimecho e Skiploom, os três com 1,0 kg");
+  assert.deepEqual(orderedRows("smallest", national, species).map((row) => row.dex).filter((dex) => [10, 13, 172].includes(dex)), [13, 172, 10], "Weedle, Pichu e Caterpie, os três com 0,3 m");
+  assert.deepEqual(orderedRows("smallest", flags([], [10, 13]), species).map((row) => row.dex), [13, 10]);
+});
+
 test("habitats: só as páginas com algum visto e só os de Kanto", () => {
   const forest = habitatPages(1, flags([10, 12], []));
   assert.deepEqual(forest.map((page) => page.mons), [[10, 12]]);

@@ -196,6 +196,15 @@ export async function scrapePokedexAssets(): Promise<number> {
   const orders = await source.read("src/data/pokemon/pokedex_orders.h");
   const typeBlock = orders.slice(orders.indexOf("gPokedexOrder_Type[]"));
   const typeOrder = [...typeBlock.slice(0, typeBlock.indexOf("};")).matchAll(/SPECIES_(\w+)/g)].map((m) => toDex(m[1]!)).filter((dex): dex is number => dex !== undefined);
+  // gPokedexOrder_Weight e gPokedexOrder_Height: os empates ficam na ordem da tabela do jogo, não na do número
+  const dexOrder = (name: string) => {
+    const block = orders.slice(orders.indexOf(`${name}[]`));
+    const list = [...block.slice(0, block.indexOf("};")).matchAll(/NATIONAL_DEX_(\w+)/g)].map((m) => toDex(m[1]!)).filter((dex): dex is number => dex !== undefined && dex <= NATIONAL_DEX_COUNT);
+    if (new Set(list).size !== NATIONAL_DEX_COUNT) throw new Error(`${name}: ${list.length} de ${NATIONAL_DEX_COUNT}`);
+    return list;
+  };
+  const weightOrder = dexOrder("gPokedexOrder_Weight");
+  const heightOrder = dexOrder("gPokedexOrder_Height");
   const categories = await source.read("src/data/pokemon/pokedex_categories.h");
   const pageSpecies = new Map([...categories.matchAll(/sDexCategory_(\w+?)_Page(\d+)\[\]\s*=\s*\{([^}]*)\}/g)].map((m) => [`${m[1]}_Page${m[2]}`, [...m[3]!.matchAll(/SPECIES_(\w+)/g)].map((s) => toDex(s[1]!) ?? 0)]));
   const list = categories.slice(categories.indexOf("gDexCategories[]"));
@@ -225,7 +234,7 @@ export async function scrapePokedexAssets(): Promise<number> {
   };
   const dexAreas = { kanto: areaTable("sDexAreas_Kanto"), sevii: [1, 2, 3, 4, 5, 6, 7].map((n) => areaTable(`sDexAreas_Sevii${n}`)) };
   if (Object.keys(areaMarkers).length < 70 || dexAreas.kanto.length < 50) throw new Error("Marcadores de área incompletos");
-  await writeFileAtomic(path.join(paths.generatedData, "pokedex.json"), JSON.stringify({ typeOrder, habitats, sizes, areaMarkers, dexAreas }) + "\n");
+  await writeFileAtomic(path.join(paths.generatedData, "pokedex.json"), JSON.stringify({ typeOrder, weightOrder, heightOrder, habitats, sizes, areaMarkers, dexAreas }) + "\n");
 
   // gCryTable (cry_tables.inc, pela ordem de SpeciesToCryId) -> Cry_X (direct_sound_data.inc) -> o .wav do decomp,
   // cuja espécie é o nome do arquivo (cries/mr_mime.bin = Mr. Mime)

@@ -3,7 +3,8 @@
  * que caem da árvore. Cada Dodrio alcança 3 colunas com as 3 cabeças (sDodrioHeadToColumnMap) e divide as das
  * pontas com os vizinhos. Azul vale 10, verde 30 e dourada 50; cada Berry que cai no chão pinta um dos 10
  * quadrados de cinza e tira 50 de quem podia pegá-la. Com os 10 cinzas o jogo acaba. As Berries ficam mais
- * difíceis conforme cada um come (sDifficultyThresholds) e quem fizer mais pontos, com 3000 ou mais, ganha uma Berry.
+ * difíceis e, a cada 7 níveis, mais rápidas conforme cada um come (sDifficultyThresholds, sBerryFallDelays) e quem
+ * fizer mais pontos, com 3000 ou mais, ganha uma Berry. As Berries seguidas são do grupo e só contam com 5 jogadores.
  *
  * No Discord a árvore anda em passos de TICK_MS: cada jogador escolhe qual cabeça fica pronta (esquerda, meio
  * ou direita) e a Berry que chega embaixo numa coluna vai para a cabeça que está nela.
@@ -27,8 +28,16 @@ export const BERRY_GOLD = 2;
 /** sBerryScoreMultipliers (o último, das perdidas, é descontado). */
 const SCORE_MULTIPLIERS = [10, 30, 50];
 const MISSED_PENALTY = 50;
-/** sBerryFallDelays (40, 24, 13 quadros por passo) virou passos do relógio por fileira. */
-const FALL_TICKS = [3, 2, 1];
+/** sBerryFallDelays: quadros por fileira de cada Berry, que diminuem a cada 7 níveis de dificuldade (delayStage). */
+const FALL_DELAYS = [
+  [40, 24, 13],
+  [32, 19, 10],
+  [22, 13, 7],
+];
+/** Os 40 quadros da azul no começo viram 3 passos do relógio. */
+const FRAMES_PER_TICK = 40 / 3;
+/** MAX_RFU_PLAYERS: UpdateBerriesPickedInRow só conta com os 5. */
+const IN_ROW_PLAYERS = 5;
 /** sDifficultyThresholds */
 const DIFFICULTY_THRESHOLDS = [5, 10, 20, 30, 50, 70, 100];
 const NUM_DIFFICULTIES = DIFFICULTY_THRESHOLDS.length;
@@ -72,8 +81,6 @@ export interface DodrioPlayer {
   missed: number;
   eaten: number;
   difficulty: number;
-  inRow: number;
-  maxInRow: number;
 }
 
 export interface DodrioColumn {
@@ -89,6 +96,9 @@ export interface DodrioGame {
   players: DodrioPlayer[];
   columns: Record<number, DodrioColumn>;
   gray: number;
+  /** berriesPickedInRow e maxBerriesPickedInRow: as Berries comidas por qualquer um sem nenhuma cair. */
+  inRow?: number;
+  maxInRow?: number;
   ticks: number;
   over: boolean;
   /** O que aconteceu no último passo (para a mensagem). */
@@ -99,9 +109,11 @@ export function newDodrioGame(players: { userId: string; name: string }[], rando
   const columns: Record<number, DodrioColumn> = {};
   for (const column of ACTIVE_COLUMNS[players.length] ?? []) columns[column] = { level: 0, wait: 1 + Math.floor(random() * 4) };
   return {
-    players: players.map((player) => ({ ...player, head: 1, picked: [0, 0, 0], missed: 0, eaten: 0, difficulty: 0, inRow: 0, maxInRow: 0 })),
+    players: players.map((player) => ({ ...player, head: 1, picked: [0, 0, 0], missed: 0, eaten: 0, difficulty: 0 })),
     columns,
     gray: 0,
+    inRow: 0,
+    maxInRow: 0,
     ticks: 0,
     over: false,
     events: [],
@@ -152,6 +164,23 @@ function tryIncrementDifficulty(player: DodrioPlayer): void {
   if (player.eaten >= threshold) player.difficulty = (player.difficulty + 1) & 0xff;
 }
 
+/** UpdateFallingBerries: o atraso sai da dificuldade de quem fica na coluna (GetPlayerIdAtColumn), no máximo o 3º. */
+function fallTicks(game: DodrioGame, column: number, berry: BerryKind): number {
+  const owner = PLAYER_AT_COLUMN[game.players.length]![column]!;
+  const stage = Math.min(FALL_DELAYS.length - 1, Math.floor((game.players[owner]?.difficulty ?? 0) / NUM_DIFFICULTIES));
+  return Math.max(1, Math.round(FALL_DELAYS[stage]![berry]! / FRAMES_PER_TICK));
+}
+
+/** UpdateBerriesPickedInRow: o recorde de seguidas é do grupo e só existe com 5 jogadores. */
+function updateInRow(game: DodrioGame, picked: boolean): void {
+  if (game.players.length !== IN_ROW_PLAYERS) return;
+  if (picked) {
+    game.inRow = (game.inRow ?? 0) + 1;
+    game.maxInRow = Math.max(game.maxInRow ?? 0, game.inRow);
+    game.inRow = Math.min(MAX_BERRIES, game.inRow);
+  } else game.inRow = 0;
+}
+
 /** Um passo da árvore: as Berries descem, as que chegam embaixo são comidas ou caem, e nascem novas. */
 export function tickDodrio(game: DodrioGame, random: () => number): void {
   if (game.over) return;
@@ -163,12 +192,12 @@ export function tickDodrio(game: DodrioGame, random: () => number): void {
     if (column.berry === undefined) {
       column.berry = newBerry(game, index);
       column.level = 0;
-      column.wait = FALL_TICKS[column.berry]!;
+      column.wait = fallTicks(game, index, column.berry);
       continue;
     }
     column.level++;
     if (column.level < LEVELS) {
-      column.wait = FALL_TICKS[column.berry]!;
+      column.wait = fallTicks(game, index, column.berry);
       continue;
     }
     const berry = column.berry;
@@ -180,16 +209,13 @@ export function tickDodrio(game: DodrioGame, random: () => number): void {
       const player = game.players[eater]!;
       player.picked[berry] = Math.min(20000, player.picked[berry] + 1);
       player.eaten++;
-      player.inRow++;
-      player.maxInRow = Math.max(player.maxInRow, player.inRow);
+      updateInRow(game, true);
       tryIncrementDifficulty(player);
       game.events.push({ column: index, player: eater, berry });
     } else {
       // IncrementBerryResult(BERRY_MISSED): perde quem podia pegar e o quadrado fica cinza
-      for (const player of reach) {
-        game.players[player]!.missed++;
-        game.players[player]!.inRow = 0;
-      }
+      for (const player of reach) game.players[player]!.missed++;
+      updateInRow(game, false);
       game.gray = Math.min(STATUS_SQUARES, game.gray + 1);
       game.events.push({ column: index, berry });
     }
@@ -206,6 +232,11 @@ export function dodrioScore(player: DodrioPlayer): number {
   const score = player.picked.reduce((sum, amount, kind) => sum + amount * SCORE_MULTIPLIERS[kind]!, 0);
   const lost = player.missed * MISSED_PENALTY;
   return Math.min(MAX_SCORE, Math.max(0, score - lost));
+}
+
+/** SetMaxBerriesPickedInRow: todos levam o mesmo número de seguidas do grupo. */
+export function berriesPickedInRow(game: DodrioGame): number {
+  return game.maxInRow ?? 0;
 }
 
 export function berriesPicked(player: DodrioPlayer): number {
