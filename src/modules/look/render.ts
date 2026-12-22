@@ -125,8 +125,6 @@ export interface Hair {
   fixas?: number[];
   /** A cor principal, quando não é a mais usada. */
   principal?: number;
-  /** A cor da maior parte do cabelo, quando a da lista é a sombra. */
-  corpo?: number;
   /** O preto de dentro do cabelo é cabelo na sombra (não contorno): muda junto com ele. */
   mechas?: boolean;
 }
@@ -388,7 +386,7 @@ export function photoModel(spec: PhotoSpec) {
       if (hair?.mechas) hairInside(raw, cell);
       if (part === "sapato" && spec.shoes[id]?.preto) shoeInside(raw, cell);
       const principal = part === "roupa" ? { camisa: spec.clothes[id]?.principal } : part === "sapato" ? { sapato: spec.shoes[id]?.principal } : { cabelo: hair?.principal };
-      const corpo = part === "roupa" ? (spec.clothes[id]?.corpo ?? {}) : part === "sapato" ? { sapato: spec.shoes[id]?.corpo } : { cabelo: hair?.corpo };
+      const corpo = part === "roupa" ? (spec.clothes[id]?.corpo ?? {}) : part === "sapato" ? { sapato: spec.shoes[id]?.corpo } : {};
       const { dots: plainDots, anchors, bodies } = withAnchors(raw, principal, corpo, hair?.cores);
       if (part === "cabelo") hairLines(plainDots, anchors, SIZE);
       const dots = adjustDots(plainDots, spec.adjusts[part]?.[id], SIZE);
@@ -559,9 +557,9 @@ const LEAF = photoModel({
     moca: { fixas: [0x404870, 0x4068a0, 0x40a8d0] },
     jovem: { fixas: [0x405880, 0x98b8f0] },
     elegante: { principal: 0xc0b060 },
-    psiquico: { corpo: 0x986090 },
+    psiquico: { principal: 0x986090 },
     // o prendedor azul do rabo de cavalo
-    misty: { corpo: 0xf8b870, fixas: [0x6070f0, 0x485098] },
+    misty: { principal: 0xf8b870, fixas: [0x6070f0, 0x485098] },
     // a faixa vermelha
     erika: { fixas: [0xf07870, 0xb05858, 0xc86860, 0x684848], mechas: true },
     // o prendedor lilás da trança

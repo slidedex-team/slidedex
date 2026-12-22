@@ -5,7 +5,7 @@ import UPNG from "upng-js";
 import { paths } from "../../shared/paths.js";
 import { COLOR_PARTS, COLORS, decodeLook, DEFAULT_LOOK, encodeLook, lookCode, lookOf, lookSuffix, parseLook, PIECE_PARTS, PIECES, withPiece, type LeafLook } from "./catalog.js";
 import { darkTone, lightness, relate } from "./color.js";
-import { ADJUSTS, composeLook, isLeafFront, leafPhoto, LIGHT_HAIR, pieceAnchors, pieceCell, SHEET, sheetCell, SHOES_OVER, type Cell } from "./render.js";
+import { ADJUSTS, composeLook, isLeafFront, leafPhoto, LIGHT_HAIR, pieceAnchors, pieceBodies, pieceCell, SHEET, sheetCell, SHOES_OVER, type Cell } from "./render.js";
 
 const BARE: LeafLook = { ...DEFAULT_LOOK, roupa: "nada", cabelo: "careca", chapeu: "nada", sapato: "descalco" };
 const ROWS = { roupa: 0, cabelo: 1, chapeu: 2, sapato: 3 } as const;
@@ -154,6 +154,8 @@ test("folha da Leaf: a cor de cada peça na lista é a cor principal dela na fol
         const anchor = anchors[color];
         assert.equal(anchor === undefined, own === undefined, part + " " + piece.id + " tem " + color + "?");
         if (own) assert.equal(COLORS[color].find((entry) => entry.id === own)?.cor, anchor, part + " " + piece.id + " " + color);
+        // no cabelo, a cor da lista é a que se vê (o Pêssego da Misty, a Ameixa do Psíquico), não a sombra
+        if (color === "cabelo") assert.equal(pieceBodies(part, piece.id)[color], anchor, piece.id);
       }
     }
   for (const part of COLOR_PARTS) {
