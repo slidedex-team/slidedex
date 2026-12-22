@@ -1,0 +1,838 @@
+{
+  "BattleFacility_TrainerBattle_PlaceholderText": {
+    "en": "This is a sample message.",
+    "pt": "Esta é uma mensagem de amostra."
+  },
+  "gText_BattlePyramidConfirmRest": {
+    "en": "Your BATTLE PYRAMID quest will be\\nsaved so that you may quit for now.\\lIs that okay?",
+    "pt": "A sua missão na Battle Pyramid será\\nsalva para que você possa sair por\\lenquanto.\\lTudo bem?"
+  },
+  "gText_BattlePyramidConfirmRetire": {
+    "en": "Are you sure you want to quit your\\nPYRAMID quest?",
+    "pt": "Tem certeza de que quer abandonar a\\nsua missão na Pyramid?"
+  },
+  "BattlePyramid_Text_ExitHintUp1": {
+    "en": "This floor's exit is in\\nthat direction: {UP_ARROW}",
+    "pt": "A saída deste andar fica naquela\\ndireção: {UP_ARROW}"
+  },
+  "BattlePyramid_Text_ExitHintLeft1": {
+    "en": "This floor's exit is in\\nthat direction: {LEFT_ARROW}",
+    "pt": "A saída deste andar fica naquela\\ndireção: {LEFT_ARROW}"
+  },
+  "BattlePyramid_Text_ExitHintRight1": {
+    "en": "This floor's exit is in\\nthat direction: {RIGHT_ARROW}",
+    "pt": "A saída deste andar fica naquela\\ndireção: {RIGHT_ARROW}"
+  },
+  "BattlePyramid_Text_ExitHintDown1": {
+    "en": "This floor's exit is in\\nthat direction: {DOWN_ARROW}",
+    "pt": "A saída deste andar fica naquela\\ndireção: {DOWN_ARROW}"
+  },
+  "BattlePyramid_Text_ExitHintUp2": {
+    "en": "The exit on this floor is in\\nthe {UP_ARROW} direction.",
+    "pt": "A saída deste andar fica na direção\\n{UP_ARROW}."
+  },
+  "BattlePyramid_Text_ExitHintLeft2": {
+    "en": "The exit on this floor is in\\nthe {LEFT_ARROW} direction.",
+    "pt": "A saída deste andar fica na direção\\n{LEFT_ARROW}."
+  },
+  "BattlePyramid_Text_ExitHintRight2": {
+    "en": "The exit on this floor is in\\nthe {RIGHT_ARROW} direction.",
+    "pt": "A saída deste andar fica na direção\\n{RIGHT_ARROW}."
+  },
+  "BattlePyramid_Text_ExitHintDown2": {
+    "en": "The exit on this floor is in\\nthe {DOWN_ARROW} direction.",
+    "pt": "A saída deste andar fica na direção\\n{DOWN_ARROW}."
+  },
+  "BattlePyramid_Text_ExitHintUp3": {
+    "en": "The exit is over\\nthat {UP_ARROW} way.",
+    "pt": "A saída fica para aquele lado: {UP_ARROW}."
+  },
+  "BattlePyramid_Text_ExitHintLeft3": {
+    "en": "The exit is over\\nthat {LEFT_ARROW} way.",
+    "pt": "A saída fica para aquele lado: {LEFT_ARROW}."
+  },
+  "BattlePyramid_Text_ExitHintRight3": {
+    "en": "The exit is over\\nthat {RIGHT_ARROW} way.",
+    "pt": "A saída fica para aquele lado: {RIGHT_ARROW}."
+  },
+  "BattlePyramid_Text_ExitHintDown3": {
+    "en": "The exit is over\\nthat {DOWN_ARROW} way.",
+    "pt": "A saída fica para aquele lado: {DOWN_ARROW}."
+  },
+  "BattlePyramid_Text_ExitHintUp4": {
+    "en": "On this floor, the exit is somewhere\\nin the {UP_ARROW} direction.",
+    "pt": "Neste andar, a saída fica em algum\\nlugar na direção {UP_ARROW}."
+  },
+  "BattlePyramid_Text_ExitHintLeft4": {
+    "en": "On this floor, the exit is somewhere\\nin the {LEFT_ARROW} direction.",
+    "pt": "Neste andar, a saída fica em algum\\nlugar na direção {LEFT_ARROW}."
+  },
+  "BattlePyramid_Text_ExitHintRight4": {
+    "en": "On this floor, the exit is somewhere\\nin the {RIGHT_ARROW} direction.",
+    "pt": "Neste andar, a saída fica em algum\\nlugar na direção {RIGHT_ARROW}."
+  },
+  "BattlePyramid_Text_ExitHintDown4": {
+    "en": "On this floor, the exit is somewhere\\nin the {DOWN_ARROW} direction.",
+    "pt": "Neste andar, a saída fica em algum\\nlugar na direção {DOWN_ARROW}."
+  },
+  "BattlePyramid_Text_ExitHintUp5": {
+    "en": "The exit?\\nIt's that {UP_ARROW} way.",
+    "pt": "A saída?\\nÉ para aquele lado: {UP_ARROW}."
+  },
+  "BattlePyramid_Text_ExitHintLeft5": {
+    "en": "The exit?\\nIt's that {LEFT_ARROW} way.",
+    "pt": "A saída?\\nÉ para aquele lado: {LEFT_ARROW}."
+  },
+  "BattlePyramid_Text_ExitHintRight5": {
+    "en": "The exit?\\nIt's that {RIGHT_ARROW} way.",
+    "pt": "A saída?\\nÉ para aquele lado: {RIGHT_ARROW}."
+  },
+  "BattlePyramid_Text_ExitHintDown5": {
+    "en": "The exit?\\nIt's that {DOWN_ARROW} way.",
+    "pt": "A saída?\\nÉ para aquele lado: {DOWN_ARROW}."
+  },
+  "BattlePyramid_Text_ExitHintUp6": {
+    "en": "The exit happens to be in\\nthe {UP_ARROW} direction.",
+    "pt": "Pois a saída fica na direção {UP_ARROW}."
+  },
+  "BattlePyramid_Text_ExitHintLeft6": {
+    "en": "The exit happens to be in\\nthe {LEFT_ARROW} direction.",
+    "pt": "Pois a saída fica na direção {LEFT_ARROW}."
+  },
+  "BattlePyramid_Text_ExitHintRight6": {
+    "en": "The exit happens to be in\\nthe {RIGHT_ARROW} direction.",
+    "pt": "Pois a saída fica na direção {RIGHT_ARROW}."
+  },
+  "BattlePyramid_Text_ExitHintDown6": {
+    "en": "The exit happens to be in\\nthe {DOWN_ARROW} direction.",
+    "pt": "Pois a saída fica na direção {DOWN_ARROW}."
+  },
+  "BattlePyramid_Text_EightItemsRemaining1": {
+    "en": "Are you looking for items?\\pThere are eight items left to\\nbe found.",
+    "pt": "Está procurando itens?\\pAinda há oito itens para achar."
+  },
+  "BattlePyramid_Text_SevenItemsRemaining1": {
+    "en": "Are you looking for items?\\pThere are seven items left to\\nbe found.",
+    "pt": "Está procurando itens?\\pAinda há sete itens para achar."
+  },
+  "BattlePyramid_Text_SixItemsRemaining1": {
+    "en": "Are you looking for items?\\pThere are six items left to\\nbe found.",
+    "pt": "Está procurando itens?\\pAinda há seis itens para achar."
+  },
+  "BattlePyramid_Text_FiveItemsRemaining1": {
+    "en": "Are you looking for items?\\pThere are five items left to\\nbe found.",
+    "pt": "Está procurando itens?\\pAinda há cinco itens para achar."
+  },
+  "BattlePyramid_Text_FourItemsRemaining1": {
+    "en": "Are you looking for items?\\pThere are four items left to\\nbe found.",
+    "pt": "Está procurando itens?\\pAinda há quatro itens para achar."
+  },
+  "BattlePyramid_Text_ThreeItemsRemaining1": {
+    "en": "Are you looking for items?\\pThere are three items left to\\nbe found.",
+    "pt": "Está procurando itens?\\pAinda há três itens para achar."
+  },
+  "BattlePyramid_Text_TwoItemsRemaining1": {
+    "en": "Are you looking for items?\\pThere are two items left to\\nbe found.",
+    "pt": "Está procurando itens?\\pAinda há dois itens para achar."
+  },
+  "BattlePyramid_Text_OneItemRemaining1": {
+    "en": "Are you looking for items?\\pThere is one item left to\\nbe found.",
+    "pt": "Está procurando itens?\\pAinda falta achar um item."
+  },
+  "BattlePyramid_Text_ZeroItemsRemaining1": {
+    "en": "Are you looking for items?\\pThere isn't anything left to\\nbe found!",
+    "pt": "Está procurando itens?\\pNão sobrou nada para achar!"
+  },
+  "BattlePyramid_Text_EightItemsRemaining2": {
+    "en": "Because you won, I'll tell you\\na little secret!\\pThere are eight items\\nlying around here.",
+    "pt": "Já que você ganhou, vou contar um\\nsegredinho!\\pHá oito itens caídos por aqui."
+  },
+  "BattlePyramid_Text_SevenItemsRemaining2": {
+    "en": "Because you won, I'll tell you\\na little secret!\\pThere are seven items left\\nlying around here.",
+    "pt": "Já que você ganhou, vou contar um\\nsegredinho!\\pAinda há sete itens caídos por aqui."
+  },
+  "BattlePyramid_Text_SixItemsRemaining2": {
+    "en": "Because you won, I'll tell you\\na little secret!\\pThere are six items left\\nlying around here.",
+    "pt": "Já que você ganhou, vou contar um\\nsegredinho!\\pAinda há seis itens caídos por aqui."
+  },
+  "BattlePyramid_Text_FiveItemsRemaining2": {
+    "en": "Because you won, I'll tell you\\na little secret!\\pThere are five items left\\nlying around here.",
+    "pt": "Já que você ganhou, vou contar um\\nsegredinho!\\pAinda há cinco itens caídos por\\naqui."
+  },
+  "BattlePyramid_Text_FourItemsRemaining2": {
+    "en": "Because you won, I'll tell you\\na little secret!\\pThere are four items left\\nlying around here.",
+    "pt": "Já que você ganhou, vou contar um\\nsegredinho!\\pAinda há quatro itens caídos por\\naqui."
+  },
+  "BattlePyramid_Text_ThreeItemsRemaining2": {
+    "en": "Because you won, I'll tell you\\na little secret!\\pThere are three items left\\nlying around here.",
+    "pt": "Já que você ganhou, vou contar um\\nsegredinho!\\pAinda há três itens caídos por aqui."
+  },
+  "BattlePyramid_Text_TwoItemsRemaining2": {
+    "en": "Because you won, I'll tell you\\na little secret!\\pThere are two items left\\nlying around here.",
+    "pt": "Já que você ganhou, vou contar um\\nsegredinho!\\pAinda há dois itens caídos por aqui."
+  },
+  "BattlePyramid_Text_OneItemRemaining2": {
+    "en": "Because you won, I'll tell you\\na little secret!\\pThere is just one item\\nlying around here.",
+    "pt": "Já que você ganhou, vou contar um\\nsegredinho!\\pSó há um item caído por aqui."
+  },
+  "BattlePyramid_Text_ZeroItemsRemaining2": {
+    "en": "Because you won, I'll tell you\\na little secret!\\pThere isn't anything left\\nlying around here.",
+    "pt": "Já que você ganhou, vou contar um\\nsegredinho!\\pNão sobrou nada caído por aqui."
+  },
+  "BattlePyramid_Text_EightItemsRemaining3": {
+    "en": "How's your stock of items holding up?\\pI reckon there are eight items left\\nwaiting to be found on this floor.",
+    "pt": "Como anda o seu estoque de itens?\\pPelas minhas contas, ainda há oito\\nitens para achar neste andar."
+  },
+  "BattlePyramid_Text_SevenItemsRemaining3": {
+    "en": "How's your stock of items holding up?\\pI reckon there are seven items left\\nwaiting to be found on this floor.",
+    "pt": "Como anda o seu estoque de itens?\\pPelas minhas contas, ainda há sete\\nitens para achar neste andar."
+  },
+  "BattlePyramid_Text_SixItemsRemaining3": {
+    "en": "How's your stock of items holding up?\\pI reckon there are six items left\\nwaiting to be found on this floor.",
+    "pt": "Como anda o seu estoque de itens?\\pPelas minhas contas, ainda há seis\\nitens para achar neste andar."
+  },
+  "BattlePyramid_Text_FiveItemsRemaining3": {
+    "en": "How's your stock of items holding up?\\pI reckon there are five items left\\nwaiting to be found on this floor.",
+    "pt": "Como anda o seu estoque de itens?\\pPelas minhas contas, ainda há cinco\\nitens para achar neste andar."
+  },
+  "BattlePyramid_Text_FourItemsRemaining3": {
+    "en": "How's your stock of items holding up?\\pI reckon there are four items left\\nwaiting to be found on this floor.",
+    "pt": "Como anda o seu estoque de itens?\\pPelas minhas contas, ainda há quatro\\nitens para achar neste andar."
+  },
+  "BattlePyramid_Text_ThreeItemsRemaining3": {
+    "en": "How's your stock of items holding up?\\pI reckon there are three items left\\nwaiting to be found on this floor.",
+    "pt": "Como anda o seu estoque de itens?\\pPelas minhas contas, ainda há três\\nitens para achar neste andar."
+  },
+  "BattlePyramid_Text_TwoItemsRemaining3": {
+    "en": "How's your stock of items holding up?\\pI reckon there are two items left\\nwaiting to be found on this floor.",
+    "pt": "Como anda o seu estoque de itens?\\pPelas minhas contas, ainda há dois\\nitens para achar neste andar."
+  },
+  "BattlePyramid_Text_OneItemRemaining3": {
+    "en": "How's your stock of items holding up?\\pI reckon there's but one item left\\nwaiting to be found on this floor.",
+    "pt": "Como anda o seu estoque de itens?\\pPelas minhas contas, só falta achar\\num item neste andar."
+  },
+  "BattlePyramid_Text_ZeroItemsRemaining3": {
+    "en": "How's your stock of items holding up?\\pI reckon there are no more items\\nwaiting to be found on this floor.\\lYou take care now!",
+    "pt": "Como anda o seu estoque de itens?\\pPelas minhas contas, não há mais\\nnenhum item para achar neste andar.\\lCuide-se bem!"
+  },
+  "BattlePyramid_Text_EightItemsRemaining4": {
+    "en": "You're strong, so you've earned\\na hint!\\pThere appear to be eight more\\nitems on the ground.",
+    "pt": "Você é forte, então merece uma dica!\\pParece que há mais oito itens no\\nchão."
+  },
+  "BattlePyramid_Text_SevenItemsRemaining4": {
+    "en": "You're strong, so you've earned\\na hint!\\pThere appear to be seven more\\nitems on the ground.",
+    "pt": "Você é forte, então merece uma dica!\\pParece que há mais sete itens no\\nchão."
+  },
+  "BattlePyramid_Text_SixItemsRemaining4": {
+    "en": "You're strong, so you've earned\\na hint!\\pThere appear to be six more\\nitems on the ground.",
+    "pt": "Você é forte, então merece uma dica!\\pParece que há mais seis itens no\\nchão."
+  },
+  "BattlePyramid_Text_FiveItemsRemaining4": {
+    "en": "You're strong, so you've earned\\na hint!\\pThere appear to be five more\\nitems on the ground.",
+    "pt": "Você é forte, então merece uma dica!\\pParece que há mais cinco itens no\\nchão."
+  },
+  "BattlePyramid_Text_FourItemsRemaining4": {
+    "en": "You're strong, so you've earned\\na hint!\\pThere appear to be four more\\nitems on the ground.",
+    "pt": "Você é forte, então merece uma dica!\\pParece que há mais quatro itens no\\nchão."
+  },
+  "BattlePyramid_Text_ThreeItemsRemaining4": {
+    "en": "You're strong, so you've earned\\na hint!\\pThere appear to be three more\\nitems on the ground.",
+    "pt": "Você é forte, então merece uma dica!\\pParece que há mais três itens no\\nchão."
+  },
+  "BattlePyramid_Text_TwoItemsRemaining4": {
+    "en": "You're strong, so you've earned\\na hint!\\pThere appear to be two more\\nitems on the ground.",
+    "pt": "Você é forte, então merece uma dica!\\pParece que há mais dois itens no\\nchão."
+  },
+  "BattlePyramid_Text_OneItemRemaining4": {
+    "en": "You're strong, so you've earned\\na hint!\\pThere appears to be only one more\\nitem on the ground.",
+    "pt": "Você é forte, então merece uma dica!\\pParece que só há mais um item no\\nchão."
+  },
+  "BattlePyramid_Text_ZeroItemsRemaining4": {
+    "en": "You're strong, so you've earned\\na hint!\\pThere appear to be no more\\nitems on the ground.",
+    "pt": "Você é forte, então merece uma dica!\\pParece que não há mais nenhum item\\nno chão."
+  },
+  "BattlePyramid_Text_EightItemsRemaining5": {
+    "en": "On this floor of the PYRAMID,\\nI hear there are eight items…",
+    "pt": "Neste andar da Pyramid, ouvi dizer\\nque há oito itens…"
+  },
+  "BattlePyramid_Text_SevenItemsRemaining5": {
+    "en": "On this floor of the PYRAMID,\\nI hear there are seven items…",
+    "pt": "Neste andar da Pyramid, ouvi dizer\\nque há sete itens…"
+  },
+  "BattlePyramid_Text_SixItemsRemaining5": {
+    "en": "On this floor of the PYRAMID,\\nI hear there are six items…",
+    "pt": "Neste andar da Pyramid, ouvi dizer\\nque há seis itens…"
+  },
+  "BattlePyramid_Text_FiveItemsRemaining5": {
+    "en": "On this floor of the PYRAMID,\\nI hear there are five items…",
+    "pt": "Neste andar da Pyramid, ouvi dizer\\nque há cinco itens…"
+  },
+  "BattlePyramid_Text_FourItemsRemaining5": {
+    "en": "On this floor of the PYRAMID,\\nI hear there are four items…",
+    "pt": "Neste andar da Pyramid, ouvi dizer\\nque há quatro itens…"
+  },
+  "BattlePyramid_Text_ThreeItemsRemaining5": {
+    "en": "On this floor of the PYRAMID,\\nI hear there are three items…",
+    "pt": "Neste andar da Pyramid, ouvi dizer\\nque há três itens…"
+  },
+  "BattlePyramid_Text_TwoItemsRemaining5": {
+    "en": "On this floor of the PYRAMID,\\nI hear there are two items…",
+    "pt": "Neste andar da Pyramid, ouvi dizer\\nque há dois itens…"
+  },
+  "BattlePyramid_Text_OneItemRemaining5": {
+    "en": "On this floor of the PYRAMID,\\nI hear there is one item…",
+    "pt": "Neste andar da Pyramid, ouvi dizer\\nque há um item…"
+  },
+  "BattlePyramid_Text_ZeroItemsRemaining5": {
+    "en": "On this floor of the PYRAMID,\\nI hear there are no items…",
+    "pt": "Neste andar da Pyramid, ouvi dizer\\nque não há nenhum item…"
+  },
+  "BattlePyramid_Text_EightItemsRemaining6": {
+    "en": "Have you collected any items?\\pI believe there are eight more\\nitems on this floor.",
+    "pt": "Já pegou algum item?\\pCreio que há mais oito itens neste\\nandar."
+  },
+  "BattlePyramid_Text_SevenItemsRemaining6": {
+    "en": "Have you collected any items?\\pI believe there are seven more\\nitems on this floor.",
+    "pt": "Já pegou algum item?\\pCreio que há mais sete itens neste\\nandar."
+  },
+  "BattlePyramid_Text_SixItemsRemaining6": {
+    "en": "Have you collected any items?\\pI believe there are six more\\nitems on this floor.",
+    "pt": "Já pegou algum item?\\pCreio que há mais seis itens neste\\nandar."
+  },
+  "BattlePyramid_Text_FiveItemsRemaining6": {
+    "en": "Have you collected any items?\\pI believe there are five more\\nitems on this floor.",
+    "pt": "Já pegou algum item?\\pCreio que há mais cinco itens neste\\nandar."
+  },
+  "BattlePyramid_Text_FourItemsRemaining6": {
+    "en": "Have you collected any items?\\pI believe there are four more\\nitems on this floor.",
+    "pt": "Já pegou algum item?\\pCreio que há mais quatro itens neste\\nandar."
+  },
+  "BattlePyramid_Text_ThreeItemsRemaining6": {
+    "en": "Have you collected any items?\\pI believe there are three more\\nitems on this floor.",
+    "pt": "Já pegou algum item?\\pCreio que há mais três itens neste\\nandar."
+  },
+  "BattlePyramid_Text_TwoItemsRemaining6": {
+    "en": "Have you collected any items?\\pI believe there are two more\\nitems on this floor.",
+    "pt": "Já pegou algum item?\\pCreio que há mais dois itens neste\\nandar."
+  },
+  "BattlePyramid_Text_OneItemRemaining6": {
+    "en": "Have you collected any items?\\pI believe there is one more\\nitem on this floor.",
+    "pt": "Já pegou algum item?\\pCreio que há mais um item neste\\nandar."
+  },
+  "BattlePyramid_Text_ZeroItemsRemaining6": {
+    "en": "Have you collected any items?\\pI believe there are no more\\nitems on this floor.",
+    "pt": "Já pegou algum item?\\pCreio que não há mais nenhum item\\nneste andar."
+  },
+  "BattlePyramid_Text_SevenTrainersRemaining1": {
+    "en": "You were really awesome!\\pBut there are still seven tough\\nTRAINERS other than me!",
+    "pt": "Você arrasou de verdade!\\pMas ainda há sete Treinadores fortes\\nalém de mim!"
+  },
+  "BattlePyramid_Text_SixTrainersRemaining1": {
+    "en": "You were really awesome!\\pBut there are still six tough\\nTRAINERS other than me!",
+    "pt": "Você arrasou de verdade!\\pMas ainda há seis Treinadores fortes\\nalém de mim!"
+  },
+  "BattlePyramid_Text_FiveTrainersRemaining1": {
+    "en": "You were really awesome!\\pBut there are still five tough\\nTRAINERS other than me!",
+    "pt": "Você arrasou de verdade!\\pMas ainda há cinco Treinadores\\nfortes além de mim!"
+  },
+  "BattlePyramid_Text_FourTrainersRemaining1": {
+    "en": "You were really awesome!\\pBut there are still four tough\\nTRAINERS other than me!",
+    "pt": "Você arrasou de verdade!\\pMas ainda há quatro Treinadores\\nfortes além de mim!"
+  },
+  "BattlePyramid_Text_ThreeTrainersRemaining1": {
+    "en": "You were really awesome!\\pBut there are still three tough\\nTRAINERS other than me!",
+    "pt": "Você arrasou de verdade!\\pMas ainda há três Treinadores fortes\\nalém de mim!"
+  },
+  "BattlePyramid_Text_TwoTrainersRemaining1": {
+    "en": "You were really awesome!\\pBut there are still two tough\\nTRAINERS other than me!",
+    "pt": "Você arrasou de verdade!\\pMas ainda há dois Treinadores fortes\\nalém de mim!"
+  },
+  "BattlePyramid_Text_OneTrainersRemaining1": {
+    "en": "You were really awesome!\\pBut there's still one tough\\nTRAINER other than me!",
+    "pt": "Você arrasou de verdade!\\pMas ainda há um Treinador forte além\\nde mim!"
+  },
+  "BattlePyramid_Text_ZeroTrainersRemaining1": {
+    "en": "You were really awesome!\\pThere's no one left that\\ncan beat you!",
+    "pt": "Você arrasou de verdade!\\pNão sobrou ninguém que possa te\\nvencer!"
+  },
+  "BattlePyramid_Text_SevenTrainersRemaining2": {
+    "en": "This is so upsetting!\\pBut there are seven TRAINERS left!\\nSomeone will humble you!",
+    "pt": "Que coisa mais irritante!\\pMas ainda faltam sete Treinadores!\\nAlguém vai baixar a sua bola!"
+  },
+  "BattlePyramid_Text_SixTrainersRemaining2": {
+    "en": "This is so upsetting!\\pBut there are six TRAINERS left!\\nSomeone will humble you!",
+    "pt": "Que coisa mais irritante!\\pMas ainda faltam seis Treinadores!\\nAlguém vai baixar a sua bola!"
+  },
+  "BattlePyramid_Text_FiveTrainersRemaining2": {
+    "en": "This is so upsetting!\\pBut there are five TRAINERS left!\\nSomeone will humble you!",
+    "pt": "Que coisa mais irritante!\\pMas ainda faltam cinco Treinadores!\\nAlguém vai baixar a sua bola!"
+  },
+  "BattlePyramid_Text_FourTrainersRemaining2": {
+    "en": "This is so upsetting!\\pBut there are four TRAINERS left!\\nSomeone will humble you!",
+    "pt": "Que coisa mais irritante!\\pMas ainda faltam quatro Treinadores!\\nAlguém vai baixar a sua bola!"
+  },
+  "BattlePyramid_Text_ThreeTrainersRemaining2": {
+    "en": "This is so upsetting!\\pBut there are three TRAINERS left!\\nSomeone will humble you!",
+    "pt": "Que coisa mais irritante!\\pMas ainda faltam três Treinadores!\\nAlguém vai baixar a sua bola!"
+  },
+  "BattlePyramid_Text_TwoTrainersRemaining2": {
+    "en": "This is so upsetting!\\pBut there are two TRAINERS left!\\nSomeone will humble you!",
+    "pt": "Que coisa mais irritante!\\pMas ainda faltam dois Treinadores!\\nAlguém vai baixar a sua bola!"
+  },
+  "BattlePyramid_Text_OneTrainersRemaining2": {
+    "en": "This is so upsetting!\\pBut there's one TRAINER left!\\nI'm sure you will be humbled!",
+    "pt": "Que coisa mais irritante!\\pMas ainda falta um Treinador!\\nTenho certeza de que ele vai baixar\\la sua bola!"
+  },
+  "BattlePyramid_Text_ZeroTrainersRemaining2": {
+    "en": "This is so upsetting!\\pBut there are no more TRAINERS\\nwho can engage you!",
+    "pt": "Que coisa mais irritante!\\pMas não há mais nenhum Treinador que\\npossa te enfrentar!"
+  },
+  "BattlePyramid_Text_SevenTrainersRemaining3": {
+    "en": "That's pretty impressive!\\pBut there are seven more TRAINERS\\non this floor. Can you beat them all?",
+    "pt": "Isso é bem impressionante!\\pMas há mais sete Treinadores neste\\nandar. Consegue vencer todos?"
+  },
+  "BattlePyramid_Text_SixTrainersRemaining3": {
+    "en": "That's pretty impressive!\\pBut there are six more TRAINERS\\non this floor. Can you beat them all?",
+    "pt": "Isso é bem impressionante!\\pMas há mais seis Treinadores neste\\nandar. Consegue vencer todos?"
+  },
+  "BattlePyramid_Text_FiveTrainersRemaining3": {
+    "en": "That's pretty impressive!\\pBut there are five more TRAINERS\\non this floor. Can you beat them all?",
+    "pt": "Isso é bem impressionante!\\pMas há mais cinco Treinadores neste\\nandar. Consegue vencer todos?"
+  },
+  "BattlePyramid_Text_FourTrainersRemaining3": {
+    "en": "That's pretty impressive!\\pBut there are four more TRAINERS\\non this floor. Can you beat them all?",
+    "pt": "Isso é bem impressionante!\\pMas há mais quatro Treinadores neste\\nandar. Consegue vencer todos?"
+  },
+  "BattlePyramid_Text_ThreeTrainersRemaining3": {
+    "en": "That's pretty impressive!\\pBut there are three more TRAINERS\\non this floor. Can you beat them all?",
+    "pt": "Isso é bem impressionante!\\pMas há mais três Treinadores neste\\nandar. Consegue vencer todos?"
+  },
+  "BattlePyramid_Text_TwoTrainersRemaining3": {
+    "en": "That's pretty impressive!\\pBut there are two more TRAINERS\\non this floor. Can you beat them both?",
+    "pt": "Isso é bem impressionante!\\pMas há mais dois Treinadores neste\\nandar. Consegue vencer os dois?"
+  },
+  "BattlePyramid_Text_OneTrainersRemaining3": {
+    "en": "That's pretty impressive!\\pBut there's still one more TRAINER\\non this floor. Can you prevail?",
+    "pt": "Isso é bem impressionante!\\pMas ainda há mais um Treinador neste\\nandar. Será que você vence?"
+  },
+  "BattlePyramid_Text_ZeroTrainersRemaining3": {
+    "en": "That's pretty impressive!\\pYou've gone through all the TRAINERS\\non this floor.",
+    "pt": "Isso é bem impressionante!\\pVocê passou por todos os Treinadores\\ndeste andar."
+  },
+  "BattlePyramid_Text_SevenTrainersRemaining4": {
+    "en": "Maybe you could sweep through\\nthe seven TRAINERS left on this floor.",
+    "pt": "Talvez você consiga varrer os sete\\nTreinadores que restam neste andar."
+  },
+  "BattlePyramid_Text_SixTrainersRemaining4": {
+    "en": "Maybe you could sweep through\\nthe six TRAINERS left on this floor.",
+    "pt": "Talvez você consiga varrer os seis\\nTreinadores que restam neste andar."
+  },
+  "BattlePyramid_Text_FiveTrainersRemaining4": {
+    "en": "Maybe you could sweep through\\nthe five TRAINERS left on this floor.",
+    "pt": "Talvez você consiga varrer os cinco\\nTreinadores que restam neste andar."
+  },
+  "BattlePyramid_Text_FourTrainersRemaining4": {
+    "en": "Maybe you could sweep through\\nthe four TRAINERS left on this floor.",
+    "pt": "Talvez você consiga varrer os quatro\\nTreinadores que restam neste andar."
+  },
+  "BattlePyramid_Text_ThreeTrainersRemaining4": {
+    "en": "Maybe you could sweep through\\nthe three TRAINERS left on this floor.",
+    "pt": "Talvez você consiga varrer os três\\nTreinadores que restam neste andar."
+  },
+  "BattlePyramid_Text_TwoTrainersRemaining4": {
+    "en": "Maybe you could sweep through\\nthe two TRAINERS left on this floor.",
+    "pt": "Talvez você consiga varrer os dois\\nTreinadores que restam neste andar."
+  },
+  "BattlePyramid_Text_OneTrainersRemaining4": {
+    "en": "Maybe you could complete your sweep\\nwith the one TRAINER left on this floor.",
+    "pt": "Talvez você consiga completar a\\nvarrida com o único Treinador que\\lresta neste andar."
+  },
+  "BattlePyramid_Text_ZeroTrainersRemaining4": {
+    "en": "There isn't a single person left who\\ncan defeat you now…",
+    "pt": "Não sobrou uma única pessoa que\\npossa te derrotar agora…"
+  },
+  "BattlePyramid_Text_SevenTrainersRemaining5": {
+    "en": "You may have what it takes to beat\\nthe seven expert TRAINERS who remain.",
+    "pt": "Talvez você tenha o necessário para\\nvencer os sete Treinadores\\lexperientes que restam."
+  },
+  "BattlePyramid_Text_SixTrainersRemaining5": {
+    "en": "You may have what it takes to beat\\nthe six expert TRAINERS who remain.",
+    "pt": "Talvez você tenha o necessário para\\nvencer os seis Treinadores\\lexperientes que restam."
+  },
+  "BattlePyramid_Text_FiveTrainersRemaining5": {
+    "en": "You may have what it takes to beat\\nthe five expert TRAINERS who remain.",
+    "pt": "Talvez você tenha o necessário para\\nvencer os cinco Treinadores\\lexperientes que restam."
+  },
+  "BattlePyramid_Text_FourTrainersRemaining5": {
+    "en": "You may have what it takes to beat\\nthe four expert TRAINERS who remain.",
+    "pt": "Talvez você tenha o necessário para\\nvencer os quatro Treinadores\\lexperientes que restam."
+  },
+  "BattlePyramid_Text_ThreeTrainersRemaining5": {
+    "en": "You may have what it takes to beat\\nthe three expert TRAINERS who remain.",
+    "pt": "Talvez você tenha o necessário para\\nvencer os três Treinadores\\lexperientes que restam."
+  },
+  "BattlePyramid_Text_TwoTrainersRemaining5": {
+    "en": "You may have what it takes to beat\\nthe two expert TRAINERS who remain.",
+    "pt": "Talvez você tenha o necessário para\\nvencer os dois Treinadores\\lexperientes que restam."
+  },
+  "BattlePyramid_Text_OneTrainersRemaining5": {
+    "en": "You may have what it takes to beat\\nthe one expert TRAINER who remains.",
+    "pt": "Talvez você tenha o necessário para\\nvencer o único Treinador experiente\\lque resta."
+  },
+  "BattlePyramid_Text_ZeroTrainersRemaining5": {
+    "en": "Your skills are beyond reproach.\\pThere are no more TRAINERS here\\nwho have any chance of beating you.",
+    "pt": "A sua habilidade é irretocável.\\pNão há mais nenhum Treinador aqui\\ncom alguma chance de te vencer."
+  },
+  "BattlePyramid_Text_SevenTrainersRemaining6": {
+    "en": "Can you keep winning against\\nthe seven remaining TRAINERS?",
+    "pt": "Será que você continua vencendo\\ncontra os sete Treinadores que\\lrestam?"
+  },
+  "BattlePyramid_Text_SixTrainersRemaining6": {
+    "en": "Can you keep winning against\\nthe six remaining TRAINERS?",
+    "pt": "Será que você continua vencendo\\ncontra os seis Treinadores que\\lrestam?"
+  },
+  "BattlePyramid_Text_FiveTrainersRemaining6": {
+    "en": "Can you keep winning against\\nthe five remaining TRAINERS?",
+    "pt": "Será que você continua vencendo\\ncontra os cinco Treinadores que\\lrestam?"
+  },
+  "BattlePyramid_Text_FourTrainersRemaining6": {
+    "en": "Can you keep winning against\\nthe four remaining TRAINERS?",
+    "pt": "Será que você continua vencendo\\ncontra os quatro Treinadores que\\lrestam?"
+  },
+  "BattlePyramid_Text_ThreeTrainersRemaining6": {
+    "en": "Can you keep winning against\\nthe three remaining TRAINERS?",
+    "pt": "Será que você continua vencendo\\ncontra os três Treinadores que\\lrestam?"
+  },
+  "BattlePyramid_Text_TwoTrainersRemaining6": {
+    "en": "Can you keep winning against\\nthe two remaining TRAINERS?",
+    "pt": "Será que você continua vencendo\\ncontra os dois Treinadores que\\lrestam?"
+  },
+  "BattlePyramid_Text_OneTrainersRemaining6": {
+    "en": "Can you keep winning against\\nthe last remaining TRAINER?",
+    "pt": "Será que você continua vencendo\\ncontra o último Treinador que resta?"
+  },
+  "BattlePyramid_Text_ZeroTrainersRemaining6": {
+    "en": "There aren't any TRAINERS left that\\ncan take you on now…",
+    "pt": "Não sobrou nenhum Treinador que\\npossa te encarar agora…"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_WelcomeToBattlePyramid": {
+    "en": "Where the courage of TRAINERS\\nis put to the test!\\pWelcome to the BATTLE PYRAMID!\\pI am your guide to\\nthe Battle Quest.",
+    "pt": "Onde a coragem dos Treinadores é\\nposta à prova!\\pBoas-vindas à Battle Pyramid!\\pEu sou o seu guia na Battle Quest."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_EmbarkOnChallenge": {
+    "en": "Have you the courage to embark on\\nthe Battle Quest challenge?",
+    "pt": "Você tem coragem para encarar o\\ndesafio da Battle Quest?"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_AwaitFutureChallenge": {
+    "en": "We await your challenge in the future!",
+    "pt": "Aguardamos o seu desafio no futuro!"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_ExplainBattlePyramid": {
+    "en": "The Battle Quest is a battling\\nevent in which you must explore\\lthe PYRAMID and try to reach the top.\\pIn the PYRAMID are seven floors of\\nmazes, all of them filled with not only\\lskilled TRAINERS but also wild POKéMON.\\pYou must enter with three POKéMON,\\nnone of them holding an item.\\pOn your ascent, you will be provided\\nwith a BATTLE BAG for items.\\pIf you fail in your challenge, any item\\nplaced in the BATTLE BAG disappears.\\pIf you want to interrupt your\\nchallenge, you must select “REST”\\land save the game.\\pIf you don't save before interrupting,\\nyou will be disqualified.",
+    "pt": "A Battle Quest é um evento de\\nbatalhas em que você deve explorar a\\lPyramid e tentar chegar ao topo.\\pA Pyramid tem sete andares de\\nlabirintos, todos cheios não só de\\lTreinadores habilidosos, mas também\\lde Pokémon selvagens.\\pVocê deve entrar com três Pokémon,\\nsem que nenhum deles segure um item.\\pPara a subida, você recebe uma\\nMochila de Batalha para os itens.\\pSe fracassar no desafio, todos os\\nitens da Mochila de Batalha\\ldesaparecem.\\pSe quiser interromper o seu desafio,\\nvocê deve escolher \"Descansar\" e\\lsalvar o jogo.\\pSe não salvar antes de interromper,\\nhaverá desclassificação."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_WhichLevelMode": {
+    "en": "The PYRAMID offers two courses,\\nLevel 50 and Open Level.\\lWhich will you enter?",
+    "pt": "A Pyramid oferece dois percursos:\\nNível 50 e Nível Livre.\\lEm qual você vai entrar?"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_SelectThreeMons": {
+    "en": "Very good. Now, please select the three\\nPOKéMON you wish to accompany you.",
+    "pt": "Muito bem. Agora escolha os três\\nPokémon que vão acompanhar você, por\\lfavor."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_NotEnoughValidMonsLvOpen": {
+    "en": "A slight problem, adventurer!\\pYou seem to not have the three\\nPOKéMON qualified for the challenge.\\pPlease also remember to take all\\nitems from your POKéMON.\\pEGGS{STR_VAR_1} ineligible.\\pWhen you are ready, please have\\na word with me.",
+    "pt": "Um probleminha na aventura!\\pParece que você não tem os três\\nPokémon qualificados para o desafio.\\pLembre-se também de tirar todos os\\nitens dos seus Pokémon, por favor.\\pOvos{STR_VAR_1} não podem participar.\\pQuando tudo estiver pronto, fale\\ncomigo, por favor."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_NotEnoughValidMonsLv50": {
+    "en": "A slight problem, adventurer!\\pYou seem to not have the three\\nPOKéMON qualified for the challenge.\\pThe three POKéMON must be different\\nand each no higher than Level 50.\\pPlease also remember to take all\\nitems from your POKéMON.\\pEGGS{STR_VAR_1} ineligible.\\pWhen you are ready, please have\\na word with me.",
+    "pt": "Um probleminha na aventura!\\pParece que você não tem os três\\nPokémon qualificados para o desafio.\\pOs três Pokémon devem ser\\ndiferentes, e nenhum pode passar do\\lNível 50.\\pLembre-se também de tirar todos os\\nitens dos seus Pokémon, por favor.\\pOvos{STR_VAR_1} não podem participar.\\pQuando tudo estiver pronto, fale\\ncomigo, por favor."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_OkayToSaveBeforeChallenge": {
+    "en": "Before you enter the BATTLE PYRAMID,\\nthe game must be saved. Is that okay?",
+    "pt": "Antes de você entrar na Battle\\nPyramid, o jogo precisa ser salvo.\\lTudo bem?"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_ShowYouIntoPyramid": {
+    "en": "Very good. I will now show you into\\nthe BATTLE PYRAMID.",
+    "pt": "Muito bem. Agora vou levar você para\\ndentro da Battle Pyramid."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_WeWillHoldBagForSafekeeping": {
+    "en": "We will hold your BAG for safekeeping,\\n{PLAYER}, while you are exploring.",
+    "pt": "Vamos guardar a sua Mochila em\\nsegurança durante a exploração,\\l{PLAYER}."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_PleaseTakePreviousBattleBag": {
+    "en": "In exchange, please take this BATTLE\\nBAG, the one you used previously.",
+    "pt": "Em troca, leve esta Mochila de\\nBatalha, por favor. É a mesma que\\lvocê usou antes."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_PleaseTakeThisBattleBag": {
+    "en": "In exchange, please take this\\nBATTLE BAG.",
+    "pt": "Em troca, leve esta Mochila de\\nBatalha, por favor."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_ExchangedBagForBattleBag": {
+    "en": "{PLAYER} exchanged the BAG for\\nthe BATTLE BAG.",
+    "pt": "{PLAYER} trocou a Mochila pela\\nMochila de Batalha."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_StepOnFloorPanel": {
+    "en": "When you step on this floor panel,\\nyou will be transported to a higher\\lfloor in the PYRAMID.\\pI hope for your sake that your\\nquest goes safely!",
+    "pt": "Quando você pisa neste painel no\\nchão, ele leva você a um andar mais\\lalto da Pyramid.\\pEspero, para o seu bem, que a sua\\nmissão corra em segurança!"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_DidntSaveBeforeQuittingTakeBag": {
+    "en": "A major problem, explorer!\\pYou did not save before ending\\nyour challenge the last time.\\pConsequently, your challenge has\\nbeen disqualified, I'm sorry to say.\\pHere is the BAG we've been holding\\nfor you.\\p{PLAYER} got the BAG back.",
+    "pt": "Um problema grave na exploração!\\pVocê não salvou antes de encerrar o\\nseu desafio da última vez.\\pPor isso, sinto dizer que o seu\\ndesafio foi desclassificado.\\pAqui está a Mochila que guardamos\\npara você.\\p{PLAYER} pegou a Mochila de volta."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_YouveConqueredPyramid": {
+    "en": "Excellent to see you back!\\pYou've conquered the PYRAMID!\\nHow splendid!",
+    "pt": "Que excelente ver você de volta!\\pVocê conquistou a Pyramid!\\nQue esplêndido!"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_MonHoldingItemCannotTake": {
+    "en": "Ah, a slight problem.\\pAt least one POKéMON is holding\\nan item.\\pI'm sorry to say, items obtained in\\nthe PYRAMID cannot be taken away.",
+    "pt": "Ah, um probleminha.\\pPelo menos um Pokémon está segurando\\num item.\\pSinto dizer que os itens obtidos na\\nPyramid não podem ser levados\\lembora."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_HeldItemsMovedToBag": {
+    "en": "All items held by your POKéMON will be\\nmoved to your BATTLE BAG, {PLAYER}.",
+    "pt": "Todos os itens que os seus Pokémon\\nseguram irão para a sua Mochila de\\lBatalha, {PLAYER}."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_BagCannotHoldPickItemsToKeep": {
+    "en": "The BATTLE BAG cannot hold all your\\nitems, I'm sorry to say.\\pPlease pick the items you'll keep in the\\nBATTLE BAG, and with your POKéMON.",
+    "pt": "Sinto dizer que não cabem todos os\\nseus itens na Mochila de Batalha.\\pEscolha os itens que vão ficar na\\nMochila de Batalha e com os seus\\lPokémon, por favor."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_LeastOneMonHoldingItem": {
+    "en": "At least one POKéMON is still\\nholding an item.",
+    "pt": "Pelo menos um Pokémon ainda está\\nsegurando um item."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_PickItemsToKeep": {
+    "en": "Please pick the items you'll keep in the\\nBATTLE BAG, and with your POKéMON.",
+    "pt": "Escolha os itens que vão ficar na\\nMochila de Batalha e com os seus\\lPokémon, por favor."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_ReturnedEverythingMonsHeld": {
+    "en": "{PLAYER} returned everything that\\nthe POKéMON held.",
+    "pt": "{PLAYER} devolveu tudo o que os\\nPokémon seguravam."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_UsedBattleBagWillBeKept": {
+    "en": "The BATTLE BAG you used will be kept\\nin readiness for your next challenge.\\p{PLAYER} turned the BATTLE BAG over\\nfor the BAG's return.",
+    "pt": "A Mochila de Batalha que você usou\\nficará guardada para o seu próximo\\ldesafio.\\p{PLAYER} entregou a Mochila de\\nBatalha e recebeu a Mochila de\\lvolta."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_RecordResultsWait": {
+    "en": "I must record your results.\\nPlease wait.",
+    "pt": "Preciso registrar os seus\\nresultados.\\lAguarde, por favor."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_ForConqueringPyramidTakeThis": {
+    "en": "As a memento for conquering\\nthe BATTLE PYRAMID, please take this.",
+    "pt": "Como lembrança por conquistar a\\nBattle Pyramid, aceite isto, por\\lfavor."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_ReceivedPrizeItem": {
+    "en": "{PLAYER} received the prize\\n{STR_VAR_1}.",
+    "pt": "{PLAYER} recebeu o prêmio: {STR_VAR_1}."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_BagIsFull": {
+    "en": "…Ah…\\nYour BAG appears to be filled.\\pPlease return after you've organized\\nyour BAG's contents.",
+    "pt": "…Ah…\\nA sua Mochila parece estar cheia.\\pVolte depois de organizar o conteúdo\\nda Mochila, por favor."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_DisappointingHereIsBag": {
+    "en": "How disappointing for you…\\pHere is the BAG we've been holding\\nfor you.\\p{PLAYER} got the BAG back.",
+    "pt": "Que decepção para você…\\pAqui está a Mochila que guardamos\\npara você.\\p{PLAYER} pegou a Mochila de volta."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_LookForwardToNextChallenge": {
+    "en": "We look forward to your\\nnext challenge!",
+    "pt": "Esperamos o seu próximo desafio!"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_HereIsPrize": {
+    "en": "We have been looking forward to\\nyour arrival!\\pHere is your prize for conquering\\nthe PYRAMID.",
+    "pt": "Estávamos ansiosos pela sua chegada!\\pAqui está o seu prêmio por\\nconquistar a Pyramid."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_TellYouWhatMisfortunesAwait": {
+    "en": "Welcome…\\pI shall be pleased to tell you what\\nmisfortunes await in the PYRAMID…",
+    "pt": "Boas-vindas…\\pTerei prazer em lhe dizer que\\ninfortúnios aguardam na Pyramid…"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_Aah": {
+    "en": "… … … … … …\\n… … … … … …\\p… … … … … …\\nAah!",
+    "pt": "… … … … … …\\n… … … … … …\\p… … … … … …\\nAah!"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_HintParalysis": {
+    "en": "I see a shower of sparks…\\p…And in it, I see your POKéMON\\nstruggling with paralysis…",
+    "pt": "Vejo uma chuva de faíscas…\\p…E, nela, vejo os seus Pokémon\\nsofrendo com a paralisia…"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_HintPoison": {
+    "en": "I see poison…\\p…And, I see your POKéMON suffering\\nfrom the effects of poison…",
+    "pt": "Vejo veneno…\\p…E vejo os seus Pokémon sofrendo com\\nos efeitos do veneno…"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_HintBurn": {
+    "en": "I see bright red flames…\\p…And, I see your POKéMON suffering\\nfrom burns…",
+    "pt": "Vejo chamas vermelhas e brilhantes…\\p…E vejo os seus Pokémon sofrendo com\\nqueimaduras…"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_HintPPWaste": {
+    "en": "I sense the tremendous pressure of\\nunrequited anger…\\pIt is a curse…\\p…And, I see your POKéMON drained of\\nPower Points and having no recourse\\lbut to use STRUGGLE…",
+    "pt": "Sinto a pressão tremenda de uma\\nraiva não correspondida…\\pÉ uma maldição…\\p…E vejo os seus Pokémon sem nenhum\\nPP, sem outra saída a não ser usar\\lStruggle…"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_HintLevitate": {
+    "en": "I see POKéMON loftily airborne…\\p…And, I see your POKéMON frustrated\\nby powerless GROUND-type moves…",
+    "pt": "Vejo Pokémon flutuando nas alturas…\\p…E vejo os seus Pokémon frustrados\\ncom golpes de tipo Terrestre sem\\lnenhum efeito…"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_HintTrapAbility": {
+    "en": "I sense terrific energy rising from\\nthe ground below…\\p…And, I see your POKéMON unable to\\nescape the power's clutches…",
+    "pt": "Sinto uma energia fantástica subindo\\ndo chão…\\p…E vejo os seus Pokémon sem\\nconseguir escapar das garras desse\\lpoder…"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_HintIce": {
+    "en": "I see ICE-type POKéMON…\\p…And, I see your POKéMON fighting\\nthe freezing effects of ice…",
+    "pt": "Vejo Pokémon do tipo Gelo…\\p…E vejo os seus Pokémon lutando\\ncontra os efeitos congelantes do\\lgelo…"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_HintExplosion": {
+    "en": "I see a flurry of moves that imperil\\nthe user…\\p…And, I see your POKéMON falling\\nto them…",
+    "pt": "Vejo uma sucessão de golpes que põem\\nem risco quem os usa…\\p…E vejo os seus Pokémon caindo\\ndiante deles…"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_HintPsychic": {
+    "en": "I see PSYCHIC-type POKéMON…\\p…And, I see your POKéMON in torment\\nfrom PSYCHIC moves…",
+    "pt": "Vejo Pokémon do tipo Psíquico…\\p…E vejo os seus Pokémon atormentados\\npor golpes do tipo Psíquico…"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_HintRock": {
+    "en": "I see ROCK-type POKéMON…\\p…And, I see your POKéMON suffering\\nfrom ROCK moves…",
+    "pt": "Vejo Pokémon do tipo Pedra…\\p…E vejo os seus Pokémon sofrendo com\\ngolpes do tipo Pedra…"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_HintFighting": {
+    "en": "I see FIGHTING-type POKéMON…\\p…And, I see your POKéMON pummeled\\nby FIGHTING moves…",
+    "pt": "Vejo Pokémon do tipo Lutador…\\p…E vejo os seus Pokémon surrados por\\ngolpes do tipo Lutador…"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_HintWeather": {
+    "en": "RAIN DANCE… SUNNY DAY…\\nSANDSTORM… HAIL…\\pI see POKéMON that become stronger\\nwith the weather…\\p…And, I see your POKéMON confounded\\nby different types of moves…",
+    "pt": "Rain Dance… Sunny Day…\\nSandstorm… Hail…\\pVejo Pokémon que ficam mais fortes\\ncom o clima…\\p…E vejo os seus Pokémon desnorteados\\npor golpes de tipos diferentes…"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_HintBug": {
+    "en": "I see BUG-type POKéMON…\\p…And, I see your POKéMON suffering\\nfrom different kinds of attacks…",
+    "pt": "Vejo Pokémon do tipo Inseto…\\p…E vejo os seus Pokémon sofrendo com\\nataques de vários tipos…"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_HintDark": {
+    "en": "I see DARK-type POKéMON…\\p…And, I see your POKéMON suffering\\nfrom DARK-type moves…",
+    "pt": "Vejo Pokémon do tipo Sombrio…\\p…E vejo os seus Pokémon sofrendo com\\ngolpes do tipo Sombrio…"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_HintWater": {
+    "en": "I see WATER-type POKéMON…\\p…And, I see your POKéMON suffering\\nfrom WATER-type moves…",
+    "pt": "Vejo Pokémon do tipo Água…\\p…E vejo os seus Pokémon sofrendo com\\ngolpes do tipo Água…"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_HintGhost": {
+    "en": "I see GHOST-type POKéMON…\\p…And, I see your POKéMON suffering\\nfrom GHOST-type moves…",
+    "pt": "Vejo Pokémon do tipo Fantasma…\\p…E vejo os seus Pokémon sofrendo com\\ngolpes do tipo Fantasma…"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_HintSteel": {
+    "en": "I see STEEL-type POKéMON…\\p…And, I see your POKéMON suffering\\nfrom enormously powerful moves…",
+    "pt": "Vejo Pokémon do tipo Aço…\\p…E vejo os seus Pokémon sofrendo com\\ngolpes de um poder enorme…"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_HintFlyingDragon": {
+    "en": "I see flying POKéMON…\\p…And, I see your POKéMON suffering\\nfrom enormously powerful moves…",
+    "pt": "Vejo Pokémon voando…\\p…E vejo os seus Pokémon sofrendo com\\ngolpes de um poder enorme…"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_HintStoneEvolve": {
+    "en": "I see those that have evolved from\\nthe power of stones…\\pI also sense fire, water,\\nand electricity…\\p…And, I see your POKéMON suffering\\nfrom those three powers…",
+    "pt": "Vejo aqueles que evoluíram com o\\npoder das pedras…\\pTambém sinto fogo, água e\\neletricidade…\\p…E vejo os seus Pokémon sofrendo com\\nesses três poderes…"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_HintNormal": {
+    "en": "I see NORMAL-type POKéMON…\\p…And, I see your POKéMON suffering\\nfrom enormously powerful moves…",
+    "pt": "Vejo Pokémon do tipo Normal…\\p…E vejo os seus Pokémon sofrendo com\\ngolpes de um poder enorme…"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_BelieveMyFortunesOrNot": {
+    "en": "Whether you believe my fortunes\\nor not, the choice is yours…\\pThe future can be changed anytime…\\nI wish you safe passage…",
+    "pt": "Acreditar ou não nas minhas\\nprevisões, a escolha é sua…\\pO futuro pode ser mudado a qualquer\\nmomento…\\lDesejo-lhe um caminho seguro…"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_TrainersNoticeRunning": {
+    "en": "Did you know?\\pIf you run fast, TRAINERS may notice\\nand come after you for a battle.\\pSo, if you want to avoid TRAINERS,\\ndon't catch their eyes, but sneak\\lcautiously and quietly past them.",
+    "pt": "Você sabia?\\pSe você correr, os Treinadores podem\\nnotar e vir atrás de você para uma\\lbatalha.\\pEntão, se quiser evitar os\\nTreinadores, não chame a atenção\\ldeles e passe de fininho, com\\lcuidado e em silêncio."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_LostLotOfItems": {
+    "en": "Awaaaaaaarrrrgh!\\pI had a whole lot of items, but I lost\\nthem all when I lost!\\pAwaaaaaaarrrrgh!",
+    "pt": "Aaaaaaaaaargh!\\pEu tinha um montão de itens, mas\\nperdi todos quando perdi!\\pAaaaaaaaaargh!"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_YouveDefeatedPyramidKing": {
+    "en": "Welcome back!\\nYou've done the unthinkable!\\pYou've defeated the PYRAMID KING\\nand conquered the BATTLE PYRAMID!",
+    "pt": "Boas-vindas de volta!\\nVocê fez o impensável!\\pVocê derrotou o Rei da Pirâmide e\\nconquistou a Battle Pyramid!"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_GiveYouTheseBattlePoints": {
+    "en": "Young explorer!\\nIn commendation of your courage,\\lwe give you these Battle Point(s)!",
+    "pt": "Jovem da exploração!\\nEm louvor à sua coragem, você recebe\\lestes Battle Point(s)!"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_RulesAreListed": {
+    "en": "The Battle Quest rules are listed.",
+    "pt": "Aqui estão as regras da Battle\\nQuest."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_ReadWhichHeading": {
+    "en": "Which heading do you want to read?",
+    "pt": "Qual tópico você quer ler?"
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_ExplainMonRules": {
+    "en": "When the PYRAMID is conquered,\\nthe wild POKéMON that appear in it\\lare replaced by different kinds.\\pExplore, observe, and learn what kinds\\nof wild POKéMON you may encounter.",
+    "pt": "Quando a Pyramid é conquistada, os\\nPokémon selvagens que aparecem nela\\lsão substituídos por outras\\lespécies.\\pExplore, observe e aprenda que\\nespécies de Pokémon selvagens você\\lpode encontrar."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_ExplainTrainerRules": {
+    "en": "TRAINERS are lying in wait for you\\ninside the PYRAMID.\\pOn each floor, there are up to\\neight TRAINERS.\\pWhen you defeat a TRAINER, you will\\nget a helpful hint for your adventure.",
+    "pt": "Há Treinadores à sua espreita dentro\\nda Pyramid.\\pEm cada andar, há até oito\\nTreinadores.\\pQuando derrotar um Treinador, você\\nrecebe uma dica útil para a sua\\laventura."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_ExplainMazeRules": {
+    "en": "The mazes in the PYRAMID rearrange\\nthemselves every time you enter it.\\pThe mazes are poorly lit.\\nYou must advance with caution.\\pThe light grows brighter whenever you\\ndefeat a wild POKéMON or a TRAINER.",
+    "pt": "Os labirintos da Pyramid mudam de\\nforma toda vez que você entra.\\pOs labirintos são mal iluminados.\\nVocê deve avançar com cautela.\\pA luz fica mais forte sempre que\\nvocê derrota um Pokémon selvagem ou\\lum Treinador."
+  },
+  "BattleFrontier_BattlePyramidLobby_Text_ExplainBagRules": {
+    "en": "The BATTLE BAG serves as your BAG\\nwhile in the PYRAMID.\\pThere are two separate BATTLE BAGS--\\none each for the Level 50 and\\lOpen Level adventures.\\pThey each can hold up to 99 pieces\\nof ten kinds of items.\\pThe contents of the BATTLE BAG are\\nlost if you fail in your quest.",
+    "pt": "A Mochila de Batalha serve de\\nMochila enquanto você está na\\lPyramid.\\pHá duas Mochilas de Batalha\\nseparadas: uma para a aventura do\\lNível 50 e outra para a do Nível\\lLivre.\\pEm cada uma cabem até 99 unidades de\\ndez tipos de itens.\\pO conteúdo da Mochila de Batalha se\\nperde se você fracassar na missão."
+  },
+  "BattleFrontier_BattlePyramidTop_Text_ReachedSummitUpYouGo": {
+    "en": "It is a delight to see you here!\\nYou have reached the summit of\\lthe BATTLE PYRAMID!\\pAbove here is the PYRAMID's\\nlookout point.\\pIt is a place open only to those\\nwho have conquered the PYRAMID.\\pNow, please!\\nUp you go!",
+    "pt": "Que alegria ver você aqui!\\nVocê chegou ao topo da Battle\\lPyramid!\\pAcima daqui fica o mirante da\\nPyramid.\\pÉ um lugar aberto só a quem\\nconquistou a Pyramid.\\pAgora, por favor!\\nPode subir!"
+  },
+  "BattleFrontier_BattlePyramidTop_Text_PlayerConqueredPyramid": {
+    "en": "The PYRAMID's new conqueror!\\nLet the name {PLAYER} be known!",
+    "pt": "A Pyramid foi conquistada de novo!\\nQue o nome {PLAYER} seja conhecido!"
+  },
+  "BattleFrontier_BattlePyramidTop_Text_ChiefBeatYouHere": {
+    "en": "It is a delight to see you here!\\pUnfortunately, you were second by\\na mere fraction of time!\\pOur chief has already conquered\\nthe PYRAMID ahead of you.\\pHowever, my young explorer…\\nYou are a TRAINER!\\pAssert your power and take the glory\\nof the pinnacle from our chief!\\pNow, please! When you are ready,\\ntake one more step of courage!",
+    "pt": "Que alegria ver você aqui!\\pInfelizmente, você chegou em segundo\\nlugar por uma simples fração de\\ltempo!\\pO nosso chefe já conquistou a\\nPyramid antes de você.\\pMas, jovem da exploração…\\nVocê também é Treinador!\\pImponha a sua força e tome do nosso\\nchefe a glória do topo!\\pAgora, por favor! Quando tudo\\nestiver pronto, dê mais um passo de\\lcoragem!"
+  },
+  "BattleFrontier_BattlePyramidTop_Text_ExplorationsAreGrandestAdventure": {
+    "en": "Young adventurer…\\pWouldn't you agree that explorations\\nare the grandest of adventures?\\pYour own wits!\\pYour own strength!\\pYour own POKéMON!\\pAnd, above all, only your own courage\\nto lead you through unknown worlds…",
+    "pt": "Jovem da aventura…\\pVocê não concorda que explorar é a\\nmaior das aventuras?\\pA sua própria esperteza!\\pA sua própria força!\\pOs seus próprios Pokémon!\\pE, acima de tudo, só a sua própria\\ncoragem para guiar você por mundos\\ldesconhecidos…"
+  },
+  "BattleFrontier_BattlePyramidTop_Text_ImPyramidKingBrandon": {
+    "en": "Aah, yes, indeed this life is grand!\\nGrand, it is! Eh?\\pI'm BRANDON!\\pI'm the PYRAMID KING, which means\\nI'm in charge here.\\pMost people call me the chief!\\pYou coming here means you have\\nthat much confidence in yourself,\\lam I right?\\pHahahah!\\nThis should be exciting!",
+    "pt": "Aah, sim, esta vida é mesmo\\ngrandiosa!\\lGrandiosa, é sim! Hein?\\pEu sou o Brandon!\\pSou o Rei da Pirâmide, ou seja, quem\\nmanda aqui sou eu.\\pA maioria me chama de chefe!\\pSe você veio até aqui, é porque tem\\ntoda essa confiança em si, estou\\lcerto?\\pHahahah!\\nIsto vai ser empolgante!"
+  },
+  "BattleFrontier_BattlePyramidTop_Text_BringCourageToOurBattle": {
+    "en": "Now, then!\\nBring your courage to our battle!",
+    "pt": "Pois bem!\\nTraga a sua coragem para a nossa\\lbatalha!"
+  },
+  "BattleFrontier_BattlePyramidTop_Text_BrandonFrontierPassPlease": {
+    "en": "BRANDON: Hahahah! Grand it was!\\nGrand, yes, indeed!\\pWell done! You've earned recognition!\\nYour FRONTIER PASS, please!",
+    "pt": "Brandon: Hahahah! Foi grandiosa!\\nGrandiosa, foi sim!\\pMuito bem! Você mereceu o meu\\nreconhecimento!\\lO seu Frontier Pass, por favor!"
+  },
+  "BattleFrontier_BattlePyramidTop_Text_ReceivedBraveSymbol": {
+    "en": "The Brave Symbol was embossed on\\nthe FRONTIER PASS!",
+    "pt": "O Símbolo Brave foi gravado em\\nrelevo no Frontier Pass!"
+  },
+  "BattleFrontier_BattlePyramidTop_Text_LookForwardToNextMeeting": {
+    "en": "Young explorer!\\nI look forward to our next meeting!",
+    "pt": "Jovem da exploração!\\nMal posso esperar pelo nosso próximo\\lencontro!"
+  },
+  "BattleFrontier_BattlePyramidTop_Text_BrandonYouveReturned": {
+    "en": "BRANDON: …You've finally returned,\\nyoung explorer…\\pYour love of adventure seems to come\\ndeep from within your heart…\\pYes… You are exactly as I was in\\nmy own youth…\\p… … …Ah…\\pThe passionate!\\pThe dangerous!\\pThe desperate!\\pThose days of death-defying,\\nlife-affirming adventures are back…",
+    "pt": "Brandon: …Você finalmente voltou,\\njovem da exploração…\\pO seu amor pela aventura parece vir\\ndo fundo do coração…\\pSim… Você é exatamente como eu era\\nna minha juventude…\\p… … …Ah…\\pOs dias de paixão!\\pDe perigo!\\pDe desespero!\\pAqueles dias de aventuras que\\ndesafiam a morte e celebram a vida\\lestão de volta…"
+  },
+  "BattleFrontier_BattlePyramidTop_Text_MyCourageIsOffMeter": {
+    "en": "Now, then!\\pI sense my own courage is off\\nthe meter!",
+    "pt": "Pois bem!\\pSinto que a minha própria coragem\\npassou de todos os limites!"
+  },
+  "BattleFrontier_BattlePyramidTop_Text_EverythingYouHave": {
+    "en": "Everything you have!\\nI'm braced for it all!",
+    "pt": "Tudo o que você tem!\\nEstou preparado para tudo!"
+  },
+  "BattleFrontier_BattlePyramidTop_Text_BrandonRemarkableHaveThis": {
+    "en": "BRANDON: Hahahah!\\nRemarkable!\\lYes, it's grand, indeed!\\pYoung explorer!\\pYou've bested me through and through!\\nHere! I want you to have this!",
+    "pt": "Brandon: Hahahah!\\nNotável!\\lSim, é mesmo grandioso!\\pJovem da exploração!\\pVocê me superou de ponta a ponta!\\nAqui! Quero que fique com isto!"
+  },
+  "BattleFrontier_BattlePyramidTop_Text_BraveSymbolTookGoldenShine": {
+    "en": "The Brave Symbol took on\\na golden shine!",
+    "pt": "O Símbolo Brave ganhou um brilho\\ndourado!"
+  },
+  "BattleFrontier_BattlePyramidTop_Text_FarewellForNow": {
+    "en": "Ah, yes! It just goes to show that\\nI have much to learn still!\\pMay our paths cross again!\\nFarewell for now, young explorer!",
+    "pt": "Ah, sim! Isso só mostra que eu ainda\\ntenho muito a aprender!\\pQue os nossos caminhos se cruzem de\\nnovo!\\lAté lá, adeus, jovem da exploração!"
+  },
+  "BattleFrontier_BattlePyramidTop_Text_StepForwardWhenReady": {
+    "en": "Now, when you are ready, take courage\\nand step forward.",
+    "pt": "Agora, quando tudo estiver pronto,\\ntenha coragem e dê um passo à\\lfrente."
+  }
+}

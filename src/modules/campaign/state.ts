@@ -278,6 +278,10 @@ export type Arrival =
   | { kind: "fish"; rod: Rod }
   /** Empurrar a pedra com Strength na direção em que o jogador está virado. */
   | { kind: "push"; object: string }
+  /** Empurrar o braço do portão giratório (Ginásio de Fortree e Trick House). */
+  | { kind: "gate" }
+  /** Dive: descer para o fundo do mar ou voltar à superfície. */
+  | { kind: "dive" }
   | { kind: "warp"; map: string; warp: number }
   /** TryInteractWithPlayer: falar com outro jogador na sala de link (o cartão dele, ou "ocupado demais" se está sentado). */
   | { kind: "linkcard"; userId: string }
@@ -303,7 +307,7 @@ export interface HpShare {
   targets: { id: number; name: string }[];
 }
 
-export type FieldMove = "cut" | "flash" | "surf" | "strength" | "rock-smash" | "waterfall" | "fly" | "dig" | "teleport" | "sweet-scent";
+export type FieldMove = "cut" | "flash" | "surf" | "strength" | "rock-smash" | "waterfall" | "dive" | "secret-power" | "fly" | "dig" | "teleport" | "sweet-scent";
 
 /** Um caminho que uma pessoa do mapa andou numa cena: os blocos, um por passo, do lugar de antes até o de agora. */
 export interface SceneMove {
@@ -325,7 +329,7 @@ export interface CampaignState {
   /** setobjectxyperm / setobjectmovementtype: posições guardadas por mapa. */
   objectPerm: Record<string, Record<string, Position>>;
   /** Estado só do mapa atual (some ao trocar de mapa). */
-  session: { /** setweather: o clima que o script pôs no mapa (WEATHER_*), até sair dele. */ weather?: string; objects: Record<string, Position>; hidden: string[]; shown: string[]; monPic?: { species: number; x: number; y: number; fossil?: "kabutops" | "aerodactyl" }; /** setmetatile: só até sair do mapa, como no jogo. */ tiles?: TileOverrides; /** gSaveBlock1Ptr->trainerRematches: quem levantou a mão para o VS Seeker (fase da revanche). */ rematches?: Record<string, number>; /** Caixas de dinheiro e fichas abertas pelo script. */ boxes?: Boxes; /** FLAG_SYS_VS_SEEKER_CHARGING: passos desde que o VS Seeker achou revanches. */ vsCharge?: number; /** Itens escondidos (índice do bg) que o Itemfinder já mostrou neste mapa. */ revealed?: number[]; /** Quem saiu com removeobject (e tinha flag): volta quando a flag é limpa e a câmera anda perto dele (TrySpawnObjectEvents). */ removed?: string[]; /** A passagem à frente que a seta perguntou se é para atravessar. */ passage?: { key: string; label: string; x: number; y: number }; /** SetUpTrainerMovement (e o trainer_see.c): os treinadores que viraram para o jogador ao começar a batalha ficam olhando para lá (MOVEMENT_TYPE_FACE_<lado>) até sair do mapa. */ facing?: string[]; /** Os últimos caminhos que as pessoas do mapa andaram nas cenas (applymovement, o treinador que vem até você, a pedra empurrada): o site mostra a pessoa andando por eles. n cresce a cada um. Ficam ao trocar de mapa (a cena que termina numa porta). */ moves?: SceneMove[] };
+  session: { /** Quantos quartos de volta cada portão giratório já deu (GATE_PUZZLES). */ gates?: number[]; /** STEP_CB_CRACKED_FLOOR: os blocos rachados pela Mach Bike e quantos passos faltam para virarem buraco. */ cracks?: { x: number; y: number; left: number }[]; /** setweather: o clima que o script pôs no mapa (WEATHER_*), até sair dele. */ weather?: string; objects: Record<string, Position>; hidden: string[]; shown: string[]; monPic?: { species: number; x: number; y: number; fossil?: "kabutops" | "aerodactyl" }; /** setmetatile: só até sair do mapa, como no jogo. */ tiles?: TileOverrides; /** gSaveBlock1Ptr->trainerRematches: quem levantou a mão para o VS Seeker (fase da revanche). */ rematches?: Record<string, number>; /** Caixas de dinheiro e fichas abertas pelo script. */ boxes?: Boxes; /** FLAG_SYS_VS_SEEKER_CHARGING: passos desde que o VS Seeker achou revanches. */ vsCharge?: number; /** Itens escondidos (índice do bg) que o Itemfinder já mostrou neste mapa. */ revealed?: number[]; /** Quem saiu com removeobject (e tinha flag): volta quando a flag é limpa e a câmera anda perto dele (TrySpawnObjectEvents). */ removed?: string[]; /** A passagem à frente que a seta perguntou se é para atravessar. */ passage?: { key: string; label: string; x: number; y: number }; /** SetUpTrainerMovement (e o trainer_see.c): os treinadores que viraram para o jogador ao começar a batalha ficam olhando para lá (MOVEMENT_TYPE_FACE_<lado>) até sair do mapa. */ facing?: string[]; /** Os últimos caminhos que as pessoas do mapa andaram nas cenas (applymovement, o treinador que vem até você, a pedra empurrada): o site mostra a pessoa andando por eles. n cresce a cada um. Ficam ao trocar de mapa (a cena que termina numa porta). */ moves?: SceneMove[] };
   respawn: string;
   /** OPTION do menu do jogo (gSaveBlock2Ptr->optionsBattleStyle): "set" não pergunta se quer trocar quando o treinador manda o próximo. */
   options?: {
@@ -414,6 +418,9 @@ export interface CampaignState {
   /** setdivewarp e setholewarp: para onde o Dive e o buraco do chão levam neste mapa. */
   diveWarp?: { map: string; x: number; y: number };
   holeWarp?: { map: string; x: number; y: number };
+  /** Hoenn: a bicicleta do Rydel que está na mochila, e se o jogador desceu dela. */
+  bike?: "mach" | "acro";
+  bikeOff?: true;
   /** gLastUsedWarp: o mapa de onde saiu no último warp. */
   lastWarpMap?: string;
   dynamicWarp?: { map: string; warp?: number; x?: number; y?: number };

@@ -107,3 +107,25 @@ export async function behaviorEncounters(source: DecompSource, behaviors: Record
   }
   return encounters;
 }
+
+/** Os blocos que o código C troca (field_tasks.c, field_specials.c, field_special_scene.c, braille_puzzles.c), mapa por mapa. */
+const SEALED_CHAMBER_DOOR = ["METATILE_Cave_SealedChamberEntrance_TopLeft", "METATILE_Cave_SealedChamberEntrance_TopMid", "METATILE_Cave_SealedChamberEntrance_TopRight", "METATILE_Cave_SealedChamberEntrance_BottomLeft", "METATILE_Cave_SealedChamberEntrance_BottomMid", "METATILE_Cave_SealedChamberEntrance_BottomRight"];
+const CRACKED_FLOOR = ["METATILE_Cave_CrackedFloor_Hole"];
+const SKY_PILLAR_FLOOR = ["METATILE_Pacifidlog_SkyPillar_CrackedFloor_Hole"];
+export const EMERALD_CODE_METATILES: Record<string, string[]> = {
+  InsideOfTruck: ["METATILE_InsideOfTruck_ExitLight_Top", "METATILE_InsideOfTruck_ExitLight_Mid", "METATILE_InsideOfTruck_ExitLight_Bottom", "METATILE_InsideOfTruck_DoorClosedFloor_Top", "METATILE_InsideOfTruck_DoorClosedFloor_Mid", "METATILE_InsideOfTruck_DoorClosedFloor_Bottom"],
+  GraniteCave_B1F: CRACKED_FLOOR,
+  MirageTower_2F: CRACKED_FLOOR,
+  MirageTower_3F: CRACKED_FLOOR,
+  SkyPillar_2F: SKY_PILLAR_FLOOR,
+  SkyPillar_4F: SKY_PILLAR_FLOOR,
+  SootopolisCity_Gym_1F: ["METATILE_SootopolisGym_Ice_Cracked", "METATILE_SootopolisGym_Ice_Broken"],
+  Route113: ["METATILE_Fallarbor_NormalGrass"],
+  JaggedPass: ["METATILE_Lavaridge_NormalGrass"],
+  SealedChamber_OuterRoom: SEALED_CHAMBER_DOOR,
+  DesertRuins: SEALED_CHAMBER_DOOR,
+  AncientTomb: SEALED_CHAMBER_DOOR,
+  IslandCave: SEALED_CHAMBER_DOOR,
+  PetalburgCity_Gym: ["METATILE_PetalburgGym_SlidingDoor_Frame4", "METATILE_PetalburgGym_SlidingDoor_Frame4+8"],
+  MauvilleCity_Gym: ["METATILE_MauvilleGym_FloorTile", "METATILE_MauvilleGym_GreenBeamH1_Off", "METATILE_MauvilleGym_GreenBeamH1_On", "METATILE_MauvilleGym_GreenBeamH2_Off", "METATILE_MauvilleGym_GreenBeamH2_On", "METATILE_MauvilleGym_GreenBeamH3_Off", "METATILE_MauvilleGym_GreenBeamH3_On", "METATILE_MauvilleGym_GreenBeamH4_Off", "METATILE_MauvilleGym_GreenBeamH4_On", "METATILE_MauvilleGym_GreenBeamV1_On", "METATILE_MauvilleGym_GreenBeamV2_On", "METATILE_MauvilleGym_PoleBottom_Off", "METATILE_MauvilleGym_PoleBottom_On", "METATILE_MauvilleGym_PoleTop_Off", "METATILE_MauvilleGym_PoleTop_On", "METATILE_MauvilleGym_PressedSwitch", "METATILE_MauvilleGym_RaisedSwitch", "METATILE_MauvilleGym_RedBeamH1_Off", "METATILE_MauvilleGym_RedBeamH1_On", "METATILE_MauvilleGym_RedBeamH2_Off", "METATILE_MauvilleGym_RedBeamH2_On", "METATILE_MauvilleGym_RedBeamH3_Off", "METATILE_MauvilleGym_RedBeamH3_On", "METATILE_MauvilleGym_RedBeamH4_Off", "METATILE_MauvilleGym_RedBeamH4_On", "METATILE_MauvilleGym_RedBeamV1_On", "METATILE_MauvilleGym_RedBeamV2_On"],
+};

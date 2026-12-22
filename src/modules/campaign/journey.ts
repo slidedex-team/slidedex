@@ -1,8 +1,10 @@
 import { arrive, arrowWarp, behaviorName, gfxLabel, isForcedMovementTile, isQuietTrigger, isWarp, move, sightLines, stepMs, walk, wildEncounters, type Node, type Route, type Walker } from "./engine.js";
 import { flyDestinations } from "./field.js";
+import { doorExit } from "./hoennTiles.js";
+import { RUN_NOW } from "./emerald/walk.js";
 import { syncGameRng } from "./gameRng.js";
 import { placeEmoji, placeOf } from "./overworldEmojis.js";
-import { biking, currentMap, getVar, hasFlag, isDark, loadTiles, opposite, sceneObjects, scriptTrainer, setFlag, step, trainerFlag, type FieldParty, type ScriptHost } from "./script.js";
+import { biking, currentMap, flashFlag, getVar, isCutTree, isSmashRock, hasFlag, isDark, loadTiles, opposite, sceneObjects, scriptTrainer, setFlag, step, trainerFlag, type FieldParty, type ScriptHost } from "./script.js";
 import type { Arrival, CampaignState, Facing, FieldAbilities, FieldMove, Journey } from "./state.js";
 import { cellAt, cellCollision, cellElevation, cellEncounter, isSurfable, liveCell, mapLabel, type World, type WorldMap } from "./world.js";
 
@@ -38,7 +40,7 @@ function throughHouse(world: World, map: WorldMap): boolean {
 export function journeyMap(world: World, state: CampaignState, abilities: FieldAbilities | undefined, id: string): boolean {
   const map = world.maps[id];
   if (!map || CLOSED.test(id)) return false;
-  const dark = map.requiresFlash && !(id === state.map && hasFlag(state, "FLAG_SYS_FLASH_ACTIVE"));
+  const dark = map.requiresFlash && !(id === state.map && hasFlag(state, flashFlag(state)));
   if (dark && !abilities?.moves.flash) return false;
   if (map.type === "MAP_TYPE_INDOOR") return GATE.test(id) || throughHouse(world, map);
   return true;
@@ -72,7 +74,7 @@ const WALK_ONLY: readonly [RegExp, string][] = [
 ];
 
 /** Para onde dá para viajar: as cidades (e Centros de rota) já visitadas, as rotas e as entradas de caverna onde o jogador já pisou. */
-export function journeyPlaces(host: { world: World; state: CampaignState; abilities?: FieldAbilities }): JourneyPlace[] {
+export function journeyPlaces(host: { world: World; state: CampaignState; abilities?: FieldAbilities; female?: boolean }): JourneyPlace[] {
   const { world, state } = host;
   const places: JourneyPlace[] = [];
   const towns = new Set<string>();
@@ -222,7 +224,9 @@ interface Hunt {
 }
 
 const keyOf = (context: number, x: number, y: number) => context * 65536 + y * 256 + x;
-const contextOf = (key: number) => Math.floor(key / 65536);
+/** Na altura 15 (as pontes de Hoenn) quem passa por cima e quem passa por baixo pisam no mesmo bloco: são dois caminhos. */
+const LEVEL = 2 ** 40;
+const contextOf = (key: number) => Math.floor((key % LEVEL) / 65536);
 
 /** Fila de prioridade (heap binário) por custo. */
 class Queue {
@@ -270,8 +274,8 @@ class Queue {
  */
 /** Arvorezinha (com Cut na equipe) e pedra rachada (com Rock Smash): a viagem corta ou quebra no caminho, como o jogador faria. */
 function clearable(host: { abilities?: FieldAbilities }, gfx: string): boolean {
-  if (gfx === "OBJ_EVENT_GFX_CUT_TREE") return Boolean(host.abilities?.moves.cut);
-  if (gfx === "OBJ_EVENT_GFX_ROCK_SMASH_ROCK") return Boolean(host.abilities?.moves["rock-smash"]);
+  if (isCutTree(gfx)) return Boolean(host.abilities?.moves.cut);
+  if (isSmashRock(gfx)) return Boolean(host.abilities?.moves["rock-smash"]);
   return false;
 }
 
@@ -295,7 +299,7 @@ function explore(host: Walker, target?: JourneyTarget & { boulders?: boolean }, 
     const walker: Walker = { world, state: mapState, objects: sceneObjects(world, mapState).filter((object) => !clearable(host, object.gfx) && !pushed(object.gfx)), ...(host.abilities ? { abilities: host.abilities } : {}) };
     const triggers = new Set<number>();
     for (const coord of map.coords) {
-      if (coord.var === "0" || String(getVar(mapState, coord.var)) !== String(Number(coord.value)) || isQuietTrigger(world, coord.script)) continue;
+      if (coord.var === "0" || coord.var === RUN_NOW || String(getVar(mapState, coord.var)) !== String(Number(coord.value)) || isQuietTrigger(world, coord.script)) continue;
       triggers.add(coord.y * 256 + coord.x);
     }
     const watched = new Set<number>();
@@ -358,7 +362,8 @@ function explore(host: Walker, target?: JourneyTarget & { boulders?: boolean }, 
         const landing = next?.map.warps[warp.destWarp];
         if (!next || !landing) continue;
         const door = cellAt(next.map, landing.x, landing.y);
-        const y = door !== undefined && behaviorName(world, door) === "MB_WARP_DOOR" ? landing.y + 1 : landing.y;
+        const exit = door === undefined ? undefined : doorExit(behaviorName(world, door));
+        const y = landing.y + (exit === "down" ? 1 : exit === "up" ? -1 : 0);
         const cell = cellAt(next.map, landing.x, y);
         const z = cell === undefined ? 3 : cellElevation(cell);
         relax(keyOf(next.index, landing.x, y), total + extra, walked + extraSteps, time + extra, { x: landing.x, y, z: z === 0 || z === 15 ? 3 : z }, { from: key, kind: "warp", arrival: { kind: "warp", map: warp.dest, warp: warp.destWarp }, ...(via ? { via } : {}), ...(facing ? { facing } : {}) }, true);
@@ -382,6 +387,7 @@ function explore(host: Walker, target?: JourneyTarget & { boulders?: boolean }, 
           break;
         }
     }
+    const levelOf = (map: WorldMap, node: Node) => (world.region === "hoenn" && node.z !== 3 && cellElevation(cellAt(map, node.x, node.y) ?? 0) === 15 ? node.z * LEVEL : 0);
     for (const facing of FACINGS) {
       const moved = move(walker, map, node, facing);
       if (moved) {
@@ -389,7 +395,7 @@ function explore(host: Walker, target?: JourneyTarget & { boulders?: boolean }, 
         const tile = moved.node.y * 256 + moved.node.x;
         const speed = moved.node.water ? context.water : context.land;
         const seen = context.watched.size ? [...(moved.node.via ?? []), moved.node].filter((node) => context.watched.has(node.y * 256 + node.x)).length * SIGHT_COST : 0;
-        relax(keyOf(context.index, moved.node.x, moved.node.y), total + moved.cost * speed + (context.triggers.has(tile) ? TRIGGER_COST : 0) + seen + context.wild(moved.node.x, moved.node.y, Boolean(moved.node.water)), walked + moved.cost, time + moved.cost * speed, moved.node, { from: key, kind: "move", facing });
+        relax(keyOf(context.index, moved.node.x, moved.node.y) + levelOf(map, moved.node), total + moved.cost * speed + (context.triggers.has(tile) ? TRIGGER_COST : 0) + seen + context.wild(moved.node.x, moved.node.y, Boolean(moved.node.water)), walked + moved.cost, time + moved.cost * speed, moved.node, { from: key, kind: "move", facing });
         continue;
       }
       const out = step(node, facing);
@@ -623,7 +629,7 @@ export function journeyPreview(host: Walker, plan: JourneyPlan): JourneyPreview 
       preview.trainers.push({ map: leg.map, label, emoji, x: object?.x ?? seen.x, y: object?.y ?? seen.y });
     }
     for (const coord of map.coords) {
-      if (coord.var === "0" || String(getVar(mapState, coord.var)) !== String(Number(coord.value)) || isQuietTrigger(world, coord.script)) continue;
+      if (coord.var === "0" || coord.var === RUN_NOW || String(getVar(mapState, coord.var)) !== String(Number(coord.value)) || isQuietTrigger(world, coord.script)) continue;
       if (tiles.has(coord.y * 256 + coord.x)) preview.scenes.push({ map: leg.map, x: coord.x, y: coord.y });
     }
     let wild = 0;
@@ -770,7 +776,7 @@ async function runLeg(host: ScriptHost, journey: Journey, leg: JourneyLeg, now: 
   if (result.closed) return { kind: "closed", text: result.closed };
   if (state.script || state.frames.length) return { kind: "scene" };
   // caverna escura: quem sabe Flash ilumina ao entrar
-  if (isDark(currentMap(host), state) && host.abilities?.moves.flash) setFlag(state, "FLAG_SYS_FLASH_ACTIVE");
+  if (isDark(currentMap(host), state) && host.abilities?.moves.flash) setFlag(state, flashFlag(state));
   return undefined;
 }
 

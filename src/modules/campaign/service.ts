@@ -1,7 +1,7 @@
 import { advanceClock, formatClock, gameTime, START_CLOCK } from "../../domain/clock.js";
 import { renderWallClock } from "../clock-render/index.js";
 import { HOENN_STARTERS } from "./emerald.js";
-import { discordId, gameOf } from "../../db/saves.js";
+import { discordId, gameOf, regionOf } from "../../db/saves.js";
 import { withCampaignLock } from "./lock.js";
 import { remember } from "../../core/boundedMap.js";
 import { currentEvent, currentOutbreak, describeEvent, eventTitle } from "../events/service.js";
@@ -41,14 +41,14 @@ import { BLACK_FLUTE_FLAG, grassRoute, mapEntry, menuRoutes, reachable, RIVAL_EM
 import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { numbered, unnumbered } from "./labels.js";
 import { NOTIFY_MODES, notifyMode, type NotifyMode } from "../playerThreads/modes.js";
-import { cameraFor, composeOverworld, onScreen, renderOverworld, shortLabel, type MapLabel } from "./render.js";
+import { cameraFor, composeOverworld, onScreen, playerGraphics, renderOverworld, shortLabel, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
-import { DARK_SIGHT, enteredHallOfFame, formatText, giveEventTickets, hasFlag, type VisitingTrainer, isDark, moveId, profileOf, SAFARI_FLAG, sceneObjects, setFlag, snapshot, type FieldParty, type ScriptHost } from "./script.js";
+import { DARK_SIGHT, enteredHallOfFame, formatText, giveEventTickets, hasFlag, type VisitingTrainer, isDark, moveId, profileOf, runSilently, SAFARI_FLAG, sceneObjects, setFlag, snapshot, type FieldParty, type ScriptHost } from "./script.js";
 import { closedText } from "../moderation/moderation.js";
 import { originalTrainer } from "../pokemon/originalTrainer.js";
-import { daycareIds, newGame, upgradeState, type CampaignState, type HallOfFameTeam, type Facing, type Position, type FieldAbilities, type FieldMove, type HpShare, type Journey, type SceneFrame, type ScriptPause } from "./state.js";
+import { daycareIds, newGame, newHoennGame, upgradeState, type CampaignState, type HallOfFameTeam, type Facing, type Position, type FieldAbilities, type FieldMove, type HpShare, type Journey, type SceneFrame, type ScriptPause } from "./state.js";
 import { cleanNickname } from "../../domain/pokemon/nickname.js";
-import { FIELD_MOVE_BADGES, fieldActions, flyMapDestinations, useFieldAction } from "./field.js";
+import { fieldActions, fieldMoveBadges, flyMapDestinations, useFieldAction } from "./field.js";
 import { needsForget, relearnableMoves, tutorCheck } from "./tutor.js";
 import { lookCode } from "../look/catalog.js";
 import { LIMITS as MINIGAME_LIMITS, TITLES as MINIGAME_TITLES } from "../minigames/info.js";
@@ -212,7 +212,7 @@ export async function fieldAbilities(session: Session): Promise<FieldAbilities> 
 export async function abilitiesOf(container: Container, userId: string, state: CampaignState): Promise<FieldAbilities> {
   const [party, bag] = await Promise.all([container.pokemon.party(userId), container.bag.get(userId)]);
   const moves: FieldAbilities["moves"] = {};
-  for (const [move, badge] of Object.entries(FIELD_MOVE_BADGES) as [FieldMove, string | null][]) {
+  for (const [move, badge] of Object.entries(fieldMoveBadges(state)) as [FieldMove, string | null][]) {
     if (badge && !state.flags.includes(badge)) continue;
     const mon = party.find((owned) => !owned.data.isEgg && owned.data.moves.some((slot) => slot.move === move));
     if (mon) moves[move] = pokemonName(container, mon.data);
@@ -342,16 +342,19 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
   const userId = trainer.userId;
   const rng = syncGameRng(state);
   const playerOt = { name: playerName, gender: trainer.gender === "female" ? ("female" as const) : ("male" as const) };
-  const world = loadWorld();
+  const world = loadWorld(state.region);
   const versionGroup = gameOf(userId);
+  const female = trainer.gender === "female";
+  // BufferRivalName do Emerald: o rival é a outra criança (May para o Brendan, Brendan para a May)
+  const rivalName = state.region ? (female ? "Brendan" : "May") : RIVAL_NAME;
   return {
     world,
     state,
     rng,
     playerName,
-    rivalName: RIVAL_NAME,
-    speakerOf: (gfx) => speakerOf(gfx, RIVAL_NAME),
-    female: trainer.gender === "female",
+    rivalName,
+    speakerOf: (gfx) => speakerOf(gfx, rivalName),
+    female,
     itemName: (constant) => data.item(itemNameOf(constant))?.displayName ?? itemNameOf(constant),
     speciesDex: (constant) => data.species(constant.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-"))?.dex,
     speciesName: (dex) => data.species(dex)?.displayName ?? "???",
@@ -364,7 +367,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       // AddBagItem (pokefirered item.c:201): pilha até 999, espaço no bolso para um tipo novo e a TM Case / Berry Pouch
       if (!(await addBagItem(container, userId, item.name, quantity))) return false;
       // AddBagItem: a Berry Pouch liga FLAG_SYS_GOT_BERRY_POUCH (item.c:249)
-      if (item.pocket === "berries" || item.name === "berry-pouch") setFlag(state, "FLAG_SYS_GOT_BERRY_POUCH");
+      if (!state.region && (item.pocket === "berries" || item.name === "berry-pouch")) setFlag(state, "FLAG_SYS_GOT_BERRY_POUCH");
       if (first) container.activity?.({ kind: "key-item", userId, item: item.name });
       return true;
     },
@@ -648,16 +651,16 @@ export async function openSession(container: Container, userId: string, playerNa
   const prefix = container.config.discord.prefix;
   if (!trainer || trainer.clockOffset == null) return { error: "Você ainda não começou! Use `" + prefix + "cadastro`." };
   const row = await container.campaigns.get(userId);
-  const state = row?.state ?? newGame();
+  const state = row?.state ?? (regionOf(userId) === "hoenn" ? newHoennGame() : newGame());
   state.strVars ??= {};
   state.frames ??= [];
   upgradeState(state);
   const host = makeHost(container, trainer, playerName, state, guildId);
   seedVisited(host.world, state);
-  await giveEventTickets(host);
+  if (!state.region) await giveEventTickets(host);
   // TM Case e Berry Pouch de quem já tinha TM ou Berry antes da regra do AddBagItem
-  await grantPocketCases(container, userId);
-  if ((await container.bag.get(userId))["berry-pouch"]) setFlag(state, "FLAG_SYS_GOT_BERRY_POUCH");
+  if (!state.region) await grantPocketCases(container, userId);
+  if (!state.region && (await container.bag.get(userId))["berry-pouch"]) setFlag(state, "FLAG_SYS_GOT_BERRY_POUCH");
   host.visitingTrainer = () => visitingTrainer(container, userId, guild);
   host.mysteryGift = mysteryGiftHost(container, userId, guildId, host.rng);
   const outbreak = currentOutbreak();
@@ -665,6 +668,8 @@ export async function openSession(container: Container, userId: string, playerNa
   const closed = await container.moderation?.closedMaps(userId, guildId).catch(() => undefined);
   if (closed?.size) host.closed = new Map([...closed].map(([map, lock]) => [map, closedText(lock)]));
   if (!row) {
+    // NewGameInitData do Emerald: as flags do começo antes do WarpToTruck
+    if (state.region) await runSilently(host, "EventScript_ResetAllMapFlags", mapEntry);
     await mapEntry.enterMap(host, state.map, state.player.x, state.player.y, "up");
     await settle(host);
   }
@@ -1056,9 +1061,9 @@ export async function otherPlayers(session: Session, scene: Omit<SceneFrame, "te
     if (taken) continue;
     const turned = row.userId === facing ? faceToward(player, scene.player) : player.facing;
     // o mesmo boneco que a tela dele mostra: OBJ_EVENT_GFX_RED/GREEN_NORMAL, _BIKE ou _SURF (com a prancha embaixo)
-    const ride = "OBJ_EVENT_GFX_" + (female ? "GREEN" : "RED") + (avatar === "surf" ? "_SURF" : avatar === "bike" ? "_BIKE" : "_NORMAL");
-    const code = lookCode(female, row.state.look);
-    const gfx = (session.host.world.graphics[ride] ? ride : "OBJ_EVENT_GFX_" + (female ? "GREEN" : "RED") + "_NORMAL") + (code ? "@" + code : "");
+    const { world } = session.host;
+    const code = world.region === "hoenn" ? undefined : lookCode(female, row.state.look);
+    const gfx = playerGraphics(world, female, avatar) + (code ? "@" + code : "");
     found.objects.push({ id: PLAYER_OBJECT + row.userId, gfx, x, y, facing: turned });
     const name = await memberName(session.guild, row.userId);
     if (name) found.labels.push({ text: name, x, y, tall: true });

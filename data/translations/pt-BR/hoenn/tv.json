@@ -1,0 +1,1606 @@
+{
+  "LilycoveCity_ContestLobby_Text_InterviewRequest": {
+    "en": "Oh, hello! You were in a POKéMON\\nCONTEST, weren't you?\\lIt's easy to tell from your POKéMON.\\pI'm a reporter. I'm working on a story\\non POKéMON CONTESTS.\\pIf I may, would you be willing to answer\\na few questions?",
+    "pt": "Oh, olá! Você estava num Concurso\\nPokémon, não estava?\\lDá para ver pelo seu Pokémon.\\pEu sou repórter. Estou fazendo uma\\nmatéria sobre os Concursos Pokémon.\\pSe não for incômodo, você poderia\\nresponder a algumas perguntas?"
+  },
+  "LilycoveCity_ContestLobby_Text_DescribeContest": {
+    "en": "Oh, you will?\\nThank you.\\pBriefly, how would you describe the\\nCONTEST you just entered?",
+    "pt": "Oh, aceita?\\nObrigado.\\pEm poucas palavras, como você\\ndescreveria o Concurso de que acabou\\lde participar?"
+  },
+  "LilycoveCity_ContestLobby_Text_WhatImageWhenYouHearX": {
+    "en": "Ah, I see.\\nThat's a very edifying comment.\\pYou get a good feel for what\\nthe CONTEST was like.\\pI've got one last question.\\pWhen you hear the word “{STR_VAR_2},”\\nwhat image do you get?",
+    "pt": "Ah, entendo.\\nÉ um comentário muito esclarecedor.\\pDá para ter uma boa ideia de como\\nfoi o Concurso.\\pTenho uma última pergunta.\\pQuando você ouve a palavra\\n\"{STR_VAR_2}\", que imagem vem à sua\\lcabeça?"
+  },
+  "LilycoveCity_ContestLobby_Text_ThatsAllForInterview": {
+    "en": "I see!\\pSo that's how you imagine the concept\\nof “{STR_VAR_2}” to be.\\pThank you!\\nYou've given me some good ideas.\\pI think I can write a good story on\\nPOKéMON CONTESTS now.\\pMaybe, just maybe, this story will even\\nmake it to television.\\lI hope you'll look forward to it!",
+    "pt": "Entendo!\\pEntão é assim que você imagina o\\nconceito de \"{STR_VAR_2}\".\\pObrigado!\\nVocê me deu boas ideias.\\pAcho que agora consigo escrever uma\\nboa matéria sobre os Concursos\\lPokémon.\\pQuem sabe, só quem sabe, esta\\nmatéria até chegue à televisão.\\lEspero que você aguarde com\\lansiedade!"
+  },
+  "LilycoveCity_ContestLobby_Text_PleaseDoShareStoryWithMe": {
+    "en": "Oh, too bad…\\pWell, if you come across a good story,\\nplease do share it with me.",
+    "pt": "Oh, que pena…\\pBom, se você encontrar uma boa\\nhistória, divida comigo, por favor."
+  },
+  "LilycoveCity_ContestLobby_Text_LookingForwardToNextContest": {
+    "en": "I'll be looking forward to your next\\nPOKéMON CONTEST.",
+    "pt": "Vou esperar ansioso pelo seu próximo\\nConcurso Pokémon."
+  },
+  "gTVBravoTrainerText00": {
+    "en": "Yeah!\\nIt's BRAVO TRAINER time!\\pToday, we're going to profile a POKéMON\\nbelonging to {STR_VAR_1}.\\pNow, this POKéMON boasts a {STR_VAR_3}\\nRank in the {STR_VAR_2} Category.",
+    "pt": "É isso aí!\\nEstá na hora do Bravo Trainer!\\pHoje vamos traçar o perfil de um\\nPokémon de {STR_VAR_1}.\\pPois este Pokémon ostenta o {STR_VAR_3}\\nRank na categoria {STR_VAR_2}."
+  },
+  "gTVBravoTrainerText01": {
+    "en": "Introducing {STR_VAR_2} the\\n{STR_VAR_1}!\\pThe nickname {STR_VAR_2}…\\pEven the nickname exudes an air that\\nproclaims “{STR_VAR_3}”!",
+    "pt": "Apresentamos {STR_VAR_2}, da espécie\\n{STR_VAR_1}!\\pO apelido {STR_VAR_2}…\\pAté o apelido tem um ar que proclama\\n\"{STR_VAR_3}\"!"
+  },
+  "gTVBravoTrainerText02": {
+    "en": "Anyway, when the TRAINER {STR_VAR_1}\\nentered the POKéMON in a CONTEST,\\lwe managed to get a few impassioned\\lquotes about the trusty partner.",
+    "pt": "Enfim, quando {STR_VAR_1} inscreveu o\\nPokémon num Concurso, conseguimos\\lumas declarações apaixonadas sobre o\\lfiel parceiro."
+  },
+  "gTVBravoTrainerText03": {
+    "en": "Asked about the CONTEST afterwards,\\n{STR_VAR_1} happily replied with a huge\\lgrin, “{STR_VAR_2}!”\\pWell, sure, {STR_VAR_1}'s POKéMON came in\\nnumber {STR_VAR_3} in the CONTEST.\\pThat line perfectly suits {STR_VAR_1}\\nright now, I'd say!",
+    "pt": "Quando perguntamos sobre o Concurso\\ndepois, {STR_VAR_1} respondeu com um\\lsorriso enorme: \"{STR_VAR_2}!\"\\pPois é, o Pokémon de {STR_VAR_1} ficou\\nem {STR_VAR_3}º lugar no Concurso.\\pEssa frase combina perfeitamente com\\n{STR_VAR_1} neste momento, eu diria!"
+  },
+  "gTVBravoTrainerText04": {
+    "en": "Asked about the CONTEST afterwards,\\n{STR_VAR_1} replied with a tinge of\\lbitterness, “{STR_VAR_2}.”\\pWell, sure, {STR_VAR_1}'s POKéMON came in\\nnumber {STR_VAR_3} in the CONTEST.\\p{STR_VAR_1}'s disappointment comes across\\nloud and clear, I'd say!",
+    "pt": "Quando perguntamos sobre o Concurso\\ndepois, {STR_VAR_1} respondeu com uma\\lpontinha de amargura: \"{STR_VAR_2}.\"\\pPois é, o Pokémon de {STR_VAR_1} ficou\\nem {STR_VAR_3}º lugar no Concurso.\\pDá para sentir claramente a decepção\\nde {STR_VAR_1}, eu diria!"
+  },
+  "gTVBravoTrainerText05": {
+    "en": "Wouldn't you also like to know what\\n{STR_VAR_1} imagines {STR_VAR_2} to be?\\pYou bet we did!\\nSo we asked, of course!\\pThe answer is all perfectly condensed:\\n“{STR_VAR_3}!”\\pThat's what the concept of {STR_VAR_2}\\nrepresents to {STR_VAR_1}!",
+    "pt": "Você também não gostaria de saber o\\nque {STR_VAR_1} imagina quando ouve\\l{STR_VAR_2}?\\pNós queríamos, e muito!\\nEntão perguntamos, é claro!\\pA resposta diz tudo em poucas\\npalavras:\\l\"{STR_VAR_3}!\"\\pÉ isso que o conceito de {STR_VAR_2}\\nrepresenta para {STR_VAR_1}!"
+  },
+  "gTVBravoTrainerText06": {
+    "en": "The last move {STR_VAR_2} used by\\nthe {STR_VAR_1} is entirely about\\l“{STR_VAR_3}”!",
+    "pt": "O último golpe usado por {STR_VAR_1},\\n{STR_VAR_2}, tem tudo a ver com\\l\"{STR_VAR_3}\"!"
+  },
+  "gTVBravoTrainerText07": {
+    "en": "Bravo, {STR_VAR_1}!\\nBravo, {STR_VAR_2}!\\pI hope we can count on seeing\\n{STR_VAR_1} scale even greater heights!\\pThat's all the time we have!\\nUntil next time, see you!",
+    "pt": "Bravo, {STR_VAR_1}!\\nBravo, {STR_VAR_2}!\\pEsperamos ver {STR_VAR_1} chegar ainda\\nmais alto!\\pO nosso tempo acabou!\\nAté a próxima!"
+  },
+  "gTVBravoTrainerText08": {
+    "en": "Introducing the TRAINER's {STR_VAR_1}!",
+    "pt": "Apresentamos o Pokémon do nosso\\nTreinador: {STR_VAR_1}!"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_InterviewRequest": {
+    "en": "Hello! You're the TRAINER who just had\\na battle, right?\\pI'm gathering interviews with TRAINERS\\nall over the place.\\pMay I get a few words from you about\\nyour impressions on battling?",
+    "pt": "Olá! Foi você que acabou de\\nbatalhar, certo?\\pEstou fazendo entrevistas com\\nTreinadores por toda parte.\\pPosso ouvir algumas palavras suas\\nsobre a sua impressão da batalha?"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_HowDidBattleTowerTurnOut": {
+    "en": "You will? Really?\\nThank you!\\lThen, uh…\\pHow did things turn out in\\nthe BATTLE TOWER today?\\pWere you satisfied with the battle?\\nOr are you unhappy?",
+    "pt": "Pode? Sério?\\nObrigada!\\lEntão, ér…\\pComo foram as coisas na Battle Tower\\nhoje?\\pA batalha te deixou contente?\\nOu não?"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_SorryWeDisturbedYou": {
+    "en": "Oh…\\nSorry we disturbed you.\\pPlease give us an interview the next\\ntime you visit the BATTLE TOWER.",
+    "pt": "Oh…\\nDesculpe o incômodo.\\pDê uma entrevista para nós na\\npróxima vez que visitar a Battle\\lTower, por favor."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_ObviousYouHadGreatBattle": {
+    "en": "Well, of course!\\pThat unmistakable look of satisfaction\\non your face…\\pIt's obvious that you've had a great\\nbattle.",
+    "pt": "Mas é claro!\\pEsse ar inconfundível de satisfação\\nno seu rosto…\\pÉ óbvio que você teve uma grande\\nbatalha."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_DifficultToMakeBattleTurnOutAsPlanned": {
+    "en": "Oh, I see…\\pWell, it certainly is difficult to make a\\nbattle turn out exactly as planned.",
+    "pt": "Oh, entendo…\\pBom, é mesmo difícil fazer uma\\nbatalha sair exatamente como o\\lplanejado."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_DescribeYourBattle": {
+    "en": "Oh, oh, may I ask one more question?\\pIf you were to describe your\\nimpressions about this battle with\\lone saying, what would it be?",
+    "pt": "Oh, oh, posso fazer mais uma\\npergunta?\\pSe você tivesse que descrever a sua\\nimpressão desta batalha com uma\\lfrase, qual seria?"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_ThatsGreatLine": {
+    "en": "Oh, that is stunningly cool!\\pThat's a great line!\\nI hope you'll do great next time, too.\\pI hope to see you again!",
+    "pt": "Oh, que coisa mais descolada!\\pÉ uma ótima frase!\\nEspero que você também vá muito bem\\lda próxima vez.\\pEspero te ver de novo!"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_SilentType": {
+    "en": "Oh, I see…\\pStill, being the silent type is also\\ncool, isn't it?\\pI hope you'll give me the opportunity\\nto share your thoughts again!",
+    "pt": "Oh, entendo…\\pMas fazer o tipo calado também é\\nlegal, não é?\\pEspero que você me dê a chance de\\ncompartilhar os seus pensamentos\\loutra vez!"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_LookingForwardToNextBattle": {
+    "en": "I'll be looking forward to your\\nnext battle!",
+    "pt": "Vou esperar ansiosa pela sua próxima\\nbatalha!"
+  },
+  "BravoTrainerBattleTower_Text_Intro": {
+    "en": "Yeah!\\nIt's BRAVO TRAINER time!\\pToday, we're going to profile {STR_VAR_1},\\nwho took the BATTLE TOWER challenge!\\pFor the challenge, {STR_VAR_1} entered\\none wicked {STR_VAR_2}.",
+    "pt": "É isso aí!\\nEstá na hora do Bravo Trainer!\\pHoje vamos traçar o perfil de\\n{STR_VAR_1}, que encarou o desafio da\\lBattle Tower!\\pPara o desafio, {STR_VAR_1} levou um\\n{STR_VAR_2} de arrasar."
+  },
+  "BravoTrainerBattleTower_Text_NewRecord": {
+    "en": "The pair set a new record of {STR_VAR_2} wins\\nin a row in {STR_VAR_1} competition!\\lBravo, TRAINER!",
+    "pt": "A dupla bateu um novo recorde de\\n{STR_VAR_2} vitórias seguidas na\\lcategoria {STR_VAR_1}!\\lBravo, Treinador!"
+  },
+  "BravoTrainerBattleTower_Text_Lost": {
+    "en": "The twosome finally succumbed to\\n{STR_VAR_1} in match number {STR_VAR_2}.\\lNice try, TRAINER!\\pBut, hey, it's just bad luck to run into\\n{STR_VAR_1} so early in the challenge.\\pWe asked the TRAINER for impressions\\non the match with {STR_VAR_1}.",
+    "pt": "A dupla enfim caiu diante de\\n{STR_VAR_1}, na luta número {STR_VAR_2}.\\lBoa tentativa, Treinador!\\pMas, ei, foi puro azar topar com\\n{STR_VAR_1} tão cedo no desafio.\\pPedimos ao nosso Treinador a sua\\nimpressão da luta com {STR_VAR_1}."
+  },
+  "BravoTrainerBattleTower_Text_Won": {
+    "en": "The twosome won it all by defeating\\n{STR_VAR_1}'s {STR_VAR_2} thoroughly.\\lBravo, TRAINER!\\pKnocking off even {STR_VAR_1}…\\nIt defies belief! Simply astounding!\\pWe asked the TRAINER for impressions\\non the moment of glory.",
+    "pt": "A dupla venceu tudo ao derrotar por\\ncompleto {STR_VAR_2}, de {STR_VAR_1}.\\lBravo, Treinador!\\pDerrubar até {STR_VAR_1}…\\nÉ inacreditável! Simplesmente\\lespantoso!\\pPedimos ao nosso Treinador a sua\\nimpressão do momento de glória."
+  },
+  "BravoTrainerBattleTower_Text_LostFinal": {
+    "en": "After a string of wins, the pair finally\\nsuccumbed to {STR_VAR_1}'s {STR_VAR_2},\\ltheir final hurdle.\\pNice try, TRAINER!\\pStill, you have to give credit.\\nYou don't see many famous combinations\\llike {STR_VAR_1} and {STR_VAR_2}.\\pWe asked the TRAINER for impressions\\non battling the celebrity pair.",
+    "pt": "Depois de uma série de vitórias, a\\ndupla enfim caiu diante de {STR_VAR_2},\\lde {STR_VAR_1}, o último obstáculo.\\pBoa tentativa, Treinador!\\pMesmo assim, é preciso reconhecer.\\nNão se veem muitas duplas famosas\\lcomo {STR_VAR_1} e {STR_VAR_2}.\\pPedimos ao nosso Treinador a sua\\nimpressão de batalhar com a dupla de\\lcelebridades."
+  },
+  "BravoTrainerBattleTower_Text_Satisfied": {
+    "en": "This is what the TRAINER had to say:\\n“I'm satisfied!”\\pNow isn't that a refreshing reply?\\nBravo, TRAINER!\\pIsn't it out-and-out awesome to be\\nable to battle to full satisfaction?\\pI found out exactly how satisfied\\nwhen I heard the TRAINER say this:",
+    "pt": "Foi isto que o Treinador disse:\\n\"Gostei do resultado!\"\\pNão é uma resposta animadora?\\nBravo, Treinador!\\pNão é simplesmente demais poder\\nbatalhar até ficar satisfeito?\\pDescobri o tamanho exato da\\nsatisfação quando ouvi o Treinador\\ldizer isto:"
+  },
+  "BravoTrainerBattleTower_Text_Unsatisfied": {
+    "en": "This is what the TRAINER had to say:\\n“I'm not satisfied…”\\pOur TRAINER was obviously a little down\\nwhen that was uttered.\\pStill, it's not easy to be able to battle\\nwith complete satisfaction, am I right?\\pAnyway, I found out how dissatisfied\\nour TRAINER was when I heard this:",
+    "pt": "Foi isto que o Treinador disse:\\n\"Não gostei do resultado…\"\\pO nosso Treinador estava claramente\\num pouco para baixo ao dizer isso.\\pMas não é fácil batalhar com total\\nsatisfação, não é mesmo?\\pEnfim, descobri o tamanho da\\ninsatisfação do nosso Treinador\\lquando ouvi isto:"
+  },
+  "BravoTrainerBattleTower_Text_None1": {
+    "en": "None",
+    "pt": "Nenhum"
+  },
+  "BravoTrainerBattleTower_Text_None2": {
+    "en": "None",
+    "pt": "Nenhum"
+  },
+  "BravoTrainerBattleTower_Text_None3": {
+    "en": "None",
+    "pt": "Nenhum"
+  },
+  "BravoTrainerBattleTower_Text_None4": {
+    "en": "None",
+    "pt": "Nenhum"
+  },
+  "BravoTrainerBattleTower_Text_Response": {
+    "en": "“{STR_VAR_1}.”",
+    "pt": "\"{STR_VAR_1}.\""
+  },
+  "BravoTrainerBattleTower_Text_ResponseSatisfied": {
+    "en": "“{STR_VAR_1}.”\\nNow isn't that great?\\pIt really expresses {STR_VAR_2}'s joy,\\nI'd say.\\pThat battle with {STR_VAR_3} at the\\nend… It really was what you'd call\\l“{STR_VAR_1}”!",
+    "pt": "\"{STR_VAR_1}.\"\\nNão é ótimo?\\pIsso expressa bem a alegria de\\n{STR_VAR_2}, eu diria.\\pAquela batalha com {STR_VAR_3} no\\nfinal… Foi mesmo o que se pode\\lchamar de \"{STR_VAR_1}\"!"
+  },
+  "BravoTrainerBattleTower_Text_ResponseUnsatisfied": {
+    "en": "“{STR_VAR_1}.”\\nNow isn't that fitting?\\pThat battle with {STR_VAR_3} at the\\nend… You can't describe it as anything\\lelse but “{STR_VAR_1}”!\\p{STR_VAR_2}'s disappointment comes across\\nloud and clear, I'd say!",
+    "pt": "\"{STR_VAR_1}.\"\\nNão combina perfeitamente?\\pAquela batalha com {STR_VAR_3} no\\nfinal… Não dá para descrever de\\loutro jeito senão \"{STR_VAR_1}\"!\\pDá para sentir claramente a decepção\\nde {STR_VAR_2}, eu diria!"
+  },
+  "BravoTrainerBattleTower_Text_Outro": {
+    "en": "Bravo, {STR_VAR_1}!\\nBravo, {STR_VAR_2}!\\pI hope we can count on seeing\\n{STR_VAR_1} scale even greater heights!\\pThat's all the time we have!\\nUntil next time, see you!",
+    "pt": "Bravo, {STR_VAR_1}!\\nBravo, {STR_VAR_2}!\\pEsperamos ver {STR_VAR_1} chegar ainda\\nmais alto!\\pO nosso tempo acabou!\\nAté a próxima!"
+  },
+  "SlateportCity_PokemonFanClub_Text_InterviewRequestHasName": {
+    "en": "Wow!\\pIt's plain to see that you lavish your\\nlove on your {STR_VAR_1}.\\pOkay, it's named {STR_VAR_2}.\\pCan I ask you a favor?\\pI'm a TV reporter, and I'm running\\na survey on POKéMON.\\pWould you be willing to answer a few\\nsimple questions for me?",
+    "pt": "Uau!\\pDá para ver que você enche o seu\\n{STR_VAR_1} de amor.\\pCerto, o nome dele é {STR_VAR_2}.\\pPosso te pedir um favor?\\pSou repórter de TV e estou fazendo\\numa pesquisa sobre Pokémon.\\pVocê poderia responder a algumas\\nperguntas simples?"
+  },
+  "SlateportCity_PokemonFanClub_Text_HereGoesQuickAnswers": {
+    "en": "Great! Thank you!\\pOkay, here goes.\\nI just need quick answers, okay?",
+    "pt": "Ótimo! Obrigada!\\pCerto, lá vai.\\nSó preciso de respostas rápidas, tá?"
+  },
+  "SlateportCity_PokemonFanClub_Text_DescribeFeelingsFirstMetMon": {
+    "en": "When you first met {STR_VAR_1},\\nwhat did you feel?\\pHow would you describe your feelings\\nat the time?",
+    "pt": "Quando você conheceu {STR_VAR_1}, o que\\nsentiu?\\pComo descreveria os seus sentimentos\\nnaquele momento?"
+  },
+  "SlateportCity_PokemonFanClub_Text_LikenMonToSomethingYouLike": {
+    "en": "Your {STR_VAR_1} is cared for lovingly.\\pIf you were to liken it to something\\nthat you like, what would it be?",
+    "pt": "O seu {STR_VAR_1} é cuidado com muito\\ncarinho.\\pSe você fosse compará-lo a algo de\\nque gosta, o que seria?"
+  },
+  "SlateportCity_PokemonFanClub_Text_WhatAttractedYouAboutMon": {
+    "en": "This question also relates to your\\nbeloved {STR_VAR_1}.\\pWhat was it about {STR_VAR_1} that\\nattracted you?",
+    "pt": "Esta pergunta também é sobre o seu\\nquerido {STR_VAR_1}.\\pO que foi que te atraiu em {STR_VAR_1}?"
+  },
+  "SlateportCity_PokemonFanClub_Text_WhatDoPokemonMeanToYou": {
+    "en": "Okay, that makes sense.\\pThe next question might be a little\\non the tough side.\\pHere goes…\\pWhat do POKéMON mean to you?",
+    "pt": "Certo, faz sentido.\\pA próxima pergunta talvez seja meio\\ndifícil.\\pLá vai…\\pO que os Pokémon significam para\\nvocê?"
+  },
+  "SlateportCity_PokemonFanClub_Text_ThatsAllForInterview": {
+    "en": "I see!\\pHmhm…\\pOkay!\\nThanks for helping me out.\\pIt was fun and enlightening\\nchatting with you.\\pIt's possible that our interview will\\nend up on TV. Tune in and check!\\pOkay, that's all.\\nBye-bye!",
+    "pt": "Entendo!\\pHmhm…\\pCerto!\\nObrigada pela ajuda.\\pFoi divertido e esclarecedor\\nconversar com você.\\pPode ser que a nossa entrevista vá\\nparar na TV. Ligue e confira!\\pCerto, é só isso.\\nTchauzinho!"
+  },
+  "SlateportCity_PokemonFanClub_Text_HereIfYouGetUrgeToTellMe": {
+    "en": "Oh, okay…\\pWell, if you get the urge to tell me\\nabout POKéMON, I'll be here!",
+    "pt": "Oh, tá bom…\\pBom, se der vontade de me falar\\nsobre Pokémon, vou estar aqui!"
+  },
+  "SlateportCity_PokemonFanClub_Text_EnjoyDoingInterviews": {
+    "en": "I enjoy this job--you get to learn\\nabout POKéMON by doing interviews.",
+    "pt": "Eu gosto deste trabalho: a gente\\naprende sobre Pokémon fazendo\\lentrevistas."
+  },
+  "SlateportCity_PokemonFanClub_Text_InterviewRequest": {
+    "en": "Hi, you seem to be very close to your\\n{STR_VAR_1}.\\pDo you know what?\\nI'm a TV reporter.\\pI travel around interviewing people\\nabout POKéMON.\\pI'm wondering if you'd be willing to tell\\nme a little about your {STR_VAR_1}?",
+    "pt": "Oi, parece que você tem um laço bem\\nforte com o seu {STR_VAR_1}.\\pSabe de uma coisa?\\nEu sou repórter de TV.\\pViajo por aí entrevistando pessoas\\nsobre Pokémon.\\pSerá que você poderia me contar um\\npouco sobre o seu {STR_VAR_1}?"
+  },
+  "SlateportCity_PokemonFanClub_Text_TellMeAnythingAboutYourMon": {
+    "en": "Wow, thank you!\\pOkay, then, please tell me anything\\nyou'd like about your {STR_VAR_1}.",
+    "pt": "Uau, obrigada!\\pCerto, então me conte o que você\\nquiser sobre o seu {STR_VAR_1}, por\\lfavor."
+  },
+  "SlateportCity_PokemonFanClub_Text_ThatsAllForInterview2": {
+    "en": "Wow…\\nThat's an interesting account.\\pYou really are tight with {STR_VAR_1},\\naren't you?\\pI get the feeling that your account\\nwill make a great TV story.\\pI promise that I'll turn this into\\nan entertaining show.\\lKeep your eyes out for it.\\pOkay, that's all.\\nBye-bye!",
+    "pt": "Uau…\\nQue relato interessante.\\pVocê e {STR_VAR_1} são mesmo unha e\\ncarne, não são?\\pTenho a sensação de que o seu relato\\nvai dar uma ótima matéria de TV.\\pPrometo que vou transformar isto num\\nprograma divertido.\\lFique de olho!\\pCerto, é só isso.\\nTchauzinho!"
+  },
+  "gTVFanClubOpinionsText00": {
+    "en": "WE ARE THE POKéMON FAN CLUB!\\pWe're on the air!\\pOn this program, we get your opinions,\\nand I shout them out on your behalf!\\lIsn't it a fantastic program concept?\\pToday, we bring you this report from\\nour reporter, who we sent out to the\\lPOKéMON FAN CLUB.\\pSo, just who is today's featured\\nPOKéMON fan?\\p… … … … … … … …\\p{STR_VAR_1}!\\pSo, let's hear what {STR_VAR_1} has to\\nsay about {STR_VAR_3} the {STR_VAR_2}.\\pAnd, I will shout those words of love\\nout loud on TV!\\pHoo-hah!\\pLet's shout!",
+    "pt": "Nós somos o Fã-Clube Pokémon!\\pEstamos no ar!\\pNeste programa, nós recebemos as\\nsuas opiniões, e eu as grito por\\lvocês!\\lNão é um conceito fantástico de\\lprograma?\\pHoje, trazemos uma reportagem de\\nquem enviamos ao Fã-Clube Pokémon.\\pEntão, quem será o fã de Pokémon em\\ndestaque hoje?\\p… … … … … … … …\\p{STR_VAR_1}!\\pVamos ouvir o que {STR_VAR_1} tem a\\ndizer sobre {STR_VAR_3}, da espécie\\l{STR_VAR_2}.\\pE eu vou gritar essas palavras de\\namor bem alto na TV!\\pHoo-hah!\\pVamos gritar!"
+  },
+  "gTVFanClubOpinionsText01": {
+    "en": "We asked {STR_VAR_1}, “When you first\\nlaid eyes on your {STR_VAR_2}, what was\\lyour initial thought?”\\p“{STR_VAR_3}!”\\pYeahah! That's a mighty fine shout!\\pDoesn't it bring back memories of those\\ndays long gone by?",
+    "pt": "Perguntamos a {STR_VAR_1}: \"Quando você\\nviu o seu {STR_VAR_2} pela primeira\\lvez, qual foi a sua primeira\\limpressão?\"\\p\"{STR_VAR_3}!\"\\pUhuul! Isso é que é um belo grito!\\pNão traz de volta as lembranças\\ndaqueles dias que já se foram?"
+  },
+  "gTVFanClubOpinionsText02": {
+    "en": "We asked {STR_VAR_1}, “If you were to\\nliken your {STR_VAR_2} to something,\\lit would be…”\\p… … … … … … … …\\p“{STR_VAR_3}!”\\pWhoah-oh, now that's an original idea!\\pYou sure can sense the intensity of\\nfeeling the TRAINER has for\\l{STR_VAR_2}.",
+    "pt": "Perguntamos a {STR_VAR_1}: \"Se você\\nfosse comparar o seu {STR_VAR_2} a\\lalguma coisa, seria a…\"\\p… … … … … … … …\\p\"{STR_VAR_3}!\"\\pUou, isso é que é uma ideia\\noriginal!\\pDá mesmo para sentir a intensidade\\ndo sentimento do Treinador por\\l{STR_VAR_2}."
+  },
+  "gTVFanClubOpinionsText03": {
+    "en": "And let's see…\\nWhat was it about that {STR_VAR_2}\\lthat so attracted {STR_VAR_1}?\\p… … … … … … … …\\p“{STR_VAR_3}!”\\pWhoa! Such a spectacular declaration!\\pThe TRAINER's love for the {STR_VAR_2}\\ncomes across loud and clear!",
+    "pt": "E vamos ver…\\nO que foi que tanto atraiu {STR_VAR_1}\\lnaquele {STR_VAR_2}?\\p… … … … … … … …\\p\"{STR_VAR_3}!\"\\pUau! Que declaração espetacular!\\pDá para sentir claramente o amor do\\nTreinador por {STR_VAR_2}!"
+  },
+  "gTVFanClubOpinionsText04": {
+    "en": "Hm? Oh, there's still more.\\nLet's check it out!\\pLet me see, now…\\pWe asked {STR_VAR_1}, “What do POKéMON\\nmean to you?”\\p… … … … … …\\p“{STR_VAR_3}!”\\pBravo!\\pThat's the best shout I've had all day!\\p“{STR_VAR_3}!”\\pIt makes you want to shout it out loud\\nagain and again!\\pNow that we've had a great shout, it's\\ntime to say good-bye until next time!\\pSo, let's all have one last shout!\\nAll together now…\\p“{STR_VAR_3}!”",
+    "pt": "Hm? Ah, ainda tem mais.\\nVamos conferir!\\pDeixe-me ver…\\pPerguntamos a {STR_VAR_1}: \"O que os\\nPokémon significam para você?\"\\p… … … … … …\\p\"{STR_VAR_3}!\"\\pBravo!\\pÉ o melhor grito que ouvi o dia\\ntodo!\\p\"{STR_VAR_3}!\"\\pDá vontade de gritar isso bem alto,\\nde novo e de novo!\\pAgora que tivemos um ótimo grito, é\\nhora de dizer tchau até a próxima!\\pEntão vamos dar um último grito!\\nTodos juntos…\\p\"{STR_VAR_3}!\""
+  },
+  "gTVFanClubText00": {
+    "en": "WE ARE THE POKéMON FAN CLUB!\\pWe're on the air!\\pToday, we'll get rolling with the\\nPOKéMON SURVEY CORNER.\\pOut of all the tales woven by POKéMON\\nand TRAINERS, what startling new drama\\lwill grab our attention today?\\pLet me see…\\pThis one!\\pWe'll start with this letter!\\pIt's a letter from {STR_VAR_1} about a\\nbeloved {STR_VAR_2}.\\pLet's see how passionately our writer\\ncan express love for the {STR_VAR_2}!\\lHmhm…",
+    "pt": "Nós somos o Fã-Clube Pokémon!\\pEstamos no ar!\\pHoje vamos começar com o Cantinho da\\nPesquisa Pokémon.\\pDe todas as histórias tecidas por\\nPokémon e Treinadores, que novo\\ldrama surpreendente vai prender a\\lnossa atenção hoje?\\pDeixe-me ver…\\pEsta aqui!\\pVamos começar com esta carta!\\pÉ uma carta de {STR_VAR_1} sobre um\\nquerido {STR_VAR_2}.\\pVamos ver com quanta paixão ela\\nexpressa o amor por {STR_VAR_2}!\\lHmhm…"
+  },
+  "gTVFanClubText01": {
+    "en": "Whoah!\\nWhat an amazing letter!",
+    "pt": "Uau!\\nQue carta incrível!"
+  },
+  "gTVFanClubText02": {
+    "en": "I loved it, so here it is again!",
+    "pt": "Eu adorei, então aqui vai ela de\\nnovo!"
+  },
+  "gTVFanClubText03": {
+    "en": "A great letter bears reading over\\nand over!",
+    "pt": "Uma ótima carta merece ser lida\\nvárias vezes!"
+  },
+  "gTVFanClubText04": {
+    "en": "The bit “{STR_VAR_3},” that really\\naccentuates emotional impact!\\pIt's a great letter that has real\\nheartfelt depth!",
+    "pt": "O trecho \"{STR_VAR_3}\" realça mesmo o\\nimpacto emocional!\\pÉ uma ótima carta, com uma\\nprofundidade que vem do coração!"
+  },
+  "gTVFanClubText05": {
+    "en": "Especially that “{STR_VAR_3}” bit!\\pI love how “{STR_VAR_3}” is used!",
+    "pt": "Principalmente aquele trecho\\n\"{STR_VAR_3}\"!\\pAdorei o jeito como \"{STR_VAR_3}\" foi\\nusado!"
+  },
+  "gTVFanClubText06": {
+    "en": "By the way, and it's not important,\\nbut “{STR_VAR_3}” is a great saying.\\pI've been using “{STR_VAR_3}” a lot\\nin conversations lately.",
+    "pt": "Aliás, e isso não é importante, mas\\n\"{STR_VAR_3}\" é uma ótima frase.\\pTenho usado muito \"{STR_VAR_3}\" nas\\nconversas ultimamente."
+  },
+  "gTVFanClubText07": {
+    "en": "If I had to score this letter,\\nI'd give it {STR_VAR_3} points.\\pNext time, I'll be expecting an even\\nbetter letter, {STR_VAR_1}!\\pA-whoops, will you look at the time?\\nTime to say good-bye until next time!",
+    "pt": "Se eu tivesse que dar uma nota a\\nesta carta, daria {STR_VAR_3} pontos.\\pDa próxima vez, vou esperar uma\\ncarta ainda melhor, {STR_VAR_1}!\\pOpa, já viram que horas são?\\nÉ hora de dizer tchau até a próxima!"
+  },
+  "SlateportCity_OceanicMuseum_1F_Text_InterviewRequest": {
+    "en": "Oh?\\nDo you perhaps like POKéMON?\\pI'm on assignment with the TV network.\\pI'm gathering stories on POKéMON and\\nTRAINERS that occurred recently.\\pIf you don't mind, could you tell me\\nsomething about yourself?",
+    "pt": "Oh?\\nVocê por acaso gosta de Pokémon?\\pEstou aqui a trabalho, pela rede de\\nTV.\\pEstou reunindo histórias recentes de\\nPokémon e Treinadores.\\pSe não se importar, poderia me\\ncontar algo sobre você?"
+  },
+  "SlateportCity_OceanicMuseum_1F_Text_InterviewRequestShort": {
+    "en": "I'm gathering stories on POKéMON and\\nTRAINERS that occurred recently.\\pIf you don't mind, could you tell me\\nsomething about yourself?",
+    "pt": "Estou reunindo histórias recentes de\\nPokémon e Treinadores.\\pSe não se importar, poderia me\\ncontar algo sobre você?"
+  },
+  "SlateportCity_OceanicMuseum_1F_Text_TellMeExperienceInvolvingPokemon": {
+    "en": "Oh, you will?\\nThank you!\\pThen, please, tell me anything of\\ninterest that you experienced recently\\linvolving POKéMON.",
+    "pt": "Oh, aceita?\\nObrigado!\\pEntão, por favor, me conte algo\\ninteressante que tenha acontecido\\lcom você recentemente envolvendo\\lPokémon."
+  },
+  "SlateportCity_OceanicMuseum_1F_Text_LetMeKnowIfYouHaveStory": {
+    "en": "Oh, I see…\\pWell, if you do have an interesting\\nstory to tell, please let me know.",
+    "pt": "Oh, entendo…\\pBom, se tiver uma história\\ninteressante para contar, me avise,\\lpor favor."
+  },
+  "SlateportCity_OceanicMuseum_1F_Text_ThatsAllForInterview": {
+    "en": "Oh, what an uplifting story!\\pI'll be sure to get your story told\\non television.\\pIt should be aired sometime, I think,\\nso please look forward to it.",
+    "pt": "Oh, que história animadora!\\pVou fazer questão de que a sua\\nhistória apareça na televisão.\\pAcho que ela deve ir ao ar qualquer\\ndia desses, então aguarde com\\lansiedade."
+  },
+  "SlateportCity_OceanicMuseum_1F_Text_BetterWriteUpStory": {
+    "en": "Hmmm…\\nI've got a good story for a TV program.\\pI'd better write it up in a hurry!",
+    "pt": "Hmmm…\\nTenho uma boa história para um\\lprograma de TV.\\pÉ melhor escrever isso depressa!"
+  },
+  "gTVRecentHappeningsText00": {
+    "en": "Hello, it's time for RECENT HAPPENINGS.\\pFor POKéMON TRAINERS, every day\\nis a storybook tale.\\pWhat we want to do is to introduce you\\nto some of these POKéMON tales.\\pToday, we bring you the story\\nof the TRAINER {STR_VAR_1}.\\pWhat did {STR_VAR_1} experience recently?\\nLet's find out.\\pLet's see…",
+    "pt": "Olá, está na hora do Recent\\nHappenings.\\pPara os Treinadores Pokémon, todo\\ndia é uma história de livro.\\pO que nós queremos é apresentar a\\nvocês algumas dessas histórias\\lPokémon.\\pHoje trazemos a história de\\n{STR_VAR_1}.\\pO que aconteceu com {STR_VAR_1}\\nrecentemente?\\lVamos descobrir.\\pVamos ver…"
+  },
+  "gTVRecentHappeningsText01": {
+    "en": "Wasn't that enlightening?\\pThe story gives you a clear idea of what\\n{STR_VAR_1} has experienced recently.\\lIt's as if we were there as witnesses!",
+    "pt": "Não foi esclarecedor?\\pA história dá uma ideia clara do que\\n{STR_VAR_1} viveu recentemente.\\lÉ como se tivéssemos estado lá para\\lver!"
+  },
+  "gTVRecentHappeningsText02": {
+    "en": "“{STR_VAR_3}.” That\\naccents the tale and gives it depth.",
+    "pt": "\"{STR_VAR_3}.\" Isso realça a história e\\nlhe dá profundidade."
+  },
+  "gTVRecentHappeningsText03": {
+    "en": "“{STR_VAR_3}.”\\nThat gives the tale a sense of place.\\lIt lets us envision the tale's setting.",
+    "pt": "\"{STR_VAR_3}.\"\\nIsso situa bem a história.\\lDá para visualizar o cenário."
+  },
+  "gTVRecentHappeningsText04": {
+    "en": "The “{STR_VAR_3}”\\nsection of the tale is very expressive.",
+    "pt": "O trecho \"{STR_VAR_3}\" da história é\\nmuito expressivo."
+  },
+  "gTVRecentHappeningsText05": {
+    "en": "{STR_VAR_1} has recounted a wonderful\\ntale involving POKéMON.\\pAnd now {STR_VAR_1}'s tale is indelibly\\netched into your soul, too.\\pThat's it for today.\\nPlease tune in next time.",
+    "pt": "{STR_VAR_1} contou uma história\\nmaravilhosa envolvendo Pokémon.\\pE agora a história de {STR_VAR_1}\\ntambém está gravada para sempre na\\lsua alma.\\pPor hoje é só.\\nNão perca o próximo programa."
+  },
+  "gTVMassOutbreakText00": {
+    "en": "Greetings!\\nIt's time for POKéMON NEWS.\\pWe've just received word of a very\\nrare occurrence.\\pThere have been reports of a mass\\noutbreak of {STR_VAR_2} in the vicinity\\lof {STR_VAR_1}.\\p{STR_VAR_2}, as you're probably aware,\\nis known as a POKéMON that's rare\\land hard to find.\\pIt sounds like a rare opportunity to\\nsee the mystifying outbreak of\\l{STR_VAR_2} in the wild.\\pThat's the news on POKéMON NEWS.",
+    "pt": "Saudações!\\nEstá na hora do Pokémon News.\\pAcabamos de receber a notícia de um\\nacontecimento muito raro.\\pHá relatos de um surto em massa de\\n{STR_VAR_2} nas proximidades de\\l{STR_VAR_1}.\\p{STR_VAR_2}, como vocês devem saber, é\\nconhecido como um Pokémon raro e\\ldifícil de encontrar.\\pParece uma oportunidade rara de ver\\no misterioso surto de {STR_VAR_2} na\\lnatureza.\\pEssas foram as notícias do Pokémon\\nNews."
+  },
+  "gTV3CheersForPokeblocksText00": {
+    "en": "MC: We hope you're in good cheer,\\n“3 CHEERS FOR {POKEBLOCK}S” is here!\\pToday, we examine the {POKEBLOCK} blended\\nby {STR_VAR_1} and associates.\\pWithout any delay, let me feed it\\nto my gourmet POKéMON GULPIN.\\p… … … … … …\\n… … … … … …",
+    "pt": "Apresentador: Esperamos que vocês\\nestejam animados, porque chegou o\\l\"Três Vivas aos {POKEBLOCK}s\"!\\pHoje vamos examinar o {POKEBLOCK} feito por\\n{STR_VAR_1} e companhia.\\pSem mais demora, vou dá-lo ao meu\\nPokémon gourmet, o Gulpin.\\p… … … … … …\\n… … … … … …"
+  },
+  "gTV3CheersForPokeblocksText01": {
+    "en": "GULPIN: Gubi! Gubii!\\pMC: And the verdict is very {STR_VAR_1}!\\nGULPIN says it tastes “{STR_VAR_2}!”\\pThank you so much, {STR_VAR_3}!",
+    "pt": "Gulpin: Gubi! Gubii!\\pApresentador: E o veredito é: muito\\n{STR_VAR_1}!\\lO Gulpin diz que o gosto é\\l\"{STR_VAR_2}!\"\\pMuito obrigado, {STR_VAR_3}!"
+  },
+  "gTV3CheersForPokeblocksText02": {
+    "en": "{STR_VAR_1}'s blending performance\\nleft something to be desired.\\pIf this TRAINER could blend better,\\nthe {POKEBLOCK} would be much tastier.",
+    "pt": "O desempenho de {STR_VAR_1} na mistura\\ndeixou a desejar.\\pSe este Treinador misturasse melhor,\\no {POKEBLOCK} seria muito mais gostoso."
+  },
+  "gTV3CheersForPokeblocksText03": {
+    "en": "GULPIN: Gubi! Gubii!\\pMC: Hmm… It's too {STR_VAR_1}.\\nGULPIN says it tastes “{STR_VAR_2}!”\\pIt looks like {STR_VAR_3}'s errors\\nhurt the blending quality…",
+    "pt": "Gulpin: Gubi! Gubii!\\pApresentador: Hmm… É {STR_VAR_1}\\ndemais.\\lO Gulpin diz que o gosto é\\l\"{STR_VAR_2}!\"\\pParece que os erros de {STR_VAR_3}\\nprejudicaram a qualidade da mistura…"
+  },
+  "gTV3CheersForPokeblocksText04": {
+    "en": "It's too bad that {STR_VAR_1}'s\\nleading effort went to waste.\\pLet's hope {STR_VAR_2} can turn in\\na better showing next time!",
+    "pt": "É uma pena que o ótimo esforço de\\n{STR_VAR_1} tenha sido em vão.\\pVamos torcer para que {STR_VAR_2} se\\nsaia melhor da próxima vez!"
+  },
+  "gTV3CheersForPokeblocksText05": {
+    "en": "Tune in next time!\\nOur slogan is “3 CHEERS FOR {POKEBLOCK}S!”",
+    "pt": "Não perca o próximo programa!\\nO nosso lema é \"Três Vivas aos {POKEBLOCK}s!\""
+  },
+  "LilycoveCity_PokemonTrainerFanClub_Text_WhatsYourOpinionOfTrainer": {
+    "en": "Hi, there!\\pI'm a big fan of {STR_VAR_1}.\\nWhat's your opinion of {STR_VAR_1}?",
+    "pt": "Oi!\\pEu sou muito fã de {STR_VAR_1}.\\nO que você acha de {STR_VAR_1}?"
+  },
+  "LilycoveCity_PokemonTrainerFanClub_Text_ThatsWhatYouThink": {
+    "en": "I see, I see. That's what you think\\nabout the TRAINER.",
+    "pt": "Sei, sei. Então é isso que você\\nacha."
+  },
+  "LilycoveCity_PokemonTrainerFanClub_Text_HaveYouForgottenTrainer": {
+    "en": "Have you completely forgotten\\nabout {STR_VAR_1}?",
+    "pt": "Você se esqueceu completamente de\\n{STR_VAR_1}?"
+  },
+  "LilycoveCity_PokemonTrainerFanClub_Text_WhatsYourOpinionOfTrainer2": {
+    "en": "I'm a big fan of {STR_VAR_1}.\\nWhat's your opinion of {STR_VAR_1}?",
+    "pt": "Eu sou muito fã de {STR_VAR_1}.\\nO que você acha de {STR_VAR_1}?"
+  },
+  "LilycoveCity_PokemonTrainerFanClub_Text_HowStrongRateTrainer": {
+    "en": "How strong would you rate {STR_VAR_1}\\non a scale of one hundred?",
+    "pt": "De zero a cem, que nota você daria\\npara a força de {STR_VAR_1}?"
+  },
+  "LilycoveCity_PokemonTrainerFanClub_Text_HaveYouForgottenTrainer2": {
+    "en": "Have you completely forgotten\\nabout {STR_VAR_1}?",
+    "pt": "Você se esqueceu completamente de\\n{STR_VAR_1}?"
+  },
+  "LilycoveCity_PokemonTrainerFanClub_Text_YouShouldMeetTrainer": {
+    "en": "Oh, I see!\\nYou should meet {STR_VAR_1} sometime.\\lI'm sure you'll become a fan, too!",
+    "pt": "Oh, entendi!\\nVocê devia conhecer {STR_VAR_1} um dia\\ldesses.\\lTenho certeza de que você também vai\\lvirar fã!"
+  },
+  "LilycoveCity_PokemonTrainerFanClub_Text_ThankYouIllShareThisInfo": {
+    "en": "I see, I see.\\pThank you!\\nThat's very useful to know.\\pI'll share this information with other\\n{STR_VAR_1} fans and discuss it.",
+    "pt": "Sei, sei.\\pValeu!\\nÉ muito útil saber disso.\\pVou passar esta informação aos\\noutros fãs de {STR_VAR_1} e discutir\\lcom eles."
+  },
+  "LilycoveCity_PokemonTrainerFanClub_HopeYouCatchTVSpecial": {
+    "en": "There's going to be a TV special on\\n{STR_VAR_1} very soon.\\pI hope you catch it!",
+    "pt": "Muito em breve vai passar um\\nespecial de TV sobre {STR_VAR_1}.\\pEspero que você não perca!"
+  },
+  "gTVTrainerFanClubSpecialText00": {
+    "en": "TRAINER FAN CLUB\\n{STR_VAR_1} SPECIAL!\\pThis is a special presentation for\\nthe fans of {STR_VAR_1} all over HOENN!\\pToday, we ask the question, “What do\\npeople think of {STR_VAR_1}?”\\pWe posed the question to {STR_VAR_2}\\nas the TRAINER representative.\\pWe asked, “In one word, how would\\nyou describe {STR_VAR_1}?”\\pThe reply: “{STR_VAR_3}.”\\pKudos to {STR_VAR_2}!\\nWhat a perceptive opinion!\\p“{STR_VAR_3} {STR_VAR_1}.”\\nIt has such a nice ring to it!\\p{STR_VAR_2} also scored {STR_VAR_1}'s\\nstrength from 0 to 100.",
+    "pt": "Fã-Clube de Treinadores\\nEspecial {STR_VAR_1}!\\pEsta é uma apresentação especial\\npara os fãs de {STR_VAR_1} em toda\\lHoenn!\\pHoje fazemos a pergunta: \"O que as\\npessoas acham de {STR_VAR_1}?\"\\pFizemos essa pergunta a {STR_VAR_2}, em\\nnome dos Treinadores.\\pPerguntamos: \"Em uma palavra, como\\nvocê descreveria {STR_VAR_1}?\"\\pA resposta: \"{STR_VAR_3}.\"\\pParabéns a {STR_VAR_2}!\\nQue opinião perspicaz!\\p\"{STR_VAR_3} {STR_VAR_1}.\"\\nSoa tão bem!\\p{STR_VAR_2} também deu uma nota de 0 a\\n100 à força de {STR_VAR_1}."
+  },
+  "gTVTrainerFanClubSpecialText01": {
+    "en": "The score was {STR_VAR_3} points!\\nThat is a very high score indeed!\\p{STR_VAR_2} must obviously hold\\n{STR_VAR_1} in very high esteem.",
+    "pt": "A nota foi {STR_VAR_3} pontos!\\nÉ uma nota altíssima!\\p{STR_VAR_2} deve ter {STR_VAR_1} em\\naltíssima conta."
+  },
+  "gTVTrainerFanClubSpecialText02": {
+    "en": "The score was {STR_VAR_3} points!\\nThat is quite a good score.\\p{STR_VAR_2} must consider\\n{STR_VAR_1} to be a rival.",
+    "pt": "A nota foi {STR_VAR_3} pontos!\\nÉ uma nota muito boa.\\p{STR_VAR_2} deve considerar {STR_VAR_1} um\\nrival."
+  },
+  "gTVTrainerFanClubSpecialText03": {
+    "en": "The score was {STR_VAR_3} points!\\nThat's a rather weak score.\\p{STR_VAR_2} must consider\\n{STR_VAR_1} to be a mere sidekick.",
+    "pt": "A nota foi {STR_VAR_3} pontos!\\nÉ uma nota bem fraca.\\p{STR_VAR_2} deve considerar {STR_VAR_1} um\\nmero ajudante."
+  },
+  "gTVTrainerFanClubSpecialText04": {
+    "en": "The score was {STR_VAR_3} point(s)!\\nThat's a terrible score.\\p{STR_VAR_2} must consider\\n{STR_VAR_1} to be an underling.",
+    "pt": "A nota foi {STR_VAR_3} ponto(s)!\\nÉ uma nota péssima.\\p{STR_VAR_2} deve considerar {STR_VAR_1} um\\nmero subordinado."
+  },
+  "gTVTrainerFanClubSpecialText05": {
+    "en": "There you have it, folks!\\pI think we all learned something\\nnew about {STR_VAR_1}.\\pIn closing, I'll leave you with\\n{STR_VAR_2}'s words.\\p{STR_VAR_3} {STR_VAR_1}!",
+    "pt": "É isso aí, pessoal!\\pAcho que todos nós aprendemos algo\\nnovo sobre {STR_VAR_1}.\\pPara terminar, deixo vocês com as\\npalavras de {STR_VAR_2}.\\p{STR_VAR_3} {STR_VAR_1}!"
+  },
+  "gTVNameRaterText00": {
+    "en": "And now, it's time for…\\nTHE NAME RATER SHOW.\\pI tell your POKéMON's fortune from\\nthe nickname you've bestowed.\\pAdvice is what I have to give, and it is\\nhelpful advice that I offer.\\pToday, I shall do a reading of\\nthe nickname {STR_VAR_3} of {STR_VAR_1}'s\\lPOKéMON {STR_VAR_2}.\\pHmhm…\\pHmm…\\nThis nickname is…",
+    "pt": "E agora está na hora do…\\nShow do Avaliador de Nomes.\\pEu leio a sorte dos seus Pokémon\\npelo apelido que você deu.\\pO que tenho para dar são conselhos,\\ne conselhos úteis é o que eu\\lofereço.\\pHoje vou fazer a leitura do apelido\\n{STR_VAR_3}, do Pokémon {STR_VAR_2} de\\l{STR_VAR_1}.\\pHmhm…\\pHmm…\\nEste apelido é…"
+  },
+  "gTVNameRaterText01": {
+    "en": "A nickname that hints at talent in many\\ndifferent ways.\\pI urge this TRAINER to take courage\\nand take on many challenges.",
+    "pt": "Um apelido que sugere talento de\\nmuitas formas diferentes.\\pRecomendo que este Treinador tenha\\ncoragem e encare muitos desafios."
+  },
+  "gTVNameRaterText02": {
+    "en": "A nickname that perfectly complements\\n{STR_VAR_1}, the TRAINER's name.\\pIt suggests that you will forge a fine\\npartnership with precise timing.",
+    "pt": "Um apelido que combina perfeitamente\\ncom o nome do Treinador, {STR_VAR_1}.\\pEle sugere que vocês vão formar uma\\nbela parceria, em perfeita sintonia."
+  },
+  "gTVNameRaterText03": {
+    "en": "A nickname fit for a unique individual\\nof a POKéMON!\\pIf raised properly, this POKéMON's\\nuniqueness will bloom excessively!",
+    "pt": "Um apelido digno de um Pokémon\\núnico!\\pSe for bem criado, a singularidade\\ndeste Pokémon vai florescer em\\lexcesso!"
+  },
+  "gTVNameRaterText04": {
+    "en": "A nickname that will nurture the caring\\nand compassionate side of POKéMON.\\pIf raised properly, this POKéMON will\\ncome to exhibit real warmth!",
+    "pt": "Um apelido que vai cultivar o lado\\ncarinhoso e bondoso do Pokémon.\\pSe for bem criado, este Pokémon vai\\ndemonstrar um verdadeiro calor\\lhumano!"
+  },
+  "gTVNameRaterText05": {
+    "en": "A very fine nickname that hints at\\ngreatness to come.\\pI am intrigued about what the future\\nholds in store for this POKéMON.",
+    "pt": "Um apelido muito bom, que sugere\\ngrandeza pela frente.\\pEstou curioso para saber o que o\\nfuturo reserva a este Pokémon."
+  },
+  "gTVNameRaterText06": {
+    "en": "A good nickname that should make the\\nPOKéMON hale and hearty!\\pThat POKéMON should remain fit and\\nrobust for a long, long time.",
+    "pt": "Um bom apelido, que deve deixar o\\nPokémon são e vigoroso!\\pEsse Pokémon deve continuar em forma\\ne robusto por muito, muito tempo."
+  },
+  "gTVNameRaterText07": {
+    "en": "A good nickname that should make the\\nPOKéMON very active!\\pI should think that this POKéMON will be\\na strong performer in battles.",
+    "pt": "Um bom apelido, que deve deixar o\\nPokémon muito ativo!\\pImagino que este Pokémon vai ter um\\nótimo desempenho nas batalhas."
+  },
+  "gTVNameRaterText08": {
+    "en": "An appealing nickname that should make\\nthe POKéMON very charming!\\pI don't doubt that this POKéMON will be\\nquite the charmer in POKéMON CONTESTS.",
+    "pt": "Um apelido atraente, que deve deixar\\no Pokémon muito charmoso!\\pNão duvido de que este Pokémon vai\\nencantar todos nos Concursos\\lPokémon."
+  },
+  "gTVNameRaterText09": {
+    "en": "The nickname {STR_VAR_1} is rooted by\\nthe letter “{STR_VAR_3}.”\\pThat letter is supported by the first\\nletter “{STR_VAR_2},” which gives it a solid sense\\lof presence as a nickname.",
+    "pt": "O apelido {STR_VAR_1} tem a sua raiz na\\nletra \"{STR_VAR_3}\".\\pEssa letra é sustentada pela\\nprimeira letra, \"{STR_VAR_2}\", o que\\llhe dá uma presença sólida como\\lapelido."
+  },
+  "gTVNameRaterText10": {
+    "en": "The nickname {STR_VAR_1} is very\\nshapely in a pleasing manner.\\pThe presence of the letters “{STR_VAR_2}” and\\n“{STR_VAR_3}”--now that is remarkably good!",
+    "pt": "O apelido {STR_VAR_1} tem uma forma\\nmuito agradável.\\pA presença das letras \"{STR_VAR_2}\" e\\n\"{STR_VAR_3}\"… Isso, sim, é\\lnotavelmente bom!"
+  },
+  "gTVNameRaterText11": {
+    "en": "The nickname {STR_VAR_1}--it has a\\nsublime, flowing feel to it.\\pThe flow from the initial letter “{STR_VAR_2}” to\\n“{STR_VAR_3}” is especially wonderful.",
+    "pt": "O apelido {STR_VAR_1}… Ele tem uma\\nfluidez sublime.\\pA passagem da letra inicial\\n\"{STR_VAR_2}\" para \"{STR_VAR_3}\" é\\lespecialmente maravilhosa."
+  },
+  "gTVNameRaterText12": {
+    "en": "Let's examine other examples of fine\\nnicknames, shall we?",
+    "pt": "Vamos examinar outros exemplos de\\nbons apelidos?"
+  },
+  "gTVNameRaterText13": {
+    "en": "Try this example. Take a part of the\\nTRAINER name of {STR_VAR_1}, and end\\lup with the fine nickname {STR_VAR_2}{STR_VAR_3}.",
+    "pt": "Veja este exemplo. Pegue uma parte\\ndo nome do Treinador, {STR_VAR_1}, e\\lvocê terá o belo apelido\\l{STR_VAR_2}{STR_VAR_3}."
+  },
+  "gTVNameRaterText14": {
+    "en": "The nickname {STR_VAR_2}{STR_VAR_3} would also work\\nquite well.",
+    "pt": "O apelido {STR_VAR_2}{STR_VAR_3} também\\nficaria muito bom."
+  },
+  "gTVNameRaterText15": {
+    "en": "The POKéMON's species name of\\n{STR_VAR_2} could be used as the basis\\lfor making the nickname {STR_VAR_1}{STR_VAR_3}.",
+    "pt": "O nome da espécie do Pokémon,\\n{STR_VAR_2}, poderia servir de base\\lpara o apelido {STR_VAR_1}{STR_VAR_3}."
+  },
+  "gTVNameRaterText16": {
+    "en": "{STR_VAR_1}{STR_VAR_3} would also be an effective\\nnickname.",
+    "pt": "{STR_VAR_1}{STR_VAR_3} também seria um\\napelido eficaz."
+  },
+  "gTVNameRaterText17": {
+    "en": "What should always be avoided is using\\nanother POKéMON species name.\\pFor instance, avoid taking the name of\\n{STR_VAR_2} to make the nickname {STR_VAR_1}{STR_VAR_3}.\\lThat is unacceptable.",
+    "pt": "O que sempre se deve evitar é usar o\\nnome de outra espécie de Pokémon.\\pPor exemplo, evite pegar o nome\\n{STR_VAR_2} para fazer o apelido\\l{STR_VAR_1}{STR_VAR_3}.\\lIsso é inaceitável."
+  },
+  "gTVNameRaterText18": {
+    "en": "I must say that {STR_VAR_1} is quite\\na good nickname.\\pI hope that the TRAINER will continue\\nto treat {STR_VAR_1} with love.\\pThat's it for today's show.\\nMay we meet again.",
+    "pt": "Devo dizer que {STR_VAR_1} é um apelido\\nmuito bom.\\pEspero que o Treinador continue\\ntratando {STR_VAR_1} com amor.\\pPor hoje é só.\\nQue possamos nos encontrar de novo."
+  },
+  "gTVPokemonAnglerText00": {
+    "en": "{STR_VAR_2} ANGLER\\pANNOUNCER: Hello! Today, we'll get tips\\non fishing for {STR_VAR_2}.\\pGURU, what advice can you give for\\ncatching {STR_VAR_2}?\\pGURU: Hm? Catching {STR_VAR_2}?\\nWell, let me tell you, be patient and\\lwait. That's the bottom line.\\pDo you see {STR_VAR_1} over there?\\nThat TRAINER makes a good example.\\pThat TRAINER's already had\\n{STR_VAR_3} POKéMON get away.\\pBut there {STR_VAR_1} waits. No giving up.\\nThat's the law for catching {STR_VAR_2}.\\pANNOUNCER: I see…\\pOh! {STR_VAR_1} has finally landed an\\nelusive {STR_VAR_2}!\\pThe TRAINER appears close to tears\\nout of sheer joy!\\pSeeing that elated look, I'm getting\\nthe itch to go fishing, too!\\pViewers, why not take this as a cue to\\ntry some {STR_VAR_2} fishing?\\pUntil our next broadcast, farewell and\\ngood fishing to you all!",
+    "pt": "Pescador de {STR_VAR_2}\\pLocutor: Olá! Hoje vamos receber\\ndicas para pescar {STR_VAR_2}.\\pGuru, que conselho você dá para\\npegar {STR_VAR_2}?\\pGuru: Hm? Pegar {STR_VAR_2}?\\nBom, vou te dizer: tenha paciência e\\lespere. O resumo é esse.\\pEstá vendo {STR_VAR_1} ali?\\nÉ um bom exemplo.\\pJá deixou escapar {STR_VAR_3} Pokémon.\\pMas {STR_VAR_1} continua esperando. Sem\\ndesistir.\\lEssa é a lei para pegar {STR_VAR_2}.\\pLocutor: Entendo…\\pOh! {STR_VAR_1} finalmente fisgou um\\narisco {STR_VAR_2}!\\pO Treinador parece à beira das\\nlágrimas, de tanta alegria!\\pVendo essa cara de felicidade,\\ntambém me dá vontade de ir pescar!\\pTelespectadores, que tal aproveitar\\na deixa e tentar pescar {STR_VAR_2}?\\pAté o nosso próximo programa, adeus\\ne boa pescaria a todos!"
+  },
+  "gTVPokemonAnglerText01": {
+    "en": "{STR_VAR_2} ANGLER\\pANNOUNCER: Hello! Today, we'll get tips\\non fishing for {STR_VAR_2}.\\pGURU, what advice can you give for\\ncatching {STR_VAR_2}?\\pGURU: Hm? Catching {STR_VAR_2}?\\nWell, let me tell you, use your fishing\\lROD with vigor!\\pDo you see {STR_VAR_1} over there?\\nSee how the ROD is handled?\\pThat TRAINER's already caught\\n{STR_VAR_3} in a row.\\pANNOUNCER: It's incredible!\\nIt looks like a storm…\\pSeeing technique of that caliber, I'm\\ngetting the itch to go fishing, too.\\pViewers, why not take this as a cue to\\ntry some {STR_VAR_2} fishing?\\pUntil our next broadcast, farewell and\\ngood fishing to you all!",
+    "pt": "Pescador de {STR_VAR_2}\\pLocutor: Olá! Hoje vamos receber\\ndicas para pescar {STR_VAR_2}.\\pGuru, que conselho você dá para\\npegar {STR_VAR_2}?\\pGuru: Hm? Pegar {STR_VAR_2}?\\nBom, vou te dizer: use a sua vara de\\lpescar com vigor!\\pEstá vendo {STR_VAR_1} ali?\\nViu como se usa a vara?\\pJá são {STR_VAR_3} seguidos.\\pLocutor: É incrível!\\nParece uma tempestade…\\pVendo uma técnica desse nível,\\ntambém me dá vontade de ir pescar.\\pTelespectadores, que tal aproveitar\\na deixa e tentar pescar {STR_VAR_2}?\\pAté o nosso próximo programa, adeus\\ne boa pescaria a todos!"
+  },
+  "gTVPokemonTodayFailedText00": {
+    "en": "Hello!\\pIt's time for POKéMON TODAY!\\pBIG SIS: Hi! Is everyone peachy and\\nperky today?\\pToday, we're going to look at {STR_VAR_1}'s\\nPOKéMON {STR_VAR_2}!\\pBIG BRO: Yeah! That's what we're going\\nto do!",
+    "pt": "Olá!\\pEstá na hora do Pokémon Today!\\pIrmãzona: Oi! Todo mundo animado e\\ncheio de energia hoje?\\pHoje vamos ver o Pokémon {STR_VAR_2},\\nde {STR_VAR_1}!\\pIrmãozão: Isso! É o que nós vamos\\nfazer!"
+  },
+  "gTVPokemonTodayFailedText01": {
+    "en": "Oh!\\nSpeaking of {STR_VAR_1}…\\pBIG SIS, I saw the TRAINER with my very\\nown eyes!\\pBIG SIS: Oh, what did you see?\\pBIG BRO: Well, I had to go on a trip to\\n{STR_VAR_2}.\\pThat's when I happened to come across\\n{STR_VAR_1}, who was trying to catch the\\lPOKéMON {STR_VAR_3}, but…",
+    "pt": "Oh!\\nFalando em {STR_VAR_1}…\\pIrmãzona, eu vi esse Treinador com\\nos meus próprios olhos!\\pIrmãzona: Oh, o que você viu?\\pIrmãozão: Bom, eu tive que viajar\\npara {STR_VAR_2}.\\pFoi aí que dei de cara com {STR_VAR_1}\\ntentando capturar o Pokémon\\l{STR_VAR_3}, mas…"
+  },
+  "gTVPokemonTodayFailedText02": {
+    "en": "The POKéMON managed to get away!\\pIt ended up wasting this many\\nPOKé BALLS: {STR_VAR_2}!\\pYou should have seen the expression\\nof frustration on {STR_VAR_1}'s face when\\lthe POKéMON took off!",
+    "pt": "O Pokémon conseguiu fugir!\\pAcabou desperdiçando este tanto de\\nPoké Balls: {STR_VAR_2}!\\pVocês tinham que ver a cara de\\nfrustração de {STR_VAR_1} quando o\\lPokémon foi embora!"
+  },
+  "gTVPokemonTodayFailedText03": {
+    "en": "But {STR_VAR_1} goofed and made the\\nPOKéMON faint!\\pIt ended up wasting this many\\nPOKé BALLS: {STR_VAR_2}!\\pYou should have seen the expression\\nof stunned dismay on {STR_VAR_1}'s face\\lwhen the POKéMON fainted!",
+    "pt": "Mas {STR_VAR_1} se atrapalhou e fez o\\nPokémon desmaiar!\\pAcabou desperdiçando este tanto de\\nPoké Balls: {STR_VAR_2}!\\pVocês tinham que ver a cara de\\nchoque de {STR_VAR_1} quando o Pokémon\\ldesmaiou!"
+  },
+  "gTVPokemonTodayFailedText04": {
+    "en": "BIG SIS: Hey, there!\\nThat's not nice!\\pYou shouldn't be laughing at other\\npeople's misfortune!\\pOh, poor {STR_VAR_1}.\\nWhat a shame!\\pBIG BRO: That's true!\\nSorry for laughing.",
+    "pt": "Irmãzona: Ei!\\nIsso não é legal!\\pVocê não devia rir da desgraça dos\\noutros!\\pOh, que dó de {STR_VAR_1}.\\nQue pena!\\pIrmãozão: É verdade!\\nDesculpe por rir."
+  },
+  "gTVPokemonTodayFailedText05": {
+    "en": "BIG SIS: Bufufu…\\pBIG BRO: Hey!\\nYou just laughed, too!\\pBIG SIS: Huh?!\\pI didn't laugh!\\nHonestly, I didn't!\\pOh, poor {STR_VAR_1}.\\nWhat a shame!\\pBIG BRO: …",
+    "pt": "Irmãzona: Bufufu…\\pIrmãozão: Ei!\\nVocê também acabou de rir!\\pIrmãzona: Hã?!\\pEu não ri!\\nJuro que não ri!\\pOh, que dó de {STR_VAR_1}.\\nQue pena!\\pIrmãozão: …"
+  },
+  "gTVPokemonTodayFailedText06": {
+    "en": "BIG SIS: That's enough silliness!\\nLet's look at today's POKéMON…\\pHuh?\\nWe're out of time already?\\pAww!\\nWe couldn't profile a POKéMON today!\\pBIG BRO: See you again next time!\\pBIG SIS: Hey, don't end the show\\nwithout me!",
+    "pt": "Irmãzona: Chega de bobagem!\\nVamos ver o Pokémon de hoje…\\pHã?\\nJá acabou o tempo?\\pAhh!\\nNão deu para mostrar um Pokémon\\lhoje!\\pIrmãozão: Até a próxima!\\pIrmãzona: Ei, não termine o programa\\nsem mim!"
+  },
+  "gTVPokemonTodaySuccessfulText00": {
+    "en": "Hello!\\pIt's time for POKéMON TODAY!\\pBIG SIS: Hi! Is everyone peachy and\\nperky today?\\pToday, we're going to look at {STR_VAR_1}'s\\nPOKéMON {STR_VAR_2}!\\pBIG BRO: Yeah! That's what we're going\\nto do!",
+    "pt": "Olá!\\pEstá na hora do Pokémon Today!\\pIrmãzona: Oi! Todo mundo animado e\\ncheio de energia hoje?\\pHoje vamos ver o Pokémon {STR_VAR_2},\\nde {STR_VAR_1}!\\pIrmãozão: Isso! É o que nós vamos\\nfazer!"
+  },
+  "gTVPokemonTodaySuccessfulText01": {
+    "en": "BIG SIS: {STR_VAR_1} gave the nickname\\n{STR_VAR_3} to the {STR_VAR_2}!\\pIt sounds like {STR_VAR_3} is getting\\ngood, loving care!",
+    "pt": "Irmãzona: {STR_VAR_1} deu o apelido\\n{STR_VAR_3} ao {STR_VAR_2}!\\pParece que {STR_VAR_3} está recebendo\\nmuito amor e carinho!"
+  },
+  "gTVPokemonTodaySuccessfulText02": {
+    "en": "BIG BRO: The TRAINER had to throw this\\nmany POKé BALLS to catch it: {STR_VAR_3}!\\pIt finally took a single {STR_VAR_2}\\nto catch it!",
+    "pt": "Irmãozão: Foi preciso jogar este\\ntanto de Poké Balls para capturá-lo:\\l{STR_VAR_3}!\\pNo fim, bastou uma única {STR_VAR_2}\\npara pegá-lo!"
+  },
+  "gTVPokemonTodaySuccessfulText03": {
+    "en": "BIG SIS: If it was that easy to catch,\\nit must have been destiny that brought\\l{STR_VAR_1} and the {STR_VAR_2} together!",
+    "pt": "Irmãzona: Se foi tão fácil assim, só\\npode ter sido o destino que juntou\\l{STR_VAR_1} e o {STR_VAR_2}!"
+  },
+  "gTVPokemonTodaySuccessfulText04": {
+    "en": "BIG SIS: Wow! That's so neat!\\pBut you know what they say, a POKéMON\\nthat takes a lot of effort to catch\\learns the love of its TRAINER!",
+    "pt": "Irmãzona: Uau! Que legal!\\pMas sabe o que dizem: um Pokémon que\\ndá muito trabalho para capturar\\lganha o amor do seu Treinador!"
+  },
+  "gTVPokemonTodaySuccessfulText05": {
+    "en": "BIG SIS: {STR_VAR_1}'s {STR_VAR_2} is a\\nmemorable POKéMON because it took an\\linvaluable MASTER BALL to catch!\\pBIG BRO: Wow! That's mega-awesome!\\pBIG SIS: {STR_VAR_1} must have really\\nwanted that {STR_VAR_2}, for sure!",
+    "pt": "Irmãzona: O {STR_VAR_2} de {STR_VAR_1} é\\num Pokémon memorável, porque foi\\lpreciso uma valiosíssima Master Ball\\lpara capturá-lo!\\pIrmãozão: Uau! Que mega-demais!\\pIrmãzona: {STR_VAR_1} devia querer\\nmuito esse {STR_VAR_2}, com certeza!"
+  },
+  "gTVPokemonTodaySuccessfulText06": {
+    "en": "BIG BRO: Then to give the nickname\\n{STR_VAR_3} to that {STR_VAR_2}…\\pYou really get a good idea about\\n{STR_VAR_1}'s TRAINER sense.\\pBIG SIS: I second that notion!",
+    "pt": "Irmãozão: E dar o apelido {STR_VAR_3} a\\nesse {STR_VAR_2}…\\pDá para ter uma boa ideia do bom\\nsenso de {STR_VAR_1} como Treinador.\\pIrmãzona: Eu concordo totalmente!"
+  },
+  "gTVPokemonTodaySuccessfulText07": {
+    "en": "If it were me, I'd give that nickname\\nto something like this {STR_VAR_3}!\\pBIG BRO: Whoa! That could be the start\\nof something new!",
+    "pt": "Se fosse eu, daria esse apelido a\\nalgo como este {STR_VAR_3}!\\pIrmãozão: Uau! Isso pode ser o\\ncomeço de algo novo!"
+  },
+  "gTVPokemonTodaySuccessfulText08": {
+    "en": "{STR_VAR_2} the {STR_VAR_1}?\\nDoesn't that sound perfect?\\pThe letters and everything--they\\nsound just right for the POKéMON\\l{STR_VAR_1}!\\pBIG BRO: Yeah, true, that!",
+    "pt": "{STR_VAR_2}, o {STR_VAR_1}?\\nNão soa perfeito?\\pAs letras e tudo o mais… Combinam\\ndireitinho com o Pokémon {STR_VAR_1}!\\pIrmãozão: É, isso é verdade!"
+  },
+  "gTVPokemonTodaySuccessfulText09": {
+    "en": "As far as I know, no TRAINER has ever\\ngiven the nickname {STR_VAR_2} to their\\l{STR_VAR_1}!\\pBIG BRO: That just goes to show what\\ngreat taste the TRAINER has in picking\\lnicknames!",
+    "pt": "Pelo que eu sei, nenhum Treinador\\njamais deu o apelido {STR_VAR_2} ao seu\\l{STR_VAR_1}!\\pIrmãozão: Isso só mostra o ótimo\\ngosto do Treinador para escolher\\lapelidos!"
+  },
+  "gTVPokemonTodaySuccessfulText10": {
+    "en": "The next time I catch a POKéMON,\\nI should give it the name {STR_VAR_2}.\\pBIG BRO: Huh? Me, too!\\nI'll use the nickname {STR_VAR_2}, too!",
+    "pt": "Na próxima vez que eu capturar um\\nPokémon, vou dar a ele o nome\\l{STR_VAR_2}.\\pIrmãozão: Hã? Eu também!\\nTambém vou usar o apelido {STR_VAR_2}!"
+  },
+  "gTVPokemonTodaySuccessfulText11": {
+    "en": "BIG SIS: Oh, no!\\nLook at the time!\\pWell, gang, this is it for today.\\nSee you again next time!\\pBIG BRO: Remember, it could be your\\nPOKéMON in the spotlight next time!",
+    "pt": "Irmãzona: Oh, não!\\nOlha a hora!\\pBom, pessoal, por hoje é só.\\nAté a próxima!\\pIrmãozão: Lembrem-se: da próxima\\nvez, o destaque pode ser o seu\\lPokémon!"
+  },
+  "SmartShopper_Text_Intro": {
+    "en": "Hello!\\pIt's time for TODAY'S SMART SHOPPER.\\pINTERVIEWER: How are you, viewers?\\pToday we're visiting a shop\\nin {STR_VAR_2}.\\pLet's check on what the hot sellers\\nhave been recently.",
+    "pt": "Olá!\\pEstá na hora do Today's Smart\\nShopper.\\pEntrevistadora: Como vão,\\ntelespectadores?\\pHoje visitamos uma loja em {STR_VAR_2}.\\pVamos conferir quais têm sido os\\ncampeões de venda."
+  },
+  "SmartShopper_Text_ClerkNormal": {
+    "en": "Let's interview the clerk to get the\\nlowdown.\\pHi, how's your business?\\pCLERK: Oh, we're doing excellent.\\pRecently, {STR_VAR_2} has been\\nselling especially strongly.\\pWhy, just the other day a TRAINER\\nnamed {STR_VAR_1} bought {STR_VAR_3}.",
+    "pt": "Vamos entrevistar o atendente para\\nsaber dos detalhes.\\pOi, como vão os negócios?\\pAtendente: Oh, vão muito bem.\\pUltimamente, {STR_VAR_2} tem vendido\\nespecialmente bem.\\pOutro dia mesmo, um Treinador de\\nnome {STR_VAR_1} comprou {STR_VAR_3}."
+  },
+  "SmartShopper_Text_RandomComment1": {
+    "en": "INTERVIEWER: The TRAINER bought\\n{STR_VAR_3} {STR_VAR_2}S? That's a haul!\\pIf I may say so, {STR_VAR_1} must have\\nbeen stocking up for a long journey\\lto far-off places.\\pFor traveling, {STR_VAR_2}S are so\\nimportant!",
+    "pt": "Entrevistadora: Foram {STR_VAR_3}\\n{STR_VAR_2}? Que compra enorme!\\pSe me permitem dizer, {STR_VAR_1} devia\\nestar se preparando para uma longa\\lviagem a lugares distantes.\\pPara viajar, {STR_VAR_2} é tão\\nimportante!"
+  },
+  "SmartShopper_Text_RandomComment2": {
+    "en": "INTERVIEWER: Speaking of the item\\n{STR_VAR_2}, I just bought {STR_VAR_3} of\\lthem recently.\\pAfter all, {STR_VAR_2}'s a great item!",
+    "pt": "Entrevistadora: Falando no item\\n{STR_VAR_2}, eu mesma comprei {STR_VAR_3}\\lrecentemente.\\pAfinal, {STR_VAR_2} é um ótimo item!"
+  },
+  "SmartShopper_Text_RandomComment3": {
+    "en": "INTERVIEWER: {STR_VAR_2}?!\\nBut {STR_VAR_3} of them?!\\pI didn't think there would be anyone\\nbuying that many.\\pMy goodness, I can only afford one or\\ntwo at a time…",
+    "pt": "Entrevistadora: {STR_VAR_2}?!\\nMas {STR_VAR_3} de uma vez?!\\pEu não imaginava que alguém\\ncomprasse tanto assim.\\pMinha nossa, eu só posso pagar um ou\\ndois por vez…"
+  },
+  "SmartShopper_Text_RandomComment4": {
+    "en": "INTERVIEWER: One time, I bought\\na whole lot of the item {STR_VAR_2}.\\pBut it turned out to be too many.\\nI ended up regretting it…\\pSince then, I only buy strictly what\\nI absolutely need…\\pOops!\\pThere's no point talking about me!",
+    "pt": "Entrevistadora: Uma vez, eu comprei\\num montão do item {STR_VAR_2}.\\pMas acabou sendo demais.\\nEu me arrependi…\\pDesde então, só compro estritamente\\no que eu preciso…\\pOpa!\\pNão adianta nada falar de mim!"
+  },
+  "SmartShopper_Text_SecondItem": {
+    "en": "CLERK: {STR_VAR_1} also bought the item\\n{STR_VAR_2} in bulk, taking {STR_VAR_3}.\\pINTERVIEWER: Oh, that's smart.\\n{STR_VAR_2}'s a very good item, too.",
+    "pt": "Atendente: {STR_VAR_1} também comprou\\nbastante do item {STR_VAR_2}: levou\\l{STR_VAR_3}.\\pEntrevistadora: Oh, que esperteza.\\n{STR_VAR_2} também é um ótimo item."
+  },
+  "SmartShopper_Text_ThirdItem": {
+    "en": "CLERK: And, the TRAINER also bought\\n{STR_VAR_3} of the item {STR_VAR_2}.",
+    "pt": "Atendente: E ainda levou {STR_VAR_3} do\\nitem {STR_VAR_2}."
+  },
+  "SmartShopper_Text_DuringSale": {
+    "en": "CLERK: Plus, it was during a big sale.\\nThat's smart shopping.",
+    "pt": "Atendente: E isso foi durante uma\\ngrande liquidação.\\lIsso é que é saber comprar."
+  },
+  "SmartShopper_Text_OutroNormal": {
+    "en": "INTERVIEWER: Hmm… {STR_VAR_1} sounds like\\nquite the shrewd bargain hunter!\\pIn total, {STR_VAR_1}'s purchases came to…\\p¥{STR_VAR_2}?!\\nWhat an amazing sum!\\pOops! We're out of time!\\nSee you on our next broadcast!",
+    "pt": "Entrevistadora: Hmm… {STR_VAR_1} parece\\nter um faro e tanto para pechinchas!\\pNo total, as compras de {STR_VAR_1}\\nchegaram a…\\p₽{STR_VAR_2}?!\\nQue quantia incrível!\\pOpa! O nosso tempo acabou!\\nAté o próximo programa!"
+  },
+  "SmartShopper_Text_IsVIP": {
+    "en": "CLERK: {STR_VAR_1} is a VIP customer,\\nno doubt about it.",
+    "pt": "Atendente: {STR_VAR_1} é cliente VIP,\\nsem dúvida nenhuma."
+  },
+  "SmartShopper_Text_ClerkMax": {
+    "en": "Let's interview the clerk to get the\\nlowdown.\\pHi, how's your business?\\pCLERK: Oh, we're doing unbelievable\\nbusiness. It's almost overwhelming.\\pRecently, a TRAINER named {STR_VAR_1}\\nbought the item {STR_VAR_2} in bulk.\\pThe TRAINER almost cleared out our\\nentire stock of {STR_VAR_2}S.\\pI never dreamt that any customer\\nwould ever need so many {STR_VAR_2}S.\\lIt's just unheard of!\\pINTERVIEWER: So that would be like 100\\nor 200 sold?\\pCLERK: Oh, no, much more than that!\\pINTERVIEWER: Oh, my goodness!\\n{STR_VAR_1} must be a special shopper!\\pCLERK: {STR_VAR_1} is a VIP customer,\\nno doubt about it.",
+    "pt": "Vamos entrevistar o atendente para\\nsaber dos detalhes.\\pOi, como vão os negócios?\\pAtendente: Oh, estamos vendendo de\\num jeito inacreditável. É quase\\ldemais.\\pHá pouco tempo, um Treinador de nome\\n{STR_VAR_1} comprou um monte do item\\l{STR_VAR_2}.\\pQuase acabou com todo o nosso\\nestoque de {STR_VAR_2}.\\pNunca sonhei que um cliente fosse\\nprecisar de tanto {STR_VAR_2}.\\lÉ algo nunca visto!\\pEntrevistadora: Então foram vendidos\\nuns 100 ou 200?\\pAtendente: Oh, não, muito mais que\\nisso!\\pEntrevistadora: Minha nossa!\\n{STR_VAR_1} deve ser um comprador\\lespecial!\\pAtendente: {STR_VAR_1} é cliente VIP,\\nsem dúvida nenhuma."
+  },
+  "SmartShopper_Text_OutroMax": {
+    "en": "INTERVIEWER: Hmm…\\nThat is amazing.\\pBut why would the TRAINER need to buy\\nso many?\\p… …\\pThe mystery deepens, but this is all\\nthe time we have today.\\lSee you on our next broadcast!\\pStill, {STR_VAR_1} is certainly an enigma…",
+    "pt": "Entrevistadora: Hmm…\\nQue incrível.\\pMas por que alguém precisaria\\ncomprar tanto assim?\\p… …\\pO mistério aumenta, mas o nosso\\ntempo por hoje acabou.\\lAté o próximo programa!\\pMesmo assim, {STR_VAR_1} é mesmo um\\nenigma…"
+  },
+  "gTVWorldOfMastersText00": {
+    "en": "THE WORLD OF MASTERS\\pHello, viewers.\\pPerhaps you are aware of a TRAINER\\nnamed {STR_VAR_1}.\\p{STR_VAR_1} is famous as a master at\\ncatching POKéMON.\\p{STR_VAR_1}'s quest for POKéMON depends\\nentirely on a careful search on foot.\\pOn one memorable day, the TRAINER\\nwalked some {STR_VAR_2} steps.\\pThe total number of POKéMON caught\\nthat day reached an impressive {STR_VAR_3}!",
+    "pt": "O Mundo dos Mestres\\pOlá, telespectadores.\\pTalvez vocês já conheçam um\\nTreinador de nome {STR_VAR_1}.\\p{STR_VAR_1} tem fama de mestre na\\ncaptura de Pokémon.\\pA busca de {STR_VAR_1} por Pokémon\\ndepende totalmente de uma procura\\lcuidadosa, a pé.\\pNum dia memorável, foram uns\\n{STR_VAR_2} passos de caminhada.\\pO número total de Pokémon capturados\\nnesse dia chegou a impressionantes\\l{STR_VAR_3}!"
+  },
+  "gTVWorldOfMastersText01": {
+    "en": "That remarkable feat must have been\\npossible because of the trust between\\lthe TRAINER and {STR_VAR_1}.",
+    "pt": "Essa façanha notável só deve ter\\nsido possível graças à confiança\\lentre o Treinador e {STR_VAR_1}."
+  },
+  "gTVWorldOfMastersText02": {
+    "en": "The master caught the day's last\\n{STR_VAR_3} near {STR_VAR_2}.\\pThat POKéMON apparently enjoys\\na special status as a record holder.\\pSkilled TRAINERS should be encouraged\\nto challenge this fine record.\\pThat's all for today.\\nPlease tune in next time.",
+    "pt": "O mestre capturou o último Pokémon\\ndo dia, {STR_VAR_3}, perto de {STR_VAR_2}.\\pParece que esse Pokémon goza de um\\nstatus especial, como detentor de um\\lrecorde.\\pOs Treinadores habilidosos deviam\\ndesafiar este belo recorde.\\pPor hoje é só.\\nNão perca o próximo programa."
+  },
+  "gTVTodaysRivalTrainerText00": {
+    "en": "TODAY'S RIVAL TRAINER!\\pHello, fellow POKéMON TRAINERS!\\nHow are we all doing today?\\pToday, like every other day,\\nwe'll examine one of our rivals!",
+    "pt": "O Treinador Rival de Hoje!\\pOlá, colegas Treinadores Pokémon!\\nComo vão todos hoje?\\pHoje, como todos os dias, vamos\\nexaminar um dos nossos rivais!"
+  },
+  "gTVTodaysRivalTrainerText07": {
+    "en": "Today's rival TRAINER is {STR_VAR_1},\\nwho's around {STR_VAR_3} now.\\p{STR_VAR_1} has so far registered\\n{STR_VAR_2} POKéMON in the POKéDEX.",
+    "pt": "O Treinador rival de hoje é\\n{STR_VAR_1}, que está perto de {STR_VAR_3}\\lagora.\\pAté o momento, {STR_VAR_1} já registrou\\n{STR_VAR_2} Pokémon na Pokédex."
+  },
+  "gTVTodaysRivalTrainerText08": {
+    "en": "Today's rival TRAINER is {STR_VAR_1},\\nwho's in a SECRET BASE now.\\p{STR_VAR_1} has so far registered\\n{STR_VAR_2} POKéMON in the POKéDEX.",
+    "pt": "O Treinador rival de hoje é\\n{STR_VAR_1}, que está numa Secret Base\\lagora.\\pAté o momento, {STR_VAR_1} já registrou\\n{STR_VAR_2} Pokémon na Pokédex."
+  },
+  "gTVTodaysRivalTrainerText09": {
+    "en": "Today's rival TRAINER is {STR_VAR_1}.\\pSo far, {STR_VAR_1} has registered\\n{STR_VAR_2} POKéMON in the POKéDEX.",
+    "pt": "O Treinador rival de hoje é\\n{STR_VAR_1}.\\pAté o momento, {STR_VAR_1} já registrou\\n{STR_VAR_2} Pokémon na Pokédex."
+  },
+  "gTVTodaysRivalTrainerText10": {
+    "en": "Today's rival TRAINER is {STR_VAR_1},\\nwho's on a ferry now.\\p{STR_VAR_1} has so far registered\\n{STR_VAR_2} POKéMON in the POKéDEX.",
+    "pt": "O Treinador rival de hoje é\\n{STR_VAR_1}, que está numa balsa agora.\\pAté o momento, {STR_VAR_1} já registrou\\n{STR_VAR_2} Pokémon na Pokédex."
+  },
+  "gTVTodaysRivalTrainerText01": {
+    "en": "And how many BADGES does our rival\\nhave? The number is {STR_VAR_1}!",
+    "pt": "E quantas Insígnias o nosso rival\\ntem? O número é {STR_VAR_1}!"
+  },
+  "gTVTodaysRivalTrainerText02": {
+    "en": "But our rival hasn't obtained\\na single BADGE yet!",
+    "pt": "Mas o nosso rival ainda não\\nconseguiu nenhuma Insígnia!"
+  },
+  "gTVTodaysRivalTrainerText03": {
+    "en": "Our rival hasn't obtained a single\\nBATTLE FRONTIER Symbol yet.",
+    "pt": "O nosso rival ainda não conseguiu\\nnenhum Símbolo da Battle Frontier."
+  },
+  "gTVTodaysRivalTrainerText04": {
+    "en": "Let's see how many BATTLE FRONTIER\\nSymbols our rival has.\\pGold Symbols: {STR_VAR_1}!\\nSilver Symbols: {STR_VAR_2}!",
+    "pt": "Vamos ver quantos Símbolos da Battle\\nFrontier o nosso rival tem.\\pSímbolos de Ouro: {STR_VAR_1}!\\nSímbolos de Prata: {STR_VAR_2}!"
+  },
+  "gTVTodaysRivalTrainerText05": {
+    "en": "Our rival has collected {STR_VAR_1} Battle\\nPoint(s) at the BATTLE FRONTIER.",
+    "pt": "O nosso rival já juntou {STR_VAR_1}\\nBattle Point(s) na Battle Frontier."
+  },
+  "gTVTodaysRivalTrainerText06": {
+    "en": "So, how did you measure up in\\ncomparison to {STR_VAR_1}?\\pThe adventure rolls on!\\pFellow TRAINERS!\\pLet's all keep moving forward\\nand ahead of our rivals!",
+    "pt": "E então, como você se saiu em\\ncomparação com {STR_VAR_1}?\\pA aventura continua!\\pColegas Treinadores!\\pVamos seguir sempre em frente e\\nadiante dos nossos rivais!"
+  },
+  "TrendWatcher_Text_Intro": {
+    "en": "DEWFORD TREND-WATCHER NETWORK!\\pMC: Wassup?\\nWe'll keep it real with the latest on\\lwhat's hip and happening in DEWFORD.\\pOur guest today is this old cat whose\\nclaim to fame is being the authority\\lon all things in DEWFORD.\\pOld man: Glad to be here.\\pMC: Let's cut to the chase, right on.\\pWhat's your word on what's groovin'\\nthe good folks of DEWFORD?\\pOld man: {STR_VAR_1} {STR_VAR_2}.\\pMC: {STR_VAR_1} {STR_VAR_2},\\nyou say?\\pOld man: No.\\p{STR_VAR_1} {STR_VAR_2} never\\ndid get popular at all.\\pWould you like to hear about it?\\pMC: Uh, no. What we want to know is\\nwhat's the in thing of the moment…",
+    "pt": "Rede Caça-Modas de Dewford!\\pApresentador: E aí?\\nA gente te conta, sem enrolação, o\\lque há de mais quente em Dewford.\\pO nosso convidado de hoje é este\\nsenhor, cuja fama é ser a autoridade\\lem tudo o que é de Dewford.\\pVelho: É um prazer estar aqui.\\pApresentador: Vamos direto ao\\nassunto.\\pO que está fazendo a cabeça da boa\\ngente de Dewford?\\pVelho: {STR_VAR_1} {STR_VAR_2}.\\pApresentador: {STR_VAR_1} {STR_VAR_2}, é?\\pVelho: Não.\\p{STR_VAR_1} {STR_VAR_2} nunca chegou a\\nficar popular.\\pQuer ouvir a história?\\pApresentador: Ér, não. O que a gente\\nquer saber é qual é a moda do\\lmomento…"
+  },
+  "TrendWatcher_Text_MaleTaughtMePhrase": {
+    "en": "Old man: {STR_VAR_1} {STR_VAR_2}\\nwas what {STR_VAR_3} from LITTLEROOT\\ltaught me as being trendy…",
+    "pt": "Velho: {STR_VAR_1} {STR_VAR_2} foi o que\\n{STR_VAR_3}, de Littleroot, me ensinou\\lque estava na moda…"
+  },
+  "TrendWatcher_Text_FemaleTaughtMePhrase": {
+    "en": "Old man: {STR_VAR_1} {STR_VAR_2}\\nwas what {STR_VAR_3} from LITTLEROOT\\ltaught me as being trendy…",
+    "pt": "Velho: {STR_VAR_1} {STR_VAR_2} foi o que\\n{STR_VAR_3}, de Littleroot, me ensinou\\lque estava na moda…"
+  },
+  "TrendWatcher_Text_PhraseWasHopeless": {
+    "en": "But it was utterly hopeless.\\p{STR_VAR_1} {STR_VAR_2} festival!\\p{STR_VAR_1} {STR_VAR_2} contest!\\pI tried teaching everyone the best\\nI could, but…\\pPerhaps the {STR_VAR_1} part just\\nwasn't right…\\pMC: Uh, excuse me, compadre, I need\\nto hear about what's in now…",
+    "pt": "Mas foi um fracasso total.\\pFestival de {STR_VAR_1} {STR_VAR_2}!\\pConcurso de {STR_VAR_1} {STR_VAR_2}!\\pTentei ensinar para todo mundo da\\nmelhor forma que pude, mas…\\pTalvez a parte {STR_VAR_1} não fosse\\nboa…\\pApresentador: Ér, com licença,\\ncompadre, eu preciso saber o que\\lestá na moda agora…"
+  },
+  "TrendWatcher_Text_MaleTellMeBigger": {
+    "en": "Old man: {STR_VAR_3}!\\nPlease, tell me something bigger than\\lthat {STR_VAR_1} {STR_VAR_2}!",
+    "pt": "Velho: {STR_VAR_3}!\\nPor favor, me conte algo maior que\\laquele {STR_VAR_1} {STR_VAR_2}!"
+  },
+  "TrendWatcher_Text_FemaleTellMeBigger": {
+    "en": "Old man: {STR_VAR_3}!\\nPlease, tell me something bigger than\\lthat {STR_VAR_1} {STR_VAR_2}!",
+    "pt": "Velho: {STR_VAR_3}!\\nPor favor, me conte algo maior que\\laquele {STR_VAR_1} {STR_VAR_2}!"
+  },
+  "TrendWatcher_Text_Outro": {
+    "en": "MC: …Uh… So, there you have it,\\nall you trendy, hep cats out there!\\p{STR_VAR_1} {STR_VAR_2}…uh…\\nDidn't get hip or happening in DEWFORD!\\pMy time is up. Catch you on the fly!\\pOld man: {STR_VAR_1} {STR_VAR_2}!",
+    "pt": "Apresentador: …Ér… Então é isso,\\ngente descolada que está ligada nas\\lmodas!\\p{STR_VAR_1} {STR_VAR_2}…ér…\\nNão pegou nem um pouco em Dewford!\\pO meu tempo acabou. A gente se\\nesbarra por aí!\\pVelho: {STR_VAR_1} {STR_VAR_2}!"
+  },
+  "gTVHoennTreasureInvestigatorsText00": {
+    "en": "HOENN TREASURE INVESTIGATORS!\\pHi, gang!\\nScore any secret items lately?\\pAs always, we'll examine eyewitness\\nreports of secrets from all over!\\pLet's start with a letter.\\nIt says, “{STR_VAR_1} discovered!”",
+    "pt": "Investigadores de Tesouros de Hoenn!\\pOi, pessoal!\\nAcharam algum item secreto\\lultimamente?\\pComo sempre, vamos examinar relatos\\nde testemunhas de segredos de toda\\lparte!\\pVamos começar com uma carta.\\nEla diz: \"{STR_VAR_1} descoberto!\""
+  },
+  "gTVHoennTreasureInvestigatorsText01": {
+    "en": "Wow, we'd better check this letter\\nout! Let me read it to you.\\p…Dear INVESTIGATORS,\\nI hope you are well.\\pI recently saw {STR_VAR_2} somewhere\\naround {STR_VAR_3}.\\pThe TRAINER found the item\\n{STR_VAR_1}. It made me envious.\\p…Well, good going, {STR_VAR_2}!\\pViewers, let that motivate you to\\nfire up your ITEMFINDERS and search!\\pI'll be waiting for exciting news\\nfrom all of you!",
+    "pt": "Uau, é melhor a gente ver esta\\ncarta! Vou ler para vocês.\\p…Caros Investigadores, espero que\\nestejam bem.\\pHá pouco tempo, vi {STR_VAR_2} por\\nperto de {STR_VAR_3}.\\pE {STR_VAR_2} achou o item {STR_VAR_1}.\\nFiquei com inveja.\\p…Pois é, muito bem!\\pTelespectadores, que isso anime\\nvocês a ligar o Itemfinder e\\lprocurar!\\pVou ficar esperando notícias\\nemocionantes de todos vocês!"
+  },
+  "gTVHoennTreasureInvestigatorsText02": {
+    "en": "Wow, we'd better check this letter\\nout! Let me read it to you.\\p…Dear INVESTIGATORS,\\nI hope you are well.\\pI recently saw {STR_VAR_2} on a ferry.\\pThe TRAINER found the item\\n{STR_VAR_1}. It made me envious.\\p…Well, good going, {STR_VAR_2}!\\pViewers, let that motivate you to\\nfire up your ITEMFINDERS and search!\\pI'll be waiting for exciting news\\nfrom all of you!",
+    "pt": "Uau, é melhor a gente ver esta\\ncarta! Vou ler para vocês.\\p…Caros Investigadores, espero que\\nestejam bem.\\pHá pouco tempo, vi {STR_VAR_2} numa\\nbalsa.\\pE achou ali o item {STR_VAR_1}. Fiquei\\ncom inveja.\\p…Pois é, muito bem, {STR_VAR_2}!\\pTelespectadores, que isso anime\\nvocês a ligar o Itemfinder e\\lprocurar!\\pVou ficar esperando notícias\\nemocionantes de todos vocês!"
+  },
+  "gTVFindThatGamerText00": {
+    "en": "FIND THAT GAMER!\\pHey, all you gamers!\\nHow's your {STR_VAR_2} spinning?\\pLike always, we'll cast our spotlight\\non a rare TRAINER who's visited the\\lGAME CORNER!\\pToday, our no. 1 gamer is…\\n{STR_VAR_1}!",
+    "pt": "Ache Esse Jogador!\\pEi, todos vocês, jogadores!\\nComo vai o jogo ({STR_VAR_2})?\\pComo sempre, vamos jogar os\\nholofotes sobre um Treinador raro\\lque visitou o Game Corner!\\pHoje, o nosso jogador número 1 é…\\n{STR_VAR_1}!"
+  },
+  "gTVFindThatGamerText01": {
+    "en": "{STR_VAR_1} played the {STR_VAR_2} game\\nand won a rare {STR_VAR_3} COINS.\\p“When {STR_VAR_1} comes, we need to\\nmake sure we have enough COINS.”\\pThat's what the GAME CORNER clerks\\nmutter when our gamer is in play!\\pViewers, it's best to watch your COINS\\nlike {STR_VAR_1} if you visit the GAME\\lCORNER and play the {STR_VAR_2} game.\\pThis is live from the GAME CORNER--\\nwhere you can feel the excitement!\\pThat's all for today!",
+    "pt": "{STR_VAR_1} jogou {STR_VAR_2} e ganhou\\nraras {STR_VAR_3} fichas.\\p\"Quando {STR_VAR_1} vem, a gente tem\\nque garantir que há fichas\\lsuficientes.\"\\pÉ isso que os atendentes do Game\\nCorner cochicham durante o jogo!\\pTelespectadores, é bom ficar de olho\\nnas fichas, como {STR_VAR_1}, se forem\\lao Game Corner jogar {STR_VAR_2}.\\pAo vivo do Game Corner, onde dá para\\nsentir a emoção!\\pPor hoje é só!"
+  },
+  "gTVFindThatGamerText02": {
+    "en": "{STR_VAR_1} played the {STR_VAR_2} game\\nand lost {STR_VAR_3} COINS.\\p“When {STR_VAR_1} comes, our COIN\\nsales seem to increase.”\\pThat's what the GAME CORNER clerks\\nsay when our gamer is in play!",
+    "pt": "{STR_VAR_1} jogou {STR_VAR_2} e perdeu\\n{STR_VAR_3} fichas.\\p\"Quando {STR_VAR_1} vem, a nossa venda\\nde fichas parece aumentar.\"\\pÉ isso que os atendentes do Game\\nCorner dizem durante o jogo!"
+  },
+  "gTVFindThatGamerText03": {
+    "en": "Viewers, it's best to watch your COINS\\nlike {STR_VAR_1} if you visit the GAME\\lCORNER and play the {STR_VAR_2} game.\\pThis is live from the GAME CORNER--\\nwhere you can feel the excitement!\\pThat's all for today!",
+    "pt": "Telespectadores, é bom ficar de olho\\nnas fichas, como {STR_VAR_1}, se forem\\lao Game Corner jogar {STR_VAR_2}.\\pAo vivo do Game Corner, onde dá para\\nsentir a emoção!\\pPor hoje é só!"
+  },
+  "gTVBreakingNewsText00": {
+    "en": "BREAKING NEWS TV!",
+    "pt": "TV Notícia Urgente!"
+  },
+  "gTVBreakingNewsText01": {
+    "en": "Rare {STR_VAR_2} caught by\\n{STR_VAR_1}!\\pWe're live from the vicinity of\\n{STR_VAR_3}!\\p{STR_VAR_1} successfully captured\\na rare {STR_VAR_2} earlier here!",
+    "pt": "Raro {STR_VAR_2} capturado por\\n{STR_VAR_1}!\\pEstamos ao vivo de perto de\\n{STR_VAR_3}!\\p{STR_VAR_1} conseguiu capturar um raro\\n{STR_VAR_2} aqui mais cedo!"
+  },
+  "gTVBreakingNewsText02": {
+    "en": "When {STR_VAR_1} encountered the rare\\n{STR_VAR_2}, the TRAINER sent out\\lthe POKéMON {STR_VAR_3}.",
+    "pt": "Quando {STR_VAR_1} encontrou o raro\\n{STR_VAR_2}, mandou para a batalha o\\lPokémon {STR_VAR_3}."
+  },
+  "gTVBreakingNewsText03": {
+    "en": "In the battle, the number of POKé\\nBALLS thrown by the TRAINER was {STR_VAR_1}.\\pUltimately, the rare POKéMON was\\ncaught by the {STR_VAR_2} used last.",
+    "pt": "Na batalha, o número de Poké Balls\\nque o Treinador jogou foi {STR_VAR_1}.\\pNo fim, o Pokémon raro foi capturado\\npela última que ele usou: {STR_VAR_2}."
+  },
+  "gTVBreakingNewsText04": {
+    "en": "In that instant, {STR_VAR_2}\\nechoed with {STR_VAR_1}'s roars of\\ltriumphant joy.\\pI must say I'm a little envious of\\n{STR_VAR_1}. I'd love to roar, too.\\p…That ends the live feed from\\nthe happy scene!",
+    "pt": "Naquele instante, os gritos de\\nalegria e triunfo de {STR_VAR_1}\\lecoaram por {STR_VAR_2}.\\pDevo dizer que tenho um pouquinho de\\ninveja de {STR_VAR_1}. Eu também\\ladoraria gritar.\\p…E assim termina a transmissão ao\\nvivo desta cena feliz!"
+  },
+  "gTVBreakingNewsText05": {
+    "en": "{STR_VAR_1} fails to capture a rare\\n{STR_VAR_2}!\\pWe're live from the vicinity of\\n{STR_VAR_3}!\\pIt was here that {STR_VAR_1} failed\\nto capture a rare {STR_VAR_2}!",
+    "pt": "{STR_VAR_1} não consegue capturar um\\nraro {STR_VAR_2}!\\pEstamos ao vivo de perto de\\n{STR_VAR_3}!\\pFoi aqui que {STR_VAR_1} não conseguiu\\ncapturar um raro {STR_VAR_2}!"
+  },
+  "gTVBreakingNewsText06": {
+    "en": "When {STR_VAR_1} encountered the rare\\n{STR_VAR_2}, the TRAINER sent out\\lthe POKéMON {STR_VAR_3}.",
+    "pt": "Quando {STR_VAR_1} encontrou o raro\\n{STR_VAR_2}, mandou para a batalha o\\lPokémon {STR_VAR_3}."
+  },
+  "gTVBreakingNewsText07": {
+    "en": "The TRAINER made the {STR_VAR_2}\\nuse the move {STR_VAR_1}.\\pWithout meaning to, the TRAINER\\nmade the rare POKéMON faint…",
+    "pt": "O Treinador fez {STR_VAR_2} usar o\\ngolpe {STR_VAR_1}.\\pSem querer, acabou fazendo o Pokémon\\nraro desmaiar…"
+  },
+  "gTVBreakingNewsText12": {
+    "en": "However, {STR_VAR_1} panicked at\\nthe sight of the rare {STR_VAR_2}.\\pIn confusion, the TRAINER ordered\\n{STR_VAR_3} to attack.\\pWithout meaning to, the TRAINER\\nmade the rare POKéMON faint.",
+    "pt": "Mas {STR_VAR_1} entrou em pânico ao ver\\no raro {STR_VAR_2}.\\pNa confusão, mandou {STR_VAR_3} atacar.\\pSem querer, acabou fazendo o Pokémon\\nraro desmaiar."
+  },
+  "gTVBreakingNewsText08": {
+    "en": "In that instant, {STR_VAR_2}\\nechoed with {STR_VAR_1}'s shrieks of\\lfrustration…",
+    "pt": "Naquele instante, os gritos de\\nfrustração de {STR_VAR_1} ecoaram por\\l{STR_VAR_2}…"
+  },
+  "gTVBreakingNewsText09": {
+    "en": "However, {STR_VAR_1} seemed to run\\nout of POKé BALLS.\\pThe TRAINER had to break off\\nthe battle with the rare {STR_VAR_2}.\\pIn that instant, {STR_VAR_3}\\nechoed with {STR_VAR_1}'s shrieks of\\lfrustration…",
+    "pt": "Mas parece que as Poké Balls de\\n{STR_VAR_1} acabaram.\\pO Treinador teve que interromper a\\nbatalha com o raro {STR_VAR_2}.\\pNaquele instante, os gritos de\\nfrustração de {STR_VAR_1} ecoaram por\\l{STR_VAR_3}…"
+  },
+  "gTVBreakingNewsText10": {
+    "en": "However, the {STR_VAR_2} fled without\\nwarning.\\pIn that instant, {STR_VAR_3}\\nechoed with {STR_VAR_1}'s shrieks of\\lfrustration…",
+    "pt": "Mas o {STR_VAR_2} fugiu sem aviso.\\pNaquele instante, os gritos de\\nfrustração de {STR_VAR_1} ecoaram por\\l{STR_VAR_3}…"
+  },
+  "gTVBreakingNewsText11": {
+    "en": "I must say I feel for {STR_VAR_1}.\\nWhy, it makes me want to shriek, too.\\p…That ends the live feed from\\nthe melancholy scene!",
+    "pt": "Devo dizer que sinto muito por\\n{STR_VAR_1}.\\lAté eu fico com vontade de gritar.\\p…E assim termina a transmissão ao\\nvivo desta cena melancólica!"
+  },
+  "gTVSecretBaseVisitText00": {
+    "en": "Hello, folks!\\nIt's time again for\\la SECRET BASE VISIT.\\pToday, we visit the SECRET BASE\\nof {STR_VAR_1}.\\pHow has {STR_VAR_1} personalized\\nthe SECRET BASE?\\pLet's find out!\\n… … … … … …",
+    "pt": "Olá, pessoal!\\nEstá na hora de mais uma Visita à\\lSecret Base.\\pHoje vamos visitar a Secret Base de\\n{STR_VAR_1}.\\pComo {STR_VAR_1} deu o seu toque\\npessoal à Secret Base?\\pVamos descobrir!\\n… … … … … …"
+  },
+  "gTVSecretBaseVisitText01": {
+    "en": "Oh!\\nHow marvelous!\\pThis {STR_VAR_2}…\\nIt's not what one would expect to\\lfind here!",
+    "pt": "Oh!\\nQue maravilha!\\pEste {STR_VAR_2}…\\nNão é o que se esperaria encontrar\\laqui!"
+  },
+  "gTVSecretBaseVisitText02": {
+    "en": "Oh!\\nHow remarkable!\\pThere isn't a single piece\\nof furniture or interior goods!\\pMere mortals couldn't hope to\\nimitate this bold statement!\\pIt's simple, but it bursts, yes,\\nbursts with wildness!\\pMy hat's off to you, {STR_VAR_1}.\\nIt had to be you!",
+    "pt": "Oh!\\nQue notável!\\pNão há um único móvel nem objeto de\\ndecoração!\\pMeros mortais jamais conseguiriam\\nimitar esta atitude ousada!\\pÉ simples, mas transborda, sim,\\ntransborda ousadia!\\pEu tiro o meu chapéu, {STR_VAR_1}.\\nSó podia ser você!"
+  },
+  "gTVSecretBaseVisitText03": {
+    "en": "Oh! I see!\\nWith perfect clarity, I see it!\\pThis {STR_VAR_2} being here…\\nIt sends an effective message!",
+    "pt": "Oh! Entendi!\\nCom perfeita clareza, eu entendi!\\pEste {STR_VAR_2} estar aqui…\\nIsso transmite uma mensagem e tanto!"
+  },
+  "gTVSecretBaseVisitText04": {
+    "en": "Oh! I see!\\nWith perfect clarity, I see it!\\pThis space is kept deliberately\\nclear of interior items!\\pIt sends an effective message!",
+    "pt": "Oh! Entendi!\\nCom perfeita clareza, eu entendi!\\pEste espaço foi deixado sem\\ndecoração de propósito!\\pIsso transmite uma mensagem e tanto!"
+  },
+  "gTVSecretBaseVisitText05": {
+    "en": "Wheeew!\\pThe pairing of the {STR_VAR_2}\\nwith the {STR_VAR_3}!\\pIt's a dream combination if there\\never was one!",
+    "pt": "Uaaau!\\pA combinação de {STR_VAR_2} com\\n{STR_VAR_3}!\\pSe existe uma combinação dos sonhos,\\né esta!"
+  },
+  "gTVSecretBaseVisitText06": {
+    "en": "Wheeew!\\pThe placement of this {STR_VAR_2}\\nright here…\\pIt has a presence that fills\\nthe entire SECRET BASE!",
+    "pt": "Uaaau!\\pA posição deste {STR_VAR_2}, bem aqui…\\pTem uma presença que preenche a\\nSecret Base inteira!"
+  },
+  "gTVSecretBaseVisitText07": {
+    "en": "Wheeew!\\pThere's nothing in place here.\\pThis empty space has an effect on\\nthe entire SECRET BASE.",
+    "pt": "Uaaau!\\pNão há nada neste lugar.\\pEste espaço vazio tem um efeito\\nsobre a Secret Base inteira."
+  },
+  "gTVSecretBaseVisitText08": {
+    "en": "Oh!\\nHere comes {STR_VAR_1}!\\lLet's challenge the TRAINER!\\p… … … … … …\\n… … … … … …",
+    "pt": "Oh!\\nLá vem {STR_VAR_1}!\\lVamos desafiar o Treinador!\\p… … … … … …\\n… … … … … …"
+  },
+  "gTVSecretBaseVisitText09": {
+    "en": "Sigh…\\nI've got to hand it to {STR_VAR_1}.\\pThe TRAINER's POKéMON were truly\\nworthy of the CHAMPION's title.\\pThey gave ample proof of {STR_VAR_1}'s\\ntoughness as a TRAINER.\\pThat the {STR_VAR_2} knew the move\\n{STR_VAR_3}…\\pIt shows you what sort of a TRAINER\\n{STR_VAR_1} is.\\pCertainly, it was quite a lesson!",
+    "pt": "Ai, ai…\\nTenho que tirar o chapéu para\\l{STR_VAR_1}.\\pOs Pokémon do Treinador eram mesmo\\ndignos do título da Liga.\\pForam a prova da força de {STR_VAR_1}\\ncomo Treinador.\\pO {STR_VAR_2} saber o golpe {STR_VAR_3}…\\pIsso mostra que tipo de Treinador\\n{STR_VAR_1} é.\\pCom certeza, foi uma bela lição!"
+  },
+  "gTVSecretBaseVisitText10": {
+    "en": "Aiyeeh!\\nI've got to hand it to {STR_VAR_1}.\\pThe TRAINER's POKéMON were\\nmonstrously tough!\\pThey gave ample proof of {STR_VAR_1}'s\\ntenacity as a TRAINER.\\pThat the {STR_VAR_2} knew the move\\n{STR_VAR_3}…\\pIt shows you what sort of a TRAINER\\n{STR_VAR_1} is.\\pCertainly, it was quite a lesson!",
+    "pt": "Aiaiai!\\nTenho que tirar o chapéu para\\l{STR_VAR_1}.\\pOs Pokémon do Treinador eram\\nmonstruosamente fortes!\\pForam a prova da garra de {STR_VAR_1}\\ncomo Treinador.\\pO {STR_VAR_2} saber o golpe {STR_VAR_3}…\\pIsso mostra que tipo de Treinador\\n{STR_VAR_1} é.\\pCom certeza, foi uma bela lição!"
+  },
+  "gTVSecretBaseVisitText11": {
+    "en": "Wheeew!\\nI've got to hand it to {STR_VAR_1}.\\pThe TRAINER's POKéMON were clearly\\nraised in a well-balanced manner.\\pThey gave ample proof of {STR_VAR_1}'s\\nthoughtfulness as a TRAINER.\\pThat the {STR_VAR_2} knew the move\\n{STR_VAR_3}…\\pIt shows you what sort of a TRAINER\\n{STR_VAR_1} is.\\pCertainly, it was quite a lesson!",
+    "pt": "Uaaau!\\nTenho que tirar o chapéu para\\l{STR_VAR_1}.\\pDava para ver que os Pokémon do\\nTreinador foram criados de forma\\lequilibrada.\\pForam a prova do cuidado de {STR_VAR_1}\\ncomo Treinador.\\pO {STR_VAR_2} saber o golpe {STR_VAR_3}…\\pIsso mostra que tipo de Treinador\\n{STR_VAR_1} é.\\pCom certeza, foi uma bela lição!"
+  },
+  "gTVSecretBaseVisitText12": {
+    "en": "Well, well!\\nI've got to hand it to {STR_VAR_1}.\\pThe TRAINER's POKéMON showed\\ngreat promise for future growth.\\pThey represented {STR_VAR_1}'s\\nhopes and dreams.\\pThat the {STR_VAR_2} knew the move\\n{STR_VAR_3}…\\pIt shows you what sort of a TRAINER\\n{STR_VAR_1} is.\\pCertainly, it was quite a lesson!",
+    "pt": "Ora, ora!\\nTenho que tirar o chapéu para\\l{STR_VAR_1}.\\pOs Pokémon do Treinador prometem\\ncrescer muito no futuro.\\pEles representavam os sonhos e as\\nesperanças de {STR_VAR_1}.\\pO {STR_VAR_2} saber o golpe {STR_VAR_3}…\\pIsso mostra que tipo de Treinador\\n{STR_VAR_1} é.\\pCom certeza, foi uma bela lição!"
+  },
+  "gTVSecretBaseVisitText13": {
+    "en": "I must say, what a superb SECRET BASE\\nit was!\\pViewers, if you have the chance,\\ndo visit {STR_VAR_1}'s SECRET BASE.\\pUntil next time, I bid you adieu!",
+    "pt": "Devo dizer: que Secret Base soberba!\\pTelespectadores, se tiverem a\\nchance, visitem a Secret Base de\\l{STR_VAR_1}.\\pAté a próxima, eu me despeço!"
+  },
+  "gTVPokemonLotteryWinnerFlashReportText00": {
+    "en": "It's exciting!\\nIt's dramatic!\\pIt's the POKéMON LOTTERY\\nWINNER FLASH REPORT!\\pHello! We're coming at you live from\\nthe POKéMON LOTTERY CORNER on\\lthe ground floor of the LILYCOVE\\lDEPARTMENT STORE!\\pLike it always happens, another\\nlucky TRAINER appeared today!\\pThat TRAINER's name…\\n{STR_VAR_1}!\\p{STR_VAR_1} won the {STR_VAR_2} prize\\nand took home the {STR_VAR_3}!\\p{STR_VAR_1}!\\nCongratulations!\\pViewers, don't just watch,\\nget in on the action!\\pAll of us at the LILYCOVE DEPARTMENT\\nSTORE look forward to your next visit!\\pThis has been a live broadcast from\\nthe LILYCOVE DEPARTMENT STORE,\\loffering you the greatest selection\\lin all HOENN!",
+    "pt": "É emocionante!\\nÉ dramático!\\pÉ o Flash da Loteria Pokémon!\\pOlá! Estamos ao vivo do Pokémon\\nLottery Corner, no térreo da\\lLilycove Department Store!\\pComo sempre acontece, mais um\\nTreinador de sorte apareceu hoje!\\pO nome desse Treinador é…\\n{STR_VAR_1}!\\p{STR_VAR_1} ganhou o {STR_VAR_2} prêmio e\\nlevou para casa: {STR_VAR_3}!\\p{STR_VAR_1}!\\nParabéns!\\pTelespectadores, não fiquem só\\nolhando, venham participar!\\pTodos nós da Lilycove Department\\nStore esperamos a sua próxima\\lvisita!\\pEsta foi uma transmissão ao vivo da\\nLilycove Department Store, que\\loferece a maior variedade de toda\\lHoenn!"
+  },
+  "gTVThePokemonBattleSeminarText00": {
+    "en": "THE POKéMON BATTLE SEMINAR!\\pWe examine battles to see what\\nlessons we may learn from others.\\pToday's case study is on {STR_VAR_1}'s\\nbattle.\\p{STR_VAR_1}'s {STR_VAR_2} was\\nbattling one {STR_VAR_3}…",
+    "pt": "Seminário de Batalha Pokémon!\\pExaminamos batalhas para ver que\\nlições podemos aprender com os\\loutros.\\pO estudo de hoje é sobre uma batalha\\nde {STR_VAR_1}.\\pO {STR_VAR_2} de {STR_VAR_1} batalhava\\ncontra um {STR_VAR_3}…"
+  },
+  "gTVThePokemonBattleSeminarText01": {
+    "en": "And it used the move {STR_VAR_3}\\non the {STR_VAR_2}…\\pHmm… {STR_VAR_1}!\\nThat's the wrong thing to do!",
+    "pt": "E usou o golpe {STR_VAR_3} no {STR_VAR_2}…\\pHmm… {STR_VAR_1}!\\nIsso é a coisa errada a fazer!"
+  },
+  "gTVThePokemonBattleSeminarText02": {
+    "en": "In addition to the doomed move,\\nthe TRAINER's {STR_VAR_1} also knew",
+    "pt": "Além do golpe fracassado, o {STR_VAR_1}\\ndo Treinador também sabia"
+  },
+  "gTVThePokemonBattleSeminarText03": {
+    "en": "the moves {STR_VAR_1}, {STR_VAR_2},\\nand {STR_VAR_3}.",
+    "pt": "os golpes {STR_VAR_1}, {STR_VAR_2} e\\n{STR_VAR_3}."
+  },
+  "gTVThePokemonBattleSeminarText04": {
+    "en": "the moves {STR_VAR_1} and\\n{STR_VAR_2}.",
+    "pt": "os golpes {STR_VAR_1} e {STR_VAR_2}."
+  },
+  "gTVThePokemonBattleSeminarText05": {
+    "en": "the move {STR_VAR_2}.",
+    "pt": "o golpe {STR_VAR_2}."
+  },
+  "gTVThePokemonBattleSeminarText06": {
+    "en": "So, in this situation, what should\\nthe TRAINER have used?\\p… … … … … …\\nThe move {STR_VAR_1}!\\pThe move {STR_VAR_1} would have been\\nabsolutely better than {STR_VAR_2}.\\pViewers, I urge you to learn from this\\ncase and battle with intelligence!\\pUntil next time, farewell!",
+    "pt": "Então, nessa situação, o que o\\nTreinador devia ter usado?\\p… … … … … …\\nO golpe {STR_VAR_1}!\\pO golpe {STR_VAR_1} teria sido, sem\\ndúvida, melhor que {STR_VAR_2}.\\pTelespectadores, aprendam com este\\ncaso e batalhem com inteligência!\\pAté a próxima, adeus!"
+  },
+  "gTVTrainerFanClubText00": {
+    "en": "All together now!\\nTRAINER FAN CLUB!\\pMC: How's everyone groovin'?\\nToday, we've rounded up the fans of\\lthe hyper-popular TRAINER {STR_VAR_1}!\\pFANS: Wrooooooaaaaah!\\pFANS: {STR_VAR_1}!\\pMC: Everyone!\\nHow do you like {STR_VAR_1}?!\\pFANS: We love {STR_VAR_1}!\\pMC: What do you love about\\n{STR_VAR_1}?!",
+    "pt": "Todos juntos!\\nFã-Clube de Treinadores!\\pApresentador: Como vai essa\\nanimação?\\lHoje reunimos os fãs do hiperpopular\\lTreinador {STR_VAR_1}!\\pFãs: Uuuuuaaaaah!\\pFãs: {STR_VAR_1}!\\pApresentador: Pessoal!\\nVocês gostam de {STR_VAR_1}?!\\pFãs: Nós amamos {STR_VAR_1}!\\pApresentador: O que vocês amam em\\n{STR_VAR_1}?!"
+  },
+  "gTVTrainerFanClubText01": {
+    "en": "FANS: Their cool way of throwing\\nPOKé BALLS!",
+    "pt": "Fãs: O jeito descolado de jogar as\\nPoké Balls!"
+  },
+  "gTVTrainerFanClubText02": {
+    "en": "FANS: Their adorable way of running!",
+    "pt": "Fãs: O jeitinho adorável de correr!"
+  },
+  "gTVTrainerFanClubText03": {
+    "en": "FANS: How the TRAINER turns tough\\nwhen the going gets tough!",
+    "pt": "Fãs: Como fica mais forte quando a\\ncoisa aperta!"
+  },
+  "gTVTrainerFanClubText04": {
+    "en": "FANS: The TRAINER's knowledge of\\nPOKéMON!",
+    "pt": "Fãs: O conhecimento sobre Pokémon!"
+  },
+  "gTVTrainerFanClubText05": {
+    "en": "FANS: The TRAINER's kindness toward\\nall POKéMON!",
+    "pt": "Fãs: A bondade com todos os Pokémon!"
+  },
+  "gTVTrainerFanClubText06": {
+    "en": "FANS: The TRAINER's amazing\\nBIKE-riding techniques!",
+    "pt": "Fãs: As manobras incríveis de\\nbicicleta!"
+  },
+  "gTVTrainerFanClubText07": {
+    "en": "FANS: The TRAINER's impressive\\nitem-buying style!",
+    "pt": "Fãs: O estilo impressionante de\\ncomprar itens!"
+  },
+  "gTVTrainerFanClubText08": {
+    "en": "FANS: The TRAINER's charming way\\nof nicknaming POKéMON!",
+    "pt": "Fãs: O jeito encantador de dar\\napelidos aos Pokémon!"
+  },
+  "gTVTrainerFanClubText09": {
+    "en": "FANS: The TRAINER's nifty style of\\ndecorating a SECRET BASE!",
+    "pt": "Fãs: O estilo bacana de decorar a\\nSecret Base!"
+  },
+  "gTVTrainerFanClubText10": {
+    "en": "FANS: The TRAINER's bold ways of\\nusing TMs!",
+    "pt": "Fãs: O jeito ousado de usar as TMs!"
+  },
+  "gTVTrainerFanClubText11": {
+    "en": "MC: As you've just seen, {STR_VAR_1}\\nis hot! Like, too hot to touch, yow!\\pAmong {STR_VAR_1}'s FANS\\nthere's a special slogan!\\pMC: When I say {STR_VAR_1},\\nyou say…\\pFANS: {STR_VAR_2}!\\pFANS: {STR_VAR_3}!\\pFANS: {STR_VAR_2}!\\pFANS: {STR_VAR_3}!\\pMC: That's right, when someone says,\\n“{STR_VAR_1}”…\\pCome back with, “{STR_VAR_2}\\n{STR_VAR_3}!”\\pThat has such a unique ring to it!\\nI can see why people become FANS\\lof {STR_VAR_1}!\\pOkay, you, in front of the TV, join us!\\nAll together now!\\pMC: When I say {STR_VAR_1},\\nyou say…\\pFANS: {STR_VAR_2}!\\pFANS: {STR_VAR_3}!\\pFANS: {STR_VAR_2}!\\pFANS: {STR_VAR_3}!\\pMC: Thanks for joining us, all you\\nwild FANS of {STR_VAR_1}!\\lThat's the show! See you again!\\pMC: When I say {STR_VAR_1},\\nyou say…\\pFANS: {STR_VAR_2}!\\pFANS: {STR_VAR_3}!",
+    "pt": "Apresentador: Como vocês acabaram de\\nver, {STR_VAR_1} está bombando! Tipo,\\lquente demais para encostar, ai!\\pEntre os fãs de {STR_VAR_1}, existe um\\nlema especial!\\pApresentador: Quando eu digo\\n{STR_VAR_1}, vocês dizem…\\pFãs: {STR_VAR_2}!\\pFãs: {STR_VAR_3}!\\pFãs: {STR_VAR_2}!\\pFãs: {STR_VAR_3}!\\pApresentador: Isso mesmo! Quando\\nalguém disser \"{STR_VAR_1}\"…\\pResponda com \"{STR_VAR_2} {STR_VAR_3}!\"\\pSoa de um jeito único!\\nDá para entender por que as pessoas\\lviram fãs de {STR_VAR_1}!\\pCerto, você, na frente da TV, venha\\ncom a gente!\\lTodos juntos!\\pApresentador: Quando eu digo\\n{STR_VAR_1}, vocês dizem…\\pFãs: {STR_VAR_2}!\\pFãs: {STR_VAR_3}!\\pFãs: {STR_VAR_2}!\\pFãs: {STR_VAR_3}!\\pApresentador: Obrigado pela\\ncompanhia, fãs malucos de {STR_VAR_1}!\\lO programa acabou! Até a próxima!\\pApresentador: Quando eu digo\\n{STR_VAR_1}, vocês dizem…\\pFãs: {STR_VAR_2}!\\pFãs: {STR_VAR_3}!"
+  },
+  "TVSpotTheCuties_Text_Intro": {
+    "en": "SPOT THE CUTIES!\\nPOKéMON IN RIBBONS!\\pHello, my sweet viewers!\\pI just know you'll agree, but a POKéMON\\nwearing RIBBONS is simply divine!\\pToday, I want to share with you\\na lovely POKéMON I spotted while\\lout on a stroll in town.\\pToday's featured pretty POKéMON\\nis {STR_VAR_1}'s {STR_VAR_2}.",
+    "pt": "Ache os Fofinhos!\\nPokémon de Fitas!\\pOlá, meus doces telespectadores!\\pEu sei que vocês vão concordar: um\\nPokémon usando Fitas é simplesmente\\ldivino!\\pHoje quero dividir com vocês um\\nPokémon adorável que avistei\\lpasseando pela cidade.\\pO lindo Pokémon em destaque hoje é\\n{STR_VAR_2}, de {STR_VAR_1}."
+  },
+  "TVSpotTheCuties_Text_RibbonsLow": {
+    "en": "The number of RIBBONS that\\n{STR_VAR_2} wears is {STR_VAR_3}.\\pIt says a lot about how much\\n{STR_VAR_1} adores the POKéMON.",
+    "pt": "O número de Fitas que {STR_VAR_2} usa é\\n{STR_VAR_3}.\\pIsso diz muito sobre como {STR_VAR_1}\\nadora o seu Pokémon."
+  },
+  "TVSpotTheCuties_Text_RibbonsMid": {
+    "en": "{STR_VAR_2} wears an amazing\\n{STR_VAR_3} RIBBONS!\\pIt speaks volumes about {STR_VAR_1}'s\\ncommitment to the POKéMON!",
+    "pt": "{STR_VAR_2} usa um número incrível de\\nFitas: {STR_VAR_3}!\\pIsso mostra bem a dedicação de\\n{STR_VAR_1} ao seu Pokémon!"
+  },
+  "TVSpotTheCuties_Text_RibbonsHigh": {
+    "en": "{STR_VAR_2} wears an incredible\\n{STR_VAR_3} RIBBONS!\\pIt shows you {STR_VAR_1}'s total\\ndedication as a collector!",
+    "pt": "{STR_VAR_2} usa um número inacreditável\\nde Fitas: {STR_VAR_3}!\\pIsso mostra a dedicação total de\\n{STR_VAR_1} à sua coleção!"
+  },
+  "TVSpotTheCuties_Text_RibbonIntro": {
+    "en": "Let us take a closer look at the many\\nRIBBONS worn by {STR_VAR_2}.",
+    "pt": "Vamos olhar mais de perto as muitas\\nFitas que {STR_VAR_2} usa."
+  },
+  "TVSpotTheCuties_Text_RibbonChampion": {
+    "en": "The CHAMPION RIBBON is especially\\nfetching.\\p{STR_VAR_2} received it upon entering\\nthe HALL OF FAME.\\pIt verily draws out the bravery\\nof {STR_VAR_2}.\\p{STR_VAR_2} and the CHAMP RIBBON!\\nThe combination is super effective!",
+    "pt": "A Fita de Campeão é especialmente\\ncharmosa.\\p{STR_VAR_2} a recebeu ao entrar no Hall\\nda Fama.\\pEla realça mesmo a bravura de\\n{STR_VAR_2}.\\p{STR_VAR_2} e a Fita de Campeão!\\nA combinação é supereficaz!"
+  },
+  "TVSpotTheCuties_Text_RibbonCool": {
+    "en": "The COOL RIBBON is especially\\nfetching.\\p{STR_VAR_2} received it for winning\\na COOL CONTEST.\\pIt verily draws out the coolness\\nof {STR_VAR_2}.\\p{STR_VAR_2} and the COOL RIBBON!\\nThe combination is super effective!",
+    "pt": "A Fita de Estilo é especialmente\\ncharmosa.\\p{STR_VAR_2} a recebeu por vencer um\\nConcurso de Estilo.\\pEla realça mesmo o estilo de\\n{STR_VAR_2}.\\p{STR_VAR_2} e a Fita de Estilo!\\nA combinação é supereficaz!"
+  },
+  "TVSpotTheCuties_Text_RibbonBeauty": {
+    "en": "The BEAUTY RIBBON is especially\\nfetching.\\p{STR_VAR_2} received it for winning\\na BEAUTY CONTEST.\\pIt verily draws out the beauty\\nof {STR_VAR_2}.\\p{STR_VAR_2} and the BEAUTY RIBBON!\\nThe combination is super effective!",
+    "pt": "A Fita de Beleza é especialmente\\ncharmosa.\\p{STR_VAR_2} a recebeu por vencer um\\nConcurso de Beleza.\\pEla realça mesmo a beleza de\\n{STR_VAR_2}.\\p{STR_VAR_2} e a Fita de Beleza!\\nA combinação é supereficaz!"
+  },
+  "TVSpotTheCuties_Text_RibbonCute": {
+    "en": "The CUTE RIBBON is especially\\nfetching.\\p{STR_VAR_2} received it for winning\\na CUTE CONTEST.\\pIt verily draws out the cuteness\\nof {STR_VAR_2}.\\p{STR_VAR_2} and the CUTE RIBBON!\\nThe combination is super effective!",
+    "pt": "A Fita de Fofura é especialmente\\ncharmosa.\\p{STR_VAR_2} a recebeu por vencer um\\nConcurso de Fofura.\\pEla realça mesmo a fofura de\\n{STR_VAR_2}.\\p{STR_VAR_2} e a Fita de Fofura!\\nA combinação é supereficaz!"
+  },
+  "TVSpotTheCuties_Text_RibbonSmart": {
+    "en": "The SMART RIBBON is especially\\nfetching.\\p{STR_VAR_2} received it for winning\\na SMART CONTEST.\\pIt verily draws out the smartness\\nof {STR_VAR_2}.\\p{STR_VAR_2} and the SMART RIBBON!\\nThe combination is super effective!",
+    "pt": "A Fita de Inteligência é\\nespecialmente charmosa.\\p{STR_VAR_2} a recebeu por vencer um\\nConcurso de Inteligência.\\pEla realça mesmo a inteligência de\\n{STR_VAR_2}.\\p{STR_VAR_2} e a Fita de Inteligência!\\nA combinação é supereficaz!"
+  },
+  "TVSpotTheCuties_Text_RibbonTough": {
+    "en": "The TOUGH RIBBON is especially\\nfetching.\\p{STR_VAR_2} received it for winning\\na TOUGH CONTEST.\\pIt verily draws out the toughness\\nof {STR_VAR_2}.\\p{STR_VAR_2} and the TOUGH RIBBON!\\nThe combination is super effective!",
+    "pt": "A Fita de Força é especialmente\\ncharmosa.\\p{STR_VAR_2} a recebeu por vencer um\\nConcurso de Força.\\pEla realça mesmo a força de\\n{STR_VAR_2}.\\p{STR_VAR_2} e a Fita de Força!\\nA combinação é supereficaz!"
+  },
+  "TVSpotTheCuties_Text_RibbonWinning": {
+    "en": "The WINNING RIBBON is especially\\nfetching.\\p{STR_VAR_2} received it for its feats\\nat the BATTLE TOWER.\\pIt verily draws out the mightiness\\nof {STR_VAR_2}.\\p{STR_VAR_2} and the WINNING RIBBON!\\nThe combination is super effective!",
+    "pt": "A Fita Vencedora é especialmente\\ncharmosa.\\p{STR_VAR_2} a recebeu pelas suas\\nfaçanhas na Battle Tower.\\pEla realça mesmo o poder de\\n{STR_VAR_2}.\\p{STR_VAR_2} e a Fita Vencedora!\\nA combinação é supereficaz!"
+  },
+  "TVSpotTheCuties_Text_RibbonVictory": {
+    "en": "The VICTORY RIBBON is especially\\nfetching.\\p{STR_VAR_2} received it for its feats\\nat the BATTLE TOWER.\\pIt verily draws out the incredible\\nmightiness of {STR_VAR_2}.\\p{STR_VAR_2} and the VICTORY RIBBON!\\nThe combination is super effective!",
+    "pt": "A Fita da Vitória é especialmente\\ncharmosa.\\p{STR_VAR_2} a recebeu pelas suas\\nfaçanhas na Battle Tower.\\pEla realça mesmo o poder incrível de\\n{STR_VAR_2}.\\p{STR_VAR_2} e a Fita da Vitória!\\nA combinação é supereficaz!"
+  },
+  "TVSpotTheCuties_Text_RibbonArtist": {
+    "en": "The ARTIST RIBBON is especially\\nfetching.\\p{STR_VAR_2} received it for being\\nthe model for an artist.\\pIt verily draws out the pop-star charm\\nof {STR_VAR_2}.\\p{STR_VAR_2} and the ARTIST RIBBON!\\nThe combination is super effective!",
+    "pt": "A Fita de Artista é especialmente\\ncharmosa.\\p{STR_VAR_2} a recebeu por servir de\\nmodelo a um artista.\\pEla realça mesmo o charme de astro\\npop de {STR_VAR_2}.\\p{STR_VAR_2} e a Fita de Artista!\\nA combinação é supereficaz!"
+  },
+  "TVSpotTheCuties_Text_RibbonEffort": {
+    "en": "The Hard Worker RIBBON is\\nespecially fetching.\\p{STR_VAR_2} received it for being\\nan especially dedicated worker.\\pIt verily draws out the determination\\nof {STR_VAR_2}.\\p{STR_VAR_2} and the Hard Worker RIBBON!\\nThe combination is super effective!",
+    "pt": "A Fita do Esforço é especialmente\\ncharmosa.\\p{STR_VAR_2} a recebeu por ser\\nespecialmente esforçado.\\pEla realça mesmo a determinação de\\n{STR_VAR_2}.\\p{STR_VAR_2} e a Fita do Esforço!\\nA combinação é supereficaz!"
+  },
+  "TVSpotTheCuties_Text_Outro": {
+    "en": "…Sigh…\\pRIBBONS and POKéMON…\\nThey go so wonderfully together!\\pBefore I swoon,\\nI bid you all farewell!",
+    "pt": "…Ai, ai…\\pFitas e Pokémon…\\nElas combinam tão maravilhosamente!\\pAntes que eu desmaie, adeus a todos\\nvocês!"
+  },
+  "gTVPokemonNewsBattleFrontierText00": {
+    "en": "Greetings!\\nIt's time for POKéMON NEWS.\\pWe've got some uplifting news from\\nthe BATTLE FRONTIER.",
+    "pt": "Saudações!\\nEstá na hora do Pokémon News.\\pTemos uma notícia animadora da\\nBattle Frontier."
+  },
+  "gTVPokemonNewsBattleFrontierText01": {
+    "en": "The TRAINER {STR_VAR_1} set a new\\n{STR_VAR_2}-win-streak record while on\\lthe BATTLE TOWER's SINGLE BATTLE\\lROOM challenge.\\pHere's to {STR_VAR_1}!",
+    "pt": "{STR_VAR_1} bateu um novo recorde:\\n{STR_VAR_2} vitórias seguidas no\\ldesafio da sala de Batalha Simples\\lda Battle Tower.\\pUm viva a {STR_VAR_1}!"
+  },
+  "gTVPokemonNewsBattleFrontierText02": {
+    "en": "The TRAINER {STR_VAR_1} set a new\\n{STR_VAR_2}-win-streak record while on\\lthe BATTLE TOWER's DOUBLE BATTLE\\lROOM challenge.\\pHere's to {STR_VAR_1}!",
+    "pt": "{STR_VAR_1} bateu um novo recorde:\\n{STR_VAR_2} vitórias seguidas no\\ldesafio da sala de Batalha Dupla da\\lBattle Tower.\\pUm viva a {STR_VAR_1}!"
+  },
+  "gTVPokemonNewsBattleFrontierText03": {
+    "en": "The TRAINER {STR_VAR_1} set a new\\n{STR_VAR_2}-win-streak record while on\\lthe BATTLE TOWER's MULTI BATTLE\\lROOM challenge.\\pHere's to {STR_VAR_1}!",
+    "pt": "{STR_VAR_1} bateu um novo recorde:\\n{STR_VAR_2} vitórias seguidas no\\ldesafio da sala de Batalha Multi da\\lBattle Tower.\\pUm viva a {STR_VAR_1}!"
+  },
+  "gTVPokemonNewsBattleFrontierText04": {
+    "en": "The TRAINER {STR_VAR_1} set a new\\n{STR_VAR_2}-win-streak record while on\\lthe BATTLE TOWER's LINK MULTI BATTLE\\lROOM challenge.\\pHere's to {STR_VAR_1}!",
+    "pt": "{STR_VAR_1} bateu um novo recorde:\\n{STR_VAR_2} vitórias seguidas no\\ldesafio da sala de Batalha Multi em\\lconexão da Battle Tower.\\pUm viva a {STR_VAR_1}!"
+  },
+  "gTVPokemonNewsBattleFrontierText05": {
+    "en": "The TRAINER {STR_VAR_1} set a new\\n{STR_VAR_2}-championship-streak record\\lcompeting in the BATTLE DOME's\\lSINGLE BATTLE Tournaments.\\pHere's to {STR_VAR_1}!",
+    "pt": "{STR_VAR_1} bateu um novo recorde:\\n{STR_VAR_2} título(s) seguidos nos\\ltorneios de Batalha Simples do\\lBattle Dome.\\pUm viva a {STR_VAR_1}!"
+  },
+  "gTVPokemonNewsBattleFrontierText06": {
+    "en": "The TRAINER {STR_VAR_1} set a new\\n{STR_VAR_2}-championship-streak record\\lcompeting in the BATTLE DOME's\\lDOUBLE BATTLE Tournaments.\\pHere's to {STR_VAR_1}!",
+    "pt": "{STR_VAR_1} bateu um novo recorde:\\n{STR_VAR_2} título(s) seguidos nos\\ltorneios de Batalha Dupla do Battle\\lDome.\\pUm viva a {STR_VAR_1}!"
+  },
+  "gTVPokemonNewsBattleFrontierText07": {
+    "en": "The TRAINER {STR_VAR_1} set a new\\n{STR_VAR_2}-win-streak record while on\\lthe BATTLE FACTORY's Battle\\lSwap Single challenge.\\pHere's to {STR_VAR_1}!",
+    "pt": "{STR_VAR_1} bateu um novo recorde:\\n{STR_VAR_2} vitórias seguidas no\\ldesafio Battle Swap de Batalha\\lSimples da Battle Factory.\\pUm viva a {STR_VAR_1}!"
+  },
+  "gTVPokemonNewsBattleFrontierText08": {
+    "en": "The TRAINER {STR_VAR_1} set a new\\n{STR_VAR_2}-win-streak record while on\\lthe BATTLE FACTORY's Battle\\lSwap Double challenge.\\pHere's to {STR_VAR_1}!",
+    "pt": "{STR_VAR_1} bateu um novo recorde:\\n{STR_VAR_2} vitórias seguidas no\\ldesafio Battle Swap de Batalha Dupla\\lda Battle Factory.\\pUm viva a {STR_VAR_1}!"
+  },
+  "gTVPokemonNewsBattleFrontierText09": {
+    "en": "The TRAINER {STR_VAR_1} set a new\\nrecord of clearing {STR_VAR_2} rooms\\lwhile on the BATTLE PIKE's Battle\\lChoice challenge.\\pHere's to {STR_VAR_1}!",
+    "pt": "{STR_VAR_1} bateu um novo recorde:\\n{STR_VAR_2} salas vencidas no desafio\\lBattle Choice da Battle Pike.\\pUm viva a {STR_VAR_1}!"
+  },
+  "gTVPokemonNewsBattleFrontierText10": {
+    "en": "The TRAINER {STR_VAR_1} set a new\\n{STR_VAR_2}-win-streak record while\\lcompeting in the BATTLE ARENA's\\lSet KO Tournaments.\\pHere's to {STR_VAR_1}!",
+    "pt": "{STR_VAR_1} bateu um novo recorde:\\n{STR_VAR_2} vitórias seguidas nos Set\\lKO Tourneys da Battle Arena.\\pUm viva a {STR_VAR_1}!"
+  },
+  "gTVPokemonNewsBattleFrontierText11": {
+    "en": "The TRAINER {STR_VAR_1} set a new\\n{STR_VAR_2}-win-streak record while on\\lthe BATTLE PALACE's SINGLE BATTLE\\lHALL challenge.\\pHere's to {STR_VAR_1}!",
+    "pt": "{STR_VAR_1} bateu um novo recorde:\\n{STR_VAR_2} vitórias seguidas no\\ldesafio do salão de Batalha Simples\\ldo Battle Palace.\\pUm viva a {STR_VAR_1}!"
+  },
+  "gTVPokemonNewsBattleFrontierText12": {
+    "en": "The TRAINER {STR_VAR_1} set a new\\n{STR_VAR_2}-win-streak record while on\\lthe BATTLE PALACE's DOUBLE BATTLE\\lHALL challenge.\\pHere's to {STR_VAR_1}!",
+    "pt": "{STR_VAR_1} bateu um novo recorde:\\n{STR_VAR_2} vitórias seguidas no\\ldesafio do salão de Batalha Dupla do\\lBattle Palace.\\pUm viva a {STR_VAR_1}!"
+  },
+  "gTVPokemonNewsBattleFrontierText13": {
+    "en": "The TRAINER {STR_VAR_1} set a new\\nrecord of clearing {STR_VAR_2} floors\\lwhile on the BATTLE PYRAMID's\\lBattle Quest challenge.\\pHere's to {STR_VAR_1}!",
+    "pt": "{STR_VAR_1} bateu um novo recorde:\\n{STR_VAR_2} andares vencidos no desafio\\lBattle Quest da Battle Pyramid.\\pUm viva a {STR_VAR_1}!"
+  },
+  "gTVPokemonNewsBattleFrontierText14": {
+    "en": "And to the three POKéMON, {STR_VAR_1},\\n{STR_VAR_2}, and {STR_VAR_3}!\\pCongratulations for your\\nrecord-breaking performance!",
+    "pt": "E um viva aos três Pokémon:\\n{STR_VAR_1}, {STR_VAR_2} e {STR_VAR_3}!\\pParabéns pelo desempenho recorde!"
+  },
+  "gTVPokemonNewsBattleFrontierText15": {
+    "en": "And to the two POKéMON, {STR_VAR_1}\\nand {STR_VAR_2}!\\pCongratulations for your\\nrecord-breaking performance!",
+    "pt": "E um viva aos dois Pokémon: {STR_VAR_1}\\ne {STR_VAR_2}!\\pParabéns pelo desempenho recorde!"
+  },
+  "gTVPokemonNewsBattleFrontierText16": {
+    "en": "And to the four POKéMON: {STR_VAR_1}!\\p{STR_VAR_2}!\\p{STR_VAR_3}!",
+    "pt": "E um viva aos quatro Pokémon:\\n{STR_VAR_1}!\\p{STR_VAR_2}!\\p{STR_VAR_3}!"
+  },
+  "gTVPokemonNewsBattleFrontierText17": {
+    "en": "And {STR_VAR_1}!\\pCongratulations for your\\nrecord-breaking performance!",
+    "pt": "E {STR_VAR_1}!\\pParabéns pelo desempenho recorde!"
+  },
+  "gTVPokemonNewsBattleFrontierText18": {
+    "en": "Let's hope for more record-setting\\nfeats from {STR_VAR_1} and the loyal\\lPOKéMON!\\pThat's the news on POKéMON NEWS!",
+    "pt": "Vamos torcer por mais façanhas\\nrecordes de {STR_VAR_1} e dos seus\\lfiéis Pokémon!\\pEssas foram as notícias do Pokémon\\nNews!"
+  },
+  "gTVWhatsNo1InHoennTodayText00": {
+    "en": "WHAT'S NO. 1 IN HOENN TODAY?\\nYes, it's that time again!\\pHello, viewers! Are you giving your\\nbest at whatever you do?\\pLet's have a look at the TRAINER\\nwho did the very best today!\\pToday's no. 1 TRAINER is none other\\nthan {STR_VAR_1}!",
+    "pt": "Quem É o Nº 1 de Hoenn Hoje?\\nSim, está na hora outra vez!\\pOlá, telespectadores! Vocês estão\\ndando o melhor de si no que fazem?\\pVamos dar uma olhada no Treinador\\nque se saiu melhor hoje!\\pO Treinador nº 1 de hoje é ninguém\\nmenos que {STR_VAR_1}!"
+  },
+  "gTVWhatsNo1InHoennTodayText01": {
+    "en": "In one day, {STR_VAR_1} spun the SLOTS\\nat the GAME CORNER {STR_VAR_2} times.\\pWhile playing, {STR_VAR_1} was heard\\nmurmuring, “For me, the reels don't\\leven move…”\\lIsn't that interesting?",
+    "pt": "Num só dia, {STR_VAR_1} girou os\\ncaça-níqueis do Game Corner {STR_VAR_2}\\lvezes.\\pDurante o jogo, ouviram {STR_VAR_1}\\nmurmurar: \"Para mim, os rolos nem se\\lmexem…\"\\lInteressante, não?"
+  },
+  "gTVWhatsNo1InHoennTodayText02": {
+    "en": "In one day, {STR_VAR_1} played\\nthe ROULETTE game at the GAME\\lCORNER {STR_VAR_2} times.\\pWhile playing, {STR_VAR_1} shouted,\\n“Let the balls decide!”\\pThe TRAINER's eyes were focused and\\nthe face showed concentration.",
+    "pt": "Num só dia, {STR_VAR_1} jogou na roleta\\ndo Game Corner {STR_VAR_2} vezes.\\pDurante o jogo, {STR_VAR_1} gritou:\\n\"Que as bolinhas decidam!\"\\pOs olhos do Treinador estavam fixos,\\ne o rosto mostrava concentração."
+  },
+  "gTVWhatsNo1InHoennTodayText03": {
+    "en": "In one day, {STR_VAR_1} battled\\nwild POKéMON {STR_VAR_2} times!\\pApparently, {STR_VAR_1}'s POKéMON\\nhave grown incomparably stronger.\\pThey appear eager to battle anywhere,\\nanytime, and anyhow!",
+    "pt": "Num só dia, {STR_VAR_1} batalhou com\\nPokémon selvagens {STR_VAR_2} vezes!\\pParece que os Pokémon de {STR_VAR_1}\\nficaram incomparavelmente mais\\lfortes.\\pEles parecem loucos para batalhar em\\nqualquer lugar, a qualquer hora e de\\lqualquer jeito!"
+  },
+  "gTVWhatsNo1InHoennTodayText04": {
+    "en": "In just one day, {STR_VAR_1} spun\\nthe BERRY BLENDER {STR_VAR_2} times!\\pToward the end, even {STR_VAR_1}\\nseemed to get dizzy.\\pThe TRAINER appeared to totter\\naround like a SPINDA!",
+    "pt": "Num só dia, {STR_VAR_1} girou o Berry\\nBlender {STR_VAR_2} vezes!\\pPerto do fim, até {STR_VAR_1} pareceu\\nficar com tontura.\\pO Treinador parecia cambalear como\\num Spinda!"
+  },
+  "gTVWhatsNo1InHoennTodayText05": {
+    "en": "In just one day, {STR_VAR_1} planted\\n{STR_VAR_2} BERRIES!\\pAs a result, {STR_VAR_1}'s clothes\\nbecame filthy with dirt.\\pWhere the TRAINER planted, countless\\nflowers have burst into bloom.\\pThe flowers are said to soothe\\nthe emotions of people.",
+    "pt": "Num só dia, {STR_VAR_1} plantou\\n{STR_VAR_2} Berries!\\pPor causa disso, as roupas de\\n{STR_VAR_1} ficaram imundas de terra.\\pOnde o Treinador plantou, inúmeras\\nflores desabrocharam.\\pDizem que as flores acalmam as\\nemoções das pessoas."
+  },
+  "gTVWhatsNo1InHoennTodayText06": {
+    "en": "In just one day, {STR_VAR_1} picked\\n{STR_VAR_2} BERRIES!\\p{STR_VAR_1}'s BAG became so filled\\nwith BERRIES, the TRAINER had trouble\\lwalking afterward!",
+    "pt": "Num só dia, {STR_VAR_1} colheu {STR_VAR_2}\\nBerries!\\pA Mochila de {STR_VAR_1} ficou tão\\ncheia de Berries que o Treinador\\lteve dificuldade para andar depois!"
+  },
+  "gTVWhatsNo1InHoennTodayText07": {
+    "en": "In just one day, {STR_VAR_1} obtained\\n{STR_VAR_2} Battle Points!\\p{STR_VAR_1} was later seen wrestling\\nwith the choice of exchanging\\lthe Battle Points for a cool item or\\la nifty interior decoration.\\pThe TRAINER reportedly was grinning\\nwhile mulling options.",
+    "pt": "Num só dia, {STR_VAR_1} conseguiu\\n{STR_VAR_2} Battle Points!\\pMais tarde, {STR_VAR_1} estava em\\ndúvida entre trocar os Battle Points\\lpor um item legal ou por uma\\ldecoração bacana.\\pDizem que o Treinador sorria\\nenquanto pensava nas opções."
+  },
+  "gTVWhatsNo1InHoennTodayText08": {
+    "en": "Well, isn't that something!\\p{STR_VAR_1}!\\nYou're today's no. 1 TRAINER!\\pViewers, take heart from {STR_VAR_1}!\\nYou, too, can be no. 1 every day!",
+    "pt": "Ora, não é uma maravilha?\\p{STR_VAR_1}!\\nVocê é o Treinador nº 1 de hoje!\\pTelespectadores, inspirem-se em\\n{STR_VAR_1}!\\lVocês também podem ser o nº 1 todo\\ldia!"
+  },
+  "TVSecretBaseSecrets_Text_Intro": {
+    "en": "SECRET BASE SECRETS!\\pWhat do TRAINERS do in the secrecy\\nof SECRET BASES?\\pToday, we investigate {STR_VAR_1}'s\\nSECRET BASE.\\pOh? It looks like {STR_VAR_2} has come\\nfor a visit.\\pLet's have a peek!\\pWhat will {STR_VAR_2} do?",
+    "pt": "Segredos das Secret Bases!\\pO que os Treinadores fazem no\\nsegredo das Secret Bases?\\pHoje vamos investigar a Secret Base\\nde {STR_VAR_1}.\\pOh? Parece que {STR_VAR_2} veio fazer\\numa visita.\\pVamos dar uma espiada!\\pO que {STR_VAR_2} vai fazer?"
+  },
+  "TVSecretBaseSecrets_Text_WhatWillPlayerDoNext1": {
+    "en": "What will {STR_VAR_2} do next?",
+    "pt": "O que {STR_VAR_2} vai fazer em seguida?"
+  },
+  "TVSecretBaseSecrets_Text_WhatWillPlayerDoNext2": {
+    "en": "And now, what will {STR_VAR_2} do?",
+    "pt": "E agora, o que {STR_VAR_2} vai fazer?"
+  },
+  "TVSecretBaseSecrets_Text_TookXStepsBeforeLeaving": {
+    "en": "In the end, {STR_VAR_2} took {STR_VAR_3} steps\\nin {STR_VAR_1}'s SECRET BASE before\\lleaving.",
+    "pt": "No fim, {STR_VAR_2} deu {STR_VAR_3} passos\\nna Secret Base de {STR_VAR_1} antes de\\lir embora."
+  },
+  "TVSecretBaseSecrets_Text_BaseFailedToInterestPlayer": {
+    "en": "Hmm…\\pIt appears as if {STR_VAR_1}'s SECRET\\nBASE failed to interest {STR_VAR_2}…",
+    "pt": "Hmm…\\pParece que a Secret Base de {STR_VAR_1}\\nnão despertou o interesse de\\l{STR_VAR_2}…"
+  },
+  "TVSecretBaseSecrets_Text_PlayerEnjoyedBase": {
+    "en": "{STR_VAR_2} appears to have enjoyed\\n{STR_VAR_1}'s SECRET BASE thoroughly.",
+    "pt": "Parece que {STR_VAR_2} gostou muito da\\nSecret Base de {STR_VAR_1}."
+  },
+  "TVSecretBaseSecrets_Text_PlayerHugeFanOfBase": {
+    "en": "{STR_VAR_2} appears to have become\\na huge fan of {STR_VAR_1}'s\\lSECRET BASE.",
+    "pt": "Parece que {STR_VAR_2} virou fã de\\ncarteirinha da Secret Base de\\l{STR_VAR_1}."
+  },
+  "TVSecretBaseSecrets_Text_Outro": {
+    "en": "Viewers may want to check out\\n{STR_VAR_1}'s SECRET BASE, too.\\pTune in next time as we visit another\\nSECRET BASE! Thanks for joining us!",
+    "pt": "Telespectadores, talvez vocês também\\nqueiram conferir a Secret Base de\\l{STR_VAR_1}.\\pNão percam o próximo programa,\\nquando visitaremos outra Secret\\lBase! Obrigado pela companhia!"
+  },
+  "TVSecretBaseSecrets_Text_StoppedMoving1": {
+    "en": "The visitor has stopped!\\pThe visitor isn't moving at all!\\pWas {STR_VAR_1}'s SECRET BASE\\nthat unimpressive?",
+    "pt": "A visita parou!\\pA visita não está se mexendo nem um\\npouco!\\pSerá que a Secret Base de {STR_VAR_1} é\\ntão sem graça assim?"
+  },
+  "TVSecretBaseSecrets_Text_StoppedMoving2": {
+    "en": "The visitor has stopped!\\pThe visitor isn't moving at all!\\pIs it fatigue?\\nHas the visitor grown weary?",
+    "pt": "A visita parou!\\pA visita não está se mexendo nem um\\npouco!\\pSerá cansaço?\\nA visita se esgotou?"
+  },
+  "TVSecretBaseSecrets_Text_UsedChair": {
+    "en": "The visitor sat down on a chair!\\nThe visitor is seated!\\pLook at that look of delight!\\pThat chair must be very comfortable\\nto get that response!",
+    "pt": "A visita se sentou numa cadeira!\\nA visita está sentada!\\pOlhem só essa cara de felicidade!\\pEssa cadeira deve ser muito\\nconfortável para causar essa reação!"
+  },
+  "TVSecretBaseSecrets_Text_UsedBalloon": {
+    "en": "The visitor charged at a balloon!\\pIt burst!\\nOh, my goodness, it popped!\\pThe visitor appears startled by\\nthe sudden noise!",
+    "pt": "A visita avançou contra um balão!\\pEle estourou!\\nMinha nossa, ele estourou!\\pA visita parece ter se assustado com\\no barulho repentino!"
+  },
+  "TVSecretBaseSecrets_Text_UsedTent": {
+    "en": "The visitor entered a TENT!\\pThe visitor is running around!\\pOh, my, the visitor is frolicking!\\pThe visitor appears surprised by\\nthe TENT's size!",
+    "pt": "A visita entrou numa tenda!\\pA visita está correndo de um lado\\npara o outro!\\pMinha nossa, a visita está\\nbrincando!\\pA visita parece surpresa com o\\ntamanho da tenda!"
+  },
+  "TVSecretBaseSecrets_Text_UsedPlant": {
+    "en": "The visitor is examining\\na potted plant!\\pThe visitor has surprisingly\\nmature taste!",
+    "pt": "A visita está examinando um vaso de\\nplanta!\\pA visita tem um gosto\\nsurpreendentemente maduro!"
+  },
+  "TVSecretBaseSecrets_Text_UsedGoldShield": {
+    "en": "The visitor is examining\\na GOLD SHIELD!\\pThe visitor's eyes appear to be\\nlit up with wonder!",
+    "pt": "A visita está examinando um Gold\\nShield!\\pOs olhos da visita parecem brilhar\\nde admiração!"
+  },
+  "TVSecretBaseSecrets_Text_UsedSilverShield": {
+    "en": "The visitor is examining\\na SILVER SHIELD!\\pThe visitor appears to be wide-eyed!",
+    "pt": "A visita está examinando um Silver\\nShield!\\pA visita parece de olhos\\narregalados!"
+  },
+  "TVSecretBaseSecrets_Text_UsedGlassOrnament": {
+    "en": "The visitor is examining\\na GLASS ORNAMENT!\\pOh, no!\\pThe visitor is touching it!\\pIt's getting covered with\\nfingerprints…",
+    "pt": "A visita está examinando um Glass\\nOrnament!\\pOh, não!\\pA visita está tocando nele!\\pEstá ficando cheio de marcas de\\ndedo…"
+  },
+  "TVSecretBaseSecrets_Text_UsedTV": {
+    "en": "The visitor is watching television!\\pLooks like we have a big fan of TV!",
+    "pt": "A visita está vendo televisão!\\pParece que temos aqui uma grande fã\\nde TV!"
+  },
+  "TVSecretBaseSecrets_Text_UsedMudBall": {
+    "en": "The visitor stomped on a MUD BALL!\\pThe visitor looks delighted!",
+    "pt": "A visita pisou numa Mud Ball!\\pA visita parece encantada!"
+  },
+  "TVSecretBaseSecrets_Text_UsedBag": {
+    "en": "…Oh?\\pThe visitor is reaching for their own\\nBAG and rummaging about in it!\\pThe visitor pulled out\\none {STR_VAR_2}!\\pLook at the visitor smile while\\nholding up the {STR_VAR_2}!\\pIt's like a TV commercial!",
+    "pt": "…Oh?\\pA visita está enfiando a mão na\\nprópria Mochila e remexendo lá\\ldentro!\\pA visita tirou de lá: {STR_VAR_2}!\\pOlhem a visita sorrindo com o item\\nerguido: {STR_VAR_2}!\\pParece um comercial de TV!"
+  },
+  "TVSecretBaseSecrets_Text_UsedCushion": {
+    "en": "The visitor grabs a cushion and…",
+    "pt": "A visita pega uma almofada e…"
+  },
+  "TVSecretBaseSecrets_Text_HitCushion": {
+    "en": "…begins hitting it!\\pIs the visitor under a lot of stress?",
+    "pt": "…começa a bater nela!\\pSerá que a visita anda muito\\nestressada?"
+  },
+  "TVSecretBaseSecrets_Text_HuggedCushion": {
+    "en": "…hugs it tight!\\pCould the visitor be feeling happy\\nabout something?",
+    "pt": "…dá um abraço bem apertado nela!\\pSerá que a visita está feliz com\\nalguma coisa?"
+  },
+  "TVSecretBaseSecrets_Text_BattledWon": {
+    "en": "The visitor is chatting with\\n{STR_VAR_1}!\\pIt looks like they're going to\\nhave a battle!\\pAnd…\\pIt's the visitor!\\nThe visitor won an away match!\\pThe visitor is doing\\na victory dance!",
+    "pt": "A visita está conversando com\\n{STR_VAR_1}!\\pParece que vai haver uma batalha!\\pE…\\pÉ da visita!\\nA visita ganhou fora de casa!\\pA visita está fazendo a dança da\\nvitória!"
+  },
+  "TVSecretBaseSecrets_Text_BattledLost": {
+    "en": "The visitor is chatting with\\n{STR_VAR_1}!\\pIt looks like they're going to\\nhave a battle!\\pAnd…\\pIt's {STR_VAR_1}!\\nThe visitor has lost!\\pThe visitor looks dejected!",
+    "pt": "A visita está conversando com\\n{STR_VAR_1}!\\pParece que vai haver uma batalha!\\pE…\\pA vitória é de {STR_VAR_1}!\\nA visita perdeu!\\pA visita parece arrasada!"
+  },
+  "TVSecretBaseSecrets_Text_DeclinedBattle": {
+    "en": "The visitor is chatting with\\n{STR_VAR_1}!\\pIt looks like they're going to\\nhave a battle!\\pAnd…\\pNo, the visitor has refused!\\pThere won't be a battle after all!\\pDid the visitor find {STR_VAR_1}\\nunappealing?",
+    "pt": "A visita está conversando com\\n{STR_VAR_1}!\\pParece que vai haver uma batalha!\\pE…\\pNão, a visita recusou!\\pNo fim, não vai haver batalha!\\pSerá que a visita não foi com a cara\\nde {STR_VAR_1}?"
+  },
+  "TVSecretBaseSecrets_Text_UsedPoster": {
+    "en": "The visitor is staring intently\\nat a poster!\\pIs the poster to the visitor's\\nliking?\\p…But… There's something disturbing\\nabout the visitor's stares.",
+    "pt": "A visita está encarando um pôster!\\pSerá que a visita gostou do pôster?\\p…Mas… Há algo de perturbador nesse\\nolhar da visita."
+  },
+  "TVSecretBaseSecrets_Text_UsedNoteMat": {
+    "en": "The visitor stepped on a NOTE MAT!\\p…Hmm…\\nThe visitor composed a funny tune!",
+    "pt": "A visita pisou num Note Mat!\\p…Hmm…\\nA visita compôs uma melodia\\lengraçada!"
+  },
+  "TVSecretBaseSecrets_Text_BattledDraw": {
+    "en": "The visitor is chatting with\\n{STR_VAR_1}!\\pIt looks like they're going to\\nhave a battle!\\pAnd…\\pIt's a draw!\\nNothing's resolved!\\pBoth TRAINERS appear to be very\\ndisappointed!",
+    "pt": "A visita está conversando com\\n{STR_VAR_1}!\\pParece que vai haver uma batalha!\\pE…\\pEmpate!\\nNada foi decidido!\\pOs dois Treinadores parecem muito\\ndecepcionados!"
+  },
+  "TVSecretBaseSecrets_Text_UsedSpinMat": {
+    "en": "The visitor stepped on\\na SPIN MAT!\\pIt looks like the visitor is dizzy!\\pThe visitor is tottering about!\\nLook out!",
+    "pt": "A visita pisou num Spin Mat!\\pParece que a visita ficou tonta!\\pA visita está cambaleando!\\nCuidado!"
+  },
+  "TVSecretBaseSecrets_Text_UsedSandOrnament": {
+    "en": "The visitor is reaching for\\na SAND ORNAMENT!\\pOh!\\pIt crumbled!\\nIt's fallen apart!\\pThe visitor looks sheepish\\nand guilty!",
+    "pt": "A visita está estendendo a mão para\\num Sand Ornament!\\pOh!\\pEle desmoronou!\\nEle se desfez todo!\\pA visita parece sem graça e cheia de\\nculpa!"
+  },
+  "TVSecretBaseSecrets_Text_UsedDesk": {
+    "en": "The visitor is rubbing a desktop\\nwith their finger!\\pApparently, the visitor disapproves\\nof dust!\\pThe visitor is surprisingly concerned\\nabout neatness!",
+    "pt": "A visita está passando o dedo no\\ntampo de uma mesa!\\pPelo jeito, a visita não aprova\\npoeira!\\pA visita se preocupa\\nsurpreendentemente com a limpeza!"
+  },
+  "TVSecretBaseSecrets_Text_UsedBrick": {
+    "en": "The visitor is staring at a BRICK!\\pPerhaps the visitor is thinking about\\nthe object on the BRICK.",
+    "pt": "A visita está olhando para um\\ntijolo!\\pTalvez a visita esteja pensando no\\nobjeto que está em cima do tijolo."
+  },
+  "TVSecretBaseSecrets_Text_UsedSolidBoard": {
+    "en": "The visitor is walking across\\nthe SOLID BOARD.\\pThe visitor keeps looking down.\\pThe visitor appears to be surprisingly\\ntimid and cautious!",
+    "pt": "A visita está atravessando a Solid\\nBoard.\\pA visita não para de olhar para\\nbaixo.\\pA visita parece surpreendentemente\\ntímida e cautelosa!"
+  },
+  "TVSecretBaseSecrets_Text_UsedFence": {
+    "en": "The visitor is looking intently\\nat a FENCE!\\pHas a new idea for a trap popped\\ninto the visitor's head?",
+    "pt": "A visita está olhando fixamente para\\numa cerca!\\pSerá que a visita teve uma ideia\\nnova para uma armadilha?"
+  },
+  "TVSecretBaseSecrets_Text_UsedGlitterMat": {
+    "en": "The visitor stepped on\\na GLITTER MAT!\\pThe visitor is striking a variety\\nof poses!\\pThe visitor appears to be fantasizing\\nabout being an idol!",
+    "pt": "A visita pisou num Glitter Mat!\\pA visita está fazendo várias poses!\\pA visita parece estar sonhando em\\nser uma estrela!"
+  },
+  "TVSecretBaseSecrets_Text_UsedTire": {
+    "en": "The visitor is staring intently\\nat a TIRE!\\pCould the visitor be thinking about\\nthe kind of car that would use it?",
+    "pt": "A visita está encarando um pneu!\\pSerá que a visita está pensando no\\ntipo de carro que o usaria?"
+  },
+  "TVSecretBaseSecrets_Text_UsedStand": {
+    "en": "The visitor climbed a STAND!\\pThe visitor is looking out across\\n{STR_VAR_1}'s BASE from high up!\\pAnd…\\pLets loose a roar!\\nThe visitor is roaring!",
+    "pt": "A visita subiu numa plataforma!\\pA visita está olhando a Secret Base\\nde {STR_VAR_1} lá do alto!\\pE…\\pSolta um rugido!\\nA visita está rugindo!"
+  },
+  "TVSecretBaseSecrets_Text_BrokeDoor": {
+    "en": "The visitor charged headlong into\\na BREAKABLE DOOR!\\pThe visitor is laughing uproariously!",
+    "pt": "A visita se jogou de cabeça numa\\nBreakable Door!\\pA visita está rindo às gargalhadas!"
+  },
+  "TVSecretBaseSecrets_Text_UsedDoll": {
+    "en": "The visitor is talking to a DOLL!\\p…It's a little creepy…",
+    "pt": "A visita está conversando com uma\\nboneca!\\p…É meio assustador…"
+  },
+  "TVSecretBaseSecrets_Text_UsedSlide": {
+    "en": "The visitor is climbing the ladder\\non a SLIDE!\\pAnd…\\pThe visitor slid down!\\pLooks like the visitor is having\\na grand old time!",
+    "pt": "A visita está subindo a escada de um\\nescorregador!\\pE…\\pA visita escorregou!\\pParece que a visita está se\\ndivertindo à beça!"
+  },
+  "TVSecretBaseSecrets_Text_UsedSlideButDidntGoDown": {
+    "en": "The visitor is climbing the ladder\\non a SLIDE!\\pAnd…\\pThe visitor went back down\\nthe ladder!\\pDid the visitor suddenly chicken out?",
+    "pt": "A visita está subindo a escada de um\\nescorregador!\\pE…\\pA visita desceu de volta pela\\nescada!\\pSerá que a visita amarelou de\\nrepente?"
+  },
+  "TVSecretBaseSecrets_Text_UsedJumpMat": {
+    "en": "The visitor stepped on\\na JUMP MAT!\\pThe visitor jumped once!\\pJumped twice!\\pAnd a successful landing!\\pThe visitor is clapping!\\nWhat a solo performance!",
+    "pt": "A visita pisou num Jump Mat!\\pA visita pulou uma vez!\\pPulou duas vezes!\\pE fez uma aterrissagem perfeita!\\pA visita está batendo palmas!\\nQue apresentação solo!"
+  },
+  "gTVSafariFanClubText00": {
+    "en": "SAFARI FAN CLUB!\\pREPORTER: All right, mates!\\nTossing them SAFARI BALLS, are you?\\pYou can bet I am here in the SAFARI\\nZONE chock-full of amazing POKéMON!\\pLet's get with it and have a chat with\\nthis good fellow of a SAFARI GUIDE!\\pAll right, mate, how are the visiting\\nTRAINERS looking?",
+    "pt": "Fã-Clube do Safari!\\pRepórter: Muito bem, amigos!\\nEstão jogando essas Safari Balls?\\pPodem apostar que estou aqui na\\nSafari Zone, abarrotada de Pokémon\\lincríveis!\\pVamos em frente bater um papo com\\neste bom sujeito, um guia do Safari!\\pE então, amigo, como estão se saindo\\nos Treinadores visitantes?"
+  },
+  "gTVSafariFanClubText01": {
+    "en": "GUIDE: Everyone seems to be going\\nhard at it.\\p{STR_VAR_1} is doing especially well.\\pWhy, before, {STR_VAR_1} caught\\n{STR_VAR_2} POKéMON.",
+    "pt": "Guia: Parece que todos estão se\\nempenhando bastante.\\p{STR_VAR_1} está indo especialmente\\nbem.\\pOra, há pouco, {STR_VAR_1} capturou\\n{STR_VAR_2} Pokémon."
+  },
+  "gTVSafariFanClubText02": {
+    "en": "The TRAINER is clever with {POKEBLOCK}S.\\nUsed {STR_VAR_2} that time, I think.",
+    "pt": "E sabe usar bem os {POKEBLOCK}s.\\nAcho que usou {STR_VAR_2} daquela vez."
+  },
+  "gTVSafariFanClubText03": {
+    "en": "The TRAINER didn't use a single\\n{POKEBLOCK}! Not a one!\\pThere's an expert for you.",
+    "pt": "E não usou nenhum {POKEBLOCK}! Nem unzinho!\\pIsso é que é ser especialista."
+  },
+  "gTVSafariFanClubText04": {
+    "en": "REPORTER: Is that right, then?\\pSounds like our mate {STR_VAR_1}\\nis a stout SAFARI master!\\pGUIDE: I hope the TRAINER comes back\\nand shows us that great technique.",
+    "pt": "Repórter: Ah, é mesmo?\\pParece que {STR_VAR_1} é um baita\\nmestre do Safari!\\pGuia: Espero que volte e nos mostre\\naquela ótima técnica."
+  },
+  "gTVSafariFanClubText05": {
+    "en": "GUIDE: No one seems to be doing\\nvery well.\\p{STR_VAR_1} had it especially bad.\\pWhy, before, the TRAINER only\\nmanaged to catch {STR_VAR_2} POKéMON.",
+    "pt": "Guia: Parece que ninguém está indo\\nmuito bem.\\pPara {STR_VAR_1}, foi especialmente\\nruim.\\pOra, há pouco, só conseguiu capturar\\n{STR_VAR_2} Pokémon."
+  },
+  "gTVSafariFanClubText06": {
+    "en": "GUIDE: No one seems to be doing\\nvery well.\\p{STR_VAR_1} had it especially bad.\\pWhy, before, the TRAINER didn't\\ncatch one POKéMON. Not a one!",
+    "pt": "Guia: Parece que ninguém está indo\\nmuito bem.\\pPara {STR_VAR_1}, foi especialmente\\nruim.\\pOra, há pouco, não capturou um\\nPokémon sequer. Nem unzinho!"
+  },
+  "gTVSafariFanClubText07": {
+    "en": "The TRAINER does use {POKEBLOCK}S.\\nUsed {STR_VAR_2} that time, I think.\\pBut, boy, I wish the TRAINER would\\nget a bit better at this.",
+    "pt": "E até usa {POKEBLOCK}s.\\nAcho que usou {STR_VAR_2} daquela vez.\\pMas, puxa, eu queria que melhorasse\\num pouco nisso."
+  },
+  "gTVSafariFanClubText08": {
+    "en": "I think the TRAINER would have better\\nluck using {POKEBLOCK}S, which weren't\\lused at all that time.",
+    "pt": "Acho que teria mais sorte usando {POKEBLOCK}s,\\nporque não usou nenhum daquela vez."
+  },
+  "gTVSafariFanClubText09": {
+    "en": "REPORTER: Is that right, then?\\pSounds like our mate {STR_VAR_1}\\nneeds more SAFARI seasoning.\\pGUIDE: I hope the TRAINER visits\\nover and over to get the hang of it.",
+    "pt": "Repórter: Ah, é mesmo?\\pParece que {STR_VAR_1} precisa de mais\\nexperiência de Safari.\\pGuia: Espero que volte muitas vezes\\naté pegar o jeito."
+  },
+  "gTVSafariFanClubText10": {
+    "en": "REPORTER: Quite right, it is!\\nFacing up to challenges is important!\\pViewers, come on down to the SAFARI\\nand make the challenge yourself!\\pUntil next time, cheerio!",
+    "pt": "Repórter: É isso mesmo!\\nEncarar desafios é importante!\\pTelespectadores, venham ao Safari e\\nencarem o desafio vocês mesmos!\\pAté a próxima, tchauzinho!"
+  },
+  "ContestLiveUpdates_Text_Intro": {
+    "en": "“POKéMON CONTEST LIVE UPDATES!”\\pMC: Thanks for joining us!\\pWe're live from the just-ended\\n{STR_VAR_1} site.\\pThe hall is still filled with\\nan audience unwilling to leave.\\pSpectator: {STR_VAR_2}!\\pSpectator: {STR_VAR_3}!\\pMC: As you've just heard, the CONTEST\\nwas won by the POKéMON {STR_VAR_2}\\lof {STR_VAR_3}.\\pSpectator: {STR_VAR_2}!\\nYou're the best!\\pSpectator: {STR_VAR_3}!\\nWay to go!\\pMC: Let's hear what the fans have\\nto say about this CONTEST.",
+    "pt": "\"Concurso Pokémon ao Vivo!\"\\pApresentador: Obrigado pela\\ncompanhia!\\pEstamos ao vivo do local onde acabou\\nde terminar o {STR_VAR_1}.\\pO salão ainda está cheio, com uma\\nplateia que não quer ir embora.\\pEspectador: {STR_VAR_2}!\\pEspectador: {STR_VAR_3}!\\pApresentador: Como vocês acabaram de\\nouvir, quem venceu o Concurso foi o\\lPokémon {STR_VAR_2}, de {STR_VAR_3}.\\pEspectador: {STR_VAR_2}!\\nVocê é o melhor!\\pEspectador: {STR_VAR_3}!\\nMandou bem!\\pApresentador: Vamos ouvir o que os\\nfãs têm a dizer sobre este Concurso."
+  },
+  "ContestLiveUpdates_Text_WonBothRounds": {
+    "en": "Spectator: The {STR_VAR_2} was tops in\\nboth primary and secondary judging!\\pThat {STR_VAR_2} will keep winning!",
+    "pt": "Espectador: O {STR_VAR_2} foi o melhor\\ntanto na primeira quanto na segunda\\lavaliação!\\pEsse {STR_VAR_2} vai continuar\\nvencendo!"
+  },
+  "ContestLiveUpdates_Text_BetterRound2": {
+    "en": "Spectator: The {STR_VAR_2} didn't do\\nwell in the primary judging, but it\\lcleaned up in the secondary judging!\\pIt was a miraculous comeback\\nfor that {STR_VAR_2}. Yippee!",
+    "pt": "Espectador: O {STR_VAR_2} não foi bem\\nna primeira avaliação, mas arrasou\\lna segunda!\\pFoi uma virada milagrosa desse\\n{STR_VAR_2}. Oba!"
+  },
+  "ContestLiveUpdates_Text_EqualRounds": {
+    "en": "Spectator: The {STR_VAR_2} remained\\nconsistent throughout both primary\\land secondary judging.\\p{STR_VAR_3} and the {STR_VAR_2},\\nthey're no ordinary combo!",
+    "pt": "Espectador: O {STR_VAR_2} se manteve\\nconstante na primeira e na segunda\\lavaliação.\\p{STR_VAR_3} e o {STR_VAR_2} não são uma\\ndupla qualquer!"
+  },
+  "ContestLiveUpdates_Text_BetterRound1": {
+    "en": "Spectator: In terms of being {STR_VAR_1},\\nthat {STR_VAR_2} was outstanding.\\pI hope it makes better appeals\\nnext time, though.",
+    "pt": "Espectador: Em matéria de {STR_VAR_1},\\nesse {STR_VAR_2} foi fora de série.\\pMas espero que ele faça\\napresentações melhores da próxima\\lvez."
+  },
+  "ContestLiveUpdates_Text_GotNervous": {
+    "en": "Spectator: When the {STR_VAR_2} got\\nnervous, I couldn't stop myself from\\lshouting encouragement.\\pI'd like to say this to that\\n{STR_VAR_2}, “Congratulations!”",
+    "pt": "Espectador: Quando o {STR_VAR_2} ficou\\nnervoso, não consegui deixar de\\lgritar para dar uma força.\\pQuero dizer a esse {STR_VAR_2}:\\n\"Parabéns!\""
+  },
+  "ContestLiveUpdates_Text_StartledFoes": {
+    "en": "Spectator: That {STR_VAR_2}'s appeal\\nstartled even me!\\p{STR_VAR_2}, you were awesome!",
+    "pt": "Espectador: A apresentação desse\\n{STR_VAR_2} assustou até a mim!\\p{STR_VAR_2}, você foi demais!"
+  },
+  "ContestLiveUpdates_Text_UsedCombo": {
+    "en": "Spectator: That {STR_VAR_2}'s combo\\nappeal was stunning!\\pIt's shaken me to the core!",
+    "pt": "Espectador: A combinação de\\napresentações desse {STR_VAR_2} foi\\ldeslumbrante!\\pMexeu comigo até o fundo da alma!"
+  },
+  "ContestLiveUpdates_Text_ExcitingAppeal": {
+    "en": "Spectator: The winning {STR_VAR_2}'s\\nappeal got my heart pounding!",
+    "pt": "Espectador: A apresentação do\\nvencedor, {STR_VAR_2}, fez o meu\\lcoração disparar!"
+  },
+  "ContestLiveUpdates_Text_WasCool": {
+    "en": "{STR_VAR_2}!\\nYou were cool!",
+    "pt": "{STR_VAR_2}!\\nVocê foi estiloso!"
+  },
+  "ContestLiveUpdates_Text_WasBeautiful": {
+    "en": "{STR_VAR_2}!\\nYou were beautiful!",
+    "pt": "{STR_VAR_2}!\\nVocê estava lindo!"
+  },
+  "ContestLiveUpdates_Text_WasCute": {
+    "en": "{STR_VAR_2}!\\nYou were cute!",
+    "pt": "{STR_VAR_2}!\\nVocê foi fofo!"
+  },
+  "ContestLiveUpdates_Text_WasSmart": {
+    "en": "{STR_VAR_2}!\\nYou were smart!",
+    "pt": "{STR_VAR_2}!\\nVocê foi inteligente!"
+  },
+  "ContestLiveUpdates_Text_WasTough": {
+    "en": "{STR_VAR_2}!\\nYou were tough!",
+    "pt": "{STR_VAR_2}!\\nVocê foi forte!"
+  },
+  "ContestLiveUpdates_Text_VeryExcitingAppeal": {
+    "en": "Spectator: The winning {STR_VAR_2}'s\\nappeal still has my heart pounding!",
+    "pt": "Espectador: A apresentação do\\nvencedor, {STR_VAR_2}, ainda faz o meu\\lcoração bater forte!"
+  },
+  "ContestLiveUpdates_Text_VeryCool": {
+    "en": "{STR_VAR_2}!\\nYou're the last word in cool!",
+    "pt": "{STR_VAR_2}!\\nVocê é o máximo do estilo!"
+  },
+  "ContestLiveUpdates_Text_VeryBeautiful": {
+    "en": "{STR_VAR_2}!\\nYou're the most beautiful!",
+    "pt": "{STR_VAR_2}!\\nVocê é o mais lindo!"
+  },
+  "ContestLiveUpdates_Text_VeryCute": {
+    "en": "{STR_VAR_2}!\\nYou're simply the cutest!",
+    "pt": "{STR_VAR_2}!\\nVocê é simplesmente o mais fofo!"
+  },
+  "ContestLiveUpdates_Text_VerySmart": {
+    "en": "{STR_VAR_2}!\\nYou're the smartest among the smart!",
+    "pt": "{STR_VAR_2}!\\nVocê é o mais inteligente dos\\linteligentes!"
+  },
+  "ContestLiveUpdates_Text_VeryTough": {
+    "en": "{STR_VAR_2}!\\nYou're the toughest of the tough!",
+    "pt": "{STR_VAR_2}!\\nVocê é o mais forte dos fortes!"
+  },
+  "ContestLiveUpdates_Text_TookBreak": {
+    "en": "Spectator: Even when the {STR_VAR_2}\\ntook a break from making appeals,\\lI couldn't take my eyes off it.\\pI'm captivated by that {STR_VAR_2}.",
+    "pt": "Espectador: Mesmo quando o {STR_VAR_2}\\nfez uma pausa nas apresentações, eu\\lnão conseguia tirar os olhos dele.\\pEsse {STR_VAR_2} me cativou."
+  },
+  "ContestLiveUpdates_Text_GotStartled": {
+    "en": "Spectator: When the {STR_VAR_2} was\\nstartled by another POKéMON's appeal,\\lI was close to tears.\\p{STR_VAR_2}, you were resilient!\\nWay to go!",
+    "pt": "Espectador: Quando o {STR_VAR_2} se\\nassustou com a apresentação de outro\\lPokémon, eu quase chorei.\\p{STR_VAR_2}, você aguentou firme!\\nMandou bem!"
+  },
+  "ContestLiveUpdates_Text_MoveWonderful": {
+    "en": "Spectator: Oh…\\nThat {STR_VAR_2}'s {STR_VAR_3}!\\l{STR_VAR_2}'s {STR_VAR_3}!\\l{STR_VAR_2}'s {STR_VAR_3}!\\lHow could it be so wonderful?",
+    "pt": "Espectador: Oh…\\nO {STR_VAR_3} desse {STR_VAR_2}!\\l{STR_VAR_3} de {STR_VAR_2}!\\l{STR_VAR_3} de {STR_VAR_2}!\\lComo pode ser tão maravilhoso?"
+  },
+  "ContestLiveUpdates_Text_TalkAboutAnotherMon": {
+    "en": "MC: Well, there you have it. This place\\nis full of the {STR_VAR_1}'s fans!\\pI should also mention that another\\nPOKéMON, {STR_VAR_2}'s {STR_VAR_3}, \\lcaught my eye.\\p{STR_VAR_2}'s {STR_VAR_3}…",
+    "pt": "Apresentador: Bom, é isso aí. Este\\nlugar está cheio de fãs de {STR_VAR_1}!\\pTambém devo mencionar que outro\\nPokémon, {STR_VAR_3}, de {STR_VAR_2}, me\\lchamou a atenção.\\p{STR_VAR_3}, de {STR_VAR_2}…"
+  },
+  "ContestLiveUpdates_Text_FailedToAppeal": {
+    "en": "It failed to make a single appeal during\\nsecondary judging out of nervousness.\\pNext time, I would like to see this\\n{STR_VAR_1} make even one appeal.",
+    "pt": "De tão nervoso, não conseguiu fazer\\nnenhuma apresentação na segunda\\lavaliação.\\pDa próxima vez, eu gostaria de ver\\neste {STR_VAR_1} fazer ao menos uma\\lapresentação."
+  },
+  "ContestLiveUpdates_Text_LastInBothRounds": {
+    "en": "It came dead last in both primary\\nand secondary judging.\\pI hope that {STR_VAR_1} will retrain this\\n{STR_VAR_2} and erase the shame of\\lthis undisputed last-place finish.",
+    "pt": "Ficou em último lugar tanto na\\nprimeira quanto na segunda\\lavaliação.\\pEspero que {STR_VAR_1} volte a treinar\\neste {STR_VAR_2} e apague a vergonha\\ldesse último lugar indiscutível."
+  },
+  "ContestLiveUpdates_Text_NotExcitingEnough": {
+    "en": "It failed to take advantage of\\nthe audience's excitement and make\\lan appropriate appeal.\\pWe hope {STR_VAR_1} will learn how to get\\na feel for the audience and whip their\\lexcitement to a fever pitch next time.",
+    "pt": "Não aproveitou a empolgação da\\nplateia para fazer uma apresentação\\là altura.\\pEsperamos que {STR_VAR_1} aprenda a\\nsentir a plateia e leve a empolgação\\lao delírio da próxima vez."
+  },
+  "ContestLiveUpdates_Text_LostAfterWinningRound1": {
+    "en": "While finishing first in the primary\\njudging, its appeals in the secondary\\ljudging failed to click.\\pIt suffered a humiliating come-from-\\nbehind loss.\\pI'm sure {STR_VAR_1} is studying how to\\nmake more effective appeals now.",
+    "pt": "Ficou em primeiro na primeira\\navaliação, mas as suas apresentações\\lna segunda não agradaram.\\pSofreu uma virada humilhante.\\pTenho certeza de que {STR_VAR_1} está\\nestudando agora como fazer\\lapresentações mais eficazes."
+  },
+  "ContestLiveUpdates_Text_NeverExciting": {
+    "en": "The audience never got excited by its\\nappeals during the secondary judging.\\pWe hope it will stop worrying about\\nother POKéMON and learn to pitch\\lits appeals to the audience more.",
+    "pt": "A plateia nunca se empolgou com as\\nsuas apresentações na segunda\\lavaliação.\\pEsperamos que ele pare de se\\npreocupar com os outros Pokémon e\\laprenda a se apresentar mais para a\\lplateia."
+  },
+  "ContestLiveUpdates_Text_LostBySmallMargin": {
+    "en": "It lost to {STR_VAR_1}'s {STR_VAR_2}\\nby only a small margin.\\pIt must be heartbreaking to come\\nso close to victory only to fail.\\pI wouldn't be surprised if {STR_VAR_3}\\nwere weeping over this outcome.",
+    "pt": "Perdeu para {STR_VAR_2}, de {STR_VAR_1},\\npor uma diferença mínima.\\pDeve ser de partir o coração chegar\\ntão perto da vitória e falhar.\\pEu não me surpreenderia se {STR_VAR_3}\\nestivesse chorando com esse\\lresultado."
+  },
+  "ContestLiveUpdates_Text_RepeatedAppeals": {
+    "en": "It disappointed the JUDGE by\\nrepeating the same appeals.\\pIt's an unforgivable error in any\\nCONTEST, and the POKéMON paid.\\p{STR_VAR_1} should feel guilty for\\nthis sorry showing.",
+    "pt": "Decepcionou o juiz ao repetir as\\nmesmas apresentações.\\pÉ um erro imperdoável em qualquer\\nConcurso, e o Pokémon pagou por\\lisso.\\p{STR_VAR_1} devia sentir culpa por esse\\ntriste espetáculo."
+  },
+  "ContestLiveUpdates_Text_ValiantEffortButLost": {
+    "en": "{STR_VAR_1} turned in a valiant effort,\\nbut…\\pIt was all for naught, finishing last.\\p{STR_VAR_1} should learn from this loss\\nand put the knowledge to good use.",
+    "pt": "{STR_VAR_1} fez um esforço valente,\\nmas…\\pFoi tudo em vão: terminou em último.\\p{STR_VAR_1} devia aprender com essa\\nderrota e fazer bom uso da lição."
+  },
+  "ContestLiveUpdates_Text_Outro": {
+    "en": "I'd like to end this program with our\\nusual farewell to the winners.\\pThis time, it's {STR_VAR_1} and\\nthe {STR_VAR_2}!\\pMC: Is everyone ready?\\nAll together now!\\pAudience: {STR_VAR_1}! {STR_VAR_2}!\\nCongratulations!\\lYou're the CONTEST winner!",
+    "pt": "Quero encerrar este programa com a\\nnossa despedida de sempre aos\\lvencedores.\\pDesta vez, são {STR_VAR_1} e o\\n{STR_VAR_2}!\\pApresentador: Todos prontos?\\nTodos juntos!\\pPlateia: {STR_VAR_1}! {STR_VAR_2}!\\nParabéns!\\lO Concurso é de vocês!"
+  },
+  "gTVPokemonBattleUpdateText00": {
+    "en": "“POKéMON BATTLE UPDATE!”\\pBringing you the results of POKéMON\\nbattles as they come in!",
+    "pt": "\"Boletim das Batalhas Pokémon!\"\\pTrazendo os resultados das batalhas\\nPokémon assim que eles chegam!"
+  },
+  "gTVPokemonBattleUpdateText01": {
+    "en": "The TRAINERS {STR_VAR_1} and\\n{STR_VAR_2} faced each other in\\la {STR_VAR_3} BATTLE.\\pThis match ended in victory for\\n{STR_VAR_1}!",
+    "pt": "Os Treinadores {STR_VAR_1} e {STR_VAR_2}\\nse enfrentaram numa Batalha\\l{STR_VAR_3}.\\pA luta terminou com a vitória de\\n{STR_VAR_1}!"
+  },
+  "gTVPokemonBattleUpdateText02": {
+    "en": "In the battle, {STR_VAR_1}'s\\n{STR_VAR_2} was a formidable force\\lusing {STR_VAR_3}!",
+    "pt": "Na batalha, {STR_VAR_2}, de {STR_VAR_1},\\nfoi uma força formidável usando\\l{STR_VAR_3}!"
+  },
+  "gTVPokemonBattleUpdateText03": {
+    "en": "{STR_VAR_1}'s {STR_VAR_2} had a weak\\nshowing that really hurt.",
+    "pt": "{STR_VAR_2}, de {STR_VAR_1}, teve um\\ndesempenho fraco, que pesou muito."
+  },
+  "gTVPokemonBattleUpdateText04": {
+    "en": "Congratulations on your victory,\\n{STR_VAR_1}!\\pAnd for the defeated {STR_VAR_2},\\nwe hope for a better result next time!\\pThis concludes this episode of\\n“POKéMON BATTLE UPDATE!”",
+    "pt": "Parabéns pela vitória, {STR_VAR_1}!\\pE, para {STR_VAR_2}, que perdeu,\\nesperamos um resultado melhor da\\lpróxima vez!\\pAqui termina mais um \"Boletim das\\nBatalhas Pokémon!\""
+  },
+  "gTVPokemonBattleUpdateText05": {
+    "en": "The teams of TRAINERS {STR_VAR_1} and\\n{STR_VAR_2} met in a MULTI BATTLE.\\pThis match ended in victory for\\n{STR_VAR_1}'s team.",
+    "pt": "As equipes dos Treinadores {STR_VAR_1}\\ne {STR_VAR_2} se encontraram numa\\lBatalha Multi.\\pA luta terminou com a vitória da\\nequipe de {STR_VAR_1}."
+  },
+  "gTVPokemonBattleUpdateText06": {
+    "en": "In the battle, the {STR_VAR_2} on\\n{STR_VAR_1}'s team was a formidable\\lforce using {STR_VAR_3}.",
+    "pt": "Na batalha, {STR_VAR_2}, da equipe de\\n{STR_VAR_1}, foi uma força formidável\\lusando {STR_VAR_3}."
+  },
+  "gTVPokemonBattleUpdateText07": {
+    "en": "The weak showing by the {STR_VAR_3}\\non {STR_VAR_2}'s team really hurt.\\pCongratulations on your team's\\nvictory, {STR_VAR_1}!\\pAs for the defeated {STR_VAR_2}'s team,\\nwe hope for a better result next time!\\pThis concludes this episode of\\n“POKéMON BATTLE UPDATE!”",
+    "pt": "O desempenho fraco de {STR_VAR_3}, da\\nequipe de {STR_VAR_2}, pesou muito.\\pParabéns pela vitória da sua equipe,\\n{STR_VAR_1}!\\pE, para a equipe derrotada de\\n{STR_VAR_2}, esperamos um resultado\\lmelhor da próxima vez!\\pAqui termina mais um \"Boletim das\\nBatalhas Pokémon!\""
+  },
+  "GabbyAndTy_Text_GabbyPreFirstBattle": {
+    "en": "GABBY: Oh! We've just spotted a tough-\\nlooking TRAINER here of all places!\\pOkay, roll camera!\\nLet's get this interview.",
+    "pt": "Gabby: Ah! Acabamos de avistar um\\nTreinador com cara de forte justo\\laqui!\\pCerto, pode gravar! Vamos fazer essa\\nentrevista."
+  },
+  "GabbyAndTy_Text_GabbyIntro": {
+    "en": "GABBY: Oh! You're {PLAYER}! Hi!\\nDo you remember us from last time?\\pCan you show us how much stronger\\nyou've become? Okay, cue interview!",
+    "pt": "Gabby: Oh! Você é {PLAYER}! Oi!\\nLembra da gente da última vez?\\pPode nos mostrar o quanto você ficou\\nmais forte? Certo, começa a\\lentrevista!"
+  },
+  "GabbyAndTy_Text_GabbyDefeatFirstTime": {
+    "en": "GABBY: My eyes didn't lie!\\nI did discover an astonishing TRAINER!",
+    "pt": "Gabby: Meus olhos não mentiram!\\nDescobri mesmo um Treinador\\limpressionante!"
+  },
+  "GabbyAndTy_Text_WhoAreYouInterview": {
+    "en": "GABBY: Awesome! Awesome!\\nWho are you?!\\pI knew we were onto something wild\\nwhen we spotted you!\\pOh, please let me explain. We travel\\naround everywhere interviewing all\\lsorts of TRAINERS.\\pSo, would you give us a bit of your time\\nfor an interview?",
+    "pt": "Gabby: Que demais! Que demais!\\nQuem é você?!\\pEu sabia que tínhamos achado algo\\nincrível quando vimos você!\\pOh, deixe-me explicar. Nós viajamos\\npor toda parte entrevistando todo\\ltipo de Treinador.\\pEntão, você nos daria um pouquinho\\ndo seu tempo para uma entrevista?"
+  },
+  "GabbyAndTy_Text_QuoteFromLastInterview": {
+    "en": "GABBY: “{STR_VAR_1}!”\\pRemember? That's the quote you gave\\nus as the battle clincher last time.\\pI never, ever forget stuff like that!",
+    "pt": "Gabby: \"{STR_VAR_1}!\"\\pLembra? Foi essa a frase que você\\nnos deu para fechar a batalha da\\lúltima vez.\\pEu nunca, nunca me esqueço dessas\\ncoisas!"
+  },
+  "GabbyAndTy_Text_YouStompedUsInterviewAgain": {
+    "en": "The last time we battled, you stomped\\nus before we could brace ourselves…\\pAnyway, what do you think?\\nDo you want to be interviewed again?",
+    "pt": "Na nossa última batalha, você nos\\nesmagou antes que a gente pudesse se\\lpreparar…\\pEnfim, o que acha?\\nQuer dar outra entrevista?"
+  },
+  "GabbyAndTy_Text_YouThrewABallAtUsInterviewAgain": {
+    "en": "The last time we battled, didn't you\\nthrow a POKé BALL at us?\\pWe were shocked! So we told everyone,\\njust everyone, about it!\\pAnyway, what do you think?\\nDo you want to be interviewed again?",
+    "pt": "Na nossa última batalha, você não\\njogou uma Poké Ball na gente?\\pFicamos chocados! Então contamos\\npara todo mundo, para todo mundo\\lmesmo!\\pEnfim, o que acha?\\nQuer dar outra entrevista?"
+  },
+  "GabbyAndTy_Text_CleverItemSkillsInterviewAgain": {
+    "en": "The last time we battled, your item\\nskills cleverly did us in.\\pAnyway, what do you think?\\nDo you want to be interviewed again?",
+    "pt": "Na nossa última batalha, a sua\\nesperteza com os itens acabou com a\\lgente.\\pEnfim, o que acha?\\nQuer dar outra entrevista?"
+  },
+  "GabbyAndTy_Text_WeLookedRespectableInterviewAgain": {
+    "en": "The last time we battled, we managed\\nto look respectable.\\pAnyway, what do you think?\\nDo you want to be interviewed again?",
+    "pt": "Na nossa última batalha, nós\\nconseguimos não fazer feio.\\pEnfim, o que acha?\\nQuer dar outra entrevista?"
+  },
+  "GabbyAndTy_Text_InterviewAgain": {
+    "en": "Anyway, what do you think?\\nDo you want to be interviewed again?",
+    "pt": "Enfim, o que acha?\\nQuer dar outra entrevista?"
+  },
+  "GabbyAndTy_Text_DescribeYourFeelings": {
+    "en": "You will?\\nThank you!\\pOkay, I need you to describe your\\nfeelings about our battle, but it\\lhas to be short and sweet. Go!",
+    "pt": "Aceita?\\nObrigada!\\pCerto, preciso que você descreva o\\nque sentiu na nossa batalha, mas tem\\lque ser curtinho. Vai!"
+  },
+  "GabbyAndTy_Text_PerfectWellBeSeeingYou": {
+    "en": "GABBY: Mmm, yeah!\\nThat's the perfect clincher!\\pI get the feeling that this will make\\na great TV show.\\pThere's a chance that they'll air this\\non TV, so make sure to look for us!\\pOkay!\\nWe'll be seeing you!",
+    "pt": "Gabby: Mmm, isso!\\nÉ a frase perfeita para fechar!\\pTenho a sensação de que isto vai dar\\num ótimo programa de TV.\\pPode ser que passem isto na TV,\\nentão não deixe de nos procurar!\\pCerto!\\nA gente se vê!"
+  },
+  "GabbyAndTy_Text_DontGiveUpKeepingEyeOut": {
+    "en": "GABBY: Oh…\\pOkay, but don't give up!\\nWe'll be keeping an eye out for you!",
+    "pt": "Gabby: Oh…\\pTá bom, mas não desista!\\nVamos ficar de olho em você!"
+  },
+  "GabbyAndTy_Text_KeepingAnEyeOutForYou": {
+    "en": "GABBY: We'll be keeping an eye out\\nfor you!",
+    "pt": "Gabby: Vamos ficar de olho em você!"
+  },
+  "GabbyAndTy_Text_GabbyNotEnoughMons": {
+    "en": "GABBY: Is there a strong TRAINER\\nanywhere with a lot of POKéMON?",
+    "pt": "Gabby: Será que existe algum\\nTreinador forte por aí com muitos\\lPokémon?"
+  },
+  "GabbyAndTy_Text_GiveUsAnInterviewThisTime": {
+    "en": "GABBY: Wow, you are something!\\pYou've gotten a lot stronger--a lot--\\nsince we last battled.\\pWe were right about you when we\\nspotted you as a hot TRAINER.\\pSo, anyway, what do you think?\\nAre you willing to give us an interview\\lthis time?",
+    "pt": "Gabby: Uau, você é demais!\\pVocê ficou muito, mas muito mais\\nforte desde a nossa última batalha.\\pA gente estava certo quando viu em\\nvocê um Treinador de futuro.\\pEntão, enfim, o que acha?\\nTopa dar uma entrevista para nós\\ldesta vez?"
+  },
+  "GabbyAndTy_Text_GabbyDefeat": {
+    "en": "GABBY: That was an intense battle!\\nDid you get all that on camera?",
+    "pt": "Gabby: Que batalha intensa! Você\\ngravou tudo isso?"
+  },
+  "GabbyAndTy_Text_TyPreFirstBattle": {
+    "en": "TY: Hey, lookie here! A tough-looking\\nTRAINER here, of all places!\\lCamera's rolling!",
+    "pt": "Ty: Ei, olha só! Um Treinador com\\ncara de durão, logo aqui!\\lCâmera rodando!"
+  },
+  "GabbyAndTy_Text_TyIntro": {
+    "en": "TY: Hey, lookie here!\\nI remember you!\\pI'll get this battle all on this\\nhere camera!",
+    "pt": "Ty: Ei, olha só!\\nEu me lembro de você!\\pVou gravar esta batalha todinha\\nnesta câmera aqui!"
+  },
+  "GabbyAndTy_Text_TyPostBattle": {
+    "en": "TY: You're a natural!\\nGot me some prime footage right here!",
+    "pt": "Ty: Você nasceu para isso!\\nConsegui umas imagens de primeira\\laqui!"
+  },
+  "GabbyAndTy_Text_TyNotEnoughMons": {
+    "en": "TY: Do you only have the one POKéMON\\nand that's it?\\pIf you had more POKéMON, it'd make for\\nbetter footage, but…",
+    "pt": "Ty: Você só tem esse Pokémon e mais\\nnenhum?\\pSe você tivesse mais Pokémon, daria\\numas imagens melhores, mas…"
+  },
+  "GabbyAndTy_Text_TyDefeatFirstTime": {
+    "en": "TY: Yep, we sure spotted a hot TRAINER.\\nThis is a huge scoop for us!",
+    "pt": "Ty: É, nós achamos mesmo um\\nTreinador de futuro.\\lÉ um furo e tanto para nós!"
+  },
+  "GabbyAndTy_Text_TyDefeat": {
+    "en": "TY: Yep, I got it all.\\nThat whole battle's on camera.",
+    "pt": "Ty: É, gravei tudo.\\nA batalha inteira está na câmera."
+  },
+  "gTVInSearchOfTrainersText00": {
+    "en": "IN SEARCH OF TRAINERS…\\pGABBY: Hi! Today I'm visiting an area\\nnear {STR_VAR_1}.\\pWe're trying to spot some up-and-\\ncoming new talent in the field.\\pToday, we turned our lens on the\\nTRAINER {PLAYER}.\\pThere's something about this TRAINER\\nthat piqued our interest.",
+    "pt": "À Procura de Treinadores…\\pGabby: Oi! Hoje estou visitando uma\\nárea perto de {STR_VAR_1}.\\pEstamos tentando achar novos\\ntalentos em ascensão.\\pHoje, a nossa lente se voltou para\\n{PLAYER}.\\pHá algo neste Treinador que\\ndespertou o nosso interesse."
+  },
+  "gTVInSearchOfTrainersText01": {
+    "en": "We've battled {PLAYER} before, but we\\ncan attest that the TRAINER has most\\ldefinitely improved from before.\\pI knew we were onto someone special\\nwhen we spotted this TRAINER!",
+    "pt": "Já batalhamos com {PLAYER} antes, mas\\npodemos garantir que, com toda a\\lcerteza, ficou bem mais forte.\\pEu sabia que tínhamos achado alguém\\nespecial quando vimos este\\lTreinador!"
+  },
+  "gTVInSearchOfTrainersText02": {
+    "en": "The best way to determine how strong\\na TRAINER is…\\pWell, the fastest way is to battle.\\nAnd so we began our investigation!\\p… …\\pThat's how we ended up in battle\\nwith {PLAYER}.\\pIn a dominating performance, we were\\nflattened, rolled up, and tossed aside!\\p{PLAYER} is ruthlessly strong…\\pHere's our impressions after having\\nbattled our featured TRAINER.",
+    "pt": "A melhor forma de saber a força de\\num Treinador é…\\pBom, a forma mais rápida é batalhar.\\nE assim começou a nossa\\linvestigação!\\p… …\\pFoi assim que acabamos batalhando\\ncom {PLAYER}.\\pNum desempenho dominador, fomos\\namassados, enrolados e jogados fora!\\pA força de {PLAYER} é impiedosa…\\pAqui estão as nossas impressões\\ndepois de batalhar com o Treinador\\lem destaque."
+  },
+  "gTVInSearchOfTrainersText03": {
+    "en": "The combination of {STR_VAR_1} and\\n{STR_VAR_3} was divine!\\pThe sight of them--{STR_VAR_1} and\\n{STR_VAR_3}--selflessly supporting\\leach other in the thick of battle…\\pIt was a marvelous sight to behold!\\p{STR_VAR_2} was the move the TRAINER\\nused last in our battle.\\pThe move {STR_VAR_2} is {STR_VAR_1}\\nand {STR_VAR_3}'s sign of friendship!",
+    "pt": "A combinação de {STR_VAR_1} e {STR_VAR_3}\\nfoi divina!\\pVer {STR_VAR_1} e {STR_VAR_3} se apoiando\\nsem egoísmo no calor da batalha…\\pFoi uma cena maravilhosa!\\p{STR_VAR_2} foi o último golpe que o\\nTreinador usou na nossa batalha.\\pO golpe {STR_VAR_2} é o sinal da\\namizade de {STR_VAR_1} e {STR_VAR_3}!"
+  },
+  "gTVInSearchOfTrainersText04": {
+    "en": "…I lost confidence in myself as\\na result of our encounter.\\pWe were beaten before we could launch\\na single attack.\\lOhhh… Snivel…\\pIn spite of that, {PLAYER}'s battles\\nare worth seeing.\\pI recommend confident TRAINERS to\\nchallenge {PLAYER}.",
+    "pt": "…Perdi a confiança em mim mesma por\\ncausa do nosso encontro.\\pFomos derrotados antes de conseguir\\nlançar um único ataque.\\lOhhh… Snif…\\pApesar disso, vale a pena ver as\\nbatalhas de {PLAYER}.\\pRecomendo que Treinadores confiantes\\ndesafiem {PLAYER}."
+  },
+  "gTVInSearchOfTrainersText05": {
+    "en": "There's only one thing to be said.\\nDon't you dare throw a POKé BALL during\\la TRAINER battle!\\p{PLAYER} is certainly strong, but has\\nno clue about the basic rules.\\pTo our TV audience, I have a request.\\pIf you see {PLAYER}, please caution\\nthe TRAINER!",
+    "pt": "Só há uma coisa a dizer.\\nNem pense em jogar uma Poké Ball\\ldurante uma batalha de Treinador!\\p{PLAYER} tem muita força, com\\ncerteza, mas não faz ideia das\\lregras básicas.\\pTenho um pedido aos nossos\\ntelespectadores.\\pSe virem {PLAYER}, por favor, deem um\\npuxão de orelha!"
+  },
+  "gTVInSearchOfTrainersText06": {
+    "en": "{PLAYER} is adept at reading the\\nopponent's actions.\\pThe timing of item usage was remarkably\\neffective!",
+    "pt": "{PLAYER} sabe ler bem as ações do\\noponente.\\pO momento em que usou os itens foi\\nnotavelmente eficaz!"
+  },
+  "gTVInSearchOfTrainersText07": {
+    "en": "Honestly speaking, I thought that\\nI might even be pretty good.\\pWhile we did end up losing, we did have\\na hotly contested battle.\\pBut if you're struggling against me,\\nyou have a ways to go, {PLAYER}!",
+    "pt": "Para ser sincera, achei que eu até\\npodia ser bem boa.\\pEmbora a gente tenha acabado\\nperdendo, foi uma batalha bem\\ldisputada.\\pMas, se você sofreu contra mim,\\nainda tem muito chão pela frente,\\l{PLAYER}!"
+  },
+  "gTVInSearchOfTrainersText08": {
+    "en": "After our battle, we asked {PLAYER} for\\na succinct summary.\\pThe TRAINER replied, “{STR_VAR_1}.”\\p{PLAYER}'s POKéMON {STR_VAR_2} and\\n{STR_VAR_3}…\\lAnd “{STR_VAR_1}”…\\pMmm! That's deep! There's deep\\nsignificance behind that quote!\\pIt's no surprise--a good TRAINER has\\ngood things to say.\\pThat's all for today!\\nSee you again on our next broadcast!",
+    "pt": "Depois da nossa batalha, pedimos a\\n{PLAYER} um breve resumo.\\pO Treinador respondeu: \"{STR_VAR_1}.\"\\pOs Pokémon {STR_VAR_2} e {STR_VAR_3}, de\\n{PLAYER}…\\lE \"{STR_VAR_1}\"…\\pMmm! Que profundo! Há um significado\\nprofundo por trás dessa frase!\\pNão é surpresa: um bom Treinador tem\\ncoisas boas a dizer.\\pPor hoje é só!\\nAté o próximo programa!"
+  },
+  "ContestLadyShow_Text_Intro": {
+    "en": "“POKéMON CONTEST LIVE UPDATES!”\\pMC: Sorry to interrupt the regular\\nprogramming, and thanks for joining us!\\pWe bring you this live from\\nthe scene of a just-completed\\l{STR_VAR_1}!\\pSpectators: ?!!!!\\pMC: Oh! It looks like the CONTEST\\nparticipants are headed this way!\\pI'll try to get an impromptu interview\\nfor you folks at home!\\pSpectators: ?!!!!\\n?!!!!",
+    "pt": "\"Concurso Pokémon ao Vivo!\"\\pApresentador: Desculpem interromper\\na programação normal, e obrigado\\lpela companhia!\\pTrazemos isto ao vivo do local onde\\nacabou de terminar um {STR_VAR_1}!\\pEspectadores: ?!!!!\\pApresentador: Oh! Parece que os\\nparticipantes do Concurso estão\\lvindo para cá!\\pVou tentar conseguir uma entrevista\\nde improviso para vocês aí em casa!\\pEspectadores: ?!!!!\\n?!!!!"
+  },
+  "ContestLadyShow_Text_Won": {
+    "en": "MC: Excuse me!\\nThanks for joining us on live TV!\\pMay I congratulate you on your win?\\pWhat was the key factor in today's\\nstunning victory?\\pBEAUTY: We gave it our best effort\\ntoday, my {STR_VAR_2} and I!\\pBut I'm sure we wouldn't have made it\\nif it weren't for all the help we\\lreceived leading up to the CONTEST!\\pMC: Do you have a special someone\\nwith whom you'd like to share your joy?\\lLet's hear it live!\\pBEAUTY: Hey, out there!\\p{STR_VAR_3}! Are you watching?\\nWe did it!\\lThank you!",
+    "pt": "Apresentador: Com licença!\\nObrigado por falar conosco ao vivo\\lna TV!\\pPosso lhe dar os parabéns pela\\nvitória?\\pQual foi a chave dessa vitória\\ndeslumbrante de hoje?\\pBeldade: Demos o melhor de nós hoje,\\no meu {STR_VAR_2} e eu!\\pMas tenho certeza de que não\\nteríamos conseguido sem toda a ajuda\\lque recebemos até o Concurso!\\pApresentador: Há alguém especial com\\nquem você gostaria de dividir a sua\\lalegria?\\lPode falar, ao vivo!\\pBeldade: Ei, você aí!\\p{STR_VAR_3}! Está assistindo?\\nNós conseguimos!\\lObrigada!"
+  },
+  "ContestLadyShow_Text_Lost": {
+    "en": "MC: Excuse me!\\nThanks for joining us on live TV!\\pYou must be disappointed by that turn\\nof events. Do you have any comments?\\pBEAUTY: It's heartbreaking…\\nMy {STR_VAR_2} and I, we did our best…\\pBut I feel like I've let down everyone\\nwho has supported us through this.\\pMC: I hate to say it, but the POKéMON's\\ncoloration is a little wanting.\\pBEAUTY: {STR_VAR_3}, I'm so sorry…\\nI'll do better next time, I swear…\\l…Sniff… Waaaaah!\\pSpectators: See that?\\nThe poor girl!\\pMC: Uh… Uh-oh…\\pUh… That's all the time we have today!\\nThanks for tuning in!",
+    "pt": "Apresentador: Com licença!\\nObrigado por falar conosco ao vivo\\lna TV!\\pVocê deve estar decepcionada com\\nesse resultado. Quer comentar alguma\\lcoisa?\\pBeldade: É de partir o coração…\\nO meu {STR_VAR_2} e eu demos o melhor\\lde nós…\\pMas sinto que decepcionei todos os\\nque nos apoiaram até aqui.\\pApresentador: Detesto dizer isto,\\nmas a coloração do Pokémon deixa um\\lpouco a desejar.\\pBeldade: {STR_VAR_3}, me perdoe…\\nVou me sair melhor da próxima vez,\\leu juro…\\l…Snif… Buááááá!\\pEspectadores: Viram isso?\\nCoitada da moça!\\pApresentador: Ér… Ih…\\pÉr… O nosso tempo por hoje acabou!\\nObrigado pela audiência!"
+  },
+  "ContestLadyShow_Text_LostBadly": {
+    "en": "MC: Excuse me!\\nThanks for joining us on live TV!\\pHow did your CONTEST appearance go?\\pBEAUTY: Nothing went right…\\nFor some reason, my {STR_VAR_2}\\lcouldn't attract any popularity.\\pMC: I hate to say it, but the POKéMON's\\ncoloration is a little wanting.\\pBEAUTY: … … … … … …\\n…Sniff… Waaaaah!\\pSpectators: See that?\\nThe poor girl!\\pMC: Uh… Uh-oh…\\pUh… That's all the time we have today!\\nThanks for tuning in!",
+    "pt": "Apresentador: Com licença!\\nObrigado por falar conosco ao vivo\\lna TV!\\pComo foi a sua participação no\\nConcurso?\\pBeldade: Nada deu certo…\\nPor algum motivo, o meu {STR_VAR_2} não\\lconseguiu nenhuma popularidade.\\pApresentador: Detesto dizer isto,\\nmas a coloração do Pokémon deixa um\\lpouco a desejar.\\pBeldade: … … … … … …\\n…Snif… Buááááá!\\pEspectadores: Viram isso?\\nCoitada da moça!\\pApresentador: Ér… Ih…\\pÉr… O nosso tempo por hoje acabou!\\nObrigado pela audiência!"
+  }
+}

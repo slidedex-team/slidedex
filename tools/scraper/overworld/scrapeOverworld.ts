@@ -8,7 +8,7 @@ import { AssetWriter } from "../battle/assetWriter.js";
 import { compileCampaignScripts, writeCampaignScripts } from "./scripts.js";
 import { decodeIndexedPng, parseJascPalette, sliceTiles, type IndexedImage, type Palette, type RgbaImage } from "../battle/gba.js";
 import type { RegionId } from "../../../src/domain/games.js";
-import { behaviorEncounters, EMERALD_TILESET_ANIMS, enumValues, type TilesetAnim } from "./emerald.js";
+import { behaviorEncounters, EMERALD_CODE_METATILES, EMERALD_TILESET_ANIMS, enumValues, type TilesetAnim } from "./emerald.js";
 
 /**
  * Mapas da campanha: Kanto, as Sevii Islands (com o 2º andar dos Centros, o Cable Club) e as ilhas dos bilhetes
@@ -676,11 +676,13 @@ export async function scrapeOverworld(region: RegionId = "kanto"): Promise<Overw
   console.log("Scripts: " + Object.keys(compiled.scripts).length + " rótulos, " + Object.keys(compiled.texts).length + " textos; sem definição: " + compiled.missing.filter((name) => !name.startsWith("METATILE_")).join(", "));
 
   // setmetatile: cada bloco trocado pelos scripts do mapa, desenhado com o tileset do mapa
-  const CODE_METATILES: Record<string, string[]> = hoenn ? {} : { FourIsland_IcefallCave_1F: ["METATILE_SeafoamIslands_CrackedIce", "METATILE_SeafoamIslands_IceHole"] };
+  const CODE_METATILES: Record<string, string[]> = hoenn ? EMERALD_CODE_METATILES : { FourIsland_IcefallCave_1F: ["METATILE_SeafoamIslands_CrackedIce", "METATILE_SeafoamIslands_IceHole"] };
   const metatileLabels = await source.read("include/constants/metatile_labels.h");
   const metatileId = (name: string) => {
-    const match = new RegExp("#define " + name + "\\s+(0x[0-9a-fA-F]+|\\d+)").exec(metatileLabels);
-    return match ? Number(match[1]) : undefined;
+    // "NOME+8": o bloco da linha de baixo do tileset (METATILE_ROW_WIDTH), que o jogo não nomeia
+    const [label, below = "0"] = name.split("+");
+    const match = new RegExp("#define " + label + "\\s+(0x[0-9a-fA-F]+|\\d+)").exec(metatileLabels);
+    return match ? Number(match[1]) + Number(below) : undefined;
   };
   for (const map of Object.values(maps)) {
     const layout = layoutOf(JSON.parse(await source.read("data/maps/" + map.name + "/map.json")));

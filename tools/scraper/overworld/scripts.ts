@@ -183,8 +183,9 @@ export async function compileCampaignScripts(source: DecompSource, mapNames: str
   const used: CampaignScripts = { scripts: {}, texts: {}, next: {} };
   const missing = new Set<string>();
   const queue = [...roots];
-  // os scripts e textos que o código C do Emerald chama pelo nome (Match Call, TV, Battle Frontier, treinadores…)
-  if (emerald) for (const match of (await source.read("include/event_scripts.h")).matchAll(/^extern const u8 (\w+)\[\];/gm)) if (all.scripts[match[1]!] || all.texts[match[1]!] !== undefined) queue.push(match[1]!);
+  // o código C do Emerald chama centenas de scripts e textos pelo nome (Match Call, TV, Battle Frontier, treinadores, o
+  // EventScript_ResetAllMapFlags do jogo novo…): entram todos
+  if (emerald) queue.push(...Object.keys(all.scripts), ...Object.keys(all.texts));
   const seen = new Set<string>();
   while (queue.length) {
     const label = queue.pop()!;
