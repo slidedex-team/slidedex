@@ -18,6 +18,7 @@ import { EmojiRegistry } from "../../modules/emojis/EmojiRegistry.js";
 import { GameData } from "../../modules/gamedata/GameData.js";
 import { TrainerService } from "../../modules/trainers/TrainerService.js";
 import { battleButton } from "./battle.js";
+import { until } from "../../testing/until.js";
 
 const data = await GameData.load();
 
@@ -63,7 +64,7 @@ test("botão do golpe: o turno começa junto com a ampulheta, e a tela nova cheg
   const png = await sharp({ create: { width: 60, height: 40, channels: 4, background: "#3a7" } }).png().toBuffer();
   // o download da imagem atual só termina quando o turno já começou (antes, o turno esperava a ampulheta inteira)
   const download = async () => {
-    for (let wait = 0; wait < 200 && !events.includes("turno"); wait++) await sleep(10);
+    await until(() => events.includes("turno"));
     events.push("baixou");
     return png;
   };

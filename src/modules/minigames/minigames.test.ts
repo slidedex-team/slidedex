@@ -13,6 +13,7 @@ import { renderPokemonJump } from "../minigame-render/pokemonJump.js";
 import type { Container } from "../../core/container.js";
 import type { CampaignState } from "../campaign/state.js";
 import { newGame } from "../campaign/state.js";
+import { until } from "../../testing/until.js";
 
 const fixed = (value: number) => () => value;
 
@@ -297,7 +298,7 @@ test("reinício do bot: a sala volta do banco para a espera e a Berry usada volt
   await startIfReady(container, room);
   assert.equal(room.status, "countdown");
   assert.deepEqual([bags.r1["oran-berry"], bags.r2["pecha-berry"]], [0, 0]);
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await until(async () => (await store.get<{ status: string }>("minigame", room.id, 0))?.status === "countdown");
   // o processo morreu: a memória some, o banco fica
   const { forgetRoom } = await import("./MinigameService.js");
   forgetRoom(room);
