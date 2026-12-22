@@ -101,7 +101,7 @@ export function summaryMon(container: Container, owned: OwnedPokemon, versionGro
     ...metInfo(data.metLocation, data.metLevel),
     // PokeSum_BufferOtName_IsEqualToCurrentOwner: de outro treinador pelo mesmo critério do bot (isTraded, só o OT ID)
     ...(owner.otId !== undefined && data.otId !== owner.otId ? { notHeldByOt: true } : {}),
-    ...(data.isEgg ? { nickname: "OVO", ball: "poke-ball", egg: { cycles: data.friendship, origin: data.metLocation === EGG_ORIGIN_GIFT ? "traveling-man" : "daycare" } } : {}),
+    ...(data.isEgg ? { nickname: "OVO", ball: "poke-ball", egg: { cycles: data.friendship, origin: data.metLocation === EGG_ORIGIN_GIFT ? (versionGroup === "emerald" ? "hot-springs" : "traveling-man") : "daycare" } } : {}),
     types,
     hp: Math.max(0, data.hp ?? stats.hp),
     maxHp: stats.hp,
@@ -122,9 +122,9 @@ function row(...buttons: ButtonBuilder[]) {
 
 /** Tela de resumo do jogo (FRLG em Kanto, Emerald em Hoenn) com botões de página, golpes e equipe. */
 export async function pokemonSummaryCard(container: Container, owned: OwnedPokemon, view: SummaryView): Promise<V2Payload> {
-  // ovo só tem a tela do FRLG (gSummaryScreen_PageEgg_Tilemap) e só a página INFO
+  // ovo só tem a página INFO
   const egg = !!owned.data.isEgg;
-  const versionGroup = egg ? "firered-leafgreen" : gameOf(discordId(owned.ownerId));
+  const versionGroup = gameOf(discordId(owned.ownerId));
   const pages = egg ? [] : PAGE_BUTTONS[versionGroup];
   const page = egg ? "info" : view.page && (pages.some((entry) => entry.page === view.page || entry.detail === view.page)) ? view.page : "info";
   const moveCount = owned.data.moves.length;

@@ -1,0 +1,710 @@
+{
+  "RustboroCity_Text_WeShortenItToDevon": {
+    "en": "The DEVON CORPORATION…\\nWe all just shorten it to DEVON.\\pThat company makes all sorts of\\nconvenient products.",
+    "pt": "Devon Corporation…\\nTodo mundo aqui encurta para Devon.\\pAquela empresa faz todo tipo de\\nproduto prático."
+  },
+  "RustboroCity_Text_SneakyLookingManWentAroundCorner": {
+    "en": "Hm? A sneaky-looking man?\\pCome to think of it, yes, a shady-\\nlooking guy went around the corner.",
+    "pt": "Hm? Um homem com cara de quem está\\naprontando?\\pPensando bem, sim, um cara suspeito\\nvirou ali na esquina."
+  },
+  "RustboroCity_Text_HaveYouChallengedGym": {
+    "en": "Have you taken the POKéMON GYM\\nchallenge?\\pWhen you get that shiny GYM BADGE\\nin hand, I guess TRAINERS begin to\\lrealize what is required of them.",
+    "pt": "Você já encarou o desafio do Ginásio\\nPokémon?\\pQuando pega aquela Insígnia de\\nGinásio brilhante na mão, acho que o\\lTreinador começa a perceber o que\\lesperam dele."
+  },
+  "RustboroCity_Text_HeyThatsRustborosGymBadge": {
+    "en": "Hey, that's RUSTBORO's GYM BADGE!\\pOut of all the POKéMON GYM BADGES,\\nRUSTBORO's is the coolest, I'd say.",
+    "pt": "Ei, essa é a Insígnia do Ginásio de\\nRustboro!\\pDe todas as Insígnias de Ginásio\\nPokémon, eu diria que a de Rustboro\\lé a mais legal."
+  },
+  "RustboroCity_Text_YoureNewAroundHere": {
+    "en": "Oh? Who might you be?\\nYou're a new face around these parts.\\pHave you just transferred into the\\nPOKéMON TRAINER'S SCHOOL?",
+    "pt": "Hã? Quem é você?\\nNunca vi o seu rosto por estas\\lbandas.\\pVocê acabou de ser transferido para\\na Escola de Treinadores Pokémon?"
+  },
+  "RustboroCity_Text_GymLeaderIsntEasyWithFire": {
+    "en": "I challenged the GYM LEADER, but…\\pIt's not going to be easy winning with\\nmy FIRE-type POKéMON…\\pFIRE-type POKéMON don't match up\\nwell against ROCK-type POKéMON…",
+    "pt": "Eu desafiei a Líder do Ginásio, mas…\\pNão vai ser fácil vencer com o meu\\nPokémon do tipo Fogo…\\pPokémon do tipo Fogo não se dão bem\\ncontra Pokémon do tipo Pedra…"
+  },
+  "RustboroCity_Text_MrBrineyWalksInTheTunnel": {
+    "en": "The old sailor MR. BRINEY lives in\\na cottage by the sea.\\pHe goes for walks in the tunnel every\\nso often.",
+    "pt": "O velho marinheiro Mr. Briney mora\\nnum chalé à beira-mar.\\pDe vez em quando ele vai passear no\\ntúnel."
+  },
+  "RustboroCity_Text_MrBrineyLovesPeeko": {
+    "en": "The old sailor MR. BRINEY lives in\\na cottage by the sea.\\pHe said he was going shopping in\\nSLATEPORT for his pet, PEEKO.\\pThat old sea dog, he must really love\\nthat PEEKO.",
+    "pt": "O velho marinheiro Mr. Briney mora\\nnum chalé à beira-mar.\\pEle disse que ia fazer compras em\\nSlateport para a Peeko, a mascote\\ldele.\\pAquele velho lobo do mar deve amar\\nmesmo a Peeko."
+  },
+  "RustboroCity_Text_WowYouHavePokemon": {
+    "en": "Wow, you have POKéMON with you, too.\\pWhen I get bigger, I'm going to go\\nplaces with POKéMON, too.",
+    "pt": "Uau, você também tem Pokémon.\\pQuando eu crescer, também vou viajar\\npor aí com os Pokémon."
+  },
+  "RustboroCity_Text_CatchRarePokemonIfIGoToSchool": {
+    "en": "POKéMON TRAINER'S SCHOOL!\\pIf I go to this school, will I be able\\nto catch rare POKéMON easily?",
+    "pt": "A Escola de Treinadores Pokémon!\\pSe eu estudar nesta escola, será que\\nvou pegar Pokémon raros fácil,\\lfácil?"
+  },
+  "RustboroCity_Text_PokemonCanChangeLookFromExp": {
+    "en": "If a POKéMON gains experience in\\nbattles, it can sometimes change in\\lthe way it looks.",
+    "pt": "Quando um Pokémon ganha experiência\\nem batalhas, às vezes ele muda de\\laparência."
+  },
+  "RustboroCity_Text_PokemonChangeShape": {
+    "en": "A POKéMON changes shape?\\nIf one did that, I would be shocked!",
+    "pt": "Um Pokémon muda de forma?\\nSe um fizesse isso, eu ia ficar\\lchocada!"
+  },
+  "RustboroCity_Text_TradePokemonGrowFast": {
+    "en": "A POKéMON you get in a trade from\\nsomeone grows fast.\\pBut if you don't have certain GYM\\nBADGES, it may not obey you…",
+    "pt": "Um Pokémon que você recebe de alguém\\nnuma troca cresce rápido.\\pMas, se você não tiver certas\\nInsígnias de Ginásio, ele pode não\\lte obedecer…"
+  },
+  "RustboroCity_Text_OutOfTheWay": {
+    "en": "Get out!\\nOut of the way!",
+    "pt": "Sai!\\nSai da frente!"
+  },
+  "RustboroCity_Text_WaitDontTakeMyGoods": {
+    "en": "Wait! Pleeeaaase!\\pDon't take my GOODS!",
+    "pt": "Espera! Por favooor!\\pNão leve os meus Goods!"
+  },
+  "RustboroCity_Text_HelpMeIWasRobbed": {
+    "en": "Oh, it's you!\\pYou're that fantastic TRAINER who\\nhelped me in PETALBURG WOODS!\\pHelp me! I was robbed by TEAM AQUA!\\nI have to get the DEVON GOODS back!\\pIf I don't…\\nI'm going to be in serious trouble.",
+    "pt": "Ah, é você!\\pFoi você quem me ajudou em Petalburg\\nWoods, e de um jeito fantástico!\\pMe ajude! Fui roubado pela Equipe\\nAqua!\\lTenho que recuperar os Devon Goods!\\pSenão…\\nEu vou me meter numa encrenca\\ldaquelas."
+  },
+  "RustboroCity_Text_ShadyCharacterTookOffTowardsTunnel": {
+    "en": "That shady character, I think he took\\noff towards the tunnel over there.",
+    "pt": "Aquele sujeito suspeito… Acho que\\nele correu na direção do túnel, para\\llá."
+  },
+  "RustboroCity_Text_YouGotItThankYou": {
+    "en": "Oh! How did it go?\\nThe DEVON GOODS?\\pYou did!\\nYou got them back!\\pYou really are a great TRAINER!\\pI know! As my thanks, I'll give you\\nanother GREAT BALL!",
+    "pt": "Ah! E então?\\nOs Devon Goods?\\pVocê conseguiu!\\nVocê os recuperou!\\pVocê é mesmo um grande Treinador!\\pJá sei! Como agradecimento, vou te\\ndar outra Great Ball!"
+  },
+  "RustboroCity_Text_YoureLoadedWithItems": {
+    "en": "You're loaded with items.\\nI can't give you this GREAT BALL.",
+    "pt": "Você está com itens demais.\\nNão dá para te entregar esta Great\\lBall."
+  },
+  "RustboroCity_Text_PleaseComeWithMe": {
+    "en": "Excuse me, please!\\nPlease come with me!",
+    "pt": "Com licença, por favor!\\nVenha comigo, por favor!"
+  },
+  "RustboroCity_Text_MayHiLetsRegister": {
+    "en": "MAY: Oh, hi, {PLAYER}{KUN}!\\pYou had a MATCH CALL feature put\\non your POKéNAV!\\pLet's register each other so we can\\ncontact one another anytime!\\p… … … … … …",
+    "pt": "May: Ah, oi, {PLAYER}{KUN}!\\pColocaram a função Match Call no seu\\nPokéNav!\\pVamos nos registrar no PokéNav um do\\noutro para poder se falar a qualquer\\lhora!\\p… … … … … …"
+  },
+  "RustboroCity_Text_RegisteredMay": {
+    "en": "Registered MAY\\nin the POKéNAV.",
+    "pt": "May foi registrada\\nno PokéNav."
+  },
+  "RustboroCity_Text_MayPassedBrineyWantToBattle": {
+    "en": "MAY: Oh, by the way, I passed\\nMR. BRINEY in PETALBURG WOODS.\\pI guess he's on his way home to his\\ncottage by the sea.\\pHow's your POKéDEX coming along,\\n{PLAYER}{KUN}? Mine's looking pretty decent!\\pSo…\\nHow about a little battle?",
+    "pt": "May: Ah, a propósito, cruzei com o\\nMr. Briney em Petalburg Woods.\\pAcho que ele estava voltando para o\\nchalé dele à beira-mar.\\pComo vai a sua Pokédex, {PLAYER}{KUN}? A\\nminha está ficando bem boa!\\pEntão…\\nQue tal uma batalhinha?"
+  },
+  "RustboroCity_Text_MayOhHaventRaisedPokemonEnough": {
+    "en": "MAY: Oh, what's the matter?\\pHaven't you caught or raised your\\nPOKéMON very much?\\pThat's not very good for a TRAINER!",
+    "pt": "May: Ué, o que foi?\\pVocê não capturou nem treinou muitos\\nPokémon?\\pIsso não é nada bom para quem é\\nTreinador!"
+  },
+  "RustboroCity_Text_MayWantToBattle": {
+    "en": "MAY: So, what do you think?\\nHow about a little battle here?",
+    "pt": "May: E aí, o que você acha?\\nQue tal uma batalhinha aqui?"
+  },
+  "RustboroCity_Text_MayImNotGoingToLose": {
+    "en": "MAY: You just became a TRAINER,\\n{PLAYER}{KUN}. I'm not going to lose!",
+    "pt": "May: Você mal começou a treinar,\\n{PLAYER}{KUN}. Eu não vou perder!"
+  },
+  "RustboroCity_Text_MayDefeat": {
+    "en": "Yikes!\\nYou're better than I expected!",
+    "pt": "Caramba! Você é melhor do que eu\\nesperava!"
+  },
+  "RustboroCity_Text_MayMrBrineyHint": {
+    "en": "MAY: Oh, by the way, MR. BRINEY, who\\nI just passed…\\p{PLAYER}{KUN}, you just moved here so you\\nmight not know this, but MR. BRINEY\\lwas once a revered seafarer.",
+    "pt": "May: Ah, aliás, o Mr. Briney, por\\nquem eu acabei de passar…\\p{PLAYER}{KUN}, você acabou de se mudar\\npara cá, então talvez não saiba, mas\\lo Mr. Briney já foi um navegador\\lmuito respeitado."
+  },
+  "RustboroCity_Text_BrendanHiLetsRegister": {
+    "en": "BRENDAN: Oh, hey, {PLAYER}!\\pYou had a MATCH CALL feature put\\non your POKéNAV! Cool!\\pLet's register each other so we can\\nget in touch anytime!\\p… … … … … …",
+    "pt": "Brendan: Ah, e aí, {PLAYER}!\\pColocaram a função Match Call no seu\\nPokéNav! Legal!\\pVamos nos registrar no PokéNav um do\\noutro para poder se falar a qualquer\\lhora!\\p… … … … … …"
+  },
+  "RustboroCity_Text_RegisteredBrendan": {
+    "en": "Registered BRENDAN\\nin the POKéNAV.",
+    "pt": "Brendan foi registrado\\nno PokéNav."
+  },
+  "RustboroCity_Text_BrendanPassedBrineyWantToBattle": {
+    "en": "BRENDAN: By the way, {PLAYER}, I walked\\nby MR. BRINEY in PETALBURG WOODS.\\pI bet he was on his way home to his\\ncottage by the sea.\\p{PLAYER}, how's your POKéDEX?\\nHave you filled in any pages yet?\\pMine rules.\\pWant to have a battle to test how\\nfar you've progressed?",
+    "pt": "Brendan: A propósito, {PLAYER},\\npassei pelo Mr. Briney em Petalburg\\lWoods.\\pAposto que ele estava voltando para\\no chalé dele à beira-mar.\\p{PLAYER}, como vai a sua Pokédex?\\nJá preencheu alguma página?\\pA minha está demais.\\pQuer batalhar para testar o quanto\\nvocê progrediu?"
+  },
+  "RustboroCity_Text_BrendanNoConfidenceInPokemon": {
+    "en": "BRENDAN: What's the matter? Don't have\\nany confidence in your POKéMON?",
+    "pt": "Brendan: O que foi? Não confia nos\\nseus Pokémon?"
+  },
+  "RustboroCity_Text_BrendanWantToBattle": {
+    "en": "BRENDAN: What's up?\\nWant to have a battle with me?",
+    "pt": "Brendan: E aí?\\nQuer batalhar comigo?"
+  },
+  "RustboroCity_Text_BrendanIWontGoEasy": {
+    "en": "BRENDAN: I know you just became\\na TRAINER, but I won't go easy!",
+    "pt": "Brendan: Eu sei que você mal começou\\na treinar, mas não vou pegar leve!"
+  },
+  "RustboroCity_Text_BrendanDefeat": {
+    "en": "Hmm…\\nYou're pretty good.",
+    "pt": "Hmm…\\nVocê manda bem."
+  },
+  "RustboroCity_Text_BrendanMrBrineyHint": {
+    "en": "BRENDAN: By the way, you know\\nMR. BRINEY? The guy I just passed?\\pI bet you didn't know this, since you\\njust moved here, {PLAYER}, but\\lMR. BRINEY was once a great sailor.",
+    "pt": "Brendan: Aliás, você conhece o Mr.\\nBriney? O cara por quem eu acabei de\\lpassar?\\pAposto que você não sabia, já que\\nacabou de se mudar pra cá, {PLAYER},\\lmas o Mr. Briney já foi um grande\\lmarinheiro."
+  },
+  "RustboroCity_Text_TunnelNearingCompletion": {
+    "en": "“Timesaving tunnel nearing\\ncompletion!”\\p…Is what it says on the sign, but\\nthere's also a big “X” splashed\\lacross it in red paint…",
+    "pt": "\"Túnel que poupa tempo quase\\npronto!\"\\p…É o que diz a placa, mas também tem\\num \"X\" enorme pintado em cima com\\ltinta vermelha…"
+  },
+  "RustboroCity_Text_DevonCorpSign": {
+    "en": "DEVON CORPORATION\\p“For all your living needs, we make\\nit all.”",
+    "pt": "Devon Corporation\\p\"Fazemos tudo o que a sua vida\\nprecisa.\""
+  },
+  "RustboroCity_Text_GymSign": {
+    "en": "RUSTBORO CITY POKéMON GYM\\nLEADER: ROXANNE\\p“The ROCK-loving honors student!”",
+    "pt": "Ginásio Pokémon de Rustboro City\\nLíder: Roxanne\\p\"A aluna nota dez que ama Pedra!\""
+  },
+  "RustboroCity_Text_DevonCorpBranchOfficeSign": {
+    "en": "DEVON CORP. BRANCH OFFICE\\p“Access limited to DEVON employees\\nand authorized personnel.”",
+    "pt": "Filial da Devon Corp.\\p\"Acesso restrito a funcionários da\\nDevon e pessoal autorizado.\""
+  },
+  "RustboroCity_Text_CitySign": {
+    "en": "RUSTBORO CITY\\p“The city probing the integration of\\nnature and science.”",
+    "pt": "Rustboro City\\p\"A cidade que busca a integração\\nentre a natureza e a ciência.\""
+  },
+  "RustboroCity_Text_TrainersSchoolSign": {
+    "en": "POKéMON TRAINER'S SCHOOL\\p“We'll teach you anything about\\nPOKéMON!”",
+    "pt": "Escola de Treinadores Pokémon\\p\"Ensinamos tudo sobre Pokémon!\""
+  },
+  "RustboroCity_Text_CuttersHouse": {
+    "en": "CUTTER'S HOUSE",
+    "pt": "Casa do Cortador"
+  },
+  "RustboroCity_Text_DevelopedNewPokenavFeature": {
+    "en": "I've been developing an added feature\\nfor the POKéNAV…\\pAnd it turned out great!\\p{PLAYER}, may I see that POKéNAV?\\nThe one our PRESIDENT gave you?",
+    "pt": "Eu estava desenvolvendo uma função\\nextra para o PokéNav…\\pE ela ficou ótima!\\p{PLAYER}, posso ver esse PokéNav?\\nAquele que o nosso Presidente te\\ldeu?"
+  },
+  "RustboroCity_Text_AddedMatchCallPleaseCallMrStone": {
+    "en": "There you go, {PLAYER}!\\pI added a new feature named\\nMATCH CALL to your POKéNAV.\\pUsing the MATCH CALL feature,\\nyou can chat with people who have\\lbeen registered in your POKéNAV.\\p{PLAYER}, our PRESIDENT STONE should\\nbe registered in your POKéNAV.\\pTest it out.\\nPlease give our PRESIDENT a call.",
+    "pt": "Pronto, {PLAYER}!\\pColoquei uma função nova chamada\\nMatch Call no seu PokéNav.\\pCom o Match Call, você pode\\nconversar com as pessoas registradas\\lno seu PokéNav.\\p{PLAYER}, o nosso Presidente Stone já\\ndeve estar registrado no seu\\lPokéNav.\\pFaça um teste.\\nPor favor, ligue para o nosso\\lPresidente."
+  },
+  "RustboroCity_Text_PleaseSelectPokenav": {
+    "en": "Please select the POKéNAV.",
+    "pt": "Escolha o PokéNav, por favor."
+  },
+  "RustboroCity_Text_IdBetterGetBackToWork": {
+    "en": "Okay, I'd better get back to work.\\nPlease take care, {PLAYER}!",
+    "pt": "Certo, é melhor eu voltar ao\\ntrabalho.\\lSe cuida, {PLAYER}!"
+  },
+  "RustboroCity_Text_YouCanHave2On2Battle": {
+    "en": "Did you know this?\\pYou can have a 2-on-2 battle even\\nif you're not with another TRAINER.\\pIf you catch the eyes of two TRAINERS\\nwhen you have two or more POKéMON,\\lthey'll both challenge you.\\pDon't you think it'd be cool if you\\ncould beat two TRAINERS by yourself?",
+    "pt": "Você sabia disto?\\pDá para ter uma batalha de 2 contra\\n2 mesmo sem estar com outro\\lTreinador.\\pSe você cruzar o olhar com dois\\nTreinadores tendo dois ou mais\\lPokémon, os dois vão te desafiar.\\pNão seria demais vencer dois\\nTreinadores por conta própria?"
+  },
+  "RustboroCity_CuttersHouse_Text_YouCanPutThisHMToGoodUse": {
+    "en": "That determined expression…\\nThat limber way you move…\\lAnd your well-trained POKéMON…\\pYou're obviously a skilled TRAINER!\\pNo, wait, don't say a word.\\nI can tell just by looking at you.\\pI'm sure that you can put this\\nHIDDEN MACHINE to good use.\\pNo need to be modest or shy.\\nGo on, take it!",
+    "pt": "Essa expressão determinada…\\nEsse jeito ágil de se mover…\\lE esses Pokémon bem treinados…\\pÉ óbvio que você tem talento como\\nTreinador!\\pNão, espera, não diga nada.\\nDá para ver só de olhar para você.\\pTenho certeza de que você vai fazer\\nbom uso desta Máquina Oculta.\\pNão precisa ter modéstia nem\\nvergonha.\\lVamos, pode pegar!"
+  },
+  "RustboroCity_CuttersHouse_Text_ExplainCut": {
+    "en": "That HIDDEN MACHINE, or HM for\\nshort, is CUT.\\pAn HM move is one that can be used\\nby POKéMON outside of battle.\\pAny POKéMON that's learned CUT can\\nchop down thin trees if the TRAINER\\lhas earned the STONE BADGE.\\pAnd, unlike a TM, an HM can be used\\nmore than once.",
+    "pt": "Essa Máquina Oculta, ou HM, é a de\\nCut.\\pUm golpe de HM é aquele que os\\nPokémon podem usar fora da batalha.\\pQualquer Pokémon que aprendeu Cut\\npode derrubar árvores finas, se o\\lTreinador tiver ganhado a Stone\\lBadge.\\pE, diferente de uma TM, uma HM pode\\nser usada mais de uma vez."
+  },
+  "RustboroCity_CuttersHouse_Text_DadHelpedClearLandOfTrees": {
+    "en": "When they were expanding the city of\\nRUSTBORO, my dad helped out.\\pHe made his POKéMON use CUT to clear\\nthe land of trees.",
+    "pt": "Quando estavam ampliando a cidade de\\nRustboro, o meu pai ajudou.\\pEle fez os Pokémon dele usarem Cut\\npara tirar as árvores do terreno."
+  },
+  "RustboroCity_DevonCorp_1F_Text_WelcomeToDevonCorp": {
+    "en": "Hello and welcome to the DEVON\\nCORPORATION.\\pWe're proud producers of items and\\nmedicine that enhance your life.",
+    "pt": "Olá, boas-vindas à Devon\\nCorporation.\\pTemos orgulho de produzir itens e\\nremédios que melhoram a sua vida."
+  },
+  "RustboroCity_DevonCorp_1F_Text_StaffGotRobbed": {
+    "en": "One of our research staff stupidly\\ngot robbed of an important parcel.",
+    "pt": "Um dos nossos pesquisadores fez a\\nbesteira de deixar roubarem um\\lpacote importante."
+  },
+  "RustboroCity_DevonCorp_1F_Text_ThoseShoesAreOurProduct": {
+    "en": "Hey, those RUNNING SHOES!\\nThey're one of our products!\\pIt makes me happy when I see someone\\nusing something we made.",
+    "pt": "Ei, esses Running Shoes!\\nSão um dos nossos produtos!\\pFico feliz quando vejo alguém usando\\numa coisa que a gente fez."
+  },
+  "RustboroCity_DevonCorp_1F_Text_RobberWasntVeryBright": {
+    "en": "That stolen parcel…\\pWell, sure it's important, but it's not\\nanything that anyone can use.\\pIn my estimation, that robber must not\\nhave been very bright.",
+    "pt": "Aquele pacote roubado…\\pBom, claro que é importante, mas não\\né uma coisa que qualquer um possa\\lusar.\\pNa minha opinião, aquele ladrão não\\ndevia ser muito esperto."
+  },
+  "RustboroCity_DevonCorp_1F_Text_SoundsLikeStolenGoodsRecovered": {
+    "en": "It sounds like they've recovered\\nthe ripped-off DEVON GOODS.",
+    "pt": "Parece que recuperaram os Devon\\nGoods que foram roubados."
+  },
+  "RustboroCity_DevonCorp_1F_Text_OnlyAuthorizedPeopleEnter": {
+    "en": "I'm sorry, only authorized people\\nare allowed to enter here.",
+    "pt": "Desculpe, só pessoas autorizadas\\npodem entrar aqui."
+  },
+  "RustboroCity_DevonCorp_1F_Text_HowCouldWeGetRobbed": {
+    "en": "It's beyond stupid.\\nHow could we get robbed?",
+    "pt": "É mais do que ridículo.\\nComo é que a gente foi roubado?"
+  },
+  "RustboroCity_DevonCorp_1F_Text_YoureAlwaysWelcomeHere": {
+    "en": "Hi, there!\\nYou're always welcome here!",
+    "pt": "Olá!\\nAs portas estão sempre abertas para\\lvocê!"
+  },
+  "RustboroCity_DevonCorp_1F_Text_RocksMetalDisplay": {
+    "en": "Samples of rocks and metal are\\ndisplayed in the glass case.\\pThere's a panel with some writing\\non it…\\p“DEVON CORPORATION got its start as\\na producer of stones from quarries.\\p“The company also produced iron from\\nfilings in the sand.\\p“From that humble start as a producer\\nof raw materials, DEVON developed.\\p“DEVON is now a manufacturer of a wide\\nrange of industrial products.”",
+    "pt": "Há amostras de rochas e metais\\nexpostas na vitrine de vidro.\\pHá um painel com algo escrito…\\p\"A Devon Corporation começou\\nproduzindo pedras extraídas de\\lpedreiras.\\p\"A empresa também produzia ferro a\\npartir das limalhas da areia.\\p\"Desse começo humilde, como\\nprodutora de matérias-primas, a\\lDevon cresceu.\\p\"Hoje a Devon fabrica uma ampla\\nvariedade de produtos industriais.\""
+  },
+  "RustboroCity_DevonCorp_1F_Text_ProductDisplay": {
+    "en": "Prototypes and test products fill\\nthe glass display case.\\pThere's a panel with a description…\\p“In addition to industrial products,\\nDEVON now markets sundries and\\lpharmaceuticals for better lifestyles.\\p“Recently, DEVON has begun marketing\\ntools for POKéMON TRAINERS, including\\lPOKé BALLS and POKéNAV systems.”",
+    "pt": "A vitrine de vidro está cheia de\\nprotótipos e produtos de teste.\\pHá um painel com uma descrição…\\p\"Além de produtos industriais, a\\nDevon hoje vende artigos diversos e\\lremédios para uma vida melhor.\\p\"Há pouco tempo, a Devon começou a\\nvender ferramentas para Treinadores\\lPokémon, como as Poké Balls e o\\lPokéNav.\""
+  },
+  "RustboroCity_DevonCorp_2F_Text_DeviceForTalkingToPokemon": {
+    "en": "We're developing a device for talking\\nwith POKéMON.\\pBut we haven't had much success…",
+    "pt": "Estamos desenvolvendo um aparelho\\npara conversar com os Pokémon.\\pMas ainda não tivemos muito sucesso…"
+  },
+  "RustboroCity_DevonCorp_2F_Text_DevelopingNewBalls": {
+    "en": "I'm developing new kinds of\\nPOKé BALLS…\\pBut I haven't made much headway…",
+    "pt": "Estou desenvolvendo novos tipos de\\nPoké Ball…\\pMas ainda não avancei muito…"
+  },
+  "RustboroCity_DevonCorp_2F_Text_WeFinallyMadeNewBalls": {
+    "en": "We finally made new kinds of\\nPOKé BALLS!\\pThe REPEAT BALL makes it easier to\\ncatch POKéMON you've caught before.\\pThe TIMER BALL gets better at catching\\nPOKéMON the longer a battle runs.\\pBoth are proudly developed by\\nthe DEVON CORPORATION.\\pPlease give them a try!",
+    "pt": "Finalmente fizemos novos tipos de\\nPoké Ball!\\pCom a Repeat Ball, fica mais fácil\\npegar Pokémon que você já capturou\\lantes.\\pA Timer Ball fica melhor para\\ncapturar Pokémon quanto mais a\\lbatalha demora.\\pAs duas são desenvolvidas com\\norgulho pela Devon Corporation.\\pExperimente, por favor!"
+  },
+  "RustboroCity_DevonCorp_2F_Text_IMadePokenav": {
+    "en": "I made the POKéNAV!\\pAs an engineer, I feel blessed to have\\nmade something so great!",
+    "pt": "Fui eu que fiz o PokéNav!\\pComo engenheiro, eu me sinto\\nabençoado por ter feito uma coisa\\ltão incrível!"
+  },
+  "RustboroCity_DevonCorp_2F_Text_WowThatsAPokenav": {
+    "en": "Oh, wow!\\nThat's a POKéNAV!\\pIt came about as a result of our\\nPRESIDENT's desire to learn about\\lthe feelings of POKéMON.\\pWould you like me to describe its\\nfeatures in detail?\\pNo, no. I think you'll find out just by\\ntrying the POKéNAV out.",
+    "pt": "Ah, uau!\\nIsso é um PokéNav!\\pEle nasceu do desejo do nosso\\nPresidente de conhecer os\\lsentimentos dos Pokémon.\\pQuer que eu descreva as funções dele\\nem detalhes?\\pNão, não. Acho que você vai\\ndescobrir só de experimentar o\\lPokéNav."
+  },
+  "RustboroCity_DevonCorp_2F_Text_DeviceToVisualizePokemonDreams": {
+    "en": "I'm trying to develop a device that\\nvisually reproduces the dreams of\\lPOKéMON…\\pBut it's not going well.",
+    "pt": "Estou tentando desenvolver um\\naparelho que mostre em imagens os\\lsonhos dos Pokémon…\\pMas não está indo bem."
+  },
+  "RustboroCity_DevonCorp_2F_Text_DevelopDeviceToResurrectFossils": {
+    "en": "I've been trying to develop a device\\nthat resurrects POKéMON from fossils…\\pAnd, it's working!",
+    "pt": "Estava tentando desenvolver um\\naparelho que ressuscita Pokémon a\\lpartir de fósseis…\\pE está funcionando!"
+  },
+  "RustboroCity_DevonCorp_2F_Text_WantToBringFossilBackToLife": {
+    "en": "Wait! That thing you have there…\\nIs that a POKéMON fossil?\\pWould you like to bring that POKéMON\\nback to life?\\pI can with my newly developed\\nFOSSIL REGENERATOR.",
+    "pt": "Espera! Isso que você tem aí…\\nÉ um fóssil de Pokémon?\\pQuer trazer esse Pokémon de volta à\\nvida?\\pEu consigo, com o meu recém-criado\\nRegenerador de Fósseis."
+  },
+  "RustboroCity_DevonCorp_2F_Text_OhIsThatSo": {
+    "en": "Oh, is that so?\\pDEVON's technological expertise\\nis outstanding, I tell you.",
+    "pt": "Ah, é mesmo?\\pA tecnologia da Devon é\\nextraordinária, viu."
+  },
+  "RustboroCity_DevonCorp_2F_Text_TwoFossilsPickOne": {
+    "en": "Oh, now that's a surprise!\\nYou have not one, but two, fossils?\\pUnfortunately, my machine can only\\nregenerate one POKéMON at a time.\\pWould you like to pick one of your\\nfossils for regeneration?",
+    "pt": "Ora, que surpresa!\\nVocê tem não um, mas dois fósseis?\\pInfelizmente, a minha máquina só\\nregenera um Pokémon de cada vez.\\pQuer escolher um dos seus fósseis\\npara regenerar?"
+  },
+  "RustboroCity_DevonCorp_2F_Text_HandedFossilToResearcher": {
+    "en": "Excellent!\\nLet's do this right away.\\p{PLAYER} handed the {STR_VAR_1} to\\nthe DEVON RESEARCHER.",
+    "pt": "Excelente!\\nVamos fazer isso agora mesmo.\\p{PLAYER} entregou o {STR_VAR_1} ao\\npesquisador da Devon."
+  },
+  "RustboroCity_DevonCorp_2F_Text_FossilRegeneratorTakesTime": {
+    "en": "The FOSSIL REGENERATOR, which I made,\\nis incredible.\\pBut it has one drawback--it takes\\na long time to work.\\pSo, uh… How about you go for a stroll\\nand look around for a while?",
+    "pt": "O Regenerador de Fósseis que eu fiz\\né incrível.\\pMas ele tem um defeito: demora muito\\npara funcionar.\\pEntão, ah… Que tal dar uma volta e\\npassear um pouco por aí?"
+  },
+  "RustboroCity_DevonCorp_2F_Text_FossilizedMonBroughtBackToLife": {
+    "en": "Thanks for waiting!\\pYour fossilized POKéMON has been\\nbrought back to life!\\pThe fossil was an ancient POKéMON.\\n{STR_VAR_2}, it was!",
+    "pt": "Obrigado por esperar!\\pO seu Pokémon fossilizado voltou à\\nvida!\\pO fóssil era de um Pokémon antigo.\\nEra um {STR_VAR_2}!"
+  },
+  "RustboroCity_DevonCorp_2F_Text_ReceivedMonFromResearcher": {
+    "en": "{PLAYER} received {STR_VAR_2} from\\nthe DEVON RESEARCHER.",
+    "pt": "{PLAYER} recebeu {STR_VAR_2} do\\npesquisador da Devon."
+  },
+  "RustboroCity_DevonCorp_2F_Text_TooManyPokemon": {
+    "en": "Uh-oh, you've got too many POKéMON.\\nYou have no room for this one.",
+    "pt": "Ih, você tem Pokémon demais.\\nNão tem espaço para este."
+  },
+  "RustboroCity_DevonCorp_2F_Text_DevelopNewPokenavFeature": {
+    "en": "I'm trying to develop a new feature\\nfor the POKéNAV…\\pBut it's not going well.",
+    "pt": "Estou tentando desenvolver uma\\nfunção nova para o PokéNav…\\pMas não está indo bem."
+  },
+  "RustboroCity_DevonCorp_2F_Text_WhatToWorkOnNext": {
+    "en": "Well, now what shall I work on\\ndeveloping next?\\pOur company allows us to make our\\ninspirations into reality.\\pOne couldn't ask for a better\\nenvironment as an engineer.",
+    "pt": "Bom, e agora, o que será que eu\\ndesenvolvo?\\pA nossa empresa deixa a gente\\ntransformar as inspirações em\\lrealidade.\\pUm engenheiro não poderia pedir um\\nambiente melhor."
+  },
+  "RustboroCity_DevonCorp_3F_Text_MrStoneIHaveFavor": {
+    "en": "I'm MR. STONE, the PRESIDENT of\\nthe DEVON CORPORATION.\\pI'd just got word about you!\\pYou saved our staff not just once,\\nbut twice!\\pI have a favor to ask of an amazing\\nperson like you.\\pI understand that you're delivering\\na package to SLATEPORT's SHIPYARD.\\pWell, on the way, could you stop off in\\nDEWFORD TOWN?\\pI was hoping that you'd deliver a\\nLETTER to STEVEN in DEWFORD.",
+    "pt": "Eu sou o Mr. Stone, Presidente da\\nDevon Corporation.\\pAcabaram de me falar de você!\\pVocê salvou o nosso pessoal não só\\numa, mas duas vezes!\\pTenho um favor a pedir para alguém\\ntão incrível como você.\\pPelo que entendi, você vai entregar\\num pacote no Estaleiro de Slateport.\\pBom, no caminho, você poderia passar\\nem Dewford Town?\\pEu queria que você entregasse uma\\nLetter ao Steven, em Dewford."
+  },
+  "RustboroCity_DevonCorp_3F_Text_MrStoneWantYouToHaveThis": {
+    "en": "MR. STONE: Now, you should know that\\nI am a great PRESIDENT.\\pSo, I'd never be so cheap as to ask\\na favor for nothing in return.\\pThat's why I want you to have this!",
+    "pt": "Mr. Stone: Agora, saiba que eu sou\\num grande Presidente.\\pPor isso, eu nunca seria mão de vaca\\na ponto de pedir um favor sem dar\\lnada em troca.\\pÉ por isso que quero que você fique\\ncom isto!"
+  },
+  "RustboroCity_DevonCorp_3F_Text_ReceivedPokenav": {
+    "en": "{PLAYER} received a POKéNAV.",
+    "pt": "{PLAYER} recebeu um PokéNav."
+  },
+  "RustboroCity_DevonCorp_3F_Text_MrStoneExplainPokenavRestUp": {
+    "en": "MR. STONE: That device…\\pIt's a POKéMON NAVIGATOR, or POKéNAV\\nfor short.\\pIt's an indispensable tool for any\\nTRAINER on an adventure.\\pIt has a map of the HOENN region.\\pYou can check the locations of\\nDEWFORD and SLATEPORT easily!\\pBy the way, I've heard that sinister\\ncriminals--MAGMA and AQUA, I believe--\\lhave been making trouble far and wide.\\pI think it would be best if you rested\\nup before you go on your way.",
+    "pt": "Mr. Stone: Esse aparelho…\\pÉ um Navegador Pokémon, ou PokéNav.\\pÉ uma ferramenta indispensável para\\nqualquer Treinador em aventura.\\pEle tem um mapa da região de Hoenn.\\pVocê pode ver onde ficam Dewford e\\nSlateport num instante!\\pA propósito, ouvi dizer que uns\\ncriminosos sinistros, Magma e Aqua,\\leu acho, andam causando confusão por\\ltoda parte.\\pAcho melhor você descansar bem antes\\nde seguir caminho."
+  },
+  "RustboroCity_DevonCorp_3F_Text_MrStoneGoWithCautionAndCare": {
+    "en": "MR. STONE: Well, then, {PLAYER}{KUN},\\ngo with caution and care!",
+    "pt": "Mr. Stone: Pois então, {PLAYER}{KUN}, vá\\ncom cautela e cuidado!"
+  },
+  "RustboroCity_DevonCorp_3F_Text_CountingOnYou": {
+    "en": "MR. STONE: I'm counting on you!",
+    "pt": "Mr. Stone: Conto com você!"
+  },
+  "RustboroCity_DevonCorp_3F_Text_ThankYouForDeliveringLetter": {
+    "en": "MR. STONE: You delivered my LETTER?\\nThank you kindly!\\pThis is my way of thanking you.\\nIt should help you, a TRAINER.",
+    "pt": "Mr. Stone: Você entregou a minha\\nLetter?\\lMuitíssimo obrigado!\\pEste é o meu jeito de te agradecer.\\nDeve ajudar você nos seus treinos."
+  },
+  "RustboroCity_DevonCorp_3F_Text_ExplainExpShare": {
+    "en": "MR. STONE: A POKéMON holding that\\nEXP. SHARE will be given some of the\\lEXP Points from battle.\\pIt will get EXP Points even if it didn't\\nactually battle.\\pI would say EXP. SHARE is quite useful\\nfor raising weak POKéMON.",
+    "pt": "Mr. Stone: O Pokémon que segurar\\nesse Exp. Share recebe uma parte dos\\lpontos de EXP da batalha.\\pEle ganha pontos de EXP mesmo sem\\nter batalhado.\\pEu diria que o Exp. Share é bem útil\\npara treinar Pokémon fracos."
+  },
+  "RustboroCity_DevonCorp_3F_Text_NotFamiliarWithTrends": {
+    "en": "MR. STONE: Since my youth, I've immersed\\nmyself in work.\\pConsequently, I'm not familiar with\\ntrends and that sort of thing.\\pBut do young people all want to be\\nTRAINERS in the POKéMON LEAGUE?",
+    "pt": "Mr. Stone: Desde jovem, vivo\\nmergulhado no trabalho.\\pPor isso, não entendo de modas e\\ncoisas do tipo.\\pMas será que todos os jovens querem\\nser Treinadores da Liga Pokémon?"
+  },
+  "RustboroCity_DevonCorp_3F_Text_ThisIs3rdFloorWaitHere": {
+    "en": "This is the DEVON CORPORATION's\\nthird floor.\\pOur PRESIDENT's OFFICE is on\\nthis floor.\\pAnyway, I can't tell you how much I'm\\ngrateful for what you've done.\\pUm… By the way, that parcel\\nyou got back for us…\\pCould I get you to deliver that to\\nthe SHIPYARD in SLATEPORT?\\pIt would be awful if those robbers\\ntried to take it again.\\pUh… Hehehe, so, uh, could I count\\non you to do that for me?\\pOh, that's right.\\nCould you wait here a second?",
+    "pt": "Este é o terceiro andar da Devon\\nCorporation.\\pA sala do nosso Presidente fica\\nneste andar.\\pEnfim, nem sei dizer o quanto sou\\ngrato pelo que você fez.\\pHã… A propósito, aquele pacote que\\nvocê recuperou para nós…\\pVocê poderia entregá-lo no Estaleiro\\nde Slateport?\\pSeria horrível se aqueles ladrões\\ntentassem levá-lo de novo.\\pAh… Hehehe, então, ah, posso contar\\ncom você para isso?\\pAh, é mesmo.\\nVocê pode esperar aqui um segundo?"
+  },
+  "RustboroCity_DevonCorp_3F_Text_WordWithPresidentComeWithMe": {
+    "en": "Our PRESIDENT would like to have\\na word with you.\\pPlease come with me.",
+    "pt": "O nosso Presidente gostaria de falar\\ncom você.\\pVenha comigo, por favor."
+  },
+  "RustboroCity_DevonCorp_3F_Text_PleaseGoAhead": {
+    "en": "Please, go ahead.",
+    "pt": "Pode entrar, por favor."
+  },
+  "RustboroCity_DevonCorp_3F_Text_VisitCaptSternShipyard": {
+    "en": "If you visit the SHIPYARD in SLATEPORT,\\nyou should go see CAPT. STERN.",
+    "pt": "Se você for ao Estaleiro de\\nSlateport, devia falar com o Capt.\\lStern."
+  },
+  "RustboroCity_DevonCorp_3F_Text_RepeatAndTimerHugelyPopular": {
+    "en": "DEVON's new products, the REPEAT BALL\\nand TIMER BALL, have become hugely\\lpopular among TRAINERS.",
+    "pt": "Os novos produtos da Devon, a Repeat\\nBall e a Timer Ball, fizeram um\\lsucesso enorme entre os Treinadores."
+  },
+  "RustboroCity_DevonCorp_3F_Text_RareRocksDisplay": {
+    "en": "It's a collection of rare rocks and\\nstones assembled by the PRESIDENT.",
+    "pt": "É uma coleção de rochas e pedras\\nraras reunida pelo Presidente."
+  },
+  "RustboroCity_Flat1_1F_Text_EveryPokemonHasAbility": {
+    "en": "Every POKéMON has a special ability\\nthat it can use.",
+    "pt": "Todo Pokémon tem uma habilidade\\nespecial que ele pode usar."
+  },
+  "RustboroCity_Flat1_1F_Text_PokemonStrange": {
+    "en": "POKéMON are such strange creatures.",
+    "pt": "Os Pokémon são criaturas tão\\nestranhas."
+  },
+  "RustboroCity_Flat1_2F_Text_ComingUpWithMealsIsHard": {
+    "en": "Oh, it's so hard every day…\\pWhat's hard?\\nYou need to ask?\\pIt's trying to figure out what to\\nmake for meals every day.\\pIt really isn't easy coming up with\\nmeals every day.",
+    "pt": "Ai, é tão difícil todo dia…\\pO que é difícil?\\nPrecisa perguntar?\\pDescobrir o que fazer para as\\nrefeições todo santo dia.\\pNão é nada fácil inventar comida\\ntodos os dias."
+  },
+  "RustboroCity_Flat1_2F_Text_HelloDoYouKnowFunnyPhrase": {
+    "en": "Oh, hello!\\nWelcome to the PEPPER household.\\pI have a question for you.\\nHave you ever baby-sat?\\pYou see, I'm a new father, so raising\\na child is all new to me.\\pAnd I have a problem. My daughter\\nWALDA doesn't laugh enough.\\pI think she'd laugh for me if I told\\nher something funny.\\pDo you know of a funny word or\\nphrase you can tell me?",
+    "pt": "Ah, olá!\\nBoas-vindas à casa da família\\lPepper.\\pTenho uma pergunta para você.\\nVocê já cuidou de criança?\\pÉ que eu sou pai de primeira viagem,\\nentão criar uma filha é novidade\\lpara mim.\\pE eu tenho um problema. A minha\\nfilha Walda quase não ri.\\pAcho que ela riria se eu dissesse\\nalguma coisa engraçada.\\pVocê sabe alguma palavra ou frase\\nengraçada para me ensinar?"
+  },
+  "RustboroCity_Flat1_2F_Text_BeenSayingXDoYouKnowBetterPhrase": {
+    "en": "I've been saying “{STR_VAR_1}”\\nto amuse her lately.\\pDo you know of a better word or\\na phrase that might work?",
+    "pt": "Ultimamente eu tenho dito \"{STR_VAR_1}\"\\npara diverti-la.\\pVocê sabe alguma palavra ou frase\\nmelhor, que possa funcionar?"
+  },
+  "RustboroCity_Flat1_2F_Text_WonderfulLetsHearSuggestion": {
+    "en": "Oh, that's wonderful.\\nSo, let's hear it, your suggestion.",
+    "pt": "Ah, que maravilha.\\nEntão vamos lá, qual é a sua\\lsugestão?"
+  },
+  "RustboroCity_Flat1_2F_Text_OhIsThatRight": {
+    "en": "Oh, is that right?\\pWell, if you come up with a good\\nsuggestion, I'm all ears.",
+    "pt": "Ah, é mesmo?\\pBom, se você pensar numa boa\\nsugestão, sou todo ouvidos."
+  },
+  "RustboroCity_Flat1_2F_Text_LetsGiveItATry2": {
+    "en": "Ah, I see.\\nWell, let's give it a try, shall we?",
+    "pt": "Ah, entendi.\\nBom, vamos experimentar?"
+  },
+  "RustboroCity_Flat1_2F_Text_OhShesLaughing": {
+    "en": "{STR_VAR_1}.\\n{STR_VAR_1}.\\pOh, yes! She's laughing!\\nOh, I am as delighted as she!",
+    "pt": "{STR_VAR_1}.\\n{STR_VAR_1}.\\pAh, isso! Ela está rindo!\\nAh, estou tão contente quanto ela!"
+  },
+  "RustboroCity_Flat1_2F_Text_LetsGiveItATry": {
+    "en": "Ah, I see.\\nWell, let's give it a try, shall we?",
+    "pt": "Ah, entendi.\\nBom, vamos experimentar?"
+  },
+  "RustboroCity_Flat1_2F_Text_ShesNotSmilingAtAll": {
+    "en": "{STR_VAR_1}.\\n{STR_VAR_1}.\\pHmmm… She's not smiling at all.\\nMaybe WALDA is one serious child…",
+    "pt": "{STR_VAR_1}.\\n{STR_VAR_1}.\\pHmmm… Ela não está nem sorrindo.\\nVai ver a Walda é uma criança séria…"
+  },
+  "RustboroCity_Flat1_2F_Text_ThinkOfMyOwnPhrase": {
+    "en": "Oh, so you don't know any good words.\\nI'd better think for myself, then.\\pHmm…\\nHow about “{STR_VAR_1}”?\\lLet's see if that will work.",
+    "pt": "Ah, então você não sabe nenhuma\\npalavra boa.\\lMelhor eu mesmo pensar, então.\\pHmm…\\nQue tal \"{STR_VAR_1}\"?\\lVamos ver se funciona."
+  },
+  "RustboroCity_Flat1_2F_Text_ShesNotSmilingAtAll2": {
+    "en": "{STR_VAR_1}.\\n{STR_VAR_1}.\\pHmmm… She's not smiling at all.\\nMaybe WALDA is one serious child…",
+    "pt": "{STR_VAR_1}.\\n{STR_VAR_1}.\\pHmmm… Ela não está nem sorrindo.\\nVai ver a Walda é uma criança séria…"
+  },
+  "RustboroCity_Flat1_2F_Text_OhYouDontKnowAny": {
+    "en": "Oh, so you don't know any good words.\\nI guess I'll try to amuse her with\\lthe saying I used before.\\pAnyways, if you have a good suggestion,\\ndon't hesitate in telling me, okay?",
+    "pt": "Ah, então você não sabe nenhuma\\npalavra boa.\\lAcho que vou tentar diverti-la com a\\lfrase que eu usava antes.\\pEnfim, se você tiver uma boa\\nsugestão, me conte sem cerimônia,\\lestá bem?"
+  },
+  "RustboroCity_Flat1_2F_Text_ThankYouIllGiveYouWallpaper": {
+    "en": "Thank you!\\pThanks to you, my darling WALDA\\nlaughed for me!\\pActually, I may not look all that\\nspecial, but I'm one of DEVON\\lCORPORATION's top researchers.\\pSo, how about I do something in return\\nfor you?\\pI know, I'll add some new wallpaper\\npatterns for the BOXES in the PC\\lPOKéMON Storage System.\\pIn the wallpaper pattern menu,\\nselect “FRIENDS.”\\pThat will give you access to the new\\nwallpaper patterns.",
+    "pt": "Obrigado!\\pGraças a você, a minha querida Walda\\nriu para mim!\\pNa verdade, posso não parecer grande\\ncoisa, mas sou um dos principais\\lpesquisadores da Devon Corporation.\\pEntão, que tal eu fazer algo por\\nvocê em troca?\\pJá sei, vou acrescentar novos papéis\\nde parede às Caixas do Sistema de\\lArmazenamento de Pokémon do PC.\\pNo menu de papéis de parede, escolha\\n\"Amigos\".\\pLá você vai encontrar os novos\\npapéis de parede."
+  },
+  "RustboroCity_Flat1_2F_Text_ItsAPokemonPlushDoll": {
+    "en": "It's a POKéMON plush DOLL!",
+    "pt": "É um boneco de pelúcia de Pokémon!"
+  },
+  "RustboroCity_Flat2_1F_Text_DevonWorkersLiveHere": {
+    "en": "DEVON CORPORATION's workers live in\\nthis building.",
+    "pt": "Os funcionários da Devon Corporation\\nmoram neste prédio."
+  },
+  "RustboroCity_Flat2_1F_Text_Skitty": {
+    "en": "SKITTY: Gyaaaah!",
+    "pt": "Skitty: Gyaaaah!"
+  },
+  "RustboroCity_Flat2_2F_Text_DevonWasTinyInOldDays": {
+    "en": "Way back in the old days, DEVON was just\\na teeny, tiny company.",
+    "pt": "Lá nos velhos tempos, a Devon era só\\numa empresa bem pequenininha."
+  },
+  "RustboroCity_Flat2_2F_Text_MyDaddyMadeThisYouCanHaveIt": {
+    "en": "My daddy's working at the CORPORATION.\\pMy daddy made this!\\nBut I can't use it, so you can have it.",
+    "pt": "O meu papai trabalha na Devon.\\pFoi o meu papai que fez isto!\\nMas eu não consigo usar, então pode\\lficar."
+  },
+  "RustboroCity_Flat2_2F_Text_GoingToWorkAtDevonToo": {
+    "en": "My daddy's working at the CORPORATION.\\pWhen I grow up, I'm going to work for\\nDEVON, too.",
+    "pt": "O meu papai trabalha na Devon.\\pQuando eu crescer, também vou\\ntrabalhar na Devon."
+  },
+  "RustboroCity_Flat2_3F_Text_PresidentCollectsRareStones": {
+    "en": "DEVON's PRESIDENT likes to collect\\nrare stones.",
+    "pt": "O Presidente da Devon gosta de\\ncolecionar pedras raras."
+  },
+  "RustboroCity_Flat2_3F_Text_PresidentsSonAlsoCollectsRareStones": {
+    "en": "I think the PRESIDENT's son also\\ncollects rare stones.",
+    "pt": "Acho que o filho do Presidente\\ntambém coleciona pedras raras."
+  },
+  "RustboroCity_Gym_Text_GymGuideAdvice": {
+    "en": "Yo, how's it going?\\pListen, my friend!\\nWould you like to become the CHAMPION?\\pI'm no TRAINER, not me, but I can\\nsure give you winning advice.\\pThat's settled, then! We'll aim for the\\nPOKéMON CHAMPIONSHIP together!\\pIt's your job as a TRAINER to collect\\nGYM BADGES, am I right?\\pBut GYM LEADERS aren't pushovers!\\pAnd that's where I come in!\\nI'm here to provide expert advice!\\pROXANNE, the GYM LEADER, is a user\\nof ROCK-type POKéMON.\\pThe ROCK type is very durable, but\\nit can't stand WATER-type and\\lGRASS-type moves.\\pCome see me afterwards, if you beat\\nthe GYM LEADER.\\pWell, go for it!",
+    "pt": "E aí, tudo bem?\\pEscuta só!\\nVocê quer virar Campeão?\\pEu não sou Treinador, eu não, mas\\nposso te dar uns conselhos\\lvencedores.\\pEntão está decidido! Vamos juntos\\nrumo ao título de Campeão Pokémon!\\pO seu trabalho como Treinador é\\njuntar Insígnias de Ginásio, certo?\\pMas os Líderes de Ginásio não são\\nmoleza!\\pE é aí que eu entro!\\nEstou aqui para dar conselhos de\\lespecialista!\\pA Roxanne, a Líder do Ginásio, usa\\nPokémon do tipo Pedra.\\pO tipo Pedra é muito resistente, mas\\nnão aguenta golpes dos tipos Água e\\lPlanta.\\pVenha me ver depois, se vencer a\\nLíder.\\pBom, vá com tudo!"
+  },
+  "RustboroCity_Gym_Text_GymGuidePostVictory": {
+    "en": "Whoa! What a breathtaking victory!\\nMy cheering must've worked!\\pGreat!\\nCheck your TRAINER CARD.\\pThe STONE BADGE you got should be\\nproperly recorded on it.\\pIn other words…\\pYou've climbed the first step on\\nthe stairs to the CHAMPIONSHIP!\\pThat's got to feel awesome!",
+    "pt": "Uau! Que vitória de tirar o fôlego!\\nA minha torcida deve ter funcionado!\\pÓtimo!\\nVeja o seu Cartão de Treinador.\\pA Stone Badge que você ganhou deve\\nestar registrada nele.\\pEm outras palavras…\\pVocê subiu o primeiro degrau da\\nescada rumo ao título!\\pDeve ser uma sensação incrível!"
+  },
+  "RustboroCity_Gym_Text_JoshIntro": {
+    "en": "Don't take us GYM TRAINERS lightly!\\nI'll show you why we're better!",
+    "pt": "Não subestime a gente, os\\nTreinadores do Ginásio! Vou te\\lmostrar por que somos melhores!"
+  },
+  "RustboroCity_Gym_Text_JoshDefeat": {
+    "en": "You were too good for me…",
+    "pt": "Você foi demais para mim…"
+  },
+  "RustboroCity_Gym_Text_JoshPostBattle": {
+    "en": "You haven't seen anything of the ROCK\\ntype's terrifying power!",
+    "pt": "Você ainda não viu nada do poder\\naterrorizante do tipo Pedra!"
+  },
+  "RustboroCity_Gym_Text_TommyIntro": {
+    "en": "If you can't beat me, you won't stand\\na chance against ROXANNE!",
+    "pt": "Se você não consegue me vencer, não\\nvai ter chance contra a Roxanne!"
+  },
+  "RustboroCity_Gym_Text_TommyDefeat": {
+    "en": "Wow! You've got some potential!",
+    "pt": "Uau! Você tem potencial!"
+  },
+  "RustboroCity_Gym_Text_TommyPostBattle": {
+    "en": "ROXANNE is stronger than me by\\nseveral times.\\pYou'd better be on your guard!",
+    "pt": "A Roxanne é várias vezes mais forte\\nque eu.\\pÉ melhor ficar de olho aberto!"
+  },
+  "RustboroCity_Gym_Text_MarcIntro": {
+    "en": "We might be in the middle of town,\\nbut so what?\\pMy ROCK POKéMON need room to\\nrampage!",
+    "pt": "A gente pode estar no meio da\\ncidade, mas e daí?\\pMeus Pokémon de Pedra precisam de\\nespaço para fazer estrago!"
+  },
+  "RustboroCity_Gym_Text_MarcDefeat": {
+    "en": "Oh, man oh man!\\nOur challenger is one feisty customer!",
+    "pt": "Ai, ai, ai! Nosso desafiante é dos\\nbons!"
+  },
+  "RustboroCity_Gym_Text_MarcPostBattle": {
+    "en": "I have to hand it to our LEADER.\\pIt took smarts and sense for her to\\npick the ROCK type at her young age.",
+    "pt": "Tenho que dar o braço a torcer à\\nnossa Líder.\\pFoi preciso inteligência e bom senso\\npara ela escolher o tipo Pedra tão\\ljovem."
+  },
+  "RustboroCity_Gym_Text_RoxanneIntro": {
+    "en": "Hello, I am ROXANNE, the RUSTBORO\\nPOKéMON GYM LEADER.\\pI became a GYM LEADER so that I might\\napply what I learned at the POKéMON\\lTRAINER'S SCHOOL in battle.\\pWould you kindly demonstrate how you\\nbattle, and with which POKéMON?",
+    "pt": "Olá, eu sou Roxanne, a Líder do\\nGinásio Pokémon de Rustboro.\\pVirei Líder de Ginásio para poder\\naplicar em batalha o que aprendi na\\lEscola de Treinadores Pokémon.\\pVocê poderia, por gentileza,\\ndemonstrar como batalha, e com quais\\lPokémon?"
+  },
+  "RustboroCity_Gym_Text_RoxanneDefeat": {
+    "en": "So…\\nI lost…\\pIt seems that I still have much more\\nto learn…\\pI understand.\\pThe POKéMON LEAGUE's rules state\\nthat TRAINERS are to be given this\\lif they defeat a GYM LEADER.\\pPlease accept the official POKéMON\\nLEAGUE STONE BADGE.",
+    "pt": "Então… eu perdi…\\pParece que ainda tenho muito a\\naprender…\\pEntendo.\\pAs regras da Liga Pokémon determinam\\nque os Treinadores recebam isto\\lquando derrotam um Líder de Ginásio.\\pPor favor, aceite a Stone Badge\\noficial da Liga Pokémon."
+  },
+  "RustboroCity_Gym_Text_ReceivedStoneBadge": {
+    "en": "{PLAYER} received the STONE BADGE\\nfrom ROXANNE.",
+    "pt": "{PLAYER} recebeu a Stone Badge\\nda Roxanne."
+  },
+  "RustboroCity_Gym_Text_StoneBadgeInfoTakeThis": {
+    "en": "The STONE BADGE heightens the ATTACK\\npower of your POKéMON.\\pIt also enables them to use the HM move\\nCUT outside of battle.\\pPlease take this with you, too.",
+    "pt": "A Stone Badge aumenta o poder de\\nAtaque dos seus Pokémon.\\pEla também permite que eles usem o\\ngolpe de HM Cut fora da batalha.\\pPor favor, leve isto com você\\ntambém."
+  },
+  "RustboroCity_Gym_Text_ExplainRockTomb": {
+    "en": "That TECHNICAL MACHINE, TM39,\\ncontains ROCK TOMB.\\pIt not only inflicts damage by dropping\\nrocks, it also lowers SPEED.\\pIf you use a TM, it instantly teaches\\nthe move to a POKéMON.\\pRemember, a TM can be used only once,\\nso think before you use it.",
+    "pt": "Essa Máquina Técnica, a TM39, contém\\nRock Tomb.\\pAlém de causar dano derrubando\\npedras, o golpe também diminui a\\lVelocidade.\\pSe você usar uma TM, ela ensina o\\ngolpe a um Pokémon na hora.\\pLembre-se: uma TM só pode ser usada\\numa vez, então pense bem antes de\\lusar."
+  },
+  "RustboroCity_Gym_Text_RoxannePostBattle": {
+    "en": "Since you are so strong, you should\\nchallenge other GYM LEADERS.\\pBy battling many TRAINERS, you should\\nlearn many things.",
+    "pt": "Já que você é tão forte, devia\\ndesafiar outros Líderes de Ginásio.\\pBatalhando com muitos Treinadores,\\nvocê vai aprender muitas coisas."
+  },
+  "RustboroCity_Gym_Text_GymStatue": {
+    "en": "RUSTBORO CITY POKéMON GYM",
+    "pt": "Ginásio Pokémon de Rustboro City"
+  },
+  "RustboroCity_Gym_Text_GymStatueCertified": {
+    "en": "RUSTBORO CITY POKéMON GYM\\pROXANNE'S CERTIFIED TRAINERS:\\n{PLAYER}",
+    "pt": "Ginásio Pokémon de Rustboro City\\pTreinadores certificados\\npela Roxanne:\\l{PLAYER}"
+  },
+  "RustboroCity_Gym_Text_RoxanneRegisterCall": {
+    "en": "… … … … … …\\n… … … … … Beep!\\pROXANNE: Oh, hello, {PLAYER}?\\nThis is ROXANNE of RUSTBORO CITY.\\pI heard from BRAWLY that you're\\nmoving up through the ranks of\\lTRAINERS at an incredible clip.\\pWell, I'd rather not think that\\nI can't beat you.\\pI promise, I will shape up my GYM\\nso that you may challenge us again.\\pI hope you'll be looking forward to\\nthat occasion as much as me!\\p… … … … … …\\n… … … … … Click!",
+    "pt": "… … … … … …\\n… … … … … Bip!\\pRoxanne: Ah, olá, {PLAYER}?\\nAqui é a Roxanne, de Rustboro City.\\pO Brawly me contou que você está\\nsubindo entre os Treinadores numa\\lvelocidade incrível.\\pBom, eu prefiro não pensar que não\\nconsigo te vencer.\\pPrometo que vou preparar o meu\\nGinásio para você poder nos desafiar\\lde novo.\\pEspero que você aguarde essa ocasião\\ncom a mesma ansiedade que eu!\\p… … … … … …\\n… … … … … Clique!"
+  },
+  "RustboroCity_Gym_Text_RegisteredRoxanne": {
+    "en": "Registered GYM LEADER ROXANNE\\nin the POKéNAV.",
+    "pt": "A Líder de Ginásio Roxanne foi\\nregistrada\\lno PokéNav."
+  },
+  "RustboroCity_Gym_Text_RoxannePreRematch": {
+    "en": "ROXANNE: I'm so glad to see you again.\\nI'm ROXANNE, the GYM LEADER here.\\pI'm sure we've both experienced many\\nbattles since we last met.\\pI would like to see how much better\\nwe've become. Let us battle!",
+    "pt": "Roxanne: Que bom te ver de novo.\\nEu sou a Roxanne, a Líder deste\\lGinásio.\\pTenho certeza de que nós passamos\\npor muitas batalhas desde a última\\lvez.\\pQuero ver o quanto melhoramos. Vamos\\nbatalhar!"
+  },
+  "RustboroCity_Gym_Text_RoxanneRematchDefeat": {
+    "en": "Grr…\\nAgain, I have lost…",
+    "pt": "Grr… Perdi de novo…"
+  },
+  "RustboroCity_Gym_Text_RoxannePostRematch": {
+    "en": "ROXANNE: I still have much to learn\\nwhen it comes to battling POKéMON.\\pThat awareness makes me love battling\\nall that much more!",
+    "pt": "Roxanne: Ainda tenho muito a\\naprender quando o assunto é batalha\\lPokémon.\\pTer consciência disso me faz amar\\nainda mais as batalhas!"
+  },
+  "RustboroCity_Gym_Text_RoxanneRematchNeedTwoMons": {
+    "en": "ROXANNE: I'm so glad to see you again.\\nI'm ROXANNE, the GYM LEADER here.\\pI'm sure we've both experienced many\\nbattles since we last met.\\pI would like to see how much better\\nwe've become…\\pOh, no…\\nYou only have one POKéMON with you?\\pPlease return with at least one more\\nPOKéMON.",
+    "pt": "Roxanne: Que bom te ver de novo.\\nEu sou a Roxanne, a Líder deste\\lGinásio.\\pTenho certeza de que nós passamos\\npor muitas batalhas desde a última\\lvez.\\pQuero ver o quanto melhoramos…\\pAh, não…\\nVocê só tem um Pokémon com você?\\pPor favor, volte com pelo menos mais\\num Pokémon."
+  },
+  "RustboroCity_House1_Text_IllTradeIfYouWant": {
+    "en": "Huh? My POKéMON is cute?\\nSure, I knew that.\\pBut if you really want, I'm willing\\nto trade it to you.\\pI'll trade you my {STR_VAR_2} for\\na {STR_VAR_1} if you want.",
+    "pt": "Hã? O meu Pokémon é fofo?\\nClaro, eu já sabia.\\pMas, se você quiser muito, eu aceito\\ntrocá-lo com você.\\pTroco o meu {STR_VAR_2} por um\\n{STR_VAR_1}, se você quiser."
+  },
+  "RustboroCity_House1_Text_PleaseBeGoodToMyPokemon": {
+    "en": "Eheheh…\\nPlease be good to my POKéMON.",
+    "pt": "Eheheh…\\nCuide bem do meu Pokémon, por favor."
+  },
+  "RustboroCity_House1_Text_DoesntLookLikeMonToMe": {
+    "en": "Huh? That doesn't look anything like\\na {STR_VAR_1} to me.",
+    "pt": "Hã? Para mim, isso não parece nem um\\npouco com um {STR_VAR_1}."
+  },
+  "RustboroCity_House1_Text_YouDontWantToThatsOkay": {
+    "en": "Oh, if you don't want to, that's okay.\\nBut my POKéMON is cute, you know…",
+    "pt": "Ah, se você não quer, tudo bem.\\nMas o meu Pokémon é fofo, viu…"
+  },
+  "RustboroCity_House1_Text_AnyPokemonCanBeCute": {
+    "en": "Any POKéMON can be cute if you raise\\nit with care and kindness.",
+    "pt": "Qualquer Pokémon pode ser fofo se\\nvocê o criar com carinho e atenção."
+  },
+  "RustboroCity_House1_Text_AllSortsOfPlaces": {
+    "en": "In all sorts of places, there are all\\nsorts of POKéMON and people.\\pI find that fascinating, so I go to all\\nsorts of places.",
+    "pt": "Em todo tipo de lugar, existe todo\\ntipo de Pokémon e de gente.\\pAcho isso fascinante, então vou a\\ntodo tipo de lugar."
+  },
+  "RustboroCity_House2_Text_TrainerSchoolExcellent": {
+    "en": "The TRAINER'S SCHOOL is excellent.\\pIf you study there, you could even\\nbecome a GYM LEADER.",
+    "pt": "A Escola de Treinadores é excelente.\\pQuem estuda lá pode até virar Líder\\nde Ginásio."
+  },
+  "RustboroCity_House2_Text_RoxanneKnowsALot": {
+    "en": "ROXANNE, the GYM LEADER, really knows\\na lot about POKéMON.\\pShe's really strong, too!",
+    "pt": "A Roxanne, a Líder do Ginásio, sabe\\nmuita coisa sobre Pokémon.\\pE ela é muito forte também!"
+  },
+  "RustboroCity_House3_Text_IGivePerfectlySuitedNicknames": {
+    "en": "For my own POKéMON, I give them\\nperfectly suited nicknames!\\pIt's my expression of, uh…\\noriginality, yes, that's it!",
+    "pt": "Aos meus Pokémon, eu dou apelidos\\nque combinam perfeitamente!\\pÉ a minha expressão de, hã…\\nOriginalidade, isso mesmo!"
+  },
+  "RustboroCity_House3_Text_NamingPikachuPekachu": {
+    "en": "But giving the name PEKACHU to\\na PIKACHU? It seems pointless.\\pI suppose it is good to use a name\\nthat's easy to understand, but…",
+    "pt": "Mas dar o nome de Pekachu a um\\nPikachu? Parece inútil.\\pAcho que é bom usar um nome fácil de\\nentender, mas…"
+  },
+  "RustboroCity_House3_Text_Pekachu": {
+    "en": "PEKACHU: Peka!",
+    "pt": "Pekachu: Peka!"
+  },
+  "RustboroCity_Mart_Text_BuyingHealsInCaseOfShroomish": {
+    "en": "I'm buying some PARLYZ HEALS and\\nANTIDOTES.\\pJust in case I run into SHROOMISH\\nin PETALBURG WOODS.",
+    "pt": "Estou comprando uns Parlyz Heals e\\nAntidotes.\\pÉ para o caso de eu topar com um\\nShroomish em Petalburg Woods."
+  },
+  "RustboroCity_Mart_Text_ShouldBuySuperPotionsInstead": {
+    "en": "My POKéMON evolved.\\nIt has a lot of HP now.\\pI should buy SUPER POTIONS for it\\ninstead of ordinary POTIONS.",
+    "pt": "O meu Pokémon evoluiu.\\nAgora ele tem muito mais PS.\\pÉ melhor eu comprar Super Potions\\npara ele em vez de Potions comuns."
+  },
+  "RustboroCity_Mart_Text_GettingEscapeRopeJustInCase": {
+    "en": "I'm getting an ESCAPE ROPE just in\\ncase I get lost in a cave.\\pI just need to use it to get back to\\nthe entrance.",
+    "pt": "Vou levar uma Escape Rope para o\\ncaso de eu me perder numa caverna.\\pÉ só usá-la para voltar à entrada."
+  },
+  "RustboroCity_PokemonCenter_1F_Text_PokemonHavePersonalities": {
+    "en": "My POKéMON has a NAIVE nature, and my\\nfriend's has a JOLLY nature.\\pIt's fascinating how POKéMON have\\npersonalities!",
+    "pt": "O meu Pokémon tem a natureza Naive,\\ne o do meu amigo tem a natureza\\lJolly.\\pÉ fascinante como os Pokémon têm\\npersonalidade!"
+  },
+  "RustboroCity_PokemonCenter_1F_Text_MaleAndFemalePokemon": {
+    "en": "Just like people, there are male and\\nfemale POKéMON.\\pBut no one seems to have any idea how\\nthey're different.",
+    "pt": "Assim como as pessoas, existem\\nPokémon machos e fêmeas.\\pMas parece que ninguém faz ideia de\\nqual é a diferença."
+  },
+  "RustboroCity_PokemonCenter_1F_Text_HMCutNextDoor": {
+    "en": "The man next door gave me an HM!\\pI used it to teach my POKéMON how to\\nCUT down skinny trees.",
+    "pt": "O homem da casa ao lado me deu uma\\nHM!\\pUsei para ensinar o meu Pokémon a\\nderrubar árvores finas com Cut."
+  },
+  "RustboroCity_PokemonSchool_Text_BlackboardListsStatusChanges": {
+    "en": "The blackboard lists status changes\\nthat may affect POKéMON in battle.",
+    "pt": "A lousa lista os problemas de status\\nque podem afetar os Pokémon na\\lbatalha."
+  },
+  "RustboroCity_PokemonSchool_Text_ReadWhichTopic": {
+    "en": "Which topic do you want to read?",
+    "pt": "Qual tópico você quer ler?"
+  },
+  "RustboroCity_PokemonSchool_Text_ExplainPoison": {
+    "en": "If a POKéMON is poisoned, it will\\nsteadily lose HP.\\pThe effects of poison remain after\\na battle.\\pA poisoned POKéMON's HP will drop\\nwhile it is traveling.\\pHeal a poisoning using an ANTIDOTE.",
+    "pt": "Se um Pokémon for envenenado, ele\\nvai perdendo PS sem parar.\\pO veneno continua depois da batalha.\\pOs PS de um Pokémon envenenado caem\\nenquanto você viaja.\\pCure o veneno com um Antidote."
+  },
+  "RustboroCity_PokemonSchool_Text_ExplainParalysis": {
+    "en": "If a POKéMON becomes paralyzed,\\nits SPEED drops.\\pIt may also not be able to move while\\nit is in battle.\\pParalysis remains after battle.\\nCure it using a PARLYZ HEAL.",
+    "pt": "Se um Pokémon ficar paralisado, a\\nVelocidade dele cai.\\pEle também pode não conseguir se\\nmexer durante a batalha.\\pA paralisia continua depois da\\nbatalha.\\lCure com um Parlyz Heal."
+  },
+  "RustboroCity_PokemonSchool_Text_ExplainSleep": {
+    "en": "If a POKéMON falls asleep, it will be\\nunable to attack.\\pA POKéMON may wake up on its own,\\nbut if a battle ends while it is\\lsleeping, it will stay asleep.\\pWake it up using an AWAKENING.",
+    "pt": "Se um Pokémon adormecer, ele não\\nconsegue atacar.\\pUm Pokémon pode acordar sozinho,\\nmas, se a batalha acabar enquanto\\lele dorme, ele continua dormindo.\\pAcorde-o com um Awakening."
+  },
+  "RustboroCity_PokemonSchool_Text_ExplainBurn": {
+    "en": "A burn reduces ATTACK power, and it\\nsteadily reduces the victim's HP.\\pA burn lingers after battle.\\nCure a burn using a BURN HEAL.",
+    "pt": "A queimadura reduz o poder de Ataque\\ne vai tirando os PS do Pokémon sem\\lparar.\\pA queimadura continua depois da\\nbatalha.\\lCure com um Burn Heal."
+  },
+  "RustboroCity_PokemonSchool_Text_ExplainFreeze": {
+    "en": "If a POKéMON is frozen, it becomes\\ncompletely helpless.\\pIt will remain frozen after battle.\\nThaw it out using an ICE HEAL.",
+    "pt": "Se um Pokémon for congelado, ele\\nfica completamente indefeso.\\pEle continua congelado depois da\\nbatalha.\\lDescongele-o com um Ice Heal."
+  },
+  "RustboroCity_PokemonSchool_Text_StudentsWhoDontStudyGetQuickClaw": {
+    "en": "Students who don't study get a little\\ntaste of my QUICK CLAW.\\pWhether or not you are a good student \\nwill be evident from the way you use\\lthis item.",
+    "pt": "Os alunos que não estudam provam um\\npouquinho da minha Quick Claw.\\pO jeito como você usar este item vai\\nmostrar se você é ou não um bom\\laluno."
+  },
+  "RustboroCity_PokemonSchool_Text_ExplainQuickClaw": {
+    "en": "A POKéMON holding the QUICK CLAW will\\noccasionally speed up and get to move\\lbefore its opponent.\\pThere are many other items that are\\nmeant to be held by POKéMON.\\pJust those alone will give you many\\ntopics to study!",
+    "pt": "Um Pokémon que segura a Quick Claw\\nde vez em quando fica mais rápido e\\lage antes do oponente.\\pExistem muitos outros itens feitos\\npara os Pokémon segurarem.\\pSó eles já dão muito assunto para\\nestudar!"
+  },
+  "RustboroCity_PokemonSchool_Text_TradingRightNow": {
+    "en": "I'm trading POKéMON with my friend\\nright now.",
+    "pt": "Estou trocando Pokémon com o meu\\namigo agora mesmo."
+  },
+  "RustboroCity_PokemonSchool_Text_AlwaysWantedSeedot": {
+    "en": "I always wanted a SEEDOT, and\\nI'm finally getting one!",
+    "pt": "Eu sempre quis um Seedot, e\\nfinalmente vou ter um!"
+  },
+  "RustboroCity_PokemonSchool_Text_PokemontCantUseManMadeItems": {
+    "en": "POKéMON can hold items, but they\\ndon't know what to do with man-made\\litems like POTION and ANTIDOTE.",
+    "pt": "Os Pokémon podem segurar itens, mas\\nnão sabem o que fazer com itens\\lfeitos por humanos, como Potion e\\lAntidote."
+  },
+  "RustboroCity_PokemonSchool_Text_ConfusedPokemonAttacksItself": {
+    "en": "You know how some POKéMON moves can\\nconfuse a POKéMON?\\pA confused POKéMON will sometimes\\nattack itself without meaning to.\\pBut once it leaves battle, it will\\nreturn to normal.",
+    "pt": "Sabe que alguns golpes de Pokémon\\npodem deixar um Pokémon confuso?\\pUm Pokémon confuso às vezes se ataca\\nsem querer.\\pMas, quando sai da batalha, ele\\nvolta ao normal."
+  },
+  "RustboroCity_PokemonSchool_Text_PokemonHealItselfWithBerry": {
+    "en": "A POKéMON holding a BERRY will heal\\nitself…\\pThere are many kinds of items that\\nPOKéMON can hold…\\pBoy, it sure is hard taking notes\\ndown…",
+    "pt": "Um Pokémon que segura uma Berry se\\ncura sozinho…\\pExistem muitos tipos de item que os\\nPokémon podem segurar…\\pNossa, como é difícil anotar tudo…"
+  },
+  "RustboroCity_PokemonSchool_Text_StudentsNotes": {
+    "en": "It's this student's notebook…\\pPOKéMON are to be caught using\\nPOKé BALLS.\\pUp to six POKéMON can accompany\\na TRAINER.\\pA TRAINER is someone who catches\\nPOKéMON, raises them, and battles\\lwith them.\\pA TRAINER's mission is to defeat\\nthe strong TRAINERS who await\\lchallengers in POKéMON GYMS.",
+    "pt": "É o caderno deste aluno…\\pOs Pokémon são capturados com Poké\\nBalls.\\pAté seis Pokémon podem acompanhar um\\nTreinador.\\pTreinador é quem captura Pokémon,\\ncria e batalha com eles.\\pA missão de um Treinador é vencer os\\nTreinadores fortes que esperam\\ldesafiantes nos Ginásios Pokémon."
+  },
+  "RustboroCity_PokemonSchool_Text_ScottMetAlreadyCut": {
+    "en": "Hello? Didn't we meet before?\\nI think back in PETALBURG CITY.\\pLet me introduce myself.\\nMy name's SCOTT.\\pI've been traveling everywhere in\\nsearch of outstanding TRAINERS.\\pMore specifically, I'm looking for\\nPOKéMON battle experts.\\pSo, what brings you to this SCHOOL?\\nAre you a TRAINER, too?\\pThe first thing you should do is to\\nhave a POKéMON learn the move CUT.\\pIf I remember correctly, someone in\\nthis town has CUT.",
+    "pt": "Olá? A gente já não se viu antes?\\nAcho que lá em Petalburg City.\\pDeixe eu me apresentar.\\nO meu nome é Scott.\\pViajo por toda parte em busca de\\nTreinadores fora de série.\\pMais especificamente, procuro\\nespecialistas em batalha Pokémon.\\pE então, o que te traz a esta\\nescola?\\lVocê também treina Pokémon?\\pA primeira coisa que você devia\\nfazer é ensinar o golpe Cut a um\\lPokémon.\\pSe não me falha a memória, alguém\\nnesta cidade tem o Cut."
+  },
+  "RustboroCity_PokemonSchool_Text_StudentTalentLevelUnknown": {
+    "en": "SCOTT: Hmm…\\pThe talent levels of the students here\\nare unknown. The potential's there.",
+    "pt": "Scott: Hmm…\\pO nível de talento dos alunos daqui\\né uma incógnita. Mas potencial eles\\ltêm."
+  },
+  "RustboroCity_PokemonSchool_Text_ScottStoneBadge": {
+    "en": "SCOTT: Oh, what's that?\\pIt's a STONE BADGE, isn't it?\\nThat's pretty impressive, I'd say.\\pBut, you know, I would've loved to see\\nyou in battle.\\pIt's hard to tell what you're like as\\na TRAINER from a LEAGUE BADGE.",
+    "pt": "Scott: Ah, o que é isso?\\pÉ uma Stone Badge, não é?\\nEu diria que é bem impressionante.\\pMas, sabe, eu adoraria ter visto a\\nsua batalha.\\pÉ difícil saber como alguém é como\\nTreinador só por uma Insígnia da\\lLiga."
+  },
+  "RustboroCity_PokemonSchool_Text_ScottMetAlreadyStoneBadge": {
+    "en": "Hello? Didn't we meet before?\\nI think back in PETALBURG CITY.\\pLet me introduce myself.\\nMy name's SCOTT.\\pI've been traveling everywhere in\\nsearch of outstanding TRAINERS.\\pMore specifically, I'm looking for\\nPOKéMON battle experts.\\pOh, what's that?\\nIt's a STONE BADGE, isn't it?\\pThat's pretty impressive, I'd say, for\\na starting TRAINER like yourself.\\pBut, you know, I would've loved to see\\nyou in battle.\\pIt's hard to tell what you're like as\\na TRAINER from a LEAGUE BADGE.",
+    "pt": "Olá? A gente já não se viu antes?\\nAcho que lá em Petalburg City.\\pDeixe eu me apresentar.\\nO meu nome é Scott.\\pViajo por toda parte em busca de\\nTreinadores fora de série.\\pMais especificamente, procuro\\nespecialistas em batalha Pokémon.\\pAh, o que é isso?\\nÉ uma Stone Badge, não é?\\pEu diria que é bem impressionante\\npara quem está começando, como você.\\pMas, sabe, eu adoraria ter visto a\\nsua batalha.\\pÉ difícil saber como alguém é como\\nTreinador só por uma Insígnia da\\lLiga."
+  }
+}

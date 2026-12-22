@@ -1,0 +1,82 @@
+{
+  "OldaleTown_Text_SavingMyProgress": {
+    "en": "I want to take a rest, so I'm saving my\\nprogress.",
+    "pt": "Quero descansar um pouco, então\\nestou salvando meu progresso."
+  },
+  "OldaleTown_Text_IWorkAtPokemonMart": {
+    "en": "Hi!\\nI work at a POKéMON MART.\\pCan I get you to come with me?",
+    "pt": "Oi!\\nEu trabalho num Poké Mart.\\pVocê pode vir comigo?"
+  },
+  "OldaleTown_Text_ThisIsAPokemonMart": {
+    "en": "This is a POKéMON MART.\\nJust look for our blue roof.\\pWe sell a variety of goods including\\nPOKé BALLS for catching POKéMON.\\pHere, I'd like you to have this as\\na promotional item.",
+    "pt": "Isto é um Poké Mart.\\nÉ só procurar o nosso telhado azul.\\pVendemos vários produtos, incluindo\\nPoké Balls para capturar Pokémon.\\pTome, quero que você fique com isto\\ncomo brinde de divulgação."
+  },
+  "OldaleTown_Text_PotionExplanation": {
+    "en": "A POTION can be used anytime, so it's\\neven more useful than a POKéMON CENTER\\lin certain situations.",
+    "pt": "Dá para usar uma Potion a qualquer\\nhora, então em certas situações ela\\lé até mais útil do que um Centro\\lPokémon."
+  },
+  "OldaleTown_Text_WaitDontComeInHere": {
+    "en": "Aaaaah! Wait!\\nPlease don't come in here.\\pI just discovered the footprints of\\na rare POKéMON!\\pWait until I finish sketching\\nthem, okay?",
+    "pt": "Aaaaah! Espera!\\nPor favor, não entre aqui.\\pAcabei de descobrir as pegadas de um\\nPokémon raro!\\pEspere até eu terminar de\\ndesenhá-las, tudo bem?"
+  },
+  "OldaleTown_Text_DiscoveredFootprints": {
+    "en": "I just discovered the footprints of\\na rare POKéMON!\\pWait until I finish sketching\\nthem, okay?",
+    "pt": "Acabei de descobrir as pegadas de um\\nPokémon raro!\\pEspere até eu terminar de\\ndesenhá-las, tudo bem?"
+  },
+  "OldaleTown_Text_FinishedSketchingFootprints": {
+    "en": "I finished sketching the footprints of\\na rare POKéMON.\\pBut it turns out they were only my\\nown footprints…",
+    "pt": "Terminei de desenhar as pegadas de\\num Pokémon raro.\\pMas acontece que eram só as minhas\\npróprias pegadas…"
+  },
+  "OldaleTown_Text_MayLetsGoBack": {
+    "en": "MAY: {PLAYER}{KUN}!\\nOver here!\\lLet's hurry home!",
+    "pt": "May: {PLAYER}{KUN}!\\nPor aqui!\\lVamos logo para casa!"
+  },
+  "OldaleTown_Text_BrendanLetsGoBack": {
+    "en": "BRENDAN: I'm heading back to my dad's\\nLAB now.\\l{PLAYER}, you should hustle back, too.",
+    "pt": "Brendan: Vou voltar agora para o\\nlaboratório do meu pai.\\p{PLAYER}, é melhor você se apressar e\\nvoltar também."
+  },
+  "OldaleTown_Text_TownSign": {
+    "en": "OLDALE TOWN\\n“Where things start off scarce.”",
+    "pt": "Oldale Town\\n\"Onde tudo começa escasso.\""
+  },
+  "OldaleTown_House1_Text_LeftPokemonGoesOutFirst": {
+    "en": "When a POKéMON battle starts, the one\\nat the left of the list goes out first.\\pSo, when you get more POKéMON in your\\nparty, try switching around the order\\lof your POKéMON.\\pIt could give you an advantage.",
+    "pt": "Quando uma batalha Pokémon começa, o\\nque está à esquerda da lista entra\\lprimeiro.\\pEntão, quando tiver mais Pokémon na\\nequipe, experimente trocar a ordem\\ldeles.\\pIsso pode te dar uma vantagem."
+  },
+  "OldaleTown_House2_Text_PokemonLevelUp": {
+    "en": "When POKéMON battle, they eventually\\nlevel up and become stronger.",
+    "pt": "Quando os Pokémon batalham, uma hora\\neles sobem de nível e ficam mais\\lfortes."
+  },
+  "OldaleTown_House2_Text_YoullGoFurtherWithStrongPokemon": {
+    "en": "If the POKéMON with you become\\nstronger, you'll be able to go farther\\laway from here.",
+    "pt": "Se os seus Pokémon ficarem mais\\nfortes, você vai poder ir mais longe\\ldaqui."
+  },
+  "OldaleTown_Mart_Text_PokeBallsAreSoldOut": {
+    "en": "The clerk says they're all sold out.\\nI can't buy any POKé BALLS.",
+    "pt": "O atendente disse que acabou tudo.\\nNão dá para comprar nenhuma Poké\\lBall."
+  },
+  "OldaleTown_Mart_Text_ImGoingToBuyPokeBalls": {
+    "en": "I'm going to buy a bunch of POKé BALLS\\nand catch a bunch of POKéMON!",
+    "pt": "Vou comprar um montão de Poké Balls\\ne capturar um montão de Pokémon!"
+  },
+  "OldaleTown_Mart_Text_RestoreHPWithPotion": {
+    "en": "If a POKéMON gets hurt and loses its HP\\nand faints, it won't be able to battle.\\pTo prevent your POKéMON from fainting,\\nrestore its HP with a POTION.",
+    "pt": "Se um Pokémon se machuca, perde\\ntodos os PS e desmaia, ele não pode\\lmais batalhar.\\pPara o seu Pokémon não desmaiar,\\nrecupere os PS dele com uma Potion."
+  },
+  "OldaleTown_PokemonCenter_1F_Text_TrainersCanUsePC": {
+    "en": "That PC in the corner there is\\nfor any POKéMON TRAINER to use.\\pNaturally, that means you're welcome\\nto use it, too.",
+    "pt": "Aquele PC ali no canto pode ser\\nusado por qualquer Treinador\\lPokémon.\\pIsso quer dizer, é claro, que você\\ntambém pode usá-lo à vontade."
+  },
+  "OldaleTown_PokemonCenter_1F_Text_PokemonCentersAreGreat": {
+    "en": "POKéMON CENTERS are great!\\pYou can use their services as much\\nas you like, and it's all for free.\\lYou never have to worry!",
+    "pt": "Os Centros Pokémon são demais!\\pDá para usar os serviços deles o\\nquanto quiser, e é tudo de graça.\\lVocê nunca precisa se preocupar!"
+  },
+  "OldaleTown_PokemonCenter_1F_Text_WirelessClubNotAvailable": {
+    "en": "The POKéMON WIRELESS CLUB on\\nthe second floor was built recently.\\pBut they say they're still making\\nadjustments.",
+    "pt": "O Pokémon Wireless Club do segundo\\nandar foi construído há pouco tempo.\\pMas dizem que ainda estão fazendo\\nuns ajustes."
+  },
+  "OldaleTown_PokemonCenter_1F_Text_TradedInWirelessClub": {
+    "en": "The POKéMON WIRELESS CLUB on\\nthe second floor was built recently.\\pI traded POKéMON right away.",
+    "pt": "O Pokémon Wireless Club do segundo\\nandar foi construído há pouco tempo.\\pEu fui logo trocar Pokémon."
+  }
+}

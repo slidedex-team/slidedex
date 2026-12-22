@@ -1,0 +1,134 @@
+{
+  "DewfordTown_Text_BrineyLandedInSlateportDeliverGoods": {
+    "en": "MR. BRINEY: Ahoy!\\nWe've made land in SLATEPORT!\\pI suppose you're going to visit CAPT.\\nSTERN and deliver the DEVON GOODS?",
+    "pt": "Mr. Briney: Ahoy!\\nChegamos a Slateport!\\pImagino que você vá visitar o Capt.\\nStern para entregar os Devon Goods,\\lnão é?"
+  },
+  "Route109_Text_BrineySailToDewfordQuestion": {
+    "en": "MR. BRINEY: I thought you're supposed\\nto deliver the DEVON GOODS.\\pWould you like to sail back to\\nDEWFORD, then?",
+    "pt": "Mr. Briney: Achei que você tinha que\\nentregar os Devon Goods.\\pEntão você quer navegar de volta\\npara Dewford?"
+  },
+  "Route109_Text_BrineyDewfordItIs": {
+    "en": "MR. BRINEY: DEWFORD it is, then!\\pAnchors aweigh!\\nPEEKO, we're setting sail, my darling!",
+    "pt": "Mr. Briney: Então é para Dewford!\\pLevantar âncora!\\nPeeko, vamos zarpar, minha querida!"
+  },
+  "Route109_Text_BrineyDeliverDevonGoods": {
+    "en": "MR. BRINEY: Then you go on and deliver\\nthe DEVON GOODS. I'll be waiting.",
+    "pt": "Mr. Briney: Então vá lá entregar os\\nDevon Goods. Eu fico esperando."
+  },
+  "DewfordTown_Text_BrineyLandedInSlateport": {
+    "en": "MR. BRINEY: Ahoy! We've made land in\\nSLATEPORT!\\pYou just go on and tell me whenever\\nyou want to set sail again!",
+    "pt": "Mr. Briney: Ahoy! Chegamos a\\nSlateport!\\pÉ só me avisar quando quiser zarpar\\nde novo!"
+  },
+  "Route109_Text_BrineyWhereAreWeBound": {
+    "en": "MR. BRINEY: Ahoy!\\nFor you, I'll go out to sea anytime!\\pNow, my friend, where are we bound?",
+    "pt": "Mr. Briney: Ahoy!\\nPor você, eu saio para o mar a\\lqualquer hora!\\pE então, para onde vamos?"
+  },
+  "Route109_Text_BrineyTellMeWhenYouNeedToSail": {
+    "en": "MR. BRINEY: You just tell me whenever\\nyou need to set sail again!",
+    "pt": "Mr. Briney: É só me avisar quando\\nprecisar zarpar de novo!"
+  },
+  "Route109_Text_ChillAtMyPapasSpot": {
+    "en": "Yo, TRAINERS!\\nWhether you're hot to trot,\\lor cool cat not,\\lchill at my papa's spot!",
+    "pt": "Aí, Treinadores!\\nSeja na maior animação ou só de boa,\\lrelaxem no cantinho do meu papai!"
+  },
+  "Route109_Text_LittleKidsDartAround": {
+    "en": "Little kids can dart around so quickly…\\pYou don't dare take your eyes off them\\nfor an instant. It's very taxing.\\pMine are with my POKéMON, so they\\nshould be okay, but…",
+    "pt": "As crianças pequenas correm tão\\nrápido de um lado para o outro…\\pNão dá para tirar os olhos delas nem\\npor um instante. É muito cansativo.\\pAs minhas estão com os meus Pokémon,\\nentão devem estar bem, mas…"
+  },
+  "Route109_Text_SandCastleTakingLongTime": {
+    "en": "Our sand castle's taking a long time\\nto make.",
+    "pt": "O nosso castelo de areia está\\ndemorando para ficar pronto."
+  },
+  "Route109_Text_YouCanHaveThis": {
+    "en": "You can have this!",
+    "pt": "Pode ficar com isto!"
+  },
+  "Route109_Text_WereGoingToMakeBigCastle": {
+    "en": "We're going to get all the sand from\\nthe beach and make a big castle!\\pAnd then we're going to be a king and\\nqueen.\\pWe'll let you be a servant.",
+    "pt": "A gente vai pegar toda a areia da\\npraia e fazer um castelo enorme!\\pE aí a gente vai ser o rei e a\\nrainha.\\pVocê pode trabalhar para a gente no\\ncastelo."
+  },
+  "Route109_Text_ZigzagoonPicksUpLitter": {
+    "en": "The water around these parts is clean.\\pBut, I get my ZIGZAGOON to pick up\\nlitter from the shoreline at times.\\pDirty water becomes rain and joins our\\nrivers, which we drink from…\\pIf we pollute the sea, it all comes\\nback to haunt us eventually.",
+    "pt": "A água por estas bandas é limpa.\\pMas, de vez em quando, eu ponho o\\nmeu Zigzagoon para catar o lixo da\\lpraia.\\pA água suja vira chuva e cai nos\\nrios, de onde a gente bebe…\\pSe poluirmos o mar, uma hora tudo\\nisso volta para nos assombrar."
+  },
+  "Route109_Text_ZigzagoonCry": {
+    "en": "ZIGZAGOON: Guguu?",
+    "pt": "Zigzagoon: Guguu?"
+  },
+  "Route109_Text_SeashoreHouseSign": {
+    "en": "SEASHORE HOUSE\\p“May hot battles rage on hot sands!\\nThe place for hot TRAINERS!”",
+    "pt": "Seashore House\\p\"Que batalhas quentes incendeiem as\\nareias quentes!\\lO lugar dos Treinadores ardentes!\""
+  },
+  "Route109_Text_TrainerTipsSign": {
+    "en": "TRAINER TIPS\\pPOKéMON at the same level may not\\nalways have identical stats.\\pPOKéMON raised by TRAINERS are said\\nto grow stronger than wild POKéMON.",
+    "pt": "Dicas de Treinador\\pPokémon do mesmo nível nem sempre\\ntêm atributos idênticos.\\pDizem que os Pokémon criados por\\nTreinadores ficam mais fortes que os\\lselvagens."
+  },
+  "Route109_SeashoreHouse_Text_SeashoreHouseIntro": {
+    "en": "I'm the owner of the SEASHORE HOUSE.\\nBut you can call me MR. SEA!\\pWhat I love above all is to see hot\\nPOKéMON battles.\\pLet me see that your heart burns hot!\\pIf you can defeat all the TRAINERS\\nhere, I'll reward your efforts.",
+    "pt": "Eu sou o dono da Seashore House.\\nMas pode me chamar de Mr. Sea!\\pO que eu mais amo é ver batalhas\\nPokémon bem quentes.\\pMe mostre que o seu coração arde de\\nverdade!\\pSe você conseguir vencer todos os\\nTreinadores daqui, vou recompensar o\\lseu esforço."
+  },
+  "Route109_SeashoreHouse_Text_ShowMeSomeHotMatches": {
+    "en": "Show me some hot matches!\\pI run this SEASHORE HOUSE just for\\nthat reason alone!",
+    "pt": "Me mostre umas batalhas quentes!\\pÉ só por isso que eu mantenho esta\\nSeashore House!"
+  },
+  "Route109_SeashoreHouse_Text_TakeTheseSodaPopBottles": {
+    "en": "You're scorching hot!\\nThose battles blazed!\\lI'm more than just satisfied!\\pAs thanks for showing me your hot\\nstreak, I want you to take these.\\pIt's half a dozen bottles of SODA POP!",
+    "pt": "Você está pegando fogo!\\nQue batalhas ardentes!\\lMais do que satisfeito eu estou!\\pComo agradecimento por me mostrar\\nessa sequência de fogo, quero que\\lvocê leve isto.\\pÉ meia dúzia de garrafas de Soda\\nPop!"
+  },
+  "Route109_SeashoreHouse_Text_BagFull": {
+    "en": "Oh, but hey, your BAG's jammed full.\\nI'll hang on to these for you.",
+    "pt": "Ah, mas olha só, a sua Mochila está\\nlotada.\\lVou guardar tudo aqui para você."
+  },
+  "Route109_SeashoreHouse_Text_WantToBuySodaPop": {
+    "en": "Want to buy some SODA POP?\\nPOKéMON love it!\\pJust ¥300 a bottle!\\nBuy some!",
+    "pt": "Quer comprar um Soda Pop?\\nOs Pokémon adoram!\\pSó ₽300 a garrafa!\\nCompre!"
+  },
+  "Route109_SeashoreHouse_Text_HereYouGo": {
+    "en": "Here you go!",
+    "pt": "Aqui está!"
+  },
+  "Route109_SeashoreHouse_Text_NotEnoughMoney": {
+    "en": "You don't have the money.",
+    "pt": "Você não tem dinheiro para isso."
+  },
+  "Route109_SeashoreHouse_Text_ThatsTooBad": {
+    "en": "No?\\nThat's too bad.",
+    "pt": "Não?\\nQue pena."
+  },
+  "Route109_SeashoreHouse_Text_DwayneIntro": {
+    "en": "If you're looking for a battle in the\\nSEASHORE HOUSE, you'll find no\\lhotter TRAINER than me, matey!",
+    "pt": "Se está procurando batalha na\\nSeashore House, não vai achar\\lTreinador mais quente que eu,\\lmarujo!"
+  },
+  "Route109_SeashoreHouse_Text_DwayneDefeated": {
+    "en": "That was a hot battle!\\nI can accept that loss, matey!",
+    "pt": "Foi uma batalha quente! Aceito essa\\nderrota, marujo!"
+  },
+  "Route109_SeashoreHouse_Text_DwaynePostBattle": {
+    "en": "Whenever I'm in SLATEPORT, I enjoy\\nhot battles and ice-cold SODA POP!",
+    "pt": "Sempre que estou em Slateport, curto\\nbatalhas quentes e Soda Pop bem\\lgelado!"
+  },
+  "Route109_SeashoreHouse_Text_JohannaIntro": {
+    "en": "Boring battles aren't worth the effort.\\pFiery hot battles are what toughen up\\nTRAINERS and POKéMON!",
+    "pt": "Batalhas chatas não valem o esforço.\\pSão as batalhas ardentes que\\nfortalecem Treinadores e Pokémon!"
+  },
+  "Route109_SeashoreHouse_Text_JohannaDefeated": {
+    "en": "That's hot!",
+    "pt": "Que quente!"
+  },
+  "Route109_SeashoreHouse_Text_JohannaPostBattle": {
+    "en": "Whew, I'm all thirsty.\\nMaybe I'll have a SODA POP.",
+    "pt": "Ufa, estou com muita sede. Acho que\\nvou tomar um Soda Pop."
+  },
+  "Route109_SeashoreHouse_Text_SimonIntro": {
+    "en": "I'm going to show you how great\\nmy POKéMON are, but don't cry!",
+    "pt": "Vou te mostrar como meus Pokémon são\\nincríveis, mas não vai chorar!"
+  },
+  "Route109_SeashoreHouse_Text_SimonDefeated": {
+    "en": "…I lost, but I won't cry…",
+    "pt": "…Eu perdi, mas não vou chorar…"
+  },
+  "Route109_SeashoreHouse_Text_SimonPostBattle": {
+    "en": "If one of my POKéMON knew the move\\nfor carrying me across water on its\\lback, I could get rid of this inner tube.",
+    "pt": "Se um dos meus Pokémon soubesse o\\ngolpe de me carregar nas costas pela\\lágua, eu podia largar esta boia."
+  }
+}

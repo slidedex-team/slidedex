@@ -1,0 +1,46 @@
+{
+  "Route112_Text_LeaderGoingToAwakenThing": {
+    "en": "Hey, man, is our leader really going\\nto awaken that thing?",
+    "pt": "Ei, cara, o nosso Líder vai mesmo\\ndespertar aquela coisa?"
+  },
+  "Route112_Text_YeahWeNeedMeteorite": {
+    "en": "Sounds like it, yeah. But I heard\\nwe need a METEORITE to do it.",
+    "pt": "Parece que sim. Mas ouvi dizer que a\\ngente precisa de um Meteorite para\\lisso."
+  },
+  "Route112_Text_OhThatsWhyCrewWentToFallarbor": {
+    "en": "Oh, I get it now. That's why the rest\\nof the crew went out to FALLARBOR.",
+    "pt": "Ah, agora entendi. Foi por isso que\\no resto do pessoal foi para\\lFallarbor."
+  },
+  "Route112_Text_CantLetAnyonePassUntilTheyreBack": {
+    "en": "You got it. And until they come back,\\nwe're not to let anyone pass, right.",
+    "pt": "Exato. E, até eles voltarem, não é\\npara deixar ninguém passar, certo."
+  },
+  "Route112_Text_NotEasyToGetBackToLavaridge": {
+    "en": "Eh, I'd like to get to MAUVILLE, but if\\nI went down these ledges, it'd be no\\leasy matter to get back to LAVARIDGE.",
+    "pt": "Eh, eu queria ir para Mauville, mas,\\nse eu descesse por estes barrancos,\\lnão seria nada fácil voltar para\\lLavaridge."
+  },
+  "Route112_Text_MtChimneyCableCarSign": {
+    "en": "MT. CHIMNEY CABLE CAR\\n“A short walk {UP_ARROW} way!”",
+    "pt": "Cable Car do Mt. Chimney\\n\"É só andar um pouquinho para {UP_ARROW}!\""
+  },
+  "Route112_Text_MtChimneySign": {
+    "en": "MT. CHIMNEY\\p“For LAVARIDGE TOWN or the summit,\\nplease take the CABLE CAR.”",
+    "pt": "Mt. Chimney\\p\"Para ir a Lavaridge Town ou ao\\ntopo, pegue o Cable Car.\""
+  },
+  "Route112_Text_RouteSignLavaridge": {
+    "en": "ROUTE 112\\n{LEFT_ARROW} LAVARIDGE TOWN",
+    "pt": "Rota 112\\n{LEFT_ARROW} Lavaridge Town"
+  },
+  "Route112_CableCarStation_Text_CableCarReadyGetOn": {
+    "en": "The CABLE CAR is ready to go up.\\nWould you like to be on it?",
+    "pt": "O Cable Car está pronto para subir.\\nQuer embarcar?"
+  },
+  "Route112_CableCarStation_Text_StepThisWay": {
+    "en": "Please step this way.",
+    "pt": "Por aqui, por favor."
+  },
+  "Route112_CableCarStation_Text_RideAnotherTime": {
+    "en": "Please ride with us another time.",
+    "pt": "Venha passear com a gente numa outra\\nhora."
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "SafariZone_Text_WouldYouLikeToExit": {
+    "en": "Would you like to exit the SAFARI\\nZONE right now?",
+    "pt": "Quer sair da Safari Zone\\nagora mesmo?"
+  },
+  "SafariZone_Text_TimesUp": {
+    "en": "Ding-dong! Time's up!\\nYour SAFARI Game is over.",
+    "pt": "Ding-dong! O tempo acabou!\\nO seu Safari Game terminou."
+  },
+  "SafariZone_Text_OutOfBalls": {
+    "en": "You've run out of SAFARI BALLS.\\nYour SAFARI Game is over.",
+    "pt": "As suas Safari Balls acabaram.\\nO seu Safari Game terminou."
+  },
+  "SafariZone_Text_PlacePokeblockOnFeeder": {
+    "en": "Would you like to place a {POKEBLOCK}\\non the {POKEBLOCK} FEEDER?",
+    "pt": "Quer colocar um {POKEBLOCK} no comedouro de {POKEBLOCK}s?"
+  },
+  "SafariZone_Text_PokeblockStillHere": {
+    "en": "The {STR_VAR_1} you left\\nbefore is still here.",
+    "pt": "O {STR_VAR_1} que você deixou antes\\nainda está aqui."
+  },
+  "SafariZone_Text_PokeblockWasPlaced": {
+    "en": "The {STR_VAR_1} was placed\\non the {POKEBLOCK} FEEDER.",
+    "pt": "O {STR_VAR_1} foi colocado no comedouro\\nde {POKEBLOCK}s."
+  },
+  "Route121_SafariZoneEntrance_Text_WelcomeToSafariZone": {
+    "en": "Welcome to the SAFARI ZONE!\\pHere, you may witness many kinds of\\nPOKéMON rarely seen in HOENN.\\pAnd, you'll see them in their wild,\\nuntamed state in natural habitats.\\pWhat's more, we've thrown open the\\ngates to POKéMON TRAINERS.\\pYou're encouraged to catch POKéMON\\nfor keeps!\\pCome in and enjoy the SAFARI ZONE!",
+    "pt": "Boas-vindas à Safari Zone!\\pAqui você pode ver muitos tipos de\\nPokémon que raramente aparecem em\\lHoenn.\\pE vai vê-los em estado selvagem,\\nsoltos em seu habitat natural.\\pE tem mais: abrimos os portões para\\nos Treinadores Pokémon.\\pCapture Pokémon à vontade e fique\\ncom eles!\\pEntre e aproveite a Safari Zone!"
+  },
+  "Route121_SafariZoneEntrance_Text_WelcomeFirstTime": {
+    "en": "Welcome to the SAFARI ZONE!\\nIs it your first time here?",
+    "pt": "Boas-vindas à Safari Zone!\\nÉ a sua primeira vez aqui?"
+  },
+  "Route121_SafariZoneEntrance_Text_ComeInAndEnjoy": {
+    "en": "Come in and enjoy the SAFARI ZONE!",
+    "pt": "Entre e aproveite a Safari Zone!"
+  },
+  "Route121_SafariZoneEntrance_Text_FirstTimeInfo": {
+    "en": "When you enter the SAFARI ZONE, you\\nstart with 30 SAFARI BALLS for\\lcatching POKéMON.\\pThe SAFARI Game is over when you run\\nout of SAFARI BALLS, or when you've\\lwalked 500 steps.\\pCome in and enjoy the SAFARI ZONE!",
+    "pt": "Ao entrar na Safari Zone, você\\ncomeça com 30 Safari Balls para\\lcapturar Pokémon.\\pO Safari Game termina quando as\\nSafari Balls acabam ou quando você\\ldá 500 passos.\\pEntre e aproveite a Safari Zone!"
+  },
+  "Route121_SafariZoneEntrance_Text_WouldYouLikeToPlay": {
+    "en": "Welcome to the SAFARI ZONE!\\pAll you can catch for just ¥500!\\nWould you like to play a SAFARI Game?",
+    "pt": "Boas-vindas à Safari Zone!\\pTudo o que você conseguir capturar\\npor apenas ₽500!\\lQuer jogar um Safari Game?"
+  },
+  "Route121_SafariZoneEntrance_Text_PlayAnotherTime": {
+    "en": "Okay.\\nPlease play another time!",
+    "pt": "Tudo bem.\\nVenha jogar outra hora!"
+  },
+  "Route121_SafariZoneEntrance_Text_NotEnoughMoney": {
+    "en": "You don't have enough money.\\nSorry.",
+    "pt": "Você não tem dinheiro suficiente.\\nDesculpe."
+  },
+  "Route121_SafariZoneEntrance_Text_ThatWillBe500Please": {
+    "en": "That will be ¥500, please.",
+    "pt": "São ₽500, por favor."
+  },
+  "Route121_SafariZoneEntrance_Text_HereAreYourSafariBalls": {
+    "en": "Here are your SAFARI BALLS.",
+    "pt": "Aqui estão as suas Safari Balls."
+  },
+  "Route121_SafariZoneEntrance_Text_Received30SafariBalls": {
+    "en": "{PLAYER} received 30 SAFARI BALLS.",
+    "pt": "{PLAYER} recebeu 30 Safari Balls."
+  },
+  "Route121_SafariZoneEntrance_Text_PleaseEnjoyYourself": {
+    "en": "We'll let you know when your game\\nis over.\\pSo, until then, enjoy yourself, please!\\nOff you go on your wild excursion!",
+    "pt": "Vamos avisar quando o seu jogo\\nterminar.\\pAté lá, divirta-se!\\nBoa excursão pela natureza selvagem!"
+  },
+  "Route121_SafariZoneEntrance_Text_PCIsFull": {
+    "en": "Excuse me!\\nYour PC BOX is full.",
+    "pt": "Com licença!\\nA sua caixa do PC está cheia."
+  },
+  "Route121_SafariZoneEntrance_Text_YouNeedPokeblockCase": {
+    "en": "Excuse me!\\nYou seem to be without a {POKEBLOCK} CASE.\\pYour SAFARI Game will be much more\\nfruitful if you use {POKEBLOCK}S.\\pPlease come back with a {POKEBLOCK} CASE.\\pYou may obtain a {POKEBLOCK} CASE from\\nthe LILYCOVE CONTEST HALL.",
+    "pt": "Com licença!\\nParece que você está sem um {POKEBLOCK} Case.\\pO seu Safari Game vai render muito\\nmais se você usar {POKEBLOCK}s.\\pPor favor, volte com um {POKEBLOCK} Case.\\pVocê pode conseguir um {POKEBLOCK} Case no\\nsalão de Concursos de Lilycove."
+  },
+  "SafariZone_South_Text_StillHaveTimeExit": {
+    "en": "You still have time left. Would you like\\nto exit the SAFARI ZONE now?",
+    "pt": "Você ainda tem tempo de sobra. Quer\\nsair da Safari Zone agora?"
+  },
+  "SafariZone_South_Text_EnjoyTheRestOfYourAdventure": {
+    "en": "Please enjoy the rest of your wild\\nadventure!",
+    "pt": "Aproveite o resto da sua aventura\\nselvagem!"
+  },
+  "SafariZone_South_Text_ExitEarlyThankYouForPlaying": {
+    "en": "Okay.\\pI'll take back your remaining SAFARI\\nBALLS.\\pThank you for playing.\\nWe hope to see you again.",
+    "pt": "Certo.\\pVou recolher as Safari Balls que\\nsobraram.\\pObrigado por jogar.\\nEsperamos ver você de novo."
+  },
+  "SafariZone_South_Text_GoodLuck": {
+    "en": "Good luck!\\pIf you need anything, don't hesitate\\nto tell me, please!",
+    "pt": "Boa sorte!\\pSe precisar de alguma coisa, é só me\\ndizer!"
+  },
+  "SafariZone_South_Text_Boy": {
+    "en": "Did you know?\\pIf you put a {POKEBLOCK} in that square box,\\nPOKéMON gather around.",
+    "pt": "Sabia disto?\\pSe você colocar um {POKEBLOCK} naquela caixa\\nquadrada, os Pokémon se juntam em\\lvolta."
+  },
+  "SafariZone_South_Text_Man": {
+    "en": "I want to keep going deeper, but I\\nforgot to bring a BIKE.\\pSomething tells me that rare POKéMON\\nlive in the outlying areas.",
+    "pt": "Quero ir mais para o fundo, mas\\nesqueci de trazer uma bicicleta.\\pAlguma coisa me diz que há Pokémon\\nraros nas áreas mais afastadas."
+  },
+  "SafariZone_Southwest_Text_Woman": {
+    "en": "Sometimes, when I toss a {POKEBLOCK} at \\nPOKéMON, it gets ignored.\\pDo POKéMON have likes and dislikes\\nabout what they eat?",
+    "pt": "Às vezes, quando jogo um {POKEBLOCK} para um\\nPokémon, ele nem liga.\\pSerá que os Pokémon têm preferências\\nsobre o que comem?"
+  },
+  "SafariZone_Northwest_Text_Man": {
+    "en": "Gasp… Gasp…\\nI…made it out here…but…\\pI'm exhausted… I don't have the\\nenergy to catch POKéMON…",
+    "pt": "Puf… Puf…\\nEu…consegui chegar até aqui…mas…\\pEstou exausto… Não tenho mais\\nenergia para capturar Pokémon…"
+  },
+  "SafariZone_North_Text_Fisherman": {
+    "en": "I'm on a mission to find WATER POKéMON\\nyou don't see in HOENN.\\pDo you have any idea where the lake is?",
+    "pt": "Estou numa missão para achar Pokémon\\nde Água que não se veem em Hoenn.\\pVocê faz ideia de onde fica o lago?"
+  },
+  "SafariZone_North_Text_Man": {
+    "en": "I'm going to catch a lot of rare POKéMON\\nhere and trade them with my friends!",
+    "pt": "Vou capturar um monte de Pokémon\\nraros aqui e trocar com os meus\\lamigos!"
+  },
+  "SafariZone_South_Text_Youngster": {
+    "en": "I put a {POKEBLOCK} on the {POKEBLOCK} FEEDER.\\nBut it seems to have disappeared.\\pI guess POKéMON must have eaten it\\nwithout me noticing.",
+    "pt": "Coloquei um {POKEBLOCK} no comedouro de {POKEBLOCK}s.\\nMas parece que ele sumiu.\\pAcho que algum Pokémon comeu sem eu\\nperceber."
+  },
+  "Route121_SafariZoneEntrance_Text_TrainerTip": {
+    "en": "SAFARI ZONE TRAINER TIP!\\pThrow {POKEBLOCK}S at wild POKéMON to make\\nthem less likely to flee.",
+    "pt": "Dica de Treinador da Safari Zone!\\pJogue {POKEBLOCK}s nos Pokémon selvagens para\\nque fiquem menos propensos a fugir."
+  },
+  "SafariZone_Southwest_Text_RestHouseSign": {
+    "en": "“Relieve your tired feet.”\\nREST HOUSE",
+    "pt": "\"Alivie os seus pés cansados.\"\\nCasa de Descanso"
+  },
+  "SafariZone_RestHouse_Text_Youngster": {
+    "en": "I don't have any {POKEBLOCK}S, but I caught\\na good number of POKéMON.\\pYou can improve your chances of making\\na catch by getting closer to them\\lbefore throwing a SAFARI BALL.",
+    "pt": "Eu não tenho nenhum {POKEBLOCK}, mas capturei\\num bom número de Pokémon.\\pDá para aumentar as suas chances\\nchegando mais perto deles antes de\\ljogar uma Safari Ball."
+  },
+  "SafariZone_RestHouse_Text_PsychicM": {
+    "en": "If you use {POKEBLOCK}S, wild POKéMON won't\\nbe so quick to run away.\\pIt's not much use to give {POKEBLOCK}S to\\nPOKéMON that don't flee easily.",
+    "pt": "Se você usar {POKEBLOCK}s, os Pokémon selvagens\\nnão fogem tão rápido.\\pNão adianta muito dar {POKEBLOCK}s para Pokémon\\nque não fogem com facilidade."
+  },
+  "SafariZone_RestHouse_Text_FatMan": {
+    "en": "If you put a {POKEBLOCK} on the FEEDER,\\nPOKéMON are attracted to it.\\pI think POKéMON with the same sort of\\nnature are drawn by a certain {POKEBLOCK}.",
+    "pt": "Se você colocar um {POKEBLOCK} no comedouro, os\\nPokémon são atraídos por ele.\\pAcho que certo {POKEBLOCK} atrai Pokémon com o\\nmesmo tipo de natureza."
+  },
+  "SafariZone_South_Text_AreaOffLimits1": {
+    "en": "This area is still under construction.\\nIt's off-limits, sorry!",
+    "pt": "Esta área ainda está em construção.\\nA entrada é proibida, desculpe!"
+  },
+  "SafariZone_Southeast_Text_ExpansionIsFinished": {
+    "en": "The SAFARI ZONE's expansion project\\nis finished now.\\pWe hope you will enjoy the new area.",
+    "pt": "A obra de ampliação da Safari Zone\\nterminou.\\pEsperamos que você aproveite a nova\\nárea."
+  },
+  "SafariZone_South_Text_AreaOffLimits2": {
+    "en": "This area is still under construction.\\nIt's off-limits, sorry!",
+    "pt": "Esta área ainda está em construção.\\nA entrada é proibida, desculpe!"
+  },
+  "SafariZone_Southeast_Text_LittleGirl": {
+    "en": "Wow! Whee! I haven't seen any of\\nthese POKéMON before!",
+    "pt": "Uau! Oba! Eu nunca tinha visto\\nnenhum destes Pokémon!"
+  },
+  "SafariZone_Southeast_Text_FatMan": {
+    "en": "The POKéMON in this area are all\\nnew to me.\\pAnd I'm allowed to catch these rare\\nPOKéMON! Too cool!",
+    "pt": "Os Pokémon desta área são todos\\nnovos para mim.\\pE eu posso capturar esses Pokémon\\nraros! Que demais!"
+  },
+  "SafariZone_Southeast_Text_RichBoy": {
+    "en": "The POKéMON around here seem to be\\nfrom somewhere other than HOENN.",
+    "pt": "Os Pokémon daqui parecem ser de\\nalgum lugar fora de Hoenn."
+  },
+  "SafariZone_Northeast_Text_Boy": {
+    "en": "I only have a couple SAFARI BALLS left.\\pI'm having a hard time trying to\\ndecide what I should catch.",
+    "pt": "Só me restam umas poucas Safari\\nBalls.\\pEstá difícil decidir o que eu devo\\ncapturar."
+  },
+  "SafariZone_Northeast_Text_Woman": {
+    "en": "I heard that you can see PIKACHU here.\\nWhere might one be?",
+    "pt": "Ouvi dizer que dá para ver Pikachu\\naqui.\\lOnde será que tem um?"
+  },
+  "SafariZone_Northeast_Text_Girl": {
+    "en": "Oh, boo!\\nI can't seem to catch anything!\\pI'll end up wasting the admission\\nprice if I don't catch something!",
+    "pt": "Ah, poxa!\\nNão consigo capturar nada!\\pSe eu não capturar nada, vou jogar\\nfora o dinheiro da entrada!"
+  }
+}

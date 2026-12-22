@@ -1,0 +1,166 @@
+{
+  "Route104_Text_BrineyLivesInSeasideCottage": {
+    "en": "That seaside cottage is where\\nMR. BRINEY lives.\\pHe was once a mighty sailor who never\\nfeared the sea, however stormy.",
+    "pt": "Aquele chalé à beira-mar é onde mora\\no Mr. Briney.\\pEle já foi um grande marinheiro, que\\nnunca teve medo do mar, por mais\\lbravo que estivesse."
+  },
+  "Route104_Text_WhatsItLikeAtBottomOfSea": {
+    "en": "The sea, huh?\\pI wonder what it's like at the bottom\\nof the sea?",
+    "pt": "O mar, é?\\pComo será que é lá no fundo do mar?"
+  },
+  "Route104_Text_ThrowBallAtWeakenedPokemon": {
+    "en": "If you're going to throw a POKé BALL,\\nweaken the wild POKéMON first.\\pIt will be easier to catch if it's been\\npoisoned, burned, or lulled to sleep.",
+    "pt": "Se você vai jogar uma Poké Ball,\\nenfraqueça o Pokémon selvagem\\lprimeiro.\\pFica mais fácil capturá-lo se ele\\nestiver envenenado, queimado ou\\ldormindo."
+  },
+  "Route104_Text_OnlyThrowBallAtWildPokemon": {
+    "en": "You're a thief if you try to steal\\nsomeone else's POKéMON.\\pYou should throw POKé BALLS only at\\nwild POKéMON.",
+    "pt": "Quem tenta roubar o Pokémon dos\\noutros é ladrão.\\pVocê só deve jogar Poké Balls em\\nPokémon selvagens."
+  },
+  "Route104_Text_ImNotATrainer": {
+    "en": "Oh, no, I'm not a TRAINER.\\pBut that's right, if TRAINERS lock eyes,\\nit's a challenge to battle.\\pIf you don't want to battle, stay out\\nof their sight.",
+    "pt": "Ah, não, eu não sou Treinadora.\\pMas é isso mesmo: se o olhar de dois\\nTreinadores se cruza, é um desafio\\lpara batalhar.\\pSe você não quer batalhar, fique\\nfora da vista deles."
+  },
+  "Route104_Text_LikeFillingMouthWithSeedsTakeThis": {
+    "en": "I like filling my mouth with seeds,\\nthen spitting them out fast!\\pYou can have this, so you try it out!\\pUse it on a POKéMON, and it will learn\\na move for firing seeds rapidly.",
+    "pt": "Eu gosto de encher a boca de\\nsementes e cuspir tudo bem rápido!\\pPode ficar com isto, para você\\nexperimentar também!\\pUse num Pokémon, e ele vai aprender\\num golpe que dispara sementes\\lrapidinho."
+  },
+  "Route104_Text_TMsAreOneTimeUse": {
+    "en": "A word of advice!\\pA TM, TECHNICAL MACHINE, is good only\\nfor one-time use.\\pOnce you use it, it's gone.\\nThink twice before using it!",
+    "pt": "Um conselho!\\pUma TM, Máquina Técnica, só pode ser\\nusada uma vez.\\pDepois de usar, já era.\\nPense duas vezes antes de usar!"
+  },
+  "Route104_Text_DontNeedThisTakeIt": {
+    "en": "This FLOWER SHOP started selling\\nsaplings recently.\\pIt made me so happy, I went overboard\\nshopping.\\pI don't need this WHITE HERB anymore.\\nWould you take it, please?",
+    "pt": "Esta floricultura começou a vender\\nmudas há pouco tempo.\\pFiquei tão feliz que exagerei nas\\ncompras.\\pNão preciso mais desta White Herb.\\nVocê fica com ela, por favor?"
+  },
+  "Route104_Text_FlowerShopSellingSaplings": {
+    "en": "This FLOWER SHOP started selling\\nsaplings recently.\\pIt made me so happy, I went overboard\\nshopping. Where should I put them?",
+    "pt": "Esta floricultura começou a vender\\nmudas há pouco tempo.\\pFiquei tão feliz que exagerei nas\\ncompras. Onde será que eu ponho\\ltudo?"
+  },
+  "Route104_Text_MrBrineysCottage": {
+    "en": "MR. BRINEY'S COTTAGE",
+    "pt": "Chalé do Mr. Briney"
+  },
+  "Route104_Text_RouteSignPetalburg": {
+    "en": "ROUTE 1O4\\n{RIGHT_ARROW} PETALBURG CITY",
+    "pt": "Rota 104\\n{RIGHT_ARROW} Petalburg City"
+  },
+  "Route104_Text_RouteSignRustboro": {
+    "en": "ROUTE 1O4\\n{UP_ARROW} RUSTBORO CITY",
+    "pt": "Rota 104\\n{UP_ARROW} Rustboro City"
+  },
+  "Route104_Text_PrettyPetalFlowShop": {
+    "en": "PRETTY PETAL FLOWER SHOP",
+    "pt": "Floricultura Pretty Petal"
+  },
+  "Route104_Text_TrainerTipsDoubleBattles": {
+    "en": "TRAINER TIPS\\pIn the HOENN region there are pairs\\nof TRAINERS who challenge others\\lfor 2-on-2 POKéMON battles called\\lDOUBLE BATTLES.\\pIn a DOUBLE BATTLE, the TRAINER must\\nsend out two POKéMON, the one at the\\lleft of the list and the top one.\\lWatch how POKéMON are lined up.",
+    "pt": "Dicas de Treinador\\pNa região de Hoenn, há duplas de\\nTreinadores que desafiam os outros\\lpara batalhas de 2 contra 2,\\lchamadas de Batalhas Duplas.\\pNuma Batalha Dupla, o Treinador\\nprecisa usar dois Pokémon: o da\\lesquerda da lista e o primeiro de\\lcima.\\lPreste atenção na ordem dos seus\\lPokémon."
+  },
+  "Route104_Text_MayWeShouldRegister": {
+    "en": "MAY: Oh, hi, {PLAYER}{KUN}!\\pDEVON upgraded your POKéNAV with\\nthe MATCH CALL system, huh?\\pWe should register each other so we\\ncan get in contact anytime.",
+    "pt": "May: Ah, oi, {PLAYER}{KUN}!\\pA Devon colocou o sistema Match Call\\nno seu PokéNav, é?\\pA gente devia se registrar no\\nPokéNav um do outro para poder se\\lfalar a qualquer hora."
+  },
+  "Route104_Text_RegisteredMay": {
+    "en": "{PLAYER} registered MAY\\nin the POKéNAV.",
+    "pt": "{PLAYER} registrou May\\nno PokéNav."
+  },
+  "Route104_Text_MayHowsYourPokedex": {
+    "en": "MAY: Oh, by the way, {PLAYER}{KUN},\\nhow's your POKéDEX coming along?",
+    "pt": "May: Ah, a propósito, {PLAYER}{KUN}, como\\nvai a sua Pokédex?"
+  },
+  "Route104_Text_MayMinesDecentLetsBattle": {
+    "en": "Mine's looking pretty decent.\\nSo…\\lHow about a little battle?",
+    "pt": "A minha está ficando bem boa.\\nEntão…\\lQue tal uma batalhinha?"
+  },
+  "Route104_Text_MayHaventRaisedPokemon": {
+    "en": "MAY: Oh, what's the matter?\\pHaven't you caught or raised your\\nPOKéMON very much?\\pThat's not very good for a TRAINER!",
+    "pt": "May: Ué, o que foi?\\pVocê não capturou nem treinou muitos\\nPokémon?\\pIsso não é nada bom para quem é\\nTreinador!"
+  },
+  "Route104_Text_MayLetsBattle": {
+    "en": "MAY: So, what do you think?\\nHow about a little battle here?",
+    "pt": "May: E aí, o que você acha?\\nQue tal uma batalhinha aqui?"
+  },
+  "Route104_Text_MayIntro": {
+    "en": "MAY: You just became a TRAINER,\\n{PLAYER}{KUN}. I'm not going to lose!",
+    "pt": "May: Você mal começou a treinar,\\n{PLAYER}{KUN}. Eu não vou perder!"
+  },
+  "Route104_Text_MayDefeat": {
+    "en": "Yikes!\\nYou're better than I expected!",
+    "pt": "Eita!\\nVocê é melhor do que eu esperava!"
+  },
+  "Route104_Text_MayPostBattle": {
+    "en": "MAY: I can tell you've gotten pretty\\ngood with the way you handle POKéMON.\\pBut instead of only making them\\nbattle, you should be like MR. BRINEY.\\pIt's important to become friends with\\nPOKéMON, too.",
+    "pt": "May: Pelo jeito como você lida com\\nos Pokémon, dá para ver que melhorou\\lbastante.\\pMas, em vez de só fazer eles\\nbatalharem, você devia ser como o\\lMr. Briney.\\pTambém é importante fazer amizade\\ncom os Pokémon."
+  },
+  "Route104_Text_BrendanWeShouldRegister": {
+    "en": "BRENDAN: Oh, hey, {PLAYER}!\\pCool, you had DEVON install the MATCH\\nCALL system on your POKéNAV!\\pLet's register each other in our\\nPOKéNAVS so we can keep in touch.",
+    "pt": "Brendan: Ah, e aí, {PLAYER}!\\pLegal, a Devon instalou o sistema\\nMatch Call no seu PokéNav!\\pVamos nos registrar no PokéNav um do\\noutro para manter contato."
+  },
+  "Route104_Text_RegisteredBrendan": {
+    "en": "{PLAYER} registered BRENDAN\\nin the POKéNAV.",
+    "pt": "{PLAYER} registrou Brendan\\nno PokéNav."
+  },
+  "Route104_Text_BrendanHowsYourPokedex": {
+    "en": "BRENDAN: {PLAYER}, how's your POKéDEX?\\nHave you filled in any pages yet?",
+    "pt": "Brendan: {PLAYER}, como vai a sua\\nPokédex?\\lJá preencheu alguma página?"
+  },
+  "Route104_Text_BrendanDoingGreatLetsBattle": {
+    "en": "Me, I'm doing great!\\pWant to check out how good I am with\\na battle?",
+    "pt": "Eu estou indo muito bem!\\pQuer ver numa batalha como eu sou\\nbom?"
+  },
+  "Route104_Text_BrendanNoConfidence": {
+    "en": "BRENDAN: What's the matter? Don't have\\nany confidence in your POKéMON?",
+    "pt": "Brendan: O que foi? Não confia nos\\nseus Pokémon?"
+  },
+  "Route104_Text_BrendanLetsBattle": {
+    "en": "BRENDAN: What's up?\\nWant to have a battle with me?",
+    "pt": "Brendan: E aí?\\nQuer batalhar comigo?"
+  },
+  "Route104_Text_BrendanIntro": {
+    "en": "BRENDAN: I know you just became\\na TRAINER, but I won't go easy!",
+    "pt": "Brendan: Eu sei que você mal começou\\na treinar, mas não vou pegar leve!"
+  },
+  "Route104_Text_BrendanDefeat": {
+    "en": "Hmm…\\nYou're pretty good.",
+    "pt": "Hmm…\\nVocê manda bem."
+  },
+  "Route104_Text_BrendanPostBattle": {
+    "en": "BRENDAN: You've gotten pretty decent\\nat handling POKéMON.\\pBut, you know, you shouldn't just be\\nmaking POKéMON battle.\\pLike MR. BRINEY, it's important to\\nbecome friends with your POKéMON.",
+    "pt": "Brendan: Você já está lidando bem\\ncom os Pokémon.\\pMas, sabe, você não devia só ficar\\nfazendo eles batalharem.\\pComo faz o Mr. Briney, é importante\\nfazer amizade com os seus Pokémon."
+  },
+  "Route104_MrBrineysHouse_Text_WaitUpPeeko": {
+    "en": "MR. BRINEY: Hold on, lass!\\nWait up, PEEKO!",
+    "pt": "Mr. Briney: Calma aí, mocinha!\\nEspera, Peeko!"
+  },
+  "Route104_MrBrineysHouse_Text_ItsYouLetsSailToDewford": {
+    "en": "Hm? You're {PLAYER}{KUN}!\\nYou saved my darling PEEKO!\\lWe owe so much to you!\\pWhat's that?\\nYou want to sail with me?\\pHmhm…\\pYou have a LETTER bound for DEWFORD\\nand a package for SLATEPORT, then?\\pQuite the busy life you must lead!\\pBut, certainly, what you're asking is\\nno problem at all.\\pYou've come to the right man!\\nWe'll set sail for DEWFORD.",
+    "pt": "Hm? É você, {PLAYER}{KUN}!\\nVocê salvou a minha querida Peeko!\\lDevemos tanto a você!\\pO que foi?\\nVocê quer navegar comigo?\\pHmhm…\\pEntão você tem uma Letter para\\nDewford e um pacote para Slateport?\\pQue vida agitada a sua!\\pMas claro, o que você está pedindo\\nnão é problema nenhum.\\pVocê veio ao homem certo!\\nVamos zarpar para Dewford."
+  },
+  "Route104_MrBrineysHouse_Text_SetSailForDewford": {
+    "en": "MR. BRINEY: DEWFORD it is, then!\\pAnchors aweigh!\\nPEEKO, we're setting sail, my darling!",
+    "pt": "Mr. Briney: Então é para Dewford!\\pLevantar âncora!\\nPeeko, vamos zarpar, minha querida!"
+  },
+  "Route104_MrBrineysHouse_Text_DeclineDeliverySail": {
+    "en": "MR. BRINEY: Is that so?\\nYour deliveries can wait?\\pYou just go on and tell me whenever\\nyou want to set sail!",
+    "pt": "Mr. Briney: É mesmo?\\nAs suas entregas podem esperar?\\pEntão é só me avisar quando quiser\\nzarpar!"
+  },
+  "Route104_MrBrineysHouse_Text_NeedToMakeDeliveriesSailToDewford": {
+    "en": "MR. BRINEY: Ahoy!\\nI know exactly what you want to say!\\pYou're to deliver a LETTER to DEWFORD\\nand a package to SLATEPORT.\\pWhat you need me to do is no problem\\nat all--I'm the man for the job!\\pFirst, we'll set sail for DEWFORD.",
+    "pt": "Mr. Briney: Ahoy!\\nEu sei muito bem o que você quer\\ldizer!\\pVocê tem que entregar uma Letter em\\nDewford e um pacote em Slateport.\\pO que você precisa que eu faça não é\\nproblema nenhum. Eu sou o homem\\lcerto para isso!\\pPrimeiro, vamos zarpar para Dewford."
+  },
+  "Route104_MrBrineysHouse_Text_NeedToDeliverPackageSailToDewford": {
+    "en": "MR. BRINEY: Ahoy!\\nI know exactly what you want to say!\\pYou're to deliver a package to\\nCAPT. STERN in SLATEPORT.\\pWhat you need me to do is no problem\\nat all--I'm the man for the job!\\pFirst, we'll set sail for DEWFORD.",
+    "pt": "Mr. Briney: Ahoy!\\nEu sei muito bem o que você quer\\ldizer!\\pVocê tem que entregar um pacote ao\\nCapt. Stern, em Slateport.\\pO que você precisa que eu faça não é\\nproblema nenhum. Eu sou o homem\\lcerto para isso!\\pPrimeiro, vamos zarpar para Dewford."
+  },
+  "Route104_MrBrineysHouse_Text_WhereAreWeBound": {
+    "en": "MR. BRINEY: Ahoy!\\nFor you, I'll go out to sea anytime!\\pNow, my friend, where are we bound?",
+    "pt": "Mr. Briney: Ahoy!\\nPor você, eu saio para o mar a\\lqualquer hora!\\pE então, para onde vamos?"
+  },
+  "Route104_MrBrineysHouse_Text_TellMeWheneverYouWantToSail": {
+    "en": "MR. BRINEY: Is that so?\\nWell, PEEKO owes her life to you.\\pYou just go on and tell me whenever\\nyou want to set sail!",
+    "pt": "Mr. Briney: É mesmo?\\nBom, a Peeko deve a vida a você.\\pÉ só me avisar quando quiser zarpar!"
+  },
+  "Route104_MrBrineysHouse_Text_Peeko": {
+    "en": "PEEKO: Pii piihyoro!",
+    "pt": "Peeko: Pii piihyoro!"
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "Route119_Text_MayIntro": {
+    "en": "MAY: {PLAYER}{KUN}!\\nWhere were you? I was looking for you!\\pHow much stronger have you gotten?\\nLet me check for you!\\pReady with your POKéMON?\\nOf course you are! Go!",
+    "pt": "May: {PLAYER}{KUN}!\\nOnde você estava? Eu estava te\\lprocurando!\\pO quanto você ficou mais forte?\\nDeixa que eu confiro para você!\\pOs seus Pokémon estão prontos?\\nClaro que estão! Vai!"
+  },
+  "Route119_Text_MayDefeat": {
+    "en": "Achah!\\n{PLAYER}{KUN}, you're strong!\\pI was worried that you might be\\nstruggling with your training.",
+    "pt": "Ai!\\n{PLAYER}{KUN}, você é forte!\\pEu estava com medo de que você\\nestivesse com dificuldade no treino."
+  },
+  "Route119_Text_MayPresentForYou": {
+    "en": "MAY: But I had absolutely nothing to\\nworry about! Keep it up!\\pAnd, here! I have a present for you.",
+    "pt": "May: Mas não tinha nada com que me\\npreocupar! Continue assim!\\pE tome! Tenho um presente para você."
+  },
+  "Route119_Text_MayExplainFly": {
+    "en": "MAY: Use FLY, and your POKéMON will\\ninstantly carry you to any town you've\\lalready visited.\\pBut, to use FLY, you have to get\\nthe GYM BADGE from FORTREE CITY.\\lThat's important, so don't forget.\\pYou should FLY home and visit\\nLITTLEROOT for a change.\\pI bet your mom's worried about you,\\n{PLAYER}{KUN}.\\pWell, let's meet again somewhere!",
+    "pt": "May: Use Fly, e o seu Pokémon vai te\\nlevar na hora para qualquer cidade\\lque você já visitou.\\pMas, para usar Fly, você tem que\\nganhar a Insígnia do Ginásio de\\lFortree City.\\lIsso é importante, então não\\lesqueça.\\pVocê devia usar Fly para voltar para\\ncasa e visitar Littleroot, para\\lvariar.\\pAposto que a sua mãe está preocupada\\ncom você, {PLAYER}{KUN}.\\pBom, a gente se vê de novo por aí!"
+  },
+  "Route119_Text_BrendanIntro": {
+    "en": "BRENDAN: {PLAYER}! So this is where\\nyou've been looking for POKéMON?\\pLet me see how good you got.\\nI'll test you!\\pNow!\\nIt's a battle, so battle!",
+    "pt": "Brendan: {PLAYER}! Então era aqui que\\nvocê estava procurando Pokémon?\\pDeixa eu ver o quanto você melhorou.\\nVou te testar!\\pAgora!\\nÉ uma batalha, então batalhe!"
+  },
+  "Route119_Text_BrendanDefeat": {
+    "en": "Hmm…\\nYou've gotten pretty darn decent.",
+    "pt": "Hmm…\\nVocê está mandando bem pra caramba."
+  },
+  "Route119_Text_BrendanIllGiveYouThis": {
+    "en": "BRENDAN: I'd say you're good enough\\nto search for POKéMON anywhere.\\pHere, I'll give you this.\\nTry it out.",
+    "pt": "Brendan: Eu diria que você já\\nconsegue procurar Pokémon em\\lqualquer lugar.\\pTome, vou te dar isto.\\nExperimente."
+  },
+  "Route119_Text_BrendanExplainFly": {
+    "en": "BRENDAN: Use FLY, and your POKéMON\\ninstantly carries you to any town\\lyou've already visited.\\pBut you need the FORTREE GYM BADGE \\nto do that.\\pAnyway, I have to move along.",
+    "pt": "Brendan: Use Fly, e o seu Pokémon te\\nleva na hora para qualquer cidade\\lque você já visitou.\\pMas você precisa da Insígnia do\\nGinásio de Fortree para isso.\\pEnfim, eu tenho que seguir em\\nfrente."
+  },
+  "Route119_Text_ScottWayToGoBeSeeingYou": {
+    "en": "SCOTT: Hahahah!\\nWay to go, {PLAYER}{KUN}!\\pI just passed by a TRAINER riding\\na BIKE.\\pYou just beat that TRAINER, didn't you?\\nIt was pretty obvious that you did.\\pThe kid looked really upset with\\na face all red from anger.\\pI sure seem to run into you often.\\nAre you off to FORTREE GYM next?\\pI expect that you'll do well at the GYM.\\nWell, I'll be seeing you!",
+    "pt": "Scott: Hahahah!\\nMuito bem, {PLAYER}{KUN}!\\pAcabei de cruzar com um Treinador de\\nbicicleta.\\pFoi você que venceu aquela criança,\\nnão foi?\\lEstava na cara.\\pEla parecia bem chateada, com o\\nrosto todo vermelho de raiva.\\pEu vivo esbarrando em você, hein?\\nO próximo é o Ginásio de Fortree?\\pAcho que você vai se sair bem no\\nGinásio.\\lBom, a gente se vê!"
+  },
+  "Route119_Text_ScottYouWonAtFortreeGym": {
+    "en": "… … … … … …\\n… … … … … Beep!\\pSCOTT: Hiya, {PLAYER}{KUN}, it's me!\\pJust as I thought, you won at\\nthe FORTREE GYM.\\pYour strength…\\nPerhaps you really are the TRAINER\\lthat I've been searching for.\\pRemember, you have a fan in me.\\nI'll be cheering from the sidelines.\\lKeep up the great work!\\p… … … … … …\\n… … … … … Click!",
+    "pt": "… … … … … …\\n… … … … … Bip!\\pScott: Oi, {PLAYER}{KUN}, sou eu!\\pBem como eu pensava, você venceu no\\nGinásio de Fortree.\\pA sua força…\\nTalvez você seja mesmo o Treinador\\lque eu estava procurando.\\pLembre-se: em mim você tem um fã.\\nVou ficar na torcida.\\lContinue com o ótimo trabalho!\\p… … … … … …\\n… … … … … Clique!"
+  },
+  "Route119_Text_StayAwayFromWeatherInstitute": {
+    "en": "We're standing lookout here.\\pHey, you! Stay away from the WEATHER\\nINSTITUTE. It's not safe.",
+    "pt": "A gente está de vigia aqui.\\pEi, você! Fique longe do Weather\\nInstitute. Lá não é seguro."
+  },
+  "Route119_Text_DontGoNearWeatherInstitute": {
+    "en": "Lookout duty is surprisingly boring.\\pHey, you! Please don't go near the\\nWEATHER INSTITUTE.",
+    "pt": "Ficar de vigia é mais chato do que\\neu pensava.\\pEi, você! Por favor, não chegue\\nperto do Weather Institute."
+  },
+  "Route119_Text_ThoughtFlyByCatchingBirdMons": {
+    "en": "I thought you FLY by catching a whole\\nflock of BIRD POKéMON, and then\\lhanging on to them somehow.\\pBut it turns out there's an HM move\\ncalled FLY!\\pI wish I'd known about that a long\\ntime ago…",
+    "pt": "Eu achava que para voar era preciso\\npegar um bando inteiro de Pokémon\\lpássaro e se pendurar neles de algum\\ljeito.\\pMas acontece que existe um golpe de\\nHM chamado Fly!\\pQueria ter sabido disso há muito\\ntempo…"
+  },
+  "Route119_Text_TallGrassSnaresBikeTires": {
+    "en": "Tch…\\nIt's a no-go…\\pThe tall grass snares BIKE tires.\\nThere's no way you can cycle here.",
+    "pt": "Tch…\\nNão vai dar…\\pA grama alta prende os pneus da\\nbicicleta.\\lNão tem como pedalar aqui."
+  },
+  "Route119_Text_CanYourMonMakeSecretBase": {
+    "en": "Can your POKéMON use its SECRET POWER\\non a big pile of grass and make a\\lSECRET BASE?",
+    "pt": "O seu Pokémon consegue usar o Secret\\nPower num monte de grama bem grande\\le fazer uma Secret Base?"
+  },
+  "Route119_Text_RouteSignFortree": {
+    "en": "ROUTE 119\\n{RIGHT_ARROW} FORTREE CITY",
+    "pt": "Rota 119\\n{RIGHT_ARROW} Fortree City"
+  },
+  "Route119_Text_WeatherInstitute": {
+    "en": "WEATHER INSTITUTE",
+    "pt": "Weather Institute"
+  },
+  "Route119_Text_TrainerTipsDecoration": {
+    "en": "TRAINER TIPS\\pUp to sixteen decorations and\\nfurniture items can be placed in\\la SECRET BASE.\\pPick your favorite items and create\\nyour very own SECRET BASE exactly the\\lway you want.",
+    "pt": "Dicas de Treinador\\pNuma Secret Base cabem até dezesseis\\ndecorações e móveis.\\pEscolha os seus itens favoritos e\\ncrie a sua própria Secret Base do\\ljeitinho que você quiser."
+  },
+  "Route119_House_Text_RumorAboutCaveOfOrigin": {
+    "en": "I heard about a cave called the CAVE\\nOF ORIGIN.\\pPeople rumor that the spirits of\\nPOKéMON are revived there. Could\\lsomething like that really happen?",
+    "pt": "Ouvi falar de uma caverna chamada\\nCave of Origin.\\pDizem por aí que os espíritos dos\\nPokémon revivem lá. Será que uma\\lcoisa dessas pode mesmo acontecer?"
+  },
+  "Route119_House_Text_Wingull": {
+    "en": "WINGULL: Pihyoh!",
+    "pt": "Wingull: Pihyoh!"
+  },
+  "Route119_WeatherInstitute_1F_Text_Grunt1Intro": {
+    "en": "The BOSS got interested in\\nthe research they have going here,\\lso he sent us out.\\pYou quit meddling!",
+    "pt": "O Chefe se interessou pela pesquisa\\nque estão fazendo aqui, então mandou\\la gente.\\pPare de se intrometer!"
+  },
+  "Route119_WeatherInstitute_1F_Text_Grunt1Defeat": {
+    "en": "Blast it…\\nBlasted by a kid…",
+    "pt": "Droga… Derrotado por uma criança…"
+  },
+  "Route119_WeatherInstitute_1F_Text_Grunt1PostBattle": {
+    "en": "Our BOSS knows everything.\\pBut I'm just a GRUNT. What would I know\\nabout what he's thinking?",
+    "pt": "Nosso Chefe sabe de tudo.\\pMas eu sou só um recruta. Como vou\\nsaber o que ele está pensando?"
+  },
+  "Route119_WeatherInstitute_1F_Text_Grunt4Intro": {
+    "en": "Huh?\\nWhat's a kid doing here?",
+    "pt": "Hã? O que uma criança está fazendo\\naqui?"
+  },
+  "Route119_WeatherInstitute_1F_Text_Grunt4Defeat": {
+    "en": "Huh?\\nI lost?!",
+    "pt": "Hã? Eu perdi?!"
+  },
+  "Route119_WeatherInstitute_1F_Text_Grunt4PostBattle": {
+    "en": "Oh, no…\\nI'll catch an earful for losing to a kid…\\pI should just take a nap in the bed…",
+    "pt": "Ah, não… Vou levar uma bronca por\\nperder para uma criança…\\pAcho melhor tirar um cochilo na\\ncama…"
+  },
+  "Route119_WeatherInstitute_1F_Text_EveryoneWentUpstairs": {
+    "en": "While I was sleeping, everyone went\\nupstairs!",
+    "pt": "Enquanto eu dormia, todo mundo foi\\nlá para cima!"
+  },
+  "Route119_WeatherInstitute_1F_Text_WowYoureStrong": {
+    "en": "Wow, you're really strong!\\pI wish I could be a POKéMON TRAINER\\nlike you!",
+    "pt": "Uau, você é muito forte!\\pQueria poder ser Treinador Pokémon\\nque nem você!"
+  },
+  "Route119_WeatherInstitute_1F_Text_ProfStudyingRain": {
+    "en": "The PROFESSOR loves rain.\\nThat's a fact.\\pBut if it keeps raining, people will be in\\ntrouble. That's another fact.\\pAnd thus, the PROFESSOR is studying\\nif the rain can be put to good use.",
+    "pt": "O Professor adora chuva.\\nIsso é um fato.\\pMas, se continuar chovendo, as\\npessoas vão ter problemas. Esse é\\loutro fato.\\pPor isso, o Professor está estudando\\nse dá para fazer bom uso da chuva."
+  },
+  "Route119_WeatherInstitute_1F_Text_NoticingAbnormalWeather": {
+    "en": "On the 2nd floor of the INSTITUTE,\\nwe study the weather patterns over\\lthe HOENN region.\\pWe've been noticing temporary and\\nisolated cases of droughts and\\lheavy rain lately…",
+    "pt": "No 2º andar do Instituto, estudamos\\nos padrões do clima na região de\\lHoenn.\\pUltimamente, temos notado casos\\ntemporários e isolados de seca e de\\lchuva forte…"
+  },
+  "Route119_WeatherInstitute_1F_Text_WhatWereAquasUpTo": {
+    "en": "Hello!\\nWe've been saved by your actions!\\pWhat I don't understand is what on\\nearth the AQUAS were up to.",
+    "pt": "Olá!\\nVocê nos salvou!\\pO que eu não entendo é o que diabos\\nesse pessoal da Aqua estava\\laprontando."
+  },
+  "Route119_WeatherInstitute_1F_Text_TakeRestInBed": {
+    "en": "There's a bed…\\nLet's take a rest.",
+    "pt": "Há uma cama…\\nVamos descansar um pouco."
+  },
+  "Route119_WeatherInstitute_2F_Text_Grunt2Intro": {
+    "en": "The INSTITUTE created a type of\\nPOKéMON that has something to do with\\lthe weather. We're here to take them!",
+    "pt": "O Instituto criou um tipo de Pokémon\\nque tem a ver com o clima. Viemos\\lpegá-los!"
+  },
+  "Route119_WeatherInstitute_2F_Text_Grunt2Defeat": {
+    "en": "Our plan's being spoiled by a kid?",
+    "pt": "Nosso plano está sendo arruinado por\\numa criança?"
+  },
+  "Route119_WeatherInstitute_2F_Text_Grunt2PostBattle": {
+    "en": "If the POKéMON they made here can\\ncontrol the weather freely, then we of\\lTEAM AQUA definitely need it!",
+    "pt": "Se o Pokémon que fizeram aqui pode\\ncontrolar o clima livremente, então\\lnós da Equipe Aqua precisamos dele com\\lcerteza!"
+  },
+  "Route119_WeatherInstitute_2F_Text_Grunt3Intro": {
+    "en": "We're TEAM AQUA!\\nWe appear wherever anything rare is\\lfound!",
+    "pt": "Somos a Equipe Aqua! Aparecemos onde\\nhouver qualquer coisa rara!"
+  },
+  "Route119_WeatherInstitute_2F_Text_Grunt3Defeat": {
+    "en": "You got me!",
+    "pt": "Você me pegou!"
+  },
+  "Route119_WeatherInstitute_2F_Text_Grunt3PostBattle": {
+    "en": "You don't have any idea what we of\\nTEAM AQUA are working towards!\\lYou stay out of our way!",
+    "pt": "Você não faz ideia do objetivo da\\nEquipe Aqua! Fique fora do nosso\\lcaminho!"
+  },
+  "Route119_WeatherInstitute_2F_Text_Grunt5Intro": {
+    "en": "Don't tell me you're looking for that\\nweather POKéMON, too?\\pThat's a no-no!\\nWe were here to get it first!",
+    "pt": "Não me diga que você também está\\nprocurando aquele Pokémon do clima?\\pNada disso! A gente chegou aqui\\nprimeiro pra pegá-lo!"
+  },
+  "Route119_WeatherInstitute_2F_Text_Grunt5Defeat": {
+    "en": "Oh, will you look at my POKéMON?",
+    "pt": "Ah, olha só o estado dos meus\\nPokémon!"
+  },
+  "Route119_WeatherInstitute_2F_Text_Grunt5PostBattle": {
+    "en": "Humph, so what?\\nWhat we want…\\pWhat we really want isn't here…\\nIhihihihi…",
+    "pt": "Hunf, e daí? O que a gente quer…\\pO que a gente quer de verdade não\\nestá aqui… Ihihihihi…"
+  },
+  "Route119_WeatherInstitute_2F_Text_ShellyIntro": {
+    "en": "Ahahahaha!\\pYou're going to meddle in TEAM AQUA's\\naffairs?\\pYou're either absolutely fearless,\\nsimply ignorant, or both!\\pYou're so cute, you're disgusting!\\nI'll put you down, kiddy!",
+    "pt": "Ahahahaha!\\pVocê vai se meter nos assuntos da\\nEquipe Aqua?\\pOu você não tem medo de nada, ou não\\nfaz ideia de onde se meteu, ou as\\lduas coisas!\\pÉ tanta fofura que chega a dar nojo!\\nVou acabar com você, criança!"
+  },
+  "Route119_WeatherInstitute_2F_Text_ShellyDefeat": {
+    "en": "Ahahahaha!\\nYou're disgustingly strong!",
+    "pt": "Ahahahaha! Você é forte de dar nojo!"
+  },
+  "Route119_WeatherInstitute_2F_Text_ShellyPostBattle": {
+    "en": "It's bad enough to have TEAM MAGMA\\nblunder about, but now there's you!\\pWhat makes you want to sniff around\\nin our business, anyway?",
+    "pt": "Já é ruim o bastante a Equipe Magma\\natrapalhando, e agora tem você!\\pAfinal, por que você quer\\nbisbilhotar os nossos negócios?"
+  },
+  "Route119_WeatherInstitute_2F_Text_TeamMagmaJustPassedBy": {
+    "en": "We have a situation here!\\pA TEAM MAGMA mob just passed\\nthe WEATHER INSTITUTE.\\pThey appear to be headed for\\nMT. PYRE!",
+    "pt": "Temos um problema aqui!\\pUm bando da Equipe Magma acabou de\\npassar pelo Weather Institute.\\pParece que estão indo para o Mt.\\nPyre!"
+  },
+  "Route119_WeatherInstitute_2F_Text_WeHaveToHurryToMtPyre": {
+    "en": "What?!\\pWe can't waste any more time here!\\nWe have to hurry to MT. PYRE, too!\\pAhahahaha!\\nTEAM MAGMA, just you wait!",
+    "pt": "O quê?!\\pNão podemos perder mais tempo aqui!\\nTemos que correr para o Mt. Pyre\\ltambém!\\pAhahahaha!\\nEquipe Magma, pode esperar!"
+  },
+  "Route119_WeatherInstitute_2F_Text_ThanksPleaseTakePokemon": {
+    "en": "Thanks!\\nThanks to you, we're safe!\\pIt might be an odd way of thanking you,\\nbut take this POKéMON.",
+    "pt": "Obrigado!\\nGraças a você, estamos a salvo!\\pPode ser um jeito estranho de\\nagradecer, mas leve este Pokémon."
+  },
+  "Route119_WeatherInstitute_2F_Text_NoRoomForPokemon": {
+    "en": "Hm? You don't seem to have any room\\nfor this POKéMON.",
+    "pt": "Hm? Parece que você não tem espaço\\npara este Pokémon."
+  },
+  "Route119_WeatherInstitute_2F_Text_PlayerReceivedCastform": {
+    "en": "{PLAYER} received CASTFORM!",
+    "pt": "{PLAYER} recebeu um Castform!"
+  },
+  "Route119_WeatherInstitute_2F_Text_PokemonChangesWithWeather": {
+    "en": "That POKéMON changes shape according\\nto the weather conditions.\\pThere're plenty of them in the\\nINSTITUTE--go ahead and take it.",
+    "pt": "Esse Pokémon muda de forma conforme\\nas condições do clima.\\pTem um monte deles aqui no\\nInstituto. Pode levar."
+  },
+  "Route119_WeatherInstitute_2F_Text_ChangingWeatherRidiculous": {
+    "en": "I've been researching rain for many\\nyears, but it's ridiculous to think that\\lhumans can freely change the weather.",
+    "pt": "Pesquiso a chuva há muitos anos, mas\\né ridículo pensar que os humanos\\lpodem mudar o clima à vontade."
+  },
+  "Route119_WeatherInstitute_2F_Text_GroudonWeather": {
+    "en": "I track weather patterns over\\nthe HOENN region.\\pPresently, a drought has been recorded\\nin {STR_VAR_1}.\\pCould that mean, somewhere near\\n{STR_VAR_1}…",
+    "pt": "Eu acompanho os padrões do clima na\\nregião de Hoenn.\\pNo momento, há uma seca registrada\\nem {STR_VAR_1}.\\pSerá que isso quer dizer que, em\\nalgum lugar perto de {STR_VAR_1}…"
+  },
+  "Route119_WeatherInstitute_2F_Text_KyogreWeather": {
+    "en": "I track weather patterns over\\nthe HOENN region.\\pPresently, heavy rainfall has been\\nrecorded over {STR_VAR_1}.\\pCould that mean, somewhere near\\n{STR_VAR_1}…",
+    "pt": "Eu acompanho os padrões do clima na\\nregião de Hoenn.\\pNo momento, há chuva forte\\nregistrada em {STR_VAR_1}.\\pSerá que isso quer dizer que, em\\nalgum lugar perto de {STR_VAR_1}…"
+  },
+  "Route119_WeatherInstitute_2F_Text_NoAbnormalWeather": {
+    "en": "Abnormal weather conditions are\\nno longer being reported.\\pThe occasional rainfall is a blessing,\\nreally.",
+    "pt": "Não há mais registros de condições\\nanormais no clima.\\pNa verdade, a chuva de vez em quando\\né uma bênção."
+  }
+}

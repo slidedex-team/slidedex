@@ -1,0 +1,306 @@
+{
+  "MtPyre_1F_Text_TakeThisForYourOwnGood": {
+    "en": "All sorts of beings wander the slopes\\nof MT. PYRE…\\pThere is no telling what may happen.\\nTake this. It's for your own good.",
+    "pt": "Todo tipo de ser vaga pelas\\nencostas do Mt. Pyre…\\pNão dá para saber o que\\npode acontecer. Leve isto.\\lÉ para o seu bem."
+  },
+  "MtPyre_1F_Text_ExplainCleanseTag": {
+    "en": "Have a POKéMON hold that\\nCLEANSE TAG.\\pIt will help ward off wild POKéMON.",
+    "pt": "Faça um Pokémon segurar\\nessa Cleanse Tag.\\pEla ajuda a afastar os\\nPokémon selvagens."
+  },
+  "MtPyre_1F_Text_ComeToPayRespects": {
+    "en": "Did you come to pay your respect\\nto the spirits of departed POKéMON?\\pYou must care for your POKéMON a lot.",
+    "pt": "Você veio prestar homenagem aos\\nespíritos dos Pokémon que partiram?\\pVocê deve gostar muito dos\\nseus Pokémon."
+  },
+  "MtPyre_1F_Text_RestingPlaceOfZigzagoon": {
+    "en": "This is the final resting place of my\\nZIGZAGOON. I cherished it…",
+    "pt": "Aqui é o descanso final do meu\\nZigzagoon. Eu o amava tanto…"
+  },
+  "MtPyre_2F_Text_MemoriesOfSkitty": {
+    "en": "Memories of my darling SKITTY…\\nMy eyes overflow thinking about it.",
+    "pt": "Lembranças do meu querido\\nSkitty… Os meus olhos se enchem\\lde lágrimas só de pensar."
+  },
+  "MtPyre_2F_Text_TumbledFromFloorAbove": {
+    "en": "Ooch, ouch… There are holes in the\\nground here and there.\\pI didn't notice and took a tumble from\\nthe floor above.",
+    "pt": "Ai, ui… Tem buracos no chão\\npor toda parte.\\pEu não percebi e despenquei\\ndo andar de cima."
+  },
+  "MtPyre_2F_Text_MarkIntro": {
+    "en": "Hey! Are you searching for POKéMON?\\nYou came along after me! You're rude!",
+    "pt": "Ei! Você está procurando\\nPokémon? Veio atrás de mim!\\lQue falta de educação!"
+  },
+  "MtPyre_2F_Text_MarkDefeat": {
+    "en": "Ayieeeeh!\\nI'm sorry, forgive me, please!",
+    "pt": "Aiiiiii! Desculpa, me\\nperdoa, por favor!"
+  },
+  "MtPyre_2F_Text_MarkPostBattle": {
+    "en": "People don't come here often, so\\nI thought there'd be rare POKéMON.",
+    "pt": "Quase ninguém vem aqui, então\\nachei que teria Pokémon raros."
+  },
+  "MtPyre_2F_Text_LukeIntro": {
+    "en": "LUKE: We're here on a dare.\\pHeheh, if I show her how cool I am,\\nshe'll fall for me. I know it!\\pI know! I'll cream you and show her\\nhow cool I am!",
+    "pt": "Luke: Estamos aqui por causa\\nde um desafio.\\pHeheh, se eu mostrar a ela\\ncomo sou maneiro, ela vai se\\lapaixonar por mim. Eu sei!\\pJá sei! Vou acabar com você e\\nmostrar como sou maneiro!"
+  },
+  "MtPyre_2F_Text_LukeDefeat": {
+    "en": "LUKE: Whoopsie!",
+    "pt": "Luke: Opa!"
+  },
+  "MtPyre_2F_Text_LukePostBattle": {
+    "en": "LUKE: Well, we lost but that's okay!\\nI'm right here by your side.\\lWe'll make it through this dare!",
+    "pt": "Luke: Bom, a gente perdeu, mas tudo\\nbem! Estou bem aqui do seu lado.\\lVamos cumprir esse desafio!"
+  },
+  "MtPyre_2F_Text_LukeNotEnoughMons": {
+    "en": "LUKE: If you want to take me on,\\nbring some more POKéMON.\\pIf you don't, I won't be able to show\\noff to my girl how cool I am!",
+    "pt": "Luke: Se quiser me enfrentar,\\ntraga mais Pokémon.\\pSenão, não vou poder mostrar para\\na minha garota como sou maneiro!"
+  },
+  "MtPyre_2F_Text_DezIntro": {
+    "en": "DEZ: I came here on a dare with my\\nboyfriend.\\pIt's really scary, but I'm with my\\nboyfriend. It's okay.\\pI know! I'll get my boyfriend to look\\ncool by beating you!",
+    "pt": "Dez: Vim aqui num desafio\\ncom o meu namorado.\\pDá muito medo, mas estou com o\\nmeu namorado. Tudo bem.\\pJá sei! Vou fazer o meu namorado\\nparecer maneiro vencendo você!"
+  },
+  "MtPyre_2F_Text_DezDefeat": {
+    "en": "DEZ: Waaaah! I'm scared!",
+    "pt": "Dez: Uaaaah! Que medo!"
+  },
+  "MtPyre_2F_Text_DezPostBattle": {
+    "en": "DEZ: We're lovey-dovey, so we don't\\ncare if we lose!",
+    "pt": "Dez: A gente se ama tanto que\\nnem liga de perder!"
+  },
+  "MtPyre_2F_Text_DezNotEnoughMons": {
+    "en": "DEZ: If you want to challenge us, you\\nshould bring at least two POKéMON.\\pMy boyfriend's strong.\\nJust one POKéMON won't do at all.",
+    "pt": "Dez: Se quiser nos desafiar, traga\\npelo menos dois Pokémon.\\pO meu namorado é forte. Um Pokémon\\nsó não dá nem para começar."
+  },
+  "MtPyre_2F_Text_LeahIntro": {
+    "en": "You are an unfamiliar sight…\\nDepart before anything befalls you!",
+    "pt": "Você é um rosto desconhecido… Vá\\nembora antes que algo lhe aconteça!"
+  },
+  "MtPyre_2F_Text_LeahDefeat": {
+    "en": "Hmm…\\nYou're durable.",
+    "pt": "Hum… Você é resistente."
+  },
+  "MtPyre_2F_Text_LeahPostBattle": {
+    "en": "Our family has been TRAINERS here\\nsince my great-grandmother's time…\\pIt is my duty to protect this\\nmountain…",
+    "pt": "Nossa família é de Treinadores daqui\\ndesde o tempo da minha bisavó…\\pÉ meu dever proteger esta montanha…"
+  },
+  "MtPyre_2F_Text_ZanderIntro": {
+    "en": "Kiyaaaaah!\\nI'm terrified!",
+    "pt": "Kiyaaaaah! Estou apavorado!"
+  },
+  "MtPyre_2F_Text_ZanderDefeat": {
+    "en": "Nooooooo!\\nI lost my wits!",
+    "pt": "Nãããão! Perdi a cabeça!"
+  },
+  "MtPyre_2F_Text_ZanderPostBattle": {
+    "en": "I get freaked out every time I see\\nanything move…\\pI shouldn't have come here to train…",
+    "pt": "Fico assustado toda vez que vejo\\nqualquer coisa se mexer…\\pNão devia ter vindo treinar aqui…"
+  },
+  "MtPyre_3F_Text_WilliamIntro": {
+    "en": "The rich atmosphere of the mountain\\nhas elevated my psychic power!\\pA mere child like you…\\nYou dream of winning?",
+    "pt": "O ar rico da montanha elevou\\nmeu poder psíquico!\\pUma mera criança como você…\\nSonha em vencer?"
+  },
+  "MtPyre_3F_Text_WilliamDefeat": {
+    "en": "I drown in self-pity…",
+    "pt": "Estou me afogando em autopiedade…"
+  },
+  "MtPyre_3F_Text_WilliamPostBattle": {
+    "en": "My psychic powers have surely\\ngrown several times, but…",
+    "pt": "Meus poderes psíquicos certamente\\ncresceram várias vezes, mas…"
+  },
+  "MtPyre_3F_Text_KaylaIntro": {
+    "en": "Ahahahaha!\\pThis is no place for children, least\\nof all you!",
+    "pt": "Ahahahaha!\\pAqui não é lugar para criança,\\nmuito menos para você!"
+  },
+  "MtPyre_3F_Text_KaylaDefeat": {
+    "en": "I lost that cleanly…",
+    "pt": "Perdi feio…"
+  },
+  "MtPyre_3F_Text_KaylaPostBattle": {
+    "en": "This means my training is still not\\nenough…\\pI've got to keep working toward the\\nsummit…\\pGo, me!",
+    "pt": "Isso quer dizer que meu treino\\nainda não é suficiente…\\pPreciso continuar me esforçando\\nrumo ao topo…\\pVamos lá, eu!"
+  },
+  "MtPyre_3F_Text_GabrielleIntro": {
+    "en": "Why have you come here?",
+    "pt": "Por que você veio até aqui?"
+  },
+  "MtPyre_3F_Text_GabrielleDefeat": {
+    "en": "That was amazing!\\nYou're a very special TRAINER.",
+    "pt": "Foi incrível! Você é um\\nTreinador muito especial."
+  },
+  "MtPyre_3F_Text_GabriellePostBattle": {
+    "en": "POKéMON no longer of this world.\\nPOKéMON that are with you now.\\pAnd the POKéMON that you will meet\\nin the future…\\pThey are all to be equally cherished.\\nPlease remember that.",
+    "pt": "Os Pokémon que já não estão\\nneste mundo. Os Pokémon que\\lestão com você agora.\\pE os Pokémon que você vai\\nconhecer no futuro…\\pTodos merecem o mesmo carinho.\\nPor favor, lembre-se disso."
+  },
+  "MtPyre_3F_Text_GabrielleRegister": {
+    "en": "I would like to see your POKéMON\\nwhen they grow up some more…\\pPlease, I need to see your POKéNAV.",
+    "pt": "Eu gostaria de ver os seus Pokémon\\nquando eles crescerem mais um pouco…\\pPor favor, preciso ver o\\nseu PokéNav."
+  },
+  "MtPyre_3F_Text_GabrielleRematchIntro": {
+    "en": "Oh, it's you…\\pHave you come to show me your grown\\nPOKéMON?",
+    "pt": "Ah, é você…\\pVeio me mostrar seus Pokémon\\ncrescidos?"
+  },
+  "MtPyre_3F_Text_GabrielleRematchDefeat": {
+    "en": "How amazing!\\nYou are a special person.",
+    "pt": "Que incrível! Você é uma\\npessoa especial."
+  },
+  "MtPyre_3F_Text_GabriellePostRematch": {
+    "en": "POKéMON no longer of this world.\\nPOKéMON that are with you now.\\pAnd the POKéMON that you will meet\\nin the future…\\pThey are all to be equally cherished.\\nI see that you've remembered that.",
+    "pt": "Os Pokémon que já não estão\\nneste mundo. Os Pokémon que\\lestão com você agora.\\pE os Pokémon que você vai\\nconhecer no futuro…\\pTodos devem ser igualmente queridos.\\nVejo que você se lembrou disso."
+  },
+  "MtPyre_5F_Text_AtsushiIntro": {
+    "en": "Teacher…\\nPlease watch over my progress!",
+    "pt": "Mestre… Por favor, observe\\nmeu progresso!"
+  },
+  "MtPyre_5F_Text_AtsushiDefeat": {
+    "en": "Teacher…\\nPlease forgive me!",
+    "pt": "Mestre… Por favor, me perdoe!"
+  },
+  "MtPyre_5F_Text_AtsushiPostBattle": {
+    "en": "Until I improve, my teacher, who rests\\nhere, will never find true peace…",
+    "pt": "Até eu melhorar, meu mestre,\\nque descansa aqui, nunca vai\\lencontrar a verdadeira paz…"
+  },
+  "MtPyre_4F_Text_TashaIntro": {
+    "en": "I love all things horrifying…\\nIt's like a disease…\\pWhen I'm here…\\nI shiver with fear…",
+    "pt": "Eu amo tudo que é horripilante…\\nÉ como uma doença…\\pQuando estou aqui… Eu tremo de medo…"
+  },
+  "MtPyre_4F_Text_TashaDefeat": {
+    "en": "Losing, I dislike…",
+    "pt": "Perder, eu detesto…"
+  },
+  "MtPyre_4F_Text_TashaPostBattle": {
+    "en": "I want to see dreadful things…\\nI can't leave…\\pStay…\\nWon't you stay with me?",
+    "pt": "Quero ver coisas terríveis…\\nNão consigo ir embora…\\pFique… Você não fica comigo?"
+  },
+  "MtPyre_6F_Text_ValerieIntro": {
+    "en": "When I'm here…\\nA curious power flows into me…",
+    "pt": "Quando estou aqui… Um poder curioso\\nflui para dentro de mim…"
+  },
+  "MtPyre_6F_Text_ValerieDefeat": {
+    "en": "The power is ebbing away…",
+    "pt": "O poder está se esvaindo…"
+  },
+  "MtPyre_6F_Text_ValeriePostBattle": {
+    "en": "Perhaps the power is from the spirits\\nof POKéMON in fitful sleep here…",
+    "pt": "Talvez o poder venha dos\\nespíritos dos Pokémon que\\ldormem inquietos aqui…"
+  },
+  "MtPyre_6F_Text_ValerieRegister": {
+    "en": "Fufufu… I lost the match, but…\\nI have this little ability…\\pWithout ever laying my hands on\\nyour POKéNAV… Hiyah!",
+    "pt": "Fufufu… Perdi a partida, mas… Eu\\ntenho uma pequena habilidade…\\pSem nem encostar no seu\\nPokéNav… Hiyah!"
+  },
+  "MtPyre_6F_Text_ValerieRematchIntro": {
+    "en": "Behind you…\\nWhat is it…",
+    "pt": "Atrás de você… O que é aquilo…"
+  },
+  "MtPyre_6F_Text_ValerieRematchDefeat": {
+    "en": "Something faded away…",
+    "pt": "Algo desapareceu…"
+  },
+  "MtPyre_6F_Text_ValeriePostRematch": {
+    "en": "The POKéMON at rest here…\\nSometimes, they play…",
+    "pt": "Os Pokémon que descansam aqui…\\nÀs vezes, eles brincam…"
+  },
+  "MtPyre_6F_Text_CedricIntro": {
+    "en": "Have you lost your bearings?\\nHave no fear for I am here!",
+    "pt": "Você se perdeu? Não tema,\\npois eu estou aqui!"
+  },
+  "MtPyre_6F_Text_CedricDefeat": {
+    "en": "Weren't you lost?",
+    "pt": "Você não estava sem rumo?"
+  },
+  "MtPyre_6F_Text_CedricPostBattle": {
+    "en": "I had this feeling that a lost TRAINER\\nwould be panicked and easy to beat.\\pIt's dirty and I won't try it again…",
+    "pt": "Achei que um Treinador perdido\\nestaria em pânico e seria\\lfácil de vencer.\\pIsso é sujo e não vou\\ntentar de novo…"
+  },
+  "MtPyre_Summit_Text_Grunt1Intro": {
+    "en": "No! Those TEAM MAGMA goons got\\nhere ahead of us!\\pWe can't fall behind!",
+    "pt": "Não! Aqueles capangas da Equipe\\nMagma chegaram antes de nós!\\pNão podemos ficar para trás!"
+  },
+  "MtPyre_Summit_Text_Grunt1Defeat": {
+    "en": "I thought you were one of the MAGMAS\\nwho happened to come back…",
+    "pt": "Achei que fosse alguém da Magma\\nque tinha voltado…"
+  },
+  "MtPyre_Summit_Text_Grunt1PostBattle": {
+    "en": "Yeah, so you are strong…\\nBut there're a lot of us!",
+    "pt": "É, você é forte… Mas nós\\nsomos muitos!"
+  },
+  "MtPyre_Summit_Text_Grunt2Intro": {
+    "en": "Hah!\\nToo bad for you!\\pIf you came earlier, you only would've\\nhad to battle the wimpy TEAM MAGMA.\\pBut since you arrived now, you have\\nto take on us toughies!",
+    "pt": "Rá! Azar o seu!\\pSe tivesse chegado antes, só\\nteria que enfrentar a molenga\\lda Equipe Magma.\\pMas, como chegou agora, vai ter\\nque encarar a gente, os durões!"
+  },
+  "MtPyre_Summit_Text_Grunt2Defeat": {
+    "en": "Urgh… I should've let you take on\\nTEAM MAGMA first…",
+    "pt": "Argh… Eu devia ter deixado você\\nenfrentar a Equipe Magma primeiro…"
+  },
+  "MtPyre_Summit_Text_Grunt2PostBattle": {
+    "en": "You don't know anything!\\nSo why are you messing with us?",
+    "pt": "Você não sabe de nada! Então por\\nque está se metendo com a gente?"
+  },
+  "MtPyre_Summit_Text_Grunt3Intro": {
+    "en": "You…\\nWe saw you at MT. CHIMNEY.\\pYou don't belong to either TEAM,\\nso why would you be here?",
+    "pt": "Você… A gente te viu no Mt. Chimney.\\pVocê não é de nenhuma das duas\\nEquipes, então por que estaria aqui?"
+  },
+  "MtPyre_Summit_Text_Grunt3Defeat": {
+    "en": "If you're going to mess with anyone,\\nlet it be TEAM MAGMA…",
+    "pt": "Se for para se meter com alguém,\\nque seja com a Equipe Magma…"
+  },
+  "MtPyre_Summit_Text_Grunt3PostBattle": {
+    "en": "Heh, it doesn't matter!\\nWe bought ourselves some time!\\pThe BOSS should have snatched what\\nhe was after!",
+    "pt": "Heh, não importa! Ganhamos tempo!\\pO Chefe já deve ter pegado\\no que queria!"
+  },
+  "MtPyre_Summit_Text_Grunt4Intro": {
+    "en": "Oh, I know!\\nYou tried to join TEAM MAGMA,\\lbut they wouldn't have you!\\pWell, don't think that we'll let you\\njoin our TEAM AQUA!",
+    "pt": "Ah, já sei! Você tentou entrar\\nna Equipe Magma, mas eles\\lnão te aceitaram!\\pBom, nem pense que a gente vai te\\ndeixar entrar na nossa Equipe Aqua!"
+  },
+  "MtPyre_Summit_Text_Grunt4Defeat": {
+    "en": "If you want to join TEAM AQUA that\\nbadly, we can consider it…",
+    "pt": "Se você quer tanto assim\\nentrar na Equipe Aqua, a gente\\lpode pensar no caso…"
+  },
+  "MtPyre_Summit_Text_Grunt4PostBattle": {
+    "en": "We have a great combination going\\nwith us members and our leader.",
+    "pt": "Os membros e o nosso líder formam\\numa ótima combinação."
+  },
+  "MtPyre_Summit_Text_ArchieWeGotTheOrbLetsGo": {
+    "en": "ARCHIE: TEAM MAGMA's MAXIE got ahead\\nof us, but we also got what we wanted.\\pThe RED ORB preserved at MT. PYRE…\\nI, ARCHIE, now have it in my possession!\\pFufufu… Now we can bring our ultimate\\nobjective to fruition!\\pOkay, TEAM!\\nWe're pulling out!",
+    "pt": "Archie: O Maxie, da Equipe Magma,\\npassou na nossa frente, mas também\\lconseguimos o que queríamos.\\pO Red Orb guardado no Mt. Pyre… Eu,\\nArchie, agora o tenho em mãos!\\pFufufu… Agora podemos realizar\\no nosso maior objetivo!\\pCerto, Equipe! Vamos embora!"
+  },
+  "MtPyre_Summit_Text_BothOrbsTakenMagmaLeftThis": {
+    "en": "Oh, no…\\nThis cannot happen…\\pNot only the BLUE ORB, but even\\nthe RED ORB has been taken…\\pThe BLUE ORB and RED ORB must never\\nbe separated. They belong together.\\pWhat are those men trying to do with\\nthe two ORBS?\\p… … … … … …\\n… … … … … …\\pOh, yes. Was it TEAM MAGMA who came\\nand took the BLUE ORB first?\\pWell, in their haste, they left this\\nbehind.\\pI couldn't imagine what exactly it\\ncould be.\\pI would like you to have it.\\nPerhaps it will be useful in some way.",
+    "pt": "Ah, não… Isto não pode acontecer…\\pNão só o Blue Orb, mas até o\\nRed Orb foi levado…\\pO Blue Orb e o Red Orb nunca\\npodem ser separados. O lugar\\ldeles é juntos.\\pO que aqueles homens querem\\nfazer com os dois Orbs?\\p… … … … … … … … … … … …\\pAh, sim. Foi a Equipe Magma que\\nveio primeiro e levou o Blue Orb?\\pBem, na pressa, eles deixaram\\nisto para trás.\\pNão consigo imaginar o que seja.\\pEu gostaria que você ficasse\\ncom isto. Talvez seja útil\\lde alguma forma."
+  },
+  "MtPyre_Summit_Text_OrbsHaveBeenTaken": {
+    "en": "The BLUE ORB and RED ORB taken by\\nthose sinister men…\\pThey must never be apart…\\nI fear something terrible will happen…",
+    "pt": "O Blue Orb e o Red Orb, levados\\npor aqueles homens sinistros…\\pEles nunca podem ficar separados…\\nTemo que algo terrível aconteça…"
+  },
+  "MtPyre_Summit_Text_GroudonKyogreAwakened": {
+    "en": "Oh, my goodness…\\pYou say that both GROUDON and KYOGRE\\nhave been awakened?\\pIt is said that the BLUE ORB and\\nthe RED ORB quelled the rage of\\lthe two POKéMON…\\pIt is also said that the true owner\\nof the ORBS still exists.\\pHowever, no one knows who, or what\\nexactly, the ORBS belong to.\\pIt could be a human, or perhaps\\na POKéMON, but no one knows.",
+    "pt": "Ai, minha nossa…\\pVocê diz que Groudon e Kyogre\\ndespertaram?\\pDizem que o Blue Orb e o Red Orb\\naplacaram a fúria dos dois Pokémon…\\pDizem também que o verdadeiro\\ndono dos Orbs ainda existe.\\pMas ninguém sabe a quem, ou a quê,\\nexatamente, os Orbs pertencem.\\pPode ser um humano ou talvez um\\nPokémon, mas ninguém sabe."
+  },
+  "MtPyre_Summit_Text_ThoseTwoMenReturnedOrbs": {
+    "en": "The two men who took the ORBS came\\nback to return them on their own.\\pThose men…\\nPerhaps they are not so evil after all…",
+    "pt": "Os dois homens que levaram os\\nOrbs voltaram para devolvê-los\\lpor vontade própria.\\pAqueles homens… Talvez não\\nsejam tão maus assim…"
+  },
+  "MtPyre_Summit_Text_SuperAncientPokemonTaughtUs": {
+    "en": "The embodiments of the land, sea,\\nand the sky…\\pThat is said to be the identities of\\nthe super-ancient POKéMON…\\pIn the same way that we humans and\\nPOKéMON have life, our world, too,\\lis alive…\\pThe super-ancient POKéMON have\\ntaught us that…",
+    "pt": "A encarnação da terra, do\\nmar e do céu…\\pDizem que é isso que são os\\nPokémon ultra-antigos…\\pAssim como nós, humanos, e os\\nPokémon temos vida, o nosso\\lmundo também está vivo…\\pOs Pokémon ultra-antigos nos\\nensinaram isso…"
+  },
+  "MtPyre_Summit_Text_WillYouHearOutMyTale": {
+    "en": "MT. PYRE is where we calm the spirits\\nof POKéMON that have passed on…\\pThis is a high place where one can\\nsee all of HOENN…\\pThe disembodied spirits of POKéMON\\nmust find solace here…\\pIs it coincidence that you are here…\\pWill you hear out my tale? A tale long\\ntold in the HOENN region?",
+    "pt": "É no Mt. Pyre que acalmamos os\\nespíritos dos Pokémon que partiram…\\pÉ um lugar alto, de onde se\\nvê Hoenn inteira…\\pOs espíritos dos Pokémon devem\\nencontrar consolo aqui…\\pSerá coincidência você estar aqui…\\pQuer ouvir a minha história?\\nUma história contada há muito\\ltempo na região de Hoenn?"
+  },
+  "MtPyre_Summit_Text_GroudonKyogreTale": {
+    "en": "It happened long, long ago…\\pThe world was wracked by a ferocious\\nclash between the POKéMON of the land\\land the POKéMON of the sea…\\pThe POKéMON of the land raised\\nmountains and created continents…\\pThe POKéMON of the sea raised huge\\nwaves and carved out oceans…\\pTheir fierce duel raged without end.\\pThe world was engulfed in massive\\ninfernos and vicious storms.\\pThe BLUE ORB and the RED ORB brought\\nan end to the calamity.\\pLight poured from the two ORBS and\\nbecalmed the enraged adversaries.\\pThe pair, made docile, dove deep into\\nthe sea where eventually they\\ldisappeared…",
+    "pt": "Aconteceu há muito, muito tempo…\\pO mundo foi devastado por um\\nconfronto feroz entre o Pokémon\\lda terra e o Pokémon do mar…\\pO Pokémon da terra ergueu montanhas\\ne criou continentes…\\pO Pokémon do mar levantou ondas\\nenormes e abriu oceanos…\\pO duelo feroz continuou sem fim.\\pO mundo foi engolido por incêndios\\nimensos e tempestades violentas.\\pO Blue Orb e o Red Orb puseram\\nfim à calamidade.\\pUma luz jorrou dos dois Orbs e\\nacalmou os adversários enfurecidos.\\pOs dois, agora dóceis,\\nmergulharam fundo no mar, onde\\lpor fim desapareceram…"
+  },
+  "MtPyre_Summit_Text_WellThatTooIsFine": {
+    "en": "I see…\\nWell, that, too, is fine…",
+    "pt": "Entendo… Bem, isso também\\nnão faz mal…"
+  },
+  "MtPyre_Summit_Text_MaxieSilence": {
+    "en": "MAXIE: {PLAYER}…\\p… … … … … …\\n… … … … … …",
+    "pt": "Maxie: {PLAYER}…\\p… … … … … … … … … … … …"
+  },
+  "MtPyre_Summit_Text_HearTheNewLegendOfHoenn": {
+    "en": "It is my role to pass on the legends\\nof HOENN to future generations.\\pAnd the crisis that just ended in\\nSOOTOPOLIS rewrote a legend…\\pHave you the time to hear the new\\nlegend of HOENN?",
+    "pt": "O meu papel é transmitir as lendas\\nde Hoenn às gerações futuras.\\pE a crise que acabou de terminar em\\nSootopolis reescreveu uma lenda…\\pVocê tem tempo para ouvir a\\nnova lenda de Hoenn?"
+  },
+  "MtPyre_Summit_Text_HoennTrioTale": {
+    "en": "It happened long, long ago…\\pThe world was wracked by a ferocious\\nclash between the POKéMON of the land\\land the POKéMON of the sea…\\pThe POKéMON of the land raised\\nmountains and created continents…\\pThe POKéMON of the sea raised huge\\nwaves and carved out oceans…\\pTheir fierce duel raged without end.\\pThe world was engulfed in massive\\nfires and vicious storms.\\pIt was then that the POKéMON of\\nthe sky descended from a storm.\\pThe POKéMON, shining a vivid green,\\nbecalmed the two enraged POKéMON.\\pThen, its duty done, the green POKéMON\\nflew off into the wild blue yonder…",
+    "pt": "Aconteceu há muito, muito tempo…\\pO mundo foi devastado por um\\nconfronto feroz entre o Pokémon\\lda terra e o Pokémon do mar…\\pO Pokémon da terra ergueu montanhas\\ne criou continentes…\\pO Pokémon do mar levantou ondas\\nenormes e abriu oceanos…\\pO duelo feroz continuou sem fim.\\pO mundo foi engolido por incêndios\\nimensos e tempestades violentas.\\pFoi então que o Pokémon do céu\\ndesceu de uma tempestade.\\pBrilhando num verde intenso, ele\\nacalmou os dois Pokémon enfurecidos.\\pDepois, com o dever cumprido,\\no Pokémon verde voou para\\lo azul infinito…"
+  }
+}

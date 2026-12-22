@@ -1,0 +1,166 @@
+{
+  "MoveTutor_Text_ThisMoveCanOnlyBeLearnedOnce": {
+    "en": "This move can be learned only\\nonce. Is that okay?",
+    "pt": "Este golpe só pode ser aprendido\\numa vez. Tudo bem?"
+  },
+  "MoveTutor_Text_SwaggerTeach": {
+    "en": "Heh! My POKéMON totally rules!\\nIt's cooler than any POKéMON!\\pI was lipping off with a swagger in\\nmy step like that when the CHAIRMAN\\lchewed me out.\\pThat took the swagger out of my step.\\pIf you'd like, I'll teach the move\\nSWAGGER to a POKéMON of yours.",
+    "pt": "Heh! O meu Pokémon é demais!\\nÉ mais descolado que qualquer outro!\\pEu estava contando vantagem, todo\\ncheio de marra desse jeito, quando o\\lpresidente me deu uma bronca.\\pAí acabou a minha marra.\\pSe quiser, eu ensino o golpe Swagger\\npara um Pokémon seu."
+  },
+  "MoveTutor_Text_SwaggerDeclined": {
+    "en": "What, no? Can't you get into\\nthe spirit of things?",
+    "pt": "O quê, não? Não consegue entrar no\\nclima?"
+  },
+  "MoveTutor_Text_SwaggerWhichMon": {
+    "en": "All right, which POKéMON wants to\\nlearn how to SWAGGER?",
+    "pt": "Beleza, qual Pokémon quer aprender o\\nSwagger?"
+  },
+  "MoveTutor_Text_SwaggerTaught": {
+    "en": "I'll just praise my POKéMON from now\\non without the swagger.",
+    "pt": "De agora em diante, vou só elogiar o\\nmeu Pokémon, sem a marra."
+  },
+  "MoveTutor_Text_RolloutTeach": {
+    "en": "Did you know that you can go from\\nhere a long way in that direction\\lwithout changing direction?\\pI might even be able to roll\\nthat way.\\pDo you think your POKéMON will\\nwant to roll, too?\\pI can teach one the move ROLLOUT\\nif you'd like.",
+    "pt": "Sabia que, daqui, dá para ir longe\\nnaquela direção sem nunca virar?\\pTalvez eu até consiga ir rolando\\npara lá.\\pSerá que o seu Pokémon também vai\\nquerer rolar?\\pPosso ensinar o golpe Rollout para\\num deles, se você quiser."
+  },
+  "MoveTutor_Text_RolloutDeclined": {
+    "en": "You don't need to be shy about it.\\nLet's roll!",
+    "pt": "Não precisa ter vergonha.\\nVamos rolar!"
+  },
+  "MoveTutor_Text_RolloutWhichMon": {
+    "en": "Ehehe, sure thing! It'd be great if\\nthe POKéMON looked like me.",
+    "pt": "Ehehe, pode deixar! Seria ótimo se o\\nPokémon fosse parecido comigo."
+  },
+  "MoveTutor_Text_RolloutTaught": {
+    "en": "Rolling around in the grass makes me\\nhappy. Come on, let's roll!",
+    "pt": "Rolar na grama me deixa feliz.\\nVem, vamos rolar!"
+  },
+  "MoveTutor_Text_FuryCutterTeach": {
+    "en": "There's a move that gets stronger\\nwhen you keep using it in a row.\\pIt's a BUG-type move, and it is\\nwickedly cool.\\pIt's called FURY CUTTER.\\nWant me to teach it to a POKéMON?",
+    "pt": "Existe um golpe que fica mais forte\\nquando é usado várias vezes\\lseguidas.\\pÉ um golpe do tipo Inseto, e é\\nincrivelmente legal.\\pEle se chama Fury Cutter.\\nQuer que eu ensine para um Pokémon?"
+  },
+  "MoveTutor_Text_FuryCutterDeclined": {
+    "en": "We're not on the same wavelength.",
+    "pt": "A gente não está na mesma sintonia."
+  },
+  "MoveTutor_Text_FuryCutterWhichMon": {
+    "en": "Yay!\\nShow me which POKéMON I should teach.",
+    "pt": "Oba!\\nMostre qual Pokémon eu devo ensinar."
+  },
+  "MoveTutor_Text_FuryCutterTaught": {
+    "en": "I get a thrill watching to see if\\nthe move keeps hitting in succession!",
+    "pt": "Eu me arrepio vendo se o golpe\\ncontinua acertando em sequência!"
+  },
+  "MoveTutor_MimicTeach": {
+    "en": "Ah, young one!\\pI am also a young one, but I mimic\\nthe styles and speech of the elderly\\lfolks of this town.\\pWhat do you say, young one?\\nWould you agree to it if I were to\\loffer to teach the move MIMIC?",
+    "pt": "Ah, jovem!\\pEu também sou jovem, mas imito o\\njeito e a fala dos idosos desta\\lcidade.\\pO que me diz, jovem?\\nAceitaria, se eu me oferecesse para\\lensinar o golpe Mimic?"
+  },
+  "MoveTutor_MimicDeclined": {
+    "en": "Oh, boo! I wanted to teach MIMIC\\nto your POKéMON!",
+    "pt": "Ah, que chato! Eu queria ensinar o\\nMimic para o seu Pokémon!"
+  },
+  "MoveTutor_Text_MimicWhichMon": {
+    "en": "Fwofwo! And so I shall!\\nLet me see the POKéMON\\lyou wish me to teach.",
+    "pt": "Fwofwo! Pois assim farei!\\nDeixe-me ver o Pokémon que você\\ldeseja que eu ensine."
+  },
+  "MoveTutor_Text_MimicTaught": {
+    "en": "MIMIC is a move of great depth.\\pCould you execute it to perfection\\nas well as me…?",
+    "pt": "Mimic é um golpe de grande\\nprofundidade.\\pSerá que você o executaria com tanta\\nperfeição quanto eu…?"
+  },
+  "MoveTutor_Text_MetronomeTeach": {
+    "en": "I want all sorts of things!\\nBut I used up my allowance…\\pWouldn't it be nice if there were\\na spell that made money appear when\\lyou waggle a finger?\\pIf you want, I can teach your POKéMON\\nthe move METRONOME.\\pMoney won't appear, but your POKéMON\\nwill waggle a finger. Yes?",
+    "pt": "Eu quero um monte de coisas!\\nMas já gastei toda a minha mesada…\\pNão seria legal se existisse um\\nfeitiço que fizesse aparecer\\ldinheiro quando a gente balança o\\ldedo?\\pSe quiser, posso ensinar o golpe\\nMetronome para o seu Pokémon.\\pNão vai aparecer dinheiro, mas o seu\\nPokémon vai balançar o dedo. Quer?"
+  },
+  "MoveTutor_Text_MetronomeDeclined": {
+    "en": "Okay. I'll be here if you change\\nyour mind.",
+    "pt": "Tá bom. Se mudar de ideia, estou\\naqui."
+  },
+  "MoveTutor_Text_MetronomeWhichMon": {
+    "en": "Okay! I'll teach it!\\nWhich POKéMON should I teach?",
+    "pt": "Tá! Eu ensino!\\nQual Pokémon eu devo ensinar?"
+  },
+  "MoveTutor_Text_MetronomeTaught": {
+    "en": "When a POKéMON waggles its finger\\nlike a METRONOME, all sorts of nice\\lthings happen.\\pWouldn't it be nice if we could\\nuse it, too?",
+    "pt": "Quando um Pokémon balança o dedo\\ncomo um metrônomo, acontece todo\\ltipo de coisa boa.\\pNão seria legal se a gente também\\npudesse usar?"
+  },
+  "MoveTutor_Text_SleepTalkTeach": {
+    "en": "Humph! My wife relies on HIDDEN\\nPOWER to stay awake.\\pShe should just take a nap like I do,\\nand SLEEP TALK.\\pI can teach your POKéMON how to\\nSLEEP TALK instead. Interested?",
+    "pt": "Hunf! A minha mulher depende do\\nHidden Power para ficar acordada.\\pEla devia era tirar um cochilo como\\neu e usar Sleep Talk.\\pEm vez disso, posso ensinar o Sleep\\nTalk para o seu Pokémon. Interessa?"
+  },
+  "MoveTutor_Text_SleepTalkDeclined": {
+    "en": "Oh, fine, fine. You want to stay awake\\nwith HIDDEN POWER, too…",
+    "pt": "Ah, tá, tá. Você também quer ficar\\nacordado com o Hidden Power…"
+  },
+  "MoveTutor_Text_SleepTalkWhichMon": {
+    "en": "Ah, an appreciative child!\\nWhich POKéMON should I teach?",
+    "pt": "Ah, uma criança que sabe dar valor!\\nQual Pokémon eu devo ensinar?"
+  },
+  "MoveTutor_Text_SleepTalkTaught": {
+    "en": "I've never once gotten my wife's\\ncoin trick right.\\pI would be happy if I got it right\\neven as I SLEEP TALK…",
+    "pt": "Eu nunca acertei o truque da moeda\\nda minha mulher, nem uma vez.\\pEu ficaria feliz se acertasse, nem\\nque fosse falando dormindo…"
+  },
+  "MoveTutor_Text_SubstituteTeach": {
+    "en": "When I see the wide world from up\\nhere on the roof…\\pI think about how nice it would be\\nif there were more than just one me\\lso I could enjoy all sorts of lives.\\pOf course it's not possible.\\nGiggle…\\pI know! Would you be interested in\\nhaving a POKéMON learn SUBSTITUTE?",
+    "pt": "Quando vejo o mundo tão grande daqui\\nde cima do telhado…\\pPenso em como seria bom se existisse\\nmais de uma de mim, para eu\\laproveitar todo tipo de vida.\\pÉ claro que não dá.\\nHihi…\\pJá sei! Você teria interesse em\\nfazer um Pokémon aprender\\lSubstitute?"
+  },
+  "MoveTutor_Text_SubstituteDeclined": {
+    "en": "Oh, no?\\pA POKéMON can make a copy of\\nitself using it, you know.",
+    "pt": "Ah, não?\\pSabia que, com ele, um Pokémon\\nconsegue fazer uma cópia de si\\lmesmo?"
+  },
+  "MoveTutor_Text_SubstituteWhichMon": {
+    "en": "Giggle…\\nWhich POKéMON do you want me to\\lteach SUBSTITUTE?",
+    "pt": "Hihi…\\nPara qual Pokémon você quer que eu\\lensine o Substitute?"
+  },
+  "MoveTutor_Text_SubstituteTaught": {
+    "en": "We human beings should enjoy our\\nown lives to the utmost!\\pI hope you'll get that way, too!",
+    "pt": "Nós, seres humanos, devemos\\naproveitar ao máximo a nossa própria\\lvida!\\pEspero que você também fique assim!"
+  },
+  "MoveTutor_Text_DynamicPunchTeach": {
+    "en": "I can't do this anymore!\\pIt's utterly hopeless!\\pI'm a FIGHTING-type TRAINER,\\nso I can't win at the MOSSDEEP GYM\\lno matter how hard I try!\\pArgh! Punch! Punch! Punch!\\nPunch! Punch! Punch!\\pWhat, don't look at me that way!\\nI'm only hitting the ground!\\pOr do you want me to teach your\\nPOKéMON DYNAMICPUNCH?",
+    "pt": "Eu não aguento mais!\\pÉ um caso perdido!\\pSou Treinador do tipo Lutador, então\\nnão consigo vencer no Ginásio de\\lMossdeep, por mais que eu tente!\\pArgh! Soco! Soco! Soco!\\nSoco! Soco! Soco!\\pO que foi? Não me olhe assim!\\nSó estou socando o chão!\\pOu será que você quer que eu ensine\\nDynamic Punch para o seu Pokémon?"
+  },
+  "MoveTutor_Text_DynamicPunchDeclined": {
+    "en": "Darn! You're even making fun of me?\\nPunch! Punch! Punch!",
+    "pt": "Droga! Até você está zombando de\\nmim?\\lSoco! Soco! Soco!"
+  },
+  "MoveTutor_Text_DynamicPunchWhichMon": {
+    "en": "What? You do? You're a good person!\\nWhich POKéMON should I teach?",
+    "pt": "Hã? Quer? Que pessoa boa você é!\\nQual Pokémon eu devo ensinar?"
+  },
+  "MoveTutor_Text_DynamicPunchTaught": {
+    "en": "I want you to win at the MOSSDEEP GYM\\nusing that DYNAMICPUNCH!",
+    "pt": "Quero que você vença no Ginásio de\\nMossdeep usando esse Dynamic Punch!"
+  },
+  "MoveTutor_Text_DoubleEdgeTeach": {
+    "en": "Sigh…\\pSOOTOPOLIS's GYM LEADER is really\\nlovably admirable.\\pBut that also means I have many\\nrivals for his attention.\\pHe's got appeal with a DOUBLE-EDGE.\\nI couldn't even catch his eye.\\pPlease, let me teach your POKéMON\\nthe move DOUBLE-EDGE!",
+    "pt": "Ai, ai…\\pO Líder do Ginásio de Sootopolis é\\nmesmo adoravelmente admirável.\\pMas isso também quer dizer que tenho\\nmuitas rivais disputando a atenção\\ldele.\\pO charme dele é uma faca de dois\\ngumes, um verdadeiro Double-Edge.\\lEu não consegui nem um olhar.\\pPor favor, me deixe ensinar o golpe\\nDouble-Edge para o seu Pokémon!"
+  },
+  "MoveTutor_Text_DoubleEdgeDeclined": {
+    "en": "Oh…\\nEven you rejected me…",
+    "pt": "Oh…\\nAté você me rejeitou…"
+  },
+  "MoveTutor_Text_DoubleEdgeWhichMon": {
+    "en": "Okay, which POKéMON should I teach\\nDOUBLE-EDGE?",
+    "pt": "Certo, para qual Pokémon eu devo\\nensinar o Double-Edge?"
+  },
+  "MoveTutor_Text_DoubleEdgeTaught": {
+    "en": "I won't live for love anymore!\\nI'll become tough!",
+    "pt": "Não vou mais viver para o amor!\\nEu vou é ficar forte!"
+  },
+  "MoveTutor_Text_ExplosionTeach": {
+    "en": "I don't intend to be going nowhere\\nfast in the sticks like this forever.\\pYou watch me, I'll get out to the city\\nand become a huge hit.\\pSeriously, I'm going to cause\\na huge EXPLOSION of popularity!\\pIf you overheard that, I'll happily\\nteach EXPLOSION to your POKéMON!",
+    "pt": "Eu não pretendo ficar para sempre\\nparado neste fim de mundo.\\pPode anotar: vou para a cidade\\ngrande e vou ser um enorme sucesso.\\pÉ sério, vou causar uma enorme\\nexplosão de popularidade!\\pJá que você ouviu isso, ensino com\\nprazer o Explosion para o seu\\lPokémon!"
+  },
+  "MoveTutor_Text_ExplosionDeclined": {
+    "en": "Gaah! You're turning me down because\\nI live in the country?",
+    "pt": "Gaah! Você está me recusando porque\\neu moro no interior?"
+  },
+  "MoveTutor_Text_ExplosionWhichMon": {
+    "en": "Fine! An EXPLOSION it is!\\nWhich POKéMON wants to blow up?",
+    "pt": "Beleza! Vai ser Explosion!\\nQual Pokémon quer explodir?"
+  },
+  "MoveTutor_Text_ExplosionTaught": {
+    "en": "For a long time, I've taught POKéMON\\nhow to use EXPLOSION, but I've yet\\lto ignite my own EXPLOSION…\\pMaybe it's because deep down,\\nI would rather stay here…",
+    "pt": "Faz muito tempo que ensino os\\nPokémon a usar Explosion, mas a\\lminha própria explosão ainda não\\laconteceu…\\pTalvez seja porque, no fundo, eu\\nprefira ficar aqui…"
+  }
+}

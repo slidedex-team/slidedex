@@ -1,0 +1,18 @@
+{
+  "MirageTower_4F_Text_TakeRootFossil": {
+    "en": "You found the ROOT FOSSIL.\\pIf this FOSSIL is taken, the ground\\naround it will likely crumble away…\\pTake the ROOT FOSSIL anyway?",
+    "pt": "Você achou o Root Fossil.\\pSe pegar este fóssil, o chão em\\nvolta dele deve desmoronar…\\pQuer pegar o Root Fossil\\nmesmo assim?"
+  },
+  "MirageTower_4F_Text_LeftRootFossilAlone": {
+    "en": "{PLAYER} left the ROOT FOSSIL alone.",
+    "pt": "{PLAYER} deixou o Root Fossil\\nonde estava."
+  },
+  "MirageTower_4F_Text_TakeClawFossil": {
+    "en": "You found the CLAW FOSSIL.\\pIf this FOSSIL is taken, the ground\\naround it will likely crumble away…\\pTake the CLAW FOSSIL anyway?",
+    "pt": "Você achou o Claw Fossil.\\pSe pegar este fóssil, o chão em\\nvolta dele deve desmoronar…\\pQuer pegar o Claw Fossil\\nmesmo assim?"
+  },
+  "MirageTower_4F_Text_LeaveClawFossilAlone": {
+    "en": "{PLAYER} left the CLAW FOSSIL alone.",
+    "pt": "{PLAYER} deixou o Claw Fossil\\nonde estava."
+  }
+}

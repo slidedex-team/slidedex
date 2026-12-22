@@ -1,0 +1,62 @@
+{
+  "LilycoveCity_DepartmentStore_1F_Text_LotteryCornerDrawTicket": {
+    "en": "This is the POKéMON LOTTERY CORNER.\\pAll shoppers at our DEPARTMENT STORE\\nget to draw a POKéMON LOTO TICKET.\\pIf the LOTO TICKET's number matches\\nthe ID number of any of your POKéMON,\\lyou will receive a fabulous gift.\\pWould you like to draw a POKéMON\\nLOTO TICKET?",
+    "pt": "Este é o Pokémon Lottery Corner.\\pTodos os clientes da nossa\\nDepartment Store podem sortear um\\lPokémon Loto Ticket.\\pSe o número do Loto Ticket for igual\\nao número de ID de qualquer um dos\\lseus Pokémon, você ganha um prêmio\\lfabuloso.\\pQuer sortear um Pokémon Loto Ticket?"
+  },
+  "LilycoveCity_DepartmentStore_1F_Text_ComeBackTomorrow": {
+    "en": "Please come back tomorrow.",
+    "pt": "Por favor, volte amanhã."
+  },
+  "LilycoveCity_DepartmentStore_1F_Text_PleaseVisitAgain": {
+    "en": "Please do visit again.",
+    "pt": "Volte sempre."
+  },
+  "LilycoveCity_DepartmentStore_1F_Text_PleasePickTicket": {
+    "en": "Please pick a LOTO TICKET.\\n…{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}…{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}…{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}",
+    "pt": "Por favor, escolha um Loto Ticket.\\n…{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}…{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}…{PAUSE 15}{PAUSE 15}{PAUSE 15}{PAUSE 15}"
+  },
+  "LilycoveCity_DepartmentStore_1F_Text_TicketNumberIsXPleaseWait": {
+    "en": "The LOTO TICKET number is {STR_VAR_1}.\\pI need to run a check on this number\\nto see if it matches any of your\\lPOKéMON's ID numbers. Please wait.",
+    "pt": "O número do Loto Ticket é {STR_VAR_1}.\\pPreciso verificar se este número é\\nigual ao número de ID de algum dos\\lseus Pokémon. Aguarde, por favor."
+  },
+  "LilycoveCity_DepartmentStore_1F_Text_TicketMatchesPartyMon": {
+    "en": "Congratulations!\\pThe ID number of your team's\\n{STR_VAR_1} matches your\\lLOTO TICKET's number!",
+    "pt": "Parabéns!\\pO número de ID de {STR_VAR_1}, da sua\\nequipe, é igual ao número do seu\\lLoto Ticket!"
+  },
+  "LilycoveCity_DepartmentStore_1F_Text_TicketMatchesPCMon": {
+    "en": "Congratulations!\\pThe ID number of your PC-boxed\\n{STR_VAR_1} matches your\\lLOTO TICKET's number!",
+    "pt": "Parabéns!\\pO número de ID de {STR_VAR_1}, que está\\nnuma Caixa do seu PC, é igual ao\\lnúmero do seu Loto Ticket!"
+  },
+  "LilycoveCity_DepartmentStore_1F_Text_NoNumbersMatched": {
+    "en": "I'm sorry.\\nNone of the numbers matched.",
+    "pt": "Sinto muito.\\nNenhum dos números bateu."
+  },
+  "LilycoveCity_DepartmentStore_1F_Text_TwoDigitsMatched": {
+    "en": "Two digits matched, so you win the\\nthird prize!\\lYou've won the {STR_VAR_1}!",
+    "pt": "Dois dígitos bateram, então você\\nganhou o terceiro prêmio!\\lO prêmio é: {STR_VAR_1}!"
+  },
+  "LilycoveCity_DepartmentStore_1F_Text_ThreeDigitsMatched": {
+    "en": "Three digits matched, so you win the\\nsecond prize!\\lYou've won the {STR_VAR_1}!",
+    "pt": "Três dígitos bateram, então você\\nganhou o segundo prêmio!\\lO prêmio é: {STR_VAR_1}!"
+  },
+  "LilycoveCity_DepartmentStore_1F_Text_FourDigitsMatched": {
+    "en": "Four digits matched, so you win the\\nfirst prize!\\lYou've won the {STR_VAR_1}!",
+    "pt": "Quatro dígitos bateram, então você\\nganhou o primeiro prêmio!\\lO prêmio é: {STR_VAR_1}!"
+  },
+  "LilycoveCity_DepartmentStore_1F_Text_AllFiveDigitsMatched": {
+    "en": "Oh, my goodness, all five digits\\nmatched!\\pYou've won the jackpot prize!\\nYou've won the {STR_VAR_1}!",
+    "pt": "Minha nossa, os cinco dígitos\\nbateram!\\pVocê ganhou o prêmio máximo!\\nO prêmio é: {STR_VAR_1}!"
+  },
+  "LilycoveCity_DepartmentStore_1F_Text_NoRoomForThis": {
+    "en": "Oh?\\nYou seem to have no room for this.\\pPlease make room in your BAG and\\nlet me know.",
+    "pt": "Hã?\\nParece que você não tem espaço para\\listo.\\pAbra espaço na sua Mochila e me\\navise, por favor."
+  },
+  "LilycoveCity_DepartmentStore_1F_Text_PrizeWeveBeenHolding": {
+    "en": "{PLAYER}?\\nYes, I've been expecting you.\\pThis is the prize we've been holding\\nfor you.",
+    "pt": "{PLAYER}?\\nSim, eu estava esperando você.\\pEste é o prêmio que guardamos para\\nvocê."
+  },
+  "LilycoveCity_DepartmentStore_1F_Text_PleaseVisitAgain2": {
+    "en": "Please do visit again.",
+    "pt": "Volte sempre."
+  }
+}

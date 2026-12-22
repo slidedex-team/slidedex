@@ -5,6 +5,8 @@ import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { blit, createImage, cropImage, encodePng, fillRect, type Rgb, type RgbaImage } from "../battle-render/image.js";
 import { relabel, type Relabel } from "../battle-render/relabel.js";
 import { paths } from "../../shared/paths.js";
+import { FRIENDS_WALLPAPER, friendsWallpaper, type FriendsWallpaper } from "../hoenn-render/wallpaper.js";
+import { emeraldKit, hoennManifest, type GameArt } from "../hoenn-render/kit.js";
 import { PC_BOX_COUNT, PC_BOX_SIZE } from "../trainers/storage.js";
 
 /** Um Pokémon no PC: ícone na caixa ou na equipe e, com o cursor em cima, a foto e os dados à esquerda. */
@@ -21,12 +23,15 @@ export interface PcMon {
   pic?: string;
   /** Ovo: SetDisplayMonData mostra só o nome (gText_EggNickname), sem espécie, gênero, nível nem item. */
   egg?: boolean;
+  /** Marcas (bit 0 círculo, 1 quadrado, 2 triângulo, 3 coração): o Emerald mostra embaixo dos dados. */
+  markings?: number;
 }
 
 export type PcCursor = { area: "box"; index: number } | { area: "party"; index: number } | { area: "close" };
 
-export interface PcScreen {
-  box: { name: string; wallpaper: number; mons: (PcMon | null)[] };
+export interface PcScreen extends Pick<GameArt, "versionGroup"> {
+  /** friends: no Emerald, o desenho, o ícone e as cores do papel de parede da Walda (o de número FRIENDS_WALLPAPER). */
+  box: { name: string; wallpaper: number; mons: (PcMon | null)[]; friends?: FriendsWallpaper };
   party: PcMon[];
   /** Painel da equipe aberto (ShowPartyMenu) por cima da caixa. */
   showParty: boolean;
@@ -43,7 +48,8 @@ export const PC_BOX_NAME_LENGTH = 8;
 /** Os 16 papéis de parede do FRLG, na ordem dos arquivos (gWallpaperTable). */
 export const PC_WALLPAPERS = ["Floresta", "Cidade", "Deserto", "Savana", "Rochedo", "Vulcão", "Neve", "Caverna", "Praia", "Fundo do mar", "Rio", "Céu", "Bolinhas", "Centro Pokémon", "Máquina", "Simples"] as const;
 
-const DIR = "assets/pc/";
+const KANTO_DIR = "assets/pc/";
+const EMERALD_DIR = "assets/hoenn/pc/";
 // sBgTemplates/sWindowTemplates[0]: janela dos dados em (0, 88), 72x56
 const INFO = { x: 0, y: 88, width: 72, height: 56 };
 // CreateDisplayMonSprite: centro em (40, 48)
@@ -82,8 +88,10 @@ export function pcCursorPoint(cursor: PcCursor): { x: number; y: number } {
 
 export async function composePcScreen(screen: PcScreen): Promise<RgbaImage> {
   const battle = await loadDefaultBattleAssets();
-  const fonts = await battle.fontSet("firered-leafgreen");
-  const colors = await (palette ??= readFile(paths.resolve(DIR + "text.json"), "utf8").then((text) => JSON.parse(text) as Palette));
+  const emerald = screen.versionGroup === "emerald";
+  const DIR = emerald ? EMERALD_DIR : KANTO_DIR;
+  const fonts = emerald ? (await emeraldKit()).fonts : await battle.fontSet("firered-leafgreen");
+  const colors = emerald ? hoennManifest<Palette>("pc") : await (palette ??= readFile(paths.resolve(KANTO_DIR + "text.json"), "utf8").then((text) => JSON.parse(text) as Palette));
   const image = async (file: string) => {
     const loaded = await battle.image(file);
     const labels = LABELS[file.slice(DIR.length)];
@@ -103,11 +111,18 @@ export async function composePcScreen(screen: PcScreen): Promise<RgbaImage> {
   };
 
   blit(target, await image(DIR + "bg.png"), 0, 0);
-  blit(target, await image(DIR + "wallpapers/" + (((screen.box.wallpaper % 16) + 16) % 16) + ".png"), WALLPAPER.x, WALLPAPER.y);
+  const friends = emerald && screen.box.wallpaper === FRIENDS_WALLPAPER ? screen.box.friends : undefined;
+  blit(target, friends ? await friendsWallpaper(friends) : await image(DIR + "wallpapers/" + (((screen.box.wallpaper % 16) + 16) % 16) + ".png"), WALLPAPER.x, WALLPAPER.y);
 
   const displayed = screen.cursor.area === "box" ? screen.box.mons[screen.cursor.index] : screen.cursor.area === "party" ? screen.party[screen.cursor.index] : undefined;
   // UpdateWaveformAnimation: "PKMN DATA" aceso só com um Pokémon na tela
   blit(target, cropImage(await image(DIR + "pkmn-data.png"), 0, displayed ? 0 : 16, 64, 16), 8, 0);
+
+  // CreateWaveformSprites: a ondinha dos dois lados do título, parada sem Pokémon na tela
+  if (emerald) {
+    const waves = await image(DIR + "waveform.png");
+    for (const side of [0, 1]) blit(target, cropImage(waves, 0, (side * 2 + (displayed ? 1 : 0)) * 8, 16, 8), side * 63, 5);
+  }
 
   // título da caixa (InitBoxTitle) e as setas (CreateBoxScrollArrows: x 92 e 228, y 28)
   const title = encodeText(screen.box.name, fonts.charmap);
@@ -141,15 +156,18 @@ export async function composePcScreen(screen: PcScreen): Promise<RgbaImage> {
       if (pic) blit(target, cropImage(pic, 0, 0, 64, 64), PIC.x, PIC.y);
     }
     const plain = { fg: text!, shadow: shadow! };
+    if (emerald) blit(target, cropImage(await image(DIR + "markings.png"), 0, (displayed.markings ?? 0) * 8, 32, 8), 24, 146);
+    // PrintDisplayMonInfo: no Emerald a espécie e o nível vão na FONT_SHORT, 1 pixel mais para baixo, e o item 1 mais para cima
+    const [short, speciesY, levelY, itemY] = emerald ? (["short", 15, 29, 43] as const) : (["normal", 14, 28, 44] as const);
     print("normal", displayed.name, INFO.x + 6, INFO.y, plain);
     if (displayed.egg) return finish();
-    print("normal", "/" + displayed.speciesName.toUpperCase(), INFO.x + 6, INFO.y + 14, plain);
+    print(short, "/" + displayed.speciesName.toUpperCase(), INFO.x + 6, INFO.y + speciesY, plain);
     const symbol = /[♂♀]/.test(displayed.name) ? "genderless" : displayed.gender;
     const sign = symbol === "male" ? "♂" : symbol === "female" ? "♀" : " ";
-    if (sign !== " ") print("normal", sign, INFO.x + 10, INFO.y + 28, symbol === "male" ? { fg: male!, shadow: maleShadow! } : { fg: female!, shadow: femaleShadow! });
-    const signWidth = measureText(encodeText(sign, fonts.charmap), fonts.faces, "normal");
-    print("normal", " {LV_2}" + displayed.level, INFO.x + 10 + signWidth, INFO.y + 28, plain);
-    if (displayed.heldItem) print("small", displayed.heldItem.toUpperCase(), INFO.x + 6, INFO.y + 44, plain);
+    if (sign !== " ") print(short, sign, INFO.x + 10, INFO.y + levelY, symbol === "male" ? { fg: male!, shadow: maleShadow! } : { fg: female!, shadow: femaleShadow! });
+    const signWidth = measureText(encodeText(sign, fonts.charmap), fonts.faces, short);
+    print(short, " {LV_2}" + displayed.level, INFO.x + 10 + signWidth, INFO.y + levelY, plain);
+    if (displayed.heldItem) print("small", displayed.heldItem.toUpperCase(), INFO.x + 6, INFO.y + itemY, plain);
   }
 
   return finish();

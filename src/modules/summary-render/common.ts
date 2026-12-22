@@ -6,7 +6,7 @@ import { blit, cropImage, type Rgb, type RgbaImage } from "../battle-render/imag
 import type { SpriteRepository } from "../sprites/SpriteRepository.js";
 import { spindaPic } from "../sprites/spinda.js";
 import type { SummaryAssets, SummarySheetRef, SummaryVersionGroup } from "./assets.js";
-import type { SummaryMemoInput, SummaryMemoOrigin, SummaryText } from "./labels.js";
+import type { SummaryEggOrigin, SummaryMemoInput, SummaryMemoOrigin, SummaryText } from "./labels.js";
 import type { TextWindow } from "./vram.js";
 
 /**
@@ -82,7 +82,7 @@ export interface SummaryMon {
   /** Emerald: número de fitas. */
   ribbons?: number;
   /** Ovo: ciclos que faltam (MON_DATA_FRIENDSHIP) e de onde veio (sEggOriginTexts). Só a página INFO existe. */
-  egg?: { cycles: number; origin: "daycare" | "traveling-man" };
+  egg?: { cycles: number; origin: SummaryEggOrigin };
   /** Até 4 golpes; null/ausente = espaço vazio ("-"). */
   moves: (SummaryMove | null | undefined)[];
 }

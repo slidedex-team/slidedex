@@ -1,0 +1,226 @@
+{
+  "AbandonedShip_CaptainsOffice_Text_NoSuccessFindingScanner": {
+    "en": "I'm investigating this ship on behalf\\nof CAPT. STERN.\\pHe also asked me to find a SCANNER,\\nbut I haven't had any success…",
+    "pt": "Estou investigando este navio\\na pedido do Capt. Stern.\\pEle também me pediu para\\nachar um Scanner, mas até\\lagora não tive sorte…"
+  },
+  "AbandonedShip_CaptainsOffice_Text_OhCanYouDeliverScanner": {
+    "en": "Oh! That's a SCANNER!\\pListen, can I get you to deliver that\\nto CAPT. STERN?\\pI want to investigate this ship a\\nlittle more.",
+    "pt": "Ah! Isso é um Scanner!\\pEscute, você pode entregar isso\\nao Capt. Stern por mim?\\pQuero investigar este navio\\nmais um pouco."
+  },
+  "AbandonedShip_CaptainsOffice_Text_ThisIsSSCactus": {
+    "en": "This ship is called S.S. CACTUS.\\nIt seems to be from an earlier era.",
+    "pt": "Este navio se chama S.S. Cactus.\\nParece ser de uma outra época."
+  },
+  "AbandonedShip_Corridors_1F_Text_CharlieIntro": {
+    "en": "What's so funny about having my inner\\ntube aboard the ship?",
+    "pt": "Qual é a graça de eu trazer\\nminha boia no navio?"
+  },
+  "AbandonedShip_Corridors_1F_Text_CharlieDefeat": {
+    "en": "Whoa, you overwhelmed me!",
+    "pt": "Uau, você acabou comigo!"
+  },
+  "AbandonedShip_Corridors_1F_Text_CharliePostBattle": {
+    "en": "It's not easy throwing POKé BALLS\\nwhile hanging on to an inner tube!",
+    "pt": "Não é fácil jogar Poké Balls\\nsegurando numa boia!"
+  },
+  "AbandonedShip_Corridors_1F_Text_IsntItFunHere": {
+    "en": "Isn't it fun here?\\nI get excited just being here!",
+    "pt": "Não é divertido aqui? Fico animado\\nsó de estar neste lugar!"
+  },
+  "AbandonedShip_Corridors_B1F_Text_DuncanIntro": {
+    "en": "When we go out to sea, we SAILORS\\nalways bring our POKéMON.\\lHow about a quick battle?",
+    "pt": "Quando vamos ao mar, nós,\\nmarinheiros, sempre levamos nossos\\lPokémon. Que tal uma batalha rápida?"
+  },
+  "AbandonedShip_Corridors_B1F_Text_DuncanDefeat": {
+    "en": "Whoops, I'm sunk!",
+    "pt": "Opa, afundei!"
+  },
+  "AbandonedShip_Corridors_B1F_Text_DuncanPostBattle": {
+    "en": "The ship's bottom has sunk into the\\ndepths.\\pIf a POKéMON knew how to go underwater,\\nwe might make some progress…",
+    "pt": "A parte de baixo do navio\\nafundou nas profundezas.\\pSe um Pokémon soubesse ir debaixo\\nd'água, talvez a gente avançasse…"
+  },
+  "AbandonedShip_Corridors_B1F_Text_YayItsAShip": {
+    "en": "Yay!\\nIt's a ship!",
+    "pt": "Oba! É um navio!"
+  },
+  "AbandonedShip_Corridors_B1F_Text_DoorIsLocked": {
+    "en": "The door is locked.\\p“STORAGE” is painted on the door.",
+    "pt": "A porta está trancada.\\pNela está pintado \"Depósito\"."
+  },
+  "AbandonedShip_Corridors_B1F_Text_InsertedStorageKey": {
+    "en": "{PLAYER} inserted and turned the\\nSTORAGE KEY.\\pThe inserted KEY stuck fast,\\nbut the door opened.",
+    "pt": "{PLAYER} colocou a Storage Key\\nna fechadura e girou.\\pA chave ficou emperrada,\\nmas a porta abriu."
+  },
+  "AbandonedShip_Text_TheDoorIsOpen": {
+    "en": "The door is open.",
+    "pt": "A porta está aberta."
+  },
+  "AbandonedShip_HiddenFloorCorridors_Text_Rm1DoorIsLocked": {
+    "en": "The door is locked.\\p“RM. 1” is painted on the door.",
+    "pt": "A porta está trancada.\\pNela está pintado \"Cabine 1\"."
+  },
+  "AbandonedShip_HiddenFloorCorridors_Text_Rm2DoorIsLocked": {
+    "en": "The door is locked.\\p“RM. 2” is painted on the door.",
+    "pt": "A porta está trancada.\\pNela está pintado \"Cabine 2\"."
+  },
+  "AbandonedShip_HiddenFloorCorridors_Text_Rm4DoorIsLocked": {
+    "en": "The door is locked.\\p“RM. 4” is painted on the door.",
+    "pt": "A porta está trancada.\\pNela está pintado \"Cabine 4\"."
+  },
+  "AbandonedShip_HiddenFloorCorridors_Text_Rm6DoorIsLocked": {
+    "en": "The door is locked.\\p“RM. 6” is painted on the door.",
+    "pt": "A porta está trancada.\\pNela está pintado \"Cabine 6\"."
+  },
+  "AbandonedShip_HiddenFloorCorridors_Text_InsertedKey": {
+    "en": "{PLAYER} inserted and turned the\\nKEY.\\pThe inserted KEY stuck fast,\\nbut the door opened.",
+    "pt": "{PLAYER} colocou a chave na\\nfechadura e girou.\\pA chave ficou emperrada,\\nmas a porta abriu."
+  },
+  "AbandonedShip_HiddenFloorRooms_Text_BrightShinyTrash": {
+    "en": "It's bright and shiny!\\nBut it's just trash…",
+    "pt": "É brilhante e reluzente!\\nMas é só lixo…"
+  },
+  "AbandonedShip_Rooms2_1F_Text_DanIntro": {
+    "en": "DAN: While searching for treasures,\\nwe discovered a TRAINER!",
+    "pt": "Dan: Enquanto procurávamos tesouros,\\ndescobrimos um Treinador!"
+  },
+  "AbandonedShip_Rooms2_1F_Text_DanDefeat": {
+    "en": "DAN: We couldn't win even though\\nwe worked together…",
+    "pt": "Dan: Não conseguimos vencer,\\nmesmo trabalhando juntos…"
+  },
+  "AbandonedShip_Rooms2_1F_Text_DanPostBattle": {
+    "en": "DAN: We can't find any treasures…\\nI wonder if someone got them already?",
+    "pt": "Dan: A gente não acha nenhum\\ntesouro… Será que alguém\\ljá pegou tudo?"
+  },
+  "AbandonedShip_Rooms2_1F_Text_DanNotEnoughMons": {
+    "en": "DAN: You don't even have two POKéMON.\\nYou can't expect to beat us like that.",
+    "pt": "Dan: Você não tem nem dois Pokémon.\\nNão dá pra esperar nos vencer assim."
+  },
+  "AbandonedShip_Rooms2_1F_Text_KiraIntro": {
+    "en": "KIRA: Oh?\\nWe were searching for treasures.\\lBut we discovered a TRAINER instead!",
+    "pt": "Kira: Ué? A gente estava procurando\\ntesouros. Mas, em vez disso,\\lachou alguém para batalhar!"
+  },
+  "AbandonedShip_Rooms2_1F_Text_KiraDefeat": {
+    "en": "KIRA: Ooh, so strong!",
+    "pt": "Kira: Uuh, que força!"
+  },
+  "AbandonedShip_Rooms2_1F_Text_KiraPostBattle": {
+    "en": "KIRA: Where could the treasures be?\\pI've already decided what I'm buying\\nwhen we find the treasures!",
+    "pt": "Kira: Onde será que estão\\nos tesouros?\\pEu já decidi o que vou comprar\\nquando a gente achar os tesouros!"
+  },
+  "AbandonedShip_Rooms2_1F_Text_KiraNotEnoughMons": {
+    "en": "KIRA: Oh, you don't have two POKéMON?\\nWe'll have to battle some other time!",
+    "pt": "Kira: Ah, você não tem dois\\nPokémon? A batalha vai ter que\\lficar para outra hora!"
+  },
+  "AbandonedShip_Rooms2_1F_Text_KiraRegister": {
+    "en": "KIRA: Oh, you make me so angry!\\nI'm going to register you for that!",
+    "pt": "Kira: Ai, você me dá uma raiva! Só\\npor isso, vou registrar você!"
+  },
+  "AbandonedShip_Rooms2_1F_Text_DanRematchIntro": {
+    "en": "DAN: We've been searching for\\ntreasures all this time.\\pOur POKéMON have grown stronger, too.\\nLet us show you, okay?",
+    "pt": "Dan: Estivemos procurando\\ntesouros esse tempo todo.\\pNossos Pokémon também ficaram mais\\nfortes. Vamos te mostrar, tá?"
+  },
+  "AbandonedShip_Rooms2_1F_Text_DanRematchDefeat": {
+    "en": "DAN: You're strong, as usual!",
+    "pt": "Dan: Que força, como sempre!"
+  },
+  "AbandonedShip_Rooms2_1F_Text_DanPostRematch": {
+    "en": "DAN: We can't find any treasures,\\nwe lose at POKéMON…\\pI want to go home… But if I say that,\\nshe gets all angry with me…",
+    "pt": "Dan: A gente não acha nenhum\\ntesouro, perde nas batalhas Pokémon…\\pEu quero ir pra casa… Mas,\\nse eu disser isso, ela fica\\ltoda brava comigo…"
+  },
+  "AbandonedShip_Rooms2_1F_Text_DanRematchNotEnoughMons": {
+    "en": "DAN: You don't even have two POKéMON.\\nYou can't expect to beat us like that.",
+    "pt": "Dan: Você não tem nem dois Pokémon.\\nNão dá pra esperar nos vencer assim."
+  },
+  "AbandonedShip_Rooms2_1F_Text_KiraRematchIntro": {
+    "en": "KIRA: Oh? We meet again!\\pJust like us, you still haven't given up\\nsearching for treasures, have you?\\pWant to make it so the loser has\\nto give up searching?",
+    "pt": "Kira: Ué? A gente se\\nencontrou de novo!\\pVocê é igual a nós: ainda\\nnão desistiu de procurar\\los tesouros, né?\\pQue tal assim: quem perder tem\\nque desistir da busca?"
+  },
+  "AbandonedShip_Rooms2_1F_Text_KiraRematchDefeat": {
+    "en": "KIRA: Oh, we lost again…",
+    "pt": "Kira: Ah, perdemos de novo…"
+  },
+  "AbandonedShip_Rooms2_1F_Text_KiraPostRematch": {
+    "en": "KIRA: We're not leaving until we raise\\nour POKéMON some more and we find\\lthe treasures here!",
+    "pt": "Kira: Não vamos embora antes de\\ntreinar mais os nossos Pokémon\\le achar os tesouros daqui!"
+  },
+  "AbandonedShip_Rooms2_1F_Text_KiraRematchNotEnoughMons": {
+    "en": "KIRA: Oh, you don't have two POKéMON?\\nWe'll have to battle some other time!",
+    "pt": "Kira: Ah, você não tem dois\\nPokémon? A batalha vai ter que\\lficar para outra hora!"
+  },
+  "AbandonedShip_Rooms2_1F_Text_JaniIntro": {
+    "en": "I'm not good at swimming,\\nbut I am good at battles!",
+    "pt": "Não sou boa nadando, mas sou\\nboa em batalhas!"
+  },
+  "AbandonedShip_Rooms2_1F_Text_JaniDefeat": {
+    "en": "Oops.\\nThat didn't go very well.",
+    "pt": "Ops. Isso não foi muito bem."
+  },
+  "AbandonedShip_Rooms2_1F_Text_JaniPostBattle": {
+    "en": "Walking around barefoot in this ship\\nis kind of gross.",
+    "pt": "Andar descalça neste navio\\né meio nojento."
+  },
+  "AbandonedShip_Rooms2_1F_Text_GarrisonIntro": {
+    "en": "Strength and compassion…\\nThose are a TRAINER's treasures!",
+    "pt": "Força e compaixão… Esses são os\\ntesouros de um Treinador!"
+  },
+  "AbandonedShip_Rooms2_1F_Text_GarrisonDefeat": {
+    "en": "Ah, there is something about you\\nthat sparkles.",
+    "pt": "Ah, tem algo em você que brilha."
+  },
+  "AbandonedShip_Rooms2_1F_Text_GarrisonPostBattle": {
+    "en": "In a cabin somewhere on board,\\nI saw something sparkle.",
+    "pt": "Numa cabine em algum lugar a\\nbordo, vi algo brilhar."
+  },
+  "AbandonedShip_Rooms2_B1F_Text_PerfectPlaceToGoExploring": {
+    "en": "This is a perfect place to go exploring!\\nIt's exciting here!\\pI bet there're amazing treasures on\\nboard.",
+    "pt": "Este lugar é perfeito para\\nexplorar! Aqui é emocionante!\\pAposto que tem tesouros\\nincríveis a bordo."
+  },
+  "AbandonedShip_Rooms_1F_Text_TakingALookAround": {
+    "en": "Ships of this sort are rare, so I'm\\ntaking a look around.\\pHmhm…\\nThere appear to be other cabins…",
+    "pt": "Navios assim são raros, então\\nestou dando uma olhada.\\pHum, hum… Parece que há\\noutras cabines…"
+  },
+  "AbandonedShip_Rooms_1F_Text_ThaliaIntro": {
+    "en": "What on earth would compel you to\\ncome here? You must be curious!",
+    "pt": "O que te faria vir até um lugar\\ndestes? Quanta curiosidade!"
+  },
+  "AbandonedShip_Rooms_1F_Text_ThaliaDefeat": {
+    "en": "Not just curious, but also strong…",
+    "pt": "Não é só curiosidade, é\\nforça também…"
+  },
+  "AbandonedShip_Rooms_1F_Text_ThaliaPostBattle": {
+    "en": "The man next door…\\pHe says he's just sightseeing,\\nbut I don't know about that.",
+    "pt": "O homem aqui do lado…\\pEle diz que só está passeando,\\nmas sei não."
+  },
+  "AbandonedShip_Rooms_1F_Text_ThaliaRegister": {
+    "en": "You're such a tough TRAINER!\\nLet me register you as a memento!",
+    "pt": "Que Treinador mais durão! Vou\\nregistrar você como lembrança!"
+  },
+  "AbandonedShip_Rooms_1F_Text_ThaliaRematchIntro": {
+    "en": "What on earth would compel you to\\ncome back? You must really be curious!",
+    "pt": "O que te faria voltar para cá?\\nÉ mesmo muita curiosidade!"
+  },
+  "AbandonedShip_Rooms_1F_Text_ThaliaRematchDefeat": {
+    "en": "Aren't you too strong?",
+    "pt": "Você não acha que é forte demais?"
+  },
+  "AbandonedShip_Rooms_1F_Text_ThaliaPostRematch": {
+    "en": "I'm sure that man's up to something!\\nHe just acts so suspiciously!",
+    "pt": "Tenho certeza de que aquele homem\\nestá tramando alguma coisa! Ele\\lage de um jeito muito suspeito!"
+  },
+  "AbandonedShip_Rooms_1F_Text_DemetriusIntro": {
+    "en": "Waaah!\\nI've been found! …Huh?",
+    "pt": "Uaaah! Me acharam! …Hein?"
+  },
+  "AbandonedShip_Rooms_1F_Text_DemetriusDefeat": {
+    "en": "Oh, you're not my mom.",
+    "pt": "Ah, você não é a minha mãe."
+  },
+  "AbandonedShip_Rooms_1F_Text_DemetriusPostBattle": {
+    "en": "I'm in trouble with my mom, so I ran.\\nKeep it a secret where I am!",
+    "pt": "Minha mãe está brava comigo,\\nentão fugi. Não conta pra\\lninguém onde eu estou!"
+  },
+  "AbandonedShip_Rooms_B1F_Text_GettingQueasy": {
+    "en": "Urrrrppp…\\pI'm getting queasy just being aboard\\nthis ship…\\pIt's not even moving, but…",
+    "pt": "Urrrpp…\\pSó de estar neste navio já\\nfico enjoado…\\pE olha que ele nem se mexe…"
+  }
+}

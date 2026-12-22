@@ -1,0 +1,162 @@
+{
+  "FallarborTown_Text_ShadyCharactersCozmosHome": {
+    "en": "Something's happening,\\nand I don't like it!\\pI've seen shady characters wandering\\nin and out of PROF. COZMO's home…",
+    "pt": "Tem alguma coisa acontecendo,\\ne eu não estou gostando!\\pVi uns sujeitos suspeitos entrando\\ne saindo da casa do Prof. Cozmo…"
+  },
+  "FallarborTown_Text_RegionKnownForMeteors": {
+    "en": "This region's been known for meteors\\nsince the olden days.\\pThey say METEOR FALLS was gouged out\\nby a falling meteorite long ago.",
+    "pt": "Esta região é conhecida pelos\\nmeteoros desde os tempos antigos.\\pDizem que Meteor Falls foi\\naberta por um meteorito que\\lcaiu há muito tempo."
+  },
+  "FallarborTown_Text_MyPreciousAzurill": {
+    "en": "See! Take a look!\\nThis is my precious AZURILL!\\pIt's slick and smooth and plushy, too!",
+    "pt": "Olha! Dá uma olhada! Este é o\\nmeu precioso Azurill!\\pEle é lisinho, macio e fofinho!"
+  },
+  "FallarborTown_Text_Azurill": {
+    "en": "AZURILL: Rooreelooo.",
+    "pt": "Azurill: Rurilulu."
+  },
+  "FallarborTown_Text_HaveYouChallengedFlannery": {
+    "en": "Have you already challenged FLANNERY,\\nthe LEADER of LAVARIDGE GYM?\\pThe girl's grandfather was famous.\\nHe was one of the ELITE FOUR in the\\lPOKéMON LEAGUE at one point.\\pIt wouldn't surprise me to see FLANNERY\\nbecome a great TRAINER in her own\\lright.",
+    "pt": "Você já desafiou a Flannery, a\\nLíder do Ginásio de Lavaridge?\\pO avô dela era famoso. Já foi da\\nElite dos Quatro da Liga Pokémon.\\pEu não ficaria surpreso se a\\nFlannery também se tornasse\\luma grande Treinadora por\\lmérito próprio."
+  },
+  "FallarborTown_Text_BattleTentSign": {
+    "en": "BATTLE TENT FALLARBOR SITE\\n“May the Greatest Teams Gather!”",
+    "pt": "Battle Tent, sede de Fallarbor\\n\"Que se reúnam as melhores equipes!\""
+  },
+  "FallarborTown_Text_TownSign": {
+    "en": "FALLARBOR TOWN\\n“A farm community with small gardens.”",
+    "pt": "Fallarbor Town\\n\"Uma comunidade rural de\\lpequenas hortas.\""
+  },
+  "FallarborTown_Text_MoveTutorSign": {
+    "en": "MOVE TUTOR'S HOUSE\\n“New moves taught to POKéMON.”",
+    "pt": "Casa do Tutor de Golpes\\n\"Ensinamos golpes novos\\laos Pokémon.\""
+  },
+  "FallarborTown_ContestHall_Text_DoAllRightInPreliminary": {
+    "en": "We do all right in the preliminary round,\\nbut we can never win the appeals…\\pMaybe it means I have to watch what\\nother contestants are doing…",
+    "pt": "A gente vai bem na fase\\npreliminar, mas nunca ganha na\\lparte das apresentações…\\pTalvez eu precise reparar no que\\nos outros participantes fazem…"
+  },
+  "FallarborTown_ContestHall_Text_MonAllTheseRibbons": {
+    "en": "See!\\nMy POKéMON won all these RIBBONS!\\pHave your POKéMON earned any RIBBONS?\\nYou can check them on your POKéNAV.",
+    "pt": "Olha! O meu Pokémon ganhou\\ntodas estas Fitas!\\pOs seus Pokémon já ganharam alguma\\nFita? Você pode ver no PokéNav."
+  },
+  "FallarborTown_ContestHall_Text_CantWinEverywhere": {
+    "en": "I can't beat GYM LEADERS…\\pI can't win any CONTESTS…\\pI've been here, there, and everywhere,\\nand it's all for naught…",
+    "pt": "Não consigo vencer os Líderes\\nde Ginásio…\\pNão consigo ganhar nenhum Concurso…\\pJá estive aqui, ali e em todo\\ncanto, e tudo em vão…"
+  },
+  "FallarborTown_ContestHall_Text_SuperRankStage": {
+    "en": "POKéMON CONTESTS\\nSUPER RANK STAGE!",
+    "pt": "Concurso Pokémon\\nPalco do Super Rank!"
+  },
+  "FallarborTown_BattleTentLobby_Text_MakeThinkImJustKid": {
+    "en": "Fufufufufu.\\pI'm going to make everyone think\\nI'm just a kid and let them play down.\\pThen, I'll shock them and grab\\nthe title!",
+    "pt": "Fufufufufu.\\pVou fazer todo mundo achar que sou\\nsó uma criança e pegar leve comigo.\\pAí eu dou o susto e fico\\ncom o título!"
+  },
+  "FallarborTown_BattleTentLobby_Text_FallarborTentMyFavorite": {
+    "en": "You know how BATTLE TENTS offer\\ndifferent events in different towns?\\pMy favorite is definitely the BATTLE\\nTENT in FALLARBOR TOWN.\\pI think it's fantastic how TRAINERS\\ntry to win with all their faith in\\ltheir POKéMON.",
+    "pt": "Sabia que as Battle Tents têm\\neventos diferentes em cada cidade?\\pA minha favorita é, sem dúvida, a\\nBattle Tent de Fallarbor Town.\\pAcho fantástico como os\\nTreinadores tentam vencer com\\ltoda a fé nos seus Pokémon."
+  },
+  "FallarborTown_BattleTentLobby_Text_CameToCampOut": {
+    "en": "I heard something about some tent,\\nso I came to camp out.\\pI didn't know that tents these days\\nare so luxurious!\\pSince I'm here, I may as well try\\nmy hand at battling!",
+    "pt": "Ouvi falar de uma tal de tenda,\\nentão vim acampar.\\pEu não sabia que as tendas de hoje\\nem dia eram tão luxuosas!\\pJá que estou aqui, vou aproveitar\\ne tentar umas batalhas!"
+  },
+  "FallarborTown_BattleTentLobby_Text_ScottLookingForSomeone": {
+    "en": "SCOTT: Hi, {PLAYER}{KUN}!\\nSo you came out to this BATTLE TENT!\\pThe people in these parts tend to be\\neasygoing and laid-back.\\pBut, you see, what I'm looking for are\\npeople with…\\pHow should I say this?\\pSomeone bursting with the desire\\nand the drive to win.\\pIf there were a TRAINER like that,\\nI'd immediately…\\pWhoops! Never mind!\\nKeep working at it!",
+    "pt": "Scott: Oi, {PLAYER}{KUN}! Então\\nvocê veio até esta Battle Tent!\\pO pessoal por aqui costuma ser\\ntranquilo e sossegado.\\pMas, veja bem, o que eu procuro\\nsão pessoas com…\\pComo é que eu digo?\\pAlguém transbordando de vontade\\ne garra para vencer.\\pSe existisse um Treinador\\nassim, eu na mesma hora…\\pOpa! Deixa pra lá! Continue\\nse esforçando!"
+  },
+  "FallarborTown_BattleTentLobby_Text_ScottMakeChallenge": {
+    "en": "SCOTT: Instead of wasting your\\ntime with the likes of me, why not\\lmake a challenge?",
+    "pt": "Scott: Em vez de perder\\ntempo comigo, por que não\\lencara um desafio?"
+  },
+  "FallarborTown_CozmosHouse_Text_MeteoriteWillNeverBeMineNow": {
+    "en": "PROF. COZMO: Oh…\\nI never should have let myself be\\lconned into telling TEAM MAGMA where\\lyou can find METEORITES…\\pThat METEORITE from METEOR FALLS…\\nIt's never going to be mine now…",
+    "pt": "Prof. Cozmo: Ah… Eu nunca\\ndevia ter me deixado enganar e\\lcontado à Equipe Magma onde se\\lencontram Meteorites…\\pAquele Meteorite de Meteor Falls…\\nAgora ele nunca mais vai ser meu…"
+  },
+  "FallarborTown_CozmosHouse_Text_IsThatMeteoriteMayIHaveIt": {
+    "en": "Oh!\\nHah?\\pThat item…\\pCould it be?\\pIs it the METEORITE that TEAM MAGMA\\ntook from METEOR FALLS?\\pPlease, may I have it?\\pI'm not asking for it for free.\\nHow about in exchange for this TM?",
+    "pt": "Ah! Hã?\\pEsse item…\\pSerá possível?\\pÉ o Meteorite que a Equipe Magma\\nlevou de Meteor Falls?\\pPor favor, posso ficar com ele?\\pNão estou pedindo de graça. Que\\ntal em troca desta TM?"
+  },
+  "FallarborTown_CozmosHouse_Text_PleaseUseThisTM": {
+    "en": "PROF. COZMO: This TM, it represents\\nmy feeling of gratitude.\\lPlease use it!",
+    "pt": "Prof. Cozmo: Esta TM representa toda\\na minha gratidão. Use, por favor!"
+  },
+  "FallarborTown_CozmosHouse_Text_ReallyGoingToHelpMyResearch": {
+    "en": "PROF. COZMO: Oh, I can't believe it.\\nThis is really, really great!\\pThis is really going to help my research!",
+    "pt": "Prof. Cozmo: Ah, nem acredito.\\nIsso é muito, muito bom!\\pVai ajudar demais a minha pesquisa!"
+  },
+  "FallarborTown_CozmosHouse_Text_CrushedWithDisappointment": {
+    "en": "PROF. COZMO: Oh, but…\\nI'm crushed with disappointment…",
+    "pt": "Prof. Cozmo: Ah, mas… Estou\\narrasado de tanta decepção…"
+  },
+  "FallarborTown_CozmosHouse_Text_MayIHaveMeteorite": {
+    "en": "PROF. COZMO: Please, may I have that\\nMETEORITE?\\pI'm not asking for it for free.\\nHow about in exchange for this TM?",
+    "pt": "Prof. Cozmo: Por favor, posso\\nficar com esse Meteorite?\\pNão estou pedindo de graça. Que\\ntal em troca desta TM?"
+  },
+  "FallarborTown_CozmosHouse_Text_CozmoWentToMeteorFalls": {
+    "en": "PROF. COZMO went off to METEOR FALLS\\non ROUTE 114 with some people from\\lTEAM MAGMA.",
+    "pt": "O Prof. Cozmo foi para Meteor\\nFalls, na Route 114, com umas\\lpessoas da Equipe Magma."
+  },
+  "FallarborTown_CozmosHouse_Text_FeelSorryForCozmo": {
+    "en": "Poor PROF. COZMO…\\nHe's so depressed… I feel sorry for him.",
+    "pt": "Coitado do Prof. Cozmo… Está tão\\ndeprimido… Tenho pena dele."
+  },
+  "FallarborTown_CozmosHouse_Text_CozmoIsSoHappy": {
+    "en": "Look at PROF. COZMO…\\nHe's so happy! I think it's cute.",
+    "pt": "Olhe só o Prof. Cozmo… Está tão\\nfeliz! Acho uma gracinha."
+  },
+  "FallarborTown_Mart_Text_DecidingSkittyEvolve": {
+    "en": "I'm having a hard time deciding if I\\nshould make my SKITTY evolve or not.\\pI only have to use this MOON STONE,\\nbut it's so hard to decide…\\pIf I make it evolve, it will become\\nmuch stronger.\\pBut it will look so different, too.",
+    "pt": "Está difícil decidir se devo\\nevoluir o meu Skitty ou não.\\pÉ só usar esta Moon Stone, mas\\né tão difícil decidir…\\pSe eu evoluir, ele vai ficar\\nmuito mais forte.\\pMas também vai ficar com uma\\naparência tão diferente…"
+  },
+  "FallarborTown_Mart_Text_Skitty": {
+    "en": "SKITTY: Miyao?",
+    "pt": "Skitty: Miáu?"
+  },
+  "FallarborTown_Mart_Text_SellNuggetIFound": {
+    "en": "This NUGGET I found here…\\nI suppose I'll have to sell it, seeing\\las how it has no other use.",
+    "pt": "Esta Nugget que eu achei aqui…\\nAcho que vou ter que vender, já que\\lela não serve para mais nada."
+  },
+  "FallarborTown_MoveRelearnersHouse_Text_ImTheMoveTutor": {
+    "en": "I'm the MOVE TUTOR.\\pI know all the moves that POKéMON\\nlearn--every one of them--and I can\\lteach POKéMON those moves.\\pI can teach a move to a POKéMON\\nof yours if you'd like.\\pI'll do it for a HEART SCALE.\\nI'm collecting those now.",
+    "pt": "Eu sou o Tutor de Golpes.\\pConheço todos os golpes que os\\nPokémon aprendem, um por um, e posso\\lensinar esses golpes a eles.\\pSe quiser, posso ensinar um golpe\\na um dos seus Pokémon.\\pEu faço isso por uma Heart\\nScale. Estou colecionando\\lessas escamas agora."
+  },
+  "FallarborTown_MoveRelearnersHouse_Text_ThatsAHeartScaleWantMeToTeachMove": {
+    "en": "Oh! That's it! That's an honest to\\ngoodness HEART SCALE!\\pLet me guess, you want me to teach\\na move?",
+    "pt": "Ah! É isso! É uma Heart Scale\\nde verdade verdadeira!\\pDeixe eu adivinhar: quer que\\neu ensine um golpe?"
+  },
+  "FallarborTown_MoveRelearnersHouse_Text_TutorWhichMon": {
+    "en": "Which POKéMON needs tutoring?",
+    "pt": "Qual Pokémon precisa de aulas?"
+  },
+  "FallarborTown_MoveRelearnersHouse_Text_TeachWhichMove": {
+    "en": "Which move should I teach?",
+    "pt": "Qual golpe devo ensinar?"
+  },
+  "FallarborTown_MoveRelearnersHouse_Text_DontHaveMoveToTeachPokemon": {
+    "en": "Sorry…\\pIt doesn't appear as if I have any move\\nI can teach that POKéMON.",
+    "pt": "Desculpe…\\pParece que eu não tenho nenhum golpe\\npara ensinar a esse Pokémon."
+  },
+  "FallarborTown_MoveRelearnersHouse_Text_HandedOverHeartScale": {
+    "en": "{PLAYER} handed over one HEART SCALE\\nin exchange.",
+    "pt": "{PLAYER} entregou uma Heart\\nScale em troca."
+  },
+  "FallarborTown_MoveRelearnersHouse_Text_ComeBackWithHeartScale": {
+    "en": "If your POKéMON need to learn a move,\\ncome back with a HEART SCALE.",
+    "pt": "Se os seus Pokémon precisarem\\naprender um golpe, volte com\\luma Heart Scale."
+  },
+  "FallarborTown_MoveRelearnersHouse_Text_CantTeachEgg": {
+    "en": "Hunh? There isn't a single move that\\nI can teach an EGG.",
+    "pt": "Hã? Não existe um único golpe que\\neu possa ensinar a um ovo."
+  },
+  "FallarborTown_PokemonCenter_1F_Text_LanetteGreeting": {
+    "en": "Oh, hello.\\nYou are?\\pOkay, your name's {PLAYER}{KUN}.\\nI can see that you're a TRAINER.\\pSo that means you use the POKéMON\\nStorage System I developed.\\pHow I arrived at that conclusion is\\na simple deductive process.\\pYou spoke to me because you wanted\\nto access something on this PC.\\pOh, I'm sorry. I'm LANETTE.\\pHonestly, I'm glad to meet you--it's\\ngreat you're using the Storage System.\\pIf you could, please visit me at home.\\nMy house is on ROUTE 114.",
+    "pt": "Ah, olá. Você é…?\\pCerto, seu nome é {PLAYER}{KUN}. Dá\\npara ver que você treina Pokémon.\\pEntão isso quer dizer que usa\\no Sistema de Armazenamento de\\lPokémon que eu desenvolvi.\\pCheguei a essa conclusão por um\\nsimples processo de dedução.\\pVocê falou comigo porque queria\\nusar alguma coisa neste PC.\\pAh, me desculpe. Eu sou a Lanette.\\pÉ mesmo um prazer te conhecer,\\ne é ótimo que você use o Sistema\\lde Armazenamento.\\pSe puder, venha me visitar em\\ncasa. Ela fica na Route 114."
+  },
+  "FallarborTown_PokemonCenter_1F_Text_FossilManiacEdgeOfTown": {
+    "en": "I wonder what POKéMON looked like\\nlong, long ago?\\pMaybe the FOSSIL MANIAC at the edge\\nof town will know.",
+    "pt": "Como será que eram os Pokémon\\nhá muito, muito tempo?\\pTalvez o Maníaco por Fósseis, que\\nmora na saída da cidade, saiba."
+  },
+  "FallarborTown_PokemonCenter_1F_Text_PlantHardyTrees": {
+    "en": "In the fields of FALLARBOR, we plant\\nseedlings of hardy trees that thrive\\leven in volcanic ash.",
+    "pt": "Nos campos de Fallarbor, plantamos\\nmudas de árvores resistentes, que\\lcrescem bem até na cinza vulcânica."
+  }
+}

@@ -5,7 +5,7 @@ import { compareBattlers, endTurnOrder, executeMove, hasUsableMove, noteChosenSl
 import { adoptSleepTurns, battleMoves, positionOf } from "./battlemon.js";
 import { currentHp, hasType, maxHpOf } from "./combatant.js";
 import { BattleCore } from "./core.js";
-import { requireMove, STRUGGLE, type BattleDataSource } from "./data.js";
+import { battleData, requireMove, STRUGGLE, type BattleDataSource } from "./data.js";
 import { beginTurn } from "./effects/copy.js";
 import {
   clearFuryCutterDestinyBondGrudge,
@@ -161,10 +161,14 @@ export interface TrainerBattleStart {
  * Sem EXP, dinheiro, captura ou fuga; "forfeit" encerra como derrota do lado (B_OUTCOME_LINK_BATTLE_RAN).
  */
 export class TrainerBattle {
+  protected readonly data: BattleDataSource;
+
   protected constructor(
-    protected readonly data: BattleDataSource,
+    data: BattleDataSource,
     protected readonly state: TrainerBattleState,
-  ) {}
+  ) {
+    this.data = battleData(data, state.versionGroup);
+  }
 
   static start(data: BattleDataSource, input: TrainerBattleInput): TrainerBattleStart {
     const battle = new TrainerBattle(data, createTrainerState(data, input));

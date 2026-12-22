@@ -1,0 +1,30 @@
+{
+  "Route101_Text_HelpMe": {
+    "en": "H-help me!",
+    "pt": "S-socorro!"
+  },
+  "Route101_Text_PleaseHelp": {
+    "en": "Hello! You over there!\\nPlease! Help!\\pIn my BAG!\\nThere's a POKé BALL!",
+    "pt": "Ei! Você aí!\\nPor favor! Me ajude!\\pNa minha Mochila!\\nTem uma Poké Ball!"
+  },
+  "Route101_Text_DontLeaveMe": {
+    "en": "Wh-Where are you going?!\\nDon't leave me like this!",
+    "pt": "A-aonde você vai?!\\nNão me deixe assim!"
+  },
+  "Route101_Text_YouSavedMe": {
+    "en": "PROF. BIRCH: Whew…\\pI was in the tall grass studying wild\\nPOKéMON when I was jumped.\\pYou saved me.\\nThanks a lot!\\pOh?\\pHi, you're {PLAYER}{KUN}!\\pThis is not the place to chat, so come\\nby my POKéMON LAB later, okay?",
+    "pt": "Prof. Birch: Ufa…\\pEu estava na grama alta estudando os\\nPokémon selvagens quando fui\\latacado.\\pVocê me salvou.\\nMuito obrigado!\\pHã?\\pAh, é você, {PLAYER}{KUN}!\\pAqui não é lugar para conversar,\\nentão passe no meu Laboratório\\lPokémon mais tarde, está bem?"
+  },
+  "Route101_Text_TakeTiredPokemonToPokeCenter": {
+    "en": "If POKéMON get tired, take them to\\na POKéMON CENTER.\\pThere's a POKéMON CENTER in OLDALE\\nTOWN right close by.",
+    "pt": "Se os Pokémon ficarem cansados,\\nleve-os a um Centro Pokémon.\\pTem um Centro Pokémon em Oldale\\nTown, bem pertinho."
+  },
+  "Route101_Text_WildPokemonInTallGrass": {
+    "en": "Wild POKéMON will jump out at you in\\ntall grass.\\pIf you want to catch POKéMON, you have\\nto go into the tall grass and search.",
+    "pt": "Pokémon selvagens pulam em cima de\\nvocê na grama alta.\\pSe quiser capturar Pokémon, você tem\\nque entrar na grama alta e procurar."
+  },
+  "Route101_Text_RouteSign": {
+    "en": "ROUTE 101\\n{UP_ARROW} OLDALE TOWN",
+    "pt": "Rota 101\\n{UP_ARROW} Oldale Town"
+  }
+}

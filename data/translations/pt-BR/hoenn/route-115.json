@@ -1,0 +1,14 @@
+{
+  "Route115_Text_NeverKnowWhenCavePokemonWillAppear": {
+    "en": "Exploring a cave isn't like walking\\non a road.\\pYou never know when wild POKéMON will\\nappear. It's full of suspense.",
+    "pt": "Explorar uma caverna não é como\\nandar numa estrada.\\pVocê nunca sabe quando um Pokémon\\nselvagem vai aparecer. É puro\\lsuspense."
+  },
+  "Route115_Text_RouteSignRustboro": {
+    "en": "ROUTE 115\\n{DOWN_ARROW} RUSTBORO CITY",
+    "pt": "Rota 115\\n{DOWN_ARROW} Rustboro City"
+  },
+  "Route115_Text_MeteorFallsSign": {
+    "en": "METEOR FALLS\\nFALLARBOR TOWN THROUGH HERE",
+    "pt": "Meteor Falls\\nFallarbor Town por aqui"
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "Route121_Text_OkayMoveOutToMtPyre": {
+    "en": "Okay!\\nWe're to move out to MT. PYRE!",
+    "pt": "Certo!\\nVamos partir para o Mt. Pyre!"
+  },
+  "Route121_Text_AheadLoomsMtPyre": {
+    "en": "Ahead looms MT. PYRE…\\pIt is a natural monument to the spirits \\nof departed POKéMON…",
+    "pt": "Logo adiante se ergue o Mt. Pyre…\\pÉ um monumento natural aos espíritos\\ndos Pokémon que se foram…"
+  },
+  "Route121_Text_MtPyrePierSign": {
+    "en": "MT. PYRE PIER\\p…The sign is old and worn out.\\nThe words are barely legible…",
+    "pt": "Píer do Mt. Pyre\\p…A placa está velha e gasta.\\nMal dá para ler o que está escrito…"
+  },
+  "Route121_Text_SafariZoneSign": {
+    "en": "“Filled with rare POKéMON!”\\nSAFARI ZONE",
+    "pt": "\"Cheia de Pokémon raros!\"\\nSafari Zone"
+  },
+  "Route123_Text_LoveGrassMonsHaveAny": {
+    "en": "I love GRASS-type POKéMON!\\pDo you have any GRASS-type POKéMON?",
+    "pt": "Eu amo Pokémon do tipo Planta!\\pVocê tem algum Pokémon do tipo\\nPlanta?"
+  },
+  "Route123_Text_YouLikeGrassMonsTooHaveThis": {
+    "en": "Oh?\\pYou like GRASS-type POKéMON, too,\\ndon't you?\\pI'm so happy, you can have this!\\nIt's a token of our friendship.",
+    "pt": "Hã?\\pVocê também gosta de Pokémon do tipo\\nPlanta, não é?\\pFiquei tão feliz que vou te dar\\nisto!\\lÉ uma prova da nossa amizade."
+  },
+  "Route123_Text_CheckTreesWithMyGrassMon": {
+    "en": "I check trees with my GRASS-type\\nPOKéMON. I'm like a tree doctor.",
+    "pt": "Eu examino as árvores com o meu\\nPokémon do tipo Planta. Sou como uma\\lmédica de árvores."
+  },
+  "Route123_Text_RouteSign": {
+    "en": "{RIGHT_ARROW} ROUTE 123\\n{LEFT_ARROW} ROUTE 118",
+    "pt": "{RIGHT_ARROW} Rota 123\\n{LEFT_ARROW} Rota 118"
+  },
+  "Route123_Text_RouteSignMtPyre": {
+    "en": "{UP_ARROW} MT. PYRE\\n“Forbidden to the faint of heart.”",
+    "pt": "{UP_ARROW} Mt. Pyre\\n\"Proibido para quem tem coração\\lfraco.\""
+  },
+  "Route123_Text_BerryMastersHouse": {
+    "en": "BERRY MASTER'S HOUSE",
+    "pt": "Casa do Mestre das Berries"
+  },
+  "Route124_Text_HuntersHouse": {
+    "en": "HUNTER'S HOUSE",
+    "pt": "Casa do Caçador"
+  },
+  "Route124_DivingTreasureHuntersHouse_Text_Greeting": {
+    "en": "I'm the DIVING TREASURE HUNTER!\\pI'm the awesome dude who makes\\ndeep-sea dives to gather treasures\\lresting at the bottom.",
+    "pt": "Eu sou o Caçador de Tesouros\\nSubmarinos!\\pSou o cara incrível que mergulha nas\\nprofundezas para juntar os tesouros\\lque descansam lá no fundo."
+  },
+  "Route124_DivingTreasureHuntersHouse_Text_HaveYouSeenAnyShards": {
+    "en": "Tell me, have you seen any SHARDS of\\ntools made in ancient times?",
+    "pt": "Me diga, você viu algum Shard, um\\ncaco das ferramentas feitas nos\\ltempos antigos?"
+  },
+  "Route124_DivingTreasureHuntersHouse_Text_YouHaventGotAnyShards": {
+    "en": "You haven't got any treasures\\nfor me…\\pIf you see any SHARDS, like the RED\\nSHARD, you've got to trade it with me!",
+    "pt": "Você não tem nenhum tesouro para\\nmim…\\pSe achar algum Shard, como o Red\\nShard, você tem que trocar comigo!"
+  },
+  "Route124_DivingTreasureHuntersHouse_Text_ThatsAShardIllTradeYou": {
+    "en": "Oh, hey! That…\\nThat's a SHARD! I'm looking for those!\\pOh, man, you've got to trade that\\nwith me! I'll give you something good!",
+    "pt": "Ah, ei! Isso…\\nIsso é um Shard! Estou procurando\\lpor eles!\\pCara, você tem que trocar isso\\ncomigo! Te dou uma coisa boa!"
+  },
+  "Route124_DivingTreasureHuntersHouse_Text_WhatDoYouWantToTrade": {
+    "en": "What do you want to trade?",
+    "pt": "O que você quer trocar?"
+  },
+  "Route124_DivingTreasureHuntersHouse_Text_YoullTradeShardForStone": {
+    "en": "You'll trade your {STR_VAR_1} for\\nmy {STR_VAR_2}, then?",
+    "pt": "Então você vai trocar o seu {STR_VAR_1}\\npela minha {STR_VAR_2}?"
+  },
+  "Route124_DivingTreasureHuntersHouse_Text_ItsADeal": {
+    "en": "It's a done deal!\\nUse that wisely!",
+    "pt": "Negócio fechado!\\nUse com sabedoria!"
+  },
+  "Route124_DivingTreasureHuntersHouse_Text_TradeSomethingElse": {
+    "en": "Do you want to trade something else?",
+    "pt": "Quer trocar mais alguma coisa?"
+  },
+  "Route124_DivingTreasureHuntersHouse_Text_BagFull": {
+    "en": "Whoops, your BAG's full.\\nGet rid of some items, friend!",
+    "pt": "Opa, a sua Mochila está cheia.\\nLivre-se de alguns itens!"
+  },
+  "Route124_DivingTreasureHuntersHouse_Text_ComeBackIfYouChangeMind": {
+    "en": "No? That's a downer.\\nWell, if you change your mind, come back.",
+    "pt": "Não? Que balde de água fria.\\nBom, se mudar de ideia, volte aqui."
+  },
+  "Route124_DivingTreasureHuntersHouse_Text_ShardTradeBoard": {
+    "en": "{CLEAR_TO 10}Wanted item{CLEAR_TO 124}Trade item\\n{CLEAR_TO 15}RED SHARD{CLEAR_TO 89}{LEFT_ARROW}{RIGHT_ARROW}{CLEAR_TO 123}FIRE STONE{CLEAR_TO 200}\\p{CLEAR_TO 10}Wanted item{CLEAR_TO 124}Trade item\\n{CLEAR_TO 6}YELLOW SHARD{CLEAR_TO 89}{LEFT_ARROW}{RIGHT_ARROW}{CLEAR_TO 115}THUNDERSTONE{CLEAR_TO 200}\\p{CLEAR_TO 10}Wanted item{CLEAR_TO 124}Trade item\\n{CLEAR_TO 12}BLUE SHARD{CLEAR_TO 89}{LEFT_ARROW}{RIGHT_ARROW}{CLEAR_TO 121}WATER STONE{CLEAR_TO 200}\\p{CLEAR_TO 10}Wanted item{CLEAR_TO 124}Trade item\\n{CLEAR_TO 8}GREEN SHARD{CLEAR_TO 89}{LEFT_ARROW}{RIGHT_ARROW}{CLEAR_TO 123}LEAF STONE",
+    "pt": "{CLEAR_TO 10}Item que eu quero{CLEAR_TO 124} / Item que eu dou\\n{CLEAR_TO 15}Red Shard {CLEAR_TO 89}{LEFT_ARROW}{RIGHT_ARROW}{CLEAR_TO 123} / Fire Stone{CLEAR_TO 200}\\p{CLEAR_TO 10}Item que eu quero{CLEAR_TO 124} / Item que eu dou\\n{CLEAR_TO 6}Yellow Shard {CLEAR_TO 89}{LEFT_ARROW}{RIGHT_ARROW}{CLEAR_TO 115} / ThunderStone{CLEAR_TO 200}\\p{CLEAR_TO 10}Item que eu quero{CLEAR_TO 124} / Item que eu dou\\n{CLEAR_TO 12}Blue Shard {CLEAR_TO 89}{LEFT_ARROW}{RIGHT_ARROW}{CLEAR_TO 121} / Water Stone{CLEAR_TO 200}\\p{CLEAR_TO 10}Item que eu quero{CLEAR_TO 124} / Item que eu dou\\n{CLEAR_TO 8}Green Shard {CLEAR_TO 89}{LEFT_ARROW}{RIGHT_ARROW}{CLEAR_TO 123} / Leaf Stone"
+  },
+  "Route128_Text_ArchieWhatHappened": {
+    "en": "ARCHIE: What happened…\\nWhat is this wretched scene…\\pDid I…make a horrible mistake?",
+    "pt": "Archie: O que aconteceu…\\nQue cena desoladora é esta…\\pSerá que eu…cometi um erro terrível?"
+  },
+  "Route128_Text_ArchieIOnlyWanted": {
+    "en": "I…\\nI only wanted…",
+    "pt": "Eu…\\nEu só queria…"
+  },
+  "Route128_Text_MaxieDoYouUnderstandNow": {
+    "en": "MAXIE: Do you understand now,\\nARCHIE?\\pDo you finally see how disastrous\\nyour dream turned out to be?\\pWe have to hurry! We have to do\\nsomething before the situation goes\\lcompletely out of control!",
+    "pt": "Maxie: Agora você entende, Archie?\\pFinalmente percebeu o desastre que o\\nseu sonho se tornou?\\pTemos que correr! Temos que fazer\\nalguma coisa antes que a situação\\lsaia completamente do controle!"
+  },
+  "Route128_Text_MaxieResposibilityFallsToArchieAndMe": {
+    "en": "MAXIE: {PLAYER}, don't say anything.\\pI know that I have no right to be\\ncritical of ARCHIE…\\pBut the way things are now, I doubt\\nthat we humans will be capable of\\ldoing anything about it.\\pBut neither can we stand by and\\njust watch helplessly.\\pThe responsibility for putting an end\\nto this falls to ARCHIE and me…",
+    "pt": "Maxie: {PLAYER}, não diga nada.\\pEu sei que não tenho o direito de\\ncriticar o Archie…\\pMas, do jeito que as coisas estão,\\nduvido que nós, humanos, sejamos\\lcapazes de fazer algo.\\pSó que também não podemos ficar\\nparados, olhando sem fazer nada.\\pA responsabilidade de pôr um fim\\nnisto é do Archie e minha…"
+  },
+  "Route128_Text_MaxieThisDefiesBelief": {
+    "en": "MAXIE: This defies belief…\\pThose super-ancient POKéMON…\\pTheir power is unbelievable.\\nThey've upset the balance of nature…",
+    "pt": "Maxie: Isto é inacreditável…\\pAqueles Pokémon superantigos…\\pO poder deles é inacreditável.\\nEles abalaram o equilíbrio da\\lnatureza…"
+  },
+  "Route128_Text_StevenWhatIsHappening": {
+    "en": "STEVEN: {PLAYER}{KUN}!\\nWhat is happening?",
+    "pt": "Steven: {PLAYER}{KUN}!\\nO que está acontecendo?"
+  },
+  "Route128_Text_StevenWholeWorldWillDrown": {
+    "en": "This is terrible…\\pAfter the scorching heat wave ended,\\nthis deluge began.\\pIf this doesn't stop, all of HOENN…\\nNo, the whole world will drown.\\pThis huge rain cloud is spreading\\nfrom above SOOTOPOLIS…\\pWhat in the world is taking place there?\\pThere's no point arguing here…\\nSOOTOPOLIS might provide answers…",
+    "pt": "Isto é terrível…\\pDepois que a onda de calor\\nescaldante acabou, começou este\\ldilúvio.\\pSe isto não parar, toda a Hoenn…\\nNão, o mundo inteiro vai se afogar.\\pEsta enorme nuvem de chuva está se\\nespalhando a partir de Sootopolis…\\pO que será que está acontecendo lá?\\pNão adianta discutir aqui…\\nTalvez a resposta esteja em\\lSootopolis…"
+  },
+  "Route128_Text_StevenImGoingToSootopolis": {
+    "en": "{PLAYER}{KUN}…\\nI don't know what you intend to do,\\lbut don't do anything reckless.\\pOkay.\\nI'm going to SOOTOPOLIS.",
+    "pt": "{PLAYER}{KUN}…\\nEu não sei o que você pretende\\lfazer, mas não faça nada imprudente.\\pCerto.\\nEu vou para Sootopolis."
+  }
+}

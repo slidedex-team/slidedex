@@ -16,13 +16,13 @@ import { clip } from "../../shared/text.js";
 
 const PODIUM = 3;
 const MEMBER_TTL_MS = 10 * 60_000;
-const memberCache = new Map<string, { at: number; checked: Set<string>; names: Map<string, string> }>();
+const memberCache = new WeakMap<Guild, { at: number; checked: Set<string>; names: Map<string, string> }>();
 
 /** Quem destes treinadores está no servidor, pelo nome de usuário do Discord (o fetch por id não precisa do intent de membros). */
 export async function guildNames(guild: Guild, userIds: string[]): Promise<Map<string, string>> {
-  const cached = memberCache.get(guild.id);
+  const cached = memberCache.get(guild);
   const known = cached && Date.now() - cached.at < MEMBER_TTL_MS ? cached : { at: Date.now(), checked: new Set<string>(), names: new Map<string, string>() };
-  memberCache.set(guild.id, known);
+  memberCache.set(guild, known);
   const missing = userIds.filter((id) => !known.checked.has(id));
   for (let i = 0; i < missing.length; i += 100) {
     const batch = missing.slice(i, i + 100);

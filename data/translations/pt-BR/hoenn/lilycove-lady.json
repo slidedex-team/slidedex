@@ -1,0 +1,210 @@
+{
+  "LilycoveCity_PokemonCenter_1F_Text_ImTheFavorLady": {
+    "en": "I'm the FAVOR LADY…",
+    "pt": "Eu sou a Favor Lady…"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_ObsessedWithThing": {
+    "en": "I've recently developed an obsession\\nfor {STR_VAR_1} things…",
+    "pt": "Ultimamente, criei uma obsessão por\\ntudo o que é {STR_VAR_1}…"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_ThankYouForLastTime": {
+    "en": "Oh…\\nThank you for last time…",
+    "pt": "Oh…\\nObrigada pela última vez…"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_PlayerGaveMeBadThing": {
+    "en": "Before, I think it was {STR_VAR_3}…\\p{STR_VAR_3} gave me one {STR_VAR_2},\\nsaying it was {STR_VAR_1}.\\pBut it wasn't {STR_VAR_1}.\\nNot in the least bit.",
+    "pt": "Antes, acho que foi {STR_VAR_3}…\\p{STR_VAR_3} me deu isto: {STR_VAR_2}. E\\ndisse que era algo {STR_VAR_1}.\\pMas não era {STR_VAR_1}.\\nNem um pouquinho."
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_PlayerGaveMeGreatThing": {
+    "en": "Before, {STR_VAR_3} gave me a very\\n{STR_VAR_1} {STR_VAR_2}.\\pI cherish it now.",
+    "pt": "Antes, {STR_VAR_3} me deu algo muito\\n{STR_VAR_1}: {STR_VAR_2}.\\pHoje eu guardo com todo o carinho."
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_WillYouShareThing": {
+    "en": "Listen, if you have anything that\\nis {STR_VAR_1}, will you share it\\lwith me?",
+    "pt": "Escute, se você tiver algo que seja\\n{STR_VAR_1}, divide comigo?"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_WhatWillYouGiveMe": {
+    "en": "…Really?\\nWhat will you give me?",
+    "pt": "…Sério?\\nO que você vai me dar?"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_IsThatSoGoodbye": {
+    "en": "Is that so?\\nThen, it's good-bye…",
+    "pt": "É mesmo?\\nEntão, adeus…"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_NotWillingToShare": {
+    "en": "Oh…\\nYou're not willing to share?",
+    "pt": "Oh…\\nVocê não quer dividir?"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_IllTryToCherishIt": {
+    "en": "Oh?\\nThat {STR_VAR_2} is {STR_VAR_1}?\\p…Oh, is that right?\\pWell, I owe you a thanks anyway.\\nI'll try to cherish it…",
+    "pt": "Hã?\\n{STR_VAR_2} é algo {STR_VAR_1}?\\p…Ah, é mesmo?\\pBom, eu te devo um agradecimento de\\nqualquer forma.\\lVou tentar guardar com carinho…"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_IWillCherishThis": {
+    "en": "Oh…\\pThat's a quite {STR_VAR_1}\\n{STR_VAR_2}…\\pIsn't it nice?\\nIt's so dreamy…\\pThank you…\\nI will cherish this…",
+    "pt": "Oh…\\p{STR_VAR_2}…\\nQue coisa mais {STR_VAR_1}…\\pNão é lindo?\\nParece um sonho…\\pObrigada…\\nVou guardar com todo o carinho…"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_IWillTreasureThis": {
+    "en": "…Oh, oh, oh…\\pThis is amazing!\\nThis really is {STR_VAR_1}!\\pI never knew that one {STR_VAR_2}\\ncould be this {STR_VAR_1}!\\pThank you!\\pI will treasure this for the rest\\nof my life!",
+    "pt": "…Oh, oh, oh…\\pQue incrível!\\nIsto é mesmo {STR_VAR_1}!\\pEu nunca soube que {STR_VAR_2}\\npudesse ser algo tão {STR_VAR_1}!\\pObrigada!\\pVou guardar este tesouro pelo resto\\nda minha vida!"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_IllGiveYouThisInReturn": {
+    "en": "I'll give you this wonderful item in\\nreturn for your fabulous gift.\\pI hope you will cherish it…",
+    "pt": "Vou te dar este item maravilhoso em\\ntroca do seu presente fabuloso.\\pEspero que você o guarde com\\ncarinho…"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_YouDontHaveSpaceForIt": {
+    "en": "Oh, you can't have it if you don't have\\nthe space for it.\\pPlease come see me when you get\\nyour BAG organized…",
+    "pt": "Ah, você não pode ficar com ele se\\nnão tiver espaço.\\pVenha me ver quando arrumar a sua\\nMochila…"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_ImTheQuizLady": {
+    "en": "I'm the QUIZ LADY!\\nI love quizzes!",
+    "pt": "Eu sou a Quiz Lady!\\nEu amo quizzes!"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_WaitingToTakeYourQuiz": {
+    "en": "Oh?\\pI'm waiting for a challenger to answer\\nthe quiz you made.\\pWe can chat another time, okay?",
+    "pt": "Hã?\\pEstou esperando alguém que responda\\nao quiz que você fez.\\pA gente conversa outra hora, tá?"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_WaitingForChallenger": {
+    "en": "I'm waiting for someone to challenge\\na quiz this {STR_VAR_1} thought up!",
+    "pt": "Estou esperando alguém que encare o\\nquiz que {STR_VAR_1} inventou!"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_TakeQuizChallenge": {
+    "en": "If you answer correctly, you can win\\nfabulous prizes!\\pWould you like to take the quiz\\nchallenge?",
+    "pt": "Se responder certo, você ganha\\nprêmios fabulosos!\\pQuer encarar o desafio do quiz?"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_WaitForAnswer": {
+    "en": "… … … … … …\\n… … … … … …",
+    "pt": "… … … … … …\\n… … … … … …"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_HowBoringBye": {
+    "en": "Oh, how boring!\\nBye-bye!",
+    "pt": "Ah, que sem graça!\\nTchauzinho!"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_YoureGoingToQuit": {
+    "en": "Awww!\\nYou're going to quit?",
+    "pt": "Ahhh!\\nVocê vai desistir?"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_TakeTheQuizAnotherTime": {
+    "en": "Please take the quiz challenge\\nanother time!",
+    "pt": "Venha encarar o desafio do quiz\\noutra hora!"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_YouGotItRight": {
+    "en": "You're amazing! You've got it right!\\nYou're one sharp customer!",
+    "pt": "Que incrível! Você acertou!\\nVocê é muito inteligente!"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_YouGotItRightYouveWonPersonsPrize": {
+    "en": "Congratulations!\\nYou've got the quiz right!\\pYou've won a prize provided by\\n{STR_VAR_1}!",
+    "pt": "Parabéns!\\nVocê acertou o quiz!\\pVocê ganhou um prêmio oferecido por\\n{STR_VAR_1}!"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_XReceivedOneY": {
+    "en": "{STR_VAR_1} received\\none {STR_VAR_2}!",
+    "pt": "{STR_VAR_1} recebeu {STR_VAR_2}!"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_YourBagIsFilledUp": {
+    "en": "Oh? Your BAG is filled up!\\nCome see me when you have room.",
+    "pt": "Hã? A sua Mochila está cheia!\\nVenha me ver quando tiver espaço."
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_WrongTheCorrectAnswerIs": {
+    "en": "Hmm… Wrong!\\nThe correct answer is “{STR_VAR_3}”!",
+    "pt": "Hmm… Errado!\\nA resposta certa é \"{STR_VAR_3}\"!"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_IGetToKeepPrize": {
+    "en": "Too bad!\\pI get to keep the quiz prize\\n{STR_VAR_1} now!",
+    "pt": "Que pena!\\pAgora o prêmio do quiz fica comigo:\\n{STR_VAR_1}!"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_MakeYourOwnQuiz": {
+    "en": "Listen, listen!\\nWould you like to make your own quiz?",
+    "pt": "Escute, escute!\\nQuer fazer o seu próprio quiz?"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_MaybeNextTime": {
+    "en": "Oh, I see…\\nWell, maybe next time!",
+    "pt": "Ah, entendi…\\nBom, quem sabe na próxima!"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_PickYourPrize": {
+    "en": "Okay, the first thing you have to do\\nis pick the prize for the person that\\lanswers your quiz correctly.\\pBut beware, if the person taking\\nthe quiz can't get it right, I get to\\lkeep the prize!",
+    "pt": "Certo, a primeira coisa é escolher o\\nprêmio para quem acertar o seu quiz.\\pMas cuidado: se a pessoa que fizer o\\nquiz não acertar, o prêmio fica\\lcomigo!"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_QuitChoosingPrize": {
+    "en": "If you don't choose a prize,\\nyour quiz can't be made.\\pAre you going to quit making\\nyour quiz?",
+    "pt": "Se você não escolher um prêmio, não\\ndá para fazer o seu quiz.\\pQuer desistir de fazer o quiz?"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_WriteYourQuiz": {
+    "en": "Oh, how nice!\\nThat's a wonderful prize!\\pNext, you need to write your quiz\\nquestion and its answer.",
+    "pt": "Ah, que legal!\\nÉ um prêmio maravilhoso!\\pAgora você precisa escrever a\\npergunta do quiz e a resposta."
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_QuitWritingQuizQuestion": {
+    "en": "Are you going to quit writing\\nyour quiz question?",
+    "pt": "Quer desistir de escrever a pergunta\\ndo quiz?"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_QuitWritingQuizAnswer": {
+    "en": "Are you going to quit choosing\\nyour quiz answer?",
+    "pt": "Quer desistir de escolher a resposta\\ndo quiz?"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_IllLookForAChallenger": {
+    "en": "Thank you!\\nYou've put together a nice quiz.\\pI'll go look for someone who'll take\\nyour quiz challenge right away.",
+    "pt": "Obrigada!\\nVocê montou um quiz muito bom.\\pVou agora mesmo procurar alguém que\\nencare o desafio do seu quiz."
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_ImTheContestLady": {
+    "en": "I'm the CONTEST LADY!\\nI sure do love CONTESTS!",
+    "pt": "Eu sou a Contest Lady!\\nEu amo de verdade os Concursos!"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_ThankForPokeblock": {
+    "en": "Thanks for your {POKEBLOCK} before!",
+    "pt": "Obrigada pelo {POKEBLOCK} daquela vez!"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_MyFriendDisplaysQuality": {
+    "en": "This is my friend {STR_VAR_1}!\\nIt's the epitome of {STR_VAR_2}!\\pBut I think that it will display\\neven more {STR_VAR_2}!",
+    "pt": "Este é o meu amigo {STR_VAR_1}!\\nEle é um exemplo perfeito de\\l{STR_VAR_2}!\\pMas eu acho que ele ainda pode\\nmostrar mais {STR_VAR_2}!"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_DontHaveAPokeblockCase": {
+    "en": "So, I need your help!\\pPlease, may I have one {POKEBLOCK}?\\nAll I'm asking for is one!\\p…Oh, but…\\nDon't you have a {POKEBLOCK} CASE?\\lThat's no good. Next time, then!",
+    "pt": "Então eu preciso da sua ajuda!\\pPor favor, me dá um {POKEBLOCK}?\\nSó estou pedindo um!\\p…Ah, mas…\\nVocê não tem um {POKEBLOCK} Case?\\lAssim não dá. Fica para a próxima,\\lentão!"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_AskingForOnePokeblock": {
+    "en": "So, I need your help!\\pPlease, may I have one {POKEBLOCK}?\\nAll I'm asking for is one!",
+    "pt": "Então eu preciso da sua ajuda!\\pPor favor, me dá um {POKEBLOCK}?\\nSó estou pedindo um!"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_ICantHaveOnePokeblock": {
+    "en": "Awww!\\nI can't have one {POKEBLOCK}?!",
+    "pt": "Ahhh!\\nEu não posso ganhar nem um {POKEBLOCK}?!"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_WhatACheapskate": {
+    "en": "Sheesh!\\nWhat a cheapskate!",
+    "pt": "Aff!\\nQue pão-durice!"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_IllUseYourPokeblock": {
+    "en": "Yay!\\nThank you!\\pI'll feed my POKéMON your {POKEBLOCK}\\nright away.",
+    "pt": "Oba!\\nObrigada!\\pVou dar o seu {POKEBLOCK} para o meu Pokémon\\nagora mesmo."
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_NoChangeThanks": {
+    "en": "…It doesn't seem to have changed\\nin any way at all…\\pHmm…\\pOh, well!\\nThank you very much!",
+    "pt": "…Parece que não mudou nada, nadinha…\\pHmm…\\pAh, paciência!\\nMuito obrigada!"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_ReallyImprovedThanks": {
+    "en": "Oh, yay!\\nIt's really delighted!\\pI think it really improved {STR_VAR_1}'s\\n{STR_VAR_2} quality, too.\\pThank you so much!",
+    "pt": "Ah, oba!\\nEle ficou todo contente!\\pE acho que melhorou mesmo um\\natributo de {STR_VAR_1}: {STR_VAR_2}.\\pMuito, muito obrigada!"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_ReadyToEnterContests": {
+    "en": "Hmm…\\pI think we may be ready to enter\\nsome CONTESTS.\\pIf you see us in one somewhere,\\nI hope you'll cheer for us.",
+    "pt": "Hmm…\\pAcho que a gente já está pronto para\\nparticipar de uns Concursos.\\pSe você nos vir em algum, espero que\\ntorça por nós."
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_Zigzagoon": {
+    "en": "{STR_VAR_1}: Guguuh!",
+    "pt": "{STR_VAR_1}: Guguuh!"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_Kecleon": {
+    "en": "{STR_VAR_1}: Igigigiiih!",
+    "pt": "{STR_VAR_1}: Igigigiiih!"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_Poochyena": {
+    "en": "{STR_VAR_1}: Baaarun…",
+    "pt": "{STR_VAR_1}: Baaarun…"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_Pikachu": {
+    "en": "{STR_VAR_1}: Pikka!",
+    "pt": "{STR_VAR_1}: Pikka!"
+  },
+  "LilycoveCity_PokemonCenter_1F_Text_Skitty": {
+    "en": "{STR_VAR_1}: Umyaaaan!",
+    "pt": "{STR_VAR_1}: Umyaaaan!"
+  }
+}

@@ -3,6 +3,8 @@ import { blit, createImage, cropImage, encodePng, fillRect, type Rgb, type RgbaI
 import { loadDefaultBattleAssets } from "../battle-render/scene.js";
 import { image } from "../campaign/render.js";
 import { composePcFieldScreen } from "../pc-render/menus.js";
+import type { GameArt } from "../hoenn-render/kit.js";
+import { composeEmeraldMailboxScreen, composeEmeraldMailScreen } from "../hoenn-render/mail.js";
 import { MAIL_ITEMS, mailDesign, mailLines } from "../mail/mail.js";
 
 const rgb5 = (r: number, g: number, b: number): Rgb => [Math.floor((r * 255) / 31), Math.floor((g * 255) / 31), Math.floor((b * 255) / 31)];
@@ -51,7 +53,7 @@ const ICONS: Record<string, { x: number; y: number }> = { bead: { x: 0x60, y: 0x
 /** gText_From. */
 export const MAIL_FROM = "De ";
 
-export interface MailScreen {
+export interface MailScreen extends Pick<GameArt, "versionGroup"> {
   item: string;
   /** gSaveBlock2Ptr->playerGender de quem lê: as cores 10 e 11 da paleta do papel (sGenderPals). */
   gender: "male" | "female";
@@ -67,6 +69,7 @@ async function fontSet() {
 
 /** CB2_InitMailView: o papel (assets/mail), as linhas da mensagem (AddMailMessagePrinters), o "De" e o ícone. */
 export async function composeMailScreen(screen: MailScreen): Promise<RgbaImage> {
+  if (screen.versionGroup === "emerald") return composeEmeraldMailScreen(screen);
   const design = mailDesign(screen.item);
   const target = createImage(240, 160);
   blit(target, await image("assets/mail/" + design + "-" + screen.gender + ".png"), 0, 0);
@@ -110,7 +113,7 @@ const LIST_ROWS = 8;
 const LIST_ITEM_X = 8;
 const LIST_UP_Y = 10;
 
-export interface MailboxScreen {
+export interface MailboxScreen extends GameArt {
   /** O campo (240x160) atrás das janelas. */
   base: RgbaImage;
   /** Quem escreveu cada carta (ItemPrintFunc imprime o playerName). */
@@ -147,6 +150,7 @@ export function mailboxListTop(cursor: number, total: number): number {
 
 /** Task_DrawMailboxPcMenu: "CORREIO" centrado na janelinha de cima e a lista de quem escreveu, com o cursor. */
 export async function composeMailboxScreen(screen: MailboxScreen): Promise<RgbaImage> {
+  if (screen.versionGroup === "emerald") return composeEmeraldMailboxScreen(screen);
   const target = await composePcFieldScreen({ base: screen.base });
   const fonts = await fontSet();
   const print = (value: string, x: number, y: number, clip?: { x: number; y: number; width: number; height: number }) =>

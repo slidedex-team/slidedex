@@ -1,0 +1,110 @@
+{
+  "TrainerHill_Entrance_Text_StillGettingReady": {
+    "en": "This is the TRAINER HILL where\\nyou may enjoy tag battles with many\\lTRAINERS.\\pUnfortunately, we're still getting\\nthings ready. Please come back later!",
+    "pt": "Esta é a Trainer Hill, onde você\\npode curtir batalhas em dupla com\\lmuitos Treinadores.\\pInfelizmente, ainda estamos\\npreparando tudo. Volte mais tarde,\\lpor favor!"
+  },
+  "TrainerHill_Entrance_Text_WelcomeToTrainerHill": {
+    "en": "Welcome!\\pThis is the TRAINER HILL where\\nyou may enjoy tag battles with many\\lTRAINERS!",
+    "pt": "Olá!\\pEsta é a Trainer Hill, onde você\\npode curtir batalhas em dupla com\\lmuitos Treinadores!"
+  },
+  "TrainerHill_Entrance_Text_SaveGameBeforeEnter": {
+    "en": "Is this your first visit here?\\pBefore you enter, please save\\nyour game.",
+    "pt": "É a sua primeira visita?\\pAntes de entrar, salve o seu jogo,\\npor favor."
+  },
+  "TrainerHill_Entrance_Text_TrainersUpToFloorX": {
+    "en": "Let's see…\\nThe TRAINERS here now are…\\pUp to floor no. {STR_VAR_1}.",
+    "pt": "Vamos ver…\\nOs Treinadores que estão aqui agora…\\pVão até o andar número {STR_VAR_1}."
+  },
+  "TrainerHill_Entrance_Text_TrainersInEveryRoom": {
+    "en": "Let's see…\\nThe TRAINERS here now are…\\pThere appear to be TRAINERS gathered\\nin every room.",
+    "pt": "Vamos ver…\\nOs Treinadores que estão aqui agora…\\pParece que há Treinadores em todas\\nas salas."
+  },
+  "TrainerHill_Entrance_Text_LikeToChallengeTrainers": {
+    "en": "Would you like to challenge the\\nwaiting TRAINERS?",
+    "pt": "Gostaria de desafiar os\\nTreinadores que estão esperando?"
+  },
+  "TrainerHill_Entrance_Text_TimeProgessGetSetGo": {
+    "en": "I will time your progress.\\nBest of luck!\\pOn your marks…\\pGet set…\\pGo!",
+    "pt": "Vou cronometrar o seu progresso.\\nBoa sorte!\\pEm suas marcas…\\pPreparar…\\pJá!"
+  },
+  "TrainerHill_Entrance_Text_PleaseVisitUsAgain": {
+    "en": "Please do visit us again!",
+    "pt": "Volte a nos visitar, por favor!"
+  },
+  "TrainerHill_Entrance_Text_TooBadTremendousEffort": {
+    "en": "That was too bad.\\pI think you put in a tremendous\\neffort in your battling.\\pPlease come back and try again!",
+    "pt": "Que pena.\\pAcho que você se esforçou\\nmuito nas batalhas.\\pPor favor, volte e tente de novo!"
+  },
+  "TrainerHill_Entrance_Text_HopeYouGiveItYourBest": {
+    "en": "I hope you give it your best.",
+    "pt": "Espero que você dê o seu melhor."
+  },
+  "TrainerHill_Entrance_Text_MovedReceptionHereForSwitch": {
+    "en": "When the TRAINERS switch places,\\nthe movement can be hectic.\\pTo avoid the stampede, we moved\\nthe reception counter here.\\pI'm sorry for the inconvenience.",
+    "pt": "Quando os Treinadores trocam de lugar,\\na movimentação pode ser caótica.\\pPara evitar o tumulto, mudamos\\no balcão de recepção para cá.\\pDesculpe pelo transtorno."
+  },
+  "TrainerHill_Entrance_Text_ThankYouForPlaying": {
+    "en": "Thank you for playing!",
+    "pt": "Obrigada por jogar!"
+  },
+  "TrainerHill_Entrance_Text_ExplainTrainerHill": {
+    "en": "Here at the TRAINER HILL, we conduct\\nan event called the Time Attack.\\pIt is a race that measures how long\\nyou take to reach our owner on\\lthe rooftop from this counter.\\pThe fastest times are posted on\\nthe Time Board--try competing with\\lyour friends.\\pIn TRAINER battles along the way,\\nneither Exp. Points nor money will\\lbe awarded.",
+    "pt": "Aqui na Trainer Hill, realizamos um\\nevento chamado Time Attack.\\pÉ uma corrida que mede quanto tempo\\nvocê leva deste balcão até o nosso\\ldono, no terraço.\\pOs melhores tempos ficam no Quadro\\nde Tempos. Tente competir com os\\lseus amigos.\\pNas batalhas contra Treinadores no\\ncaminho, você não ganha pontos de\\lEXP nem dinheiro."
+  },
+  "TrainerHill_Entrance_Text_NeedAtLeastTwoPokemon": {
+    "en": "Oh, I'm sorry, but you appear to have\\nonly one POKéMON with you.\\pYou will need at least two POKéMON\\nto enter this event.",
+    "pt": "Ah, desculpe, mas parece que você só\\ntem um Pokémon com você.\\pÉ preciso ter pelo menos dois\\nPokémon para participar deste\\levento."
+  },
+  "TrainerHill_Roof_Text_YouFinallyCameBravo": {
+    "en": "Hm! Hm!\\pYou finally came!\\nYes, you have arrived!\\pWait! Don't say it!\\nI know why you came all the way\\lhere by yourself!\\pYou wanted to see me, the owner\\nof the TRAINER HILL, because…\\pYou want to form a tag team with me!\\nWa-hoo!\\p…Uh?\\nThat's not it?\\pAnyway, I watched you on your way up.\\nMarvelous battling! Bravo, indeed!",
+    "pt": "Hm! Hm!\\pVocê finalmente veio!\\nSim, você chegou!\\pEspere! Não diga nada!\\nEu sei por que você veio até aqui\\lpor conta própria!\\pVocê queria me ver, o dono da\\nTrainer Hill, porque…\\pQuer formar uma dupla comigo!\\nU-hu!\\p…Hã?\\nNão é isso?\\pEnfim, eu vi você subindo até aqui.\\nQue batalhas maravilhosas! Bravo, de\\lverdade!"
+  },
+  "TrainerHill_Roof_Text_HaveTheMostMarvelousGift": {
+    "en": "For a marvelous someone like you,\\nI have the most marvelous gift!",
+    "pt": "Para alguém maravilhoso como você,\\neu tenho o mais maravilhoso dos\\lpresentes!"
+  },
+  "TrainerHill_Roof_Text_FullUpBeBackLaterForThis": {
+    "en": "Oh, no, full up with things!\\nYou'll be back later for this!",
+    "pt": "Ah, não, você está com coisas\\ndemais!\\lVolte mais tarde para buscar isto!"
+  },
+  "TrainerHill_Roof_Text_GotHereMarvelouslyQuickly": {
+    "en": "Oh, hold on here! Did you possibly get\\nhere marvelously quickly?\\pHow splendid! You needn't have\\nhurried so to see me!\\pThat is so delightful. I'll have the Time\\nBoard at the reception updated!",
+    "pt": "Ah, espere aí! Será que você chegou\\naqui numa rapidez maravilhosa?\\pQue esplêndido! Não precisava correr\\ntanto para me ver!\\pQue encanto. Vou mandar atualizar o\\nQuadro de Tempos da recepção!"
+  },
+  "TrainerHill_Roof_Text_YouWerentVeryQuick": {
+    "en": "But, oh…\\nYou weren't very quick getting here.",
+    "pt": "Mas, ah…\\nVocê não chegou aqui muito rápido."
+  },
+  "TrainerHill_Roof_Text_ArriveZippierNextTime": {
+    "en": "Perhaps it would please me more if you\\narrived zippier next time.\\pThen, I should be pleased to form\\na tag team with you!\\pUntil we meet again, amigo!",
+    "pt": "Talvez me agradasse mais se você\\nchegasse mais ligeiro da próxima\\lvez.\\pAí, sim, eu teria o prazer de formar\\numa dupla com você!\\pAté a próxima, amigo!"
+  },
+  "TrainerHill_Roof_Text_BuiltTrainerHillToFindPartner": {
+    "en": "I had the TRAINER HILL built for but\\none reason and one only!\\pTo find the most suitable partner\\nwith whom I may form a tag team!",
+    "pt": "Mandei construir a Trainer Hill por\\num único motivo, e só um!\\pEncontrar o parceiro ideal com quem\\neu possa formar uma dupla!"
+  },
+  "TrainerHill_Entrance_Text_ChallengeTime": {
+    "en": "{STR_VAR_1} min. {STR_VAR_2}.{STR_VAR_3} sec.",
+    "pt": "{STR_VAR_1} min {STR_VAR_2},{STR_VAR_3} s"
+  },
+  "TrainerHill_Entrance_Text_WhatSortOfTrainersAreAhead": {
+    "en": "Who knows what sort of TRAINERS\\nand POKéMON combos are ahead?\\pAll I know is that I'll knock aside\\nanyone that stands in my way!",
+    "pt": "Quem sabe que combinações de\\nTreinadores e Pokémon estão lá na\\lfrente?\\pSó sei que vou derrubar qualquer um\\nque ficar no meu caminho!"
+  },
+  "TrainerHill_Entrance_Text_CantWaitToTestTheWaters": {
+    "en": "I heard tough TRAINERS come to this\\nTRAINER HILL from all over.\\pI can't wait to test the waters!\\pI'll knock aside anyone that stands\\nin my way!",
+    "pt": "Ouvi dizer que Treinadores fortes\\nvêm de toda parte para esta Trainer\\lHill.\\pMal posso esperar para me testar!\\pVou derrubar qualquer um que ficar\\nno meu caminho!"
+  },
+  "TrainerHill_Entrance_Text_FriendsTryingToReachTimeBoardTop": {
+    "en": "Do you see the Time Board over there?\\pMy friends and I are trying to see who\\ncan reach the top in the least time.",
+    "pt": "Está vendo o Quadro de Tempos ali?\\pOs meus amigos e eu estamos\\ncompetindo para ver quem chega ao\\ltopo no menor tempo."
+  },
+  "TrainerHill_Entrance_Text_DoYouKnowWhenTheyOpen": {
+    "en": "Do you know when they're opening\\nthis place up?\\pI'm waiting here to be the first\\nchallenger ever!",
+    "pt": "Você sabe quando vão abrir este\\nlugar?\\pEstou esperando aqui para ser a\\nprimeira desafiante de todas!"
+  },
+  "TrainerHill_Elevator_Text_ReturnToReception": {
+    "en": "Would you like to return to\\nthe reception counter?",
+    "pt": "Quer voltar ao balcão de recepção?"
+  }
+}
