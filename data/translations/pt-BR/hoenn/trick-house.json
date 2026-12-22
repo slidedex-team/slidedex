@@ -1,0 +1,766 @@
+{
+  "Route110_TrickHouseEntrance_Text_YoureBeingWatched": {
+    "en": "You're being watched…",
+    "pt": "Alguém está observando você…"
+  },
+  "Route110_TrickHouseEntrance_Text_ConcealedBeneathDesk": {
+    "en": "Hah? Grrr…\\pHow did you know I concealed myself\\nbeneath this desk? You're sharp!",
+    "pt": "Hã? Grrr…\\pComo você sabia que eu estava\\nescondido debaixo desta mesa? Você é\\lfera!"
+  },
+  "Route110_TrickHouseEntrance_Text_ConcealedBehindTree": {
+    "en": "Hah? Grrr…\\pHow did you know I concealed myself\\nbehind this tree? You're sharp!",
+    "pt": "Hã? Grrr…\\pComo você sabia que eu estava\\nescondido atrás desta árvore? Você é\\lfera!"
+  },
+  "Route110_TrickHouseEntrance_Text_ConcealedInDresser": {
+    "en": "Hah? Grrr…\\pHow did you know I concealed myself\\nin this dresser? You're sharp!",
+    "pt": "Hã? Grrr…\\pComo você sabia que eu estava\\nescondido nesta cômoda? Você é fera!"
+  },
+  "Route110_TrickHouseEntrance_Text_ConealedBeyondWindow": {
+    "en": "Hah? Grrr…\\pHow did you know I concealed myself\\nbeyond this window? You're sharp!",
+    "pt": "Hã? Grrr…\\pComo você sabia que eu estava\\nescondido do outro lado desta\\ljanela? Você é fera!"
+  },
+  "Route110_TrickHouseEntrance_Text_ConcealedInPlanter": {
+    "en": "Hah? Grrr…\\pHow did you know I concealed myself\\nin this planter? You're sharp!",
+    "pt": "Hã? Grrr…\\pComo você sabia que eu estava\\nescondido neste vaso de planta? Você\\lé fera!"
+  },
+  "Route110_TrickHouseEntrance_Text_ConcealedInCupboard": {
+    "en": "Hah? Grrr…\\pHow did you know I concealed myself\\nin this cupboard? You're sharp!",
+    "pt": "Hã? Grrr…\\pComo você sabia que eu estava\\nescondido neste armário? Você é\\lfera!"
+  },
+  "Route110_TrickHouseEntrance_Text_ConcealedBehindWindow": {
+    "en": "Hah? Grrr…\\pHow did you know I concealed myself\\nbehind this window? You're sharp!",
+    "pt": "Hã? Grrr…\\pComo você sabia que eu estava\\nescondido atrás desta janela? Você é\\lfera!"
+  },
+  "Route110_TrickHouseEntrance_Text_ConcealedBeneathCushion": {
+    "en": "Hah? Grrr…\\pHow did you know I concealed myself\\nbeneath this cushion? You're sharp!",
+    "pt": "Hã? Grrr…\\pComo você sabia que eu estava\\nescondido debaixo desta almofada?\\lVocê é fera!"
+  },
+  "Route110_TrickHouseEntrance_Text_TheyCallMeTrickMaster": {
+    "en": "Behold!\\pFor I am the greatest living mystery\\nof a man in all of HOENN!\\lThey call me…\\pThe TRICK MASTER!\\nWahahaha! Glad to meet you!",
+    "pt": "Contemple!\\pPois eu sou o maior homem-mistério\\nvivo de toda a Hoenn!\\lEles me chamam de…\\pTrick Master!\\nWahahaha! Muito prazer!"
+  },
+  "Route110_TrickHouseEntrance_Text_ComeToChallengeTrickHouse": {
+    "en": "You, you've come to challenge\\nmy TRICK HOUSE, haven't you?\\pThat's why you're here, isn't it?\\nYes, it is!\\pConsider your challenge accepted!\\pEnter through the scroll there,\\nand let your challenge commence!\\pI shall be waiting in the back!",
+    "pt": "Você, você veio desafiar a minha\\nTrick House, não veio?\\pÉ por isso que está aqui, não é?\\nÉ sim!\\pConsidere o seu desafio aceito!\\pEntre pelo pergaminho ali, e que\\ncomece o seu desafio!\\pEstarei esperando lá no fundo!"
+  },
+  "Route110_TrickHouseEntrance_Text_ItsAScroll": {
+    "en": "It's a scroll.",
+    "pt": "É um pergaminho."
+  },
+  "Route110_TrickHouseEntrance_Text_GoInHoleBehindScroll": {
+    "en": "There is a big hole behind the scroll!\\pWant to go in?",
+    "pt": "Há um buraco enorme atrás do\\npergaminho!\\pQuer entrar?"
+  },
+  "Route110_TrickHouseEntrance_Text_LeavingOnJourneyNote": {
+    "en": "There is a note affixed to the scroll…\\p“I am leaving on a journey.\\nDon't look for me. TRICK MASTER”",
+    "pt": "Há um bilhete preso ao pergaminho…\\p\"Estou partindo em viagem.\\nNão me procure. Trick Master\""
+  },
+  "Route110_TrickHouseEntrance_Text_NextTimeUseThisTrick": {
+    "en": "For the next time, I'll use this trick,\\nand that scheme, and those ruses…\\pMufufufu… If I may say so, it's\\nbrilliantly difficult, even for me!",
+    "pt": "Da próxima vez, vou usar este\\ntruque, e aquela artimanha, e essas\\ltrapaças…\\pMufufufu… Modéstia à parte, é de uma\\ndificuldade brilhante, até para mim!"
+  },
+  "Route110_TrickHouseEntrance_Text_InMidstOfDevisingNewChallenges": {
+    "en": "Hah? What?!\\nOh, it's you!\\pI'm in the midst of devising new tricky\\nchallenges!\\pIt's not too much to ask for a bit more\\ntime for me to think, is it now?\\lYou wouldn't begrudge me that?\\lCome back in a little while!",
+    "pt": "Hã? O quê?!\\nAh, é você!\\pEstou no meio da criação de novos\\ndesafios cheios de truques!\\pNão é pedir demais um pouco mais de\\ntempo para eu pensar, é?\\lVocê não vai me negar isso, vai?\\lVolte daqui a pouco!"
+  },
+  "Route110_TrickHouseEntrance_Text_YoureHereToAcceptReward": {
+    "en": "Ah, it's you! You're here to accept the\\nreward from before, isn't that right?\\lYes, right I am!\\pHere!\\nI'll give it to you now!",
+    "pt": "Ah, é você! Veio receber a\\nrecompensa da outra vez, não foi?\\lSim, eu tenho razão!\\pTome!\\nVou entregá-la agora!"
+  },
+  "Route110_TrickHouseEntrance_Text_DidYouNotComeToClaimReward": {
+    "en": "Hah?\\nDid you not come to claim your reward?",
+    "pt": "Hã?\\nVocê não veio buscar a sua\\lrecompensa?"
+  },
+  "Route110_TrickHouseEntrance_Text_MechadollWhichTent": {
+    "en": "MECHADOLL 5 I AM!\\nIF REWARD IS NOT TAKEN BY YOU,\\lTHEN TRICK MASTER YOU CANNOT FOLLOW.\\pRED TENT OR BLUE TENT,\\nWHICH DO YOU PREFER?",
+    "pt": "MECHADOLL 5 EU SOU!\\nSE A RECOMPENSA VOCÊ NÃO PEGAR, O\\lTRICK MASTER SEGUIR VOCÊ NÃO PODE.\\pRED TENT OU BLUE TENT, QUAL VOCÊ\\nPREFERE?"
+  },
+  "Route110_TrickHouseEntrance_Text_ThenFarewell": {
+    "en": "THEN FAREWELL.",
+    "pt": "ENTÃO ADEUS."
+  },
+  "Route110_TrickHouseEntrance_Text_PCFullAgain": {
+    "en": "YOUR PC STATUS: FULL AGAIN.\\nMEAN, YOU ARE.",
+    "pt": "SITUAÇÃO DO SEU PC: CHEIO DE NOVO.\\nMALDADE A SUA."
+  },
+  "Route110_TrickHousePuzzle_Text_FoundAScroll": {
+    "en": "{PLAYER} found a scroll.",
+    "pt": "{PLAYER} encontrou um pergaminho."
+  },
+  "Route110_TrickHousePuzzle_Text_MemorizedSecretCode": {
+    "en": "{PLAYER} memorized the secret code\\nwritten on the scroll.",
+    "pt": "{PLAYER} decorou o código secreto\\nescrito no pergaminho."
+  },
+  "Route110_TrickHousePuzzle_Text_SecretCodeWrittenOnIt": {
+    "en": "A secret code is written on it.",
+    "pt": "Há um código secreto escrito nele."
+  },
+  "Route110_TrickHouseEntrance_Text_DoorLockedWriteSecretCodeHere": {
+    "en": "The door is locked.\\p…On closer inspection, this is written\\non it: “Write the secret code here.”",
+    "pt": "A porta está trancada.\\p…Olhando bem, isto está escrito\\nnela: \"Escreva o código secreto\\laqui.\""
+  },
+  "Route110_TrickHouseEnd_Text_YouveMadeItToMe": {
+    "en": "Aak!\\nYou've made it to me?\\lHmmm… You're sharp!",
+    "pt": "Aak!\\nVocê chegou até mim?\\lHmmm… Você é fera!"
+  },
+  "Route110_TrickHouseEnd_Text_AllNightToPlantTrees": {
+    "en": "It took me all night to plant all those\\ntrees…\\pYou're almost my equal in greatness by\\none, two, three, four, five, six places!",
+    "pt": "Levei a noite toda para plantar\\ntodas aquelas árvores…\\pPara se igualar à minha grandeza, só\\nfaltam a você um, dois, três,\\lquatro, cinco, seis degraus!"
+  },
+  "Route110_TrickHouseEnd_Text_AllNightToMakeMaze": {
+    "en": "It took me all night to make the maze…\\pYou're almost my equal in greatness by\\none, two, three, four, five places!",
+    "pt": "Levei a noite toda para fazer o\\nlabirinto…\\pPara se igualar à minha grandeza, só\\nfaltam a você um, dois, três,\\lquatro, cinco degraus!"
+  },
+  "Route110_TrickHouseEnd_Text_AllNightToPreparePanels": {
+    "en": "It took me all night to prepare\\nthe wall panels…\\pYou're almost my equal in greatness by\\none, two, three, four places!",
+    "pt": "Levei a noite toda para preparar os\\npainéis da parede…\\pPara se igualar à minha grandeza, só\\nfaltam a você um, dois, três, quatro\\ldegraus!"
+  },
+  "Route110_TrickHouseEnd_Text_AllNightToShoveBoulders": {
+    "en": "It took me all night to shove in those\\nboulders…\\pYou're almost my equal in greatness by\\none, two, three places!",
+    "pt": "Levei a noite toda para enfiar\\naqueles pedregulhos lá dentro…\\pPara se igualar à minha grandeza, só\\nfaltam a você um, dois, três\\ldegraus!"
+  },
+  "Route110_TrickHouseEnd_Text_AllNightToMakeMechadolls": {
+    "en": "It took me all night to make MECHADOLLS\\nand another to think up the quiz…\\pYou're almost my equal in greatness by\\none, two places!",
+    "pt": "Levei a noite toda para fazer os\\nMechadolls e mais outra para pensar\\lno quiz…\\pPara se igualar à minha grandeza, só\\nfaltam a você um, dois degraus!"
+  },
+  "Route110_TrickHouseEnd_Text_AllNightToInstallDoors": {
+    "en": "It took me all night to install\\nthe doors…\\pYou're almost my equal in greatness!",
+    "pt": "Levei a noite toda para instalar as\\nportas…\\pFalta pouquinho para você se igualar\\nà minha grandeza!"
+  },
+  "Route110_TrickHouseEnd_Text_AllNightSettingUpArrows": {
+    "en": "It took me all night setting up arrows…\\pYou're my equal in greatness!",
+    "pt": "Levei a noite toda para colocar as\\nsetas…\\pVocê se iguala a mim em grandeza!"
+  },
+  "Route110_TrickHouseEnd_Text_AllNightPolishingFloors": {
+    "en": "It took me all night polishing floors…\\pYou're above me in greatness!\\nPossibly…",
+    "pt": "Levei a noite toda para polir o\\npiso…\\pVocê me supera em grandeza!\\nTalvez…"
+  },
+  "Route110_TrickHouseEnd_Text_FountainOfIdeasRunDry": {
+    "en": "Wh-what should I do?\\nMy fountain of ideas for tricks has\\lrun dry…\\pPerhaps it is time I toured the country\\non a quest to devise new tricks…",
+    "pt": "O-o que eu faço?\\nA minha fonte de ideias para truques\\lsecou…\\pTalvez seja hora de percorrer o país\\nem busca de novos truques…"
+  },
+  "Route110_TrickHouseEnd_Text_DefeatedMePreferWhichTent": {
+    "en": "I hate to admit defeat, but you have\\nbested me!\\pStill, you must have been reeled in by\\nmy charisma for you to visit me again\\land again. Yes, you must have!\\pBut that has nothing to do with my\\nlosing!\\pIn recognition of the friendship\\nbetween you, the driven, and the genius\\lthat is myself, I demand that you take\\lthis keepsake!\\pActually there are two--\\na RED TENT and a BLUE TENT.\\lWhich do you prefer?",
+    "pt": "Detesto admitir a derrota, mas você\\nme venceu!\\pAinda assim, você deve ter caído no\\nmeu carisma para vir me visitar\\ltantas vezes. Ah, com certeza!\\pMas isso não tem nada a ver com a\\nminha derrota!\\pEm nome da amizade entre você, que\\nnunca desiste, e o gênio que sou eu,\\lexijo que leve esta lembrança!\\pNa verdade, são duas: uma Red Tent e\\numa Blue Tent.\\lQual você prefere?"
+  },
+  "Route110_TrickHouseEnd_Text_NoRoomInPC": {
+    "en": "What? No room in your PC?\\nWhat am I to make of that?\\pI wish I could say that, but I am much\\ntoo kind and caring, so come back later!",
+    "pt": "O quê? Não tem espaço no seu PC?\\nO que eu devo pensar disso?\\pÉ o que eu queria dizer, mas sou\\nbondoso e gentil demais, então volte\\lmais tarde!"
+  },
+  "Route110_TrickHouseEnd_Text_LeavingOnJourney": {
+    "en": "… … … … … …\\pI am leaving on a journey of discovery.\\nA quest in search of new tricks.\\pI wish that you will one day visit and\\nentertain me again.\\pAnd now, farewell!",
+    "pt": "… … … … … …\\pEstou partindo numa viagem de\\ndescoberta.\\lUma jornada em busca de novos\\ltruques.\\pEspero que um dia você volte a me\\nvisitar e a me divertir.\\pE agora, adeus!"
+  },
+  "Route110_TrickHouseEnd_Text_YouHaveEarnedThisReward": {
+    "en": "Fine!\\nYou have earned this reward!",
+    "pt": "Muito bem!\\nVocê fez por merecer esta\\lrecompensa!"
+  },
+  "Route110_TrickHouseEnd_Text_NoRoomForThis": {
+    "en": "What? Have you no room for this?\\nWhat manner of items do you carry?\\pBut fine, since you've reached me,\\nyour reward will be with me till later.",
+    "pt": "O quê? Não tem espaço para isto?\\nQue tipo de coisa você carrega?\\pMas tudo bem: já que chegou até mim,\\na sua recompensa fica comigo até\\lmais tarde."
+  },
+  "Route110_TrickHouseEnd_Text_MakeNewTricksToStumpYou": {
+    "en": "Scrub that smug smirk from your face!\\nIt's much too early to think you've won!\\pI'll make new tricks to stump you, I will.\\nYou may mock me only when you're done.\\pCome back for the next exciting\\ninstallment!",
+    "pt": "Tire esse sorrisinho convencido do\\nrosto!\\lÉ cedo demais para achar que venceu!\\pVou criar novos truques para te\\nconfundir, ah, se vou.\\lVocê só pode zombar de mim quando\\lterminar tudo.\\pVolte para o próximo capítulo\\nemocionante!"
+  },
+  "Route110_TrickHouseEnd_Text_YoureIgnoringMe": {
+    "en": "Now, now! You're ignoring me now?\\nNow that, I consider heartbreaking!",
+    "pt": "Ora, ora! Agora você vai me ignorar?\\nIsso, sim, eu acho de partir o\\lcoração!"
+  },
+  "Route110_TrickHousePuzzle1_Text_WroteSecretCodeLockOpened": {
+    "en": "{PLAYER} wrote down the secret code\\non the door.\\p“TRICK MASTER is fabulous.”\\n… … … … … … … …\\pThe lock clicked open!",
+    "pt": "{PLAYER} escreveu o código secreto na\\nporta.\\p\"O Trick Master é fabuloso.\"\\n… … … … … … … …\\pA tranca se abriu com um clique!"
+  },
+  "Route110_TrickHousePuzzle1_Text_SallyIntro": {
+    "en": "I'll hack and slash my way to victory\\nwith the CUT we just learned!",
+    "pt": "Vou cortar e retalhar meu caminho\\naté a vitória com o Cut que a gente\\lacabou de aprender!"
+  },
+  "Route110_TrickHousePuzzle1_Text_SallyDefeat": {
+    "en": "Why are you so serious?",
+    "pt": "Por que essa cara tão séria?"
+  },
+  "Route110_TrickHousePuzzle1_Text_SallyPostBattle": {
+    "en": "I never get tired of hacking\\nand slashing!",
+    "pt": "Eu nunca me canso de cortar e\\nretalhar!"
+  },
+  "Route110_TrickHousePuzzle1_Text_EddieIntro": {
+    "en": "I wandered into this weird house\\nby accident…",
+    "pt": "Entrei nesta casa esquisita sem\\nquerer…"
+  },
+  "Route110_TrickHousePuzzle1_Text_EddieDefeat": {
+    "en": "And now I've lost…",
+    "pt": "E agora eu perdi…"
+  },
+  "Route110_TrickHousePuzzle1_Text_EddiePostBattle": {
+    "en": "I lost my way, I lost a battle, and I'm\\nnow even more lost… I can't get out…",
+    "pt": "Me perdi no caminho, perdi uma\\nbatalha e agora estou ainda mais\\lperdido… Não consigo sair…"
+  },
+  "Route110_TrickHousePuzzle1_Text_RobinIntro": {
+    "en": "Just who is the TRICK MASTER?",
+    "pt": "Afinal, quem é o Trick Master?"
+  },
+  "Route110_TrickHousePuzzle1_Text_RobinDefeat": {
+    "en": "I lost while I was lost in thought!",
+    "pt": "Perdi enquanto estava perdida em\\npensamentos!"
+  },
+  "Route110_TrickHousePuzzle1_Text_RobinPostBattle": {
+    "en": "You're strong!\\nJust who are you?",
+    "pt": "Você é forte! Afinal, quem é você?"
+  },
+  "Route110_TrickHousePuzzle2_Text_WroteSecretCodeLockOpened": {
+    "en": "{PLAYER} wrote down the secret code\\non the door.\\p“TRICK MASTER is smart.”\\n… … … … … … … …\\pThe lock clicked open!",
+    "pt": "{PLAYER} escreveu o código secreto na\\nporta.\\p\"O Trick Master é inteligente.\"\\n… … … … … … … …\\pA tranca se abriu com um clique!"
+  },
+  "Route110_TrickHousePuzzle2_Text_TedIntro": {
+    "en": "Which switch closes which hole?",
+    "pt": "Qual interruptor fecha qual buraco?"
+  },
+  "Route110_TrickHousePuzzle2_Text_TedDefeat": {
+    "en": "After that battle, I'm even more\\nconfused!",
+    "pt": "Depois dessa batalha, fiquei ainda\\nmais confuso!"
+  },
+  "Route110_TrickHousePuzzle2_Text_TedPostBattle": {
+    "en": "Can I get you to push all the buttons\\nfor me?",
+    "pt": "Você pode apertar todos os botões\\npra mim?"
+  },
+  "Route110_TrickHousePuzzle2_Text_PaulIntro": {
+    "en": "Oh! You're on your second TRICK HOUSE\\nchallenge!",
+    "pt": "Oh! Você está no seu segundo desafio\\nda Trick House!"
+  },
+  "Route110_TrickHousePuzzle2_Text_PaulDefeat": {
+    "en": "You're good at battling too?",
+    "pt": "Você também manda bem nas batalhas?"
+  },
+  "Route110_TrickHousePuzzle2_Text_PaulPostBattle": {
+    "en": "The TRICK MASTER rigged all the tricks\\nin this house all by himself.",
+    "pt": "O Trick Master armou todos os\\ntruques desta casa sozinho."
+  },
+  "Route110_TrickHousePuzzle2_Text_GeorgiaIntro": {
+    "en": "I want to make my own GYM one day.\\nSo, I'm studying how to set traps.",
+    "pt": "Quero ter meu próprio Ginásio um\\ndia. Por isso estou estudando como\\lmontar armadilhas."
+  },
+  "Route110_TrickHousePuzzle2_Text_GeorgiaDefeat": {
+    "en": "I didn't study battling enough!",
+    "pt": "Não estudei batalhas o suficiente!"
+  },
+  "Route110_TrickHousePuzzle2_Text_GeorgiaPostBattle": {
+    "en": "You're strong, aren't you?\\nMaybe even enough to be a GYM LEADER!",
+    "pt": "Você é forte, não é? Talvez até o\\nbastante pra ser Líder de Ginásio!"
+  },
+  "Route110_TrickHousePuzzle3_Text_WroteSecretCodeLockOpened": {
+    "en": "{PLAYER} wrote down the secret code\\non the door.\\p“TRICK MASTER is coveted.”\\n… … … … … … … …\\pThe lock clicked open!",
+    "pt": "{PLAYER} escreveu o código secreto na\\nporta.\\p\"O Trick Master é cobiçado.\"\\n… … … … … … … …\\pA tranca se abriu com um clique!"
+  },
+  "Route110_TrickHousePuzzle3_Text_JustinIntro": {
+    "en": "I keep coming back to this same place!",
+    "pt": "Eu sempre volto pro mesmo lugar!"
+  },
+  "Route110_TrickHousePuzzle3_Text_JustinDefeat": {
+    "en": "I'm already having trouble, and then\\nyou have to beat me? It's not fair!",
+    "pt": "Já estou com problemas, e ainda por\\ncima você me vence? Não é justo!"
+  },
+  "Route110_TrickHousePuzzle3_Text_JustinPostBattle": {
+    "en": "It's full of doors here!\\nIt's too small and dark in here! Help!",
+    "pt": "Aqui é cheio de portas! É pequeno e\\nescuro demais! Socorro!"
+  },
+  "Route110_TrickHousePuzzle3_Text_MarthaIntro": {
+    "en": "I don't know what's going on here.\\nI'm starting to feel sad…",
+    "pt": "Não sei o que está acontecendo aqui.\\nEstou começando a ficar triste…"
+  },
+  "Route110_TrickHousePuzzle3_Text_MarthaDefeat": {
+    "en": "You… You're awful!",
+    "pt": "Você… Você é horrível!"
+  },
+  "Route110_TrickHousePuzzle3_Text_MarthaPostBattle": {
+    "en": "I know I'm weak!\\nAnd, I have no sense of direction!",
+    "pt": "Eu sei que sou fraca! E não tenho\\nnenhum senso de direção!"
+  },
+  "Route110_TrickHousePuzzle3_Text_AlanIntro": {
+    "en": "I don't get it. What would anyone want\\nwith a house this bizarre?",
+    "pt": "Não entendo. Quem ia querer uma casa\\ntão bizarra assim?"
+  },
+  "Route110_TrickHousePuzzle3_Text_AlanDefeat": {
+    "en": "I don't get it.\\nHow did I lose?",
+    "pt": "Não entendo. Como eu perdi?"
+  },
+  "Route110_TrickHousePuzzle3_Text_AlanPostBattle": {
+    "en": "I don't get it.\\nHow many traps are in this house?\\pYou may be the one to solve that.",
+    "pt": "Não entendo. Quantas armadilhas tem\\nnesta casa?\\pTalvez seja você quem vai descobrir."
+  },
+  "Route110_TrickHousePuzzle4_Text_WroteSecretCodeLockOpened": {
+    "en": "{PLAYER} wrote down the secret code\\non the door.\\p“TRICK MASTER is cool.”\\n… … … … … … … …\\pThe lock clicked open!",
+    "pt": "{PLAYER} escreveu o código secreto na\\nporta.\\p\"O Trick Master é demais.\"\\n… … … … … … … …\\pA tranca se abriu com um clique!"
+  },
+  "Route110_TrickHousePuzzle4_Text_CoraIntro": {
+    "en": "It's too much bother to think this out.\\nI only wanted to battle!",
+    "pt": "Dá muito trabalho pensar nisso. Eu\\nsó queria batalhar!"
+  },
+  "Route110_TrickHousePuzzle4_Text_CoraDefeat": {
+    "en": "Even though I lost, I still like battling\\nthe best!",
+    "pt": "Mesmo tendo perdido, batalhar ainda\\né o que eu mais gosto!"
+  },
+  "Route110_TrickHousePuzzle4_Text_CoraPostBattle": {
+    "en": "Wouldn't you agree? You would go\\nanywhere if TRAINERS were there.",
+    "pt": "Você não concorda? A gente iria a\\nqualquer lugar se tivesse\\lTreinadores lá."
+  },
+  "Route110_TrickHousePuzzle4_Text_YujiIntro": {
+    "en": "Heh! Boulders like this, I can brush\\naside with one finger!",
+    "pt": "Heh! Pedras como esta, eu afasto com\\num dedo!"
+  },
+  "Route110_TrickHousePuzzle4_Text_YujiDefeat": {
+    "en": "I can push boulders, but I can't solve\\nthe puzzle…",
+    "pt": "Consigo empurrar pedras, mas não\\nconsigo resolver o quebra-cabeça…"
+  },
+  "Route110_TrickHousePuzzle4_Text_YujiPostBattle": {
+    "en": "It's not good enough to be brawny…\\nYou have to use your head. Be brainy!",
+    "pt": "Não basta ter força…\\nTem que usar a cabeça. Pense!"
+  },
+  "Route110_TrickHousePuzzle4_Text_PaulaIntro": {
+    "en": "The TRICK HOUSE is getting trickier,\\nisn't it?",
+    "pt": "A Trick House está ficando cada vez\\nmais complicada, né?"
+  },
+  "Route110_TrickHousePuzzle4_Text_PaulaDefeat": {
+    "en": "Aaak!",
+    "pt": "Aaak!"
+  },
+  "Route110_TrickHousePuzzle4_Text_PaulaPostBattle": {
+    "en": "Has anyone made it to the end?",
+    "pt": "Alguém já conseguiu chegar até o\\nfim?"
+  },
+  "Route110_TrickHousePuzzle5_Text_WroteSecretCodeLockOpened": {
+    "en": "{PLAYER} wrote down the secret code\\non the door.\\p“TRICK MASTER is a genius.”\\n… … … … … … … …\\pThe lock clicked open!",
+    "pt": "{PLAYER} escreveu o código secreto na\\nporta.\\p\"O Trick Master é um gênio.\"\\n… … … … … … … …\\pA tranca se abriu com um clique!"
+  },
+  "Route110_TrickHousePuzzle5_Text_Mechadoll1Intro": {
+    "en": "CLICKETY-CLACK…\\nMECHADOLL 1 AM I!\\pIF YOU ANSWER QUIZZES CORRECTLY,\\nTHEN YOU WILL GO TO MECHADOLL 5.\\lTHEN YOU CAN OBTAIN THE SECRET CODE.",
+    "pt": "CLIQUE-CLAQUE…\\nMECHADOLL 1 SOU EU!\\pSE AOS QUIZZES VOCÊ RESPONDER CERTO,\\nATÉ O MECHADOLL 5 VOCÊ VAI.\\lENTÃO O CÓDIGO SECRETO VOCÊ PODE\\lOBTER."
+  },
+  "Route110_TrickHousePuzzle5_Text_Mechadoll1Quiz1": {
+    "en": "MECHADOLL 1 QUIZ.\\pOne of these POKéMON is not found\\non ROUTE 110. Which one is it?",
+    "pt": "QUIZ DO MECHADOLL 1.\\pUm destes Pokémon não é encontrado\\nna Rota 110. Qual deles?"
+  },
+  "Route110_TrickHousePuzzle5_Text_Mechadoll1Quiz2": {
+    "en": "MECHADOLL 1 QUIZ.\\pOne of these POKéMON is not of the\\nWATER type. Which one is it?",
+    "pt": "QUIZ DO MECHADOLL 1.\\pUm destes Pokémon não é do tipo\\nÁgua. Qual deles?"
+  },
+  "Route110_TrickHousePuzzle5_Text_Mechadoll1Quiz3": {
+    "en": "MECHADOLL 1 QUIZ.\\pOne of these POKéMON does not use\\nLEECH LIFE. Which one is it?",
+    "pt": "QUIZ DO MECHADOLL 1.\\pUm destes Pokémon não usa Leech\\nLife. Qual deles?"
+  },
+  "Route110_TrickHousePuzzle5_Text_CorrectGoThrough": {
+    "en": "CONGRATULATIONS. CORRECT YOU ARE.\\nGO THROUGH. PLEASE.",
+    "pt": "PARABÉNS. CERTA A RESPOSTA ESTÁ.\\nPASSE. POR FAVOR."
+  },
+  "Route110_TrickHousePuzzle5_Text_DisappointmentError": {
+    "en": "BZZZT. DISAPPOINTMENT.\\nERROR.",
+    "pt": "BZZZT. DECEPÇÃO.\\nERRO."
+  },
+  "Route110_TrickHousePuzzle5_Text_Wahahahaha": {
+    "en": "WAHAHAHAHA! WAHAHAHAHA!\\nCLICKETY-CLACK!",
+    "pt": "WAHAHAHAHA! WAHAHAHAHA!\\nCLIQUE-CLAQUE!"
+  },
+  "Route110_TrickHousePuzzle5_Text_WaitForNextChallenge": {
+    "en": "YOUR NEXT CHALLENGE WE WAIT FOR.",
+    "pt": "O SEU PRÓXIMO DESAFIO NÓS ESPERAMOS."
+  },
+  "Route110_TrickHousePuzzle5_Text_Mechadoll2Intro": {
+    "en": "CLICKETY-CLACK…\\nMECHADOLL 2 AM I!\\pMECHADOLL 1'S QUIZ DIFFICULTY LEVEL\\nIS SET TOO LOW.",
+    "pt": "CLIQUE-CLAQUE…\\nMECHADOLL 2 SOU EU!\\pO NÍVEL DE DIFICULDADE DO QUIZ DO\\nMECHADOLL 1 BAIXO DEMAIS ESTÁ."
+  },
+  "Route110_TrickHousePuzzle5_Text_Mechadoll2Quiz1": {
+    "en": "MECHADOLL 2 QUIZ.\\pWhich of these POKéMON did WALLY\\nborrow from your father?",
+    "pt": "QUIZ DO MECHADOLL 2.\\pQual destes Pokémon o Wally pegou\\nemprestado do seu pai?"
+  },
+  "Route110_TrickHousePuzzle5_Text_Mechadoll2Quiz2": {
+    "en": "MECHADOLL 2 QUIZ.\\pWhich of these POKéMON was chasing\\nPROF. BIRCH?",
+    "pt": "QUIZ DO MECHADOLL 2.\\pQual destes Pokémon estava\\nperseguindo o Prof. Birch?"
+  },
+  "Route110_TrickHousePuzzle5_Text_Mechadoll2Quiz3": {
+    "en": "MECHADOLL 2 QUIZ.\\pWhich of these POKéMON did TEAM AQUA\\nuse in PETALBURG FOREST?",
+    "pt": "QUIZ DO MECHADOLL 2.\\pQual destes Pokémon a Equipe Aqua\\nusou na floresta de Petalburg?"
+  },
+  "Route110_TrickHousePuzzle5_Text_Mechadoll3Intro": {
+    "en": "CLICKETY-CLACK…\\nMECHADOLL 3 AM I!\\pMATTERS OF MONEY ARE MY SOLE FOCUS.",
+    "pt": "CLIQUE-CLAQUE…\\nMECHADOLL 3 SOU EU!\\pASSUNTOS DE DINHEIRO O MEU ÚNICO\\nFOCO SÃO."
+  },
+  "Route110_TrickHousePuzzle5_Text_Mechadoll3Quiz1": {
+    "en": "MECHADOLL 3 QUIZ.\\pWhich costs more?\\nThree HARBOR MAILS or one BURN HEAL?",
+    "pt": "QUIZ DO MECHADOLL 3.\\pO que custa mais?\\nTrês Harbor Mails ou um Burn Heal?"
+  },
+  "Route110_TrickHousePuzzle5_Text_Mechadoll3Quiz2": {
+    "en": "MECHADOLL 3 QUIZ.\\pSell one GREAT BALL and buy\\none POTION. How much money remains?",
+    "pt": "QUIZ DO MECHADOLL 3.\\pVenda uma Great Ball e compre uma\\nPotion. Quanto dinheiro sobra?"
+  },
+  "Route110_TrickHousePuzzle5_Text_Mechadoll3Quiz3": {
+    "en": "MECHADOLL 3 QUIZ.\\pDo one REPEL and SODA POP cost\\nmore than one SUPER POTION?",
+    "pt": "QUIZ DO MECHADOLL 3.\\pUm Repel e um Soda Pop custam mais\\nque uma Super Potion?"
+  },
+  "Route110_TrickHousePuzzle5_Text_Mechadoll4Intro": {
+    "en": "CLICKETY-CLACK…\\nMECHADOLL 4 THAT IS ME!\\pMY QUIZ IS AN OBJECT OF BEAUTY.",
+    "pt": "CLIQUE-CLAQUE…\\nMECHADOLL 4 ESTE SOU EU!\\pUMA OBRA DE BELEZA O MEU QUIZ É."
+  },
+  "Route110_TrickHousePuzzle5_Text_Mechadoll4Quiz1": {
+    "en": "MECHADOLL 4 QUIZ.\\pIn SEASHORE HOUSE, were there more men\\nor women?",
+    "pt": "QUIZ DO MECHADOLL 4.\\pNa Seashore House, havia mais homens\\nou mulheres?"
+  },
+  "Route110_TrickHousePuzzle5_Text_Mechadoll4Quiz2": {
+    "en": "MECHADOLL 4 QUIZ.\\pIn LAVARIDGE TOWN, were there more\\nelderly men or elderly women?",
+    "pt": "QUIZ DO MECHADOLL 4.\\pEm Lavaridge Town, havia mais idosos\\nou idosas?"
+  },
+  "Route110_TrickHousePuzzle5_Text_Mechadoll4Quiz3": {
+    "en": "MECHADOLL 4 QUIZ.\\pIn the TRAINER'S SCHOOL, how many\\ngirl students were there?",
+    "pt": "QUIZ DO MECHADOLL 4.\\pNa Escola de Treinadores, quantas\\nalunas havia?"
+  },
+  "Route110_TrickHousePuzzle5_Text_Mechadoll5Intro": {
+    "en": "CLICKETY-CLACK…\\nMECHADOLL 5 AM I!\\pTHE MASTER'S BEST AND PROUDEST\\nACHIEVEMENT AM I.",
+    "pt": "CLIQUE-CLAQUE…\\nMECHADOLL 5 SOU EU!\\pA MELHOR CRIAÇÃO E O MAIOR ORGULHO\\nDO MESTRE EU SOU."
+  },
+  "Route110_TrickHousePuzzle5_Text_Mechadoll5Quiz1": {
+    "en": "MECHADOLL 5 QUIZ.\\pIn SLATEPORT's POKéMON FAN CLUB,\\nhow many POKéMON were there?",
+    "pt": "QUIZ DO MECHADOLL 5.\\pNo Fã-Clube Pokémon de Slateport,\\nquantos Pokémon havia?"
+  },
+  "Route110_TrickHousePuzzle5_Text_Mechadoll5Quiz2": {
+    "en": "MECHADOLL 5 QUIZ.\\pIn FORTREE CITY, how many\\ntree houses were there?",
+    "pt": "QUIZ DO MECHADOLL 5.\\pEm Fortree City, quantas casas na\\nárvore havia?"
+  },
+  "Route110_TrickHousePuzzle5_Text_Mechadoll5Quiz3": {
+    "en": "MECHADOLL 5 QUIZ.\\pOn the CYCLING ROAD, how many\\nTRIATHLETES were there?",
+    "pt": "QUIZ DO MECHADOLL 5.\\pNa Cycling Road, quantos Triatletas\\nhavia?"
+  },
+  "Route110_TrickHousePuzzle6_Text_WroteSecretCodeLockOpened": {
+    "en": "{PLAYER} wrote down the secret code\\non the door.\\p“TRICK MASTER is my life.”\\n… … … … … … … …\\pThe lock clicked open!",
+    "pt": "{PLAYER} escreveu o código secreto na\\nporta.\\p\"O Trick Master é a minha vida.\"\\n… … … … … … … …\\pA tranca se abriu com um clique!"
+  },
+  "Route110_TrickHousePuzzle6_Text_SophiaIntro": {
+    "en": "When I heard there was a strange\\nhouse, I had to check it out.",
+    "pt": "Quando ouvi falar que tinha uma casa\\nestranha, tive que conferir."
+  },
+  "Route110_TrickHousePuzzle6_Text_SophiaDefeat": {
+    "en": "I've discovered a tough TRAINER!",
+    "pt": "Descobri um Treinador durão!"
+  },
+  "Route110_TrickHousePuzzle6_Text_SophiaPostBattle": {
+    "en": "I'm sure having a good time checking\\nthis place out.\\pIt's a challenge I've found worth\\nrepeating!",
+    "pt": "Estou me divertindo muito explorando\\neste lugar.\\pÉ um desafio que vale a pena\\nrepetir!"
+  },
+  "Route110_TrickHousePuzzle6_Text_BennyIntro": {
+    "en": "Maybe I could get my BIRD POKéMON\\nto fly over the wall…",
+    "pt": "Talvez eu consiga fazer meus Pokémon\\nPássaro voarem por cima do muro…"
+  },
+  "Route110_TrickHousePuzzle6_Text_BennyDefeat": {
+    "en": "Gwaaah! I blew it!",
+    "pt": "Gwaaah! Estraguei tudo!"
+  },
+  "Route110_TrickHousePuzzle6_Text_BennyPostBattle": {
+    "en": "Ehehehe… I guess I lost because\\nI was trying to cheat.",
+    "pt": "Ehehehe… Acho que perdi porque\\nestava tentando trapacear."
+  },
+  "Route110_TrickHousePuzzle6_Text_SebastianIntro": {
+    "en": "I'm getting dizzy from these rotating\\ndoors…",
+    "pt": "Estou ficando tonto com estas portas\\ngiratórias…"
+  },
+  "Route110_TrickHousePuzzle6_Text_SebastianDefeat": {
+    "en": "Everything's spinning around and\\naround. I can't take this anymore…",
+    "pt": "Está tudo girando e girando. Não\\naguento mais…"
+  },
+  "Route110_TrickHousePuzzle6_Text_SebastianPostBattle": {
+    "en": "You don't seem to be affected at all.\\nOr do you have your poker face on?",
+    "pt": "Parece que nada disto te afeta.\\nOu você está só fazendo cara de\\lpaisagem?"
+  },
+  "Route110_TrickHousePuzzle7_Text_WroteSecretCodeLockOpened": {
+    "en": "{PLAYER} wrote down the secret code\\non the door.\\p“TRICK MASTER is huggable.”\\n… … … … … … … …\\pThe lock clicked open!",
+    "pt": "{PLAYER} escreveu o código secreto na\\nporta.\\p\"Dá vontade de abraçar o Trick\\nMaster.\"\\l… … … … … … … …\\pA tranca se abriu com um clique!"
+  },
+  "Route110_TrickHousePuzzle7_Text_JoshuaIntro": {
+    "en": "The TRICK MASTER always vanishes\\nlike smoke. How does he do it?",
+    "pt": "O Trick Master sempre some como\\nfumaça. Como ele faz isso?"
+  },
+  "Route110_TrickHousePuzzle7_Text_JoshuaDefeat": {
+    "en": "Aiyeeeh! You're much too strong!\\nHow do you do it?",
+    "pt": "Aiiiii! Você é forte demais! Como\\nvocê faz isso?"
+  },
+  "Route110_TrickHousePuzzle7_Text_JoshuaPostBattle": {
+    "en": "I wish I could appear and disappear as\\nif I were smoke, too.",
+    "pt": "Queria poder aparecer e sumir como\\nfumaça também."
+  },
+  "Route110_TrickHousePuzzle7_Text_PatriciaIntro": {
+    "en": "Going around the same spot…\\nIt begets ill fortune…",
+    "pt": "Andar em círculos no mesmo lugar…\\nIsso traz má sorte…"
+  },
+  "Route110_TrickHousePuzzle7_Text_PatriciaDefeat": {
+    "en": "Defeated!\\nIt's a bad sign…",
+    "pt": "Derrotada! É um mau sinal…"
+  },
+  "Route110_TrickHousePuzzle7_Text_PatriciaPostBattle": {
+    "en": "I've circled the same spot over ten\\ntimes now… It's ill fortune…",
+    "pt": "Já dei mais de dez voltas no mesmo\\nlugar… É má sorte…"
+  },
+  "Route110_TrickHousePuzzle7_Text_AlexisIntro": {
+    "en": "Whoever wins will get through here\\nfirst. That's the feeling I get.",
+    "pt": "Quem vencer vai passar por aqui\\nprimeiro. É o que eu sinto."
+  },
+  "Route110_TrickHousePuzzle7_Text_AlexisDefeat": {
+    "en": "Oh!\\nWell, go ahead, then!",
+    "pt": "Oh! Bem, pode ir, então!"
+  },
+  "Route110_TrickHousePuzzle7_Text_AlexisPostBattle": {
+    "en": "You're solving all the puzzles in the\\nTRICK HOUSE. That's the feeling I get.",
+    "pt": "Você está resolvendo todos os\\nquebra-cabeças da Trick House. É o\\lque eu sinto."
+  },
+  "Route110_TrickHousePuzzle7_Text_MarielaIntro": {
+    "en": "Nufufufu, here at last!\\nLet's get right with it!",
+    "pt": "Nufufufu, enfim aqui! Vamos direto\\nao ponto!"
+  },
+  "Route110_TrickHousePuzzle7_Text_MarielaDefeat": {
+    "en": "You're so casual about winning!",
+    "pt": "Você vence com tanta naturalidade!"
+  },
+  "Route110_TrickHousePuzzle7_Text_MarielaPostBattle": {
+    "en": "Humph! I'm not upset!\\nNot me!",
+    "pt": "Hunf! Eu não estou chateada! Eu não!"
+  },
+  "Route110_TrickHousePuzzle7_Text_AlvaroIntro": {
+    "en": "I ever so closely watched you coming!",
+    "pt": "Eu observei bem de perto você\\nchegando!"
+  },
+  "Route110_TrickHousePuzzle7_Text_AlvaroDefeat": {
+    "en": "This outcome I didn't see coming…",
+    "pt": "Esse resultado eu não previ…"
+  },
+  "Route110_TrickHousePuzzle7_Text_AlvaroPostBattle": {
+    "en": "Well, anyway, we both picked a weird\\nplace to get acquainted.\\pAs one weirdo to another,\\nlet's do our best!",
+    "pt": "Bom, de qualquer forma, a gente\\nescolheu um lugar esquisito para se\\lconhecer.\\pDe uma pessoa esquisita para outra,\\nvamos dar o nosso melhor!"
+  },
+  "Route110_TrickHousePuzzle7_Text_EverettIntro": {
+    "en": "It's awfully cramped in here…",
+    "pt": "Está terrivelmente apertado aqui…"
+  },
+  "Route110_TrickHousePuzzle7_Text_EverettDefeat": {
+    "en": "Oh, yes, strong you are.",
+    "pt": "Ah, sim, forte você é."
+  },
+  "Route110_TrickHousePuzzle7_Text_EverettPostBattle": {
+    "en": "I was hoping to switch places with you\\nwhen I beat you, but…",
+    "pt": "Eu esperava trocar de lugar com você\\nquando te vencesse, mas…"
+  },
+  "Route110_TrickHousePuzzle8_Text_WroteSecretCodeLockOpened": {
+    "en": "{PLAYER} wrote down the secret code\\non the door.\\p“TRICK MASTER I love.”\\n… … … … … … … …\\pThe lock clicked open!",
+    "pt": "{PLAYER} escreveu o código secreto na\\nporta.\\p\"O Trick Master eu amo.\"\\n… … … … … … … …\\pA tranca se abriu com um clique!"
+  },
+  "Route110_TrickHousePuzzle8_Text_VincentIntro": {
+    "en": "Not many TRAINERS have made it\\nthis far.",
+    "pt": "Poucos Treinadores chegaram até\\naqui."
+  },
+  "Route110_TrickHousePuzzle8_Text_VincentDefeat": {
+    "en": "That must mean you're tough, too…",
+    "pt": "Isso quer dizer que você também é\\nosso duro…"
+  },
+  "Route110_TrickHousePuzzle8_Text_VincentPostBattle": {
+    "en": "You've beaten the POKéMON LEAGUE\\nCHAMPION? That's too much!",
+    "pt": "Você derrotou o Campeão da Liga\\nPokémon? Isso é demais!"
+  },
+  "Route110_TrickHousePuzzle8_Text_KeiraIntro": {
+    "en": "Consider yourself lucky to be\\nbattling me!",
+    "pt": "Considere-se com sorte por batalhar\\ncomigo!"
+  },
+  "Route110_TrickHousePuzzle8_Text_KeiraDefeat": {
+    "en": "This isn't right!\\nI can't lose!",
+    "pt": "Isso não está certo! Eu não posso\\nperder!"
+  },
+  "Route110_TrickHousePuzzle8_Text_KeiraPostBattle": {
+    "en": "It's a miracle that you beat me.\\nYou can brag about it.",
+    "pt": "É um milagre você ter me vencido.\\nPode se gabar disso."
+  },
+  "Route110_TrickHousePuzzle8_Text_LeroyIntro": {
+    "en": "You've been slugging through the TRICK\\nHOUSE challenge, too.",
+    "pt": "Você também está ralando no desafio\\nda Trick House."
+  },
+  "Route110_TrickHousePuzzle8_Text_LeroyDefeat": {
+    "en": "I see…\\nYou possess an extraordinary style.",
+    "pt": "Entendo… Você tem um estilo\\nextraordinário."
+  },
+  "Route110_TrickHousePuzzle8_Text_LeroyPostBattle": {
+    "en": "Seeing someone like you should please\\nthe TRICK MASTER.",
+    "pt": "Ver alguém como você deve agradar o\\nTrick Master."
+  },
+  "gTrickHouse_Mechadoll_Oddish": {
+    "en": "ODDISH",
+    "pt": "Oddish"
+  },
+  "gTrickHouse_Mechadoll_Poochyena": {
+    "en": "POOCHYENA",
+    "pt": "Poochyena"
+  },
+  "gTrickHouse_Mechadoll_Taillow": {
+    "en": "TAILLOW",
+    "pt": "Taillow"
+  },
+  "gTrickHouse_Mechadoll_Azurill": {
+    "en": "AZURILL",
+    "pt": "Azurill"
+  },
+  "gTrickHouse_Mechadoll_Lotad": {
+    "en": "LOTAD",
+    "pt": "Lotad"
+  },
+  "gTrickHouse_Mechadoll_Wingull": {
+    "en": "WINGULL",
+    "pt": "Wingull"
+  },
+  "gTrickHouse_Mechadoll_Dustox": {
+    "en": "DUSTOX",
+    "pt": "Dustox"
+  },
+  "gTrickHouse_Mechadoll_Zubat": {
+    "en": "ZUBAT",
+    "pt": "Zubat"
+  },
+  "gTrickHouse_Mechadoll_Nincada": {
+    "en": "NINCADA",
+    "pt": "Nincada"
+  },
+  "gTrickHouse_Mechadoll_Ralts": {
+    "en": "RALTS",
+    "pt": "Ralts"
+  },
+  "gTrickHouse_Mechadoll_Zigzagoon": {
+    "en": "ZIGZAGOON",
+    "pt": "Zigzagoon"
+  },
+  "gTrickHouse_Mechadoll_Slakoth": {
+    "en": "SLAKOTH",
+    "pt": "Slakoth"
+  },
+  "gTrickHouse_Mechadoll_Poochyena2": {
+    "en": "POOCHYENA",
+    "pt": "Poochyena"
+  },
+  "gTrickHouse_Mechadoll_Shroomish": {
+    "en": "SHROOMISH",
+    "pt": "Shroomish"
+  },
+  "gTrickHouse_Mechadoll_Zigzagoon2": {
+    "en": "ZIGZAGOON",
+    "pt": "Zigzagoon"
+  },
+  "gTrickHouse_Mechadoll_Poochyena3": {
+    "en": "POOCHYENA",
+    "pt": "Poochyena"
+  },
+  "gTrickHouse_Mechadoll_Zubat2": {
+    "en": "ZUBAT",
+    "pt": "Zubat"
+  },
+  "gTrickHouse_Mechadoll_Carvanha": {
+    "en": "CARVANHA",
+    "pt": "Carvanha"
+  },
+  "gTrickHouse_Mechadoll_BurnHeal": {
+    "en": "BURN HEAL",
+    "pt": "Burn Heal"
+  },
+  "gTrickHouse_Mechadoll_HarborMail": {
+    "en": "HARBOR MAIL",
+    "pt": "Harbor Mail"
+  },
+  "gTrickHouse_Mechadoll_SamePrice": {
+    "en": "Same price",
+    "pt": "Mesmo preço"
+  },
+  "gTrickHouse_Mechadoll_60Yen": {
+    "en": "¥60",
+    "pt": "₽60"
+  },
+  "gTrickHouse_Mechadoll_55Yen": {
+    "en": "¥55",
+    "pt": "₽55"
+  },
+  "gTrickHouse_Mechadoll_Nothing": {
+    "en": "Nothing",
+    "pt": "Nada"
+  },
+  "gTrickHouse_Mechadoll_CostMore": {
+    "en": "They will cost more.",
+    "pt": "Custam mais."
+  },
+  "gTrickHouse_Mechadoll_CostLess": {
+    "en": "They will cost less.",
+    "pt": "Custam menos."
+  },
+  "gTrickHouse_Mechadoll_SamePrice2": {
+    "en": "Same price",
+    "pt": "Mesmo preço"
+  },
+  "gTrickHouse_Mechadoll_Male": {
+    "en": "Male",
+    "pt": "Homens"
+  },
+  "gTrickHouse_Mechadoll_Female": {
+    "en": "Female",
+    "pt": "Mulheres"
+  },
+  "gTrickHouse_Mechadoll_Neither": {
+    "en": "Neither",
+    "pt": "Nenhum dos dois"
+  },
+  "gTrickHouse_Mechadoll_ElderlyMen": {
+    "en": "Elderly men",
+    "pt": "Idosos"
+  },
+  "gTrickHouse_Mechadoll_ElderlyLadies": {
+    "en": "Elderly ladies",
+    "pt": "Idosas"
+  },
+  "gTrickHouse_Mechadoll_SameNumber": {
+    "en": "Same number",
+    "pt": "Mesmo número"
+  },
+  "gTrickHouse_Mechadoll_None": {
+    "en": "None",
+    "pt": "Nenhuma"
+  },
+  "gTrickHouse_Mechadoll_One": {
+    "en": "1",
+    "pt": "1"
+  },
+  "gTrickHouse_Mechadoll_Two": {
+    "en": "2",
+    "pt": "2"
+  },
+  "gTrickHouse_Mechadoll_Two2": {
+    "en": "2",
+    "pt": "2"
+  },
+  "gTrickHouse_Mechadoll_Three": {
+    "en": "3",
+    "pt": "3"
+  },
+  "gTrickHouse_Mechadoll_Four": {
+    "en": "4",
+    "pt": "4"
+  },
+  "gTrickHouse_Mechadoll_Six": {
+    "en": "6",
+    "pt": "6"
+  },
+  "gTrickHouse_Mechadoll_Seven": {
+    "en": "7",
+    "pt": "7"
+  },
+  "gTrickHouse_Mechadoll_Eight": {
+    "en": "8",
+    "pt": "8"
+  },
+  "gTrickHouse_Mechadoll_Six2": {
+    "en": "6",
+    "pt": "6"
+  },
+  "gTrickHouse_Mechadoll_Seven2": {
+    "en": "7",
+    "pt": "7"
+  },
+  "gTrickHouse_Mechadoll_Eight2": {
+    "en": "8",
+    "pt": "8"
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "VerdanturfTown_Text_ManTryingToDigTunnel": {
+    "en": "My papa told me.\\pHe says this tunnel is full of\\ntimid POKéMON.\\pThey get all scared of loud noise and\\nmake a big uproar.\\pSo they had to stop the big tunnel\\nproject.\\pBut there's one man. He's trying to dig\\nthe tunnel by himself!",
+    "pt": "O meu papai me contou.\\pEle diz que este túnel está cheio de\\nPokémon medrosos.\\pEles se assustam com barulho alto e\\nfazem o maior escândalo.\\pPor isso tiveram que parar o grande\\nprojeto do túnel.\\pMas tem um homem lá. Ele está\\ntentando cavar o túnel sozinho!"
+  },
+  "VerdanturfTown_Text_ManDugTunnelForLove": {
+    "en": "There was a man who dug a tunnel for\\na lady he loved.\\pI don't really get it, but hey!",
+    "pt": "Teve um homem que cavou um túnel por\\ncausa da moça que ele amava.\\pEu não entendo muito bem, mas é isso\\naí!"
+  },
+  "VerdanturfTown_Text_AirCleanHere": {
+    "en": "The way the winds blow, volcanic ash\\nis never blown in this direction.\\pThe air is clean and delicious here.\\nLiving here should do wonders for even\\lfrail and sickly people.",
+    "pt": "Do jeito que o vento sopra, a cinza\\nvulcânica nunca vem nesta direção.\\pO ar daqui é limpo e delicioso.\\nMorar aqui deve fazer maravilhas até\\lpara quem é frágil e doente."
+  },
+  "VerdanturfTown_Text_MakeBattleTentDebut": {
+    "en": "My POKéMON and I, we've been riding\\na hot winning streak.\\pSo I decided to make my BATTLE TENT\\ndebut in this town.",
+    "pt": "Os meus Pokémon e eu estamos numa\\nsequência quente de vitórias.\\pEntão resolvi fazer a minha estreia\\nna Battle Tent desta cidade."
+  },
+  "VerdanturfTown_Text_GuyTryingToBustThroughCave": {
+    "en": "Did you see the cave next to the\\nPOKéMON MART?\\pThere's a guy in there who's trying to\\nbust up boulders so he can bust out\\lthrough to the other side.\\pIt'd be great if we could go through…\\nIt'll make it easy to visit RUSTBORO.",
+    "pt": "Você viu a caverna ao lado do Poké\\nMart?\\pTem um cara lá dentro tentando\\nquebrar pedregulhos para abrir\\lcaminho até o outro lado.\\pSeria ótimo se desse para\\natravessar…\\lFicaria fácil ir até Rustboro."
+  },
+  "VerdanturfTown_Text_EasyToGetToRustboroNow": {
+    "en": "That cave next to the POKéMON MART\\nis now a tunnel to the other side.\\pIt's great--it's easy to go shop for\\nnew DEVON products in RUSTBORO now.",
+    "pt": "Aquela caverna ao lado do Poké Mart\\nagora é um túnel para o outro lado.\\pÉ ótimo: ficou fácil ir a Rustboro\\ncomprar os novos produtos da Devon."
+  },
+  "VerdanturfTown_Text_TownSign": {
+    "en": "VERDANTURF TOWN\\p“The windswept highlands with the\\nsweet fragrance of grass.”",
+    "pt": "Verdanturf Town\\p\"O planalto ventoso com o doce\\nperfume da grama.\""
+  },
+  "VerdanturfTown_Text_WandasHouse": {
+    "en": "WANDA'S HOUSE",
+    "pt": "Casa da Wanda"
+  },
+  "VerdanturfTown_Text_BattleTentSign": {
+    "en": "BATTLE TENT VERDANTURF SITE\\n“Feast Your Eyes on Battles!”",
+    "pt": "Battle Tent de Verdanturf\\n\"Um banquete de batalhas para os\\lolhos!\""
+  },
+  "VerdanturfTown_Text_RusturfTunnelSign": {
+    "en": "RUSTURF TUNNEL\\n“Linking RUSTBORO and VERDANTURF\\p“The tunnel project has been\\ncanceled.”",
+    "pt": "Rusturf Tunnel\\n\"Ligando Rustboro e Verdanturf\\p\"O projeto do túnel foi cancelado.\""
+  },
+  "VerdanturfTown_FriendshipRatersHouse_Text_SeeHowMuchPokemonLikesYou": {
+    "en": "Let me see your POKéMON.\\nI'll check to see how much it likes you.\\pOh.\\nYour POKéMON…",
+    "pt": "Deixe-me ver o seu Pokémon.\\nVou conferir o quanto ele gosta de\\lvocê.\\pOh.\\nO seu Pokémon…"
+  },
+  "VerdanturfTown_FriendshipRatersHouse_Text_AdoresYou": {
+    "en": "It adores you.\\nIt can't possibly love you any more.\\lI even feel happy seeing it.",
+    "pt": "Ele te adora.\\nNão tem como ele te amar mais do que\\lisso.\\lAté eu fico feliz de ver."
+  },
+  "VerdanturfTown_FriendshipRatersHouse_Text_VeryHappy": {
+    "en": "It seems to be very happy.\\nIt obviously likes you a whole lot.",
+    "pt": "Ele parece muito feliz.\\nDá para ver que ele gosta um montão\\lde você."
+  },
+  "VerdanturfTown_FriendshipRatersHouse_Text_LikesYouQuiteALot": {
+    "en": "It likes you quite a lot.\\nIt seems to want to be babied a little.",
+    "pt": "Ele gosta bastante de você.\\nParece que quer ser um pouco mimado."
+  },
+  "VerdanturfTown_FriendshipRatersHouse_Text_GettingUsedToYou": {
+    "en": "It's getting used to you.\\nIt seems to believe in you.",
+    "pt": "Ele está se acostumando com você.\\nParece que ele acredita em você."
+  },
+  "VerdanturfTown_FriendshipRatersHouse_Text_NotUsedToYou": {
+    "en": "It's not very used to you yet.\\nIt neither loves nor hates you.",
+    "pt": "Ele ainda não se acostumou muito com\\nvocê.\\lNem te ama, nem te odeia."
+  },
+  "VerdanturfTown_FriendshipRatersHouse_Text_VeryWary": {
+    "en": "It's very wary.\\nIt has scary viciousness in its eyes.\\lIt doesn't like you much at all.",
+    "pt": "Ele está muito desconfiado.\\nTem uma maldade assustadora no\\lolhar.\\lEle não gosta muito de você, não."
+  },
+  "VerdanturfTown_FriendshipRatersHouse_Text_DetestsYou": {
+    "en": "This is a little hard for me to say…\\pYour POKéMON simply detests you.\\nDoesn't that make you uncomfortable?",
+    "pt": "É um pouco difícil dizer isto…\\pO seu Pokémon simplesmente te\\ndetesta.\\lIsso não te incomoda?"
+  },
+  "VerdanturfTown_FriendshipRatersHouse_Text_Pikachu": {
+    "en": "PIKACHU: Pika pika!",
+    "pt": "Pikachu: Pika pika!"
+  },
+  "VerdanturfTown_House_Text_TrainersGatherAtPokemonLeague": {
+    "en": "Far away, deep in EVER GRANDE CITY,\\nis the POKéMON LEAGUE.\\pThe TRAINERS who gather there are\\nall frighteningly well skilled.",
+    "pt": "Bem longe daqui, lá no fundo de Ever\\nGrande City, fica a Liga Pokémon.\\pOs Treinadores que se reúnem lá têm\\num talento assustador."
+  },
+  "VerdanturfTown_House_Text_DefeatEliteFourInARow": {
+    "en": "In the POKéMON LEAGUE, I think the\\nrules say that you have to battle the\\lELITE FOUR all in a row.\\pIf you lose to any of them, you have\\nto begin your challenge again from the\\lfirst one.",
+    "pt": "Acho que, pelas regras da Liga\\nPokémon, é preciso batalhar com a\\lElite dos Quatro em sequência.\\pSe você perder para qualquer um\\ndeles, tem que recomeçar o desafio\\ldesde o primeiro."
+  },
+  "VerdanturfTown_Mart_Text_XSpecialIsCrucial": {
+    "en": "For any POKéMON match, X SPECIAL\\nis crucial.\\pIt jacks up the power of some moves\\neven though it's only for one battle.",
+    "pt": "Em qualquer batalha Pokémon, o X\\nSpecial é fundamental.\\pEle turbina o poder de alguns\\ngolpes, mesmo que seja só por uma\\lbatalha."
+  },
+  "VerdanturfTown_Mart_Text_NoStrategyGuidesForBattleTent": {
+    "en": "They don't seem to sell any winning\\nstrategy guides for the BATTLE TENT…\\pIt seems one must rely on one's\\nown wits after all…",
+    "pt": "Parece que eles não vendem nenhum\\nguia de estratégia para vencer na\\lBattle Tent…\\pPelo visto, a gente tem que contar\\ncom a própria cabeça mesmo…"
+  },
+  "VerdanturfTown_Mart_Text_NestBallOnWeakenedPokemon": {
+    "en": "The NEST BALL works better on\\nweakened POKéMON.\\pVERDANTURF is the only place you can\\nbuy it.",
+    "pt": "A Nest Ball funciona melhor em\\nPokémon enfraquecidos.\\pVerdanturf é o único lugar onde dá\\npara comprá-la."
+  },
+  "VerdanturfTown_PokemonCenter_1F_Text_FaithInYourPokemon": {
+    "en": "You can't consider yourself a real\\nTRAINER if you don't have faith\\lin your POKéMON.\\pOnly those people who can believe\\nin their battling POKéMON can win\\lthrough to the very end.",
+    "pt": "Você não pode se considerar um\\nTreinador de verdade se não tiver fé\\lnos seus Pokémon.\\pSó quem consegue acreditar nos\\nPokémon que batalham ao seu lado\\lvence até o fim."
+  },
+  "VerdanturfTown_PokemonCenter_1F_Text_VisitForBattleTent": {
+    "en": "The reason why anyone would visit\\nVERDANTURF…\\pIt's the BATTLE TENT. It goes without\\nsaying.\\pOr is there somebody here that you\\ncame to see?",
+    "pt": "O motivo de alguém visitar\\nVerdanturf…\\pÉ a Battle Tent. Nem precisa dizer.\\pOu tem alguém aqui que você veio\\nver?"
+  },
+  "VerdanturfTown_WandasHouse_Text_StrongerSpeech": {
+    "en": "WALLY: I lost to you, {PLAYER}, but I'm\\nnot feeling down anymore.\\pBecause I have a new purpose in life.\\nTogether with my RALTS, I'm going\\lto challenge POKéMON GYMS and become\\la great TRAINER.\\pPlease watch me, {PLAYER}.\\nI'm going to be stronger than you.\\pWhen I do, I'm going to challenge you\\nto another battle.",
+    "pt": "Wally: Eu perdi para você, {PLAYER},\\nmas não estou mais triste.\\pPorque agora tenho um novo objetivo\\nna vida.\\lJunto com o meu Ralts, vou desafiar\\lGinásios Pokémon e virar um grande\\lTreinador.\\pFique de olho em mim, {PLAYER}.\\nEu vou ficar mais forte que você.\\pE, quando eu ficar, vou te desafiar\\npara outra batalha."
+  },
+  "VerdanturfTown_WandasHouse_Text_StrongerSpeechShort": {
+    "en": "WALLY: Please watch me, {PLAYER}.\\nI'm going to get stronger than you.\\pWhen I do, I'm going to challenge you\\nto another battle.",
+    "pt": "Wally: Fique de olho em mim,\\n{PLAYER}.\\lEu vou ficar mais forte que você.\\pE, quando eu ficar, vou te desafiar\\npara outra batalha."
+  },
+  "VerdanturfTown_WandasHouse_Text_WallysNextDoor": {
+    "en": "UNCLE: Oh! {PLAYER}{KUN}!\\nWALLY's next door.\\pBut, boy, there's something I have to\\ntell you.\\pThis natural environment is doing\\nwonders for WALLY's health.\\pMaybe it's not just the environment.\\nIt could be POKéMON that are giving\\lthe boy hope.",
+    "pt": "Tio: Oh! {PLAYER}{KUN}!\\nO Wally está na casa ao lado.\\pMas, olha, tenho uma coisa para te\\ncontar.\\pEste ambiente natural está fazendo\\nmaravilhas pela saúde do Wally.\\pTalvez não seja só o ambiente.\\nPode ser que os Pokémon estejam\\ldando esperança ao garoto."
+  },
+  "VerdanturfTown_WandasHouse_Text_WallySlippedOff": {
+    "en": "WALLY's gone away…\\nHe slipped off on his own…",
+    "pt": "O Wally foi embora…\\nEle saiu de fininho, sozinho…"
+  },
+  "VerdanturfTown_WandasHouse_Text_WallyGoneThatFar": {
+    "en": "UNCLE: Is that right?\\nWALLY's gone away that far all by\\lhimself…\\pWell, I have to give him credit--he is\\nmy little brother's son.",
+    "pt": "Tio: É mesmo?\\nO Wally foi tão longe assim sozinho…\\pBom, tenho que tirar o chapéu para\\nele. É filho do meu irmão mais novo,\\lafinal."
+  },
+  "VerdanturfTown_WandasHouse_Text_MeetWanda": {
+    "en": "WANDA: You are?\\nOh, right, I get it!\\pYou're the {PLAYER} who WALLY was\\ntelling me about.\\pI'm WALLY's cousin.\\nGlad to meet you!\\pI think WALLY's become a lot more lively\\nand healthy since he came here.",
+    "pt": "Wanda: Você é…?\\nAh, sim, já sei!\\pÉ {PLAYER}, de quem o Wally me falou.\\pEu sou a prima do Wally.\\nMuito prazer!\\pAcho que o Wally ficou bem mais\\nanimado e saudável desde que veio\\lpara cá."
+  },
+  "VerdanturfTown_WandasHouse_Text_DontWorryAboutWally": {
+    "en": "WANDA: Don't worry about WALLY.\\nHe'll be just fine.\\pI know my little cousin, and he has\\nPOKéMON with him, too.",
+    "pt": "Wanda: Não se preocupe com o Wally.\\nEle vai ficar bem.\\pEu conheço o meu priminho, e ele\\ntambém tem os Pokémon com ele."
+  },
+  "VerdanturfTown_WandasHouse_Text_CanSeeGirlfriendEveryDay": {
+    "en": "Thanks to you, I can see my girlfriend\\nevery day.\\lHappy? You bet I am!",
+    "pt": "Graças a você, posso ver a minha\\nnamorada todo dia.\\lSe estou feliz? Pode apostar!"
+  },
+  "VerdanturfTown_WandasHouse_Text_DaughtersBoyfriendDriven": {
+    "en": "My daughter's boyfriend is a very\\ndriven and passionate sort of person.\\pHe's been digging a tunnel nonstop\\njust so he can see my daughter.\\pMy daughter's a little concerned,\\nso she goes out to the tunnel a lot.",
+    "pt": "O namorado da minha filha é uma\\npessoa muito determinada e\\lapaixonada.\\pEle está cavando um túnel sem parar\\nsó para poder ver a minha filha.\\pA minha filha está um pouco\\npreocupada, então vai muito até o\\ltúnel."
+  },
+  "VerdanturfTown_WandasHouse_Text_DaughtersBoyfriendWasDigging": {
+    "en": "It's amazing. My daughter's boyfriend\\nwas digging the tunnel by hand!\\pIt's so incredible!",
+    "pt": "É impressionante. O namorado da\\nminha filha estava cavando o túnel\\lcom as próprias mãos!\\pÉ tão incrível!"
+  },
+  "VerdanturfTown_WandasHouse_Text_IfAnythingHappenedToWally": {
+    "en": "If anything were to happen to WALLY,\\nI would never be able to look his\\lparents in PETALBURG in the eye…",
+    "pt": "Se alguma coisa acontecesse com o\\nWally, eu nunca mais conseguiria\\lolhar nos olhos dos pais dele, em\\lPetalburg…"
+  },
+  "VerdanturfTown_WandasHouse_Text_WallyWasInEverGrande": {
+    "en": "WALLY was in EVER GRANDE?\\pHis parents in PETALBURG would be\\nastonished to hear that!",
+    "pt": "O Wally estava em Ever Grande?\\pOs pais dele, em Petalburg, vão\\nficar espantados quando souberem!"
+  }
+}

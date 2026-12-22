@@ -1,0 +1,218 @@
+{
+  "VictoryRoad_1F_Text_WallyNotGoingToLoseAnymore": {
+    "en": "WALLY: Hi! {PLAYER}!\\pI bet you're surprised to see me here!\\pI made it all the way here, and it's\\nall thanks to you!\\p{PLAYER}, losing to you that time\\nmade me stronger!\\pBut I'm not going to lose anymore!\\pI'm going to win! For the POKéMON who\\ngave me courage and strength!\\pOkay… Here I come!",
+    "pt": "Wally: Oi! {PLAYER}!\\pAposto que você está surpreso de me\\nver aqui!\\pCheguei até aqui, e é tudo graças a\\nvocê!\\p{PLAYER}, perder pra você daquela vez\\nme deixou mais forte!\\pMas eu não vou perder mais!\\pVou vencer! Pelos Pokémon que me\\nderam coragem e força!\\pCerto… Lá vou eu!"
+  },
+  "VictoryRoad_1F_Text_WallyEntranceDefeat": {
+    "en": "Wow!\\n{PLAYER}, you are strong, after all!",
+    "pt": "Uau! {PLAYER}, você é forte mesmo!"
+  },
+  "VictoryRoad_1F_Text_WallyPostEntranceBattle": {
+    "en": "WALLY: I couldn't beat you today,\\n{PLAYER}, but one of these days, I'll\\lcatch up to you!",
+    "pt": "Wally: Não consegui te vencer hoje,\\n{PLAYER}, mas um dia desses eu te\\lalcanço!"
+  },
+  "VictoryRoad_1F_Text_WallyIntro": {
+    "en": "WALLY: Hi! {PLAYER}!\\pI've gotten stronger since that last\\ntime! I wanted to show you, {PLAYER}!\\pOkay… Here I come!",
+    "pt": "Wally: Oi! {PLAYER}!\\pEu fiquei mais forte desde a última\\nvez! Queria te mostrar, {PLAYER}!\\pCerto… Lá vou eu!"
+  },
+  "VictoryRoad_1F_Text_WallyDefeat": {
+    "en": "Wow!\\n{PLAYER}, you are strong, after all!",
+    "pt": "Uau! {PLAYER}, você é forte mesmo!"
+  },
+  "VictoryRoad_1F_Text_WallyPostBattle": {
+    "en": "WALLY: I couldn't beat you this time,\\ntoo… But one of these days, {PLAYER},\\lI'm going to catch up to you…\\pAnd challenge the POKéMON LEAGUE!",
+    "pt": "Wally: Também não consegui te vencer\\ndesta vez… Mas um dia desses,\\l{PLAYER}, eu vou te alcançar…\\pE desafiar a Liga Pokémon!"
+  },
+  "VictoryRoad_1F_Text_EdgarIntro": {
+    "en": "I've made it this far a couple times,\\nbut the last stretch is so long…",
+    "pt": "Já cheguei até aqui algumas vezes,\\nmas a reta final é tão longa…"
+  },
+  "VictoryRoad_1F_Text_EdgarDefeat": {
+    "en": "My dream ends here again…",
+    "pt": "Meu sonho termina aqui de novo…"
+  },
+  "VictoryRoad_1F_Text_EdgarPostBattle": {
+    "en": "You've made it this far. Keep the\\nmomentum going and become the\\lCHAMPION! If anyone can, it's you!",
+    "pt": "Você chegou até aqui. Mantenha o\\nritmo e torne-se o Campeão! Se\\lalguém consegue, é você!"
+  },
+  "VictoryRoad_1F_Text_AlbertIntro": {
+    "en": "I didn't come all this way to lose now.\\nThat possibility doesn't exist!",
+    "pt": "Não vim até aqui pra perder agora.\\nEssa possibilidade não existe!"
+  },
+  "VictoryRoad_1F_Text_AlbertDefeat": {
+    "en": "Impossible…\\nI lost?",
+    "pt": "Impossível… Eu perdi?"
+  },
+  "VictoryRoad_1F_Text_AlbertPostBattle": {
+    "en": "I lost here…\\pThat means I lack the qualifications\\nto become the CHAMPION…",
+    "pt": "Perdi aqui…\\pIsso significa que não tenho o que é\\npreciso pra virar Campeão…"
+  },
+  "VictoryRoad_1F_Text_HopeIntro": {
+    "en": "This seemingly infinite and harsh road\\nlives up to its name of VICTORY.",
+    "pt": "Esta estrada aparentemente infinita\\ne dura faz jus ao nome Victory."
+  },
+  "VictoryRoad_1F_Text_HopeDefeat": {
+    "en": "Your battle style is fantastic…",
+    "pt": "Seu estilo de batalha é fantástico…"
+  },
+  "VictoryRoad_1F_Text_HopePostBattle": {
+    "en": "You seem to have the potential for\\nbecoming the CHAMPION.",
+    "pt": "Você parece ter potencial pra se\\ntornar o Campeão."
+  },
+  "VictoryRoad_1F_Text_QuincyIntro": {
+    "en": "What is the VICTORY ROAD?\\nI'll tell you if you win!",
+    "pt": "O que é a Victory Road? Te conto se\\nvocê vencer!"
+  },
+  "VictoryRoad_1F_Text_QuincyDefeat": {
+    "en": "Okay!\\nWell done!",
+    "pt": "Certo! Muito bem!"
+  },
+  "VictoryRoad_1F_Text_QuincyPostBattle": {
+    "en": "Getting through here safely--that's\\nthe final test for any TRAINER aiming\\lto become the POKéMON CHAMPION.\\pThat's why it's called the VICTORY\\nROAD.",
+    "pt": "Atravessar aqui em segurança é o\\nteste final pra qualquer Treinador\\lque quer se tornar o Campeão\\lPokémon.\\pPor isso se chama Victory Road."
+  },
+  "VictoryRoad_1F_Text_KatelynnIntro": {
+    "en": "I have nothing to say to anyone\\nthat's come this far. Come on!",
+    "pt": "Não tenho nada a dizer a quem chegou\\naté aqui. Vamos lá!"
+  },
+  "VictoryRoad_1F_Text_KatelynnDefeat": {
+    "en": "This is a disgrace…",
+    "pt": "Que vergonha…"
+  },
+  "VictoryRoad_1F_Text_KatelynnPostBattle": {
+    "en": "Humph, go right on ahead.\\nSee if I care.",
+    "pt": "Hunf, pode seguir em frente. Não\\nestou nem aí."
+  },
+  "VictoryRoad_B1F_Text_SamuelIntro": {
+    "en": "The thought that I'm getting closer to\\nthe POKéMON LEAGUE…\\pI'm getting stage fright…",
+    "pt": "Só de pensar que estou chegando\\nperto da Liga Pokémon…\\pJá estou ficando nervoso…"
+  },
+  "VictoryRoad_B1F_Text_SamuelDefeat": {
+    "en": "I couldn't do a thing…",
+    "pt": "Não consegui fazer nada…"
+  },
+  "VictoryRoad_B1F_Text_SamuelPostBattle": {
+    "en": "The POKéMON LEAGUE became distant\\nagain… What a letdown…",
+    "pt": "A Liga Pokémon ficou distante de\\nnovo… Que decepção…"
+  },
+  "VictoryRoad_B1F_Text_ShannonIntro": {
+    "en": "To win your way through the POKéMON\\nLEAGUE, you need the trust of your\\lPOKéMON.",
+    "pt": "Pra vencer a Liga Pokémon, você\\nprecisa da confiança dos seus\\lPokémon."
+  },
+  "VictoryRoad_B1F_Text_ShannonDefeat": {
+    "en": "Your relationship is based on\\nsolid trust.",
+    "pt": "A relação de vocês é baseada numa\\nconfiança sólida."
+  },
+  "VictoryRoad_B1F_Text_ShannonPostBattle": {
+    "en": "By being together all the time, trust\\ngrows between POKéMON and TRAINERS.",
+    "pt": "Ficando juntos o tempo todo, a\\nconfiança cresce entre Pokémon e\\lTreinadores."
+  },
+  "VictoryRoad_B1F_Text_MichelleIntro": {
+    "en": "This isn't the goal. It's only a place\\non the way to the POKéMON LEAGUE.",
+    "pt": "Aqui não é o objetivo. É só uma\\nparada no caminho até a Liga\\lPokémon."
+  },
+  "VictoryRoad_B1F_Text_MichelleDefeat": {
+    "en": "That's the way!",
+    "pt": "É assim que se faz!"
+  },
+  "VictoryRoad_B1F_Text_MichellePostBattle": {
+    "en": "You'll do fine, for sure!\\nYour POKéMON are all eager to go!",
+    "pt": "Você vai se sair bem, com certeza!\\nSeus Pokémon estão todos ansiosos\\lpra ir!"
+  },
+  "VictoryRoad_B1F_Text_MitchellIntro": {
+    "en": "My POKéMON are cosmically\\nawe inspiring!",
+    "pt": "Meus Pokémon são cosmicamente\\nimpressionantes!"
+  },
+  "VictoryRoad_B1F_Text_MitchellDefeat": {
+    "en": "I've never met anyone like you before.",
+    "pt": "Nunca conheci ninguém como você."
+  },
+  "VictoryRoad_B1F_Text_MitchellPostBattle": {
+    "en": "Even outside of battle, I sense\\nincredible power emanating from you\\land your POKéMON.",
+    "pt": "Mesmo fora da batalha, sinto um\\npoder incrível emanando de você e\\ldos seus Pokémon."
+  },
+  "VictoryRoad_B1F_Text_HalleIntro": {
+    "en": "Okay, no need to get your back up!\\nRelax, let's take it easy!",
+    "pt": "Certo, não precisa ficar na\\ndefensiva! Relaxa, vamos com calma!"
+  },
+  "VictoryRoad_B1F_Text_HalleDefeat": {
+    "en": "Whoa!\\nWonderful!",
+    "pt": "Uau! Maravilhoso!"
+  },
+  "VictoryRoad_B1F_Text_HallePostBattle": {
+    "en": "Sure, this is VICTORY ROAD.\\pBut it's not all that different from\\nthe path you've taken so far.\\pTry to enjoy things the rest of\\nthe way!",
+    "pt": "Claro, esta é a Victory Road.\\pMas não é tão diferente do caminho\\nque você percorreu até agora.\\pTente curtir o resto do trajeto!"
+  },
+  "VictoryRoad_B2F_Text_VitoIntro": {
+    "en": "I trained together with my whole family,\\nevery one of us!\\lI'm not losing to anyone!",
+    "pt": "Treinei junto com a minha família\\ninteira, cada um de nós! Não vou\\lperder pra ninguém!"
+  },
+  "VictoryRoad_B2F_Text_VitoDefeat": {
+    "en": "Better than my family?!\\nIs that possible?!",
+    "pt": "Melhor que a minha família?! Isso é\\npossível?!"
+  },
+  "VictoryRoad_B2F_Text_VitoPostBattle": {
+    "en": "I was better than everyone in my\\nfamily. I've never lost before…\\pI've lost my confidence…\\nMaybe I'll go home…",
+    "pt": "Eu era melhor que todo mundo na\\nminha família. Nunca tinha perdido\\lantes…\\pPerdi a confiança… Acho que vou pra\\ncasa…"
+  },
+  "VictoryRoad_B2F_Text_OwenIntro": {
+    "en": "I'd heard that there was a tough\\nlittle kid around. Do they mean you?",
+    "pt": "Ouvi dizer que tinha uma criança\\ndurona por aqui. Estão falando de\\lvocê?"
+  },
+  "VictoryRoad_B2F_Text_OwenDefeat": {
+    "en": "The little shrimp is tough!",
+    "pt": "Essa criança é osso duro!"
+  },
+  "VictoryRoad_B2F_Text_OwenPostBattle": {
+    "en": "The rumors I heard, that tough little\\nkid is from PETALBURG CITY.",
+    "pt": "Pelos boatos que ouvi, essa criança\\ndurona é de Petalburg City."
+  },
+  "VictoryRoad_B2F_Text_CarolineIntro": {
+    "en": "You must be getting a little tired.",
+    "pt": "O cansaço já deve estar batendo em\\nvocê."
+  },
+  "VictoryRoad_B2F_Text_CarolineDefeat": {
+    "en": "No signs of tiring at all!",
+    "pt": "Nenhum sinal de cansaço!"
+  },
+  "VictoryRoad_B2F_Text_CarolinePostBattle": {
+    "en": "VICTORY ROAD and the POKéMON LEAGUE\\nare long and grueling challenges.\\lBeware of fatigue!",
+    "pt": "A Victory Road e a Liga Pokémon são\\ndesafios longos e exaustivos.\\lCuidado com o cansaço!"
+  },
+  "VictoryRoad_B2F_Text_JulieIntro": {
+    "en": "You shouldn't get complacent just\\nbecause you have a lot of GYM BADGES.\\pThere's always going to be someone\\nwho's better than you!",
+    "pt": "Não é porque você tem muitas\\nInsígnias de Ginásio que pode se\\lacomodar.\\pSempre vai ter alguém melhor que\\nvocê!"
+  },
+  "VictoryRoad_B2F_Text_JulieDefeat": {
+    "en": "You're better than me!",
+    "pt": "Você é melhor que eu!"
+  },
+  "VictoryRoad_B2F_Text_JuliePostBattle": {
+    "en": "Gaze on your collected BADGES and\\nremember the TRAINERS you've faced.",
+    "pt": "Contemple as Insígnias que você\\njuntou e lembre-se dos Treinadores\\lque enfrentou."
+  },
+  "VictoryRoad_B2F_Text_FelixIntro": {
+    "en": "I've come this far, but the tension's\\ngiving me awful stomach pain…",
+    "pt": "Cheguei até aqui, mas a tensão está\\nme dando uma dor de barriga\\lhorrível…"
+  },
+  "VictoryRoad_B2F_Text_FelixDefeat": {
+    "en": "Ooh…\\nIt hurts…",
+    "pt": "Ui… Dói…"
+  },
+  "VictoryRoad_B2F_Text_FelixPostBattle": {
+    "en": "I can't help getting all tense knowing\\nthat I'm nearing the POKéMON LEAGUE.\\pIt's all I can do to feign calm.",
+    "pt": "Não consigo evitar ficar tenso\\nsabendo que estou chegando perto da\\lLiga Pokémon.\\pO máximo que consigo é fingir calma."
+  },
+  "VictoryRoad_B2F_Text_DianneIntro": {
+    "en": "The elite among the elite gather in\\nthis cave.\\pHow are you finding it?",
+    "pt": "A elite da elite se reúne nesta\\ncaverna.\\pO que está achando?"
+  },
+  "VictoryRoad_B2F_Text_DianneDefeat": {
+    "en": "Not rattled in the least bit!",
+    "pt": "Não se abala nem um pouco!"
+  },
+  "VictoryRoad_B2F_Text_DiannePostBattle": {
+    "en": "You do have guts! I like that!\\nKeep it going!",
+    "pt": "Você tem coragem mesmo! Gostei!\\nContinue assim!"
+  }
+}

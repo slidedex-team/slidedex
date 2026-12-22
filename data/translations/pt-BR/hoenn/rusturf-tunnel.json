@@ -1,0 +1,66 @@
+{
+  "RusturfTunnel_Text_ComeAndGetSome": {
+    "en": "What, are you coming?\\nCome and get some, then!",
+    "pt": "O quê, você vem?\\nEntão pode vir!"
+  },
+  "RusturfTunnel_Text_Peeko": {
+    "en": "PEEKO: Pii pihyoh!",
+    "pt": "Peeko: Pii pihyoh!"
+  },
+  "RusturfTunnel_Text_GruntIntro": {
+    "en": "Grah, keelhaul it all!\\pThat hostage POKéMON turned out to\\nbe worthless!\\pAnd to think I made a getaway…\\nIn this tunnel to nowhere!\\pHey! You!\\nSo you want to battle me?",
+    "pt": "Argh, que vá tudo pro fundo do mar!\\pAquele Pokémon refém não valia nada!\\pE pensar que eu fugi… Por este túnel\\nque não leva a lugar nenhum!\\pEi! Você! Então quer batalhar\\ncomigo?"
+  },
+  "RusturfTunnel_Text_GruntDefeat": {
+    "en": "Urrrggh! My career in crime comes to\\na dead end!",
+    "pt": "Urrrgh! Minha carreira no crime\\nchegou a um beco sem saída!"
+  },
+  "RusturfTunnel_Text_GruntTakePackage": {
+    "en": "This is plain not right…\\pThe BOSS told me this would be a\\nslick-and-easy job to pull.\\pAll I had to do was steal some package\\nfrom DEVON.\\pTch!\\nYou want it back that badly, take it!",
+    "pt": "Isso simplesmente não está certo…\\pO Chefe me disse que seria um\\nservicinho fácil e tranquilo.\\pEu só precisava roubar um pacote da\\nDevon.\\pTsc! Se quer tanto ele de volta,\\ntoma!"
+  },
+  "RusturfTunnel_Text_PeekoGladToSeeYouSafe": {
+    "en": "PEEKO!\\nAm I glad to see you're safe!",
+    "pt": "Peeko!\\nQue alegria ver que você está a\\lsalvo!"
+  },
+  "RusturfTunnel_Text_ThankYouLetsGoHomePeeko": {
+    "en": "PEEKO owes her life to you!\\pThey call me MR. BRINEY.\\nAnd, you are?\\p… … … … … … … …\\n… … … … … … … …\\pAh, so you are {PLAYER}{KUN}!\\nI sincerely thank you!\\pNow, if there's anything that troubles\\nyou, don't hesitate to tell me!\\pYou can usually find me in my cottage\\nby the sea near PETALBURG WOODS.\\pCome, PEEKO, we should make our way\\nhome.\\pPEEKO: Pihyoh!",
+    "pt": "A Peeko deve a vida a você!\\pEu me chamo Mr. Briney.\\nE você, quem é?\\p… … … … … … … …\\n… … … … … … … …\\pAh, então você é {PLAYER}{KUN}!\\nEu agradeço de coração!\\pSe alguma coisa te preocupar, não\\ndeixe de me dizer!\\pQuase sempre dá para me achar no meu\\nchalé à beira-mar, perto de\\lPetalburg Woods.\\pVenha, Peeko, está na hora de\\nvoltarmos para casa.\\pPeeko: Pihyoh!"
+  },
+  "RusturfTunnel_Text_WhyCantTheyKeepDigging": {
+    "en": "… …\\pWhy can't they keep digging?\\nIs the bedrock too hard?\\pMy beloved awaits me in VERDANTURF\\nTOWN just beyond here…\\pIf RUSTBORO and VERDANTURF were\\njoined by this tunnel, I could visit\\lher every day…\\pBut this…\\nWhat am I to do?",
+    "pt": "… …\\pPor que não dá para continuar\\ncavando?\\lSerá que a rocha é dura demais?\\pA minha amada me espera em\\nVerdanturf Town, logo ali adiante…\\pSe este túnel ligasse Rustboro a\\nVerdanturf, eu poderia visitá-la\\ltodo dia…\\pMas isto…\\nO que é que eu faço?"
+  },
+  "RusturfTunnel_Text_ToGetToVerdanturf": {
+    "en": "To get from RUSTBORO to VERDANTURF,\\nyou need to go to DEWFORD, then pass\\lthrough SLATEPORT and MAUVILLE…",
+    "pt": "Para ir de Rustboro a Verdanturf, é\\npreciso ir até Dewford e depois\\lpassar por Slateport e Mauville…"
+  },
+  "RusturfTunnel_Text_YouShatteredBoulderTakeHM": {
+    "en": "Wow! You shattered that boulder\\nblocking the way.\\pTo show you how much I appreciate it,\\nI'd like you to have this HM.",
+    "pt": "Uau! Você quebrou aquele pedregulho\\nque bloqueava o caminho.\\pPara mostrar o quanto eu agradeço,\\nquero que você fique com esta HM."
+  },
+  "RusturfTunnel_Text_ExplainStrength": {
+    "en": "That HM contains STRENGTH.\\pIf a muscular POKéMON were to learn\\nthat, it would be able to move even\\llarge boulders.",
+    "pt": "Essa HM contém Strength.\\pSe um Pokémon musculoso aprender\\nesse golpe, ele consegue mover até\\lpedregulhos enormes."
+  },
+  "RusturfTunnel_Text_WandaReunion": {
+    "en": "WANDA!\\nNow I can see you anytime!\\pWANDA: That's…wonderful.\\pPlease, take some rest at my home.",
+    "pt": "Wanda!\\nAgora posso te ver a qualquer hora!\\pWanda: Que…maravilha.\\pPor favor, descanse um pouco na\\nminha casa."
+  },
+  "RusturfTunnel_Text_BoyfriendOnOtherSideOfRock": {
+    "en": "On the other side of this rock…\\nMy boyfriend is there.\\pHe… He's not just digging the tunnel\\nto come see me.\\pHe works his hands raw and rough\\nfor the benefit of everyone.",
+    "pt": "Do outro lado desta rocha…\\nEstá o meu namorado.\\pEle… Ele não está cavando o túnel só\\npara vir me ver.\\pEle trabalha até ralar as mãos pelo\\nbem de todo mundo."
+  },
+  "RusturfTunnel_Text_MikeIntro": {
+    "en": "What do you call a wild man up in the\\nmountains? A mountain man, right?\\pSo why don't they call a POKéMON in\\nthe mountains a mountain POKéMON?",
+    "pt": "Como se chama um homem selvagem que\\nvive nas montanhas? Homem da\\lmontanha, certo?\\pEntão por que não chamam um Pokémon\\ndas montanhas de Pokémon da\\lmontanha?"
+  },
+  "RusturfTunnel_Text_MikeDefeat": {
+    "en": "My POKéMON…\\nRan out of power…",
+    "pt": "Meus Pokémon… Ficaram sem energia…"
+  },
+  "RusturfTunnel_Text_MikePostBattle": {
+    "en": "They halted development here to\\nprotect POKéMON, right?\\lThere's a feel-good story!",
+    "pt": "Pararam a obra aqui para proteger os\\nPokémon, né? Que história bonita!"
+  }
+}

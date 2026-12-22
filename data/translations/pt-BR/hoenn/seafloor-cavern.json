@@ -1,0 +1,146 @@
+{
+  "SeafloorCavern_Entrance_Text_HearMagmaNearMossdeep": {
+    "en": "Hey!\\nI remember your face!\\pIf you're here, it must mean that\\nyou're about to mess with us again!\\pA punk like you, do you really think\\nyou can take on TEAM AQUA?\\pI'd say you're too early by about\\na trillion years!\\pYou're a perfect fit for the likes of\\nTEAM MAGMA!\\pSpeaking of TEAM MAGMA, I hear they\\nwere spotted near MOSSDEEP.\\pThat bunch of goons, they sure don't\\nlook good near the sea!",
+    "pt": "Ei!\\nEu me lembro da sua cara!\\pSe você está aqui, é porque vai se\\nmeter com a gente de novo!\\pUma criança atrevida como você acha\\nmesmo que dá conta da Equipe Aqua?\\pEu diria que você chegou cedo\\ndemais, uns trilhões de anos!\\pVocê combina direitinho com aquela\\nlaia da Equipe Magma!\\pFalando em Equipe Magma, ouvi dizer\\nque eles foram vistos perto de\\lMossdeep.\\pAquele bando de brutamontes não\\ncombina nada com o mar!"
+  },
+  "SeafloorCavern_Entrance_Text_HearMagmaNearMossdeepShort": {
+    "en": "A punk like you, do you really think\\nyou can take on TEAM AQUA?\\pI'd say you're too early by about\\na trillion years!\\pYou're a perfect fit for the likes of\\nTEAM MAGMA!\\pSpeaking of TEAM MAGMA, I hear they\\nwere spotted near MOSSDEEP.\\pThat bunch of goons, they sure don't\\nlook good near the sea!",
+    "pt": "Uma criança atrevida como você acha\\nmesmo que dá conta da Equipe Aqua?\\pEu diria que você chegou cedo\\ndemais, uns trilhões de anos!\\pVocê combina direitinho com aquela\\nlaia da Equipe Magma!\\pFalando em Equipe Magma, ouvi dizer\\nque eles foram vistos perto de\\lMossdeep.\\pAquele bando de brutamontes não\\ncombina nada com o mar!"
+  },
+  "SeafloorCavern_Room1_Text_Grunt1Intro": {
+    "en": "We don't need a kid around!\\nGo on home already!",
+    "pt": "Não precisamos de criança por aqui!\\nVá logo para casa!"
+  },
+  "SeafloorCavern_Room1_Text_Grunt1Defeat": {
+    "en": "I want to go home…",
+    "pt": "Quero ir para casa…"
+  },
+  "SeafloorCavern_Room1_Text_Grunt1PostBattle": {
+    "en": "I want to get a promotion so I can\\nboss around the GRUNTS…",
+    "pt": "Quero uma promoção para poder mandar\\nnos recrutas…"
+  },
+  "SeafloorCavern_Room1_Text_Grunt2Intro": {
+    "en": "That submarine… It's tiny inside.\\nI'm sore all over!",
+    "pt": "Aquele submarino… É minúsculo por\\ndentro. Estou todo dolorido!"
+  },
+  "SeafloorCavern_Room1_Text_Grunt2Defeat": {
+    "en": "Losing makes me sore!",
+    "pt": "Perder me deixa dolorido!"
+  },
+  "SeafloorCavern_Room1_Text_Grunt2PostBattle": {
+    "en": "That submarine we jacked, man,\\nit's brutal as a ride.\\lIt's way too tight in there!",
+    "pt": "Aquele submarino que a gente roubou,\\ncara, é uma viagem brutal. É\\lapertado demais lá dentro!"
+  },
+  "SeafloorCavern_Room3_Text_ShellyIntro": {
+    "en": "Ahahahaha!\\pHow did you manage to get here without\\na submarine?\\lWhat an impressive child!\\pBut… It won't do to have you\\nmeddling about here.\\pAnd, I do want payback for what\\nhappened at the WEATHER INSTITUTE…\\pI'm going to give you a little taste\\nof pain! Resign yourself to it!",
+    "pt": "Ahahahaha!\\pComo conseguiu chegar aqui sem um\\nsubmarino? Que criança\\limpressionante!\\pMas… Não posso deixar você se\\nintrometendo por aqui.\\pE eu quero mesmo dar o troco pelo\\nque aconteceu no Weather Institute…\\pVou te dar um gostinho de dor!\\nConforme-se!"
+  },
+  "SeafloorCavern_Room3_Text_ShellyDefeat": {
+    "en": "Ahahahaha!\\pOuch!",
+    "pt": "Ahahahaha!\\pAi!"
+  },
+  "SeafloorCavern_Room3_Text_ShellyPostBattle": {
+    "en": "Ahahahaha!\\nYou're so darn strong.\\pIt's terribly disappointing that you're\\nnot a TEAM AQUA member.\\pYou could have enjoyed the fabulous\\nworld our BOSS has promised as\\lone of us…",
+    "pt": "Ahahahaha! Você é forte demais.\\pÉ muito decepcionante que você não\\nseja membro da Equipe Aqua.\\pVocê poderia aproveitar o mundo\\nfabuloso que nosso Chefe prometeu\\lsendo um de nós…"
+  },
+  "SeafloorCavern_Room3_Text_Grunt5Intro": {
+    "en": "For our dream to become real, we need\\nthe power of POKéMON.\\pBut meddlers like you use the power of\\nPOKéMON to mess with us even at\\la place like this!\\pLife just doesn't work the way we\\nneed it to!",
+    "pt": "Para o nosso sonho se tornar real,\\nprecisamos do poder dos Pokémon.\\pMas intrometidos como você usam o\\npoder dos Pokémon pra atrapalhar a\\lgente até num lugar como este!\\pA vida simplesmente não funciona do\\njeito que a gente precisa!"
+  },
+  "SeafloorCavern_Room3_Text_Grunt5Defeat": {
+    "en": "Gwah!",
+    "pt": "Gwah!"
+  },
+  "SeafloorCavern_Room3_Text_Grunt5PostBattle": {
+    "en": "You know, we don't dare question\\nthe motives of our leader.\\pBut here you are, just some punk,\\ngoing up against our BOSS.\\pMaybe…\\nYou must be something…",
+    "pt": "Sabe, a gente não ousa questionar os\\nmotivos do nosso líder.\\pMas aqui está você, uma criança\\nqualquer, enfrentando o nosso chefe.\\pTalvez… Você seja alguma coisa…"
+  },
+  "SeafloorCavern_Room4_Text_Grunt3Intro": {
+    "en": "Who are you?\\nWhere did you come in from?",
+    "pt": "Quem é você? De onde você entrou?"
+  },
+  "SeafloorCavern_Room4_Text_Grunt3Defeat": {
+    "en": "Lost it…",
+    "pt": "Perdi…"
+  },
+  "SeafloorCavern_Room4_Text_Grunt3PostBattle": {
+    "en": "I can't find the way out!\\pI'm not afraid. Don't get me wrong!",
+    "pt": "Não consigo achar a saída!\\pNão estou com medo. Não me entenda\\nmal!"
+  },
+  "SeafloorCavern_Room4_Text_Grunt4Intro": {
+    "en": "Who are you?\\nWhere do you think you're going?",
+    "pt": "Quem é você? Aonde pensa que vai?"
+  },
+  "SeafloorCavern_Room4_Text_Grunt4Defeat": {
+    "en": "I failed to win!",
+    "pt": "Não consegui vencer!"
+  },
+  "SeafloorCavern_Room4_Text_Grunt4PostBattle": {
+    "en": "My partner forgot the map in that\\nsubmarine!\\pHow's that for being useless?",
+    "pt": "Meu parceiro esqueceu o mapa naquele\\nsubmarino!\\pPode existir alguém mais inútil?"
+  },
+  "SeafloorCavern_Room9_Text_ArchieHoldItRightThere": {
+    "en": "ARCHIE: Hold it right there.",
+    "pt": "Archie: Parado aí mesmo."
+  },
+  "SeafloorCavern_Room9_Text_ArchieSoItWasYou": {
+    "en": "ARCHIE: Fufufu…\\nSo it was you, after all.",
+    "pt": "Archie: Fufufu…\\nEntão era você, afinal."
+  },
+  "SeafloorCavern_Room9_Text_ArchieBeholdKyogre": {
+    "en": "ARCHIE: Behold!\\pSee how beautiful it is, the sleeping\\nform of the ancient POKéMON KYOGRE!\\pI have waited so long for this day to\\ncome…",
+    "pt": "Archie: Contemple!\\pVeja como é bela a forma adormecida\\ndo antigo Pokémon Kyogre!\\pEsperei tanto tempo por este dia…"
+  },
+  "SeafloorCavern_Room9_Text_ArchieYouMustDisappear": {
+    "en": "ARCHIE: It surprises me, how you've\\nmanaged to chase me here.\\pBut that's all over now.\\pFor the realization of my dream,\\nyou must disappear now!",
+    "pt": "Archie: Me surpreende que você tenha\\nconseguido me perseguir até aqui.\\pMas agora acabou.\\pPara realizar o meu sonho, você\\nprecisa desaparecer agora!"
+  },
+  "SeafloorCavern_Room9_Text_ArchieDefeat": {
+    "en": "What?!\\nI lost to a mere child like you?!",
+    "pt": "O quê?! Perdi para uma simples\\ncriança como você?!"
+  },
+  "SeafloorCavern_Room9_Text_ArchieWithThisRedOrb": {
+    "en": "ARCHIE: Fufufu…\\pI commend you. I must recognize that\\nyou are truly gifted.\\pBut!\\nI have this in my possession!\\pWith this RED ORB, I can make KYOGRE…",
+    "pt": "Archie: Fufufu…\\pEu te parabenizo. Preciso reconhecer\\nque você é realmente talentoso.\\pMas! Eu tenho isto em minhas mãos!\\pCom esta Red Orb, posso fazer o\\nKyogre…"
+  },
+  "SeafloorCavern_Room9_Text_RedOrbShinesByItself": {
+    "en": "The RED ORB suddenly began shining\\nby itself!",
+    "pt": "O Red Orb começou a brilhar sozinho\\nde repente!"
+  },
+  "SeafloorCavern_Room9_Text_ArchieWhereDidKyogreGo": {
+    "en": "ARCHIE: What?!\\pI didn't do anything.\\nWhy did the RED ORB…\\pWhere did KYOGRE go?",
+    "pt": "Archie: O quê?!\\pEu não fiz nada.\\nPor que o Red Orb…\\pPara onde foi o Kyogre?"
+  },
+  "SeafloorCavern_Room9_Text_ArchieAMessageFromOutside": {
+    "en": "ARCHIE: Hm? It's a message from our\\nmembers outside…",
+    "pt": "Archie: Hm? É uma mensagem dos\\nnossos membros lá fora…"
+  },
+  "SeafloorCavern_Room9_Text_ArchieWhatRainingTooHard": {
+    "en": "ARCHIE: Yes, what is it?\\pHm…\\nIt's raining heavily?\\pGood… That should have happened.\\nThat is why we awakened KYOGRE,\\lto realize TEAM AQUA's vision of\\lexpanding the sea.\\pWhat?!\\pIt's raining far harder than we\\nenvisioned? You're in danger?\\pThat can't be…\\nThat's just not possible…\\pHold your position and monitor\\nthe situation!",
+    "pt": "Archie: Sim, o que é?\\pHm…\\nEstá chovendo forte?\\pÓtimo… Era para acontecer mesmo.\\nFoi por isso que despertamos o\\lKyogre: para realizar a visão da\\lEquipe Aqua de expandir o mar.\\pO quê?!\\pEstá chovendo muito mais do que\\nimaginávamos? Vocês estão em perigo?\\pNão pode ser…\\nIsso não é possível…\\pMantenham a posição e acompanhem a\\nsituação!"
+  },
+  "SeafloorCavern_Room9_Text_ArchieWhyDidKyogreDisappear": {
+    "en": "ARCHIE: There's something wrong…\\pThe RED ORB is supposed to awaken\\nand control KYOGRE…\\pBut… Why?\\nWhy did KYOGRE disappear?\\pWhy?!",
+    "pt": "Archie: Tem alguma coisa errada…\\pO Red Orb deveria despertar e\\ncontrolar o Kyogre…\\pMas… Por quê?\\nPor que o Kyogre desapareceu?\\pPor quê?!"
+  },
+  "SeafloorCavern_Room9_Text_MaxieWhatHaveYouWrought": {
+    "en": "MAXIE: What have you wrought?\\pARCHIE… You've finally awoken KYOGRE,\\nhaven't you?\\pWhat will happen to the world if this\\ndownpour continues for all eternity?\\pThe world's landmass will drown in\\nthe deepening sea…",
+    "pt": "Maxie: O que foi que você fez?\\pArchie… Você enfim despertou o\\nKyogre, não foi?\\pO que será do mundo se este\\naguaceiro continuar por toda a\\leternidade?\\pAs terras do mundo vão se afogar num\\nmar cada vez mais fundo…"
+  },
+  "SeafloorCavern_Room9_Text_ArchieDontGetAllHighAndMighty": {
+    "en": "ARCHIE: W-what?!\\nDon't get all high and mighty with me!\\pWasn't it you, TEAM MAGMA, that\\ninfuriated GROUDON?\\pSo long as I have this RED ORB,\\nI should be able to control KYOGRE…\\pI should be able to control it…",
+    "pt": "Archie: O-o quê?!\\nNão venha bancar o superior comigo!\\pNão foram vocês, da Equipe Magma,\\nque enfureceram o Groudon?\\pEnquanto eu tiver este Red Orb, devo\\nconseguir controlar o Kyogre…\\pEu devo conseguir controlá-lo…"
+  },
+  "SeafloorCavern_Room9_Text_MaxieWeDontHaveTimeToArgue": {
+    "en": "MAXIE: We don't have the time to\\nargue about it here!\\pGet outside and see for yourself!\\pSee if what you've wrought is the\\nworld that we desired!",
+    "pt": "Maxie: Não temos tempo para discutir\\nisso aqui!\\pVá lá fora e veja com os próprios\\nolhos!\\pVeja se o que você causou é o mundo\\nque nós desejávamos!"
+  },
+  "SeafloorCavern_Room9_Text_MaxieComeOnPlayer": {
+    "en": "MAXIE: {PLAYER}, come on, you have\\nto get out of here, too!",
+    "pt": "Maxie: {PLAYER}, vamos, você também\\ntem que sair daqui!"
+  },
+  "Underwater_SeafloorCavern_Text_SubExplorer1": {
+    "en": "“SUBMARINE EXPLORER 1” is painted\\non the hull.\\pThis is the submarine TEAM AQUA\\nstole in SLATEPORT!\\pTEAM AQUA must have gone\\nashore here.",
+    "pt": "\"Submarino Explorador 1\", está\\npintado no casco.\\pEste é o submarino que a Equipe Aqua\\nroubou em Slateport!\\pA Equipe Aqua deve ter desembarcado\\naqui."
+  }
+}
