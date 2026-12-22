@@ -221,12 +221,12 @@ export function beginTurn(core: BattleCore): void {
   }
 }
 
-/** SwitchInClearSetData/FaintClearSetData: todo outro batalhador perde o lastTakenMove e o que recebeu deste (lastTakenMoveFrom[i][este]). */
+/** SwitchInClearSetData/FaintClearSetData: todo outro batalhador (no Emerald, só os do outro lado) perde o lastTakenMove, e todos perdem o que receberam deste (lastTakenMoveFrom[i][este]). */
 export function clearLastTakenMoves(core: BattleCore, side: BattlerId): void {
   for (const other of core.battlers()) {
     if (other === side) continue;
     const volatile = core.state.volatile[other];
-    volatile.lastTakenMove = null;
+    if (core.state.versionGroup !== "emerald" || sideOf(other) !== sideOf(side)) volatile.lastTakenMove = null;
     if (volatile.lastTakenMoveFrom) delete volatile.lastTakenMoveFrom[side];
   }
 }

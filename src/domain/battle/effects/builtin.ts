@@ -361,6 +361,13 @@ const flinchMinimizeHit: EffectHandler = (ctx) => {
   hitScript(ctx, { type: "flinch" });
 };
 
+/** setoutcomeonteleport BS_ATTACKER: só o Emerald guarda quem usou. */
+export function setTeleportOutcome(ctx: MoveContext, type: "fled" | "foe-fled"): void {
+  const state = ctx.core.wildState;
+  state.outcome = { type };
+  if (state.versionGroup === "emerald") state.teleportedBy = ctx.attacker === "player" ? "player" : "foe";
+}
+
 const teleport: EffectHandler = (ctx) => {
   // na raid ninguém encerra a batalha com Teleport: o chefe não sai, e o jogador sai pelo Fugir
   if (ctx.core.isTrainer || raidOf(ctx.core.state)) return ctx.fail();
@@ -371,7 +378,7 @@ const teleport: EffectHandler = (ctx) => {
     return ctx.fail("made-ineffective", check.side, check.ability);
   }
   ctx.message("fled-from-battle", { side: ctx.attacker });
-  ctx.core.wildState.outcome = ctx.attacker === "player" ? { type: "fled" } : { type: "foe-fled" };
+  setTeleportOutcome(ctx, ctx.attacker === "player" ? "fled" : "foe-fled");
 };
 
 registerEffects({

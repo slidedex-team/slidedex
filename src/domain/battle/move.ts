@@ -13,7 +13,7 @@ import {
 import { damageSubstitute, hasSubstitute, recordMoveDamage } from "./battlemon.js";
 import { absorbedByAbility } from "./abilities.js";
 import { accuracyDefender, afterTargetFainted, chargeMultiplier, semiInvulnerableAccuracy, typeChartFor } from "./effects/multiturn-state.js";
-import { sideOf } from "./state.js";
+import { isFirstBattle, sideOf } from "./state.js";
 import { damageBadgesOf } from "./obedience.js";
 import type { BattlerId, FieldEvent } from "./types.js";
 
@@ -202,7 +202,7 @@ export class MoveContext {
   critCalc(): void {
     const user = this.user;
     const foe = this.foe;
-    if (foe.ability === "battle-armor" || foe.ability === "shell-armor") {
+    if (foe.ability === "battle-armor" || foe.ability === "shell-armor" || isFirstBattle(this.core.state)) {
       this.critical = false;
       return;
     }

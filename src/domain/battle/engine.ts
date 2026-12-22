@@ -1,10 +1,11 @@
 import { isHmMove } from "../evolution/moves.js";
 import type { PokemonInstance } from "../pokemon/types.js";
+import type { Nature } from "../stats.js";
 import { chooseWildMove, endTurnOrder, executeMove, forcedWildMove, hasUsableMove, noteChosenSlots, pursuitOnSwitchOut, whoStrikesFirst, type ChosenMove } from "./actions.js";
 import { currentHp, hasType, speciesOf } from "./combatant.js";
 import { safariCatchFactor } from "../pokemon/catch.js";
 import { BattleCore } from "./core.js";
-import { requireMove, STRUGGLE, type BattleDataSource } from "./data.js";
+import { battleData, requireMove, STRUGGLE, type BattleDataSource } from "./data.js";
 import { awardExperience } from "./experience.js";
 import { itemHasEffect, itemKind, itemNeedsMove, throwBall, useItemEffect, usePokeFlute } from "./items.js";
 import { randomSeed } from "./rng.js";
@@ -17,7 +18,7 @@ import {
   type BattleState,
   type QueuedAction,
 } from "./state.js";
-import type { BattleAction, BattleEvent, BattleOutcome, SafariAction, Side, TurnResult, WildBattleInput } from "./types.js";
+import type { BattleAction, BattleEvent, BattleOutcome, Pokeblock, SafariAction, Side, TurnResult, WildBattleInput } from "./types.js";
 import { battlerView, buildView, displayName } from "./view.js";
 import { adoptSleepTurns, battleMoves, hasSubstitute } from "./battlemon.js";
 import { beginTurn, onSwitchIn } from "./effects/copy.js";
@@ -25,7 +26,7 @@ import { spikesOnSwitchIn } from "./effects/spikes.js";
 import { runEndTurn } from "./end-turn.js";
 import { battleWonRewards } from "./rewards.js";
 import { afterActionEffects, battleStartEffects, switchInEffects, switchOutAbilities } from "./abilities.js";
-import { choiceAllowsAnyMove, choiceLockedMove } from "./held-items.js";
+import { choiceAllowsAnyMove, choiceLockedMove, flavorRelation } from "./held-items.js";
 import {
   clearFuryCutterDestinyBondGrudge,
   clearRageStatuses,
@@ -45,16 +46,30 @@ export class BattleError extends Error {
 
 const SIDES = ["player", "foe"] as const;
 
+/** sGoNearCounterToCatchFactor (pokeemerald battle_util.c:75) */
+const GO_NEAR_CATCH_FACTOR = [4, 3, 2, 1] as const;
+/** sPkblToEscapeFactor (pokeemerald battle_util.c:52): pelas vezes jogadas e por como ele achou (curioso, adorou, ignorou) */
+const POKEBLOCK_ESCAPE_FACTOR = [
+  [0, 0, 0],
+  [3, 5, 0],
+  [2, 3, 0],
+  [1, 2, 0],
+] as const;
+
 export interface WildBattleStart {
   battle: WildBattle;
   result: TurnResult;
 }
 
 export class WildBattle {
+  private readonly data: BattleDataSource;
+
   private constructor(
-    private readonly data: BattleDataSource,
+    data: BattleDataSource,
     private readonly state: BattleState,
-  ) {}
+  ) {
+    this.data = battleData(data, state.versionGroup);
+  }
 
   static start(data: BattleDataSource, input: WildBattleInput): WildBattleStart {
     const battle = new WildBattle(data, createState(data, input));
@@ -159,7 +174,7 @@ export class WildBattle {
 
   private runTurn(core: BattleCore, queued: QueuedAction): void {
     // AI_Roaming: o cão lendário pode escolher fugir (B_ACTION_RUN), que entra na ordem como um golpe de prioridade 0
-    const foe = this.state.roamer ? roamerChoice(core, this.state.aiAbility) : chooseWildMove(core);
+    const foe = this.state.roamer || this.state.firstBattle ? scriptedWildChoice(core, this.state.aiAbility) : chooseWildMove(core);
     const foeAction: QueuedAction = foe ? { side: "foe", kind: "move", slot: foe.slot, move: foe.move.name } : { side: "foe", kind: "run" };
     const priorities = {
       player: queued.kind === "move" ? requireMove(this.data, queued.move).priority : 0,
@@ -244,6 +259,11 @@ export class WildBattle {
     const core = this.core();
     const state = this.state;
     const safari = state.safari!;
+    const emerald = state.versionGroup === "emerald";
+    if (action.type === "safari" && action.action !== "ball" && emerald !== (action.action === "near" || action.action === "pokeblock")) {
+      throw new BattleError("Esta Safari Zone não tem essa ação.");
+    }
+    if (action.type === "safari" && action.action === "pokeblock" && !safari.pokeblocks?.[action.index]) throw new BattleError(`Pokéblock ${action.index} não existe.`);
     // B_ACTION_SAFARI_BALL (battle_main.c:3223): com tudo cheio, BattleScript_PrintFullBox e volta para a escolha
     if (action.type === "safari" && action.action === "ball" && state.boxFull) {
       core.message("box-full-catch");
@@ -252,7 +272,7 @@ export class WildBattle {
     // OpponentHandleChooseMove chama a IA na Safari: BattleAI_SetupAIData sorteia os simulatedRNG dos 4 golpes
     // (100 - Random() % 16) antes do script AI_Safari
     for (let slot = 0; slot < 4; slot++) core.random();
-    // Cmd_if_random_safari_flee
+    // Cmd_if_random_safari_flee (o Emerald não tem isca nem pedra: vale sempre o safariEscapeFactor)
     const fleeRate = safari.rock ? Math.min(20, safari.escapeFactor * 2) : safari.bait ? Math.max(1, Math.floor(safari.escapeFactor / 4)) : safari.escapeFactor;
     const flees = (core.random() % 100 & 0xff) < fleeRate * 5;
     if (action.type === "run") {
@@ -261,7 +281,8 @@ export class WildBattle {
       this.finish({ type: "fled" });
       return this.result(core);
     }
-    this.safariAction(core, action.action);
+    if (action.action === "pokeblock") this.throwPokeblock(core, action.index);
+    else this.safariAction(core, action.action);
     if (state.outcome) {
       this.finish(state.outcome);
       return this.result(core);
@@ -319,7 +340,35 @@ export class WildBattle {
         if (safari.catchFactor > 20) safari.catchFactor = 20;
         core.message("threw-rock", { side: "foe" });
         return;
+      case "near": {
+        // HandleAction_GoNear (pokeemerald battle_util.c:590): mais fácil de pegar, e foge mais
+        const near = safari.goNear ?? 0;
+        safari.catchFactor = Math.min(20, safari.catchFactor + GO_NEAR_CATCH_FACTOR[near]!);
+        safari.escapeFactor = Math.min(20, safari.escapeFactor + 4);
+        core.message(near < 3 ? "crept-closer" : "cant-get-closer", { side: "foe" });
+        safari.goNear = Math.min(3, near + 1);
+        return;
+      }
     }
+  }
+
+  /**
+   * PokeblockAction_UseInBattle e HandleAction_ThrowPokeblock (pokeemerald pokeblock.c:1256 e battle_util.c:561): o Pokéblock sai do
+   * estojo e a fuga cai pela natureza do selvagem e pelas vezes jogadas. Sem o BUGFIX, a fuga pode chegar a 0 e ele não foge mais.
+   */
+  private throwPokeblock(core: BattleCore, index: number): void {
+    const { wild, safari } = this.state;
+    const [pokeblock] = safari!.pokeblocks!.splice(index, 1);
+    const gain = pokeblockGain(wild.nature, pokeblock!);
+    const reaction = gain === 0 ? 0 : gain > 0 ? 1 : 2;
+    const throws = Math.min(3, (safari!.pokeblockThrows ?? 0) + 1);
+    safari!.pokeblockThrows = throws;
+    if (safari!.escapeFactor > 1) {
+      const drop = POKEBLOCK_ESCAPE_FACTOR[throws]![reaction]!;
+      safari!.escapeFactor = safari!.escapeFactor < drop ? 1 : safari!.escapeFactor - drop;
+    }
+    core.message("threw-pokeblock", { side: "foe" });
+    core.message((["pokeblock-curious", "pokeblock-enthralled", "pokeblock-ignored"] as const)[reaction]!, { side: "foe", pokeblock: pokeblock!.color });
   }
 
   private caught(ball: string): void {
@@ -350,8 +399,14 @@ export class WildBattle {
   }
 
   private result(core: BattleCore): TurnResult {
-    // RecordAbilityBattle (FRLG): a IA guarda uma só habilidade para o lado do jogador, a última que apareceu
-    if (this.state.roamer) for (const event of core.events) if (event.type === "ability" && event.side === "player") this.state.aiAbility = event.ability;
+    // RecordAbilityBattle: a IA guarda a última habilidade do jogador que apareceu. No Emerald, quem entra apaga a que estava
+    // guardada (ClearBattlerAbilityHistory em SwitchInClearSetData, pokeemerald battle_main.c:3261)
+    if (this.state.roamer) {
+      for (const event of core.events) {
+        if (event.type === "ability" && event.side === "player") this.state.aiAbility = event.ability;
+        else if (event.type === "send-out" && event.side === "player" && this.state.versionGroup === "emerald") delete this.state.aiAbility;
+      }
+    }
     const result: TurnResult = {
       events: core.events as BattleEvent[],
       view: buildView(this.data, this.state),
@@ -418,6 +473,11 @@ export class WildBattle {
         if (check.result === "failure") {
           if (check.ability) core.emit({ type: "ability", side: check.side, ability: check.ability, message: "prevents-escape" });
           core.message("cant-escape");
+          return null;
+        }
+        // IsRunningFromBattleImpossible (pokeemerald battle_main.c:4078)
+        if (state.firstBattle && !check.item && check.ability !== "run-away") {
+          core.message("dont-leave-birch");
           return null;
         }
         return { side: "player", kind: "run" };
@@ -698,12 +758,13 @@ export class WildBattle {
 }
 
 /**
- * OpponentHandleChooseMove com BATTLE_TYPE_ROAMER, só quando o golpe não é forçado: BattleAI_SetupAIData dá 100 a cada golpe e 0 ao
+ * OpponentHandleChooseMove com BATTLE_TYPE_ROAMER ou BATTLE_TYPE_FIRST_BATTLE, só quando o golpe não é forçado: BattleAI_SetupAIData dá 100 a cada golpe e 0 ao
  * que CheckMoveLimitations barra (e sorteia o simulatedRNG); BattleAI_DoAIProcessing roda AI_Roaming uma vez para cada golpe com PP
  * (o sem PP fica com moveConsidered 0 e não roda o script) até ele fugir; se não fugir, BattleAI_ChooseMoveOrAction sorteia entre
- * os de maior score, contando duas vezes o índice que vira o novo maior (como no FRLG). null = B_ACTION_RUN.
+ * os de maior score, contando duas vezes o índice que vira o novo maior (como no FRLG). O Emerald conta uma vez só e pula a posição
+ * sem golpe (ChooseMoveOrAction_Singles, pokeemerald battle_ai_script_commands.c:424). null = B_ACTION_RUN.
  */
-function roamerChoice(core: BattleCore, recorded: string | undefined): ChosenMove | null {
+function scriptedWildChoice(core: BattleCore, recorded: string | undefined): ChosenMove | null {
   const forced = forcedWildMove(core);
   if (forced) return forced;
   const scores = [0, 1, 2, 3].map((slot) => {
@@ -714,20 +775,29 @@ function roamerChoice(core: BattleCore, recorded: string | undefined): ChosenMov
   for (let slot = 0; slot < 4; slot++) {
     const entry = slots[slot];
     if (!entry?.move || entry.pp === 0) continue;
-    if (roamingFlees(core, recorded)) return null;
+    if (core.wildState.firstBattle ? firstBattleFlees(core) : roamingFlees(core, recorded)) return null;
   }
   let best = scores[0]!;
   const considered = [0];
+  const emerald = core.state.versionGroup === "emerald";
   for (let i = 1; i < 4; i++) {
+    if (emerald && !slots[i]) continue;
+    if (emerald && best === scores[i]) considered.push(i);
     if (best < scores[i]!) {
       best = scores[i]!;
       considered.length = 0;
       considered.push(i);
     }
-    if (best === scores[i]) considered.push(i);
+    if (!emerald && best === scores[i]) considered.push(i);
   }
   const slot = considered[core.random() % considered.length]!;
   return { slot, move: requireMove(core.data, battleMoves(core.data, core.state, "foe")[slot]!.move) };
+}
+
+/** AI_FirstBattle (pokeemerald battle_ai_scripts.s:3233): foge quando o Pokémon do jogador está com 20% do HP ou menos. */
+function firstBattleFlees(core: BattleCore): boolean {
+  const player = core.combatant("player");
+  return Math.trunc((100 * player.hp) / player.maxHp) <= 20;
 }
 
 /** AI_Roaming: foge, a não ser que esteja preso ou que a habilidade que a IA atribui ao jogador seja Shadow Tag ou Arena Trap (e ele não levite). */
@@ -750,9 +820,20 @@ function targetAbility(core: BattleCore, recorded: string | undefined): string |
   return core.random() % 2 ? first : second;
 }
 
-/** BattleStartClearSetData: safariCatchFactor e safariEscapeFactor saem da espécie (catchRate e safariZoneFleeRate * 100 / 1275). */
+const FLAVORS = ["spicy", "dry", "sweet", "bitter", "sour"] as const;
+
+/** PokeblockGetGain (pokeemerald pokeblock.c:1407): quanto a natureza gosta (positivo) ou não gosta (negativo) dos sabores. */
+export function pokeblockGain(nature: Nature, pokeblock: Pokeblock): number {
+  return FLAVORS.reduce((total, flavor) => total + pokeblock[flavor] * flavorRelation(nature, flavor), 0);
+}
+
+/** BattleStartClearSetData: safariCatchFactor e safariEscapeFactor saem da espécie (catchRate e safariZoneFleeRate * 100 / 1275); no Emerald a fuga começa sempre em 3 (battle_main.c:3116). */
 function safariState(data: BattleDataSource, wild: PokemonInstance, input: WildBattleInput): NonNullable<BattleState["safari"]> {
   const species = speciesOf(data, wild);
+  if (input.versionGroup === "emerald") {
+    const { balls, pokeblocks = [] } = input.safari!;
+    return { balls, catchFactor: safariCatchFactor(species.catchRate), escapeFactor: 3, rock: 0, bait: 0, goNear: 0, pokeblockThrows: 0, pokeblocks: structuredClone(pokeblocks) };
+  }
   const flee = Math.floor(((species.safariFleeRate?.[input.versionGroup] ?? 0) * 100) / 1275);
   return { balls: input.safari!.balls, catchFactor: safariCatchFactor(species.catchRate), escapeFactor: flee <= 1 ? 2 : flee, rock: 0, bait: 0 };
 }
@@ -790,6 +871,7 @@ function createState(data: BattleDataSource, input: WildBattleInput): BattleStat
     ...(input.safari ? { safari: safariState(data, wild, input) } : {}),
     ...(input.boxFull ? { boxFull: true as const } : {}),
     ...(input.roamer ? { roamer: true as const } : {}),
+    ...(input.firstBattle ? { firstBattle: true as const } : {}),
     ...(input.sighting ? { sighting: input.sighting } : {}),
     ...(input.raid ? { raid: { ...input.raid } } : {}),
     party,
