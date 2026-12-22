@@ -830,19 +830,29 @@ export async function scrapeOverworld(region: RegionId = "kanto"): Promise<Overw
     graphicsManifest.FOG_HORIZONTAL = { file: await writer.write("objects/fog_horizontal.png", rgba), width: 64, height: 64, frames: 1 };
   }
 
-  // os desenhos dos outros climas do Emerald (field_weather_effect.c) e o mato altíssimo da Rota 119 (LongGrass)
+  // os desenhos dos outros climas do Emerald (field_weather_effect.c) e o que cobre os pés no mato e nas fontes termais
   if (hoenn) {
-    const sheets: [key: string, png: string, palette: string | null, width: number, height: number][] = [
-      ["WEATHER_RAIN", "graphics/weather/rain.png", "graphics/weather/fog.pal", 16, 32],
-      ["WEATHER_ASH", "graphics/weather/ash.png", "graphics/weather/fog.pal", 64, 64],
-      ["WEATHER_BUBBLE", "graphics/weather/bubble.png", "graphics/weather/fog.pal", 8, 8],
-      ["WEATHER_SANDSTORM", "graphics/weather/sandstorm.png", null, 64, 64],
-      ["WEATHER_CLOUD", "graphics/weather/cloud.png", null, 64, 64],
-      ["LONG_GRASS", "graphics/field_effects/pics/long_grass.png", "graphics/field_effects/palettes/general_1.pal", 16, 16],
+    const weatherPalette = "graphics/weather/fog.pal";
+    const grassPalette = "graphics/field_effects/palettes/general_1.pal";
+    // cada quadro começa num tile do arquivo (ANIMCMD_FRAME) e pega os seguintes em ordem
+    const sheets: { key: string; png: string; palette: string | null; width: number; height: number; starts: number[] }[] = [
+      { key: "WEATHER_RAIN", png: "graphics/weather/rain.png", palette: weatherPalette, width: 16, height: 32, starts: [0, 8, 16, 24, 32, 40] },
+      { key: "WEATHER_ASH", png: "graphics/weather/ash.png", palette: weatherPalette, width: 64, height: 64, starts: [0, 64] },
+      { key: "WEATHER_BUBBLE", png: "graphics/weather/bubble.png", palette: weatherPalette, width: 8, height: 8, starts: [0, 1] },
+      { key: "WEATHER_SANDSTORM", png: "graphics/weather/sandstorm.png", palette: null, width: 64, height: 64, starts: [0] },
+      { key: "WEATHER_SANDSTORM_SWIRL", png: "graphics/weather/sandstorm.png", palette: null, width: 32, height: 32, starts: [64] },
+      { key: "LONG_GRASS", png: "graphics/field_effects/pics/long_grass.png", palette: grassPalette, width: 16, height: 16, starts: [] },
+      { key: "SHORT_GRASS", png: "graphics/field_effects/pics/short_grass.png", palette: grassPalette, width: 16, height: 16, starts: [] },
+      { key: "HOT_SPRINGS_WATER", png: "graphics/field_effects/pics/hot_springs_water.png", palette: grassPalette, width: 16, height: 16, starts: [] },
     ];
-    for (const [key, png, palette, width, height] of sheets) {
-      const image = decodeIndexedPng(await source.readBinary(png));
-      const colors = palette ? parseJascPalette(await source.read(palette))[0]! : image.palette;
+    for (const { key, png, palette, width, height, starts } of sheets) {
+      const picture = decodeIndexedPng(await source.readBinary(png));
+      const colors = palette ? parseJascPalette(await source.read(palette))[0]! : picture.palette;
+      const image: IndexedImage = starts.length ? { width: width * starts.length, height, indices: new Uint8Array(width * starts.length * height), palette: [] } : picture;
+      const tiles = sliceTiles(picture);
+      for (const [frame, start] of starts.entries()) {
+        for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) image.indices[y * image.width + frame * width + x] = tiles[start + (y >> 3) * (width / 8) + (x >> 3)]?.[(y & 7) * 8 + (x & 7)] ?? 0;
+      }
       const rgba: RgbaImage = { width: image.width, height: image.height, data: new Uint8Array(image.width * image.height * 4) };
       for (let i = 0; i < image.indices.length; i++) {
         const index = image.indices[i]! & 0xf;
@@ -850,8 +860,16 @@ export async function scrapeOverworld(region: RegionId = "kanto"): Promise<Overw
         const color = colors[index]!;
         rgba.data.set([color[0], color[1], color[2], 255], i * 4);
       }
-      graphicsManifest[key] = { file: await writer.write("objects/" + key.toLowerCase() + ".png", rgba), width, height, frames: Math.max(1, Math.floor(image.width / width) * Math.floor(image.height / height)) };
+      graphicsManifest[key] = { file: await writer.write("objects/" + key.toLowerCase() + ".png", rgba), width, height, frames: Math.floor(image.width / width) };
     }
+    // sDroughtWeatherColors[5]: a cor da seca de cada cor (4 bits por canal, DROUGHT_COLOR_INDEX), 4096 pixels
+    const drought = await source.readBinary("graphics/weather/drought/colors_5.bin");
+    const table: RgbaImage = { width: 64, height: 64, data: new Uint8Array(64 * 64 * 4) };
+    for (let i = 0; i < 0x1000; i++) {
+      const color = drought[i * 2]! | (drought[i * 2 + 1]! << 8);
+      table.data.set([(color & 0x1f) << 3, ((color >> 5) & 0x1f) << 3, ((color >> 10) & 0x1f) << 3, 255], i * 4);
+    }
+    graphicsManifest.WEATHER_DROUGHT = { file: await writer.write("objects/weather_drought.png", table), width: 64, height: 64, frames: 1 };
   }
 
   // OpenMuseumFossilPic: os fósseis do Museu de Pewter (64x64, a paleta vem no próprio PNG)
