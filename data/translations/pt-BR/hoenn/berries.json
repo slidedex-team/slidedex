@@ -1,0 +1,242 @@
+{
+  "BerryTree_Text_ItsSoftLoamySoil": {
+    "en": "It's soft, loamy soil.",
+    "pt": "É uma terra macia e fofa."
+  },
+  "BerryTree_Text_WantToPlant": {
+    "en": "It's soft, loamy soil.\\nWant to plant a BERRY?",
+    "pt": "É uma terra macia e fofa.\\nQuer plantar uma Berry?"
+  },
+  "BerryTree_Text_PlantedOneBerry": {
+    "en": "{PLAYER} planted one {STR_VAR_1} in\\nthe soft, loamy soil.",
+    "pt": "{PLAYER} plantou uma {STR_VAR_1} na\\nterra macia e fofa."
+  },
+  "BerryTree_Text_BerryGrowthStage1": {
+    "en": "One {STR_VAR_1} was planted here.",
+    "pt": "Uma {STR_VAR_1} foi plantada aqui."
+  },
+  "BerryTree_Text_BerryGrowthStage2": {
+    "en": "{STR_VAR_1} has sprouted.",
+    "pt": "A {STR_VAR_1} brotou."
+  },
+  "BerryTree_Text_BerryGrowthStage3": {
+    "en": "This {STR_VAR_1} plant is growing taller.",
+    "pt": "A planta de {STR_VAR_1} está crescendo."
+  },
+  "BerryTree_Text_BerryGrowthStage4": {
+    "en": "These {STR_VAR_1} flowers are blooming\\n{STR_VAR_2}.",
+    "pt": "As flores de {STR_VAR_1} estão\\ndesabrochando {STR_VAR_2}."
+  },
+  "BerryTree_Text_CareAdverbGreat": {
+    "en": "very beautifully",
+    "pt": "com muita beleza"
+  },
+  "BerryTree_Text_CareAdverbPoor": {
+    "en": "cutely",
+    "pt": "com uma certa graça"
+  },
+  "BerryTree_Text_CareAdverbGood": {
+    "en": "prettily",
+    "pt": "com beleza"
+  },
+  "BerryTree_Text_WantToPick": {
+    "en": "You found {STR_VAR_2} {STR_VAR_1}!\\pDo you want to pick the\\n{STR_VAR_1}?",
+    "pt": "Você achou {STR_VAR_2} {STR_VAR_1}!\\pQuer colher {STR_VAR_1}?"
+  },
+  "BerryTree_Text_PickedTheBerry": {
+    "en": "{PLAYER} picked the {STR_VAR_2} {STR_VAR_1}.",
+    "pt": "{PLAYER} colheu {STR_VAR_2} {STR_VAR_1}."
+  },
+  "BerryTree_Text_PutAwayBerry": {
+    "en": "{PLAYER} put away the {STR_VAR_1}\\nin the BAG's BERRIES POCKET.\\pThe soil returned to its soft and\\nloamy state.",
+    "pt": "{PLAYER} guardou {STR_VAR_1} no bolso de\\nBerries da Mochila.\\pA terra voltou a ficar macia e fofa."
+  },
+  "BerryTree_Text_BerryPocketFull": {
+    "en": "The BAG's BERRIES POCKET is full.\\pThe {STR_VAR_1} couldn't be taken.",
+    "pt": "O bolso de Berries da Mochila está\\ncheio.\\pNão deu para pegar {STR_VAR_1}."
+  },
+  "BerryTree_Text_BerryLeftUnpicked": {
+    "en": "{PLAYER} left the {STR_VAR_1}\\nunpicked.",
+    "pt": "{PLAYER} deixou {STR_VAR_1} no pé."
+  },
+  "BerryTree_Text_WantToWater": {
+    "en": "Want to water the {STR_VAR_1} with the\\nWAILMER PAIL?",
+    "pt": "Quer regar a {STR_VAR_1} com o Wailmer\\nPail?"
+  },
+  "BerryTree_Text_WateredTheBerry": {
+    "en": "{PLAYER} watered the {STR_VAR_1}.",
+    "pt": "{PLAYER} regou a {STR_VAR_1}."
+  },
+  "BerryTree_Text_PlantIsDelighted": {
+    "en": "The plant seems to be delighted.",
+    "pt": "A planta parece encantada."
+  },
+  "BerryTree_Text_ExclamationPoint": {
+    "en": "!",
+    "pt": "!"
+  },
+  "PetalburgCity_Gym_Text_GiveEnigmaBerry": {
+    "en": "DAD: Hi, {PLAYER}!\\pI just received a very rare BERRY.\\nI'd like you to have it.",
+    "pt": "Pai: Oi, {PLAYER}!\\pAcabei de receber uma Berry muito\\nrara.\\lQuero que você fique com ela."
+  },
+  "Route104_Text_PlantBerriesInSoilTakeThis": {
+    "en": "If you see BERRIES growing in loamy\\nsoil, feel free to take them.\\pBut make sure you plant a BERRY in the\\nsame spot. That's common courtesy.\\pHere, I'll share this with you.",
+    "pt": "Se vir Berries crescendo em terra\\nfofa, pode pegar à vontade.\\pMas não deixe de plantar uma Berry\\nno mesmo lugar. É questão de\\leducação.\\pTome, vou dividir esta com você."
+  },
+  "Route104_Text_TrainersOftenMakeMonHoldBerries": {
+    "en": "The way you look, you must be a\\nTRAINER, no?\\pTRAINERS often make POKéMON hold\\nBERRIES.\\pIt's up to you whether to grow BERRIES\\nor use them.",
+    "pt": "Pelo seu jeito, você deve treinar\\nPokémon, não?\\pOs Treinadores costumam fazer os\\nPokémon segurarem Berries.\\pCabe a você decidir se vai plantar\\nas Berries ou usar."
+  },
+  "Route111_Text_WateredPlantsEveryDayTakeBerry": {
+    "en": "I watered the plants every day.\\nThey grew lots of flowers.\\pAnd they gave me lots of BERRIES, too.\\pHere you go!\\nYou can have it!",
+    "pt": "Eu reguei as plantas todo dia.\\nElas deram um monte de flores.\\pE me deram um monte de Berries\\ntambém.\\pTome!\\nPode ficar!"
+  },
+  "Route111_Text_GoingToTryToMakeDifferentColorBerries": {
+    "en": "I'm going to try really hard and make\\nBERRIES in different colors.\\pI hope you try hard, too!",
+    "pt": "Vou me esforçar muito para fazer\\nBerries de cores diferentes.\\pEspero que você se esforce também!"
+  },
+  "Route111_Text_WhatColorBerriesToLookForToday": {
+    "en": "I wonder what color BERRIES I'll look\\nfor today?",
+    "pt": "De que cor serão as Berries que vou\\nprocurar hoje?"
+  },
+  "Route114_Text_LoveUsingBerryCrushShareBerry": {
+    "en": "I love using the BERRY CRUSH machine,\\nso I'm collecting BERRIES.\\pI'll share one with you, if you'd like.",
+    "pt": "Eu adoro usar a máquina de Berry\\nCrush, então estou juntando Berries.\\pSe quiser, divido uma com você."
+  },
+  "Route114_Text_TryBerryCrushWithFriends": {
+    "en": "You should try the BERRY CRUSH\\nmachine with your friends.",
+    "pt": "Você devia experimentar a máquina de\\nBerry Crush com os seus amigos."
+  },
+  "Route114_Text_FunToThinkAboutBerries": {
+    "en": "Which BERRY should be planted?\\nShould you use or hoard BERRIES?\\pIt's fun to think about.",
+    "pt": "Qual Berry plantar?\\nUsar as Berries ou guardar?\\pÉ divertido pensar nisso."
+  },
+  "Route120_Text_BerriesExpressionOfLoveIsntIt": {
+    "en": "BERRIES grow by soaking up sunlight.\\pWe help the BERRIES grow by watering\\nthem regularly.\\pIt's an expression of love, isn't it?",
+    "pt": "As Berries crescem absorvendo a luz\\ndo sol.\\pNós ajudamos as Berries a crescer\\nregando sempre.\\pÉ uma expressão de amor, não é?"
+  },
+  "Route120_Text_YesYouUnderstand": {
+    "en": "Yes, yes.\\nYou understand what I mean.\\pYou should take this.",
+    "pt": "Isso, isso.\\nVocê entende o que eu quero dizer.\\pFique com isto."
+  },
+  "Route120_Text_MakeYourOwnImpressions": {
+    "en": "Oh… But it is important to make your\\nown impressions, I guess…\\pYou can have this.",
+    "pt": "Ah… Mas acho que é importante cada\\num ter as suas próprias impressões…\\pPode ficar com isto."
+  },
+  "Route120_Text_BerryIsRareRaiseItWithCare": {
+    "en": "I think that BERRY is rare.\\nI hope you raise it with loving care.",
+    "pt": "Acho que essa Berry é rara.\\nEspero que você a cultive com muito\\lcarinho."
+  },
+  "Route120_Text_IllGetMoreBerriesFromBerryMaster": {
+    "en": "I'll get more BERRIES from\\nthe BERRY MASTER.",
+    "pt": "Vou buscar mais Berries com o Mestre\\ndas Berries."
+  },
+  "LilycoveCity_Text_BerrySuitsYou": {
+    "en": "When it gets right down to it…\\pThe same way suits suit me perfectly,\\na crisp breeze suits the sea.\\pAnd you, a BERRY suits you to a “T”…\\pWhy should that be so?",
+    "pt": "Pensando bem, no fim das contas…\\pAssim como o terno cai perfeitamente\\nem mim, a brisa fresca cai bem no\\lmar.\\pE em você, uma Berry cai como uma\\nluva…\\pPor que será?"
+  },
+  "LilycoveCity_Text_BecauseYoureTrainer": {
+    "en": "When it gets right down to it…\\pIt's because you're a TRAINER!",
+    "pt": "Pensando bem, no fim das contas…\\pÉ porque você é Treinador!"
+  },
+  "LilycoveCity_Text_PokeblocksSuitPokemon": {
+    "en": "When it gets right down to it…\\pThe way dignified simplicity suits me,\\n{POKEBLOCK}S perfectly suit POKéMON.",
+    "pt": "Pensando bem, no fim das contas…\\pAssim como a simplicidade digna\\ncombina comigo, os {POKEBLOCK}s combinam\\lperfeitamente com os Pokémon."
+  },
+  "Route123_BerryMastersHouse_Text_YoureDeservingOfBerry": {
+    "en": "You may call me the BERRY MASTER.\\pI dream of filling the world with\\nbeautiful flowers, so I raise BERRIES\\land hand them out to everyone.\\pYou're deserving of one!",
+    "pt": "Pode me chamar de Mestre das\\nBerries.\\pO meu sonho é encher o mundo de\\nflores bonitas, então cultivo\\lBerries e as distribuo para todo\\lmundo.\\pVocê merece uma!"
+  },
+  "Route123_BerryMastersHouse_Text_WhyBeStingyTakeAnother": {
+    "en": "Why be stingy?\\nTake another!",
+    "pt": "Por que ser pão-duro?\\nLeve mais uma!"
+  },
+  "Route123_BerryMastersHouse_Text_VisitPrettyPetalFlowerShop": {
+    "en": "Be sure to visit the PRETTY PETAL\\nflower shop near RUSTBORO.\\pLet flowers fill the world!",
+    "pt": "Não deixe de visitar a floricultura\\nPretty Petal, perto de Rustboro.\\pQue as flores encham o mundo!"
+  },
+  "Route123_BerryMastersHouse_Text_DoneForToday": {
+    "en": "I'm done for today.\\nCome again another day.\\pLet flowers fill the world!",
+    "pt": "Por hoje eu terminei.\\nVolte outro dia.\\pQue as flores encham o mundo!"
+  },
+  "Route123_BerryMastersHouse_Text_HeardAGoodSayingLately": {
+    "en": "The way my husband grows BERRIES,\\noh, he's the best in the world.\\pHe makes me proud, that he does.\\pIncidentally, child, have you heard\\na good saying lately?",
+    "pt": "O jeito como o meu marido cultiva\\nBerries, ah, ele é o melhor do\\lmundo.\\pEle me enche de orgulho, ah, se\\nenche.\\pAliás, criança, você ouviu algum\\ndito bom ultimamente?"
+  },
+  "Route123_BerryMastersHouse_Text_InspirationalTakeThis": {
+    "en": "Ah! What a remarkable saying!\\nInspirational, it is!\\pI want you to have this.",
+    "pt": "Ah! Que dito notável!\\nÉ inspirador, sim!\\pQuero que você fique com isto."
+  },
+  "Route123_BerryMastersHouse_Text_GoodSayingTakeThis": {
+    "en": "Oh! A good saying it is.\\nYou're quite remarkable.\\pI want you to have this.",
+    "pt": "Oh! É mesmo um bom dito.\\nVocê é notável.\\pQuero que você fique com isto."
+  },
+  "Route123_BerryMastersHouse_Text_JoyNeverGoesOutOfMyLife": {
+    "en": "Our four grandchildren should become\\nmore accomplished than my husband.\\pJoy never goes out of my life!",
+    "pt": "Os nossos quatro netos devem ficar\\nainda mais talentosos que o meu\\lmarido.\\pA alegria nunca sai da minha vida!"
+  },
+  "Route123_BerryMastersHouse_Text_Ah": {
+    "en": "Ah…",
+    "pt": "Ah…"
+  },
+  "Route104_PrettyPetalFlowerShop_Text_ThisIsPrettyPetalFlowerShop": {
+    "en": "Hello!\\pThis is the PRETTY PETAL flower shop.\\nSpreading flowers all over the world!",
+    "pt": "Olá!\\pEsta é a floricultura Pretty Petal.\\nEspalhando flores pelo mundo todo!"
+  },
+  "Route104_PrettyPetalFlowerShop_Text_LearnAboutBerries": {
+    "en": "{PLAYER}{KUN}, would you like to learn about\\nBERRIES?",
+    "pt": "{PLAYER}{KUN}, você quer aprender sobre as\\nBerries?"
+  },
+  "Route104_PrettyPetalFlowerShop_Text_IntroLearnAboutBerries": {
+    "en": "Your name is?\\p{PLAYER}{KUN}.\\nThat's a nice name.\\p{PLAYER}{KUN}, would you like to learn about\\nBERRIES?",
+    "pt": "Qual é o seu nome?\\p{PLAYER}{KUN}.\\nQue nome bonito.\\p{PLAYER}{KUN}, você quer aprender sobre as\\nBerries?"
+  },
+  "Route104_PrettyPetalFlowerShop_Text_BerriesExplanation": {
+    "en": "BERRIES grow on trees that thrive\\nonly in soft, loamy soil.\\pIf you take some BERRIES, be sure to\\nplant one in the loamy soil again.\\pA planted BERRY will soon sprout,\\ngrow into a plant, flower beautifully,\\lthen grow BERRIES again.\\pI want to see the whole wide world\\nfilled with beautiful flowers.\\lThat's my dream.\\pPlease help me, {PLAYER}{KUN}. Plant BERRIES\\nand bring more flowers into the world.",
+    "pt": "As Berries crescem em árvores que só\\nvingam em terra macia e fofa.\\pSe você pegar algumas Berries, não\\ndeixe de plantar outra na terra\\lfofa.\\pA Berry plantada logo brota, vira\\numa planta, floresce lindamente e dá\\lBerries de novo.\\pEu quero ver o mundo inteiro cheio\\nde flores bonitas.\\lEsse é o meu sonho.\\pPor favor, me ajude, {PLAYER}{KUN}. Plante\\nBerries e traga mais flores ao\\lmundo."
+  },
+  "Route104_PrettyPetalFlowerShop_Text_FlowersBringHappiness": {
+    "en": "Flowers bring so much happiness to\\npeople, don't they?",
+    "pt": "As flores trazem tanta felicidade às\\npessoas, não é?"
+  },
+  "Route104_PrettyPetalFlowerShop_Text_YouCanHaveThis": {
+    "en": "Hello!\\pThe more attention you give to flowers,\\nthe more beautifully they bloom.\\pYou'll like tending flowers. I'm sure\\nof it. You can have this.",
+    "pt": "Olá!\\pQuanto mais atenção você dá às\\nflores, mais bonitas elas ficam.\\pVocê vai gostar de cuidar das\\nflores. Tenho certeza. Pode ficar\\lcom isto."
+  },
+  "Route104_PrettyPetalFlowerShop_Text_WailmerPailExplanation": {
+    "en": "While BERRY plants are growing,\\nwater them with the WAILMER PAIL.\\pOh, another thing.\\pIf you don't pick BERRIES for a while,\\nthey'll drop off onto the ground.\\lBut they'll sprout again.\\pIsn't that awesome?\\nIt's like they have the will to live.",
+    "pt": "Enquanto as plantas de Berry\\nestiverem crescendo, regue-as com o\\lWailmer Pail.\\pAh, outra coisa.\\pSe você ficar um tempo sem colher as\\nBerries, elas caem no chão.\\lMas depois brotam de novo.\\pNão é incrível?\\nÉ como se tivessem vontade de viver."
+  },
+  "Route104_PrettyPetalFlowerShop_Text_ImGrowingFlowers": {
+    "en": "I'm trying to be like my big sisters.\\nI'm growing flowers, too!\\pHere you go!\\nIt's for you!",
+    "pt": "Estou tentando ser como as minhas\\nirmãs mais velhas.\\lTambém estou cultivando flores!\\pTome!\\nÉ para você!"
+  },
+  "Route104_PrettyPetalFlowerShop_Text_MachineMixesBerries": {
+    "en": "You can plant a BERRY and grow it big,\\nor you can make a POKéMON hold it.\\pBut now they have a machine that mixes\\nup different BERRIES and makes candies\\lfor POKéMON.\\pI want some candy, too.",
+    "pt": "Você pode plantar uma Berry e deixar\\ncrescer bastante, ou fazer um\\lPokémon segurá-la.\\pMas agora tem uma máquina que\\nmistura Berries diferentes e faz\\ldoces para os Pokémon.\\pEu também quero um docinho."
+  },
+  "SootopolisCity_Text_NameIsKiriHaveOneOfThese": {
+    "en": "Hi, what's your name?\\p… … …  … … …  … … …\\nOkay. That's nice!\\pMy name is KIRI.\\pMy mommy and daddy named me that so\\nI would grow healthy and warmhearted.\\lThat's what they wished.\\pYou can have one of these.",
+    "pt": "Oi, qual é o seu nome?\\p… … … … … … … … …\\nTá. Que legal!\\pO meu nome é Kiri.\\pA mamãe e o papai me deram esse nome\\npara eu crescer saudável e com um\\lbom coração.\\lFoi esse o desejo deles.\\pPode ficar com uma destas."
+  },
+  "SootopolisCity_Text_GiveYouThisBerryToo": {
+    "en": "KIRI will give you this BERRY, too!\\nI really like it lots!",
+    "pt": "A Kiri vai te dar esta Berry também!\\nEu gosto muito, muito dela!"
+  },
+  "SootopolisCity_Text_WhatKindOfWishInYourName": {
+    "en": "I wonder what kind of wish is included\\nin your name.",
+    "pt": "Que desejo será que tem no seu nome?"
+  },
+  "SootopolisCity_Text_LikeSeasonBornIn": {
+    "en": "Spring, summer, autumn, and winter.\\pIf you're born in springtime, do you like\\nthe spring, and if you're born in the\\lsummer, do you like the summer?",
+    "pt": "Primavera, verão, outono e inverno.\\pSe alguém nasce na primavera, gosta\\nda primavera? E, se nasce no verão,\\lgosta do verão?"
+  },
+  "SootopolisCity_Text_ThenILoveAutumn": {
+    "en": "Then KIRI was born in the autumn,\\nso I love the autumn!\\pWhich season do you like?",
+    "pt": "Então a Kiri nasceu no outono, por\\nisso eu amo o outono!\\pDe qual estação você gosta?"
+  },
+  "SootopolisCity_Text_OhDoesntMatter": {
+    "en": "Oh…\\nIt doesn't matter…\\pThere's so much that I want to know…",
+    "pt": "Ah…\\nNão importa…\\pTem tanta coisa que eu quero saber…"
+  }
+}
