@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
   ActionRowBuilder,
   ButtonBuilder,
@@ -9,6 +9,9 @@ import {
   type MessageActionRowComponentBuilder,
 } from "discord.js";
 import type { Container } from "../../core/container.js";
+import { playerQueue } from "../../core/playerQueue.js";
+import { atomic } from "../../db/atomic.js";
+import { withCampaignLocks } from "../../modules/campaign/lock.js";
 import { customId, defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
@@ -35,6 +38,8 @@ interface Side {
   name: string;
   offer?: number;
   ready: boolean;
+  /** As duas ofertas como estavam na tela em que ele confirmou (offerKey). */
+  saw?: string;
 }
 
 interface TradeSession {
@@ -48,6 +53,8 @@ interface TradeSession {
 }
 
 const sessions = new Map<string, TradeSession>();
+/** Um clique por vez em cada troca, dos dois lados. */
+const withTradeLock = playerQueue();
 
 // A troca fica também no banco (container.rooms): se o bot reiniciar no meio, os botões continuam valendo.
 async function loadTrade(container: Container, id: string): Promise<TradeSession | undefined> {
@@ -60,15 +67,15 @@ async function loadTrade(container: Container, id: string): Promise<TradeSession
   return session;
 }
 
-function saveTrade(container: Container, session: TradeSession): void {
+async function saveTrade(container: Container, session: TradeSession): Promise<void> {
   sessions.set(session.id, session);
   const { busy: _busy, ...data } = session;
-  void container.rooms?.save("trade", session.id, data, session.expiresAt).catch((error: unknown) => container.logger?.warn("Não consegui guardar a troca", error));
+  await container.rooms?.save("trade", session.id, data, session.expiresAt).catch((error: unknown) => container.logger?.warn("Não consegui guardar a troca", error));
 }
 
-function dropTrade(container: Container, id: string): void {
+async function dropTrade(container: Container, id: string): Promise<void> {
   sessions.delete(id);
-  void container.rooms?.delete("trade", id).catch(() => undefined);
+  await container.rooms?.delete("trade", id).catch(() => undefined);
 }
 
 const CHECK_TEXT: Record<Exclude<TradeCheck, "ok">, string> = {
@@ -122,11 +129,25 @@ function tradeMon(container: Container, owned: OwnedPokemon): TradeMon {
   return { species, name, level, gender, heldItem: heldItem ?? null, ...(icon ? { icon } : {}), moves: owned.data.moves.map((slot) => container.gameData.move(slot.move)?.displayName ?? slot.move) };
 }
 
+/**
+ * O que a tela mostra das duas ofertas, num código curto que vai no Confirmar: no jogo ninguém mexe na equipe com a troca
+ * na mesa (trade.c, CB_HANDLE_TRADE_CANCELED volta para a escolha), aqui dá. Se a oferta mudou, a confirmação não vale.
+ */
+function offerKey(session: TradeSession, parties: readonly OwnedPokemon[][]): string {
+  const offers = session.sides.map((side, index) => {
+    const owned = parties[index]!.find((member) => member.id === side.offer);
+    return owned && [owned.id, owned.data.species, owned.data.level, owned.data.heldItem, owned.data.nickname, owned.data.moves.map((slot) => slot.move)];
+  });
+  return createHash("sha1").update(JSON.stringify(offers)).digest("hex").slice(0, 8);
+}
+
+const partiesOf = (container: Container, session: TradeSession) => Promise.all(session.sides.map((side) => partyOf(container, side.userId)));
+
 async function boardCard(container: Container, session: TradeSession, notice?: string): Promise<V2Payload> {
   const card = new ContainerBuilder().setAccentColor(COLORS.brand);
   const files = [];
   const rows: ActionRowBuilder<MessageActionRowComponentBuilder>[] = [];
-  const parties = await Promise.all(session.sides.map((side) => partyOf(container, side.userId)));
+  const parties = await partiesOf(container, session);
   const both = session.sides.every((side, index) => parties[index]!.some((owned) => owned.id === side.offer));
   card.addTextDisplayComponents(text("## 🔁 Troca: " + session.sides[0].name + " e " + session.sides[1].name));
   // a tela do Trade Center: cada lado com a equipe; quem já escolheu mostra o Pokémon com os golpes
@@ -178,7 +199,7 @@ async function boardCard(container: Container, session: TradeSession, notice?: s
   if (notice) card.addTextDisplayComponents(text("-# " + notice));
   rows.push(
     row(
-      new ButtonBuilder().setCustomId(customId(PREFIX, session.id, "ok")).setLabel("Confirmar troca").setStyle(ButtonStyle.Success).setEmoji("🔁").setDisabled(!both),
+      new ButtonBuilder().setCustomId(customId(PREFIX, session.id, "ok", offerKey(session, parties))).setLabel("Confirmar troca").setStyle(ButtonStyle.Success).setEmoji("🔁").setDisabled(!both),
       new ButtonBuilder().setCustomId(customId(PREFIX, session.id, "cancel")).setLabel("Desistir da troca").setStyle(ButtonStyle.Secondary),
     ),
   );
@@ -218,16 +239,24 @@ async function blocker(container: Container, session: TradeSession): Promise<str
   return undefined;
 }
 
-async function execute(container: Container, session: TradeSession): Promise<V2Payload> {
+interface TradeResult {
+  sentA: OwnedPokemon;
+  sentB: OwnedPokemon;
+  toA: ReturnType<typeof receiveTraded>;
+  toB: ReturnType<typeof receiveTraded>;
+}
+
+/**
+ * A troca em si, na vez dos dois jogadores e dentro de atomic: os dois Pokémon, as cartas e o fim da sala valem juntos.
+ * Devolve o aviso se ela não pode sair.
+ */
+async function settleTrade(container: Container, session: TradeSession): Promise<TradeResult | string> {
   const [a, b] = session.sides;
   const partyA = await partyOf(container, a.userId);
   const partyB = await partyOf(container, b.userId);
   for (const [side, party, partner] of [[a, partyA, b], [b, partyB, a]] as const) {
     const check = canOffer(party, side.offer!, await tradeDex(container, side.userId, partner.userId));
-    if (check !== "ok") {
-      side.ready = false;
-      return boardCard(container, session, side.name + ": " + CHECK_TEXT[check]);
-    }
+    if (check !== "ok") return side.name + ": " + CHECK_TEXT[check];
   }
   const sentA = partyA.find((owned) => owned.id === a.offer)!;
   const sentB = partyB.find((owned) => owned.id === b.offer)!;
@@ -240,10 +269,7 @@ async function execute(container: Container, session: TradeSession): Promise<V2P
     { id: sentA.id, ownerId: a.userId, newIndex: await container.trainers.reserveIndex(b.userId), data: toB.pokemon },
     { id: sentB.id, ownerId: b.userId, newIndex: await container.trainers.reserveIndex(a.userId), data: toA.pokemon },
   );
-  if (!ok) {
-    a.ready = b.ready = false;
-    return boardCard(container, session, "Um dos Pokémon mudou de lugar antes da troca. Escolham de novo.");
-  }
+  if (!ok) return "Um dos Pokémon mudou de lugar antes da troca. Escolham de novo.";
   // a carta presa em quem foi trocado vai junto (trade_scene.c, GiveMailToMon2 com a gLinkPartnerMail)
   await moveMailWithTrade(container, a.userId, b.userId, sentA.id);
   await moveMailWithTrade(container, b.userId, a.userId, sentB.id);
@@ -251,7 +277,26 @@ async function execute(container: Container, session: TradeSession): Promise<V2P
     const trainer = await container.trainers.find(side.userId);
     if (trainer?.selectedPokemonId === sent.id) await container.trainers.select(side.userId, received.id);
   }
-  dropTrade(container, session.id);
+  await container.rooms?.delete("trade", session.id);
+  return { sentA, sentB, toA, toB };
+}
+
+/** Os dois confirmaram: faz a troca (ou devolve a mesa com o motivo de não ter saído) e monta a tela dela. */
+async function execute(container: Container, session: TradeSession): Promise<V2Payload> {
+  const [a, b] = session.sides;
+  const result = await withCampaignLocks([a.userId, b.userId], async () => {
+    const problem = await blocker(container, session);
+    if (problem) return problem;
+    const key = offerKey(session, await partiesOf(container, session));
+    if (session.sides.some((side) => side.saw !== key)) return OFFER_CHANGED;
+    return atomic(container, () => settleTrade(container, session));
+  });
+  if (typeof result === "string") {
+    a.ready = b.ready = false;
+    return boardCard(container, session, result);
+  }
+  const { sentA, sentB, toA, toB } = result;
+  sessions.delete(session.id);
   // GAME_STAT_POKEMON_TRADES (trade_scene.c:2606) só fora da Union Room; lá conta GAME_STAT_NUM_UNION_ROOM_BATTLES (union_room.c:1727)
   await incrementGameStat(container, [a.userId, b.userId], session.union ? "SLIDEDEX_STAT_UNION_ROOM" : "SLIDEDEX_STAT_POKEMON_TRADES");
   // trade_scene.c (FLAG_SET_SEEN e FLAG_SET_CAUGHT de quem chega) e Task_TradeEvolutionScene (o mesmo da espécie evoluída)
@@ -312,8 +357,20 @@ async function execute(container: Container, session: TradeSession): Promise<V2P
   return animated;
 }
 
+const TRADE_BUSY = "Espere um instante, a troca está sendo feita.";
+const OFFER_CHANGED = "⚠️ A oferta mudou depois da confirmação. Confiram de novo antes de confirmar.";
+
 async function handle(interaction: ComponentInteraction, args: string[], container: Container): Promise<void> {
   prune(container);
+  const [id = ""] = args;
+  if (sessions.get(id)?.busy) {
+    await interaction.reply(ephemeral(errorNotice(TRADE_BUSY)));
+    return;
+  }
+  await withTradeLock(id, () => handleTurn(interaction, args, container));
+}
+
+async function handleTurn(interaction: ComponentInteraction, args: string[], container: Container): Promise<void> {
   const [id, action, extra] = args;
   const session = await loadTrade(container, id ?? "");
   if (!session) {
@@ -325,23 +382,19 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
     await interaction.reply(ephemeral(errorNotice("Essa troca não é sua.")));
     return;
   }
-  if (session.busy) {
-    await interaction.reply(ephemeral(errorNotice("Espere um instante, a troca está sendo feita.")));
-    return;
-  }
   const me = session.sides[userIndex]!;
   session.expiresAt = Date.now() + TTL_MS;
   try {
     await handleAction(interaction, container, session, userIndex, me, action, extra);
   } finally {
-    if (sessions.get(session.id) === session) saveTrade(container, session);
+    if (sessions.get(session.id) === session) await saveTrade(container, session);
   }
 }
 
 async function handleAction(interaction: ComponentInteraction, container: Container, session: TradeSession, userIndex: number, me: Side, action: string | undefined, extra: string | undefined): Promise<void> {
   switch (action) {
     case "cancel":
-      dropTrade(container, session.id);
+      await dropTrade(container, session.id);
       await interaction.update({ ...closedCard("🔁 **" + me.name + "** cancelou a troca."), attachments: [] });
       return;
     case "accept": {
@@ -351,7 +404,7 @@ async function handleAction(interaction: ComponentInteraction, container: Contai
       }
       const problem = await blocker(container, session);
       if (problem) {
-        dropTrade(container, session.id);
+        await dropTrade(container, session.id);
         await interaction.update({ ...closedCard("🔁 A troca não pode começar: " + problem, COLORS.error), attachments: [] });
         return;
       }
@@ -382,23 +435,24 @@ async function handleAction(interaction: ComponentInteraction, container: Contai
         await interaction.reply(ephemeral(errorNotice("Os dois precisam escolher um Pokémon antes.")));
         return;
       }
+      const key = offerKey(session, await partiesOf(container, session));
+      // o Confirmar das mensagens de antes do código não o leva: vale a oferta de agora
+      if (extra !== undefined && extra !== key) {
+        for (const side of session.sides) side.ready = false;
+        await interaction.update({ ...(await boardCard(container, session, OFFER_CHANGED)), attachments: [] });
+        return;
+      }
       me.ready = true;
-      if (!session.sides.every((side) => side.ready)) {
-        await interaction.update({ ...(await boardCard(container, session)), attachments: [] });
+      me.saw = key;
+      const partner = session.sides[1 - userIndex]!;
+      const stale = partner.ready && partner.saw !== key;
+      if (stale) partner.ready = false;
+      if (!partner.ready) {
+        await interaction.update({ ...(await boardCard(container, session, stale ? OFFER_CHANGED : undefined)), attachments: [] });
         return;
       }
       // os dois confirmaram: daqui em diante outro clique (o Confirmar de novo) espera a troca acabar
       session.busy = true;
-      const problem = await blocker(container, session).catch((error: unknown) => {
-        session.busy = false;
-        throw error;
-      });
-      if (problem) {
-        session.busy = false;
-        for (const side of session.sides) side.ready = false;
-        await interaction.update({ ...(await boardCard(container, session, problem)), attachments: [] });
-        return;
-      }
       try {
         await interaction.deferUpdate();
         const payload = await execute(container, session);
@@ -454,9 +508,9 @@ export async function openTradeInvite(
   if (busy(sessions.values())) return { error: BUSY };
   if (options.seated) {
     session.accepted = true;
-    saveTrade(container, session);
+    await saveTrade(container, session);
     return { payload: await boardCard(container, session) };
   }
-  saveTrade(container, session);
+  await saveTrade(container, session);
   return { payload: inviteCard(session) };
 }

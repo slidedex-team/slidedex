@@ -1,6 +1,7 @@
 import { clockTurn } from "../../core/clockLease.js";
 import { ContainerBuilder, PermissionFlagsBits, type Client, type GuildMember, type Message, type SendableChannels } from "discord.js";
 import type { Container } from "../../core/container.js";
+import { atomic } from "../../db/atomic.js";
 import { applyFriendshipChange, MAX_FRIENDSHIP } from "../../domain/battle/friendship.js";
 import { cryptoRng } from "../../domain/pokemon/rng.js";
 import { CHAT_BOOST_MS, chatCount, type ChatPace } from "../campaign/chatBoost.js";
@@ -42,44 +43,42 @@ async function pay(container: Container, userId: string, reward: ChatReward): Pr
 /**
  * Os ovos e a amizade da equipe: os passos de ovo tiram ciclos (o ovo que chega a 0 choca no próximo passo no jogo) e o
  * primeiro da equipe ganha amizade, até o limite do dia. Fora durante a batalha (ela tem a própria cópia da equipe).
+ * Quem chama já está na vez do jogador (withCampaignLock).
  */
 async function partyEffects(container: Container, userId: string, day: ChatDay, weight: number, multiplier: number): Promise<{ eggReady: boolean; beloved: boolean }> {
-  return withCampaignLock(userId, async () => {
-    const none = { eggReady: false, beloved: false };
-    if (await container.battles.get(userId)) return none;
-    const party = await container.pokemon.party(userId);
-    const eggs = party.filter((owned) => owned.data.isEgg);
-    const hatched = hatchSteps(day.eggSteps, weight * multiplier * CHAT_EGG_STEPS, eggs.map((owned) => owned.data.friendship));
-    day.eggSteps = hatched.steps;
-    let eggReady = false;
-    for (const [index, owned] of eggs.entries()) {
-      const cycles = hatched.cycles[index]!;
-      if (cycles === owned.data.friendship) continue;
-      await container.pokemon.update(owned.id, { friendship: cycles });
-      if (cycles === 0) eggReady = true;
+  if (await container.battles.get(userId)) return { eggReady: false, beloved: false };
+  const party = await container.pokemon.party(userId);
+  const eggs = party.filter((owned) => owned.data.isEgg);
+  const hatched = hatchSteps(day.eggSteps, weight * multiplier * CHAT_EGG_STEPS, eggs.map((owned) => owned.data.friendship));
+  day.eggSteps = hatched.steps;
+  let eggReady = false;
+  for (const [index, owned] of eggs.entries()) {
+    const cycles = hatched.cycles[index]!;
+    if (cycles === owned.data.friendship) continue;
+    await container.pokemon.update(owned.id, { friendship: cycles });
+    if (cycles === 0) eggReady = true;
+  }
+  // o stepCounter quase dando a volta: o ovo pronto choca no próximo passo dado no jogo
+  if (eggReady) {
+    const row = await container.campaigns.get(userId);
+    if (row) {
+      const daycare = (row.state.eggDaycare ??= { mons: [], compatibility: 0, offspring: 0, counter: 0 });
+      daycare.counter = 254;
+      await container.campaigns.save(userId, row.state);
     }
-    // o stepCounter quase dando a volta: o ovo pronto choca no próximo passo dado no jogo
-    if (eggReady) {
-      const row = await container.campaigns.get(userId);
-      if (row) {
-        const daycare = (row.state.eggDaycare ??= { mons: [], compatibility: 0, offspring: 0, counter: 0 });
-        daycare.counter = 254;
-        await container.campaigns.save(userId, row.state);
-      }
-    }
-    const lead = party.find((owned) => !owned.data.isEgg);
-    const gain = friendshipGain(weight, multiplier, day.friendshipDay);
-    let beloved = false;
-    if (lead && gain > 0 && lead.data.friendship < MAX_FRIENDSHIP) {
-      const instance = { ...lead.data };
-      const before = instance.friendship;
-      applyFriendshipChange(container.gameData, instance, gain);
-      day.friendshipDay += gain;
-      await container.pokemon.update(lead.id, { friendship: instance.friendship });
-      beloved = before < FRIENDSHIP_EVOLVES && instance.friendship >= FRIENDSHIP_EVOLVES;
-    }
-    return { eggReady, beloved };
-  });
+  }
+  const lead = party.find((owned) => !owned.data.isEgg);
+  const gain = friendshipGain(weight, multiplier, day.friendshipDay);
+  let beloved = false;
+  if (lead && gain > 0 && lead.data.friendship < MAX_FRIENDSHIP) {
+    const instance = { ...lead.data };
+    const before = instance.friendship;
+    applyFriendshipChange(container.gameData, instance, gain);
+    day.friendshipDay += gain;
+    await container.pokemon.update(lead.id, { friendship: instance.friendship });
+    beloved = before < FRIENDSHIP_EVOLVES && instance.friendship >= FRIENDSHIP_EVOLVES;
+  }
+  return { eggReady, beloved };
 }
 
 /** O bot pode mandar cartão com imagem neste canal. */
@@ -163,19 +162,24 @@ export async function chatMessage(container: Container, message: Message<true>):
   if (isJourneyMoving(userId)) await hurryJourney(container, userId, weight * multiplier * CHAT_BOOST_MS);
   const chat = container.chat;
   if (!chat) return;
-  const { next, completed } = countDay(await chat.player(userId), now);
-  const effects = await partyEffects(container, userId, next, weight, multiplier);
-  await chat.savePlayer(userId, next);
-  await chat.addPoints(guildId, weekKey(now), userId, weight * multiplier, message.channelId);
+  // na vez do jogador e tudo junto: a meta do dia marcada como cumprida e o prêmio dela não se separam, e duas mensagens
+  // ao mesmo tempo (em dois servidores) não contam o mesmo dia duas vezes
+  const { completed, effects } = await withCampaignLock(userId, () =>
+    atomic(container, async () => {
+      const { next, completed } = countDay(await chat.player(userId), now);
+      const effects = await partyEffects(container, userId, next, weight, multiplier);
+      await chat.savePlayer(userId, next);
+      await chat.addPoints(guildId, weekKey(now), userId, weight * multiplier, message.channelId);
+      if (completed) await pay(container, userId, streakReward(next.streak));
+      return { completed, effects };
+    }),
+  );
   // o que a conversa deu vira reação na própria mensagem (sem cartão no chat): 🥚 ovo pronto, 💖 amizade, 🔥 meta do dia
   // (a sequência), 📋 missão, 🎉 todas as missões, 🏅 conquista. O detalhe fica no .conversa, .missoes e .conquistas.
   const reactions: string[] = [];
   if (effects.eggReady) reactions.push("🥚");
   if (effects.beloved) reactions.push("💖");
-  if (completed) {
-    await pay(container, userId, streakReward(next.streak));
-    reactions.push("🔥");
-  }
+  if (completed) reactions.push("🔥");
   for (const line of (await container.progress?.({ kind: "chat", userId, weight })) ?? []) reactions.push(...chatReactions(line));
   for (const emoji of new Set(reactions)) await message.react(emoji).catch(() => undefined);
 }
@@ -194,9 +198,13 @@ export async function payChatWeeks(client: Client, container: Container, now = D
   let paid = 0;
   for (const { guildId, week } of await chat.unpaid(weekKey(now))) {
     const winners = weekWinners(await chat.week(guildId, week));
-    if (!(await chat.markPaid(guildId, week, now))) continue;
-    if (!winners.length) continue;
-    for (const winner of winners) await pay(container, winner.userId, winner.prize);
+    // a semana marcada como paga e os prêmios valem juntos: se o bot cai no meio, a próxima hora paga todos
+    const mine = await atomic(container, async () => {
+      if (!(await chat.markPaid(guildId, week, now))) return false;
+      for (const winner of winners) await pay(container, winner.userId, winner.prize);
+      return true;
+    });
+    if (!mine || !winners.length) continue;
     paid++;
     const medals = ["🥇", "🥈", "🥉"];
     const card = new ContainerBuilder()

@@ -1,5 +1,6 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, type MessageActionRowComponentBuilder } from "discord.js";
 import type { Container } from "../../core/container.js";
+import { atomic } from "../../db/atomic.js";
 import { customId, defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import { openSession, PREFIX as PLAY_PREFIX, saveSession, withCampaignLock, type Session } from "../campaign/service.js";
 import { attachment, COLORS, ephemeral, errorNotice, gallery, text, v2, type V2Payload } from "../ui/v2.js";
@@ -140,8 +141,11 @@ async function receive(session: Session, kind: MysteryGiftKind, intro?: string):
   const prefix = intro ? intro + "\n" : "";
   if (next.kind === "nothing") return homeScreen(userId, prefix + MG_TEXT.nothing);
   if (next.kind === "already") return homeScreen(userId, prefix + (kind === "card" ? MG_TEXT.alreadyCard : MG_TEXT.alreadyNews));
-  await receiveGift(session, next.gift);
-  await saveSession(session);
+  // recebido e guardado no save juntos: senão o cartão contaria como recebido sem estar com o jogador
+  await atomic(container, async () => {
+    await receiveGift(session, next.gift);
+    await saveSession(session);
+  });
   const message = prefix + (kind === "card" ? MG_TEXT.cardReceived : MG_TEXT.newsReceived);
   return kind === "card" ? cardScreen(session, next.gift, message) : newsScreen(session, next.gift, message);
 }

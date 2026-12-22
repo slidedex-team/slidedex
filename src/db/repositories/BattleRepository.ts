@@ -19,6 +19,11 @@ export class BattleRepository {
       });
   }
 
+  /** A mensagem em que a batalha está, sem mexer no resto: a batalha pode já ter andado (ou acabado) quando ela chega. */
+  async setMessage(userId: string, message: { messageId: string | null; channelId?: string }): Promise<void> {
+    await this.db.update(battles).set(message).where(eq(battles.userId, userId));
+  }
+
   async delete(userId: string): Promise<void> {
     await this.db.delete(battles).where(eq(battles.userId, userId));
   }

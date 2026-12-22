@@ -2,6 +2,7 @@ import { clockTurn } from "../../core/clockLease.js";
 import { ContainerBuilder, MessageFlags, type Client, type Guild } from "discord.js";
 import { guildNames } from "../../commands/trainer/ranking.js";
 import type { Container } from "../../core/container.js";
+import { atomic } from "../../db/atomic.js";
 import type { Activity } from "../activity/activity.js";
 import { checkAchievements, payReward, rewardLabel } from "../missions/service.js";
 import type { ProgressEvent } from "../missions/rules.js";
@@ -50,16 +51,19 @@ export async function awardSeasons(client: Client, container: Container, now = D
     for (const guild of pending) {
       const names = await guildNames(guild, rows.map((row) => row.userId));
       const winners = seasonWinners(rows.filter((row) => names.has(row.userId)));
-      if (!(await seasons.markAwarded(guild.id, season, now))) continue;
-      if (!winners.length) continue;
+      // o pódio marcado como feito e os prêmios dele valem juntos: se o bot cai no meio, a próxima hora faz tudo
+      const prizes = await atomic(container, async () => {
+        if (!(await seasons.markAwarded(guild.id, season, now))) return undefined;
+        const paid = new Map<string, string>();
+        for (const winner of winners) if (await seasons.claimPlace(winner.userId, season, winner.place)) paid.set(winner.userId, await payReward(container, winner.userId, winner.prize));
+        return paid;
+      });
+      if (!prizes || !winners.length) continue;
       const lines: string[] = [];
       for (const winner of winners) {
-        const paid = await seasons.claimPlace(winner.userId, season, winner.place);
-        let note = "";
-        if (paid) {
-          note = await payReward(container, winner.userId, winner.prize);
-          await checkAchievements(container, winner.userId, now);
-        }
+        const note = prizes.get(winner.userId);
+        const paid = note !== undefined;
+        if (paid) await checkAchievements(container, winner.userId, now);
         lines.push(MEDALS[winner.place - 1] + " <@" + winner.userId + "> · " + winner.points.toLocaleString("pt-BR") + " pontos · " + (paid ? "ganhou " + rewardLabel(container, winner.prize) + note : "já levou o prêmio desta temporada em outro servidor"));
       }
       awarded++;

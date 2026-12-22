@@ -1,4 +1,5 @@
 import { and, desc, eq, isNull, lt, sql } from "drizzle-orm";
+import { afterCommit } from "../atomic.js";
 import type { Database } from "../client.js";
 import { seasonAwards, seasonPoints } from "../schema.js";
 
@@ -20,7 +21,7 @@ export class SeasonRepository {
       .insert(seasonPoints)
       .values({ userId, season, points })
       .onConflictDoUpdate({ target: [seasonPoints.userId, seasonPoints.season], set: { points: sql`${seasonPoints.points} + ${points}` } });
-    this.onPoints?.(userId);
+    afterCommit(() => this.onPoints?.(userId));
   }
 
   /** Os pontos de uma pessoa na temporada. */

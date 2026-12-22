@@ -1,4 +1,5 @@
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
+import { atomically } from "../atomic.js";
 import { selectRows, type Database } from "../client.js";
 import { jsonArray } from "../sql.js";
 import { trainers, type TrainerRow } from "../schema.js";
@@ -9,6 +10,11 @@ export const PLAY_GAP_MS = 5 * 60_000;
 
 export class TrainerRepository {
   constructor(private readonly db: Database) {}
+
+  /** Várias gravações (de qualquer repositório do mesmo banco) que só valem juntas: ver db/atomic.ts. */
+  atomic<T>(task: () => Promise<T>): Promise<T> {
+    return atomically(this.db, task);
+  }
 
   async find(userId: string): Promise<TrainerRow | undefined> {
     return this.db.query.trainers.findFirst({ where: eq(trainers.userId, userId) });

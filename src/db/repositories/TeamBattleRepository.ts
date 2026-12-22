@@ -37,6 +37,11 @@ export class TeamBattleRepository {
       });
   }
 
+  /** A mensagem da sala, sem mexer no resto: alguém pode ter ficado pronto (ou saído) antes de ela chegar. */
+  async setMessage(id: string, messageId: string): Promise<void> {
+    await this.db.update(teamBattles).set({ messageId }).where(eq(teamBattles.id, id));
+  }
+
   async delete(id: string): Promise<void> {
     await this.db.delete(teamBattles).where(eq(teamBattles.id, id));
   }

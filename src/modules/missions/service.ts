@@ -2,6 +2,8 @@ import { sql } from "drizzle-orm";
 import { rooms as roomsTable } from "../../db/schema.js";
 import { jsonArray } from "../../db/sql.js";
 import type { Container } from "../../core/container.js";
+import { playerQueue } from "../../core/playerQueue.js";
+import { atomic } from "../../db/atomic.js";
 import { TYPE_LABELS } from "../presentation/labels.js";
 import { monMention } from "../pokemon/monEmoji.js";
 import { dayKey, weekKey, type ChatReward } from "../chat/rules.js";
@@ -24,17 +26,8 @@ import {
 import { addSeasonPoints, seasonPointsOf } from "../season/service.js";
 import { botItemNote, giveBotItem } from "../items/bagSpace.js";
 
-const locks = new Map<string, Promise<unknown>>();
-
 /** Um acontecimento por vez por jogador (o fim da batalha e o chat não somam por cima um do outro). */
-function withLock<T>(userId: string, task: () => Promise<T>): Promise<T> {
-  const next = (locks.get(userId) ?? Promise.resolve()).catch(() => undefined).then(task);
-  locks.set(userId, next);
-  void next.finally(() => {
-    if (locks.get(userId) === next) locks.delete(userId);
-  }).catch(() => undefined);
-  return next;
-}
+const withLock = playerQueue();
 
 /** O Pokémon da semana (o mesmo para todo mundo). */
 export function weeklyFeatured(container: Container, now = Date.now()): number | undefined {
@@ -158,29 +151,33 @@ export async function recordProgress(container: Container, event: ProgressEvent,
   const { userId } = event;
   return withLock(userId, async () => {
     if (!(await container.trainers.find(userId))) return [];
-    const lines: string[] = [];
-    let missionsDone = 0;
-    const current = await currentMissions(container, userId, now);
-    for (const [label, group] of [["do dia", current.daily], ["da semana", current.weekly]] as const) {
-      const { next, completed, all } = applyProgress(group.missions, group.saved, event);
-      if (JSON.stringify(next) === JSON.stringify(group.saved)) continue;
-      await repo.save(userId, group.period, next);
-      for (const mission of completed) {
-        missionsDone++;
-        const note = await payReward(container, userId, mission.reward);
-        lines.push("📋 Missão " + label + " cumprida: " + missionLabel(container, mission) + ". Ganhou " + rewardLabel(container, mission.reward) + note + ".");
+    // a missão cumprida e o prêmio dela valem juntos: marcada como cumprida, ela não paga de novo
+    const { lines, missionsDone } = await atomic(container, async () => {
+      const lines: string[] = [];
+      let missionsDone = 0;
+      const current = await currentMissions(container, userId, now);
+      for (const [label, group] of [["do dia", current.daily], ["da semana", current.weekly]] as const) {
+        const { next, completed, all } = applyProgress(group.missions, group.saved, event);
+        if (JSON.stringify(next) === JSON.stringify(group.saved)) continue;
+        await repo.save(userId, group.period, next);
+        for (const mission of completed) {
+          missionsDone++;
+          const note = await payReward(container, userId, mission.reward);
+          lines.push("📋 Missão " + label + " cumprida: " + missionLabel(container, mission) + ". Ganhou " + rewardLabel(container, mission.reward) + note + ".");
+        }
+        if (all) {
+          const note = await payReward(container, userId, group.bonus);
+          lines.push("🎉 Todas as missões " + label + " cumpridas! Bônus: " + rewardLabel(container, group.bonus) + note + ".");
+        }
       }
-      if (all) {
-        const note = await payReward(container, userId, group.bonus);
-        lines.push("🎉 Todas as missões " + label + " cumpridas! Bônus: " + rewardLabel(container, group.bonus) + note + ".");
+      const step = lifetimeStep(event);
+      if (Object.keys(step).length) {
+        const total = await repo.get(userId, TOTAL_PERIOD);
+        for (const [key, value] of Object.entries(step)) total.progress[key] = (total.progress[key] ?? 0) + value;
+        await repo.save(userId, TOTAL_PERIOD, total);
       }
-    }
-    const step = lifetimeStep(event);
-    if (Object.keys(step).length) {
-      const total = await repo.get(userId, TOTAL_PERIOD);
-      for (const [key, value] of Object.entries(step)) total.progress[key] = (total.progress[key] ?? 0) + value;
-      await repo.save(userId, TOTAL_PERIOD, total);
-    }
+      return { lines, missionsDone };
+    });
     const fresh = await checkAchievements(container, userId, now);
     await addSeasonPoints(container, userId, seasonPointsOf(event, missionsDone, fresh.length), now);
     for (const entry of fresh) lines.push("🏅 Conquista desbloqueada: " + entry.emoji + " **" + entry.title + "** (" + entry.description.replace(/\.$/, "") + "). Use como título no `" + container.config.discord.prefix + "conquistas`.");

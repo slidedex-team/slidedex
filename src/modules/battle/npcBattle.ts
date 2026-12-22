@@ -1,5 +1,6 @@
 import { expMultiplier } from "../events/service.js";
 import type { Container } from "../../core/container.js";
+import { atomic } from "../../db/atomic.js";
 import type { BattleRow } from "../../db/schema.js";
 import { BattleError, NpcBattle, type TrainerBattleView, type TrainerTurnResult } from "../../domain/battle/index.js";
 import { adjustFriendship, isLeagueTrainerClass } from "../../domain/battle/friendship.js";
@@ -563,6 +564,17 @@ export async function npcAction(container: Container, row: BattleRow, command: N
 /** Fim: equipe e mochila de volta, prêmio na vitória, perda de dinheiro e Centro Pokémon na derrota. */
 export async function finalizeNpc(container: Container, row: BattleRow, battle: NpcBattle, log: string[]): Promise<string[]> {
   const meta = npcMeta(row.state);
+  // tudo junto, como no fim da batalha selvagem: se o bot cai no meio, o prêmio não é pago duas vezes nem se perde
+  const extra = await atomic(container, () => settleNpc(container, row, battle, meta));
+  const result = battle.npcResult;
+  if (result?.victory) extra.push(...((await container.progress?.({ kind: "trainer-win", userId: row.userId })) ?? []));
+  if (result && !result.drew && (!result.victory || NOTABLE_TRAINER.test(meta.trainerId))) {
+    container.activity?.({ kind: "trainer-battle", userId: row.userId, trainer: meta.name, victory: result.victory, ...(meta.tower ? { tower: true } : {}), ...(trainerEmojiName(meta.pic) ? { emoji: trainerEmojiName(meta.pic)! } : {}) });
+  }
+  return [...log, ...extra];
+}
+
+async function settleNpc(container: Container, row: BattleRow, battle: NpcBattle, meta: ReturnType<typeof npcMeta>): Promise<string[]> {
   const tv = battle.view();
   const party = battle.parties()[row.userId] ?? [];
   const levelsBefore = await Promise.all(row.partyIds.map(async (id) => (await container.pokemon.findById(id))?.data.level));
@@ -603,12 +615,8 @@ export async function finalizeNpc(container: Container, row: BattleRow, battle: 
     );
   }
   await container.battles.delete(row.userId);
-  if (result?.victory) extra.push(...((await container.progress?.({ kind: "trainer-win", userId: row.userId })) ?? []));
-  if (result && !result.drew && (!result.victory || NOTABLE_TRAINER.test(meta.trainerId))) {
-    container.activity?.({ kind: "trainer-battle", userId: row.userId, trainer: meta.name, victory: result.victory, ...(meta.tower ? { tower: true } : {}), ...(trainerEmojiName(meta.pic) ? { emoji: trainerEmojiName(meta.pic)! } : {}) });
-  }
   // B_OUTCOME_WON (1), B_OUTCOME_LOST (2) ou B_OUTCOME_DREW (3): o script da Trainer Tower decide pelo resultado
   const outcome = result?.victory ? 1 : result?.drew ? 3 : 2;
   await container.campaigns?.noteBattle(row.userId, { victory: Boolean(result?.victory), blackout: !result?.victory && !meta.early && !meta.tower, outcome, ...battleRng(row.state) });
-  return [...log, ...extra];
+  return extra;
 }

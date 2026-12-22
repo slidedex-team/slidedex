@@ -21,7 +21,8 @@ export interface TradeDex {
 /**
  * CanTradeSelectedMon (trade.c): o Pokémon tem que estar na equipe; sem a National Dex não sai Ovo nem Pokémon de fora
  * de Kanto (o FireRed testa o Ovo no lugar errado, então o Ovo cai no mesmo "não pode ser trocado"); se o outro lado
- * não tem a National Dex, ele não recebe Ovo nem Pokémon de fora de Kanto; e não pode ser o último que aguenta batalhar.
+ * não tem a National Dex, ele não recebe Ovo nem Pokémon de fora de Kanto; e não pode ser o último que aguenta batalhar (um Ovo não
+ * conta: isLiveMon, trade.c:2660).
  */
 export function canOffer(party: { id: number; data: PokemonInstance }[], id: number, dex: TradeDex = {}): TradeCheck {
   if (party.length < MIN_PARTY_TO_TRADE) return "party-too-small";
@@ -31,7 +32,7 @@ export function canOffer(party: { id: number; data: PokemonInstance }[], id: num
   if (dex.nationalDex === false && outsideKanto) return "cant-trade";
   if (dex.partnerNationalDex === false && offered.data.isEgg) return "egg-cant-trade";
   if (dex.partnerNationalDex === false && outsideKanto) return "cant-trade";
-  return party.some((member) => member.id !== id && (member.data.hp ?? 1) > 0) ? "ok" : "last-healthy";
+  return party.some((member) => member.id !== id && !member.data.isEgg && (member.data.hp ?? 1) > 0) ? "ok" : "last-healthy";
 }
 
 export interface ReceivedMon {

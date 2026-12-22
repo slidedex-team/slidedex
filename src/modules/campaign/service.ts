@@ -12,6 +12,7 @@ import {
   type MessageActionRowComponentBuilder,
 } from "discord.js";
 import type { Container } from "../../core/container.js";
+import { atomic } from "../../db/atomic.js";
 import { customId } from "../../core/interactions/types.js";
 import type { CampaignRow, TrainerRow } from "../../db/schema.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
@@ -251,10 +252,14 @@ export async function useRepel(container: Container, userId: string, item: strin
     if (!data || !row) return "O Prof. Oak avisa: não é hora de usar isso!";
     const state = row.state;
     if (Number(state.vars.VAR_REPEL_STEP_COUNT ?? 0) > 0) return "Mas o efeito de um Repel usado antes ainda continua.";
-    if (!(await container.bag.take(userId, item, 1))) return "Você não tem **" + data.displayName + "**.";
-    state.vars.VAR_REPEL_STEP_COUNT = data.holdEffectParam;
-    state.lastRepel = { item, steps: data.holdEffectParam };
-    await container.campaigns.save(userId, state);
+    const used = await atomic(container, async () => {
+      if (!(await container.bag.take(userId, item, 1))) return false;
+      state.vars.VAR_REPEL_STEP_COUNT = data.holdEffectParam;
+      state.lastRepel = { item, steps: data.holdEffectParam };
+      await container.campaigns.save(userId, state);
+      return true;
+    });
+    if (!used) return "Você não tem **" + data.displayName + "**.";
     return "Você usou **" + data.displayName + "**. Pokémon selvagens mais fracos que o primeiro da sua equipe vão fugir por " + data.holdEffectParam + " passos." + (state.options?.autoRepel ? " Quando acabar, outro é usado sozinho (Repel automático)." : "");
   });
 }
@@ -646,9 +651,19 @@ export async function openSession(container: Container, userId: string, playerNa
 }
 
 export async function saveSession(session: Session, message?: { channelId: string; messageId: string }): Promise<void> {
-  const moved = await collectPcInbox(session);
-  await session.container.campaigns.save(session.userId, session.state, message);
-  for (const [item, quantity] of moved) await session.container.bag.takePcInbox(session.userId, item, quantity);
+  const { container, userId, state } = session;
+  const before = { ...pcItems(state) };
+  try {
+    await atomic(container, async () => {
+      const moved = await collectPcInbox(session);
+      await container.campaigns.save(userId, state, message);
+      for (const [item, quantity] of moved) await container.bag.takePcInbox(userId, item, quantity);
+    });
+  } catch (error) {
+    // não gravou: o prêmio continua esperando no banco, e esta sessão não pode entrar com ele de novo
+    state.pcItems = before;
+    throw error;
+  }
 }
 
 /** Os prêmios do bot que não couberam na mochila entram no PC de itens (30 espaços, até 999); o que não couber espera. */

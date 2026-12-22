@@ -1,10 +1,11 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, StringSelectMenuBuilder, type MessageActionRowComponentBuilder } from "discord.js";
 import { randomBytes } from "node:crypto";
 import type { Container } from "../../core/container.js";
+import { atomic } from "../../db/atomic.js";
 import { customId } from "../../core/interactions/types.js";
 import type { MinigameKind, MinigameRecords } from "../campaign/state.js";
-import { withCampaignLock } from "../campaign/service.js";
-import { incrementGameStat } from "../campaign/gameStats.js";
+import { withCampaignLocks } from "../campaign/lock.js";
+import { incrementGameStat, lockedCampaign } from "../campaign/gameStats.js";
 import { giveBerryPowder, berryPowderOf } from "../campaign/script.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
@@ -86,15 +87,16 @@ const STORED_ROOM_MS = 30 * 60_000;
 type StoredRoom = Pick<MinigameRoom, "id" | "kind" | "guildId" | "channelId" | "messageId" | "players" | "status" | "createdAt">;
 
 export function persistRoom(container: Container, room: MinigameRoom, now = Date.now()): void {
+  void storeRoom(container, room, now).catch((error: unknown) => container.logger?.warn("Não consegui guardar a sala do minijogo", error));
+}
+
+async function storeRoom(container: Container, room: MinigameRoom, now: number): Promise<void> {
   const store = container.rooms;
   if (!store) return;
-  if (room.status === "over" || room.status === "closed") {
-    void store.delete("minigame", room.id).catch(() => undefined);
-    return;
-  }
+  if (room.status === "over" || room.status === "closed") return store.delete("minigame", room.id);
   const { id, kind, guildId, channelId, messageId, players, status, createdAt } = room;
   const data: StoredRoom = { id, kind, guildId, channelId, ...(messageId ? { messageId } : {}), players, status, createdAt };
-  void store.save("minigame", room.id, data, now + STORED_ROOM_MS).catch((error: unknown) => container.logger?.warn("Não consegui guardar a sala do minijogo", error));
+  await store.save("minigame", room.id, data, now + STORED_ROOM_MS);
 }
 
 /**
@@ -108,13 +110,18 @@ export async function restoreRooms(container: Container, now = Date.now()): Prom
     if (rooms.has(data.id) || data.players.some((player) => activeRoomOf(player.userId))) continue;
     const room: MinigameRoom = { ...data, players: data.players.map((player) => ({ ...player })), dirty: true, urgent: true, lastEdit: 0 };
     if (room.status === "countdown" || room.status === "playing") {
+      const berries = room.kind === "berry-crush" ? room.players.flatMap((player) => (player.berry ? [{ userId: player.userId, berry: player.berry }] : [])) : [];
       for (const player of room.players) {
-        if (room.kind === "berry-crush" && player.berry) await container.bag.add(player.userId, player.berry, 1);
         player.ready = false;
         delete player.berry;
       }
       room.status = "lobby";
       room.createdAt = now;
+      // a sala de volta na espera e as Berries devolvidas valem juntas: outro reinício aqui não devolve de novo
+      await atomic(container, async () => {
+        await storeRoom(container, room, now);
+        for (const { userId, berry } of berries) await container.bag.add(userId, berry, 1);
+      });
       room.notice = "⚠️ O bot reiniciou no meio da partida" + (room.kind === "berry-crush" ? " e as Berries voltaram para a mochila" : "") + ". Entrem de novo para recomeçar.";
     }
     rooms.set(room.id, room);
@@ -245,17 +252,41 @@ export function leave(room: MinigameRoom, userId: string): void {
 /** Todos prontos: o Berry Crush tira a Berry de cada um da mochila e começa a contagem. */
 export async function startIfReady(container: Container, room: MinigameRoom, now = Date.now()): Promise<void> {
   if (room.status !== "lobby" || room.players.some((player) => !player.ready)) return;
+  // a sala sai da espera antes de qualquer gravação: outro clique no mesmo instante não tira as Berries de novo
+  room.status = "countdown";
+  room.startsAt = now + COUNTDOWN_MS;
   if (room.kind === "berry-crush") {
-    const taken: RoomPlayer[] = [];
-    for (const player of room.players) {
-      if (await container.bag.take(player.userId, player.berry!, 1)) {
-        taken.push(player);
-        continue;
+    const berries = room.players.map((player) => ({ player, berry: player.berry! }));
+    const giveBack = async (taken: typeof berries) => {
+      for (const { player, berry } of taken) await container.bag.add(player.userId, berry, 1);
+    };
+    // as Berries saem junto com a sala guardada como começada: se o bot cai depois disso, restoreRooms devolve
+    const missing = await atomic(container, async () => {
+      for (const [index, { player, berry }] of berries.entries()) {
+        if (await container.bag.take(player.userId, berry, 1)) continue;
+        await giveBack(berries.slice(0, index));
+        return player;
       }
-      for (const back of taken) await container.bag.add(back.userId, back.berry!, 1);
-      player.ready = false;
-      delete player.berry;
-      room.notice = "**" + player.name + "** não tem mais essa Berry. Escolha outra.";
+      await storeRoom(container, room, now);
+      return undefined;
+    }).catch((error: unknown) => {
+      if (room.status === "countdown") room.status = "lobby";
+      throw error;
+    });
+    if (room.status !== "countdown") {
+      // alguém saiu enquanto as Berries eram tiradas: o jogo nem começou
+      await atomic(container, async () => {
+        await storeRoom(container, room, now);
+        if (!missing) await giveBack(berries);
+      });
+      return;
+    }
+    if (missing) {
+      room.status = "lobby";
+      delete room.startsAt;
+      missing.ready = false;
+      delete missing.berry;
+      room.notice = "**" + missing.name + "** não tem mais essa Berry. Escolha outra.";
       room.dirty = true;
       persistRoom(container, room, now);
       return;
@@ -263,8 +294,6 @@ export async function startIfReady(container: Container, room: MinigameRoom, now
     // ResetGame (berry_crush.c:2428): cada partida soma 1 em GAME_STAT_BERRY_CRUSH_POINTS (o BERRY CRUSH do cartão)
     await incrementGameStat(container, room.players.map((player) => player.userId), "SLIDEDEX_STAT_BERRY_CRUSH");
   }
-  room.status = "countdown";
-  room.startsAt = now + COUNTDOWN_MS;
   room.notice = undefined;
   room.dirty = true;
   room.urgent = true;
@@ -345,15 +374,14 @@ export function press(room: MinigameRoom, userId: string, verb: string, args: st
 // ---------------------------------------------------------------------------
 // Resultados: pó, recordes e prêmios na campanha de cada um
 
+/** Quem chama já está na vez de todos os jogadores e dentro de atomic. */
 async function updateCampaign(container: Container, userId: string, change: (records: MinigameRecords, state: Parameters<typeof giveBerryPowder>[0]) => void): Promise<void> {
-  await withCampaignLock(userId, async () => {
-    const row = await container.campaigns.get(userId);
-    if (!row) return;
-    const state = row.state;
-    state.minigames ??= {};
-    change(state.minigames, state);
-    await container.campaigns.save(userId, state);
-  });
+  const row = await lockedCampaign(container, userId);
+  if (!row) return;
+  const state = row.state;
+  state.minigames ??= {};
+  change(state.minigames, state);
+  await container.campaigns.save(userId, state);
 }
 
 function seconds(ms: number): string {
@@ -362,8 +390,26 @@ function seconds(ms: number): string {
   return (minutes ? minutes + " min " : "") + rest + " s";
 }
 
-/** Fim do jogo: grava o que cada um ganhou e monta as linhas da tela de resultados. */
+/**
+ * Fim do jogo: grava o que cada um ganhou e monta as linhas da tela de resultados. O prêmio de todos e o fim da sala
+ * valem juntos: se o bot cai no meio, ninguém fica com o pó e a Berry de volta.
+ */
 export async function applyResults(container: Container, room: MinigameRoom, random: () => number = Math.random): Promise<void> {
+  const userIds = room.players.map((player) => player.userId);
+  const lines = await withCampaignLocks(userIds, () =>
+    atomic(container, async () => {
+      await storeRoom(container, room, Date.now());
+      return grantResults(container, room, random);
+    }),
+  );
+  const game = room.crush ? "Berry Crush" : room.jump ? "Pokémon Jump" : "Dodrio Berry Picking";
+  container.activity?.({ kind: "minigame", game, userIds, summary: lines });
+  room.results = lines;
+  room.dirty = true;
+  room.urgent = true;
+}
+
+async function grantResults(container: Container, room: MinigameRoom, random: () => number): Promise<string[]> {
   const lines: string[] = [];
   if (room.crush) {
     const results = crush.crushResults(room.crush);
@@ -423,11 +469,7 @@ export async function applyResults(container: Container, room: MinigameRoom, ran
     if (full.length) lines.push("🎒 " + full.join(", ") + ": não dá para carregar mais!");
     else lines.push("-# Quem fizer mais pontos, com 3000 ou mais, ganha uma Berry.");
   }
-  const game = room.crush ? "Berry Crush" : room.jump ? "Pokémon Jump" : "Dodrio Berry Picking";
-  container.activity?.({ kind: "minigame", game, userIds: room.players.map((player) => player.userId), summary: lines });
-  room.results = lines;
-  room.dirty = true;
-  room.urgent = true;
+  return lines;
 }
 
 // ---------------------------------------------------------------------------

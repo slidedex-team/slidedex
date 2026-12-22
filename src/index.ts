@@ -9,6 +9,8 @@ import { loadConfig } from "./config/env.js";
 import { paths } from "./shared/paths.js";
 import { buildButtons, buildCommands } from "./commands/index.js";
 import { CommandRegistry } from "./core/commands/CommandRegistry.js";
+import { queuesIdle } from "./core/playerQueue.js";
+import { afterCommit } from "./db/atomic.js";
 import { closeDatabase, openDatabase } from "./db/client.js";
 import { BagRepository } from "./db/repositories/BagRepository.js";
 import { BattleRepository } from "./db/repositories/BattleRepository.js";
@@ -129,20 +131,22 @@ async function main() {
   let siteTournaments: ((list: SiteTournament[]) => void) | undefined;
   // o canal de avisos de cada servidor (o .adm canais avisos): o mesmo Acontecendo, em cartão agrupado
   let announce: AnnounceFeed | undefined;
-  container.activity = (event) => {
-    announce?.push(event);
-    // chocar e evoluir também contam para as missões e conquistas (sem linha para mostrar: elas aparecem no .missoes)
-    if (event.kind === "hatched" || event.kind === "evolved") void container.progress?.({ kind: event.kind, userId: event.userId });
-    // a insígnia, o Hall of Fame e a batalha entre jogadores somam na temporada (o resto soma junto com as missões)
-    recordSeasonActivity(container, event);
-    const forSite = siteEvent && siteFeedEvent(event);
-    if (forSite) siteEvent!(forSite);
-    if (!feed) return;
-    describeActivity(container, event, names).then(
-      (line) => feed.push(line),
-      (error: unknown) => logger.warn("Não consegui descrever a atividade " + event.kind, error),
-    );
-  };
+  // quem avisa pode estar no meio de uma transação: o aviso (e o que ele soma) só vale com ela gravada
+  container.activity = (event) =>
+    afterCommit(() => {
+      announce?.push(event);
+      // chocar e evoluir também contam para as missões e conquistas (sem linha para mostrar: elas aparecem no .missoes)
+      if (event.kind === "hatched" || event.kind === "evolved") void container.progress?.({ kind: event.kind, userId: event.userId });
+      // a insígnia, o Hall of Fame e a batalha entre jogadores somam na temporada (o resto soma junto com as missões)
+      recordSeasonActivity(container, event);
+      const forSite = siteEvent && siteFeedEvent(event);
+      if (forSite) siteEvent!(forSite);
+      if (!feed) return;
+      describeActivity(container, event, names).then(
+        (line) => feed.push(line),
+        (error: unknown) => logger.warn("Não consegui descrever a atividade " + event.kind, error),
+      );
+    });
 
   container.game.daycare = async (userId) => daycareIds((await container.campaigns.get(userId))?.state);
 
@@ -340,6 +344,9 @@ async function main() {
 
   const shutdown = async (signal: string) => {
     logger.info(`Recebi ${signal}, desligando...`);
+    // quem está no meio de uma ação (a troca, o fim da batalha, uma compra) termina de gravar antes de tudo parar
+    const unfinished = await queuesIdle(5_000);
+    if (unfinished) logger.warn(`Desligando com ${unfinished} ação(ões) de jogador ainda no meio.`);
     // GIFs ainda tocando viram a imagem parada antes de sair (senão ficariam tocando para sempre)
     const swapped = await flushSwaps();
     if (swapped) logger.info(`${swapped} animação(ões) trocada(s) pela imagem parada antes de desligar.`);
@@ -348,6 +355,8 @@ async function main() {
     // os relógios que pagam e anunciam passam na hora para a instância nova (no deploy)
     await container.clock?.release().catch(() => undefined);
     await client.destroy();
+    // o que chegou enquanto desligava também termina: o banco só fecha com as filas vazias
+    await queuesIdle(3_000);
     await closeDatabase(db).catch(() => undefined);
     process.exit(0);
   };

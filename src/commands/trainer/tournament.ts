@@ -76,7 +76,7 @@ export default defineCommand({
         const played = await playMatch(container, message.guildId, message.channelId, message.author.id, (userId) => nameIn(message, userId));
         if ("error" in played) return void (await reply(played.error, false));
         const sent = await message.reply({ ...lobbyCard(container, played.row), allowedMentions: { users: [played.opponent] } });
-        await container.teamBattles.save({ ...played.row, messageId: sent.id });
+        await container.teamBattles.setMessage(played.row.id, sent.id);
         return;
       }
       default: {

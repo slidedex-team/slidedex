@@ -2,7 +2,6 @@ import type { Container } from "../../core/container.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
 import { IN_BATTLE_MESSAGE, inBattle } from "../battle/BattleService.js";
 import type { CampaignState } from "../campaign/state.js";
-import { withCampaignLock } from "../campaign/service.js";
 import type { HeldChange } from "../items/heldItems.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
 import { addBagItem, bagFullCantTakeMessage } from "../items/bagSpace.js";
@@ -182,7 +181,7 @@ export async function giveMail(container: Container, state: CampaignState, owned
     } else await container.bag.add(userId, item, 1);
     return { ok: false, reason: bagFullCantTakeMessage(container.gameData, returned) };
   }
-  await container.pokemon.update(owned.id, { ...owned.data, heldItem: item });
+  await container.pokemon.update(owned.id, { heldItem: item });
   attachMail(state, owned.id, newMail(item, words, author, owned.data));
   return { ok: true, given: item, ...(returned ? { returned } : {}) };
 }
@@ -203,7 +202,7 @@ export async function takeMail(container: Container, state: CampaignState, owned
     (mailOf(state).box ??= []).push(mail ?? newMail(item, Array(MAIL_WORDS_COUNT).fill(""), "", owned.data));
   } else if (!(await addBagItem(container, owned.ownerId, item, 1))) return { ok: false, reason: bagFullCantTakeMessage(container.gameData, item) };
   detachMail(state, owned.id);
-  await container.pokemon.update(owned.id, { ...owned.data, heldItem: null });
+  await container.pokemon.update(owned.id, { heldItem: null });
   return { ok: true, message: to === "pc" ? MAIL_TEXT.sentToPc : MAIL_TEXT.taken };
 }
 
@@ -225,7 +224,7 @@ export async function mailboxToPokemon(container: Container, state: CampaignStat
   if (!mail) return { ok: false, reason: MAIL_TEXT.noMailHere };
   if (owned.data.isEgg) return { ok: false, reason: MAIL_TEXT.egg };
   if (owned.data.heldItem) return { ok: false, reason: MAIL_TEXT.holdingItem };
-  await container.pokemon.update(owned.id, { ...owned.data, heldItem: mail.item });
+  await container.pokemon.update(owned.id, { heldItem: mail.item });
   state.mail!.box!.splice(index, 1);
   attachMail(state, owned.id, mail);
   return { ok: true, message: MAIL_TEXT.transferred };
@@ -233,24 +232,20 @@ export async function mailboxToPokemon(container: Container, state: CampaignStat
 
 /**
  * A carta de quem foi trocado vai junto (trade_scene.c: ClearMailStruct da carta de quem saiu e GiveMailToMon2 com a
- * gLinkPartnerMail do outro lado). O Pokémon continua com o mesmo id, então a carta só muda de save.
+ * gLinkPartnerMail do outro lado). O Pokémon continua com o mesmo id, então a carta só muda de save. Quem chama já está
+ * na vez dos dois (withCampaignLocks).
  */
 export async function moveMailWithTrade(container: Container, fromUserId: string, toUserId: string, pokemonId: number): Promise<void> {
   const campaigns = container.campaigns;
   if (!campaigns) return;
-  const mail = await withCampaignLock(fromUserId, async () => {
-    const row = await campaigns.get(fromUserId);
-    const taken = row ? detachMail(row.state, pokemonId) : undefined;
-    if (row && taken) await campaigns.save(fromUserId, row.state);
-    return taken;
-  });
-  if (!mail) return;
-  await withCampaignLock(toUserId, async () => {
-    const row = await campaigns.get(toUserId);
-    if (!row) return;
-    attachMail(row.state, pokemonId, mail);
-    await campaigns.save(toUserId, row.state);
-  });
+  const from = await campaigns.get(fromUserId);
+  const mail = from ? detachMail(from.state, pokemonId) : undefined;
+  if (!from || !mail) return;
+  await campaigns.save(fromUserId, from.state);
+  const to = await campaigns.get(toUserId);
+  if (!to) return;
+  attachMail(to.state, pokemonId, mail);
+  await campaigns.save(toUserId, to.state);
 }
 
 /**

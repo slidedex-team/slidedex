@@ -85,7 +85,7 @@ export async function openChallenge(container: Container, source: Source, fromId
   try {
     const sent = await sendPublic(source, { ...lobbyCard(container, created.row), allowedMentions: { users: [toId] } });
     const row = { ...created.row, messageId: sent.id };
-    await container.teamBattles.save(row);
+    await container.teamBattles.setMessage(row.id, sent.id);
     return { row };
   } catch (error) {
     // sem a mensagem ninguém consegue clicar: a sala não pode prender os dois por 10 minutos

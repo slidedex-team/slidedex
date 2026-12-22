@@ -3,6 +3,8 @@ import { remember } from "../../core/boundedMap.js";
 import { expMultiplier, isOutbreakSpecies } from "../events/service.js";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, StringSelectMenuBuilder, type MessageActionRowComponentBuilder } from "discord.js";
 import type { Container } from "../../core/container.js";
+import { playerQueue } from "../../core/playerQueue.js";
+import { atomic } from "../../db/atomic.js";
 import { isRareWild } from "../activity/activity.js";
 import { customId } from "../../core/interactions/types.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
@@ -57,17 +59,7 @@ export type BattleMenu =
   /** Cmd_yesnoboxstoplearningmove: "Parar de aprender X?" antes de desistir do golpe novo. */
   | { kind: "stop-learn" };
 
-const locks = new Map<string, Promise<unknown>>();
-
-export function withBattleLock<T>(userId: string, task: () => Promise<T>): Promise<T> {
-  const previous = locks.get(userId) ?? Promise.resolve();
-  const next = previous.catch(() => undefined).then(task);
-  locks.set(userId, next);
-  void next.finally(() => {
-    if (locks.get(userId) === next) locks.delete(userId);
-  }).catch(() => undefined);
-  return next;
-}
+export const withBattleLock = playerQueue();
 
 function context(view: BattleView): TextContext {
   const species: Record<string, number> = Object.fromEntries(view.party.map((member) => [member.name, member.species]));
@@ -502,6 +494,30 @@ function roamerFoe(state: string): { foe?: { hp: number; status: PokemonInstance
 }
 
 async function finalize(container: Container, row: BattleRow, outcome: BattleOutcome, party: PokemonInstance[], consumed: Record<string, number>, log: string[], safari?: { balls: number }, finalState = row.state): Promise<string[]> {
+  // a equipe, a mochila, a captura, o dinheiro, o fim da batalha e o recado para o jogo valem juntos: se o bot cai no
+  // meio, a batalha continua de onde estava e nada foi gasto nem capturado duas vezes
+  const extra = await atomic(container, () => settleWild(container, row, outcome, party, consumed, safari, finalState));
+  if (outcome.type === "caught") container.activity?.({ kind: "caught", userId: row.userId, pokemon: outcome.pokemon });
+  // missões e conquistas: capturar e derrotar selvagens
+  if (outcome.type === "caught") extra.push(...((await container.progress?.({ kind: "caught", userId: row.userId, species: outcome.pokemon.species, types: container.gameData.species(outcome.pokemon.species)?.types ?? [], ...(outcome.pokemon.shiny ? { shiny: true } : {}), ...(isOutbreakSpecies(container, outcome.pokemon.species) ? { outbreak: true } : {}) })) ?? []));
+  if (outcome.type === "foe-fainted") extra.push(...((await container.progress?.({ kind: "wild-defeated", userId: row.userId })) ?? []));
+  const foe = (JSON.parse(finalState) as { wild?: PokemonInstance }).wild;
+  if (foe && outcome.type === "blackout") container.activity?.({ kind: "blackout", userId: row.userId, foe });
+  const end = outcome.type === "foe-fainted" ? "fainted" : outcome.type === "foe-fled" ? "foe-fled" : outcome.type === "fled" || outcome.type === "no-safari-balls" ? "fled" : undefined;
+  if (foe && end && isRareWild(foe)) container.activity?.({ kind: "rare-wild", userId: row.userId, pokemon: foe, end });
+  // a aparição do servidor: o HP e o status com que ele saiu voltam para ela (capturado ou derrotado, ela acaba)
+  const sighting = (JSON.parse(finalState) as { sighting?: string }).sighting;
+  if (sighting) extra.push(...(await settleSightingBattle(container, sighting, row.userId, outcomeCode(outcome), foe ? { hp: foe.hp ?? 0, status: foe.status, sleepTurns: foe.sleepTurns ?? null } : undefined).catch(() => [])));
+  return [...log, ...extra];
+}
+
+/** B_OUTCOME_*: o script (dowildbattle) pergunta como a batalha acabou com GetBattleOutcome. */
+function outcomeCode(outcome: BattleOutcome): number {
+  return outcome.type === "caught" ? 7 : outcome.type === "blackout" ? 2 : outcome.type === "foe-fainted" ? 1 : outcome.type === "foe-fled" ? 6 : outcome.type === "no-safari-balls" ? 8 : 4;
+}
+
+/** O que o fim da batalha selvagem grava (dentro de atomic); devolve as linhas para o jogador. */
+async function settleWild(container: Container, row: BattleRow, outcome: BattleOutcome, party: PokemonInstance[], consumed: Record<string, number>, safari: { balls: number } | undefined, finalState: string): Promise<string[]> {
   const extra: string[] = [];
   let caught: number | undefined;
   const levelsBefore = await Promise.all(row.partyIds.map(async (id) => (await container.pokemon.findById(id))?.data.level));
@@ -518,16 +534,12 @@ async function finalize(container: Container, row: BattleRow, outcome: BattleOut
     // HandleSetPokedexFlag(FLAG_SET_CAUGHT, personality) da captura (battle_script_commands.c:9657)
     await container.pokedex?.markCaught(row.userId, [{ species: outcome.pokemon.species, personality: outcome.pokemon.personality }]);
     caught = owned.id;
-    container.activity?.({ kind: "caught", userId: row.userId, pokemon: outcome.pokemon });
     const name = container.gameData.species(outcome.pokemon.species)?.displayName ?? "";
     if (newEntry) extra.push(`Os dados de ${monMention(container, outcome.pokemon.species, name)} foram registrados na Pokédex.`);
     if (location === "party") extra.push(`-# 📥 ${monMention(container, outcome.pokemon.species, name)} entrou na sua equipe (#${owned.index}).`);
     else extra.push(`${monMention(container, outcome.pokemon.species, name)} foi transferido para o PC de alguém.`, `-# 📥 #${owned.index} no PC.`);
   }
   if (outcome.type === "foe-fainted" && outcome.money) await container.trainers.earn(row.userId, outcome.money);
-  // missões e conquistas: capturar e derrotar selvagens
-  if (outcome.type === "caught") extra.push(...((await container.progress?.({ kind: "caught", userId: row.userId, species: outcome.pokemon.species, types: container.gameData.species(outcome.pokemon.species)?.types ?? [], ...(outcome.pokemon.shiny ? { shiny: true } : {}), ...(isOutbreakSpecies(container, outcome.pokemon.species) ? { outbreak: true } : {}) })) ?? []));
-  if (outcome.type === "foe-fainted") extra.push(...((await container.progress?.({ kind: "wild-defeated", userId: row.userId })) ?? []));
   if (outcome.type === "blackout") {
     const trainer = await container.trainers.find(row.userId);
     const money = trainer?.money ?? 0;
@@ -543,17 +555,8 @@ async function finalize(container: Container, row: BattleRow, outcome: BattleOut
     );
   }
   await container.battles.delete(row.userId);
-  const foe = (JSON.parse(finalState) as { wild?: PokemonInstance }).wild;
-  if (foe && outcome.type === "blackout") container.activity?.({ kind: "blackout", userId: row.userId, foe });
-  const end = outcome.type === "foe-fainted" ? "fainted" : outcome.type === "foe-fled" ? "foe-fled" : outcome.type === "fled" || outcome.type === "no-safari-balls" ? "fled" : undefined;
-  if (foe && end && isRareWild(foe)) container.activity?.({ kind: "rare-wild", userId: row.userId, pokemon: foe, end });
-  // B_OUTCOME_*: o script (dowildbattle) pergunta como a batalha acabou com GetBattleOutcome
-  const code = outcome.type === "caught" ? 7 : outcome.type === "blackout" ? 2 : outcome.type === "foe-fainted" ? 1 : outcome.type === "foe-fled" ? 6 : outcome.type === "no-safari-balls" ? 8 : 4;
-  // a aparição do servidor: o HP e o status com que ele saiu voltam para ela (capturado ou derrotado, ela acaba)
-  const sighting = (JSON.parse(finalState) as { sighting?: string }).sighting;
-  if (sighting) extra.push(...(await settleSightingBattle(container, sighting, row.userId, code, foe ? { hp: foe.hp ?? 0, status: foe.status, sleepTurns: foe.sleepTurns ?? null } : undefined).catch(() => [])));
-  await container.campaigns?.noteBattle(row.userId, { victory: outcome.type !== "blackout", blackout: outcome.type === "blackout", outcome: code, ...(caught !== undefined ? { caught } : {}), ...(safari ? { safariBalls: safari.balls } : {}), ...battleRng(finalState), ...roamerFoe(finalState) });
-  return [...log, ...extra];
+  await container.campaigns?.noteBattle(row.userId, { victory: outcome.type !== "blackout", blackout: outcome.type === "blackout", outcome: outcomeCode(outcome), ...(caught !== undefined ? { caught } : {}), ...(safari ? { safariBalls: safari.balls } : {}), ...battleRng(finalState), ...roamerFoe(finalState) });
+  return extra;
 }
 
 export async function expireIfIdle(container: Container, userId: string, now = Date.now()): Promise<boolean> {

@@ -2,6 +2,7 @@ import { shinyRolls } from "../../modules/events/service.js";
 import { ActionRowBuilder, MessageFlags, ModalBuilder, PermissionFlagsBits, TextDisplayBuilder, TextInputBuilder, TextInputStyle, type ButtonInteraction, type Client, type Guild, type Message, type ModalSubmitInteraction, type StringSelectMenuInteraction } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
 import type { Container } from "../../core/container.js";
+import { atomic } from "../../db/atomic.js";
 import { customId, defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import { busyOf } from "../../core/interactions/busy.js";
 import { createWildMon } from "../../modules/campaign/wildMon.js";
@@ -63,6 +64,19 @@ const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
 
 type Respond = (payload: V2Payload) => Promise<unknown>;
 
+/**
+ * Um passo do jogo (o script, a loja, o PC) e o save dele valem juntos: se o bot cai no meio, o item, o ovo ou o dinheiro
+ * do passo não fica sem o save, que o daria de novo. Nada de Discord dentro do task. Com um encontro, o save é o do
+ * começo da batalha (startWild): antes dela, o selvagem ainda está na chegada guardada.
+ */
+function kept<T>(session: Session, task: () => Promise<T>): Promise<T> {
+  return atomic(session.container, async () => {
+    const result = await task();
+    if (!(result as { encounter?: unknown } | undefined)?.encounter) await saveSession(session);
+    return result;
+  });
+}
+
 /** A caminhada terminou: aplica a chegada (cena, porta, encontro). */
 /**
  * Union Room: o convite de troca ou de batalha para o outro jogador da sala vai logo abaixo da tela, no tópico de jogo de
@@ -106,7 +120,7 @@ async function unionAction(session: Session, interaction: ComponentInteraction, 
     container.logger?.warn("Sala de batalha da Union Room falhou", error);
     return undefined;
   });
-  if (sent) await container.teamBattles.save({ ...created.row, messageId: sent.id });
+  if (sent) await container.teamBattles.setMessage(created.row.id, sent.id);
 }
 
 /**
@@ -217,7 +231,7 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   session.state.battleResult = undefined;
   await saveSession(session);
   const sent = (await respond(started.payload)) as { id?: string } | undefined;
-  await container.battles.save({ ...started.row, messageId: sent?.id ?? null });
+  await container.battles.setMessage(userId, { messageId: sent?.id ?? null });
   scheduleStillSwap(userId, started.payload, (still) => respond(still));
   return true;
 }
@@ -233,7 +247,7 @@ async function startTrainer(session: Session, interaction: { channelId: string; 
   const trainer = cat.trainer("firered-leafgreen", pause.trainer);
   if (!trainer) {
     container.logger?.warn("Treinador da campanha não encontrado: " + pause.trainer);
-    await resumeScript(session.host);
+    await kept(session, () => resumeScript(session.host));
     return undefined;
   }
   const started = await startNpcBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, versionGroup: "firered-leafgreen", trainer, early: pause.early, battleStyle: state.options?.battleStyle ?? "shift", field: battleField(session.host.world, state), location: currentMapsec(session.host.world, state.map), ...seedOf(session) });
@@ -244,7 +258,7 @@ async function startTrainer(session: Session, interaction: { channelId: string; 
   const { view, npc } = currentBattleView(container, started.row);
   const payload = await battleCard(container, userId, view, started.row.log, await cardOptions(container, userId, started.row.state, view, npc));
   const sent = (await respond(payload)) as { id?: string } | undefined;
-  await container.battles.save({ ...started.row, messageId: sent?.id ?? null });
+  await container.battles.setMessage(userId, { messageId: sent?.id ?? null });
   scheduleStillSwap(userId, payload, (still) => respond(still));
   return undefined;
 }
@@ -259,7 +273,7 @@ async function startEReader(session: Session, interaction: { channelId: string; 
   if ("error" in started) {
     // sem batalha: conta como empate e o script segue (a velha comenta e o jogador sobe)
     state.vars.SLIDEDEX_BATTLE_OUTCOME = 3;
-    await resumeScript(session.host);
+    await kept(session, () => resumeScript(session.host));
     return started.error;
   }
   state.battle = { kind: "trainer", early: false };
@@ -268,7 +282,7 @@ async function startEReader(session: Session, interaction: { channelId: string; 
   const { view, npc } = currentBattleView(container, started.row);
   const payload = await battleCard(container, userId, view, started.row.log, await cardOptions(container, userId, started.row.state, view, npc));
   const sent = (await respond(payload)) as { id?: string } | undefined;
-  await container.battles.save({ ...started.row, messageId: sent?.id ?? null });
+  await container.battles.setMessage(userId, { messageId: sent?.id ?? null });
   scheduleStillSwap(userId, payload, (still) => respond(still));
   return undefined;
 }
@@ -280,7 +294,7 @@ async function startTower(session: Session, interaction: { channelId: string; gu
   const battle = towerBattle(state, Math.max(0, ...levels));
   if (!battle) {
     container.logger?.warn("Trainer Tower: andar sem treinadores em " + state.map);
-    await resumeScript(session.host);
+    await kept(session, () => resumeScript(session.host));
     return undefined;
   }
   const started = await startTowerBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, battle, battleStyle: state.options?.battleStyle ?? "shift", ...seedOf(session) });
@@ -291,7 +305,7 @@ async function startTower(session: Session, interaction: { channelId: string; gu
   const { view, npc } = currentBattleView(container, started.row);
   const payload = await battleCard(container, userId, view, started.row.log, await cardOptions(container, userId, started.row.state, view, npc));
   const sent = (await respond(payload)) as { id?: string } | undefined;
-  await container.battles.save({ ...started.row, messageId: sent?.id ?? null });
+  await container.battles.setMessage(userId, { messageId: sent?.id ?? null });
   scheduleStillSwap(userId, payload, (still) => respond(still));
   return undefined;
 }
@@ -323,7 +337,12 @@ async function present(session: Session, interaction: ComponentInteraction | Mod
     await interaction.showModal(nicknameModal(session.userId));
     return;
   }
-  if (!interaction.deferred && !interaction.replied) await interaction.deferUpdate();
+  if (!interaction.deferred && !interaction.replied) {
+    // o que a ação já mudou na mochila, no dinheiro e na equipe está no banco: o save vai antes de falar com o Discord,
+    // que pode recusar o clique (vencido) ou demorar
+    await saveSession(session);
+    await interaction.deferUpdate();
+  }
   const respond: Respond = (payload) => interaction.editReply({ ...payload, attachments: [] });
   if (idle && pause?.kind === "battle") {
     const error = await startTrainer(session, { channelId: interaction.channelId!, guildId: interaction.guildId }, respond);
@@ -353,7 +372,7 @@ function scheduleArrival(session: Session, interaction: ComponentInteraction, un
       const fresh = await openSession(container, userId, playerName, interaction.guildId, interaction.guild);
       if ("error" in fresh || !fresh.state.travel || fresh.state.travel.until !== until) return;
       // a tela da caminhada já tem a ampulheta: a chegada só troca pela tela do destino, na hora marcada
-      const arrived = await finishTravel(fresh);
+      const arrived = await kept(fresh, () => finishTravel(fresh));
       const respond: Respond = async (payload) => {
         const wait = until - EDIT_LATENCY_MS - Date.now();
         if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
@@ -408,7 +427,7 @@ async function handleField(session: Session, interaction: StringSelectMenuIntera
   // SetUsedFieldMoveQuestLogEvent: o golpe é gravado ao ser escolhido, antes do efeito (o Fly, ao escolher o destino)
   const move = key.slice(2) as FieldMove;
   if (QUEST_LOG_FIELD_MOVES.has(move)) await noteQuestLogFieldMove(session, move);
-  const used = await useFieldAction(session.host, key, rngOf(session));
+  const used = await kept(session, () => useFieldAction(session.host, key, rngOf(session)));
   if (used.fly) return present(session, interaction, { fly: true });
   if (used.encounter) {
     await interaction.deferUpdate();
@@ -460,7 +479,7 @@ async function walkRoute(session: Session, interaction: ComponentInteraction, ro
   await saveFieldParty(session, field, rngOf(session));
   const map = session.host.world.maps[session.state.map]!;
   if (walked.steps === 0) {
-    const result = await arrive(session.host, walked.arrival);
+    const result = await kept(session, () => arrive(session.host, walked.arrival));
     // pescando dali mesmo: o Pokémon fisgado vem na hora (depois da fala de que fisgou)
     if (result.encounter) {
       session.state.frames = [];
@@ -541,7 +560,7 @@ async function handleAfterBattle(session: Session, interaction: ComponentInterac
     await interaction.editReply({ ...(await startBattleEvolution(container, userId, evolution.owned, evolution.evolution)), attachments: [] });
     return;
   }
-  await settleBattle(session);
+  await kept(session, () => settleBattle(session));
   const resumed = await resumeJourney(session, interaction);
   const notice = [before, resumed].filter(Boolean).join("\n");
   await present(session, interaction, notice ? { notice } : {});
@@ -569,13 +588,13 @@ async function quickFlee(session: Session, interaction: ComponentInteraction): P
   const { container, userId } = session;
   if (!interaction.deferred && !interaction.replied) await interaction.deferUpdate();
   void busyOf(interaction)?.now();
-  const arrived = await finishTravel(session);
+  const arrived = await kept(session, () => finishTravel(session));
   if (!arrived.encounter || !(await startWild(session, interaction, arrived.encounter, async () => undefined))) return present(session, interaction, arrived.notice ? { notice: arrived.notice } : {});
   const payload = await withBattleLock(userId, () => battleAction(container, userId, { kind: "run" }));
   const row = await container.battles.get(userId);
   if (row && payload) {
     const sent = await interaction.editReply({ ...payload, attachments: [] });
-    await container.battles.save({ ...row, messageId: sent.id });
+    await container.battles.setMessage(userId, { messageId: sent.id });
     scheduleStillSwap(userId, payload, (still) => interaction.editReply(still));
     return;
   }
@@ -662,7 +681,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         return;
       }
       if (action === "hflee" && state.travel.hold && state.travel.arrival.kind === "encounter" && state.journey) return quickFlee(session, interaction);
-      const arrived = await finishTravel(session);
+      const arrived = await kept(session, () => finishTravel(session));
       if (arrived.encounter) {
         await interaction.deferUpdate();
         if (await startWild(session, interaction, arrived.encounter, (payload) => interaction.editReply({ ...payload, attachments: [] }))) return;
@@ -774,7 +793,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       case "next": {
         const [countText, totalText] = rest;
         if (Number(totalText) === state.frames.length) state.frames.splice(0, Math.min(Number(countText) || frameGroup(state.frames), state.frames.length));
-        if (!state.frames.length && state.script && !state.script.pause) await resumeScript(session.host);
+        if (!state.frames.length && state.script && !state.script.pause) await kept(session, () => resumeScript(session.host));
         return present(session, interaction);
       }
       case "chc":
@@ -849,7 +868,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         // B: cancela a conexão (LINKUP_FAILED) e a atendente se despede
         if (state.script?.pause?.kind !== "link" && state.script?.pause?.kind !== "minigame") return present(session, interaction);
         state.frames = [];
-        await answerScript(session.host, 5, mapEntry);
+        await kept(session, () => answerScript(session.host, 5, mapEntry));
         return present(session, interaction);
       }
       case "ans":
@@ -860,8 +879,10 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         // msgbox YESNO: YES = 1; multichoice: a primeira opção (Sim) é 0
         const answer = pause.kind === "yesno" && pause.multichoice ? (picked === 1 ? 0 : 1) : picked;
         state.frames = [];
-        await answerScript(session.host, answer, mapEntry);
-        await settle(session.host);
+        await kept(session, async () => {
+          await answerScript(session.host, answer, mapEntry);
+          await settle(session.host);
+        });
         return present(session, interaction);
       }
       case "fight":
@@ -872,12 +893,12 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         return;
       case "cut":
         if (state.frames.length) return present(session, interaction);
-        if (state.script?.pause?.kind === "hall-of-fame") await finishHallOfFame(session.host);
-        else if (state.script?.pause?.kind === "credits") await finishCredits(session.host);
-        else if (state.script?.pause?.kind === "cutscene" || state.script?.pause?.kind === "diploma") await resumeScript(session.host);
+        if (state.script?.pause?.kind === "hall-of-fame") await kept(session, () => finishHallOfFame(session.host));
+        else if (state.script?.pause?.kind === "credits") await kept(session, () => finishCredits(session.host));
+        else if (state.script?.pause?.kind === "cutscene" || state.script?.pause?.kind === "diploma") await kept(session, () => resumeScript(session.host));
         return present(session, interaction);
       case "nickskip":
-        if (state.script?.pause?.kind === "nickname") await resumeScript(session.host);
+        if (state.script?.pause?.kind === "nickname") await kept(session, () => resumeScript(session.host));
         return present(session, interaction);
       case "ecwrite":
         if (state.script?.pause?.kind !== "easychat") return present(session, interaction);
@@ -886,7 +907,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       case "eccancel":
         if (state.script?.pause?.kind === "easychat") {
           submitEasyChat(state, undefined);
-          await resumeScript(session.host);
+          await kept(session, () => resumeScript(session.host));
         }
         return present(session, interaction);
       case "buysel":
@@ -912,7 +933,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       case "leave":
       case "off":
         if (state.script?.pause?.kind === "mart") questLogLeaveShop(state);
-        if (state.script?.pause?.kind === "mart" || state.script?.pause?.kind === "pc") await resumeScript(session.host);
+        if (state.script?.pause?.kind === "mart" || state.script?.pause?.kind === "pc") await kept(session, () => resumeScript(session.host));
         return present(session, interaction);
       case "dep":
       case "wd":
@@ -1020,8 +1041,10 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       case "pcoak":
         if (state.script?.pause?.kind !== "pc" || !state.flags.includes("FLAG_SYS_POKEDEX_GET")) return present(session, interaction);
         state.frames = [];
-        await startScript(session.host, "SlideDex_EventScript_OaksPC", mapEntry);
-        await settle(session.host);
+        await kept(session, async () => {
+          await startScript(session.host, "SlideDex_EventScript_OaksPC", mapEntry);
+          await settle(session.host);
+        });
         return present(session, interaction);
       // o select (o valor é a posição) ou os ▲▼ das mensagens antigas: só move o cursor
       case "pcur":
@@ -1037,7 +1060,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         const moves = (await container.pokemon.findById(pause.pokemonId))?.data.moves.length ?? 0;
         state.vars.VAR_0x8005 = Number.isInteger(picked) && picked >= 0 && picked < moves ? picked : 4;
         state.frames = [];
-        await resumeScript(session.host);
+        await kept(session, () => resumeScript(session.host));
         return present(session, interaction);
       }
       case "half": {
@@ -1049,7 +1072,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         if (ids.length) state.strVars.SLIDEDEX_HALF_PARTY = ids.join(",");
         state.vars.VAR_RESULT = ids.length ? 1 : 0;
         state.frames = [];
-        await resumeScript(session.host);
+        await kept(session, () => resumeScript(session.host));
         return present(session, interaction);
       }
       case "pick": {
@@ -1058,7 +1081,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         if (state.script.pause.purpose === "daycare" && (await container.game.party(session.userId))[picked]?.data.isEgg) return present(session, interaction, { party: picked, notice: "🥚 Um Ovo não pode ficar na Day-Care." });
         state.vars.VAR_0x8004 = Number.isInteger(picked) && picked >= 0 && picked < PARTY_SIZE ? picked : PARTY_SIZE;
         state.frames = [];
-        await resumeScript(session.host);
+        await kept(session, () => resumeScript(session.host));
         return present(session, interaction);
       }
       case "rlcur":
@@ -1115,7 +1138,7 @@ async function slot(session: Session, interaction: ComponentInteraction, op: str
       if (machine.stopped !== undefined) break;
       state.vars.SLIDEDEX_COINS = addCoins(coins, machine.bet);
       state.frames = [];
-      await resumeScript(session.host);
+      await kept(session, () => resumeScript(session.host));
       break;
   }
   return present(session, interaction);
@@ -1174,11 +1197,15 @@ async function buy(session: Session, interaction: ComponentInteraction | ModalSu
   if (!item || pause?.kind !== "mart" || !pause.items.some((constant) => itemNameOf(constant) === item.name) || !(quantity > 0)) return present(session, interaction);
   const total = item.price * quantity;
   if (!canAddBagItem(container.gameData, await container.bag.get(userId), item.name, quantity)) return present(session, interaction, { notice: "Você não tem mais espaço para este item.", mart: { mode: "buy", item: item.name } });
-  if (!(await container.trainers.spend(userId, total))) return present(session, interaction, { notice: "Você não tem dinheiro suficiente.", mart: { mode: "buy" } });
-  await addBagItem(container, userId, item.name, quantity);
-  questLogShop(session.host.world, session.state, "bought", item.name, quantity, total);
   const bonus = premierBallBonus("firered-leafgreen", item.name, quantity);
-  if (bonus) await container.bag.add(userId, "premier-ball", bonus);
+  const paid = await atomic(container, async () => {
+    if (!(await container.trainers.spend(userId, total))) return false;
+    await addBagItem(container, userId, item.name, quantity);
+    if (bonus) await container.bag.add(userId, "premier-ball", bonus);
+    return true;
+  });
+  if (!paid) return present(session, interaction, { notice: "Você não tem dinheiro suficiente.", mart: { mode: "buy" } });
+  questLogShop(session.host.world, session.state, "bought", item.name, quantity, total);
   const extra = bonus ? " De brinde: 1 Premier Ball!" : "";
   return present(session, interaction, { notice: "🛒 Você comprou " + quantity + "× **" + item.displayName + "** por " + money(total) + "." + extra, mart: { mode: "buy", item: item.name } });
 }
@@ -1187,9 +1214,13 @@ async function sell(session: Session, interaction: ComponentInteraction | ModalS
   const { container, userId } = session;
   const item = container.gameData.item(name);
   if (!item || session.state.script?.pause?.kind !== "mart" || item.price <= 0 || item.pocket === "key-items" || !(quantity > 0) || quantity > MART_MAX) return present(session, interaction);
-  if (!(await container.bag.take(userId, item.name, quantity))) return present(session, interaction, { notice: "Você não tem tudo isso.", mart: { mode: "sell" } });
   const total = Math.floor(item.price / 2) * quantity;
-  await container.trainers.earn(userId, total);
+  const sold = await atomic(container, async () => {
+    if (!(await container.bag.take(userId, item.name, quantity))) return false;
+    await container.trainers.earn(userId, total);
+    return true;
+  });
+  if (!sold) return present(session, interaction, { notice: "Você não tem tudo isso.", mart: { mode: "sell" } });
   questLogShop(session.host.world, session.state, "sold", item.name, quantity, total);
   return present(session, interaction, { notice: "💰 Você vendeu " + quantity + "× **" + item.displayName + "** por " + money(total) + ".", mart: { mode: "sell", item: item.name } });
 }
@@ -1201,7 +1232,7 @@ async function tutor(session: Session, interaction: ComponentInteraction, action
   if (pause?.kind !== "tutor") return present(session, interaction);
   if (action === "tutno") {
     state.vars.VAR_RESULT = 0;
-    await resumeScript(session.host);
+    await kept(session, () => resumeScript(session.host));
     return present(session, interaction);
   }
   const moveLabel = container.gameData.move(pause.move)?.displayName ?? pause.move;
@@ -1223,7 +1254,7 @@ async function tutor(session: Session, interaction: ComponentInteraction, action
     state.frames.push(snapshot(session.host, name + " aprendeu " + moveLabel + "!"));
     pause.pokemonId = undefined;
     state.vars.VAR_RESULT = 1;
-    await resumeScript(session.host);
+    await kept(session, () => resumeScript(session.host));
     return present(session, interaction);
   }
   // "Não esquecer nenhum" pergunta antes (StopLearningMovePrompt); o "Sim" acaba sem ensinar (gText_MoveNotLearned, VAR_RESULT = FALSE)
@@ -1236,7 +1267,7 @@ async function tutor(session: Session, interaction: ComponentInteraction, action
     pause.stopping = undefined;
     state.frames.push(snapshot(session.host, name + " não aprendeu o golpe " + moveLabel + "."));
     state.vars.VAR_RESULT = 0;
-    await resumeScript(session.host);
+    await kept(session, () => resumeScript(session.host));
     return present(session, interaction);
   }
   const slot = Number(arg);
@@ -1250,7 +1281,7 @@ async function tutor(session: Session, interaction: ComponentInteraction, action
   state.frames.push(snapshot(session.host, "1, 2 e… Pronto! " + name + " esqueceu " + forgotten + " e aprendeu " + moveLabel + "!"));
   pause.pokemonId = undefined;
   state.vars.VAR_RESULT = 1;
-  await resumeScript(session.host);
+  await kept(session, () => resumeScript(session.host));
   return present(session, interaction);
 }
 
@@ -1267,13 +1298,13 @@ async function relearn(session: Session, interaction: ComponentInteraction, acti
   if (action === "rlno") {
     pause.givingUp = undefined;
     state.vars.VAR_0x8004 = 0;
-    await resumeScript(session.host);
+    await kept(session, () => resumeScript(session.host));
     return present(session, interaction);
   }
   const owned = await container.pokemon.findById(pause.pokemonId);
   if (!owned || owned.ownerId !== userId || owned.partySlot === null) {
     state.vars.VAR_0x8004 = 0;
-    await resumeScript(session.host);
+    await kept(session, () => resumeScript(session.host));
     return present(session, interaction, { notice: "Esse Pokémon não está mais na equipe." });
   }
   const name = pokemonName(container, owned.data);
@@ -1281,7 +1312,7 @@ async function relearn(session: Session, interaction: ComponentInteraction, acti
   const finish = async (line: string) => {
     state.frames.push(snapshot(session.host, line));
     state.vars.VAR_0x8004 = 1;
-    await resumeScript(session.host);
+    await kept(session, () => resumeScript(session.host));
     return present(session, interaction);
   };
   if (action === "rlsel") {
@@ -1332,16 +1363,22 @@ async function pcItemAction(session: Session, interaction: ComponentInteraction,
     if (item.pocket !== "items") return present(session, interaction, { notice: "Só os itens do bolso de Itens podem ser guardados no PC.", ...back });
     // Task_TryDoItemDeposit (item_menu.c:2007): AddPCItem falhou, gText_NoRoomToStoreItems
     if (quantity > room) return present(session, interaction, { notice: "Não há espaço para guardar itens.", ...back });
-    if (!(await container.bag.take(userId, item.name, quantity))) return present(session, interaction, { notice: "Você não tem tudo isso.", ...back });
-    stored[item.name] = (stored[item.name] ?? 0) + quantity;
+    const taken = await kept(session, async () => {
+      if (!(await container.bag.take(userId, item.name, quantity))) return false;
+      stored[item.name] = (stored[item.name] ?? 0) + quantity;
+      return true;
+    });
+    if (!taken) return present(session, interaction, { notice: "Você não tem tudo isso.", ...back });
     return present(session, interaction, { notice: "📥 Você guardou " + quantity + "× " + label + " no PC.", ...back });
   }
   if ((stored[item.name] ?? 0) < quantity) return present(session, interaction, { notice: "Não há tudo isso guardado no PC.", ...back });
   // Task_ItemPcWithdraw: AddBagItem falhou (item_pc.c:897, gText_NoMoreRoomInBag) e o item fica no PC
   if (!canAddBagItem(container.gameData, await container.bag.get(userId), item.name, quantity)) return present(session, interaction, { notice: "Não há mais espaço na mochila.", ...back });
-  stored[item.name] = stored[item.name]! - quantity;
-  if (!stored[item.name]) delete stored[item.name];
-  await addBagItem(container, userId, item.name, quantity);
+  await kept(session, async () => {
+    stored[item.name] = stored[item.name]! - quantity;
+    if (!stored[item.name]) delete stored[item.name];
+    await addBagItem(container, userId, item.name, quantity);
+  });
   return present(session, interaction, { notice: "📤 Você retirou " + quantity + "× " + label + ".", ...back });
 }
 
@@ -1351,14 +1388,18 @@ async function pcGive(session: Session, interaction: ComponentInteraction, name:
   const stored = pcItems(state);
   const owned = await container.pokemon.findById(pokemonId);
   if (state.script?.pause?.kind !== "pc" || !stored[name] || !owned || owned.ownerId !== userId || owned.partySlot === null) return present(session, interaction, { pc: { screen: "withdraw" } });
-  await container.bag.add(userId, name, 1);
-  const change = await giveHeldItem(container, userId, owned, name);
-  if (!change.ok) {
-    await container.bag.take(userId, name, 1);
-    return present(session, interaction, { notice: change.reason, pc: { screen: "withdraw", item: name, step: "menu" } });
-  }
-  stored[name] = stored[name]! - 1;
-  if (!stored[name]) delete stored[name];
+  const change = await kept(session, async () => {
+    await container.bag.add(userId, name, 1);
+    const given = await giveHeldItem(container, userId, owned, name);
+    if (!given.ok) {
+      await container.bag.take(userId, name, 1);
+      return given;
+    }
+    stored[name] = stored[name]! - 1;
+    if (!stored[name]) delete stored[name];
+    return given;
+  });
+  if (!change.ok) return present(session, interaction, { notice: change.reason, pc: { screen: "withdraw", item: name, step: "menu" } });
   return present(session, interaction, { notice: heldChangeNotice(container, owned, change), pc: { screen: "withdraw" } });
 }
 
@@ -1367,12 +1408,12 @@ async function mailboxAction(session: Session, interaction: ComponentInteraction
   const { container, userId, state } = session;
   if (state.script?.pause?.kind !== "pc") return present(session, interaction);
   if (action === "pcmailbag") {
-    const result = await mailboxToBag(container, state, userId, index);
+    const result = await kept(session, () => mailboxToBag(container, state, userId, index));
     return present(session, interaction, { notice: (result.ok ? "🎒 " + result.message : "⚠️ " + result.reason), pc: { screen: "mail" } });
   }
   const owned = interaction.isStringSelectMenu() ? await container.pokemon.findById(Number(interaction.values[0])) : undefined;
   if (!owned || owned.ownerId !== userId || owned.partySlot === null) return present(session, interaction, { pc: { screen: "mail", mail: index } });
-  const result = await mailboxToPokemon(container, state, owned, index);
+  const result = await kept(session, () => mailboxToPokemon(container, state, owned, index));
   if (!result.ok) return present(session, interaction, { notice: "⚠️ " + result.reason, pc: { screen: "mail", mail: index, mailStep: "give" } });
   return present(session, interaction, { notice: "✉️ " + result.message + " " + container.emojis.pokemon(owned.data.species) + " **" + pokemonName(container, owned.data) + "** está segurando a carta.", pc: { screen: "mail" } });
 }
@@ -1385,7 +1426,7 @@ async function mailSubmit(interaction: ModalSubmitInteraction, userId: string, p
     const owned = await container.pokemon.findById(pokemonId);
     if (opened.state.script?.pause?.kind !== "pc" || !owned || owned.ownerId !== userId || owned.partySlot === null) return present(opened, interaction, { pc: { screen: "withdraw" } });
     const words = mailWordsFromLines(MAIL_LINE_WORDS.map((_, index) => interaction.fields.getTextInputValue("l" + index)));
-    const change = await giveMail(container, opened.state, owned, item, words, opened.playerName, "pc");
+    const change = await kept(opened, () => giveMail(container, opened.state, owned, item, words, opened.playerName, "pc"));
     if (!change.ok) return present(opened, interaction, { notice: "⚠️ " + change.reason, pc: { screen: "withdraw", item } });
     return present(opened, interaction, { notice: heldChangeNotice(container, owned, change), pc: { screen: "withdraw" } });
   });
@@ -1436,7 +1477,7 @@ async function easyChatSubmit(interaction: ModalSubmitInteraction, userId: strin
       return;
     }
     submitEasyChat(opened.state, [0, 1, 2, 3].map((index) => interaction.fields.getTextInputValue("w" + index)));
-    await resumeScript(opened.host);
+    await kept(opened, () => resumeScript(opened.host));
     await present(opened, interaction);
   });
 }
@@ -1477,12 +1518,15 @@ export const playButton = defineButton({
       // só o que o teclado de nomes do jogo tem (sem * _ ` ~ | #, que viram formatação no Discord)
       const typed = interaction.fields.getTextInputValue("name");
       const nickname = cleanNickname(typed);
-      const owned = await container.pokemon.findById(pause.pokemonId);
-      if (nickname) await container.pokemon.update(pause.pokemonId, { nickname });
-      await resumeScript(opened.host);
-      const species = owned ? container.gameData.species(owned.data.species) : undefined;
+      const found = await container.pokemon.findById(pause.pokemonId);
+      // com a janela aberta ele pode ter ido numa troca: o nome só muda se ainda é do jogador
+      const owned = found?.ownerId === userId ? found : undefined;
+      if (nickname && owned) await container.pokemon.update(owned.id, { nickname });
+      await kept(opened, () => resumeScript(opened.host));
+      if (!owned) return present(opened, interaction, { notice: "⚠️ Esse Pokémon não está mais com você." });
+      const species = container.gameData.species(owned.data.species);
       const dropped = typed.trim() && nickname !== typed.trim().slice(0, 10) ? " Os símbolos que o jogo não tem (como * _ ` ~ | #) ficaram de fora." : "";
-      const notice = nickname && owned ? ("✏️ " + container.emojis.pokemon(owned.data.species) + " " + (species?.displayName ?? "Pokémon") + " agora se chama **" + nickname + "**." + dropped).replace("  ", " ") : typed.trim() ? "✏️ O apelido só tinha símbolos que o jogo não tem: o Pokémon ficou com o nome da espécie." : undefined;
+      const notice = nickname ? ("✏️ " + container.emojis.pokemon(owned.data.species) + " " + (species?.displayName ?? "Pokémon") + " agora se chama **" + nickname + "**." + dropped).replace("  ", " ") : typed.trim() ? "✏️ O apelido só tinha símbolos que o jogo não tem: o Pokémon ficou com o nome da espécie." : undefined;
       await present(opened, interaction, notice ? { notice } : {});
     });
   },
@@ -1524,14 +1568,14 @@ export async function openGame(container: Container, request: PlayRequest): Prom
     if ("error" in opened) return { error: opened.error };
     await expireIfIdle(container, userId);
     if (await container.battles.get(userId)) return { error: "Você está numa batalha. Use `" + prefix + "batalha` para voltar a ela." };
-    if (opened.state.battle || opened.state.battleResult) await settleBattle(opened);
+    if (opened.state.battle || opened.state.battleResult) await kept(opened, () => settleBattle(opened));
     markJourneySeen(opened.state);
     let notice = (await catchUpJourney(opened))?.notice;
     if (opened.state.travel && !opened.state.travel.hold && Date.now() >= opened.state.travel.until) {
       const travel = opened.state.travel;
       opened.state.travel = undefined;
       // encontro que ficou para trás (o bot reiniciou no meio da caminhada) não volta
-      const result = travel.arrival.kind === "encounter" ? {} : await arrive(opened.host, travel.arrival);
+      const result = travel.arrival.kind === "encounter" ? {} : await kept(opened, () => arrive(opened.host, travel.arrival));
       if (result.closed) notice = result.closed;
       else if (result.soon) notice = "🚧 **" + result.soon + "** chega em breve!";
     }

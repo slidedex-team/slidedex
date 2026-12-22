@@ -6,6 +6,7 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import pg from "pg";
 import { paths } from "../shared/paths.js";
+import { atomicDatabase } from "./atomic.js";
 import * as schema from "./schema.js";
 
 export type Database = PgDatabase<PgQueryResultHKT, typeof schema, ExtractTablesWithRelations<typeof schema>>;
@@ -96,8 +97,9 @@ async function openPostgres(url: string, options: OpenOptions): Promise<Database
     await pool.end().catch(() => undefined);
     throw error;
   }
-  closers.set(db, () => pool.end());
-  return db as unknown as Database;
+  const shared = atomicDatabase(db as unknown as Database);
+  closers.set(shared, () => pool.end());
+  return shared;
 }
 
 /** O banco na memória já migrado, guardado pelo primeiro banco do processo: os seguintes partem dele. */
@@ -131,8 +133,9 @@ async function openPglite(dataDir?: string): Promise<Database> {
     });
     await memorySeed;
   }
-  closers.set(db, () => client.close());
-  return db as unknown as Database;
+  const shared = atomicDatabase(db as unknown as Database);
+  closers.set(shared, () => client.close());
+  return shared;
 }
 
 async function retry<T>(run: () => Promise<T>, attempts = 4): Promise<T> {
