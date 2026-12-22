@@ -15,7 +15,8 @@ const object = (value: unknown): Loose | undefined => (value && typeof value ===
 export function parsePcEntry(value: unknown): SitePcEntry | null {
   const mon = object(value);
   if (!mon) return null;
-  if (mon.ovo === true) return { ovo: true, nome: text(mon.nome, 12, "Ovo") || "Ovo", frase: text(mon.frase, 200), memo: text(mon.memo, 200) };
+  const ref = typeof mon.ref === "string" && /^[a-z0-9]{1,8}$/.test(mon.ref) ? mon.ref : "";
+  if (mon.ovo === true) return { ovo: true, ref, nome: text(mon.nome, 12, "Ovo") || "Ovo", frase: text(mon.frase, 200), memo: text(mon.memo, 200) };
   const especie = slug(mon.especie);
   if (!especie) return null;
   const ability = object(mon.habilidade);
@@ -27,6 +28,7 @@ export function parsePcEntry(value: unknown): SitePcEntry | null {
   const ot = object(mon.ot);
   const itemSlug = item && slug(item.slug);
   return {
+    ref,
     nome: text(mon.nome, 20) || especie,
     especie,
     numero: int(mon.numero, 0, 9999),

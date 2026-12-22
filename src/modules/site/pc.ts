@@ -6,11 +6,14 @@ import { pcBoxName, pcBoxWallpaper, pcStorage } from "../campaign/service.js";
 import { summaryMon } from "../pokemon/summary.js";
 import { memoInput } from "../summary-render/common.js";
 import { SUMMARY_TEXT } from "../summary-render/labels.js";
+import { pcRef } from "../trainers/pcSlots.js";
 import { PC_BOX_COUNT, PC_BOX_SIZE } from "../trainers/storage.js";
 
 /** O Ovo no PC: só o que o resumo do FRLG mostra de um ovo (o nome, quanto falta para chocar e de onde veio). */
 export interface SitePcEgg {
   ovo: true;
+  /** Qual Pokémon é nas escritas do site (pcRef: um apelido curto, não o número do banco). */
+  ref: string;
   nome: string;
   frase: string;
   memo: string;
@@ -19,6 +22,7 @@ export interface SitePcEgg {
 /** Um Pokémon no PC do site: o que o resumo do jogo mostra (sem IVs e EVs, que o jogo também não mostra). */
 export interface SitePcMon {
   ovo?: undefined;
+  ref: string;
   nome: string;
   especie: string;
   numero: number;
@@ -65,19 +69,21 @@ const oneLine = (text: string) => text.replace(/\s*\n\s*/g, " ").trim();
 /** O resumo de um Pokémon para o site (o mesmo do resumo do jogo no Discord, sem os números escondidos). */
 export function sitePcEntry(container: Container, owned: OwnedPokemon, owner: Parameters<typeof summaryMon>[3]): SitePcEntry {
   const { data } = owned;
+  const ref = pcRef(owned.ownerId, owned.id);
   const text = SUMMARY_TEXT["firered-leafgreen"];
   const mon = summaryMon(container, owned, "firered-leafgreen", owner);
   if (mon.egg) {
     const { cycles, origin } = mon.egg;
     // sEggHatchTimeTexts: a frase pelos ciclos que faltam (PrintInfoPage com isEgg)
     const hatch = cycles <= 5 ? 3 : cycles <= 10 ? 2 : cycles <= 40 ? 1 : 0;
-    return { ovo: true, nome: "Ovo", frase: oneLine(text.eggHatch[hatch]!), memo: oneLine(text.eggOrigin[origin]) };
+    return { ovo: true, ref, nome: "Ovo", frase: oneLine(text.eggHatch[hatch]!), memo: oneLine(text.eggOrigin[origin]) };
   }
   const species = container.gameData.species(data.species)!;
   const ability = container.gameData.ability(abilityOf(data, species));
   const item = data.heldItem ? container.gameData.item(data.heldItem) : undefined;
   const ball = data.ball ?? "poke-ball";
   return {
+    ref,
     nome: data.nickname || species.displayName,
     especie: species.name,
     numero: species.dex,

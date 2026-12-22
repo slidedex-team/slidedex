@@ -64,7 +64,10 @@ test("Pokémon Box no bot: as caixas como o PC do Discord (sem a equipe e a Day-
   assert.match(faisca.memo, /^Natureza .+\. /);
   assert.ok(faisca.atributos.veloc > 0 && faisca.ps.max > 0);
   assert.equal(mewtwo.especie, "mewtwo");
-  assert.deepEqual(Object.keys(ovo as object).sort(), ["frase", "memo", "nome", "ovo"]);
+  assert.deepEqual(Object.keys(ovo as object).sort(), ["frase", "memo", "nome", "ovo", "ref"]);
+  // o ref (qual Pokémon nas escritas do site) é um apelido curto, não o número do banco
+  assert.match((ovo as { ref: string }).ref, /^[a-z0-9]{1,8}$/);
+  assert.notEqual(faisca.ref, String(pikachu.id));
   assert.match((ovo as { memo: string }).memo, /viajante/);
   const json = JSON.stringify(pc);
   for (const hidden of ["ivs", "evs", "personality", "togepi", '"id":' + pikachu.id]) assert.ok(!json.includes(hidden), hidden);

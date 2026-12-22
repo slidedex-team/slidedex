@@ -8,6 +8,17 @@ import { PC_BOX_COUNT, PC_BOX_SIZE, PC_CAPACITY } from "./storage.js";
  */
 export const PC_EMPTY = 0;
 
+/** Um lugar do PC: uma vaga de uma caixa (0 a 13, 0 a 29) ou uma posição da equipe (0 a 5). */
+export type PcSpot = { box: number; slot: number } | { party: number };
+
+export function parsePcSpot(value: unknown): PcSpot | undefined {
+  const spot = value as { box?: unknown; slot?: unknown; party?: unknown } | null;
+  if (!spot || typeof spot !== "object") return undefined;
+  if (Number.isInteger(spot.party) && (spot.party as number) >= 0 && (spot.party as number) < 6) return { party: spot.party as number };
+  if (Number.isInteger(spot.box) && Number.isInteger(spot.slot) && (spot.box as number) >= 0 && (spot.box as number) < PC_BOX_COUNT && (spot.slot as number) >= 0 && (spot.slot as number) < PC_BOX_SIZE) return { box: spot.box as number, slot: spot.slot as number };
+  return undefined;
+}
+
 export interface PcLayout<T extends { id: number }> {
   /** As 420 vagas (null = vazia). */
   slots: (T | null)[];
@@ -89,7 +100,15 @@ export const isPcSlot = (slot: unknown): slot is number => Number.isInteger(slot
  * (ou um Pokémon de lugar, sai ou chega). Uma escrita com a versão de antes é recusada.
  */
 export function pcVersion(input: { ids: readonly number[]; party: readonly number[]; overflow?: readonly number[]; boxes?: unknown }): string {
-  const text = JSON.stringify([trimSlots(input.ids), input.party, input.overflow ?? [], input.boxes ?? {}]);
+  return fnv(JSON.stringify([trimSlots(input.ids), input.party, input.overflow ?? [], input.boxes ?? {}]));
+}
+
+/** Como o site chama um Pokémon do PC nas escritas (qual ele pegou): um apelido curto, sem o número do banco. */
+export function pcRef(userId: string, id: number): string {
+  return fnv("ref:" + userId + ":" + id);
+}
+
+function fnv(text: string): string {
   let hash = 0x811c9dc5;
   for (let index = 0; index < text.length; index++) hash = Math.imul(hash ^ text.charCodeAt(index), 0x01000193) >>> 0;
   return hash.toString(36);

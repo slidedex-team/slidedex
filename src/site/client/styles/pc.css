@@ -24,6 +24,12 @@
   .pc-hand { width: calc(var(--u) * 32); height: calc(var(--u) * 32); background-size: calc(var(--u) * 32) calc(var(--u) * 128); pointer-events: none; animation: pchand 1s steps(1) infinite; }
   @keyframes pchand { 0%, 100% { transform: none; } 50% { transform: translateY(calc(var(--u) * 2)); } }
   @media (prefers-reduced-motion: reduce) { .pc-hand { animation: none; } }
+  /* Mover Pokémon: a mão fechada (CURSOR_ANIM_FIST, o 4º quadro) no Pokémon pego, que sobe um pouco; as vagas viram alvo */
+  .pc-hand.fist { animation: none; background-position-y: calc(var(--u) * -96); }
+  .pc-slot.held .pc-icon { transform: translateY(calc(var(--u) * -6)); }
+  .pc-moving .pc-target:not(:disabled) { cursor: pointer; }
+  .pc-moving .pc-target:not(:disabled):hover { outline: 2px dashed #fff; outline-offset: calc(var(--u) * -1); }
+  .pc-moving .pc-target:disabled { cursor: default; }
   .pc-title { position: absolute; inset: calc(var(--u) * 2) calc(var(--u) * 16) auto; height: calc(var(--u) * 20); display: grid; place-items: center; color: #fff; --shc: #393939; white-space: nowrap; overflow: hidden; }
   /* a miniatura da caixa: o papel de parede pela metade e um ponto em cada vaga ocupada */
   .pc-thumb { width: 80px; height: 72px; background-size: 100% 100%; image-rendering: auto; position: relative; border-radius: 4px; }

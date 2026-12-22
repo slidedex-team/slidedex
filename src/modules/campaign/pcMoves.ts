@@ -1,25 +1,14 @@
 import type { Container } from "../../core/container.js";
 import { isMail, MAIL_TEXT } from "../mail/mail.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
-import { moveInPc, PC_EMPTY, trimSlots } from "../trainers/pcSlots.js";
-import { PC_BOX_COUNT, PC_BOX_SIZE, PC_CAPACITY } from "../trainers/storage.js";
+import { moveInPc, PC_EMPTY, type PcSpot, trimSlots } from "../trainers/pcSlots.js";
+import { PC_BOX_SIZE, PC_CAPACITY } from "../trainers/storage.js";
 import { pcBoxName, pcStorage } from "./service.js";
 import type { CampaignState } from "./state.js";
-
-/** Um lugar do PC: uma vaga de uma caixa (0 a 13, 0 a 29) ou uma posição da equipe (0 a 5). */
-export type PcSpot = { box: number; slot: number } | { party: number };
 
 export type PcMoveResult = { ok: true; notice: string } | { error: string };
 
 const PARTY_SIZE = 6;
-
-export function parsePcSpot(value: unknown): PcSpot | undefined {
-  const spot = value as { box?: unknown; slot?: unknown; party?: unknown } | null;
-  if (!spot || typeof spot !== "object") return undefined;
-  if (Number.isInteger(spot.party) && (spot.party as number) >= 0 && (spot.party as number) < PARTY_SIZE) return { party: spot.party as number };
-  if (Number.isInteger(spot.box) && Number.isInteger(spot.slot) && (spot.box as number) >= 0 && (spot.box as number) < PC_BOX_COUNT && (spot.slot as number) >= 0 && (spot.slot as number) < PC_BOX_SIZE) return { box: spot.box as number, slot: spot.slot as number };
-  return undefined;
-}
 
 const same = (a: PcSpot, b: PcSpot) => ("party" in a && "party" in b ? a.party === b.party : "box" in a && "box" in b && a.box === b.box && a.slot === b.slot);
 
