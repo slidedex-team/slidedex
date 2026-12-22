@@ -132,11 +132,11 @@ export const COLORS: Record<ColorPart, LookColor[]> = {
     { id: "aventureiro", nome: "Azul-escuro", cor: 0x283858 },
     { id: "jovem", nome: "Acobreado", cor: 0xc87040 },
     { id: "descolado", nome: "Ruivo-claro", cor: 0xf87058 },
-    { id: "elegante", nome: "Dourado", cor: 0x887838 },
+    { id: "elegante", nome: "Dourado", cor: 0xc0b060 },
     { id: "curtinho", nome: "Loiro", cor: 0xf8e080 },
-    { id: "psiquico", nome: "Ameixa", cor: 0x683870 },
+    { id: "psiquico", nome: "Ameixa", cor: 0x986090 },
     { id: "artista", nome: "Preto-azulado", cor: 0x303850 },
-    { id: "misty", nome: "Ruivo", cor: 0xc87050 },
+    { id: "misty", nome: "Pêssego", cor: 0xf8b870 },
     { id: "erika", nome: "Cinza-escuro", cor: 0x505050 },
     { id: "sabrina", nome: "Azul-acinzentado", cor: 0x506088 },
     { id: "lorelei", nome: "Vermelho", cor: 0xb02838 },
@@ -175,7 +175,7 @@ export const COLORS: Record<ColorPart, LookColor[]> = {
   calca: [
     { id: "leaf", nome: "Vermelho", cor: 0xff625a },
     { id: "moca", nome: "Azul-celeste", cor: 0x40a8d0 },
-    { id: "aventureiro", nome: "Cinza-azulado", cor: 0x707090 },
+    { id: "aventureiro", nome: "Verde-claro", cor: 0x88c868 },
     { id: "casual", nome: "Jeans claro", cor: 0x88b0e0 },
     { id: "elegante", nome: "Lavanda", cor: 0x8080c0 },
     { id: "esportivo", nome: "Laranja", cor: 0xe06800 },
@@ -342,7 +342,7 @@ export const RED_COLORS: Record<ColorPart, LookColor[]> = {
     { id: "red-descolado", nome: "Carmim", cor: 0xcd3952 },
     { id: "red-lutador", nome: "Areia", cor: 0xcdbdbd },
     { id: "red-magico", nome: "Ardósia", cor: 0x4a4a62 },
-    { id: "red-cientista", nome: "Branco", cor: 0xffffff },
+    { id: "red-cientista", nome: "Branco puro", cor: 0xffffff },
     { id: "red-rocket", nome: "Chumbo", cor: 0x39394a },
     { id: "red-brock", nome: "Cinza-escuro", cor: 0x4a4a52 },
     { id: "red-giovanni", nome: "Cinza-esverdeado", cor: 0x4a5252 },
@@ -362,7 +362,8 @@ export const RED_COLORS: Record<ColorPart, LookColor[]> = {
     { id: "red-giovanni", nome: "Cinza-esverdeado", cor: 0x4a5252 },
     { id: "red-rival", nome: "Roxo-claro", cor: 0x9c6aac },
   ],
-  sapato: COLORS.sapato,
+  // o sapato do Red do jogo é azul-marinho com um detalhe vermelho; o vermelho de verdade vem no fim
+  sapato: [{ id: "leaf", nome: "Azul-marinho", cor: 0x182952 }, ...COLORS.sapato.slice(1), { id: "vermelho", nome: "Vermelho", cor: 0xc54141 }],
 };
 
 /** O Red do jogo: a roupa, o cabelo, o boné e o sapato dele, com as cores do desenho. */

@@ -5,7 +5,7 @@ import UPNG from "upng-js";
 import { paths } from "../../shared/paths.js";
 import { COLOR_PARTS, COLORS, decodeLook, DEFAULT_LOOK, encodeLook, lookCode, lookOf, lookSuffix, parseLook, PIECE_PARTS, PIECES, withPiece, type LeafLook } from "./catalog.js";
 import { darkTone, lightness, relate } from "./color.js";
-import { ADJUSTS, composeLook, isLeafFront, leafPhoto, LIGHT_HAIR, pieceAnchors, pieceCell, SHEET, sheetCell, SHOES_OVER, type Cell } from "./render.js";
+import { ADJUSTS, composeLook, isLeafFront, leafPhoto, LIGHT_HAIR, pieceAnchors, pieceBodies, pieceCell, SHEET, sheetCell, SHOES_OVER, type Cell } from "./render.js";
 
 const BARE: LeafLook = { ...DEFAULT_LOOK, roupa: "nada", cabelo: "careca", chapeu: "nada", sapato: "descalco" };
 const ROWS = { roupa: 0, cabelo: 1, chapeu: 2, sapato: 3 } as const;
@@ -116,10 +116,12 @@ test("foto da Leaf: os ajustes pedidos depois da folha (chapéus, sapato da Sabr
   const plain = composeLook(leafShoes);
   const drawnLeaf = pieceCell("sapato", "leaf");
   const sock = plain.findIndex((color, index) => color === 0x528bb4 && drawnLeaf[index] !== sheetCell(0, 1)[index]);
+  const body = plain.findIndex((color, index) => color === 0xd5d5de && drawnLeaf[index] !== sheetCell(0, 1)[index]);
   const red = plain.findIndex((color, index) => color === 0xc54141 && drawnLeaf[index] !== sheetCell(0, 1)[index]);
-  assert.ok(sock >= 0 && red >= 0);
+  assert.ok(sock >= 0 && red >= 0 && body >= 0);
   assert.equal(black[sock], 0x528bb4, "a meia fica azul");
-  assert.equal(black[red], relate(0xc54141, 0xc54141, 0x383840), "o sapato fica preto");
+  assert.equal(black[body], 0x383840, "o corpo branco do sapato fica da cor escolhida");
+  assert.equal(black[red], relate(0xc54141, 0xd5d5de, 0x383840), "a faixa vermelha é a cor escolhida mais escura");
   const shoes = withPiece(BARE, "sapato", "sapato");
   const painted = composeLook({ ...shoes, cores: { ...shoes.cores, sapato: "azul" } });
   const drawnShoes = composeLook(shoes);
@@ -152,6 +154,8 @@ test("folha da Leaf: a cor de cada peça na lista é a cor principal dela na fol
         const anchor = anchors[color];
         assert.equal(anchor === undefined, own === undefined, part + " " + piece.id + " tem " + color + "?");
         if (own) assert.equal(COLORS[color].find((entry) => entry.id === own)?.cor, anchor, part + " " + piece.id + " " + color);
+        // no cabelo, a cor da lista é a que se vê (o Pêssego da Misty, a Ameixa do Psíquico), não a sombra
+        if (color === "cabelo") assert.equal(pieceBodies(part, piece.id)[color], anchor, piece.id);
       }
     }
   for (const part of COLOR_PARTS) {
@@ -188,14 +192,16 @@ test("visual da Leaf: cores, sombra do cabelo, camadas e cores que acompanham", 
   assert.equal(composeLook(dark)[shadow], relate(0xcd9473, 0xffe6b4, 0x7a4a2a));
   // trocar a cor do cabelo não mexe na sombra (ela é da pele)
   assert.equal(composeLook({ ...misty, cores: { ...misty.cores, cabelo: "azul" } })[shadow], 0xcd9473);
-  // a bolsa amarela da Leaf acompanha a blusa, na mesma relação de cor
+  // a bolsa amarela da Leaf fica amarela com qualquer blusa, e a blusa fica exatamente da cor escolhida
   const bag = composeLook(DEFAULT_LOOK).findIndex((color) => color === 0xffc55a);
+  const blouseAt = composeLook(DEFAULT_LOOK).findIndex((color, at) => color === 0x7bbdde && pieceCell("roupa", "leaf")[at] === color && sheetCell(0, 1)[at] !== color);
   const green = { ...DEFAULT_LOOK, cores: { ...DEFAULT_LOOK.cores, camisa: "aventureiro" } };
-  assert.equal(composeLook(green)[bag], relate(0xffc55a, 0x7bbdde, 0x68a040));
-  assert.notEqual(composeLook(green)[bag], 0xffc55a);
+  assert.ok(bag >= 0);
+  assert.equal(composeLook(green)[bag], 0xffc55a);
+  assert.equal(composeLook(green)[blouseAt], 0x68a040);
   // a saia muda com a calça, a blusa não
   const skirt = composeLook(DEFAULT_LOOK).findIndex((color, at) => color === 0xff625a && sheetCell(0, 1)[at] !== 0xff625a);
-  const blouse = composeLook(DEFAULT_LOOK).findIndex((color) => color === 0x7bbdde);
+  const blouse = blouseAt;
   const pants = { ...DEFAULT_LOOK, cores: { ...DEFAULT_LOOK.cores, calca: "preto" } };
   assert.notEqual(composeLook(pants)[skirt], 0xff625a);
   assert.equal(composeLook(pants)[blouse], 0x7bbdde);

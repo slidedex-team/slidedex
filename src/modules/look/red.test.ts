@@ -6,7 +6,8 @@ import { paths } from "../../shared/paths.js";
 import { COLOR_PARTS, DEFAULT_LOOK, DEFAULT_RED_LOOK, decodeLook, decodeRedLook, encodeLook, encodeRedLook, isLookCode, lookCode, lookSuffix, parseRedLook, PIECE_PARTS, RED_COLORS, RED_PIECES, redLookOf, withRedPiece, type RedLook } from "./catalog.js";
 import { dressedMapSheet, MAP_FRAMES, mapRows } from "./overworld.js";
 import { cellImage, cropCell, dressedPhoto } from "./render.js";
-import { hslOf } from "./color.js";
+import { toLch } from "./color.js";
+import { distinctColors } from "./palette.js";
 import { dressedRed, fillHoles, RED_MAP_FILE, RED_SHEET, redMapModel, redMapStrip, redModel, redPhoto } from "./red.js";
 
 const PHOTO = "assets/battle/firered-leafgreen/trainers/front/red.png";
@@ -135,18 +136,36 @@ test("Red: a cor escolhida para a camisa ou a calça não deixa nenhum pixel mai
     const before = [photo.composeLook(look), map.composeMap(look, 0), map.composeMap(look, 1)];
     for (const part of ["camisa", "calca"] as const)
       for (const color of RED_COLORS[part]) {
-        const [, chosen] = hslOf(color.cor);
-        const limit = (chosen < 0.25 ? chosen : chosen + 0.15) + 0.02;
+        // o croma vai até 1,1 vez o da escolhida (a folga é o arredondamento para 8 bits)
+        const limit = toLch(color.cor)[1] * 1.1 + 0.006;
         const dressed = withColor(look, part, color.id);
         [photo.composeLook(dressed), map.composeMap(dressed, 0), map.composeMap(dressed, 1)].forEach((cell, index) => {
           for (let at = 0; at < cell.length; at++)
             if (cell[at] !== before[index]![at] && cell[at]! > 0) {
-              const [, saturation, light] = hslOf(cell[at]!);
-              // perto do branco e do preto a saturação em 8 bits não diz nada (fdfaf3 dá 0,7)
-              if (light > 0.1 && light < 0.9) assert.ok(saturation <= limit, piece.id + " " + part + " " + color.id + ": " + cell[at]!.toString(16));
+              assert.ok(toLch(cell[at]!)[1] <= limit, piece.id + " " + part + " " + color.id + ": " + cell[at]!.toString(16));
             }
         });
       }
+  }
+});
+
+test("Red: na tela, nomes de cor sem repetir e uma bolinha só de cada grupo quase igual, sempre com a atual e a da peça", () => {
+  for (const part of COLOR_PARTS) {
+    const names = RED_COLORS[part].map((color) => color.nome);
+    assert.equal(new Set(names).size, names.length, part + ": nomes repetidos");
+  }
+  const items = (part: (typeof COLOR_PARTS)[number]) => RED_COLORS[part].map((color) => ({ id: color.id, cor: "#" + color.cor.toString(16).padStart(6, "0") }));
+  const shown = (part: (typeof COLOR_PARTS)[number], ...keep: string[]) => distinctColors(items(part), keep).map((color) => color.id);
+  const group = ["red", "descolado", "red-descolado"];
+  assert.deepEqual(shown("camisa", "red").filter((id) => group.includes(id)), ["red"]);
+  assert.deepEqual(shown("camisa", "red-descolado").filter((id) => group.includes(id)), ["red-descolado"]);
+  assert.deepEqual(shown("camisa", "descolado", "red").filter((id) => group.includes(id)), ["red", "descolado"]);
+  assert.ok(shown("cabelo", "red").length < RED_COLORS.cabelo.length);
+  // a bolinha escondida tem uma quase igual à mostra, e a ordem é a da lista
+  for (const part of COLOR_PARTS) {
+    const list = shown(part, DEFAULT_RED_LOOK.cores[part]);
+    assert.deepEqual(list, RED_COLORS[part].map((color) => color.id).filter((id) => list.includes(id)));
+    for (const color of RED_COLORS[part]) assert.ok(shown(part, color.id).includes(color.id));
   }
 });
 
