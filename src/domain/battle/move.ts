@@ -14,7 +14,7 @@ import { damageSubstitute, hasSubstitute, recordMoveDamage } from "./battlemon.j
 import { absorbedByAbility } from "./abilities.js";
 import { accuracyDefender, afterTargetFainted, chargeMultiplier, semiInvulnerableAccuracy, typeChartFor } from "./effects/multiturn-state.js";
 import { sideOf } from "./state.js";
-import { playerBadgesOf } from "./obedience.js";
+import { damageBadgesOf } from "./obedience.js";
 import type { BattlerId, FieldEvent } from "./types.js";
 
 export interface MoveResultFlags {
@@ -220,7 +220,7 @@ export class MoveContext {
   }
 
   baseDamage(attacker: Combatant, defender: Combatant, power: number, type: PokemonType, critical: boolean): number {
-    const playerBadges = playerBadgesOf(this.core);
+    const playerBadges = damageBadgesOf(this.core);
     return calculateBaseDamage({
       ...(playerBadges ? { playerBadges } : {}),
       attacker,
@@ -333,14 +333,25 @@ export class MoveContext {
     if (this.flags.ohko) this.message("one-hit-ko");
   }
 
+  /** Chance do efeito secundário, dobrada pela Serene Grace. */
+  private get secondaryChance(): number {
+    return this.user.ability === "serene-grace" ? this.move.effectChance * 2 : this.move.effectChance;
+  }
+
+  /** Cmd_seteffectwithchance: sempre gasta um Random(); o FireRed compara com <= (battle_script_commands.c:2789) e o Emerald com <. */
+  rollSecondary(): boolean {
+    const roll = this.random() % 100;
+    const chance = this.secondaryChance;
+    return (this.core.state.versionGroup === "emerald" ? roll < chance : roll <= chance) && !this.noEffect;
+  }
+
   setEffectWithChance(effect: MoveEffect | null, options: SecondaryOptions = {}): void {
-    const chance = this.user.ability === "serene-grace" ? this.move.effectChance * 2 : this.move.effectChance;
     if (effect && options.certain && !this.noEffect) {
       this.setMoveEffect(effect, { primary: false, certain: true, affectsUser: options.affectsUser ?? false });
       return;
     }
-    if (this.random() % 100 < chance && effect && !this.noEffect) {
-      this.setMoveEffect(effect, { primary: false, certain: chance >= 100, affectsUser: options.affectsUser ?? false });
+    if (this.rollSecondary() && effect) {
+      this.setMoveEffect(effect, { primary: false, certain: this.secondaryChance >= 100, affectsUser: options.affectsUser ?? false });
     }
   }
 

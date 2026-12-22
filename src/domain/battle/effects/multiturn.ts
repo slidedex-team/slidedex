@@ -48,17 +48,13 @@ const SEMI_INVULNERABLE_POSITION: Record<string, SemiInvulnerable> = {
 // ---------------------------------------------------------------------------
 // Utilitários de script
 
-function serenePercent(ctx: MoveContext): number {
-  return ctx.user.ability === "serene-grace" ? ctx.move.effectChance * 2 : ctx.move.effectChance;
-}
-
 /** Cmd_seteffectwithchance para MOVE_EFFECTs que o core não conhece (RECHARGE, THRASH, UPROAR). */
 function customEffectWithChance(ctx: MoveContext, certain: boolean, apply: () => void): void {
   if (certain && !ctx.noEffect) {
     apply();
     return;
   }
-  if (ctx.random() % 100 < serenePercent(ctx) && !ctx.noEffect) apply();
+  if (ctx.rollSecondary()) apply();
 }
 
 function lockMove(ctx: MoveContext): void {
@@ -825,17 +821,18 @@ export function endTurnIngrain(core: BattleCore, side: BattlerId): void {
   core.heal(side, Math.max(Math.trunc(mon.maxHp / 16), 1), "ingrain");
 }
 
-/** ENDTURN_NIGHTMARES (depois de queimadura, antes de Curse). */
-export function endTurnNightmare(core: BattleCore, side: BattlerId): void {
+/** ENDTURN_NIGHTMARES (depois de queimadura, antes de Curse). true = causou dano. */
+export function endTurnNightmare(core: BattleCore, side: BattlerId): boolean {
   const mt = core.state.volatile[side].multiturn;
-  if (!mt?.nightmare || core.hp(side) === 0) return;
+  if (!mt?.nightmare || core.hp(side) === 0) return false;
   if (core.instance(side).status !== "sleep") {
     mt.nightmare = false;
-    return;
+    return false;
   }
   core.message("nightmare-damage", { side });
   core.damage(side, Math.max(Math.trunc(core.combatant(side).maxHp / 4), 1), "other");
   core.checkFaint(side);
+  return true;
 }
 
 /** ENDTURN_UPROAR até ENDTURN_YAWN (depois de Wrap, antes de ITEMS2). */

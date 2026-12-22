@@ -1,6 +1,6 @@
 import { isHmMove } from "../evolution/moves.js";
 import type { PokemonInstance } from "../pokemon/types.js";
-import { chooseWildMove, executeMove, forcedWildMove, hasUsableMove, pursuitOnSwitchOut, whoStrikesFirst, type ChosenMove } from "./actions.js";
+import { chooseWildMove, endTurnOrder, executeMove, forcedWildMove, hasUsableMove, pursuitOnSwitchOut, whoStrikesFirst, type ChosenMove } from "./actions.js";
 import { currentHp, hasType, speciesOf } from "./combatant.js";
 import { safariCatchFactor } from "../pokemon/catch.js";
 import { BattleCore } from "./core.js";
@@ -100,7 +100,7 @@ export class WildBattle {
     };
     let order: QueuedAction[] = [queued, foeAction];
     if (queued.kind === "move" && whoStrikesFirst(core, this.state.randomTurnNumber, priorities) !== 0) order = [foeAction, queued];
-    this.state.progress = { actions: order, next: 0, priorities, phase: "actions" };
+    this.state.progress = { actions: order, next: 0, phase: "actions" };
     beginTurn(core);
     clearRageStatuses(core, order);
     this.continueTurn(core);
@@ -428,7 +428,7 @@ export class WildBattle {
 
     if (progress.phase === "actions") {
       progress.phase = "end-turn";
-      this.endTurn(core);
+      runEndTurn(core, endTurnOrder(core, progress.actions));
       progress.phase = "cleanup";
     }
 
@@ -450,11 +450,6 @@ export class WildBattle {
   private runAction(core: BattleCore, action: QueuedAction): void {
     switch (action.kind) {
       case "move":
-        // CANCELLER_GHOST: sem a Silph Scope ninguém consegue atacar
-        if (this.state.ghost === "hidden") {
-          core.message(action.side === "player" ? "ghost-too-scared" : "ghost-get-out", { side: action.side });
-          return;
-        }
         executeMove(core, action.side, { slot: action.slot, move: requireMove(this.data, action.move) });
         return;
       case "switch": {
@@ -526,6 +521,7 @@ export class WildBattle {
     if (state.volatile.foe.trappedBy === "player") state.volatile.foe.trappedBy = null;
     if (state.volatile.foe.infatuatedWith === "player") state.volatile.foe.infatuatedWith = null;
     if (!state.batonPass) onPlayerSwitchIn(core);
+    core.restorePartySleep("player");
     state.active = partyIndex;
     const previous = state.volatile.player;
     state.volatile.player = freshVolatile();
@@ -613,13 +609,6 @@ export class WildBattle {
     }
     core.message("foe-fled", { side: "foe" });
     this.state.outcome = { type: "foe-fled" };
-  }
-
-  private endTurn(core: BattleCore): void {
-    const progress = this.state.progress!;
-    const priorities = { player: progress.priorities.player ?? 0, foe: progress.priorities.foe ?? 0 };
-    const order: Side[] = whoStrikesFirst(core, this.state.randomTurnNumber, priorities) ? ["foe", "player"] : ["player", "foe"];
-    runEndTurn(core, order);
   }
 }
 

@@ -464,6 +464,7 @@ export async function startEReaderBattle(
     environment: environmentFor(background),
     prizeMoney: 0,
     trainerTower: true,
+    eReader: true,
     ...(input.battleStyle ? { battleStyle: input.battleStyle } : {}),
     ...(rng ? { seed: rng.state } : {}),
   });

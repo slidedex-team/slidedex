@@ -61,6 +61,8 @@ export interface NpcBattleInput {
   seed?: number;
   /** BATTLE_TYPE_TRAINER_TOWER (trainer_tower.c DoTrainerTowerBattle). */
   trainerTower?: boolean;
+  /** BATTLE_TYPE_EREADER_TRAINER (battle_tower.c:933): as insígnias não aumentam o dano. */
+  eReader?: boolean;
   /** EXP em Dobro (evento do SlideDex): toda EXP da batalha vale isto vezes (ausente = 1). */
   expBonus?: number;
   /** GetCurrentRegionMapSectionId: o lugar da batalha (metLocation igual soma +1 nos ganhos de amizade). */
@@ -135,6 +137,7 @@ export class NpcBattle extends TrainerBattle {
       ...(input.location ? { location: input.location } : {}),
       ...(input.player.badges ? { playerBadges: [...input.player.badges] } : {}),
       ...(input.trainerTower ? { trainerTower: true } : {}),
+      ...(input.eReader ? { eReader: true } : {}),
       result: null,
     };
     const battle = new NpcBattle(data, state);

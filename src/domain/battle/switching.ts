@@ -57,6 +57,7 @@ export function switchBattler(core: BattleCore, battler: BattlerId, partyIndex: 
       mt.lockOnBy = null;
     }
   }
+  if (occupied) core.restorePartySleep(battler);
   state.positions[battler] = { trainer: owner, partyIndex };
   const previous = state.volatile[battler];
   state.volatile[battler] = freshVolatile();
@@ -73,13 +74,7 @@ export function switchBattler(core: BattleCore, battler: BattlerId, partyIndex: 
 /** FaintClearSetData: quem estava preso, apaixonado ou enrolado pelo batalhador que desmaiou fica livre. */
 export function clearFaintedReferences(core: BattleCore, battler: BattlerId): void {
   clearLastTakenMoves(core, battler);
-  for (const other of core.battlers()) {
-    if (other === battler) continue;
-    const volatile = core.state.volatile[other];
-    if (volatile.trappedBy === battler) volatile.trappedBy = null;
-    if (volatile.infatuatedWith === battler) volatile.infatuatedWith = null;
-    if (volatile.wrap?.by === battler) volatile.wrap = null;
-  }
+  core.releaseHeldBy(battler);
 }
 
 /** Cmd_forcerandomswitch em batalha de treinador: falha se o dono não tiver reserva (dupla precisa de 3 vivos, multi de 2). */

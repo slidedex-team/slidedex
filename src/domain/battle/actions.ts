@@ -5,7 +5,7 @@ import { applyRandomFactor, calculateBaseDamage, STAT_STAGE_RATIOS } from "./dam
 import { requireMove, STRUGGLE } from "./data.js";
 import { effectHandler } from "./effects/index.js";
 import { afterMove, interceptMove } from "./effects/copy.js";
-import { battleMoves, consumeHeldItem, deductPp } from "./battlemon.js";
+import { battleMoves, consumeHeldItem, deductPp, hasSubstitute } from "./battlemon.js";
 import { hitFromAnimation, hitScript } from "./effects/common.js";
 import { displayName } from "./view.js";
 import { MoveContext } from "./move.js";
@@ -23,7 +23,7 @@ import {
   suppressAttackString,
 } from "./effects/multiturn.js";
 import { opposite, partnerOf, sideOf, type QueuedAction } from "./state.js";
-import { disobedience, playerBadgesOf } from "./obedience.js";
+import { damageBadgesOf, disobedience, playerBadgesOf } from "./obedience.js";
 import type { BattlerId } from "./types.js";
 import type { MoveContext as MoveContextType } from "./move.js";
 
@@ -110,6 +110,31 @@ export function sortTurnOrder(core: BattleCore, actions: QueuedAction[], randomT
   return order;
 }
 
+/**
+ * ENDTURN_ORDER (battle_util.c:484): refaz a ordem com GetWhoStrikesFirst, partindo dos índices. A prioridade é a do golpe que está
+ * agora na posição escolhida (battle_main.c:3490), então o substituto de quem desmaiou usa o golpe dele naquela posição.
+ */
+export function endTurnOrder(core: BattleCore, actions: readonly QueuedAction[]): BattlerId[] {
+  const priority = (side: BattlerId) => {
+    const action = actions.find((entry) => entry.side === side);
+    if (action?.kind !== "move" || action.slot === null) return 0;
+    const slot = battleMoves(core.data, core.state, side)[action.slot];
+    return slot ? requireMove(core.data, slot.move).priority : 0;
+  };
+  const order = core.battlers();
+  for (let i = 0; i < order.length - 1; i++) {
+    for (let j = i + 1; j < order.length; j++) {
+      const a = order[i]!;
+      const b = order[j]!;
+      if (compareBattlers(core, a, b, core.state.randomTurnNumber, priority(a), priority(b))) {
+        order[i] = b;
+        order[j] = a;
+      }
+    }
+  }
+  return order;
+}
+
 function speedTie(core: BattleCore, first: number, second: number): 0 | 1 | 2 {
   if (first === second && core.random() & 1) return 2;
   if (first < second) return 1;
@@ -152,9 +177,10 @@ export function attackCanceler(core: BattleCore, side: BattlerId, move: MoveData
     const toSub = mon.ability === "early-bird" ? 2 : 1;
     const turns = core.sleepTurns(side);
     const remaining = turns < toSub ? 0 : turns - toSub;
-    core.setSleepTurns(side, remaining);
+    const sleepMove = move.name === "snore" || move.name === "sleep-talk";
+    core.setSleepTurns(side, remaining, !(sleepMove && remaining > 0));
     if (remaining > 0) {
-      if (move.name !== "snore" && move.name !== "sleep-talk") {
+      if (!sleepMove) {
         core.emit({ type: "status-tick", side, status: "sleep" });
         return false;
       }
@@ -207,6 +233,12 @@ export function attackCanceler(core: BattleCore, side: BattlerId, move: MoveData
     return false;
   }
 
+  // CANCELLER_GHOST (battle_util.c:1451): sem a Silph Scope ninguém consegue atacar
+  if (!core.isTrainer && core.wildState.ghost === "hidden") {
+    core.message(sideOf(side) === "player" ? "ghost-too-scared" : "ghost-get-out", { side });
+    return false;
+  }
+
   if (!loveCanceler(core, side)) return false;
   if (!multiTurnCanceler(core, side, move, "bide")) return false;
 
@@ -220,7 +252,7 @@ export function attackCanceler(core: BattleCore, side: BattlerId, move: MoveData
 function confusionSelfHit(core: BattleCore, side: BattlerId, move: MoveData, cause: "confusion" | "disobedient" = "confusion"): void {
   const mon = core.combatant(side);
   const battlers = core.battlers();
-  const playerBadges = playerBadgesOf(core);
+  const playerBadges = damageBadgesOf(core);
   let damage = calculateBaseDamage({
     ...(playerBadges ? { playerBadges } : {}),
     mudSport: battlers.some((battler) => core.state.volatile[battler].mudSport),
@@ -239,7 +271,8 @@ function confusionSelfHit(core: BattleCore, side: BattlerId, move: MoveData, cau
   });
   damage = applyRandomFactor(damage, core.random());
   const focusBanded = mon.hold.effect === "FOCUS_BAND" && core.random() % 100 < mon.hold.param;
-  if ((mon.volatile.endured || focusBanded) && mon.hp <= damage) {
+  // Cmd_adjustnormaldamage2 (battle_script_commands.c:1644): com Substitute nada segura o dano
+  if (!hasSubstitute(core.state, side) && (mon.volatile.endured || focusBanded) && mon.hp <= damage) {
     damage = mon.hp - 1;
     if (!mon.volatile.endured && focusBanded) {
       core.emit({ type: "held-item", side, item: mon.instance.heldItem ?? "focus-band", message: "hung-on" });

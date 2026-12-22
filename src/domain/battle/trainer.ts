@@ -1,7 +1,7 @@
 import type { SpriteVersionGroup } from "../games.js";
 import type { MajorStatus, PokemonInstance } from "../pokemon/types.js";
 import { afterActionEffects, battleStartEffects } from "./abilities.js";
-import { compareBattlers, executeMove, hasUsableMove, pursuitOnSwitchOut, sortTurnOrder } from "./actions.js";
+import { compareBattlers, endTurnOrder, executeMove, hasUsableMove, pursuitOnSwitchOut, sortTurnOrder } from "./actions.js";
 import { battleMoves, positionOf } from "./battlemon.js";
 import { currentHp, hasType, maxHpOf } from "./combatant.js";
 import { BattleCore } from "./core.js";
@@ -570,11 +570,9 @@ export class TrainerBattle {
       const action = locked ? { ...locked, target: state.volatile[battler].moveTarget ?? null } : state.choices[battler];
       if (action) actions.push(action);
     }
-    const priorities: Partial<Record<BattlerId, number>> = {};
-    for (const action of actions) priorities[action.side] = action.kind === "move" ? requireMove(this.data, action.move).priority : 0;
     const order = sortTurnOrder(core, actions, state.randomTurnNumber);
     state.choices = {};
-    state.progress = { actions: order, next: 0, priorities, phase: "actions", occupants };
+    state.progress = { actions: order, next: 0, phase: "actions", occupants };
     beginTurn(core);
     clearRageStatuses(core, order);
     this.continueTurn(core);
@@ -605,9 +603,7 @@ export class TrainerBattle {
     if (progress.phase === "actions") {
       this.beforeEndTurn(core);
       progress.phase = "end-turn";
-      const order = progress.actions.map((action) => action.side).filter((battler, i, list) => list.indexOf(battler) === i);
-      for (const battler of core.battlers()) if (!order.includes(battler)) order.push(battler);
-      runEndTurn(core, order);
+      runEndTurn(core, endTurnOrder(core, progress.actions));
       progress.phase = "cleanup";
     }
 

@@ -1,7 +1,7 @@
 import type { MajorStatus, PokemonInstance, Rng } from "../pokemon/types.js";
 import type { PokemonType } from "../types.js";
 import { battlerInstance, battlerParty, battlerPartyIndex, isKnockedOff, hasSubstitute, positionOf } from "./battlemon.js";
-import { buildCombatant, hasType, speciesOf, type Combatant } from "./combatant.js";
+import { buildCombatant, currentHp, hasType, speciesOf, type Combatant } from "./combatant.js";
 import { NO_HOLD_EFFECT, type BattleDataSource } from "./data.js";
 import { adjustFriendship } from "./friendship.js";
 import { isRooted, onMajorStatusSet, recordBideDamage, uproarKeepsAwake } from "./effects/multiturn-state.js";
@@ -260,6 +260,7 @@ export class BattleCore {
   checkFaint(side: BattlerId): boolean {
     if (this.fainted.has(side) || !this.isPresent(side) || !this.isFainted(side)) return this.fainted.has(side);
     this.fainted.add(side);
+    this.releaseHeldBy(side);
     const instance = this.instance(side);
     instance.status = null;
     this.setSleepTurns(side, 0);
@@ -279,6 +280,25 @@ export class BattleCore {
     return true;
   }
 
+  /** FaintClearSetData (battle_main.c:2444-2452): quem estava preso, apaixonado ou enrolado por este batalhador fica livre. */
+  releaseHeldBy(side: BattlerId): void {
+    for (const other of this.battlers()) {
+      if (other === side) continue;
+      const volatile = this.state.volatile[other];
+      if (volatile.trappedBy === side) volatile.trappedBy = null;
+      if (volatile.infatuatedWith === side) volatile.infatuatedWith = null;
+      if (volatile.wrap?.by === side) volatile.wrap = null;
+    }
+  }
+
+  /** Cmd_checkteamslost: algum dos lados não tem mais ninguém de pé. */
+  teamsLost(): boolean {
+    const state = this.state;
+    const wiped = (party: readonly PokemonInstance[]) => party.every((instance) => currentHp(this.data, instance) === 0);
+    if (!isTrainerState(state)) return wiped(state.party) || wiped([state.wild]);
+    return (["player", "foe"] as const).some((side) => state.trainers.filter((trainer) => trainer.side === side).every((trainer) => wiped(trainer.party)));
+  }
+
   asRng(): Rng {
     return {
       next32: () => (this.random() << 16) >>> 0,
@@ -294,8 +314,12 @@ export class BattleCore {
     return side === "foe" ? state.sleepTurns.foe : (state.sleepTurns.party[state.active] ?? 0);
   }
 
-  setSleepTurns(side: BattlerId, turns: number): void {
+  /** saved = false: o desconto fica só em campo (gBattleMons) e a equipe guarda a contagem anterior. */
+  setSleepTurns(side: BattlerId, turns: number, saved = true): void {
     const state = this.state;
+    const volatile = state.volatile[side];
+    if (saved) delete volatile.partySleepTurns;
+    else volatile.partySleepTurns ??= this.sleepTurns(side);
     if (isTrainerState(state)) {
       const position = positionOf(state, side);
       state.trainers[position.trainer]!.sleepTurns[position.partyIndex] = turns;
@@ -303,6 +327,12 @@ export class BattleCore {
     }
     if (side === "foe") state.sleepTurns.foe = turns;
     else state.sleepTurns.party[state.active] = turns;
+  }
+
+  /** Quem sai de campo volta à contagem de sono da equipe. */
+  restorePartySleep(side: BattlerId): void {
+    const turns = this.state.volatile[side].partySleepTurns;
+    if (turns !== undefined && this.instance(side).status === "sleep") this.setSleepTurns(side, turns);
   }
 
   setStatus(side: BattlerId, status: MajorStatus, cause?: string, quiet = false): void {
