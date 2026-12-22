@@ -31,6 +31,7 @@ export const DESCRIPTIONS = {
   mapa: "Mapa de Kanto e das Sevii Islands no SlideDex: quem está jogando agora, as pessoas, placas e lojas e os Pokémon de cada rota.",
   comandos: "Como começar a jogar o SlideDex no Discord e a lista de comandos.",
   personagem: "Monte a foto de treinadora da sua Leaf no SlideDex: roupa, cabelo, chapéu, sapatos e cores.",
+  box: "O seu PC de Kanto no SlideDex: as 14 caixas, a equipe e o resumo de cada Pokémon.",
   entrar: "O SlideDex é só de quem joga no servidor: entre com o Discord para ver o mapa ao vivo, o ranking e o seu perfil.",
   jogadores: "Os treinadores do servidor no SlideDex: insígnias, Pokédex e quem está jogando agora.",
   torneio: "O torneio do servidor no SlideDex: as inscrições, a chave de cada rodada ao vivo e o campeão.",
@@ -98,6 +99,8 @@ export function pageRoutes(ctx: SiteContext, data: SiteData, api: SiteApi, stati
       if (section === "comandos") return cached("/comandos", request, { title: "Como jogar", description: DESCRIPTIONS.comandos });
       if (section === "mapa") return cached("/mapa", request, { title: "Mapa", description: DESCRIPTIONS.mapa, reads: ["/api/mapa"] });
       if (section === "personagem") return render(request, { title: "Personagem", description: DESCRIPTIONS.personagem, reads: ["/api/eu/visual"] });
+      // o PC vem do bot na hora: a casca não espera por ele (a tela pede e mostra o carregando)
+      if (section === "pokemon-box") return render(request, { title: "Pokémon Box", description: DESCRIPTIONS.box });
       if (section === "ranking") {
         const tab = request.search.get("aba");
         return render(request, { title: "Ranking", reads: ["/api/ranking" + (tab ? "?aba=" + encodeURIComponent(tab) : "")] });

@@ -1,10 +1,12 @@
 import type { Logger } from "../../core/logger.js";
+import type { SitePc } from "./pc.js";
 
 /** Um pedido feito no site por quem entrou com o Discord (a viagem roda no bot, então o bot busca e faz). */
 export interface SiteRequest {
   id: string;
   userId: string;
-  acao: "partir" | "cancelar" | "continuar" | "repel" | "fila" | "limparfila" | "visual";
+  /** "pc": a página Pokémon Box pede o PC de quem entrou (só leitura). */
+  acao: "partir" | "cancelar" | "continuar" | "repel" | "fila" | "limparfila" | "visual" | "pc";
   lugar?: string;
   item?: string;
   /** O trajeto escolhido (menos mato, sem treinadores ou enfrentando todos); sem ele, o mais rápido. */
@@ -17,6 +19,8 @@ export interface SiteResult {
   userId: string;
   erro?: string;
   aviso?: string;
+  /** A resposta do pedido "pc": o PC de quem pediu. */
+  pc?: SitePc;
 }
 
 /** Espera ms (ou até o stop). */
@@ -32,7 +36,7 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-const ACTIONS = new Set(["partir", "cancelar", "continuar", "repel", "fila", "limparfila", "visual"]);
+const ACTIONS = new Set(["partir", "cancelar", "continuar", "repel", "fila", "limparfila", "visual", "pc"]);
 const VIAS = new Set(["mato", "treinadores", "desafiar"]);
 
 /** Confere o que veio do site (o bot não confia em nada além do formato). */
@@ -125,7 +129,7 @@ export class SiteRequests {
       const requests = parseRequests(await response.json());
       this.failed = false;
       if (!requests.length) return 0;
-      // cada pedido é de um jogador diferente (o site guarda só o último de cada um): um não espera o outro
+      // o site guarda só o último pedido de cada jogador (mais o do PC, que só lê e entra na vez dele): um não espera o outro
       const results: SiteResult[] = await Promise.all(
         requests.map(async (request) => {
           const result = await this.options.handle(request).catch((error: unknown) => {

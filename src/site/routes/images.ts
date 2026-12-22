@@ -51,6 +51,17 @@ const POKEMON_FILES: Record<string, string> = {
   icon: "icon.png",
 };
 
+/** A arte do PC (assets/pc e assets/egg, do pokefirered) que a Pokémon Box usa. */
+const PC_FILES: Record<string, string> = {
+  setas: "pc/arrows.png",
+  mao: "pc/cursor.png",
+  equipe: "pc/party.png",
+  "vaga-ocupada": "pc/slot-filled.png",
+  "vaga-livre": "pc/slot-empty.png",
+  ovo: "egg/icon.png",
+  "ovo-frente": "egg/front.png",
+};
+
 /** A forma usada quando a espécie não tem a pasta default (o Unown começa no A, o Deoxys na Normal). */
 const POKEMON_FALLBACK_FORMS: Record<string, string[]> = { "0201-unown": ["a"], "0386-deoxys": ["normal"] };
 
@@ -210,6 +221,27 @@ export function imageRoutes(ctx: SiteContext): Route {
     if (slug === "ui" && extra === "texto.png" && parts.length === 3) {
       const body = await uiText(request.search.get("t") ?? "", request.search.get("c") ?? "menu");
       return body ? png(body) : undefined;
+    }
+    // a arte do PC do jogo para a Pokémon Box: os 16 papéis de parede, as setas, a mão, o painel da equipe e o ovo
+    if (slug === "pc" && extra?.endsWith(".png") && parts.length === 3) {
+      const asset = PC_FILES[extra.slice(0, -4)] ?? (/^papel-(\d|1[0-5])\.png$/.test(extra) ? "pc/wallpapers/" + extra.slice(6, -4) + ".png" : undefined);
+      return asset ? file("pc/" + extra, path.join(paths.assets, asset), "image/png") : undefined;
+    }
+    // o ícone do PC com os 2 quadros do jogo (assets/pc/icons, npm run assets); sem ele, o ícone de 1 quadro de sempre
+    if (slug === "pc" && extra === "icone" && parts[3]?.endsWith(".png") && parts.length === 4) {
+      const species = catalog.speciesBySlug.get(parts[3].slice(0, -4));
+      const spriteSlug = species && catalog.spriteSlug(species);
+      if (!species || !spriteSlug) return undefined;
+      const asked = request.search.get("forma") ?? "";
+      const form = /^[a-z]{1,12}$/.test(asked) ? asked : "";
+      const dex = String(species.dex).padStart(4, "0");
+      const forms = [...(form ? [form] : []), "default", ...(POKEMON_FALLBACK_FORMS[spriteSlug] ?? [])];
+      const candidates = [...(form ? [path.join(paths.assets, "pc", "icons", dex + "-" + form + ".png")] : []), path.join(paths.assets, "pc", "icons", dex + ".png"), ...forms.map((entry) => path.join(paths.assets, "pokemon", spriteSlug, entry, "icon.png"))];
+      for (const candidate of candidates) {
+        const reply = await file("pc-icone/" + path.relative(paths.assets, candidate), candidate, "image/png");
+        if (reply) return reply;
+      }
+      return undefined;
     }
     // as 8 insígnias de Kanto lado a lado (16×16 cada), como no cartão de treinador do jogo
     if (slug === "insignias.png" && parts.length === 2) return file("insignias", path.join(paths.assets, "trainer-card", "firered-leafgreen", "badges.png"), "image/png");

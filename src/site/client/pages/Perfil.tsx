@@ -98,6 +98,11 @@ function Card({ p, now }: { p: Profile; now: number }) {
                 Mudar visual
               </ButtonLink>
             ) : null}
+            {p.voce ? (
+              <ButtonLink href="/pokemon-box" size="xs" icon="monitor">
+                Pokémon Box
+              </ButtonLink>
+            ) : null}
           </div>
         </div>
         <div className="box row-span-2 grid size-24 place-items-center self-start bg-bg-2 sm:size-32 md:size-40">
@@ -316,7 +321,16 @@ export default function Perfil({ name }: { name: string }) {
         <Now p={p} meta={meta} now={now} />
       </div>
       {p.equipe ? (
-        <Section title="Equipe">
+        <Section
+          title="Equipe"
+          aside={
+            p.voce ? (
+              <Link to="/pokemon-box" className="link">
+                Abrir o PC <Icon name="arrow-right" />
+              </Link>
+            ) : undefined
+          }
+        >
           <Team team={p.equipe} />
         </Section>
       ) : null}
