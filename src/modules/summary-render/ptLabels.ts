@@ -186,7 +186,8 @@ export function translateTypeIcon(ctx: Pick<SummaryContext, "fonts">, type: stri
   const raster = rasterize(ctx, name);
   const width = inkWidth(raster) + 1;
   const left = Math.max(2, Math.floor((icon.width - width) / 2));
-  const top = 2 - raster.top;
+  // as maiúsculas começam na linha 2 dos ícones do FRLG (12 linhas) e na 4 dos do Emerald (16 linhas)
+  const top = (icon.height === 16 ? 4 : 2) - raster.top;
   for (let y = 0; y < raster.height; y++)
     for (let x = 0; x < raster.width; x++) {
       const value = raster.mask[y * raster.width + x];
@@ -206,12 +207,13 @@ const emeraldHeader = (x: number, y: number, end: number, text: string): Relabel
 const EMERALD_HEADERS: Record<string, Relabel[]> = {
   info: [emeraldHeader(98, 24, 177, "PERFIL"), emeraldHeader(98, 64, 177, "HABILIDADE"), emeraldHeader(98, 104, 177, "ANOTAÇÕES")],
   skills: [emeraldHeader(178, 24, 227, "FITA"), emeraldHeader(98, 48, 149, "ATRIBUTOS")],
+  egg: [emeraldHeader(98, 24, 177, "PERFIL"), emeraldHeader(98, 64, 177, "ESTADO"), emeraldHeader(98, 104, 177, "ANOTAÇÕES")],
   moves: [emeraldHeader(98, 24, 177, "GOLPES"), emeraldHeader(98, 112, 177, "DESCRIÇÃO")],
   detail: [emeraldHeader(98, 24, 177, "GOLPES"), emeraldHeader(18, 112, 65, "EFEITO"), emeraldHeader(98, 112, 177, "DESCRIÇÃO")],
 };
 
 /** Troca os títulos em inglês das faixas do resumo do Emerald (PROFILE, ABILITY, TRAINER MEMO, RIBBON, STATS…). */
 export function relabelEmerald(ctx: Pick<SummaryContext, "fonts">, image: RgbaImage, page: string): void {
-  const key = page === "info" || page === "skills" ? page : page.endsWith("-detail") ? "detail" : "moves";
+  const key = page === "info" || page === "skills" || page === "egg" ? page : page.endsWith("-detail") ? "detail" : "moves";
   relabel(image, ctx.fonts, EMERALD_HEADERS[key]!);
 }
