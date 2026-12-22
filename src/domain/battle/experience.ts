@@ -45,6 +45,7 @@ export function splitExperience(calculated: number, viaSentIn: number, viaExpSha
 export function gainEvs(core: BattleCore, instance: PokemonInstance, yields: StatBlock): Partial<StatBlock> {
   const machoBrace = holdEffectOf(core.data, instance.heldItem).effect === "MACHO_BRACE";
   const evs = instance.evs;
+  const oldMaxHp = maxHpOf(core.data, instance);
   let total = EV_ORDER.reduce((sum, stat) => sum + evs[stat], 0);
   const gained: Partial<StatBlock> = {};
   for (const stat of EV_ORDER) {
@@ -56,6 +57,8 @@ export function gainEvs(core: BattleCore, instance: PokemonInstance, yields: Sta
     total += increase;
     if (increase !== 0) gained[stat] = increase;
   }
+  // CalculateMonStats (pokemon.c:2159): o PS atual sobe junto com o máximo
+  if (instance.hp !== null && instance.hp > 0) instance.hp += maxHpOf(core.data, instance) - oldMaxHp;
   return gained;
 }
 

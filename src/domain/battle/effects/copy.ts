@@ -582,11 +582,6 @@ function clearChoice(ctx: MoveContext, side: BattlerId): void {
   ctx.core.state.volatile[side].choicedMove = null;
 }
 
-function itemSecondary(ctx: MoveContext, apply: () => void): void {
-  const chance = ctx.user.ability === "serene-grace" ? ctx.move.effectChance * 2 : ctx.move.effectChance;
-  if (ctx.random() % 100 < chance && !ctx.noEffect) apply();
-}
-
 function knockedOffList(ctx: MoveContext, side: BattlerId): number[] {
   const state = ctx.core.state;
   state.knockedOff ??= { player: [], foe: [] };
@@ -641,7 +636,7 @@ const itemHit =
     ctx.adjustNormalDamage();
     if (ctx.noEffect) reportNoDamage(ctx);
     else ctx.applyDamage();
-    itemSecondary(ctx, () => effect(ctx));
+    if (ctx.rollSecondary()) effect(ctx);
     ctx.tryFaintTarget();
   };
 

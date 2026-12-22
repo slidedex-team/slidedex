@@ -37,19 +37,28 @@ export function runEndTurn(core: BattleCore, order: readonly BattlerId[]): void 
     } else {
       core.emit({ type: "weather", weather: weather.kind, state: "continue" });
       if (weather.kind === "sandstorm" || weather.kind === "hail") {
-        for (const side of order) if (core.isPresent(side)) weatherDamage(core, side);
+        for (const side of order) {
+          if (core.isPresent(side)) weatherDamage(core, side);
+          if (core.teamsLost()) return;
+        }
       }
     }
   }
 
-  for (const side of order) if (core.isPresent(side)) battlerEndTurn(core, side);
+  for (const side of order) if (core.isPresent(side) && battlerEndTurn(core, side)) return;
   afterActionEffects(core);
 }
 
-function battlerEndTurn(core: BattleCore, side: BattlerId): void {
+/** true = o checkteamslost de BattleScript_DoTurnDmg (battle_scripts_1.s:3686) acabou a batalha: nada mais roda no turno. */
+function battlerEndTurn(core: BattleCore, side: BattlerId): boolean {
   const alive = () => !core.isFainted(side);
   const volatile = core.state.volatile[side];
-  if (!alive()) return;
+  if (!alive()) return false;
+  const turnDamage = (amount: number, cause: "status" | "other"): boolean => {
+    core.damage(side, Math.max(amount, 1), cause);
+    core.checkFaint(side);
+    return core.teamsLost();
+  };
 
   endTurnIngrain(core, side);
   endTurnAbility(core, side);
@@ -61,38 +70,36 @@ function battlerEndTurn(core: BattleCore, side: BattlerId): void {
     const amount = Math.max(Math.trunc(mon.maxHp / 8), 1);
     // gLeechSeedStringIds: com Liquid Ooze sai só o B_MSG_LEECH_SEED_OOZE
     const ooze = mon.ability === "liquid-ooze";
-    core.damage(side, amount, "leech-seed", { quiet: ooze });
+    // BattleScript_LeechSeedTurnDrain: quem semeou recebe o gHpDealt; o desmaio de quem perdeu PS vem primeiro
+    const dealt = core.damage(side, amount, "leech-seed", { quiet: ooze });
     if (ooze) {
       core.emit({ type: "ability", side, ability: "liquid-ooze", message: "sucked-up-ooze" });
-      core.damage(seeder, amount, "leech-seed");
-      core.checkFaint(seeder);
+      core.damage(seeder, dealt, "leech-seed");
     } else {
-      core.heal(seeder, amount, "leech-seed");
+      core.heal(seeder, dealt, "leech-seed");
     }
     core.checkFaint(side);
+    core.checkFaint(seeder);
   }
 
   const status = core.instance(side).status;
   if (alive() && (status === "poison" || status === "burn")) {
     const mon = core.combatant(side);
     core.emit({ type: "status-tick", side, status });
-    core.damage(side, Math.max(Math.trunc(mon.maxHp / 8), 1), "status");
-    core.checkFaint(side);
+    if (turnDamage(Math.trunc(mon.maxHp / 8), "status")) return true;
   }
   if (alive() && status === "toxic") {
     const mon = core.combatant(side);
     if (volatile.toxicCounter < 15) volatile.toxicCounter++;
     core.emit({ type: "status-tick", side, status });
-    core.damage(side, Math.max(Math.trunc(mon.maxHp / 16), 1) * volatile.toxicCounter, "status");
-    core.checkFaint(side);
+    if (turnDamage(Math.max(Math.trunc(mon.maxHp / 16), 1) * volatile.toxicCounter, "status")) return true;
   }
 
-  if (alive()) endTurnNightmare(core, side);
+  if (alive() && endTurnNightmare(core, side) && core.teamsLost()) return true;
 
   if (alive() && volatile.cursed) {
     core.message("curse-damage", { side });
-    core.damage(side, Math.max(Math.trunc(core.combatant(side).maxHp / 4), 1), "other");
-    core.checkFaint(side);
+    if (turnDamage(Math.trunc(core.combatant(side).maxHp / 4), "other")) return true;
   }
 
   if (alive() && volatile.wrap) {
@@ -100,8 +107,7 @@ function battlerEndTurn(core: BattleCore, side: BattlerId): void {
     wrap.turns--;
     if (wrap.turns > 0) {
       core.message("wrap-damage", { side, move: wrap.move });
-      core.damage(side, Math.max(Math.trunc(core.combatant(side).maxHp / 16), 1), "other");
-      core.checkFaint(side);
+      if (turnDamage(Math.trunc(core.combatant(side).maxHp / 16), "other")) return true;
     } else {
       volatile.wrap = null;
       core.message("wrap-end", { side, move: wrap.move });
@@ -110,4 +116,5 @@ function battlerEndTurn(core: BattleCore, side: BattlerId): void {
 
   if (alive()) endTurnLate(core, side);
   if (alive()) endTurnItems(core, side, true);
+  return false;
 }

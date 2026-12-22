@@ -68,6 +68,8 @@ export interface VolatileState {
   lastResultingMove?: string | null;
   /** gBattleStruct->lastTakenMoveFrom[este][atacante]: o último golpe de Mirror Move recebido de cada batalhador. */
   lastTakenMoveFrom?: Partial<Record<BattlerId, string>>;
+  /** Contagem de sono que ficou na equipe: Snore e Sleep Talk só descontam a de campo (AtkCanceller_UnableToUseMove, effect 0). */
+  partySleepTurns?: number;
 }
 
 export interface SideConditions {
@@ -103,7 +105,6 @@ export type QueuedAction =
 export interface TurnProgress {
   actions: QueuedAction[];
   next: number;
-  priorities: Partial<Record<BattlerId, number>>;
   phase: "actions" | "end-turn" | "cleanup";
   /** Quem ocupava cada posição no início do turno ("treinador:índice"); substitutos não agem no turno. */
   occupants?: Partial<Record<BattlerId, string>>;
@@ -307,6 +308,8 @@ export interface NpcState {
   playerBadges?: boolean[];
   /** BATTLE_TYPE_TRAINER_TOWER: sem EXP, sem prêmio, ninguém rouba nem troca itens (Thief, Covet, Trick). */
   trainerTower?: boolean;
+  /** BATTLE_TYPE_EREADER_TRAINER: as insígnias não aumentam o dano. */
+  eReader?: boolean;
   result: NpcBattleResult | null;
 }
 
