@@ -1,0 +1,46 @@
+{
+  "Route103_Text_MayRoute103Pokemon": {
+    "en": "MAY: Let's see… The POKéMON found\\non ROUTE 103 include…",
+    "pt": "May: Vamos ver… Os Pokémon que vivem\\nna Rota 103 são…"
+  },
+  "Route103_Text_MayLetsBattle": {
+    "en": "Oh, hi, {PLAYER}{KUN}!\\p…Oh, I see, my dad gave you\\na POKéMON as a gift.\\pSince we're here, let's have a quick\\nbattle!\\pI'll give you a taste of what being\\na TRAINER is like.",
+    "pt": "Ah, oi, {PLAYER}{KUN}!\\p…Ah, entendi, o meu pai te deu um\\nPokémon de presente.\\pJá que estamos aqui, vamos fazer uma\\nbatalha rapidinha!\\pVou te dar uma amostra do que é ser\\nTreinador."
+  },
+  "Route103_Text_MayDefeated": {
+    "en": "Wow! That's great!\\n{PLAYER}{KUN}, you're pretty good!",
+    "pt": "Uau! Que demais!\\n{PLAYER}{KUN}, você manda bem!"
+  },
+  "Route103_Text_MayTimeToHeadBack": {
+    "en": "MAY: I think I know why my dad has\\nan eye out for you now.\\pI mean, you just got that POKéMON,\\nbut it already likes you.\\pYou might be able to befriend any\\nkind of POKéMON easily.\\pWell, it's time to head back to\\nthe LAB.",
+    "pt": "May: Acho que sei por que meu pai\\nestá de olho em você.\\pQuer dizer, você acabou de ganhar\\nesse Pokémon, mas ele já gosta de\\lvocê.\\pTalvez você consiga fazer amizade\\ncom qualquer tipo de Pokémon\\lfacilmente.\\pBom, hora de voltar pro laboratório."
+  },
+  "Route103_Text_BrendanRoute103Pokemon": {
+    "en": "BRENDAN: Okay, so it's this one and\\nthat one that live on ROUTE 103…",
+    "pt": "Brendan: Certo, então são este e\\naquele que vivem na Rota 103…"
+  },
+  "Route103_Text_BrendanLetsBattle": {
+    "en": "Hey, it's {PLAYER}!\\p…Oh, yeah, Dad gave you a POKéMON.\\pSince we're here, how about a little\\nbattle?\\pI'll teach you what being a TRAINER's\\nabout!",
+    "pt": "Ei, é você, {PLAYER}!\\p…Ah, é, o meu pai te deu um Pokémon.\\pJá que estamos aqui, que tal uma\\nbatalhinha?\\pVou te ensinar o que é ser\\nTreinador!"
+  },
+  "Route103_Text_BrendanDefeated": {
+    "en": "Huh, {PLAYER}, you're not too shabby.",
+    "pt": "Hum, {PLAYER}, você não é nada mau."
+  },
+  "Route103_Text_BrendanTimeToHeadBack": {
+    "en": "BRENDAN: I think I get it.\\nI think I know why my dad has his eye\\lout for you now.\\pLook, your POKéMON already likes you,\\neven though you just got it.\\p{PLAYER}, I get the feeling that you\\ncould befriend any POKéMON with ease.\\pWe should head back to the LAB.",
+    "pt": "Brendan: Acho que entendi. Acho que\\nsei por que meu pai está de olho em\\lvocê.\\pOlha, seu Pokémon já gosta de você,\\nmesmo você tendo acabado de\\lganhá-lo.\\p{PLAYER}, tenho a impressão de que\\nvocê faria amizade com qualquer\\lPokémon facilmente.\\pVamos voltar pro laboratório."
+  },
+  "Route103_Text_ShouldHaveBroughtPotion": {
+    "en": "My POKéMON is staggeringly tired…\\nI should have brought a POTION…",
+    "pt": "O meu Pokémon está morrendo de\\ncansaço…\\lEu devia ter trazido uma Potion…"
+  },
+  "Route103_Text_ShortcutToOldale": {
+    "en": "If you cross the sea from here,\\nit'll be a shortcut to OLDALE TOWN.\\pFufufu, that's useful, isn't it?",
+    "pt": "Se você atravessar o mar a partir\\ndaqui, é um atalho para Oldale Town.\\pFufufu, isso é útil, não é?"
+  },
+  "Route103_Text_RouteSign": {
+    "en": "ROUTE 103\\n{DOWN_ARROW} OLDALE TOWN",
+    "pt": "Rota 103\\n{DOWN_ARROW} Oldale Town"
+  }
+}

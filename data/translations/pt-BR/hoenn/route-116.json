@@ -1,0 +1,90 @@
+{
+  "Route116_Text_ScoundrelMadeOffWithPeeko": {
+    "en": "Ohhh, what am I to do?\\pWe were on our walk, PEEKO and I, when\\nwe were jumped by an odd thug…\\pThe scoundrel made off with my\\ndarling PEEKO!\\pWrrrooooooaaaar! PEEKO!",
+    "pt": "Ohhh, o que é que eu faço?\\pEstávamos passeando, a Peeko e eu,\\nquando um bandido estranho nos\\latacou…\\pO patife fugiu com a minha querida\\nPeeko!\\pUáááááá! Peeko!"
+  },
+  "Route116_Text_WantToDigTunnel": {
+    "en": "Nnn… Roar!\\pI want to dig that tunnel!",
+    "pt": "Nnn… Roar!\\pEu quero cavar aquele túnel!"
+  },
+  "Route116_Text_DiggingTunnelWhenGoonOrderedMeOut": {
+    "en": "Nnn… Roar!\\nWhat's going on?\\pI was digging the tunnel without any\\ntools when some goon ordered me out!\\pThat tunnel's filled with POKéMON\\nthat react badly to loud noises.\\lThey could cause an uproar.\\pThat's why we stopped using heavy\\nequipment for tunneling…\\pI'm worried that the goon will do\\nsomething stupid and startle the\\lPOKéMON into an uproar.",
+    "pt": "Nnn… Roar!\\nO que está acontecendo?\\pEu estava cavando o túnel sem\\nnenhuma ferramenta quando um\\lbrutamontes me mandou sair!\\pAquele túnel está cheio de Pokémon\\nque reagem mal a barulho alto.\\lEles podem fazer um escândalo.\\pPor isso paramos de usar equipamento\\npesado para cavar…\\pEstou com medo de que o brutamontes\\nfaça alguma besteira e assuste os\\lPokémon."
+  },
+  "Route116_Text_GoonHightailedItOutOfTunnel": {
+    "en": "Nnn… Roar!\\pThat goofy goon hightailed it out of\\nthe tunnel! I can go back to digging!",
+    "pt": "Nnn… Roar!\\pAquele brutamontes pateta saiu\\ncorrendo do túnel! Posso voltar a\\lcavar!"
+  },
+  "Route116_Text_ThankYouTokenOfAppreciation": {
+    "en": "Oh! It's you!\\pYou're that person who not only helped\\nme in PETALBURG WOODS, but also got\\lback my stolen package and then even\\lgraciously delivered it to SLATEPORT!\\pCAPT. STERN informed us that the\\npackage arrived, too!\\pI thank you very, very much!\\pWhy, if I were a rain cloud, I would\\nshower you with gratitude and hail\\lyou as a hero!\\pFor you, the most wonderful TRAINER,\\nI bear good news!\\pRecently, our company developed\\na new kind of POKé BALL.\\pAs a token of our appreciation, this\\nis our gift to our wonderful TRAINER!",
+    "pt": "Oh! É você!\\pFoi você quem me ajudou em Petalburg\\nWoods, recuperou o meu pacote\\lroubado e ainda teve a gentileza de\\lentregá-lo em Slateport!\\pO Capt. Stern também nos avisou que\\no pacote chegou!\\pEu agradeço muito, muito mesmo!\\pOra, se eu fosse uma nuvem de chuva,\\neu choveria gratidão em cima de\\lvocê, com raios de aplauso!\\pPara alguém tão maravilhoso como\\nvocê, eu trago boas notícias!\\pHá pouco tempo, a nossa empresa\\ndesenvolveu um novo tipo de Poké\\lBall.\\pComo prova da nossa gratidão, este é\\no nosso presente para você!"
+  },
+  "Route116_Text_NewBallAvailableAtMart": {
+    "en": "Our new POKé BALL will be available\\nat the POKéMON MART in RUSTBORO.\\pPlease do try it out!\\nThank you and bye-bye!",
+    "pt": "A nossa nova Poké Ball estará à\\nvenda no Poké Mart de Rustboro.\\pExperimente, por favor!\\nObrigado e tchauzinho!"
+  },
+  "Route116_Text_BagIsJamPacked": {
+    "en": "Your BAG is jam-packed.\\nI can't give you this REPEAT BALL.",
+    "pt": "A sua Mochila está lotada.\\nNão dá para te entregar esta Repeat\\lBall."
+  },
+  "Route116_Text_TokenOfAppreciation": {
+    "en": "As a token of our appreciation for\\nyour delivering our package, I have\\la gift of a new kind of POKé BALL\\lfor our most wonderful TRAINER!",
+    "pt": "Como prova da nossa gratidão por\\nvocê ter entregado o nosso pacote,\\ltenho um novo tipo de Poké Ball para\\ldar de presente a você!"
+  },
+  "Route116_Text_CanYouHelpMeFindGlasses": {
+    "en": "I dropped my glasses…\\nCan you help me find them?",
+    "pt": "Deixei cair os meus óculos…\\nVocê pode me ajudar a procurar?"
+  },
+  "Route116_Text_MayISeeThoseGlasses": {
+    "en": "Those glasses!\\nMay I see them for a second?",
+    "pt": "Esses óculos!\\nPosso dar uma olhada neles?"
+  },
+  "Route116_Text_NotWhatImLookingForMaybeTheyArentHere": {
+    "en": "Hmm…\\nThese are BLACKGLASSES.\\lThey're not what I'm looking for…\\pMaybe my glasses aren't around\\nhere…",
+    "pt": "Hmm…\\nEstes são BlackGlasses.\\lNão é o que eu estou procurando…\\pTalvez os meus óculos não estejam\\npor aqui…"
+  },
+  "Route116_Text_CantFindGlassesNotHere": {
+    "en": "Hmm…\\nI can't find my glasses anywhere…\\lMaybe they're not around here…",
+    "pt": "Hmm…\\nNão acho os meus óculos em lugar\\lnenhum…\\lTalvez eles não estejam por aqui…"
+  },
+  "Route116_Text_NotWhatImLookingFor": {
+    "en": "Hmm…\\nThese are BLACKGLASSES.\\lThey're not what I'm looking for…",
+    "pt": "Hmm…\\nEstes são BlackGlasses.\\lNão é o que eu estou procurando…"
+  },
+  "Route116_Text_RouteSignRustboro": {
+    "en": "ROUTE 116\\n{LEFT_ARROW} RUSTBORO CITY",
+    "pt": "Rota 116\\n{LEFT_ARROW} Rustboro City"
+  },
+  "Route116_Text_RusturfTunnelSign": {
+    "en": "RUSTURF TUNNEL\\n“Linking RUSTBORO and VERDANTURF\\p“The tunnel project has been\\ncanceled.”",
+    "pt": "Rusturf Tunnel\\n\"Ligando Rustboro e Verdanturf\\p\"O projeto do túnel foi cancelado.\""
+  },
+  "Route116_Text_TunnelersRestHouse": {
+    "en": "TUNNELER'S REST HOUSE",
+    "pt": "Casa de Descanso dos Escavadores"
+  },
+  "Route116_Text_TrainerTipsBToStopEvolution": {
+    "en": "TRAINER TIPS\\pIf you want to stop a POKéMON from\\nevolving, press the B Button while it\\lis trying to evolve.\\lThe startled POKéMON will stop.\\pThis is called an evolution cancel.",
+    "pt": "Dicas de Treinador\\pSe quiser impedir um Pokémon de\\nevoluir, cancele enquanto ele\\lestiver tentando evoluir.\\lO Pokémon vai levar um susto e\\lparar.\\pIsso se chama cancelar a evolução."
+  },
+  "Route116_Text_TrainerTipsBagHasPockets": {
+    "en": "TRAINER TIPS\\pYour BAG has several POCKETS.\\pItems you obtain are automatically\\nplaced in the appropriate POCKETS.\\pNo TRAINER can afford to be without\\na BAG of their own.",
+    "pt": "Dicas de Treinador\\pA sua Mochila tem vários bolsos.\\pOs itens que você consegue vão\\nsozinhos para o bolso certo.\\pNenhum Treinador pode ficar sem a\\nsua própria Mochila."
+  },
+  "Route116_TunnelersRestHouse_Text_WeHadToStopBoring": {
+    "en": "That RUSTURF TUNNEL there…\\pAt first, we had a huge work crew boring\\nthrough rock with the latest machinery.\\lBut, we had to stop.\\pIt turns out that we would have had\\na negative effect on wild POKéMON in\\lthe area.\\pSo, we've got nothing to do but loll\\naround here doing nothing.",
+    "pt": "Aquele Rusturf Tunnel ali…\\pNo começo, tínhamos uma equipe\\nenorme perfurando a rocha com as\\lmáquinas mais modernas.\\lMas tivemos que parar.\\pDescobrimos que isso ia fazer mal\\naos Pokémon selvagens da área.\\pEntão não temos nada para fazer além\\nde ficar aqui à toa."
+  },
+  "Route116_TunnelersRestHouse_Text_ManDiggingHisWayToVerdanturf": {
+    "en": "There's a man digging his way to\\nVERDANTURF all by his lonesome.\\lHe's desperate to get through.\\pHe says that if he digs little by little\\nwithout using machines, he won't\\ldisturb POKéMON, and he'll avoid\\lharming the natural environment.\\pI wonder if he made it through yet.",
+    "pt": "Tem um homem cavando até Verdanturf\\ntotalmente sozinho.\\lEle quer atravessar de qualquer\\ljeito.\\pEle diz que, se cavar aos poucos e\\nsem máquinas, não vai incomodar os\\lPokémon nem prejudicar a natureza.\\pSerá que ele já conseguiu\\natravessar?"
+  },
+  "Route116_TunnelersRestHouse_Text_GetToVerdanturfWithoutTunnel": {
+    "en": "To get to VERDANTURF without using\\nthis TUNNEL, you'd have to cross the\\lsea to DEWFORD, sail on to SLATEPORT,\\lthen travel through MAUVILLE.",
+    "pt": "Para chegar a Verdanturf sem usar\\neste túnel, você teria que cruzar o\\lmar até Dewford, navegar até\\lSlateport e depois passar por\\lMauville."
+  },
+  "Route116_TunnelersRestHouse_Text_TunnelHasGoneThrough": {
+    "en": "Did you hear? The TUNNEL to VERDANTURF\\nhas gone through!\\pSometimes, if you hope strongly enough,\\ndreams do come true.",
+    "pt": "Ficou sabendo? O túnel para\\nVerdanturf foi aberto!\\pÀs vezes, se a gente deseja com\\nbastante força, os sonhos se\\lrealizam."
+  }
+}

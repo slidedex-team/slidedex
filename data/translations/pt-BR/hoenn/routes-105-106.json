@@ -1,0 +1,14 @@
+{
+  "Route104_Text_DadPokenavCall": {
+    "en": "… … … … … …\\n… … … … … Beep!\\pDAD: Oh, {PLAYER}?\\p… … … … … …\\nWhere are you now?\\lIt sounds windy wherever you are.\\pI just heard from DEVON's MR. STONE\\nabout your POKéNAV, so I decided\\lto give you a call.\\pIt sounds like you're doing fine,\\nso that's fine with me.\\pYou take care now.\\p… … … … … …\\n… … … … … Click!",
+    "pt": "… … … … … …\\n… … … … … Bip!\\pPai: Ah, {PLAYER}?\\p… … … … … …\\nOnde você está agora?\\lParece que venta bastante aí.\\pO Mr. Stone, da Devon, acabou de me\\nfalar do seu PokéNav, então resolvi\\lte ligar.\\pParece que você está indo bem, e\\nisso me basta.\\pSe cuida, viu?\\p… … … … … …\\n… … … … … Clique!"
+  },
+  "Route104_Text_RegisteredDadInPokenav": {
+    "en": "Registered DAD NORMAN\\nin the POKéNAV.",
+    "pt": "O seu pai, Norman, foi registrado\\nno PokéNav."
+  },
+  "Route106_Text_TrainerTips": {
+    "en": "TRAINER TIPS\\pAdvice on catching POKéMON with a ROD:\\nPress the A Button if you get a bite.",
+    "pt": "Dicas de Treinador\\pConselho para pescar Pokémon com uma\\nvara:\\lPuxe assim que algum morder a isca."
+  }
+}

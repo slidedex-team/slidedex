@@ -1,0 +1,26 @@
+{
+  "Route117_Text_DayCarePokemonHadNewMove": {
+    "en": "I left my POKéMON at the DAY CARE.\\pWhen I got it back, it had a new move\\nthat I didn't teach it.\\lI was really, really surprised.",
+    "pt": "Deixei o meu Pokémon na Day-Care.\\pQuando peguei de volta, ele tinha um\\ngolpe novo que eu não ensinei.\\lFiquei muito, muito surpresa."
+  },
+  "Route117_Text_ArentTheseFlowersPretty": {
+    "en": "What do you think?\\nAren't these flowers pretty?\\pI planted them all!",
+    "pt": "O que você acha?\\nEstas flores não são lindas?\\pFui eu que plantei todas!"
+  },
+  "Route117_Text_AirIsTastyHere": {
+    "en": "The air is tasty here!",
+    "pt": "O ar daqui é gostoso!"
+  },
+  "Route117_Text_RouteSignVerdanturf": {
+    "en": "ROUTE 117\\n{LEFT_ARROW} VERDANTURF TOWN",
+    "pt": "Rota 117\\n{LEFT_ARROW} Verdanturf Town"
+  },
+  "Route117_Text_RouteSignMauville": {
+    "en": "ROUTE 117\\n{RIGHT_ARROW} MAUVILLE CITY",
+    "pt": "Rota 117\\n{RIGHT_ARROW} Mauville City"
+  },
+  "Route117_Text_DayCareSign": {
+    "en": "POKéMON DAY CARE\\n“Let us raise your POKéMON.”",
+    "pt": "Day-Care de Pokémon\\n\"Deixe que a gente cria os seus\\lPokémon.\""
+  }
+}

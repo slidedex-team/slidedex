@@ -1,0 +1,86 @@
+{
+  "Route114_Text_AllMyMonDoesIsRoarTakeThis": {
+    "en": "All my POKéMON does is ROAR…\\nNo one dares to come near me…\\pSigh… If you would, please take\\nthis TM away…",
+    "pt": "A única coisa que o meu Pokémon faz\\né usar Roar…\\lNinguém tem coragem de chegar perto\\lde mim…\\pAi, ai… Se puder, por favor, leve\\nesta TM embora…"
+  },
+  "Route114_Text_ExplainRoar": {
+    "en": "TM05 contains ROAR.\\nA ROAR sends POKéMON scurrying.",
+    "pt": "A TM05 contém Roar.\\nUm Roar faz os Pokémon saírem\\lcorrendo."
+  },
+  "Route114_Text_Poochyena": {
+    "en": "Bow! Bowwow!",
+    "pt": "Au! Au au!"
+  },
+  "Route114_Text_MeteorFallsSign": {
+    "en": "METEOR FALLS\\nRUSTBORO CITY THROUGH HERE",
+    "pt": "Meteor Falls\\nRustboro City por aqui"
+  },
+  "Route114_Text_FossilManiacsHouseSign": {
+    "en": "FOSSIL MANIAC'S HOUSE\\n“Fossils gratefully accepted!”",
+    "pt": "Casa do Maníaco por Fósseis\\n\"Aceitamos fósseis com gratidão!\""
+  },
+  "Route114_Text_LanettesHouse": {
+    "en": "LANETTE'S HOUSE",
+    "pt": "Casa da Lanette"
+  },
+  "Route114_FossilManiacsHouse_Text_HaveThisToDigLikeMyBrother": {
+    "en": "My big brother's the FOSSIL MANIAC…\\nHe's a nice guy who loves FOSSILS…\\pHe loves digging holes, too…\\nHe dug this hole by himself…\\pYou can have this, so you can DIG\\nholes just like my big brother…",
+    "pt": "O meu irmão mais velho é o Maníaco\\npor Fósseis…\\lEle é um cara legal que adora\\lfósseis…\\pEle também adora cavar buracos…\\nEste buraco aqui ele cavou sozinho…\\pPode ficar com isto, para você cavar\\nburacos com Dig que nem o meu irmão…"
+  },
+  "Route114_FossilManiacsHouse_Text_DigReturnsYouToEntrance": {
+    "en": "If you make a POKéMON DIG inside a\\ncave, you're returned to the entrance…",
+    "pt": "Se você fizer um Pokémon usar Dig\\ndentro de uma caverna, você volta\\lpara a entrada…"
+  },
+  "Route114_FossilManiacsHouse_Text_RocksFillDisplayCase": {
+    "en": "Rocks in peculiar shapes fill\\nthe display case…",
+    "pt": "A vitrine está cheia de pedras de\\nformatos curiosos…"
+  },
+  "Route114_FossilManiacsHouse_Text_CrammedWithBooks": {
+    "en": "THE COMPOSITION OF STRATA…\\nHOW RAIN SHAPES THE LAND…\\lSTONES, SOIL, AND ROCK…\\pIt's crammed with books.",
+    "pt": "A composição das camadas…\\nComo a chuva molda a terra…\\lPedras, solo e rocha…\\pEstá entupida de livros."
+  },
+  "Route114_FossilManiacsTunnel_Text_LookInDesertForFossils": {
+    "en": "I'm the FOSSIL MANIAC…\\nI'm a nice guy who loves FOSSILS…\\pDo you want a FOSSIL?\\pBut the FOSSILS around these parts all\\nbelong to me… None for you…\\pIf you can't bear to go without\\na FOSSIL, look in a desert where there\\lare boulders and sand that may hide\\lFOSSILS…",
+    "pt": "Eu sou o Maníaco por Fósseis…\\nSou um cara legal que adora fósseis…\\pVocê quer um fóssil?\\pMas os fósseis destas bandas são\\ntodos meus… Nenhum para você…\\pSe não aguenta ficar sem um fóssil,\\nprocure num deserto onde pedregulhos\\le areia possam esconder fósseis…"
+  },
+  "Route114_FossilManiacsTunnel_Text_DevonCorpRevivingFossils": {
+    "en": "You found a FOSSIL, didn't you?\\nThat's so nice… It's so dreamy…\\pWhat are you going to do with that\\nFOSSIL?\\pFrom what I've heard, DEVON is doing\\nresearch on reviving POKéMON from\\lFOSSILS…\\pI love my FOSSILS, so I would never\\ndo anything like that…",
+    "pt": "Você achou um fóssil, não achou?\\nQue legal… É um sonho…\\pO que você vai fazer com esse\\nfóssil?\\pPelo que ouvi, a Devon está\\npesquisando como reviver Pokémon a\\lpartir de fósseis…\\pEu amo os meus fósseis, então nunca\\nfaria uma coisa dessas…"
+  },
+  "Route114_FossilManiacsTunnel_Text_FossilsAreWonderful": {
+    "en": "FOSSILS are so… Wonderful…\\nIt's so dreamy…",
+    "pt": "Os fósseis são tão… Maravilhosos…\\nÉ um sonho…"
+  },
+  "Route114_FossilManiacsTunnel_Text_NotSafeThatWay": {
+    "en": "Oh…\\nIt's not safe that way…\\pI was digging away, you see…\\nWhen the whole wall collapsed…\\pI think there's a giant cavern\\nunderneath now…\\pBut I've left it alone because I don't\\nthink there are any FOSSILS there…",
+    "pt": "Ah…\\nPor aí não é seguro…\\pEu estava cavando, sabe…\\nQuando a parede inteira desabou…\\pAcho que agora tem uma caverna\\ngigante aí embaixo…\\pMas deixei para lá, porque acho que\\nnão tem nenhum fóssil ali…"
+  },
+  "Route114_LanettesHouse_Text_EverythingClutteredKeepThis": {
+    "en": "LANETTE: Oh! {PLAYER}{KUN}!\\pI'm sorry everything is so cluttered…\\nWhen I get engrossed in research,\\lthings end up this way…\\pThis is embarrassing… Please keep\\nthis a secret in exchange for this.",
+    "pt": "Lanette: Ah! {PLAYER}{KUN}!\\pDesculpe a bagunça…\\nQuando eu mergulho na pesquisa, as\\lcoisas acabam assim…\\pQue vergonha… Por favor, guarde\\nsegredo em troca disto aqui."
+  },
+  "Route114_LanettesHouse_Text_OrganizeYourBoxes": {
+    "en": "May I offer advice about my POKéMON\\nStorage System?\\pYou should organize your BOXES so you\\ncan tell which POKéMON are in them.",
+    "pt": "Posso dar um conselho sobre o meu\\nSistema de Armazenamento de Pokémon?\\pÉ bom organizar as suas Caixas para\\nsaber quais Pokémon estão em cada\\luma."
+  },
+  "Route114_LanettesHouse_Text_ResearchNotesPage1": {
+    "en": "It's LANETTE's research notes.\\nThere's information about BOXES.\\pDesign BOXES to hold 30 POKéMON each.\\pEach TRAINER should be able to store\\n420 POKéMON on the PC system.\\pKeep reading?",
+    "pt": "São as anotações de pesquisa da\\nLanette.\\lHá informações sobre as Caixas.\\pProjetar Caixas que guardem 30\\nPokémon cada.\\pCada Treinador deve poder guardar\\n420 Pokémon no sistema do PC.\\pContinuar lendo?"
+  },
+  "Route114_LanettesHouse_Text_ResearchNotesPage2": {
+    "en": "A marking system should be added to\\nmake POKéMON easier to organize.\\pThe name and wallpaper design of each\\nBOX will be made changeable to please\\lthe stored POKéMON.\\pKeep reading?",
+    "pt": "Falta criar um sistema de marcações\\npara facilitar a organização dos\\lPokémon.\\pO nome e o papel de parede de cada\\nCaixa poderão ser trocados para\\lagradar os Pokémon guardados.\\pContinuar lendo?"
+  },
+  "Route114_LanettesHouse_Text_ResearchNotesPage3": {
+    "en": "When storing a POKéMON, it should be\\nsent to the BOX inspected last.\\pIf that BOX is full, the received\\nPOKéMON is stored in the next BOX.\\pIn other words, when a BOX is examined,\\nit is automatically selected as the BOX\\lto which POKéMON are sent.",
+    "pt": "Ao guardar um Pokémon, ele deve ir\\npara a última Caixa examinada.\\pSe essa Caixa estiver cheia, o\\nPokémon recebido vai para a Caixa\\lseguinte.\\pOu seja, quando uma Caixa é\\nexaminada, ela é escolhida\\lautomaticamente como a Caixa para\\londe os Pokémon são enviados."
+  },
+  "Route114_LanettesHouse_Text_ClosedTheNotebook": {
+    "en": "{PLAYER} closed the notebook.",
+    "pt": "{PLAYER} fechou o caderno."
+  },
+  "Route114_LanettesHouse_Text_EmailFromBill": {
+    "en": "There's an e-mail from someone on\\nthe PC.\\p“… … … … … … …\\p“Your Storage System offers more\\nconvenience than mine.\\p“It has a lot of user-friendly features\\nthat make it fun and useful, too.\\p“It makes me proud that I played\\na part in its development.\\p“Here's hoping that you'll continue\\nresearch in Storage Systems.\\p“From BILL\\n… … … … … … … …”",
+    "pt": "Há um e-mail de alguém no PC.\\p\"… … … … … … …\\p\"O seu Sistema de Armazenamento é\\nmais prático que o meu.\\p\"Ele tem um monte de recursos fáceis\\nde usar, que o deixam divertido e\\lútil.\\p\"Tenho orgulho de ter participado do\\ndesenvolvimento dele.\\p\"Espero que você continue\\npesquisando os Sistemas de\\lArmazenamento.\\p\"De Bill\\n… … … … … … … …\""
+  }
+}
