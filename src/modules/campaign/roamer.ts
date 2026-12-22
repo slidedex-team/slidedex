@@ -108,10 +108,10 @@ export function tryRoamerEncounter(state: CampaignState, rng: Rng): boolean {
  * UpdateRoamerHPStatus + SetRoamerInactive: o HP e o status ficam como a batalha terminou e ele muda de linha.
  * Vencido ou capturado (gBattleOutcome & B_OUTCOME_WON, como no FireRed 1.0) ele some de vez.
  */
-export function roamerAfterBattle(state: CampaignState, outcome: number, foe: { hp: number; status: PokemonInstance["status"] } | undefined, rng: Rng): void {
+export function roamerAfterBattle(state: CampaignState, outcome: number, foe: { hp: number; status: PokemonInstance["status"]; sleepTurns?: number | null } | undefined, rng: Rng): void {
   const roamer = state.roamer;
   if (!roamer) return;
-  if (foe) roamer.pokemon = { ...roamer.pokemon, hp: foe.hp, status: foe.status };
+  if (foe) roamer.pokemon = { ...roamer.pokemon, hp: foe.hp, status: foe.status, sleepTurns: foe.sleepTurns ?? null };
   moveToOtherLocationSet(roamer, rng);
   if (outcome & 1) roamer.active = false;
 }

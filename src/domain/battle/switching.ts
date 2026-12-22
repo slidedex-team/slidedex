@@ -59,6 +59,7 @@ export function switchBattler(core: BattleCore, battler: BattlerId, partyIndex: 
   }
   if (occupied) core.restorePartySleep(battler);
   state.positions[battler] = { trainer: owner, partyIndex };
+  if (state.absent) delete state.absent[battler];
   const previous = state.volatile[battler];
   state.volatile[battler] = freshVolatile();
   onSwitchIn(core, battler, previous);

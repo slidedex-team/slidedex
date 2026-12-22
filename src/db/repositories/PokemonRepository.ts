@@ -49,11 +49,25 @@ export function toOwned(row: PokemonRow): OwnedPokemon {
       nickname: row.nickname === null ? null : cleanNickname(row.nickname) || null,
       hp: row.hp,
       status: row.status as MajorStatus | null,
+      ...(row.status === "sleep" && row.sleepTurns ? { sleepTurns: row.sleepTurns } : {}),
+      ...(row.statEvs ? { statEvs: row.statEvs } : {}),
       ...(row.isEgg ? { isEgg: true } : {}),
       ...(row.otName ? { otName: row.otName } : {}),
       ...(row.otGender === "male" || row.otGender === "female" ? { otGender: row.otGender } : {}),
     },
     partySlot: row.partySlot,
+  };
+}
+
+/**
+ * O que vai para o banco. A contagem de sono é parte do status: quem deixa de dormir perde a contagem. EVs gravados sem
+ * statEvs são os de quem acabou de passar por CalculateMonStats: os atributos já contam todos.
+ */
+function columnsOf<T extends Partial<PokemonInstance>>(data: T): T {
+  return {
+    ...data,
+    ...("status" in data && data.status !== "sleep" ? { sleepTurns: null } : {}),
+    ...("evs" in data ? { statEvs: data.statEvs ?? null } : {}),
   };
 }
 
@@ -63,7 +77,7 @@ export class PokemonRepository {
   async insert(ownerId: string, index: number, data: PokemonInstance, guildId: string | null): Promise<OwnedPokemon> {
     const [row] = await this.db
       .insert(pokemon)
-      .values({ ...data, ownerId, index, guildId, caughtAt: new Date() })
+      .values({ ...columnsOf(data), ownerId, index, guildId, caughtAt: new Date() })
       .returning();
     return toOwned(row!);
   }
@@ -105,7 +119,7 @@ export class PokemonRepository {
   }
 
   async update(id: number, data: Partial<PokemonInstance>): Promise<void> {
-    await this.db.update(pokemon).set(data).where(eq(pokemon.id, id));
+    await this.db.update(pokemon).set(columnsOf(data)).where(eq(pokemon.id, id));
   }
 
   async party(ownerId: string): Promise<OwnedPokemon[]> {
@@ -142,8 +156,8 @@ export class PokemonRepository {
       const a = rows.find((row) => row.id === first.id);
       const b = rows.find((row) => row.id === second.id);
       if (!a || !b || a.ownerId !== first.ownerId || b.ownerId !== second.ownerId || a.partySlot === null || b.partySlot === null) return false;
-      await tx.update(pokemon).set({ ...first.data, ownerId: second.ownerId, index: first.newIndex, partySlot: b.partySlot }).where(eq(pokemon.id, first.id));
-      await tx.update(pokemon).set({ ...second.data, ownerId: first.ownerId, index: second.newIndex, partySlot: a.partySlot }).where(eq(pokemon.id, second.id));
+      await tx.update(pokemon).set({ ...columnsOf(first.data), ownerId: second.ownerId, index: first.newIndex, partySlot: b.partySlot }).where(eq(pokemon.id, first.id));
+      await tx.update(pokemon).set({ ...columnsOf(second.data), ownerId: first.ownerId, index: second.newIndex, partySlot: a.partySlot }).where(eq(pokemon.id, second.id));
       return true;
     });
   }

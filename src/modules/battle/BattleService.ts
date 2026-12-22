@@ -496,9 +496,9 @@ function versionGroupOf(state: string): PokemonInstance["versionGroup"] {
 }
 
 /** UpdateRoamerHPStatus: como o cão lendário saiu da batalha. */
-function roamerFoe(state: string): { foe?: { hp: number; status: PokemonInstance["status"] } } {
+function roamerFoe(state: string): { foe?: { hp: number; status: PokemonInstance["status"]; sleepTurns?: number | null } } {
   const parsed = JSON.parse(state) as { roamer?: boolean; wild?: PokemonInstance };
-  return parsed.roamer && parsed.wild ? { foe: { hp: parsed.wild.hp ?? 0, status: parsed.wild.status } } : {};
+  return parsed.roamer && parsed.wild ? { foe: { hp: parsed.wild.hp ?? 0, status: parsed.wild.status, sleepTurns: parsed.wild.sleepTurns ?? null } } : {};
 }
 
 async function finalize(container: Container, row: BattleRow, outcome: BattleOutcome, party: PokemonInstance[], consumed: Record<string, number>, log: string[], safari?: { balls: number }, finalState = row.state): Promise<string[]> {
@@ -551,7 +551,7 @@ async function finalize(container: Container, row: BattleRow, outcome: BattleOut
   const code = outcome.type === "caught" ? 7 : outcome.type === "blackout" ? 2 : outcome.type === "foe-fainted" ? 1 : outcome.type === "foe-fled" ? 6 : outcome.type === "no-safari-balls" ? 8 : 4;
   // a aparição do servidor: o HP e o status com que ele saiu voltam para ela (capturado ou derrotado, ela acaba)
   const sighting = (JSON.parse(finalState) as { sighting?: string }).sighting;
-  if (sighting) extra.push(...(await settleSightingBattle(container, sighting, row.userId, code, foe ? { hp: foe.hp ?? 0, status: foe.status } : undefined).catch(() => [])));
+  if (sighting) extra.push(...(await settleSightingBattle(container, sighting, row.userId, code, foe ? { hp: foe.hp ?? 0, status: foe.status, sleepTurns: foe.sleepTurns ?? null } : undefined).catch(() => [])));
   await container.campaigns?.noteBattle(row.userId, { victory: outcome.type !== "blackout", blackout: outcome.type === "blackout", outcome: code, ...(caught !== undefined ? { caught } : {}), ...(safari ? { safariBalls: safari.balls } : {}), ...battleRng(finalState), ...roamerFoe(finalState) });
   return [...log, ...extra];
 }

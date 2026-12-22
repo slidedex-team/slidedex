@@ -47,7 +47,7 @@ export function buildCombatant(data: BattleDataSource, side: BattlerId, instance
   const ownStats = pokemonStats(instance, own, options);
   const transform = volatile.transform ?? null;
   const species = transform ? (data.species(transform.species) ?? own) : own;
-  const stats = transform ? { ...transform.stats, hp: ownStats.hp } : ownStats;
+  const stats = { ...(transform ? { ...transform.stats, hp: ownStats.hp } : ownStats), ...volatile.heldStats };
   return {
     side,
     instance,

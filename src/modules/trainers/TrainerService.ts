@@ -25,16 +25,25 @@ export function healed(data: GameData, pokemon: PokemonInstance): PokemonInstanc
     ...pokemon,
     hp: null,
     status: null,
+    sleepTurns: null,
     moves: pokemon.moves.map((slot) => ({ ...slot, pp: maxPp(data, slot.move, slot.ppUps) })),
   };
 }
 
 /**
  * BoxMonToMon (pokemon.c:2172): na caixa do PC e na Day-Care o Pokémon é uma BoxPokemon, sem HP nem status; ao voltar
- * para a equipe o CalculateMonStats dá HP cheio, sem status, e os PP ficam como estavam.
+ * para a equipe o CalculateMonStats dá HP cheio, sem status (nem a contagem de sono), os atributos com os EVs de agora, e
+ * os PP ficam como estavam.
  */
+export const BOX_MON = { hp: null, status: null, sleepTurns: null, statEvs: null } as const;
+
+/** Tem algo que a BoxPokemon não guarda. */
+export function keepsPartyData(pokemon: PokemonInstance): boolean {
+  return pokemon.hp !== null || pokemon.status !== null || Boolean(pokemon.statEvs);
+}
+
 export function boxMonToMon(pokemon: PokemonInstance): PokemonInstance {
-  return { ...pokemon, hp: null, status: null };
+  return { ...pokemon, ...BOX_MON };
 }
 
 export class TrainerService {
@@ -85,7 +94,8 @@ export class TrainerService {
     const party = await this.pokemon.party(userId);
     if (party.length >= PARTY_SIZE && (await this.storageFull(userId))) throw new StorageFullError();
     const index = await this.trainers.reserveIndex(userId);
-    const owned = await this.pokemon.insert(userId, index, data, guildId);
+    // SendMonToPC (pokemon.c:3723): PP cheios e só a BoxPokemon vai para a caixa
+    const owned = await this.pokemon.insert(userId, index, party.length < PARTY_SIZE ? data : boxMonToMon(healed(this.data, data)), guildId);
     if (party.length < PARTY_SIZE) {
       await this.pokemon.setPartySlot(owned.id, party.length);
       return { owned: { ...owned, partySlot: party.length }, location: "party" };
@@ -150,7 +160,7 @@ export class TrainerService {
 
   /** Na caixa (MonToBoxMon) ou saindo dela (BoxMonToMon) não há HP nem status: volta com HP cheio e sem status. */
   private async resetBoxMon(owned: OwnedPokemon): Promise<void> {
-    if (owned.data.hp !== null || owned.data.status !== null) await this.pokemon.update(owned.id, { hp: null, status: null });
+    if (keepsPartyData(owned.data)) await this.pokemon.update(owned.id, BOX_MON);
   }
 
   async deposit(userId: string, owned: OwnedPokemon): Promise<"deposited" | "last" | "not-in-party" | "box-full"> {

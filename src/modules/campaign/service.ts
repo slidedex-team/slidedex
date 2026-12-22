@@ -537,7 +537,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
         if (party.length <= 1 || !owned) return;
         await container.pokemon.setPartyOrder(userId, party.map((member) => member.id).filter((id) => id !== pokemonId));
         // StorePokemonInDaycare (daycare.c:442): BoxMonRestorePP, os PP voltam cheios ao deixar o Pokémon
-        await container.pokemon.update(pokemonId, { moves: owned.data.moves.map((slot) => ({ ...slot, pp: maxPp(data, slot.move, slot.ppUps) })) });
+        await container.pokemon.update(pokemonId, { statEvs: null, moves: owned.data.moves.map((slot) => ({ ...slot, pp: maxPp(data, slot.move, slot.ppUps) })) });
       },
       async growth(pokemonId, experience) {
         const owned = await container.pokemon.findById(pokemonId);

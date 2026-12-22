@@ -3,7 +3,7 @@ import type { SpriteVersionGroup } from "../games.js";
 import type { PokemonInstance } from "../pokemon/types.js";
 import { hasUsableMove } from "./actions.js";
 import { aiChooseMove } from "./ai/index.js";
-import { battleMoves } from "./battlemon.js";
+import { adoptSleepTurns, battleMoves } from "./battlemon.js";
 import { aiDialectOf, aiFlagsValue, moveId, PARTY_SIZE, type AiDialect } from "./ai/constants.js";
 import { aiTrySwitchOrUseItem, opponentChoosePokemon } from "./ai/switch-items.js";
 import { AiWorld, BATTLER_AT, BATTLER_INDEX } from "./ai/view.js";
@@ -148,6 +148,7 @@ export class NpcBattle extends TrainerBattle {
     const state = JSON.parse(serialized) as TrainerBattleState;
     if (state.version !== 1) throw new BattleError(`Versão de batalha não suportada: ${String(state.version)}`);
     if (state.kind !== "trainer" || !state.npc) throw new BattleError("O estado salvo não é de uma batalha contra treinador NPC.");
+    adoptSleepTurns(state);
     return new NpcBattle(data, state);
   }
 
@@ -519,6 +520,8 @@ export class NpcBattle extends TrainerBattle {
         progress.index++;
         const position = state.positions[battler];
         if (!position || core.hp(battler) > 0) continue;
+        // HandleFaintedMonActions (battle_util.c:1167): givenExpMons só guarda o índice, então o do jogador igual ao de um oponente que já deu EXP pula o Cmd_getexp
+        core.noteFainted(battler, sideOf(battler) === "foe" || Boolean(npc.trainerTower) || !npc.expGiven.includes(position.partyIndex));
         // Cmd_getexp: o lado do jogador não dá EXP nem marca givenExpMons.
         if (sideOf(battler) !== "foe" || npc.expGiven.includes(position.partyIndex)) continue;
         npc.expGiven.push(position.partyIndex);
@@ -665,9 +668,10 @@ export class NpcBattle extends TrainerBattle {
     const state = this.state;
     const npc = this.npc;
     const out = (trainer: number) => state.trainers[trainer]!.party.every((instance) => currentHp(this.data, instance) === 0);
+    if (!out(npc.player) && !out(npc.trainer)) return false;
+    this.finishDecidedTurn(core);
     const playerLost = out(npc.player);
     const foeLost = out(npc.trainer);
-    if (!playerLost && !foeLost) return false;
     let outcome: TrainerBattleOutcome;
     if (playerLost && foeLost) outcome = { type: "draw", reason: "knockout" };
     else outcome = { type: "won", winner: playerLost ? "foe" : "player", reason: "knockout" };

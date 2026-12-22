@@ -1,6 +1,6 @@
 import { gainExperience } from "../pokemon/experience.js";
 import { pokemonStats } from "../pokemon/stats.js";
-import { MAX_LEVEL, MAX_MON_MOVES, type PokemonInstance } from "../pokemon/types.js";
+import { MAX_LEVEL, MAX_MON_MOVES, SPECIES_DEOXYS, type PokemonInstance } from "../pokemon/types.js";
 import type { StatBlock } from "../stats.js";
 import { currentHp, maxHpOf, speciesOf } from "./combatant.js";
 import type { BattleCore } from "./core.js";
@@ -8,6 +8,7 @@ import { holdEffectOf } from "./data.js";
 import { adjustFriendship } from "./friendship.js";
 import type { PendingMoveLearn } from "./state.js";
 import type { SpeciesData } from "../gamedata.js";
+import type { BattlerId } from "./types.js";
 
 /** Quem recebe EXP: a equipe do jogador, a fila de golpes a aprender e o OT dele. */
 export interface ExpRecipient {
@@ -45,7 +46,13 @@ export function splitExperience(calculated: number, viaSentIn: number, viaExpSha
 export function gainEvs(core: BattleCore, instance: PokemonInstance, yields: StatBlock): Partial<StatBlock> {
   const machoBrace = holdEffectOf(core.data, instance.heldItem).effect === "MACHO_BRACE";
   const evs = instance.evs;
-  const oldMaxHp = maxHpOf(core.data, instance);
+  const before = { ...evs };
+  // GetDeoxysStat (pokemon.c:6157) já leria os EVs novos, mas gBattleMons tem a cópia de quando ele entrou
+  const side = instance.species === SPECIES_DEOXYS ? core.battlers().find((battler) => core.instance(battler) === instance) : undefined;
+  if (side) {
+    const { hp: _hp, ...stats } = core.combatant(side).stats;
+    core.state.volatile[side].heldStats = stats;
+  }
   let total = EV_ORDER.reduce((sum, stat) => sum + evs[stat], 0);
   const gained: Partial<StatBlock> = {};
   for (const stat of EV_ORDER) {
@@ -57,9 +64,21 @@ export function gainEvs(core: BattleCore, instance: PokemonInstance, yields: Sta
     total += increase;
     if (increase !== 0) gained[stat] = increase;
   }
-  // CalculateMonStats (pokemon.c:2159): o PS atual sobe junto com o máximo
-  if (instance.hp !== null && instance.hp > 0) instance.hp += maxHpOf(core.data, instance) - oldMaxHp;
+  // MonGainEVs (pokemon.c:5512) não chama CalculateMonStats
+  if (Object.keys(gained).length > 0) instance.statEvs ??= before;
   return gained;
+}
+
+/**
+ * Cmd_getexp, caso 4 (battle_script_commands.c:3317-3346): gBattleMons recebe os atributos novos da equipe, mesmo de quem
+ * está transformado. No segundo Pokémon do jogador o Sp. Def ficou de fora: o de antes vale até ele sair de campo.
+ */
+function refreshBattler(core: BattleCore, side: BattlerId, stats: StatBlock, oldSpDefense: number): void {
+  const volatile = core.state.volatile[side];
+  const { hp: _hp, ...own } = stats;
+  if (volatile.transform) volatile.transform.stats = own;
+  delete volatile.heldStats;
+  if (side === "player2") volatile.heldStats = { spDefense: oldSpDefense };
 }
 
 export function isTraded(instance: PokemonInstance, playerOtId: number | null): boolean {
@@ -121,14 +140,18 @@ export function distributeExperience(
 export function grantExperience(core: BattleCore, partyIndex: number, amount: number, recipient: ExpRecipient = core.wildState): void {
   const instance = recipient.party[partyIndex]!;
   const species = speciesOf(core.data, instance);
+  const side = core.battlerHolding("player", partyIndex);
   const gain = gainExperience(core.data, instance, amount);
   const fromLevel = instance.level;
   instance.experience = gain.pokemon.experience;
   const levelUp = core.data.learnset(species.name, instance.versionGroup)?.levelUp ?? [];
   for (let level = fromLevel + 1; level <= gain.pokemon.level; level++) {
     const oldMaxHp = maxHpOf(core.data, instance);
+    const oldSpDefense = side ? core.combatant(side).stats.spDefense : 0;
     instance.level = level;
+    delete instance.statEvs;
     const stats = pokemonStats(instance, species);
+    if (side) refreshBattler(core, side, stats, oldSpDefense);
     if (instance.hp !== null && instance.hp > 0) instance.hp = Math.min(instance.hp + stats.hp - oldMaxHp, stats.hp);
     adjustFriendship(core.data, instance, "grow-level", core.state.location);
     core.emit({ type: "level-up", partyIndex, level, stats });

@@ -1,6 +1,6 @@
 import type { MajorStatus, PokemonInstance, Rng } from "../pokemon/types.js";
 import type { PokemonType } from "../types.js";
-import { battlerInstance, battlerParty, battlerPartyIndex, isKnockedOff, hasSubstitute, positionOf } from "./battlemon.js";
+import { battleMoves, battlerInstance, battlerParty, battlerPartyIndex, isKnockedOff, hasSubstitute, positionOf } from "./battlemon.js";
 import { buildCombatant, currentHp, hasType, speciesOf, type Combatant } from "./combatant.js";
 import { NO_HOLD_EFFECT, type BattleDataSource } from "./data.js";
 import { adjustFriendship } from "./friendship.js";
@@ -291,6 +291,14 @@ export class BattleCore {
     }
   }
 
+  /** Na dupla, guarda o que gBattleMons ainda terá se a posição de quem desmaiou ficar vazia. cleared = o Cmd_getexp apagou habilidade e item. */
+  noteFainted(side: BattlerId, cleared = true): void {
+    if (!this.isDouble) return;
+    const mon = this.combatant(side);
+    const moves = battleMoves(this.data, this.state, side).map((slot) => slot.move);
+    this.state.absent = { ...this.state.absent, [side]: { speed: mon.stats.speed, moves, kept: cleared ? null : { ability: mon.ability, hold: mon.hold } } };
+  }
+
   /** Cmd_checkteamslost: algum dos lados não tem mais ninguém de pé. */
   teamsLost(): boolean {
     const state = this.state;
@@ -318,8 +326,10 @@ export class BattleCore {
   setSleepTurns(side: BattlerId, turns: number, saved = true): void {
     const state = this.state;
     const volatile = state.volatile[side];
-    if (saved) delete volatile.partySleepTurns;
-    else volatile.partySleepTurns ??= this.sleepTurns(side);
+    if (saved) {
+      delete volatile.partySleepTurns;
+      this.instance(side).sleepTurns = turns || null;
+    } else volatile.partySleepTurns ??= this.sleepTurns(side);
     if (isTrainerState(state)) {
       const position = positionOf(state, side);
       state.trainers[position.trainer]!.sleepTurns[position.partyIndex] = turns;

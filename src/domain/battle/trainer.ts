@@ -1,8 +1,8 @@
 import type { SpriteVersionGroup } from "../games.js";
 import type { MajorStatus, PokemonInstance } from "../pokemon/types.js";
 import { afterActionEffects, battleStartEffects } from "./abilities.js";
-import { compareBattlers, endTurnOrder, executeMove, hasUsableMove, pursuitOnSwitchOut, sortTurnOrder } from "./actions.js";
-import { battleMoves, positionOf } from "./battlemon.js";
+import { compareBattlers, endTurnOrder, executeMove, hasUsableMove, noteChosenSlots, pursuitOnSwitchOut, sortTurnOrder } from "./actions.js";
+import { adoptSleepTurns, battleMoves, positionOf } from "./battlemon.js";
 import { currentHp, hasType, maxHpOf } from "./combatant.js";
 import { BattleCore } from "./core.js";
 import { requireMove, STRUGGLE, type BattleDataSource } from "./data.js";
@@ -13,6 +13,7 @@ import {
   encoredSlotOf,
   isRooted,
   lockedAction,
+  runDecidedLateEndTurn,
   runLateEndTurn,
   selectionBlock,
 } from "./effects/multiturn.js";
@@ -25,6 +26,7 @@ import {
   BATTLER_IDS,
   freshSide,
   freshVolatile,
+  openingSleepTurns,
   sideOf,
   type BattleFormat,
   type QueuedAction,
@@ -174,6 +176,7 @@ export class TrainerBattle {
     if (state.version !== 1) throw new BattleError(`Versão de batalha não suportada: ${String(state.version)}`);
     if (state.kind !== "trainer") throw new BattleError("O estado salvo não é de uma batalha entre treinadores.");
     if (state.npc) throw new BattleError("O estado salvo é de uma batalha contra treinador NPC: use NpcBattle.restore.");
+    adoptSleepTurns(state);
     return new TrainerBattle(data, state);
   }
 
@@ -284,7 +287,7 @@ export class TrainerBattle {
     }
     for (const trainer of state.trainers) {
       trainer.party.forEach((instance, index) => {
-        if (instance.status === "sleep") trainer.sleepTurns[index] = (core.random() & 3) + 2;
+        trainer.sleepTurns[index] = openingSleepTurns(instance, () => core.random());
       });
     }
     state.randomTurnNumber = core.random();
@@ -571,6 +574,7 @@ export class TrainerBattle {
       if (action) actions.push(action);
     }
     const order = sortTurnOrder(core, actions, state.randomTurnNumber);
+    noteChosenSlots(core, order);
     state.choices = {};
     state.progress = { actions: order, next: 0, phase: "actions", occupants };
     beginTurn(core);
@@ -713,9 +717,11 @@ export class TrainerBattle {
     for (const battler of fainted) {
       clearFaintedReferences(core, battler);
       core.checkFaint(battler);
+      core.noteFainted(battler);
     }
 
     const lost = (side: Side) => state.trainers.filter((trainer) => trainer.side === side).every((trainer) => trainer.party.every((instance) => currentHp(this.data, instance) === 0));
+    if (lost("player") || lost("foe")) this.finishDecidedTurn(core);
     const playerLost = lost("player");
     const foeLost = lost("foe");
     if (playerLost && foeLost) {
@@ -744,6 +750,11 @@ export class TrainerBattle {
     state.switchChoices = {};
     state.awaiting = "switch";
     return true;
+  }
+
+  /** BattleTurnPassed: decidida no fim do turno, a batalha ainda passa por Future Sight e Perish Song antes de acabar. */
+  protected finishDecidedTurn(core: BattleCore): void {
+    if (this.state.progress?.phase === "cleanup") runDecidedLateEndTurn(core);
   }
 
   protected performSwitches(core: BattleCore): void {

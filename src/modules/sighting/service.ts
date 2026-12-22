@@ -81,7 +81,7 @@ export function releaseSighting(id: string, userId: string): void {
  * O fim da batalha com o Pokémon do servidor: o HP e o status voltam para ele; capturado ou derrotado, ele some, quem
  * ajudou ganha a parte dele e o servidor fica sabendo. Devolve as linhas para o fim da batalha.
  */
-export async function settleSightingBattle(container: Container, id: string, userId: string, outcome: number, foe: { hp: number; status: MajorStatus | null } | undefined, now = Date.now()): Promise<string[]> {
+export async function settleSightingBattle(container: Container, id: string, userId: string, outcome: number, foe: { hp: number; status: MajorStatus | null; sleepTurns?: number | null } | undefined, now = Date.now()): Promise<string[]> {
   const sighting = byId(id);
   if (!sighting || sighting.state !== "active") return [];
   const updated = applySightingBattle(sighting, userId, outcome, foe, now);

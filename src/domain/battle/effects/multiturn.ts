@@ -945,6 +945,14 @@ export function runLateEndTurn(core: BattleCore, handleFaints: () => boolean): b
   return false;
 }
 
+/**
+ * BattleTurnPassed (battle_main.c:2965-2969): HandleWishPerishSongOnTurnEnd não olha o gBattleOutcome, então o que falta do
+ * fim de turno tardio ainda roda com a batalha decidida. Quem cair agora só muda o resultado (vitória vira empate).
+ */
+export function runDecidedLateEndTurn(core: BattleCore): void {
+  runLateEndTurn(core, () => false);
+}
+
 function futureAttackHits(core: BattleCore, target: BattlerId): boolean {
   const field = multiTurnField(core.state);
   const attack = field.futureSight[target];

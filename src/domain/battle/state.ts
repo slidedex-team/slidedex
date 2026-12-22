@@ -1,10 +1,12 @@
 import type { PokemonInstance } from "../pokemon/types.js";
 import type { BattleEnvironment, BattleOutcome, BattleStat, BattlerId, BattleView, Ghost, Side } from "./types.js";
 import type { SpriteVersionGroup } from "../games.js";
+import type { StatBlock } from "../stats.js";
 import type { PokemonType } from "../types.js";
 import type { TransformState } from "./battlemon.js";
 import type { MultiTurnField, MultiTurnVolatile } from "./effects/multiturn-state.js";
 import type { AiDialect } from "./ai/constants.js";
+import type { HoldEffect } from "./data.js";
 
 export const BATTLE_STATS: readonly BattleStat[] = ["attack", "defense", "speed", "spAttack", "spDefense", "accuracy", "evasion"];
 export const MIN_STAT_STAGE = -6;
@@ -70,6 +72,16 @@ export interface VolatileState {
   lastTakenMoveFrom?: Partial<Record<BattlerId, string>>;
   /** Contagem de sono que ficou na equipe: Snore e Sleep Talk só descontam a de campo (AtkCanceller_UnableToUseMove, effect 0). */
   partySleepTurns?: number;
+  /** Atributos de gBattleMons que não acompanharam a equipe (Cmd_getexp, battle_script_commands.c:3317-3346); valem até sair de campo. */
+  heldStats?: Partial<Omit<StatBlock, "hp">>;
+}
+
+/** O que gBattleMons ainda guarda de quem desmaiou e deixou a posição vazia: GetWhoStrikesFirst continua comparando com ele. */
+export interface AbsentBattler {
+  speed: number;
+  moves: string[];
+  /** Cmd_getexp (battle_script_commands.c:3374) apaga a habilidade e o item de quem desmaiou; null = apagados. */
+  kept: { ability: string; hold: HoldEffect } | null;
 }
 
 export interface SideConditions {
@@ -132,6 +144,10 @@ export interface FieldState {
   /** Baton Pass pendente; sem battler = "player" (selvagem). */
   batonPass: { foeTrappedBy: BattlerId | null; battler?: BattlerId } | null;
   multiturn?: MultiTurnField;
+  /** gBattleStruct->chosenMovePositions: a última posição de golpe escolhida; Struggle e golpe travado não mudam. */
+  chosenSlots?: Partial<Record<BattlerId, number>>;
+  /** Na dupla, quem desmaiou por último em cada posição (só conta com ela vazia). */
+  absent?: Partial<Record<BattlerId, AbsentBattler>>;
 }
 
 /** Batalha selvagem 1x1 (formato salvo no banco, versão 1). */
@@ -419,4 +435,16 @@ export function otherSide(side: Side): Side {
 export function battlersOf(state: AnyBattleState): BattlerId[] {
   if (!isTrainerState(state)) return ["player", "foe"];
   return BATTLER_IDS.filter((battler) => state.positions[battler] !== null);
+}
+
+/** Quem desmaiou numa posição que continua vazia. */
+export function absentBattler(state: AnyBattleState, battler: BattlerId): AbsentBattler | undefined {
+  return isTrainerState(state) && state.positions[battler] === null ? state.absent?.[battler] : undefined;
+}
+
+/** Contagem de sono do começo da batalha: a da equipe, ou sorteada para quem dormiu antes de ela ser guardada. */
+export function openingSleepTurns(instance: PokemonInstance, random: () => number): number {
+  if (instance.status !== "sleep") return 0;
+  instance.sleepTurns ||= (random() & 3) + 2;
+  return instance.sleepTurns;
 }

@@ -57,6 +57,10 @@ export const pokemon = pgTable(
     nickname: text("nickname"),
     hp: integer("hp"),
     status: text("status"),
+    /** Turnos de sono que faltam (status1 & STATUS1_SLEEP); vazio em quem não dorme ou dormiu antes da 0007. */
+    sleepTurns: integer("sleep_turns"),
+    /** EVs do último CalculateMonStats; vazio: os atributos já contam todos os evs. */
+    statEvs: json("stat_evs").$type<StatBlock>(),
     isEgg: boolean("is_egg").notNull().default(false),
     /** Treinador original (MON_DATA_OT_NAME e MON_DATA_OT_GENDER); vazio nos Pokémon de antes: o resumo deduz pelo OT ID. */
     otName: text("ot_name"),

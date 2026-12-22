@@ -104,7 +104,7 @@ export function flatLevel(battle: TeamBattleRow): boolean {
  */
 export function atLevel(data: GameData, pokemon: PokemonInstance, level: number): PokemonInstance {
   const growth = data.species(pokemon.species)?.growthRate;
-  return { ...pokemon, level, ...(growth ? { experience: data.experienceForLevel(growth, level) } : {}), hp: null };
+  return { ...pokemon, level, ...(growth ? { experience: data.experienceForLevel(growth, level) } : {}), hp: null, statEvs: null };
 }
 
 /** Desde quando o jogador deve a escolha atual: o começo do turno ou a última coisa que ele fez. */

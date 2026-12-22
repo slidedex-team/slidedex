@@ -3,6 +3,7 @@ import { isMail, MAIL_TEXT } from "../mail/mail.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
 import { moveInPc, PC_EMPTY, type PcSpot, trimSlots } from "../trainers/pcSlots.js";
 import { PC_BOX_SIZE, PC_CAPACITY } from "../trainers/storage.js";
+import { BOX_MON, keepsPartyData } from "../trainers/TrainerService.js";
 import { pcBoxName, pcStorage } from "./service.js";
 import type { CampaignState } from "./state.js";
 
@@ -64,7 +65,7 @@ export async function movePc(container: Container, userId: string, state: Campai
   const after = order.map((id) => (id === toParty?.id ? toParty : party.find((owned) => owned.id === id)!));
   if (!after.some((owned) => !owned.data.isEgg && (owned.id === toParty?.id || owned.data.hp !== 0))) return { error: "Você não pode ficar sem nenhum Pokémon que lute na equipe." };
   ids[slot] = toBox?.id ?? PC_EMPTY;
-  for (const owned of [toBox, toParty]) if (owned && (owned.data.hp !== null || owned.data.status !== null)) await container.pokemon.update(owned.id, { hp: null, status: null });
+  for (const owned of [toBox, toParty]) if (owned && keepsPartyData(owned.data)) await container.pokemon.update(owned.id, BOX_MON);
   await container.pokemon.setPartyOrder(userId, order);
   container.game.onPartyOrder?.(userId);
   state.pcSlots = trimSlots(ids);

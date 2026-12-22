@@ -35,6 +35,7 @@ export function calculateMonStats(data: Pick<PokemonDataSource, "species" | "exp
   const currentHp = pokemon.hp ?? oldMaxHp;
   const level = levelForExperience(data, species.growthRate, pokemon.experience);
   const leveled = { ...pokemon, level };
+  delete leveled.statEvs;
   const newMaxHp = pokemonStats(leveled, species).hp;
   const levelUpHp = newMaxHp - oldMaxHp || 1;
 
