@@ -29,6 +29,7 @@ import { scrapeMailAssets } from "./mail/scrapeMail.js";
 import { scrapeEggAssets } from "./egg/scrapeEgg.js";
 import { scrapeHallOfFameAssets } from "./hall-of-fame/scrapeHallOfFame.js";
 import { scrapePokedexAssets } from "./pokedex/scrapePokedex.js";
+import { scrapeHoennRegionMap } from "./regionMap/scrapeHoennRegionMap.js";
 import { scrapeRegionMapAssets } from "./regionMap/scrapeRegionMap.js";
 import { scrapeTrainerTower } from "./trainerTower/scrapeTrainerTower.js";
 import { scrapeHoennScreens } from "./hoenn/screens.js";
@@ -149,6 +150,9 @@ async function main() {
       break;
     case "region-map":
       await scrapeRegionMapAssets();
+      break;
+    case "region-map-hoenn":
+      await scrapeHoennRegionMap();
       break;
     case "trainer-tower":
       await scrapeTrainerTower();

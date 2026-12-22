@@ -4,6 +4,7 @@ import { currentMap, formatText, hasFlag, isDark, SAFARI_FLAG, sceneObjects, sna
 import { battleStartCounters, type FieldMove } from "./state.js";
 import { vsSeekerUsable } from "./vsSeeker.js";
 import { isOutdoors, mapLabel, type HealLocation, type World } from "./world.js";
+import { hoennFlyHealLocations } from "../region-map-render/hoenn.js";
 import { regionOfMapsec } from "../region-map-render/index.js";
 
 /** Uma opção do menu de itens e golpes de campo. */
@@ -41,8 +42,17 @@ function flyFlag(location: HealLocation): string {
   return "FLAG_WORLD_MAP_" + place.replace(/^MAP_/, "");
 }
 
+type FlyHost = Pick<ScriptHost, "world" | "state" | "closed"> & Partial<Pick<ScriptHost, "female">>;
+
 /** Para onde o Fly leva: as cidades (e Centros de rota) já visitadas que existem no bot. */
-export function flyDestinations(host: Pick<ScriptHost, "world" | "state" | "closed">): { id: string; label: string }[] {
+export function flyDestinations(host: FlyHost): { id: string; label: string }[] {
+  if (host.world.region === "hoenn") {
+    return hoennFlyHealLocations(host.state.flags, host.female ?? false).flatMap((id) => {
+      const location = host.world.healLocations.find((entry) => entry.id === id);
+      if (!location || host.closed?.has(location.map)) return [];
+      return [{ id, label: mapLabel(location.map) + (id === "HEAL_LOCATION_EVER_GRANDE_CITY_POKEMON_LEAGUE" ? " (Liga Pokémon)" : "") }];
+    });
+  }
   return host.world.healLocations
     .filter((location) => host.world.maps[location.map] && hasFlag(host.state, flyFlag(location)) && !host.closed?.has(location.map))
     .map((location) => ({ id: location.id, label: /^MAP_ROUTE\d+$/.test(location.map) ? mapLabel(location.map) + " (Centro Pokémon)" : mapLabel(location.map) }));
@@ -54,7 +64,8 @@ const mapsecOf = (world: World, map: string) => (world.maps[map] as { mapsec?: s
  * As cidades do mapa do Fly: o CB2_OpenFlyMap abre o mapa da região onde o jogador está (Kanto, Sevii 1-3, 4-5 ou 6-7) e o
  * REGIONMAP_TYPE_FLY não tem o botão de trocar de mapa (MAPPERM_HAS_SWITCH_BUTTON), então entre Kanto e as ilhas só de barco.
  */
-export function flyMapDestinations(host: Pick<ScriptHost, "world" | "state" | "closed">): { id: string; label: string }[] {
+export function flyMapDestinations(host: FlyHost): { id: string; label: string }[] {
+  if (host.world.region === "hoenn") return flyDestinations(host);
   const region = regionOfMapsec(mapsecOf(host.world, host.state.map));
   return flyDestinations(host).filter(({ id }) => {
     const location = host.world.healLocations.find((entry) => entry.id === id);

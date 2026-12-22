@@ -1,6 +1,7 @@
 import type { CampaignState } from "../campaign/state.js";
 import { loadWorld } from "../campaign/world.js";
 import { attachment } from "../ui/v2.js";
+import { hoennPlayerPosition, isOffHoennMap, renderHoennMap, type HoennMapScreen } from "./hoenn.js";
 import { dungeonUnderCursor, mapsecName, mapsecUnderCursor, placeLabel, playerPosition, regionOfMapsec, renderRegionMap, type RegionKey, type RegionMapPlayer, type RegionMapScreen, type RegionMapWorld } from "./index.js";
 
 /** Para onde o cursor aponta: um dos mapas e uma casa. Sem nada, o mapa e a casa do jogador (como o jogo abre). */
@@ -33,7 +34,20 @@ export function placeUnderCursor(state: CampaignState, region: RegionKey, x: num
   return [mapsecUnderCursor(region, x, y, player), dungeonUnderCursor(region, x, y, player)].filter((id) => id !== "MAPSEC_NONE").map((id) => placeLabel(mapsecName(id)));
 }
 
+/** O mapa de Hoenn com o cursor no jogador (como abre) ou numa casa. */
+export function hoennMapScreen(state: CampaignState, gender: "male" | "female", mode: HoennMapScreen["mode"], view?: { x: number; y: number }): HoennMapScreen {
+  const maps = loadWorld("hoenn").maps as unknown as RegionMapWorld;
+  const { mapsec, ...here } = hoennPlayerPosition(maps, { ...regionMapPlayer(state), vars: state.vars });
+  return { mode, cursor: view ?? here, ...(view ? {} : { mapsec }), ...(isOffHoennMap(maps[state.map]?.mapsec) ? {} : { player: here }), gender, flags: state.flags };
+}
+
+/** O mapa da parede dos Centros Pokémon de Hoenn (FieldShowRegionMap). */
+export async function wallMapImage(state: CampaignState, female: boolean, view?: { x: number; y: number }): Promise<ReturnType<typeof attachment>> {
+  return attachment(await renderHoennMap(hoennMapScreen(state, female ? "female" : "male", "wall", view)), "hoenn-map.png");
+}
+
 /** O mapa do Fly (CB2_OpenFlyMap, REGIONMAP_TYPE_FLY): o mapa onde o jogador está, com as asas nas cidades visitadas. */
 export async function flyMapImage(state: CampaignState, female: boolean): Promise<ReturnType<typeof attachment>> {
+  if (state.region === "hoenn") return attachment(await renderHoennMap(hoennMapScreen(state, female ? "female" : "male", "fly")), "fly-map.png");
   return attachment(await renderRegionMap(regionMapScreen(state, female ? "female" : "male", "fly")), "fly-map.png");
 }
