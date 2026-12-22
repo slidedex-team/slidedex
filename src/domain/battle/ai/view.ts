@@ -7,7 +7,7 @@ import type { BattleCore } from "../core.js";
 import { calculateBaseDamage, applyTypeCalc } from "../damage.js";
 import { chargeMultiplier, typeChartFor } from "../effects/multiturn-state.js";
 import { damageBadgesOf } from "../obedience.js";
-import { BATTLER_IDS, sideOf, type NpcState, type TrainerBattleState } from "../state.js";
+import { BATTLER_IDS, partySlot, sharesSide, sideOf, type NpcState, type TrainerBattleState } from "../state.js";
 import type { BattlerId } from "../types.js";
 import {
   abilityId,
@@ -146,6 +146,16 @@ export class AiWorld {
   partyIndex(index: number): number {
     if (this.isAbsent(index)) return -1;
     return this.core.partyIndex(this.battlerId(index));
+  }
+
+  /** gBattlerPartyIndexes[battler] em gPlayerParty/gEnemyParty (partySlot; -1 para posição vazia). */
+  fieldSlot(index: number): number {
+    return this.isAbsent(index) ? -1 : this.slotOf(index, this.partyIndex(index));
+  }
+
+  /** Índice em gPlayerParty/gEnemyParty de um membro da equipe do dono do batalhador. */
+  slotOf(index: number, partyIndex: number): number {
+    return partySlot(this.state, this.battlerId(index), partyIndex);
   }
 
   mon(index: number): AiBattleMon {
@@ -389,7 +399,13 @@ export class AiWorld {
     return Math.min(this.state.turn, 0xff);
   }
 
-  /** gPlayerParty / gEnemyParty do lado do batalhador. */
+  /** gPlayerParty / gEnemyParty do lado do batalhador, com as equipes dos dois treinadores. */
+  sideParty(index: number): { slot: number; mon: AiPartyMon }[] {
+    const owners = sharesSide(this.state, this.battlerId(index)) ? [index & 1, (index & 1) | 2] : [index];
+    return owners.flatMap((owner) => this.party(owner).map((mon, i) => ({ slot: this.slotOf(owner, i), mon })));
+  }
+
+  /** Equipe do dono do batalhador (firstId..lastId de gPlayerParty / gEnemyParty). */
   party(index: number): AiPartyMon[] {
     const state = this.state;
     const owner = state.owners[this.battlerId(index)];

@@ -1,5 +1,6 @@
 import { eq, or, sql } from "drizzle-orm";
 import type { CampaignState } from "../../modules/campaign/state.js";
+import type { Pokeblock } from "../../domain/battle/types.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import { afterCommit } from "../atomic.js";
 import type { Database } from "../client.js";
@@ -124,7 +125,7 @@ export class CampaignRepository {
   }
 
   /** Fim de batalha (BattleService/npcBattle): o script da campanha continua a partir disso. */
-  async noteBattle(userId: string, result: { victory: boolean; blackout: boolean; caught?: number; outcome?: number; safariBalls?: number; rng?: number; foe?: { hp: number; status: PokemonInstance["status"] } }): Promise<void> {
+  async noteBattle(userId: string, result: { victory: boolean; blackout: boolean; caught?: number; outcome?: number; safariBalls?: number; pokeblocks?: Pokeblock[]; rng?: number; foe?: { hp: number; status: PokemonInstance["status"] } }): Promise<void> {
     this.wrote(userId);
     // ler e gravar numa transação, com a linha travada: nada grava o save no meio
     const saved = await this.db.transaction(async (tx) => {

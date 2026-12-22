@@ -43,6 +43,8 @@ export function disobedience(core: BattleCore, side: BattlerId, move: MoveData, 
   const state = core.state;
   const player = isTrainerState(state) ? state.npc : state;
   if (!player?.playerBadges || sideOf(side) !== "player") return OBEYS;
+  // IsMonDisobedient (pokeemerald battle_util.c:3922): o Pokémon do parceiro sempre obedece
+  if (side === "player2" && isTrainerState(state) && state.npc?.partner !== undefined) return OBEYS;
   const instance = core.instance(side);
   if (!isTraded(instance, player.playerOtId)) return OBEYS;
   const level = obedienceLevel(player.playerBadges);

@@ -4,7 +4,7 @@ import type { BattleCore } from "./core.js";
 import { clearLastTakenMoves, onSwitchIn } from "./effects/copy.js";
 import { npcOnSwitchIn } from "./npc-state.js";
 import { spikesOnSwitchIn } from "./effects/spikes.js";
-import { freshVolatile, isTrainerState, type TrainerBattleState } from "./state.js";
+import { freshVolatile, isTrainerState, MULTI_PARTY_SIZE, sharesSide, type TrainerBattleState } from "./state.js";
 import type { BattlerId } from "./types.js";
 import { displayName } from "./view.js";
 
@@ -78,17 +78,18 @@ export function clearFaintedReferences(core: BattleCore, battler: BattlerId): vo
   core.releaseHeldBy(battler);
 }
 
-/** Cmd_forcerandomswitch em batalha de treinador: falha se o dono não tiver reserva (dupla precisa de 3 vivos, multi de 2). */
+/** Cmd_forcerandomswitch em batalha de treinador: falha se o dono não tiver reserva (dono de dois em campo precisa de 3 vivos; de um, de 2). */
 export function forceRandomSwitch(core: BattleCore, target: BattlerId): boolean {
   const state = trainerState(core);
   const party = core.party(target);
   const active = activePartyIndexes(state, target);
   const alive = (index: number) => !!party[index] && currentHp(core.data, party[index]!) > 0;
   const valid = party.filter((_, index) => alive(index)).length;
-  const minNeeded = state.format === "double" ? 2 : 1;
+  const shared = sharesSide(state, target);
+  const minNeeded = state.format === "double" && !shared ? 2 : 1;
   if (valid <= minNeeded) return false;
-  // Random() % monsCount: PARTY_SIZE na simples/dupla, PARTY_SIZE / 2 na multi (cada treinador tem a sua metade).
-  const monsCount = state.format === "multi" ? 3 : 6;
+  // Random() % monsCount: PARTY_SIZE, ou PARTY_SIZE / 2 quando dois treinadores dividem o lado (cada um tem a sua metade).
+  const monsCount = shared ? MULTI_PARTY_SIZE : 6;
   let index: number;
   do index = core.random() % monsCount;
   while (active.includes(index) || !alive(index));
