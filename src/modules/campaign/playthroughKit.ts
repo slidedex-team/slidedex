@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import type { Rng } from "../../domain/pokemon/types.js";
-import { arrive, finishCredits, finishHallOfFame, mapEntry, reachable, resumeScript, search, settle, speakerOf, walk, type Route } from "./engine.js";
-import { FIELD_MOVE_BADGES } from "./field.js";
+import { arrive, behaviorName, finishCredits, finishHallOfFame, mapEntry, reachable, resumeScript, search, settle, speakerOf, walk, type Route } from "./engine.js";
+import { fieldMoveBadges } from "./field.js";
+import { doorExit } from "./hoennTiles.js";
 import { journeyMap, planJourney } from "./journey.js";
-import { answerScript, currentMap, loadTiles, sceneObjects, type PartyMember, type ScriptHost } from "./script.js";
+import { answerScript, currentMap, isCutTree, isSmashRock, loadTiles, sceneObjects, type PartyMember, type ScriptHost } from "./script.js";
 import { newGame, type FieldAbilities, type FieldMove } from "./state.js";
 import { cellAt, cellBehavior, cellElevation, liveCell, type World } from "./world.js";
 
@@ -83,7 +84,7 @@ export function player(world: World): Player {
       const moves: FieldAbilities["moves"] = {};
       for (const member of members) {
         for (const move of member.moves ?? []) {
-          const badge = FIELD_MOVE_BADGES[move as FieldMove];
+          const badge = fieldMoveBadges(self.state)[move as FieldMove];
           if (badge !== undefined && (badge === null || self.state.flags.includes(badge))) moves[move as FieldMove] ??= "#" + member.dex;
         }
       }
@@ -217,7 +218,7 @@ export async function clearObstacles(p: Player): Promise<boolean> {
       .find((route) => {
         const id = /^o:(.+)$/.exec(route.destination.key)?.[1];
         const object = id && currentMap(p).objects.find((entry) => entry.id === id);
-        return object && ((object.gfx === "OBJ_EVENT_GFX_CUT_TREE" && p.abilities.moves.cut) || (object.gfx === "OBJ_EVENT_GFX_ROCK_SMASH_ROCK" && p.abilities.moves["rock-smash"]));
+        return object && ((isCutTree(object.gfx) && p.abilities.moves.cut) || (isSmashRock(object.gfx) && p.abilities.moves["rock-smash"]));
       });
     // as portas da Silph Co. com a Card Key (cada uma abre uma vez)
     const door = obstacle
@@ -314,7 +315,8 @@ export function warpPlan(p: Player, target: string | ((map: string, keys: string
         const warp = dest?.warps[Number(arrival.warp)];
         if (!dest || !warp) continue;
         const landed = cellAt(dest, warp.x, warp.y);
-        next = { map: arrival.map, x: warp.x, y: landed !== undefined && cellBehavior(landed) === world.behaviors.MB_WARP_DOOR ? warp.y + 1 : warp.y, on: node.on };
+        const exit = landed === undefined ? undefined : doorExit(behaviorName(world, landed));
+        next = { map: arrival.map, x: warp.x, y: warp.y + (exit === "down" ? 1 : exit === "up" ? -1 : 0), on: node.on };
       } else if (arrival.kind === "connection") next = { map: arrival.map, x: arrival.x, y: arrival.y, on: node.on };
       if (!next) continue;
       const key = keyOf(next);

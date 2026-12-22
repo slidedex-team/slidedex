@@ -34,6 +34,7 @@ import {
   tableScript,
   trainerFlag,
   fixTrainerFacing,
+  flashFlag,
   type MapEntry,
   type ScriptHost,
 } from "./script.js";
@@ -47,6 +48,10 @@ import { roamerOnMapChange, tryRoamerEncounter } from "./roamer.js";
 import { questLogEnterMap } from "./questLog.js";
 import { renewableItemStep, tryRegenerateRenewableHiddenItems } from "./renewableItems.js";
 import { CARD_COLORS, isLinkRoom, seatFacing, seatLabel, seatOfScript } from "./cableClub.js";
+import { doorExit, HOENN_WARP_TILES, hoennTerrain, isSlippery, PUSHES, sideBlocked } from "./hoennTiles.js";
+import { diveTarget, emeraldDestinations, emeraldGlide, emeraldStepOnce, emeraldStepScript, emeraldTile, frameScript, RUN_NOW, stepByStep, turnGate } from "./emerald/walk.js";
+import { hoennWhiteOut } from "./emerald/moves.js";
+import { stepWeather } from "./weather.js";
 import { caveLadder, cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, isOutdoors, isSurfable, liveCell, mapLabel, type EncounterTable, type World, type WorldMap } from "./world.js";
 import type { FieldAbilities, Rod } from "./state.js";
 import { numbered } from "./labels.js";
@@ -118,8 +123,12 @@ export const mapEntry: MapEntry = {
     const { state, world } = host;
     const map = world.maps[mapId];
     if (!map) return;
-    // ApplyCurrentWarp: gLastUsedWarp é o mapa de onde saiu (pela divisa não muda)
-    if (state.region && !connection) state.lastWarpMap = state.map;
+    // ApplyCurrentWarp: gLastUsedWarp é o mapa de onde saiu; o Dive e o buraco marcados pelo mapa anterior não valem mais
+    if (state.region) {
+      state.lastWarpMap = state.map;
+      delete state.diveWarp;
+      delete state.holeWarp;
+    }
     state.map = mapId;
     restartWildEncounterImmunitySteps(state);
     if (map.type !== "MAP_TYPE_INDOOR" && !(state.visited ??= []).includes(mapId)) state.visited.push(mapId);
@@ -129,11 +138,17 @@ export const mapEntry: MapEntry = {
     let position = { x, y, facing };
     const cell = cellAt(map, x, y);
     // saindo por uma porta o jogador dá um passo para baixo, como no jogo
-    if (cell !== undefined && cellBehavior(cell) === world.behaviors.MB_WARP_DOOR) position = { x, y: y + 1, facing: "down" };
+    const exit = cell === undefined ? undefined : doorExit(behaviorName(world, cell));
+    if (exit) position = { ...step({ x, y }, exit), facing: exit };
+    // GetAdjustedInitialDirection: em cima de uma seta o jogador fica de costas para ela
+    const arrow = state.region && !connection && cell !== undefined ? ARROW_WARPS[behaviorName(world, cell) ?? ""] : undefined;
+    if (arrow) position.facing = opposite(arrow);
     const landed = cellAt(map, position.x, position.y);
     const elevation = landed === undefined ? 3 : cellElevation(landed);
     // atravessando para outra rota pela água o jogador continua surfando
-    if (landed !== undefined && state.surfing && isSurfable(world, landed)) state.surfing = true;
+    // no Emerald quem chega em cima da água chega surfando (GetAdjustedInitialTransitionFlags), e embaixo dela mergulhando
+    const swims = landed !== undefined && isSurfable(world, landed);
+    if (state.region ? map.type === "MAP_TYPE_UNDERWATER" || (swims && !hasFlag(state, "FLAG_SYS_CRUISE_MODE")) : state.surfing && swims) state.surfing = true;
     else delete state.surfing;
     state.player = { ...position, elevation: elevation === 0 || elevation === 15 ? 3 : elevation };
     questLogEnterMap(world, state, x, y);
@@ -155,7 +170,7 @@ export function resetMapData(state: CampaignState, mapId: string, map?: Pick<Wor
   const outside = !map || isOutdoors(map);
   // ClearTempFieldEventData também desliga a White Flute e a Black Flute
   const cleared = new Set(["FLAG_SYS_USE_STRENGTH", WHITE_FLUTE_FLAG, BLACK_FLUTE_FLAG]);
-  state.flags = state.flags.filter((flag) => !/^FLAG_TEMP_/.test(flag) && !cleared.has(flag) && (flag !== "FLAG_SYS_FLASH_ACTIVE" || !outside));
+  state.flags = state.flags.filter((flag) => !/^FLAG_TEMP_/.test(flag) && !cleared.has(flag) && (flag !== flashFlag(state) || !outside));
   state.session = { objects: {}, hidden: [], shown: [], ...(state.session?.moves?.length ? { moves: state.session.moves } : {}) };
   delete state.objectPerm[mapId];
 }
@@ -168,7 +183,8 @@ export async function runMapLoadScripts(host: ScriptHost, map: WorldMap): Promis
   const load = mapScript(world, map, "MAP_SCRIPT_ON_LOAD");
   if (load) await runSilently(host, load, mapEntry);
   // UnionRoom_OnResume: esconde as 8 vagas de jogador do GBA (os jogadores do bot são desenhados à parte)
-  const resume = map.id === "MAP_UNION_ROOM" ? mapScript(world, map, "MAP_SCRIPT_ON_RESUME") : undefined;
+  // no Emerald ele marca para onde o Dive e o buraco levam, esconde o lendário vencido e abre as passagens
+  const resume = map.id === "MAP_UNION_ROOM" || host.state.region ? mapScript(world, map, "MAP_SCRIPT_ON_RESUME") : undefined;
   if (resume) await runSilently(host, resume, mapEntry);
   const onWarp = tableScript(host, mapScript(world, map, "MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE"));
   if (onWarp) await runSilently(host, onWarp, mapEntry);
@@ -193,10 +209,12 @@ export async function settle(host: ScriptHost): Promise<void> {
       await trainerApproach(host, trainer);
       continue;
     }
-    if (!host.state.pendingFrameScript) break;
+    // no Emerald muitas cenas começam quando um script acaba de mudar a variável do ON_FRAME, que o jogo olha a cada quadro
+    if (!host.state.pendingFrameScript && !host.state.region) break;
     host.state.pendingFrameScript = false;
     const label = tableScript(host, mapScript(host.world, currentMap(host), "MAP_SCRIPT_ON_FRAME_TABLE"));
     if (label) await startScript(host, label, mapEntry);
+    else if (host.state.region) break;
   }
   drift(host);
   // CB2_EndSafariBattle: capturou com a última Safari Ball (depois do apelido) e o jogo Safari acaba
@@ -306,7 +324,7 @@ const warpBehaviorSets = new WeakMap<World["behaviors"], Set<number>>();
 function warpActive(host: { world: Pick<World, "behaviors">; state: Pick<CampaignState, "map" | "session"> }, map: WorldMap, x: number, y: number): boolean {
   let set = warpBehaviorSets.get(host.world.behaviors);
   if (!set) {
-    set = new Set(Object.entries(host.world.behaviors).filter(([name]) => WARP_BEHAVIOR.test(name)).map(([, value]) => value));
+    set = new Set(Object.entries(host.world.behaviors).filter(([name]) => WARP_BEHAVIOR.test(name) || HOENN_WARP_TILES.includes(name)).map(([, value]) => value));
     warpBehaviorSets.set(host.world.behaviors, set);
   }
   if (!set.size) return true;
@@ -327,6 +345,7 @@ export function move(host: Walker, map: WorldMap, from: Node, facing: Facing): {
   const moved = stepOnce(host, map, from, facing);
   if (!moved) return null;
   if (moved.node.water) return ride(host, map, moved);
+  if (host.world.region === "hoenn") return emeraldGlide(host, map, moved, facing);
   // o gelo rachado da Icefall Cave vira buraco: o caminho só passa por ele se não houver outro
   const cracked = behaviorNameAt(host, map, moved.node.x, moved.node.y) === "MB_CRACKED_ICE";
   return glide(host, map, cracked ? { ...moved, cost: moved.cost + 100 } : moved, facing);
@@ -360,6 +379,8 @@ export function battleTerrain(world: Pick<World, "maps" | "behaviors">, state: P
   const surfable = cell !== undefined && isSurfable(world, cell);
   if (is("MB_TALL_GRASS", "MB_CYCLING_ROAD_PULL_DOWN_GRASS")) return "grass";
   if (is("MB_SAND", "MB_SHALLOW_WATER")) return "sand";
+  const hoenn = cell === undefined ? undefined : hoennTerrain(behaviorName(world, cell));
+  if (hoenn) return hoenn;
   if (map.type === "MAP_TYPE_UNDERGROUND") return is("MB_INDOOR_ENCOUNTER") ? "building" : surfable ? "pond" : "cave";
   if (map.type === "MAP_TYPE_INDOOR" || map.type === "MAP_TYPE_SECRET_BASE") return "building";
   if (map.type === "MAP_TYPE_UNDERWATER") return "underwater";
@@ -367,6 +388,8 @@ export function battleTerrain(world: Pick<World, "maps" | "behaviors">, state: P
   if (is("MB_FAST_WATER", "MB_DEEP_WATER", "MB_OCEAN_WATER")) return "water";
   if (surfable) return "pond";
   if (is("MB_MOUNTAIN_TOP")) return "mountain";
+  // a Rota 113 (a cinza) e a tempestade de areia do deserto
+  if (map.id === "MAP_ROUTE113" || state.session?.weather === "sandstorm" || state.session?.weather === "WEATHER_SANDSTORM") return "sand";
   return "plain";
 }
 
@@ -387,7 +410,7 @@ function behaviorNameAt(host: Walker, map: WorldMap, x: number, y: number): stri
  */
 export function isForcedMovementTile(world: World, cell: number): boolean {
   const name = behaviorName(world, cell);
-  return name !== undefined && (name === "MB_ICE" || name === "MB_WATERFALL" || name in SPINS || name in CURRENTS);
+  return name !== undefined && (name === "MB_ICE" || name === "MB_WATERFALL" || name in SPINS || name in CURRENTS || name in PUSHES || isSlippery(name) || name === "MB_CRACKED_FLOOR");
 }
 
 /**
@@ -458,6 +481,7 @@ export function drift(host: ScriptHost): void {
 }
 
 function stepOnce(host: Walker, map: WorldMap, from: Node, facing: Facing): { node: Node; cost: number } | null {
+  if (host.world.region === "hoenn") return emeraldStepOnce(host, map, from, facing);
   const target = step(from, facing);
   const tiles = host.state.map === map.id ? host.state.session.tiles : undefined;
   const cell = liveCell(map, tiles, target.x, target.y);
@@ -559,20 +583,30 @@ export function search(host: Walker): Search {
   const prev = new Map<string, string>();
   const nodes = new Map<string, Node>([[keyOf(start), start]]);
   const queue: Node[] = [start];
+  const keys = new Map<Node, string>([[start, keyOf(start)]]);
+  // na altura 15 (as pontes de Hoenn) quem passa por cima e quem passa por baixo pisam no mesmo bloco: são dois caminhos
+  const levelKey = (node: Node) => {
+    const key = keyOf(node);
+    const known = nodes.get(key);
+    if (host.world.region !== "hoenn" || !known || known.z === node.z) return key;
+    const cell = cellAt(map, node.x, node.y);
+    return cell !== undefined && cellElevation(cell) === 15 ? key + "@" + node.z : key;
+  };
   while (queue.length) {
-    queue.sort((a, b) => dist.get(keyOf(a))! - dist.get(keyOf(b))!);
+    queue.sort((a, b) => dist.get(keys.get(a)!)! - dist.get(keys.get(b)!)!);
     const current = queue.shift()!;
-    const base = dist.get(keyOf(current))!;
+    const base = dist.get(keys.get(current)!)!;
     if (current !== start && isWarp(map, current.x, current.y, host)) continue;
     for (const facing of FACINGS) {
       const next = move(host, map, current, facing);
       if (!next) continue;
-      const key = keyOf(next.node);
+      const key = levelKey(next.node);
       const cost = base + next.cost;
       if (cost >= (dist.get(key) ?? Infinity)) continue;
       dist.set(key, cost);
-      prev.set(key, keyOf(current));
+      prev.set(key, keys.get(current)!);
       nodes.set(key, next.node);
+      keys.set(next.node, key);
       queue.push(next.node);
     }
   }
@@ -916,6 +950,7 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
   });
   if (monitorGoals.length) result.push({ key: "wireless", label: "Ver: Monitor da comunicação sem fio", emoji: "📡", goals: monitorGoals, targets: monitorGoals.map((goal) => ({ x: goal.x, y: goal.y - 1 })) });
   result.push(...hiddenItemDestinations(host, map), ...fishingDestinations(host, map), ...boulderDestinations(host, map, objects));
+  if (world.region === "hoenn") result.push(...emeraldDestinations(host));
   // as cadeiras das salas de link (os gatilhos EnterTradeSeat / EnterColosseumPlayerSpot); a de quem já sentou não entra
   if (isLinkRoom(map.id)) {
     for (const coord of map.coords) {
@@ -972,11 +1007,16 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
     const back = !ladder && !stairs && !flight && isBackWay(world, map, key, [...warpGroups.keys()]);
     const ship = shipWarp(map.id, dest);
     // MB_FALL_WARP: o buraco no chão leva para o andar de baixo
-    const hole = goals.every((goal) => cellBehavior(cellAt(map, goal.x, goal.y) ?? 0) === world.behaviors.MB_FALL_WARP);
+    const allOn = (...names: string[]) => goals.every((goal) => names.includes(behaviorName(world, cellAt(map, goal.x, goal.y) ?? 0) ?? ""));
+    const hole = allOn("MB_FALL_WARP", "MB_MT_PYRE_HOLE", "MB_LAVARIDGE_GYM_1F_WARP");
     // MB_REGULAR_WARP: os teletransportes do Ginásio de Saffron e da Silph Co.
-    const pad = goals.every((goal) => cellBehavior(cellAt(map, goal.x, goal.y) ?? 0) === world.behaviors.MB_REGULAR_WARP);
+    const pad = allOn("MB_REGULAR_WARP", "MB_MOSSDEEP_GYM_WARP", "MB_AQUA_HIDEOUT_WARP");
     if (pad) {
       result.push({ key: "w:" + key, label: dest === map.id ? "Teleporte" : "Teleporte para " + mapLabel(dest), emoji: "✨", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(target ? {} : { soon: true }) });
+      continue;
+    }
+    if (allOn("MB_LAVARIDGE_GYM_B1F_WARP")) {
+      result.push({ key: "w:" + key, label: "Subir no jato de vapor", emoji: "♨️", goals, targets: goals.map(({ x, y }) => ({ x, y })) });
       continue;
     }
     if (hole) {
@@ -1177,7 +1217,7 @@ export function routeTo(host: { world: World; state: CampaignState }, destinatio
   return { destination, goal: best.goal, path, steps: best.dist };
 }
 
-const ARROW_WARPS: Record<string, Facing> = { MB_SOUTH_ARROW_WARP: "down", MB_NORTH_ARROW_WARP: "up", MB_EAST_ARROW_WARP: "right", MB_WEST_ARROW_WARP: "left" };
+const ARROW_WARPS: Record<string, Facing> = { MB_SOUTH_ARROW_WARP: "down", MB_NORTH_ARROW_WARP: "up", MB_EAST_ARROW_WARP: "right", MB_WEST_ARROW_WARP: "left", MB_WATER_SOUTH_ARROW_WARP: "down", MB_SHOAL_CAVE_ENTRANCE: "down", MB_STAIRS_OUTSIDE_ABANDONED_SHIP: "up" };
 
 /** O lado da seta de um bloco de warp com seta (MB_*_ARROW_WARP): o jogo só leva quando o jogador anda para esse lado. */
 export function arrowWarp(world: World, map: WorldMap, x: number, y: number): Facing | undefined {
@@ -1201,14 +1241,16 @@ function exploreDestinations(host: { world: World; state: CampaignState }, found
   const map = currentMap(host);
   const { x: px, y: py } = host.state.player;
   const result: Destination[] = [];
-  for (const option of EXPLORE) {
+  const single = stepByStep(host.world, map);
+  for (const { reach, ...way } of EXPLORE) {
+    const option = { ...way, reach: single ? 1 : reach };
     const progressOf = (node: { x: number; y: number }) => (option.facing === "up" ? py - node.y : option.facing === "down" ? node.y - py : option.facing === "left" ? px - node.x : node.x - px);
     const sideOf = (node: { x: number; y: number }) => (option.facing === "up" || option.facing === "down" ? Math.abs(node.x - px) : Math.abs(node.y - py));
     let best: { node: Node; progress: number; dist: number } | null = null;
     for (const [key, node] of found.nodes) {
       if (isWarp(map, node.x, node.y, host)) continue;
       const progress = progressOf(node);
-      if (progress < 2 || progress > option.reach || sideOf(node) > 3) continue;
+      if (progress < (single ? 1 : 2) || progress > option.reach || sideOf(node) > (single ? 0 : 3)) continue;
       const dist = found.dist.get(key)!;
       if (dist > option.reach * 3) continue;
       if (!best || progress > best.progress || (progress === best.progress && dist < best.dist)) best = { node, progress, dist };
@@ -1566,7 +1608,8 @@ function fieldStep(state: CampaignState, field: FieldParty): FieldMon[] | null {
   // UpdateVsSeekerStepCounter vem antes do veneno: o passo em que as revanches acabam roda o EventScript_VsSeekerChargingDone
   // e não chega no veneno, no ovo, na Safari, no Repel nem no encontro (null)
   if (vsSeekerStep(state, Boolean(field.hasVsSeeker))) return null;
-  counters.poison = (counters.poison + 1) % 5;
+  // UpdatePoisonStepCounter: a cada 5 passos no FireRed e a cada 4 no Emerald
+  counters.poison = (counters.poison + 1) % (state.region ? 4 : 5);
   if (counters.poison !== 0) return [];
   const fainted: FieldMon[] = [];
   for (const mon of field.mons) {
@@ -1638,11 +1681,16 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
     if (massage < 500) state.vars.VAR_MASSAGE_COOLDOWN_STEP_COUNTER = Math.min(500, massage + delta);
     const facing: Facing = node.x > before.x ? "right" : node.x < before.x ? "left" : node.y > before.y ? "down" : "up";
     state.player = { x: node.x, y: node.y, facing, elevation: node.z };
+    if (state.region) stepWeather(map, state);
     respawnInView(host);
     // entrou na água: o Pokémon do Surf leva o jogador; pisou na margem: desce
     if (node.water) state.surfing = true;
     else delete state.surfing;
     const here = liveCell(map, state.session.tiles, node.x, node.y);
+    if (state.region) {
+      emeraldTile(host, map, node, facing);
+      if (frameScript(host, map)) return { steps, arrival: { kind: "none" }, label: route.destination.label };
+    }
     if (here !== undefined && isForcedMovementTile(host.world, here) && index < route.path.length - 1) continue;
     // IcefallCaveIcePerStepCallback: o gelo fino racha; pisar no gelo rachado abre o buraco (VAR_TEMP_1 e o ON_FRAME do mapa)
     if (here !== undefined && map.id === ICEFALL_CAVE_ICE_MAP && cellBehavior(here) === host.world.behaviors.MB_THIN_ICE) crackIce(state, node.x, node.y);
@@ -1652,7 +1700,7 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
       state.pendingFrameScript = true;
       return { steps, arrival: { kind: "none" }, label: route.destination.label };
     }
-    const trigger = map.coords.find((coord) => coord.x === node.x && coord.y === node.y && coord.var !== "0" && String(getVar(state, coord.var)) === String(Number(coord.value)));
+    const trigger = map.coords.find((coord) => coord.x === node.x && coord.y === node.y && coord.var !== "0" && coord.var !== RUN_NOW && (!state.region || coord.elevation === 0 || node.z === 0 || coord.elevation === node.z) && String(getVar(state, coord.var)) === String(Number(coord.value)));
     if (trigger && !quietTrigger(host, trigger.script)) return { steps, arrival: { kind: "script", label: trigger.script }, label: route.destination.label };
     const trainer = spottedBy(host, field ? field.mons.filter((mon) => mon.hp > 0).length : 6);
     if (trainer) return { steps, arrival: { kind: "trainer", object: trainer }, label: route.destination.label };
@@ -1687,6 +1735,8 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
         if (state.daycare) state.daycare.steps++;
         eggStep(state, undefined, rng);
       }
+    const called = state.region && emeraldStepScript(state, map);
+    if (called) return { steps, arrival: { kind: "script", label: called }, label: route.destination.label };
     // TryStartStepBasedScript: o SafariZoneTakeStep (no TryStartStepCountScript) vem antes do UpdateRepelCounter
     if (safariStep(state, delta)) return { steps, arrival: { kind: "script", label: "SafariZone_EventScript_TimesUp" }, label: route.destination.label };
     if (repelStep(state, delta)) return { steps, arrival: { kind: "repel" }, label: route.destination.label };
@@ -1824,6 +1874,21 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
     case "pc":
       bootPC(host);
       return {};
+    case "gate":
+      turnGate(host, map);
+      break;
+    case "dive": {
+      // TrySetDiveWarp: o mesmo bloco no mapa de baixo (ou de cima); sem ligação, o ON_DIVE_WARP e o setdivewarp do mapa
+      const under = map.type === "MAP_TYPE_UNDERWATER";
+      const onDive = !(under ? map.emerge : map.dive) && mapScript(world, map, "MAP_SCRIPT_ON_DIVE_WARP");
+      if (onDive) await runSilently(host, onDive, mapEntry);
+      const target = diveTarget(host, map);
+      if (!target || !world.maps[target.map]) return {};
+      const diver = host.abilities?.moves.dive;
+      if (!under && diver) state.frames.push(snapshot(host, diver + " usou Dive!"));
+      await mapEntry.enterMap(host, target.map, target.x, target.y, state.player.facing);
+      break;
+    }
     case "wireless":
       // CableClub_EventScript_ShowWirelessCommunicationScreen: antes da Pokédex (CableClub_EventScript_NotReadyYet) está em ajustes
       if (!hasFlag(state, "FLAG_SYS_POKEDEX_GET")) {
@@ -2013,6 +2078,13 @@ export function respawnPoint(world: World, id: string): { map: string; x: number
  * Flash apaga. O Strength já zera a cada mapa (resetMapData).
  */
 export function resetStateAfterWarpOut(state: CampaignState): void {
+  if (state.region) {
+    const cleared = new Set(["FLAG_SYS_CYCLING_ROAD", "FLAG_SYS_CRUISE_MODE", SAFARI_FLAG, "FLAG_SYS_USE_STRENGTH", "FLAG_SYS_USE_FLASH"]);
+    state.flags = state.flags.filter((flag) => !cleared.has(flag));
+    delete state.vars.SLIDEDEX_SAFARI_BALLS;
+    delete state.vars.SLIDEDEX_SAFARI_STEPS;
+    return;
+  }
   state.flags = state.flags.filter((flag) => flag !== "FLAG_SYS_ON_CYCLING_ROAD" && flag !== "FLAG_SYS_FLASH_ACTIVE" && flag !== SAFARI_FLAG);
   state.vars.VAR_MAP_SCENE_ROUTE16 = 0;
   state.vars.VAR_MAP_SCENE_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE = 0;
@@ -2024,6 +2096,12 @@ export function resetStateAfterWarpOut(state: CampaignState): void {
 export async function whiteOut(host: ScriptHost): Promise<void> {
   const { state } = host;
   state.script = undefined;
+  if (state.region) {
+    resetStateAfterWarpOut(state);
+    await hoennWhiteOut(host);
+    state.pendingFrameScript = false;
+    return;
+  }
   // DoWhiteOut (overworld.c): RunScriptImmediately(EventScript_ResetEliteFourEnd), a Elite dos Quatro recomeça
   await runSilently(host, "EventScript_ResetEliteFour", mapEntry);
   resetStateAfterWarpOut(state);

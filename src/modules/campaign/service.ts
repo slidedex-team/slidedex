@@ -41,14 +41,14 @@ import { BLACK_FLUTE_FLAG, grassRoute, mapEntry, menuRoutes, reachable, RIVAL_EM
 import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { numbered, unnumbered } from "./labels.js";
 import { NOTIFY_MODES, notifyMode, type NotifyMode } from "../playerThreads/modes.js";
-import { cameraFor, composeOverworld, onScreen, renderOverworld, shortLabel, type MapLabel } from "./render.js";
+import { cameraFor, composeOverworld, onScreen, playerGraphics, renderOverworld, shortLabel, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
 import { DARK_SIGHT, enteredHallOfFame, formatText, giveEventTickets, hasFlag, type VisitingTrainer, isDark, moveId, profileOf, runSilently, SAFARI_FLAG, sceneObjects, setFlag, snapshot, type FieldParty, type ScriptHost } from "./script.js";
 import { closedText } from "../moderation/moderation.js";
 import { originalTrainer } from "../pokemon/originalTrainer.js";
 import { daycareIds, newGame, newHoennGame, upgradeState, type CampaignState, type HallOfFameTeam, type Facing, type Position, type FieldAbilities, type FieldMove, type HpShare, type Journey, type SceneFrame, type ScriptPause } from "./state.js";
 import { cleanNickname } from "../../domain/pokemon/nickname.js";
-import { FIELD_MOVE_BADGES, fieldActions, flyMapDestinations, useFieldAction } from "./field.js";
+import { fieldActions, fieldMoveBadges, flyMapDestinations, useFieldAction } from "./field.js";
 import { needsForget, relearnableMoves, tutorCheck } from "./tutor.js";
 import { lookCode } from "../look/catalog.js";
 import { LIMITS as MINIGAME_LIMITS, TITLES as MINIGAME_TITLES } from "../minigames/info.js";
@@ -212,7 +212,7 @@ export async function fieldAbilities(session: Session): Promise<FieldAbilities> 
 export async function abilitiesOf(container: Container, userId: string, state: CampaignState): Promise<FieldAbilities> {
   const [party, bag] = await Promise.all([container.pokemon.party(userId), container.bag.get(userId)]);
   const moves: FieldAbilities["moves"] = {};
-  for (const [move, badge] of Object.entries(FIELD_MOVE_BADGES) as [FieldMove, string | null][]) {
+  for (const [move, badge] of Object.entries(fieldMoveBadges(state)) as [FieldMove, string | null][]) {
     if (badge && !state.flags.includes(badge)) continue;
     const mon = party.find((owned) => !owned.data.isEgg && owned.data.moves.some((slot) => slot.move === move));
     if (mon) moves[move] = pokemonName(container, mon.data);
@@ -1061,9 +1061,9 @@ export async function otherPlayers(session: Session, scene: Omit<SceneFrame, "te
     if (taken) continue;
     const turned = row.userId === facing ? faceToward(player, scene.player) : player.facing;
     // o mesmo boneco que a tela dele mostra: OBJ_EVENT_GFX_RED/GREEN_NORMAL, _BIKE ou _SURF (com a prancha embaixo)
-    const ride = "OBJ_EVENT_GFX_" + (female ? "GREEN" : "RED") + (avatar === "surf" ? "_SURF" : avatar === "bike" ? "_BIKE" : "_NORMAL");
-    const code = lookCode(female, row.state.look);
-    const gfx = (session.host.world.graphics[ride] ? ride : "OBJ_EVENT_GFX_" + (female ? "GREEN" : "RED") + "_NORMAL") + (code ? "@" + code : "");
+    const { world } = session.host;
+    const code = world.region === "hoenn" ? undefined : lookCode(female, row.state.look);
+    const gfx = playerGraphics(world, female, avatar) + (code ? "@" + code : "");
     found.objects.push({ id: PLAYER_OBJECT + row.userId, gfx, x, y, facing: turned });
     const name = await memberName(session.guild, row.userId);
     if (name) found.labels.push({ text: name, x, y, tall: true });

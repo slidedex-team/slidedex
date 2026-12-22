@@ -4,6 +4,8 @@ import type { Outbreak } from "../events/rules.js";
 import type { PokemonInstance, Rng } from "../../domain/pokemon/types.js";
 import { cryptoRng, randomCall } from "../../domain/pokemon/rng.js";
 import { initRoamer, ROAMER_LEVEL, roamerSpeciesName } from "./roamer.js";
+import { savedWeather } from "./weather.js";
+import { bikeOf } from "./emerald/walk.js";
 import { cellElevation, isOutdoors, liveCell, type TileOverrides, type World, type WorldMap, type WorldObject } from "./world.js";
 import { hasRematches, rematchTrainer, wantsRematch } from "./vsSeeker.js";
 import { addCoins, MAX_COINS, newSlotMachine, randomMachineId } from "./slots.js";
@@ -620,6 +622,7 @@ const CYCLING_ROAD = new Set(["MAP_ROUTE16", "MAP_ROUTE17", "MAP_ROUTE18"]);
 
 /** De Bicycle: fora de casa e de cavernas, num mapa que deixa pedalar, sem estar surfando. Na Cycling Road (FLAG_SYS_ON_CYCLING_ROAD, ForcePlayerOntoBike) é sempre de bicicleta. */
 export function biking(map: WorldMap, state: CampaignState): boolean {
+  if (state.region) return Boolean(bikeOf(map, state));
   if (hasFlag(state, "FLAG_SYS_ON_CYCLING_ROAD") && !state.surfing && CYCLING_ROAD.has(map.id)) return true;
   return hasFlag(state, "FLAG_GOT_BICYCLE") && !state.surfing && map.allowCycling !== false && map.type !== "MAP_TYPE_INDOOR" && map.type !== "MAP_TYPE_UNDERGROUND" && (isOutdoors(map) || map.type === "MAP_TYPE_NONE");
 }
@@ -673,25 +676,40 @@ export function rockSmashRoll(map: WorldMap, state: CampaignState, party: readon
 /** Na caverna escura, só dá para ver (e escolher) o que está até essa distância do jogador, em blocos (andando, sem diagonal). */
 export const DARK_SIGHT = 2;
 
+/** A arvorezinha do Cut e a pedra do Rock Smash têm um nome no FireRed e outro no Emerald. */
+export const isCutTree = (gfx: string) => gfx === "OBJ_EVENT_GFX_CUT_TREE" || gfx === "OBJ_EVENT_GFX_CUTTABLE_TREE";
+export const isSmashRock = (gfx: string) => gfx === "OBJ_EVENT_GFX_ROCK_SMASH_ROCK" || gfx === "OBJ_EVENT_GFX_BREAKABLE_ROCK";
+
+/** A flag da caverna iluminada em cada jogo. */
+export const flashFlag = (state: Pick<CampaignState, "region">) => (state.region ? "FLAG_SYS_USE_FLASH" : "FLAG_SYS_FLASH_ACTIVE");
+
 /** Caverna que precisa de Flash e o Flash ainda não foi usado. */
 export function isDark(map: WorldMap, state: CampaignState): boolean {
-  return Boolean(map.requiresFlash) && !hasFlag(state, "FLAG_SYS_FLASH_ACTIVE");
+  return Boolean(map.requiresFlash) && !hasFlag(state, flashFlag(state));
 }
 
-export function snapshot(host: { world: World; state: CampaignState }, textValue: string): SceneFrame {
+/** Como o jogador aparece: debaixo d'água (PLAYER_AVATAR_FLAG_UNDERWATER), surfando, de Bicycle ou a pé. */
+export function avatarAt(map: WorldMap | undefined, state: CampaignState): SceneFrame["avatar"] {
+  if (map?.type === "MAP_TYPE_UNDERWATER") return "dive";
+  return state.surfing ? "surf" : map && biking(map, state) ? (state.region && state.bike === "acro" ? "acro-bike" : "bike") : undefined;
+}
+
+export function snapshot(host: { world: World; state: CampaignState; localTime?: ScriptHost["localTime"] }, textValue: string): SceneFrame {
   const { state } = host;
   const { monPic, tiles, boxes } = state.session;
   const map = host.world.maps[state.map];
-  const avatar = state.surfing ? "surf" : map && biking(map, state) ? "bike" : undefined;
+  const avatar = avatarAt(map, state);
+  const weather = savedWeather(host.world, state, host.localTime?.().days ?? 0);
   return {
     text: textValue,
     map: state.map,
-    player: { x: state.player.x, y: state.player.y, facing: state.player.facing },
+    player: { x: state.player.x, y: state.player.y, facing: state.player.facing, ...(host.world.region === "hoenn" ? { elevation: state.player.elevation } : {}) },
     objects: sceneObjects(host.world, state),
     ...(monPic ? { monPic } : {}),
     ...(boxes && (boxes.money !== undefined || boxes.coins !== undefined || boxes.powder !== undefined) ? { boxes: { ...boxes } } : {}),
     ...(tiles && Object.keys(tiles).length ? { tiles: { ...tiles } } : {}),
     ...(avatar ? { avatar } : {}),
+    ...(weather ? { weather } : {}),
     ...(map && isDark(map, state) ? { dark: true } : {}),
   };
 }
@@ -1017,11 +1035,14 @@ export async function dynamicWarp(host: ScriptHost, entry: MapEntry): Promise<bo
   return true;
 }
 
+const BIKES: Record<string, CampaignState["bike"]> = { ITEM_MACH_BIKE: "mach", ITEM_ACRO_BIKE: "acro" };
+
 async function giveItem(host: ScriptHost, constant: string, quantity: number): Promise<boolean> {
   const ok = await host.addItem(constant, quantity);
   host.state.vars.VAR_RESULT = ok ? 1 : 0;
   // ScrCmd_additem: TrySetObtainedItemQuestLogEvent
   questLogStoryItem(host.world, host.state, constant);
+  if (ok && BIKES[constant]) host.state.bike = BIKES[constant];
   return ok;
 }
 
@@ -1425,6 +1446,7 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, name: 
       await giveItem(host, itemArg(host, args[0]!), Number(value(host, args[1] ?? "1")) || 1);
       return "next";
     case "removeitem":
+      if (BIKES[args[0]!] && state.bike === BIKES[args[0]!]) delete state.bike;
       state.vars.VAR_RESULT = (await host.removeItem(itemArg(host, args[0]!), Number(value(host, args[1] ?? "1")) || 1)) ? 1 : 0;
       return "next";
     case "checkitem":
