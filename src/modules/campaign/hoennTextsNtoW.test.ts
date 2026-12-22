@@ -27,6 +27,7 @@ const FILES = [
   "game-corner",
   "lilycove-lady",
   "lottery-corner",
+  "match-call",
   "mauville-man",
   "move-tutors",
   "mystery-gift",
@@ -75,7 +76,6 @@ const FILES = [
 ];
 const PENDING = [
   "text/apprentice.inc",
-  "text/match_call.inc",
   "text/tv.inc",
 ];
 const MAX_LINE = 40;
