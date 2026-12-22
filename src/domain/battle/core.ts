@@ -15,6 +15,7 @@ import {
   opposite,
   partnerOf,
   raidOf,
+  sharesSide,
   sideOf,
   type AnyBattleState,
   type BattleState,
@@ -129,6 +130,19 @@ export class BattleCore {
     const state = this.state;
     if (isTrainerState(state)) return state.trainers[state.owners[side]]!.sleepTurns;
     return side === "player" ? state.sleepTurns.party : [state.sleepTurns.foe];
+  }
+
+  /**
+   * gPlayerParty/gEnemyParty do lado (Beat Up, Assist, Heal Bell, Aromatherapy): contra dois treinadores ou com parceiro,
+   * as equipes dos dois. Entre jogadores, só a de quem controla a posição.
+   */
+  sideParty(side: BattlerId): { instance: PokemonInstance; battler: BattlerId | null; sleepTurns: number[]; partyIndex: number }[] {
+    const state = this.state;
+    const other: BattlerId = sideOf(side) === "player" ? "player2" : "foe2";
+    const owners: BattlerId[] = isTrainerState(state) && state.npc && sharesSide(state, side) ? [sideOf(side), other] : [side];
+    return owners.flatMap((owner) =>
+      this.party(owner).map((instance, partyIndex) => ({ instance, battler: isTrainerState(state) ? this.battlerHolding(owner, partyIndex) : partyIndex === this.partyIndex(owner) ? owner : null, sleepTurns: this.partySleepTurns(owner), partyIndex })),
+    );
   }
 
   /** Posição em campo do membro partyIndex da equipe de side (null se estiver no banco). */
@@ -318,7 +332,9 @@ export class BattleCore {
     const state = this.state;
     const wiped = (party: readonly PokemonInstance[]) => party.every((instance) => currentHp(this.data, instance) === 0);
     if (!isTrainerState(state)) return wiped(state.party) || wiped([state.wild]);
-    return (["player", "foe"] as const).some((side) => state.trainers.filter((trainer) => trainer.side === side).every((trainer) => wiped(trainer.party)));
+    // Cmd_checkteamslost: na batalha com o Steven, os Pokémon dele não contam
+    const counts = state.trainers.filter((_, index) => index !== state.npc?.partner);
+    return (["player", "foe"] as const).some((side) => counts.filter((trainer) => trainer.side === side).every((trainer) => wiped(trainer.party)));
   }
 
   asRng(): Rng {

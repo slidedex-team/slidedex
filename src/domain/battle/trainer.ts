@@ -137,6 +137,9 @@ export interface TrainerBattleView {
 export interface NpcViewInfo {
   /** Id do treinador NPC em trainers. */
   trainer: string;
+  /** Segundo treinador (Emerald, BATTLE_TYPE_TWO_OPPONENTS) e parceiro do jogador (BATTLE_TYPE_INGAME_PARTNER). */
+  trainer2?: string;
+  partner?: string;
   /** awaiting "shift": o NPC vai mandar este Pokémon; o jogador pode trocar antes (STRINGID_ENEMYABOUTTOSWITCHPKMN). */
   shift: { position: BattlerId; partyIndex: number; name: string; switchTo: number[] } | null;
   /** awaiting "move-learn": golpe que um Pokémon do jogador quer aprender. */
@@ -284,7 +287,7 @@ export class TrainerBattle {
     const core = this.core();
     const state = this.state;
     this.announce(core);
-    for (const battler of ["foe", "foe2", "player", "player2"] as const) {
+    for (const battler of this.openingOrder()) {
       const position = state.positions[battler];
       if (!position) continue;
       core.emit({ type: "send-out", side: battler, partyIndex: position.partyIndex, name: displayName(this.data, core.instance(battler)) });
@@ -307,6 +310,11 @@ export class TrainerBattle {
     state.started = true;
     this.runTurns(core, false);
     return this.result(core);
+  }
+
+  /** Ordem em que os Pokémon são mandados na abertura. */
+  protected openingOrder(): readonly BattlerId[] {
+    return ["foe", "foe2", "player", "player2"];
   }
 
   /** Mensagem de abertura (antes dos envios). */
@@ -854,9 +862,10 @@ export class TrainerBattle {
   }
 }
 
-export function createTrainerState(data: BattleDataSource, input: TrainerBattleInput): TrainerBattleState {
-  const expected = input.format === "multi" ? 2 : 1;
+/** twoOpponents: BATTLE_TYPE_TWO_OPPONENTS, a dupla do jogador contra dois treinadores. */
+export function createTrainerState(data: BattleDataSource, input: TrainerBattleInput, twoOpponents = false): TrainerBattleState {
   for (const side of ["player", "foe"] as const) {
+    const expected = input.format === "multi" || (twoOpponents && side === "foe") ? 2 : 1;
     if (input[side].length !== expected) {
       throw new BattleError(`O formato "${input.format}" precisa de ${expected} treinador(es) no lado ${side}.`);
     }

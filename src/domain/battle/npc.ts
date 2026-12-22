@@ -12,11 +12,11 @@ import type { BattleCore } from "./core.js";
 import { requireMove, STRUGGLE, type BattleDataSource } from "./data.js";
 import { clearFuryCutterDestinyBondGrudge, encoredSlotOf, isRooted, lockedAction } from "./effects/multiturn.js";
 import { BattleError } from "./engine.js";
-import { distributeExperience } from "./experience.js";
+import { distributeExperience, expMember } from "./experience.js";
 import { itemKind, useItemEffect } from "./items.js";
 import { opponentResetSentPokes, recordAiHistory, resetSentPokes, sentPokesFor } from "./npc-state.js";
 import { pickup } from "./rewards.js";
-import { BATTLER_IDS, sideOf, type NpcState, type QueuedAction, type TrainerBattleOutcome, type TrainerBattleState } from "./state.js";
+import { BATTLER_IDS, MULTI_PARTY_SIZE, partySlot, sideOf, type NpcState, type QueuedAction, type TrainerBattleOutcome, type TrainerBattleState } from "./state.js";
 import { clearFaintedReferences, switchBattler } from "./switching.js";
 import {
   createTrainerState,
@@ -52,6 +52,16 @@ export interface NpcBattleInput {
   format: "single" | "double";
   player: NpcPlayerInput;
   trainer: NpcTrainerInput;
+  /**
+   * gTrainerBattleOpponent_B (BATTLE_TYPE_TWO_OPPONENTS, só no Emerald): cada um manda no máximo três Pokémon, os scripts de
+   * IA dos dois se somam e só os itens do primeiro valem. O prêmio é a soma dos dois, sem o dobro da dupla.
+   */
+  trainer2?: NpcTrainerInput;
+  /**
+   * gPartnerTrainerId (BATTLE_TYPE_INGAME_PARTNER, só no Emerald): o Steven no Centro Espacial, com até três Pokémon, que a
+   * IA controla. O jogador leva até três; quando eles caem, a batalha está perdida mesmo com o Steven de pé.
+   */
+  partner?: Omit<NpcTrainerInput, "aiFlags" | "items">;
   versionGroup: SpriteVersionGroup;
   environment: BattleEnvironment;
   /** Prêmio base sem Amulet Coin (Cmd_getmoneyreward: 4 x nível do último Pokémon x (dupla ? 2 : 1) x gTrainerMoneyTable). */
@@ -94,21 +104,33 @@ export class NpcBattle extends TrainerBattle {
   static create(data: BattleDataSource, input: NpcBattleInput): NpcBattleStart {
     if (input.format !== "single" && input.format !== "double") throw new BattleError(`Formato inválido contra NPC: ${String(input.format)}`);
     const dialect = aiDialectOf(input.versionGroup);
+    const { trainer2, partner } = input;
+    if (trainer2 && (dialect !== "emerald" || input.format !== "double")) throw new BattleError("Só a batalha dupla do Emerald tem dois treinadores.");
+    if (partner && !trainer2) throw new BattleError("A batalha com parceiro é contra dois treinadores.");
+    if (partner && input.player.party.length > MULTI_PARTY_SIZE) throw new BattleError(`Com parceiro, o jogador leva até ${MULTI_PARTY_SIZE} Pokémon.`);
+    const foes = trainer2 ? [input.trainer, trainer2].map((trainer) => ({ ...trainer, party: trainer.party.slice(0, MULTI_PARTY_SIZE) })) : [input.trainer];
     const state = createTrainerState(data, {
-      format: input.format,
-      player: [{ id: input.player.id, name: input.player.name ?? input.player.id, party: input.player.party, bag: input.player.bag ?? {} }],
-      foe: [{ id: input.trainer.id, name: input.trainer.name ?? input.trainer.id, party: input.trainer.party }],
+      format: partner ? "multi" : input.format,
+      player: [
+        { id: input.player.id, name: input.player.name ?? input.player.id, party: input.player.party, bag: input.player.bag ?? {} },
+        ...(partner ? [{ id: partner.id, name: partner.name ?? partner.id, party: partner.party.slice(0, MULTI_PARTY_SIZE) }] : []),
+      ],
+      foe: foes.map((trainer) => ({ id: trainer.id, name: trainer.name ?? trainer.id, party: trainer.party })),
       versionGroup: input.versionGroup,
       environment: input.environment,
       ...(input.seed !== undefined ? { seed: input.seed } : {}),
       rules: { bagItems: true },
-    });
-    const items = (input.trainer.items ?? []).slice(0, 4).filter((item): item is string => !!item);
+    }, !!trainer2);
+    // BattleAI_HandleItemUseBeforeAISetup: só os itens de gTrainerBattleOpponent_A, e nenhum com BATTLE_TYPE_INGAME_PARTNER
+    const items = partner ? [] : (input.trainer.items ?? []).slice(0, 4).filter((item): item is string => !!item);
+    const foe = partner ? 2 : 1;
     state.npc = {
       player: 0,
-      trainer: 1,
+      trainer: foe,
+      ...(trainer2 ? { trainer2: foe + 1 } : {}),
+      ...(partner ? { partner: 1 } : {}),
       dialect,
-      aiFlags: aiFlagsValue(dialect, input.trainer.aiFlags),
+      aiFlags: (aiFlagsValue(dialect, input.trainer.aiFlags) | (trainer2 ? aiFlagsValue(dialect, trainer2.aiFlags) : 0)) >>> 0,
       history: {
         usedMoves: new Array<number>(32).fill(0),
         abilities: [0, 0, 0, 0],
@@ -199,7 +221,7 @@ export class NpcBattle extends TrainerBattle {
     const state = this.state;
     const npc = this.npc;
     const pending = npc.pendingMoves[0]!;
-    const instance = state.trainers[npc.player]!.party[pending.partyIndex]!;
+    const instance = expMember(this.expParties(), pending.partyIndex);
     if (replaceIndex === null) {
       core.message("move-not-learned", { partyIndex: pending.partyIndex, move: pending.move });
     } else {
@@ -254,8 +276,30 @@ export class NpcBattle extends TrainerBattle {
     return this.state.npc!;
   }
 
+  /** Lado do oponente e, com BATTLE_TYPE_INGAME_PARTNER, o Pokémon do parceiro. */
+  private isNpcBattler(battler: BattlerId): boolean {
+    return sideOf(battler) === "foe" || (battler === "player2" && this.npc.partner !== undefined);
+  }
+
+  /** gPlayerParty: a equipe do jogador e, com parceiro, a dele na metade de trás. */
+  private expParties(): { party: PokemonInstance[]; partner?: PokemonInstance[] } {
+    const { trainers, npc } = this.state;
+    const party = trainers[npc!.player]!.party;
+    return npc!.partner === undefined ? { party } : { party, partner: trainers[npc!.partner]!.party };
+  }
+
+  protected override openingOrder(): readonly BattlerId[] {
+    // sText_InGamePartnerSentOutZGoN: "<parceiro> sent out X! Go, Y!"
+    return this.npc.partner === undefined ? super.openingOrder() : ["foe", "foe2", "player2", "player"];
+  }
+
   protected override announce(core: BattleCore): void {
     const trainer = this.state.trainers[this.npc.trainer]!;
+    if (this.npc.trainer2 !== undefined) {
+      // sText_TwoTrainersWantToBattle
+      core.message("two-trainers-battle-start", { trainer: trainer.name, trainer2: this.state.trainers[this.npc.trainer2]!.name });
+      return;
+    }
     // STRINGID_INTROMSG: "<classe> <nome> would like to battle!"
     core.message("npc-battle-start", { format: this.state.format, trainer: trainer.name, trainerId: trainer.id });
   }
@@ -286,6 +330,8 @@ export class NpcBattle extends TrainerBattle {
     const shift = npc.shift;
     view.npc = {
       trainer: state.trainers[npc.trainer]!.id,
+      ...(npc.trainer2 !== undefined ? { trainer2: state.trainers[npc.trainer2]!.id } : {}),
+      ...(npc.partner !== undefined ? { partner: state.trainers[npc.partner]!.id } : {}),
       shift: shift
         ? {
             position: shift.battler,
@@ -294,22 +340,22 @@ export class NpcBattle extends TrainerBattle {
             switchTo: this.switchCandidates("player"),
           }
         : null,
-      pendingMove: npc.pendingMoves[0] ? { ...npc.pendingMoves[0], known: state.trainers[npc.player]!.party[npc.pendingMoves[0].partyIndex]!.moves.map((slot) => slot.move) } : null,
+      pendingMove: npc.pendingMoves[0] ? { ...npc.pendingMoves[0], known: expMember(this.expParties(), npc.pendingMoves[0].partyIndex).moves.map((slot) => slot.move) } : null,
       result: npc.result ? { ...npc.result } : null,
     };
     return view;
   }
 
-  /** Só o jogador escolhe; o lado do NPC é decidido pela IA no começo do turno. */
+  /** Só o jogador escolhe; o lado do NPC (e o parceiro) é decidido pela IA no começo do turno. */
   protected override pendingRequests(core: BattleCore): BattleRequest[] {
     const awaiting = this.state.awaiting;
     if (awaiting === "shift" || awaiting === "move-learn") return [];
-    return super.pendingRequests(core).filter((request) => sideOf(request.position) === "player");
+    return super.pendingRequests(core).filter((request) => !this.isNpcBattler(request.position));
   }
 
   protected override allChosen(core: BattleCore): boolean {
     const state = this.state;
-    return core.battlers().every((battler) => sideOf(battler) === "foe" || core.hp(battler) === 0 || state.choices[battler] !== undefined || lockedAction(core, battler) !== null);
+    return core.battlers().every((battler) => this.isNpcBattler(battler) || core.hp(battler) === 0 || state.choices[battler] !== undefined || lockedAction(core, battler) !== null);
   }
 
   /** "forfeit" vira a tentativa de fuga: BattleScript_PrintCantRunFromTrainer, sem gastar o turno. */
@@ -341,7 +387,8 @@ export class NpcBattle extends TrainerBattle {
   }
 
   /**
-   * HandleTurnActionSelectionState para os batalhadores do NPC, em ordem de índice (o da direita espera o da esquerda):
+   * HandleTurnActionSelectionState para os batalhadores do NPC, em ordem de índice (o da direita espera o da esquerda), com
+   * o do parceiro entre os dois (PlayerPartnerHandleChooseAction e PlayerPartnerHandleChooseMove usam a mesma IA):
    * OpponentHandleChooseAction (AI_TrySwitchOrUseItem) e, se for golpe, Struggle / Encore / OpponentHandleChooseMove.
    * Travados (STATUS2_MULTIPLETURNS / RECHARGE) não chamam o controlador.
    */
@@ -352,8 +399,8 @@ export class NpcBattle extends TrainerBattle {
       if (sideOf(battler) === "player" && choice.kind === "switch") npc.monToSwitchInto[battler] = choice.partyIndex;
     }
     let currentMove = npc.currentMove;
-    for (const battler of ["foe", "foe2"] as const) {
-      if (!core.isPresent(battler) || core.hp(battler) === 0) continue;
+    for (const battler of BATTLER_AT) {
+      if (!this.isNpcBattler(battler) || !core.isPresent(battler) || core.hp(battler) === 0) continue;
       if (lockedAction(core, battler)) continue;
       const index = BATTLER_INDEX[battler];
       const action = aiTrySwitchOrUseItem(new AiWorld(core, npc), index, currentMove);
@@ -471,7 +518,7 @@ export class NpcBattle extends TrainerBattle {
 
   /** Baton Pass do NPC: openpartyscreen BS_ATTACKER chama OpponentHandleChoosePokemon com gCurrentMove = MOVE_BATON_PASS. */
   protected override requestBatonPass(core: BattleCore, passer: BattlerId): boolean {
-    if (sideOf(passer) === "player") {
+    if (!this.isNpcBattler(passer)) {
       this.npc.faintSwitch = null;
       return super.requestBatonPass(core, passer);
     }
@@ -521,10 +568,11 @@ export class NpcBattle extends TrainerBattle {
         const position = state.positions[battler];
         if (!position || core.hp(battler) > 0) continue;
         // HandleFaintedMonActions (battle_util.c:1167): givenExpMons só guarda o índice, então o do jogador igual ao de um oponente que já deu EXP pula o Cmd_getexp
-        core.noteFainted(battler, sideOf(battler) === "foe" || Boolean(npc.trainerTower) || !npc.expGiven.includes(position.partyIndex));
+        const slot = partySlot(state, battler, position.partyIndex);
+        core.noteFainted(battler, sideOf(battler) === "foe" || Boolean(npc.trainerTower) || !npc.expGiven.includes(slot));
         // Cmd_getexp: o lado do jogador não dá EXP nem marca givenExpMons.
-        if (sideOf(battler) !== "foe" || npc.expGiven.includes(position.partyIndex)) continue;
-        npc.expGiven.push(position.partyIndex);
+        if (sideOf(battler) !== "foe" || npc.expGiven.includes(slot)) continue;
+        npc.expGiven.push(slot);
         this.giveExperience(core, battler);
         opponentResetSentPokes(core, battler);
         if (npc.pendingMoves.length > 0) {
@@ -552,7 +600,7 @@ export class NpcBattle extends TrainerBattle {
         progress.index++;
         continue;
       }
-      if (sideOf(battler) === "player") {
+      if (!this.isNpcBattler(battler)) {
         const choice = state.switchChoices[battler];
         if (choice === undefined) {
           npc.faintSwitch = battler;
@@ -615,6 +663,7 @@ export class NpcBattle extends TrainerBattle {
    * OpponentHandleChoosePokemon: usa AI_monToSwitchIntoId se ainda houver um (e o zera); senão GetMostSuitableMonToSwitchInto
    * e o primeiro vivo fora de campo. Aproximação: se o índice guardado for de um Pokémon desmaiado ou em campo (o decomp
    * mandaria um Pokémon com 0 HP e o substituiria logo depois), escolhe de novo como se não houvesse índice.
+   * PlayerPartnerHandleChoosePokemon não olha AI_monToSwitchIntoId.
    */
   private npcChoosePokemon(core: BattleCore, battler: BattlerId, currentMove: number): number {
     const npc = this.npc;
@@ -622,7 +671,7 @@ export class NpcBattle extends TrainerBattle {
     const key = aiSwitchKey(npc.dialect, index);
     delete npc.monToSwitchInto[battler];
     const candidates = this.switchCandidates(battler);
-    const stale = npc.aiMonToSwitchInto[key];
+    const stale = sideOf(battler) === "foe" ? npc.aiMonToSwitchInto[key] : undefined;
     let chosen: number = PARTY_SIZE;
     if (stale !== undefined && stale !== PARTY_SIZE) {
       delete npc.aiMonToSwitchInto[key];
@@ -638,8 +687,10 @@ export class NpcBattle extends TrainerBattle {
   protected override faintedBeforeSwitch(core: BattleCore, battler: BattlerId): void {
     const npc = this.npc;
     const position = this.state.positions[battler];
-    if (sideOf(battler) !== "foe" || !position || npc.expGiven.includes(position.partyIndex)) return;
-    npc.expGiven.push(position.partyIndex);
+    if (sideOf(battler) !== "foe" || !position) return;
+    const slot = partySlot(this.state, battler, position.partyIndex);
+    if (npc.expGiven.includes(slot)) return;
+    npc.expGiven.push(slot);
     this.giveExperience(core, battler);
     opponentResetSentPokes(core, battler);
     if (npc.pendingMoves.length > 0) this.state.awaiting = "move-learn";
@@ -647,15 +698,13 @@ export class NpcBattle extends TrainerBattle {
 
   /** Cmd_getexp para o Pokémon do NPC que desmaiou: participantes vêm de gSentPokesToOpponent[flanco]. */
   private giveExperience(core: BattleCore, battler: BattlerId): void {
-    const state = this.state;
     const npc = this.npc;
     // Cmd_getexp: BATTLE_TYPE_TRAINER_TOWER pula direto para o fim (nem EXP nem EVs)
     if (npc.trainerTower) return;
     const instance = core.instance(battler);
-    const player = state.trainers[npc.player]!;
     distributeExperience(
       core,
-      { party: player.party, pendingMoves: npc.pendingMoves, playerOtId: npc.playerOtId, ...(npc.expBonus ? { expBonus: npc.expBonus } : {}) },
+      { ...this.expParties(), pendingMoves: npc.pendingMoves, playerOtId: npc.playerOtId, ...(npc.expBonus ? { expBonus: npc.expBonus } : {}) },
       speciesOf(this.data, instance),
       instance.level,
       sentPokesFor(npc, battler),
@@ -663,15 +712,16 @@ export class NpcBattle extends TrainerBattle {
     );
   }
 
-  /** Cmd_checkteamslost: B_OUTCOME_LOST / WON / DREW (empate conta como derrota em HandleEndTurn_BattleLost). */
+  /** Cmd_checkteamslost: B_OUTCOME_LOST / WON / DREW (empate conta como derrota em HandleEndTurn_BattleLost). Os do Steven não contam. */
   private checkTeamsLost(core: BattleCore): boolean {
     const state = this.state;
     const npc = this.npc;
     const out = (trainer: number) => state.trainers[trainer]!.party.every((instance) => currentHp(this.data, instance) === 0);
-    if (!out(npc.player) && !out(npc.trainer)) return false;
+    const foesOut = () => out(npc.trainer) && (npc.trainer2 === undefined || out(npc.trainer2));
+    if (!out(npc.player) && !foesOut()) return false;
     this.finishDecidedTurn(core);
     const playerLost = out(npc.player);
-    const foeLost = out(npc.trainer);
+    const foeLost = foesOut();
     let outcome: TrainerBattleOutcome;
     if (playerLost && foeLost) outcome = { type: "draw", reason: "knockout" };
     else outcome = { type: "won", winner: playerLost ? "foe" : "player", reason: "knockout" };
@@ -695,7 +745,9 @@ export class NpcBattle extends TrainerBattle {
       core.message("npc-trainer-defeated", { trainer: trainer.name });
       pickup(core, state.trainers[npc.player]!.party);
     } else if (victory) {
-      core.message("npc-trainer-defeated", { trainer: trainer.name });
+      // BattleScript_LocalTrainerBattleWon / BattleScript_LocalTwoTrainersDefeated
+      if (npc.trainer2 === undefined) core.message("npc-trainer-defeated", { trainer: trainer.name });
+      else core.message("two-trainers-defeated", { trainer: trainer.name, trainer2: state.trainers[npc.trainer2]!.name });
       prizeMoney = npc.prizeMoney * npc.moneyMultiplier;
       if (prizeMoney > 0) core.message("prize-money", { amount: prizeMoney, trainer: trainer.name });
       if (npc.paydayMoney > 0) {

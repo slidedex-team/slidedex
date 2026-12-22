@@ -313,12 +313,11 @@ const healBell: EffectHandler = (ctx) => {
     else core.cureStatus(partner, true);
   }
   if (ctx.attacker === "player" || core.isTrainer) {
-    const sleepTurns = core.partySleepTurns(ctx.attacker);
-    core.party(ctx.attacker).forEach((instance, index) => {
-      if (core.battlerHolding(ctx.attacker, index) || !instance.status) return;
+    core.sideParty(ctx.attacker).forEach(({ instance, battler, sleepTurns, partyIndex }) => {
+      if (battler || !instance.status) return;
       if (bell && abilityOf(instance, speciesOf(core.data, instance)) === "soundproof") return;
       instance.status = null;
-      sleepTurns[index] = 0;
+      sleepTurns[partyIndex] = 0;
     });
   }
   ctx.message(bell ? "bell-chimed" : "soothing-aroma", { side: ctx.attacker });

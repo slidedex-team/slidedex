@@ -627,11 +627,11 @@ export class AiScriptRunner {
   private countUsablePartyMons(code: number): void {
     const world = this.world;
     const battler = code === AI_USER ? this.ai : this.target;
-    const onField1 = world.partyIndex(battler);
-    const onField2 = world.isDouble ? world.partyIndex(battler ^ 2) : onField1;
+    const onField1 = world.fieldSlot(battler);
+    const onField2 = world.isDouble ? world.fieldSlot(battler ^ 2) : onField1;
     let count = 0;
-    world.party(battler).forEach((mon, i) => {
-      if (i !== onField1 && i !== onField2 && mon.hp !== 0) count++;
+    world.sideParty(battler).forEach(({ slot, mon }) => {
+      if (slot !== onField1 && slot !== onField2 && mon.hp !== 0) count++;
     });
     this.thinking.funcResult = count;
   }
@@ -729,7 +729,7 @@ export class AiScriptRunner {
     if (this.dialect === "emerald") partyOf = code === AI_USER ? this.ai : this.target;
     else partyOf = code === 1 ? 1 : 0;
     const wanted = this.u32(this.ptr + 2);
-    const party = world.party(partyOf);
+    const party = world.sideParty(partyOf).map((entry) => entry.mon);
     if (!negated) {
       for (const mon of party) {
         if (mon.hp !== 0 && mon.status1 === wanted) {

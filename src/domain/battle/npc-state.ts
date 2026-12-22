@@ -1,7 +1,7 @@
 import { abilityId, holdEffectId } from "./ai/constants.js";
 import type { BattleCore } from "./core.js";
 import { holdEffectOf, type BattleDataSource } from "./data.js";
-import { BATTLER_IDS, isTrainerState, sideOf, type NpcState, type TrainerBattleState } from "./state.js";
+import { BATTLER_IDS, isTrainerState, partySlot, sideOf, type NpcState, type TrainerBattleState } from "./state.js";
 import type { BattlerId, FieldEvent } from "./types.js";
 
 /** Índice do batalhador no decomp (0 jogador esquerda, 1 oponente esquerda, 2 jogador direita, 3 oponente direita). */
@@ -19,7 +19,7 @@ function playerBits(core: BattleCore, state: TrainerBattleState): number {
   for (const battler of BATTLER_IDS) {
     if (sideOf(battler) !== "player") continue;
     const position = state.positions[battler];
-    if (position && core.isPresent(battler)) bits |= 1 << position.partyIndex;
+    if (position && core.isPresent(battler)) bits |= 1 << partySlot(state, battler, position.partyIndex);
   }
   return bits;
 }
@@ -50,11 +50,12 @@ export function npcOnSwitchIn(core: BattleCore, battler: BattlerId): void {
   }
   const position = found.state.positions[battler];
   if (!position) return;
+  const bit = 1 << partySlot(found.state, battler, position.partyIndex);
   const count = core.isDouble ? 4 : 2;
-  for (let i = 1; i < count; i++) found.npc.sentPokes[(i & 2) >> 1] = (found.npc.sentPokes[(i & 2) >> 1]! | (1 << position.partyIndex)) >>> 0;
+  for (let i = 1; i < count; i++) found.npc.sentPokes[(i & 2) >> 1] = (found.npc.sentPokes[(i & 2) >> 1]! | bit) >>> 0;
 }
 
-/** Party indexes marcados em gSentPokesToOpponent[flanco do derrotado]. */
+/** Índices (partySlot) da equipe do jogador marcados em gSentPokesToOpponent[flanco do derrotado]. */
 export function sentPokesFor(npc: NpcState, battler: BattlerId): number[] {
   const bits = npc.sentPokes[(NPC_BATTLER_INDEX[battler] & 2) >> 1] ?? 0;
   const indexes: number[] = [];
