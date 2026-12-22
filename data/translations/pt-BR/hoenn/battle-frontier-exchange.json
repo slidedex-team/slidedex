@@ -1,0 +1,278 @@
+{
+  "BattleFrontier_ExchangeServiceCorner_Text_WelcomePleaseChoosePrize": {
+    "en": "Hello, this is the EXCHANGE SERVICE\\nCORNER.\\pWe exchange the Battle Points you\\nhave collected for lovely prizes.\\pPlease choose a prize from this list.",
+    "pt": "Olá, aqui é o Exchange Service\\nCorner.\\pTrocamos os Battle Points que você\\njuntou por prêmios adoráveis.\\pEscolha um prêmio desta lista, por\\nfavor."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_PleaseChoosePrize": {
+    "en": "Please choose a prize from this list.",
+    "pt": "Escolha um prêmio desta lista, por\\nfavor."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmKissPoster": {
+    "en": "You've chosen the KISS POSTER.\\nIs that correct?",
+    "pt": "Você escolheu o Kiss Poster.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmKissCushion": {
+    "en": "You've chosen the KISS CUSHION.\\nIs that correct?",
+    "pt": "Você escolheu a Kiss Cushion.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmSmoochumDoll": {
+    "en": "You've chosen the SMOOCHUM DOLL.\\nIs that correct?",
+    "pt": "Você escolheu o Smoochum Doll.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmTogepiDoll": {
+    "en": "You've chosen the TOGEPI DOLL.\\nIs that correct?",
+    "pt": "Você escolheu o Togepi Doll.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmMeowthDoll": {
+    "en": "You've chosen the MEOWTH DOLL.\\nIs that correct?",
+    "pt": "Você escolheu o Meowth Doll.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmClefairyDoll": {
+    "en": "You've chosen the CLEFAIRY DOLL.\\nIs that correct?",
+    "pt": "Você escolheu o Clefairy Doll.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmDittoDoll": {
+    "en": "You've chosen the DITTO DOLL.\\nIs that correct?",
+    "pt": "Você escolheu o Ditto Doll.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmCyndaquilDoll": {
+    "en": "You've chosen the CYNDAQUIL DOLL.\\nIs that correct?",
+    "pt": "Você escolheu o Cyndaquil Doll.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmChikoritaDoll": {
+    "en": "You've chosen the CHIKORITA DOLL.\\nIs that correct?",
+    "pt": "Você escolheu o Chikorita Doll.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmTotodileDoll": {
+    "en": "You've chosen the TOTODILE DOLL.\\nIs that correct?",
+    "pt": "Você escolheu o Totodile Doll.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmLaprasDoll": {
+    "en": "You've chosen the LAPRAS DOLL.\\nIs that correct?",
+    "pt": "Você escolheu o Lapras Doll.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmSnorlaxDoll": {
+    "en": "You've chosen the SNORLAX DOLL.\\nIs that correct?",
+    "pt": "Você escolheu o Snorlax Doll.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmVenusaurDoll": {
+    "en": "You've chosen the VENUSAUR DOLL.\\nIs that correct?",
+    "pt": "Você escolheu o Venusaur Doll.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmCharizardDoll": {
+    "en": "You've chosen the CHARIZARD DOLL.\\nIs that correct?",
+    "pt": "Você escolheu o Charizard Doll.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmBlastoiseDoll": {
+    "en": "You've chosen the BLASTOISE DOLL.\\nIs that correct?",
+    "pt": "Você escolheu o Blastoise Doll.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmProtein": {
+    "en": "You've chosen the PROTEIN.\\nIs that correct?",
+    "pt": "Você escolheu o Protein.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmCalcium": {
+    "en": "You've chosen the CALCIUM.\\nIs that correct?",
+    "pt": "Você escolheu o Calcium.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmIron": {
+    "en": "You've chosen the IRON.\\nIs that correct?",
+    "pt": "Você escolheu o Iron.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmZinc": {
+    "en": "You've chosen the ZINC.\\nIs that correct?",
+    "pt": "Você escolheu o Zinc.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmCarbos": {
+    "en": "You've chosen the CARBOS.\\nIs that correct?",
+    "pt": "Você escolheu o Carbos.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmHPUp": {
+    "en": "You've chosen the HP UP.\\nIs that correct?",
+    "pt": "Você escolheu o HP Up.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmBrightpowder": {
+    "en": "You've chosen the BRIGHTPOWDER.\\nIs that correct?",
+    "pt": "Você escolheu o BrightPowder.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmWhiteHerb": {
+    "en": "You've chosen the WHITE HERB.\\nIs that correct?",
+    "pt": "Você escolheu a White Herb.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmQuickClaw": {
+    "en": "You've chosen the QUICK CLAW.\\nIs that correct?",
+    "pt": "Você escolheu a Quick Claw.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmMentalHerb": {
+    "en": "You've chosen the MENTAL HERB.\\nIs that correct?",
+    "pt": "Você escolheu a Mental Herb.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmChoiceBand": {
+    "en": "You've chosen the CHOICE BAND.\\nIs that correct?",
+    "pt": "Você escolheu a Choice Band.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmKingsRock": {
+    "en": "You've chosen the KING'S ROCK.\\nIs that correct?",
+    "pt": "Você escolheu a King's Rock.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmFocusBand": {
+    "en": "You've chosen the FOCUS BAND.\\nIs that correct?",
+    "pt": "Você escolheu a Focus Band.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmScopeLens": {
+    "en": "You've chosen the SCOPE LENS.\\nIs that correct?",
+    "pt": "Você escolheu a Scope Lens.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ConfirmLeftovers": {
+    "en": "You've chosen the LEFTOVERS.\\nIs that correct?",
+    "pt": "Você escolheu os Leftovers.\\nCerto?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_WellSendItToPC": {
+    "en": "Thank you!\\nWe'll send it to your PC at home.",
+    "pt": "Obrigada!\\nVamos mandar para o PC da sua casa."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_HereIsYourPrize": {
+    "en": "Here is your prize!",
+    "pt": "Aqui está o seu prêmio!"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_DontHaveEnoughPoints": {
+    "en": "I'm so sorry…\\nYou don't have enough Battle Points…",
+    "pt": "Sinto muitíssimo…\\nVocê não tem Battle Points\\lsuficientes…"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_PCIsFull": {
+    "en": "I'm so sorry…\\nYour PC appears to be full…",
+    "pt": "Sinto muitíssimo…\\nO seu PC parece estar cheio…"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_DontHaveSpaceToHoldIt": {
+    "en": "I'm so sorry…\\nYou don't have space to hold it…",
+    "pt": "Sinto muitíssimo…\\nVocê não tem espaço para levar isto…"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ThankYouVisitWithPoints": {
+    "en": "Thank you very much.\\pPlease visit us when you have\\nsaved up Battle Points.",
+    "pt": "Muito obrigada.\\pVenha nos visitar quando tiver\\njuntado mais Battle Points, por\\lfavor."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_WishIHadAllDolls": {
+    "en": "Oh, they're so nice!\\nI wish I had them!\\lCute cushions!\\lBig plush DOLLS!\\lLittle plush DOLLS!\\lI wish I had them all!",
+    "pt": "Oh, que coisas mais lindas!\\nEu queria tudo!\\lAlmofadas fofas!\\lBonecos de pelúcia grandes!\\lBonecos de pelúcia pequenos!\\lEu queria ter todos eles!"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_GetYouAnythingYouWant": {
+    "en": "Leave it to your mommy!\\pIf it's anything you want, I'll go\\nthrough anything to get it, honey!",
+    "pt": "Deixa com a mamãe!\\pSe for algo que você quer, eu faço\\nqualquer coisa para conseguir, meu\\lamor!"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ItemsWillGetMonTougher": {
+    "en": "If I can get hold of the items here,\\nmy POKéMON will get tougher.\\pYou bet they will!\\nNo question about it!",
+    "pt": "Se eu conseguir os itens daqui, os\\nmeus Pokémon vão ficar mais fortes.\\pPode apostar que vão!\\nNão há dúvida nenhuma!"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_GoGetYourOwnDoll": {
+    "en": "Hah?\\nWhat are you gawking at?\\pI don't like you staring at my plush\\ndoll like that.\\pIf you want it, go get one yourself!\\nIsn't that right, SMOOCHUM?",
+    "pt": "Hã?\\nO que você está olhando?\\pNão gosto que você fique encarando o\\nmeu boneco de pelúcia desse jeito.\\pSe quiser um, vá arranjar o seu!\\nNão é mesmo, Smoochum?"
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_MoreBattlePointsForRecord": {
+    "en": "Did you know?\\pIf you stretch your record at any of\\nthe BATTLE facilities, they start\\lgiving you more and more Battle Points.",
+    "pt": "Você sabia?\\pQuando você aumenta o seu recorde em\\nqualquer uma das instalações de\\lbatalha, elas começam a dar cada vez\\lmais Battle Points."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_KissPosterDesc": {
+    "en": "A large poster with a SMOOCHUM print.",
+    "pt": "Um pôster grande com a estampa de um\\nSmoochum."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_KissCushionDesc": {
+    "en": "A SMOOCHUM cushion.\\nPlace it on a mat or a desk.",
+    "pt": "Uma almofada de Smoochum.\\nColoque num tapete ou numa mesa."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_SmoochumDollDesc": {
+    "en": "A SMOOCHUM DOLL.\\nPlace it on a mat or a desk.",
+    "pt": "Um boneco de Smoochum.\\nColoque num tapete ou numa mesa."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_TogepiDollDesc": {
+    "en": "A TOGEPI DOLL.\\nPlace it on a mat or a desk.",
+    "pt": "Um boneco de Togepi.\\nColoque num tapete ou numa mesa."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_MeowthDollDesc": {
+    "en": "A MEOWTH DOLL.\\nPlace it on a mat or a desk.",
+    "pt": "Um boneco de Meowth.\\nColoque num tapete ou numa mesa."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ClefairyDollDesc": {
+    "en": "A CLEFAIRY DOLL.\\nPlace it on a mat or a desk.",
+    "pt": "Um boneco de Clefairy.\\nColoque num tapete ou numa mesa."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_DittoDollDesc": {
+    "en": "A DITTO DOLL.\\nPlace it on a mat or a desk.",
+    "pt": "Um boneco de Ditto.\\nColoque num tapete ou numa mesa."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_CyndaquilDollDesc": {
+    "en": "A CYNDAQUIL DOLL.\\nPlace it on a mat or a desk.",
+    "pt": "Um boneco de Cyndaquil.\\nColoque num tapete ou numa mesa."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ChikoritaDollDesc": {
+    "en": "A CHIKORITA DOLL.\\nPlace it on a mat or a desk.",
+    "pt": "Um boneco de Chikorita.\\nColoque num tapete ou numa mesa."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_TotodileDollDesc": {
+    "en": "A TOTODILE DOLL.\\nPlace it on a mat or a desk.",
+    "pt": "Um boneco de Totodile.\\nColoque num tapete ou numa mesa."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_LargeDollDesc": {
+    "en": "A large DOLL.\\nPlace it on a mat or a desk.",
+    "pt": "Um boneco grande.\\nColoque num tapete ou numa mesa."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ProteinDesc": {
+    "en": "Raises the stat ATTACK of one\\nPOKéMON.",
+    "pt": "Aumenta o Ataque de um Pokémon."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_CalciumDesc": {
+    "en": "Raises the stat SP. ATK of one\\nPOKéMON.",
+    "pt": "Aumenta o At. Esp. de um Pokémon."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_IronDesc": {
+    "en": "Raises the stat DEFENSE of one\\nPOKéMON.",
+    "pt": "Aumenta a Defesa de um Pokémon."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ZincDesc": {
+    "en": "Raises the stat SP. DEF of one\\nPOKéMON.",
+    "pt": "Aumenta a Def. Esp. de um Pokémon."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_CarbosDesc": {
+    "en": "Raises the stat SPEED of one\\nPOKéMON.",
+    "pt": "Aumenta a Velocidade de um Pokémon."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_HPUpDesc": {
+    "en": "Raises the HP of one POKéMON.",
+    "pt": "Aumenta os PS de um Pokémon."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_LeftoversDesc": {
+    "en": "A hold item that gradually restores\\nHP in battle.",
+    "pt": "Item para segurar que recupera PS\\naos poucos na batalha."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_WhiteHerbDesc": {
+    "en": "A hold item that restores any\\nlowered stat.",
+    "pt": "Item para segurar que restaura\\nqualquer atributo reduzido."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_QuickClawDesc": {
+    "en": "A hold item that occasionally allows\\nthe first strike.",
+    "pt": "Item para segurar que às vezes\\npermite atacar primeiro."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_MentalHerbDesc": {
+    "en": "A hold item that snaps POKéMON out\\nof infatuation.",
+    "pt": "Item para segurar que faz o Pokémon\\ndeixar de estar apaixonado."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_BrightpowderDesc": {
+    "en": "A hold item that casts a glare to\\nreduce accuracy.",
+    "pt": "Item para segurar que emite um\\nbrilho e reduz a precisão."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ChoiceBandDesc": {
+    "en": "Raises a move's power, but permits\\nonly that move.",
+    "pt": "Aumenta o poder de um golpe, mas só\\npermite usar esse golpe."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_KingsRockDesc": {
+    "en": "A hold item that may cause flinching\\nwhen the foe is hit.",
+    "pt": "Item para segurar que pode fazer o\\noponente atingido hesitar."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_FocusBandDesc": {
+    "en": "A hold item that occasionally\\nprevents fainting.",
+    "pt": "Item para segurar que às vezes evita\\no desmaio."
+  },
+  "BattleFrontier_ExchangeServiceCorner_Text_ScopeLensDesc": {
+    "en": "A hold item that raises the\\ncritical-hit rate.",
+    "pt": "Item para segurar que aumenta a\\nchance de acerto crítico."
+  }
+}

@@ -6,18 +6,30 @@ import { parseScriptFile, type CampaignScripts } from "../../../tools/scraper/ov
 import { paths } from "../../shared/paths.js";
 
 /**
- * Textos de Hoenn dos mapas de N a W e dos textos comuns (data/event_scripts.s, data/scripts e data/text, menos
- * trainers.inc). A comparação com o inglês do jogo precisa do pokeemerald em POKEEMERALD_DIR (um clone do
+ * Textos de Hoenn dos mapas de N a W, do Battle Frontier e dos textos comuns (data/event_scripts.s, data/scripts e
+ * data/text, menos trainers.inc). A comparação com o inglês do jogo precisa do pokeemerald em POKEEMERALD_DIR (um clone do
  * pret/pokeemerald); sem ele, fica pulada.
  */
 
 const FILES = [
+  "battle-arena",
+  "battle-dome-tournament",
   "battle-dome",
+  "battle-factory",
+  "battle-frontier-exchange",
+  "battle-frontier-lounges",
+  "battle-frontier",
+  "battle-palace",
+  "battle-pike",
+  "battle-pyramid",
   "battle-tent-lobbies",
   "battle-tents",
   "battle-tower-apprentice",
+  "battle-tower-partners",
+  "battle-tower",
   "berries",
   "berry-blender",
+  "braille",
   "centro-pokemon",
   "concursos-apresentacoes",
   "concursos-resultados",
@@ -91,11 +103,14 @@ const skip = DECOMP && existsSync(path.join(DECOMP, "data", "event_scripts.s")) 
 
 test("textos de Hoenn, mapas de N a W e comuns: os mesmos rótulos e o mesmo inglês do Emerald", { skip }, () => {
   const data = path.join(DECOMP, "data");
-  const maps = readdirSync(path.join(data, "maps")).filter((name) => /^[N-W]/.test(name)).map((name) => "maps/" + name + "/scripts.inc");
+  const maps = readdirSync(path.join(data, "maps")).filter((name) => /^([N-W]|BattleFrontier_)/.test(name)).map((name) => "maps/" + name + "/scripts.inc");
   const common = ["scripts", "text"].flatMap((dir) => readdirSync(path.join(data, dir)).filter((name) => name.endsWith(".inc") && name !== "trainers.inc").map((name) => dir + "/" + name));
   const into: CampaignScripts = { scripts: {}, texts: {}, next: {} };
   for (const file of [...maps, "event_scripts.s", ...common]) {
     if (existsSync(path.join(data, file))) parseScriptFile(readFileSync(path.join(data, file), "utf8"), into);
+  }
+  for (const match of readFileSync(path.join(data, "text", "braille.inc"), "utf8").matchAll(/^(\w+)::?\s*(?:brailleformat [^\n]*\s*)?((?:\.braille "[^"]*"\s*)+)/gm)) {
+    into.texts[match[1]!] = [...match[2]!.matchAll(/"([^"]*)"/g)].map((line) => line[1]!).join("").replace(/\$$/, "");
   }
   const labels = new Set(entries.map((entry) => entry.label));
   assert.equal(labels.size, entries.length, "rótulo em dois arquivos");
