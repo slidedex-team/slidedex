@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
@@ -6,7 +7,7 @@ import { paths } from "../../shared/paths.js";
 import { loadBattleAnimPacks } from "./assets.js";
 import sharp from "sharp";
 import { encodeGif, encodeGifFrames, frameDelays, gifContainer, mergeRepeatedFrames } from "./gif.js";
-import { hpBarFrames, renderGeneralAnimation, renderMoveAnimation } from "./index.js";
+import { hpBarFrames, renderGeneralAnimation, renderMoveAnimation, type GeneralAnimation } from "./index.js";
 import { BattleAnimMachine, picToTiles, type MachineScene } from "./runtime/machine.js";
 
 const generated =
@@ -208,4 +209,27 @@ test("fallback: golpe sem script vira o piscar de dano do alvo (32 quadros)", { 
   const result = await renderMoveAnimation({ scene, move: 999, attacker: "player", target: "foe" }, { frameStep: 4 });
   assert.match(result.fallback ?? "", /sem script/);
   assert.equal(result.gameFrames, 33);
+});
+
+test("Safari do Emerald: o treinador joga o Pokéblock e a bola sem sair do lugar e volta ao quadro parado", { skip }, async () => {
+  const throws: GeneralAnimation[] = [
+    { kind: "general", name: "PokeblockThrow" },
+    { kind: "special", name: "BallThrowWithTrainer", ball: 5, ballCase: 4 },
+  ];
+  for (const playerTrainer of ["brendan", "may"]) {
+    const scene = { versionGroup: "emerald" as const, player: null, foe: pidgey, playerTrainer };
+    for (const animation of throws) {
+      const result = await renderGeneralAnimation({ scene, attacker: "player", target: "foe", animation }, { scale: 1 });
+      assert.equal(result.fallback, null);
+      const { pages } = await decodeGif(result.gif);
+      const trainer = (page: Buffer) => {
+        const rows: Buffer[] = [];
+        for (let y = 64; y < 112; y++) rows.push(page.subarray((y * 240 + 40) * 4, (y * 240 + 120) * 4));
+        return createHash("sha1").update(Buffer.concat(rows)).digest("hex");
+      };
+      const looks = pages.map(trainer);
+      assert.equal(looks.at(-1), looks[0], playerTrainer + " " + animation.kind + ": termina parado");
+      assert.ok(new Set(looks).size >= 4, playerTrainer + " " + animation.kind + ": os quadros do arremesso aparecem");
+    }
+  }
 });

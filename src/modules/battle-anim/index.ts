@@ -9,7 +9,7 @@
  */
 import { readFile } from "node:fs/promises";
 import { paths } from "../../shared/paths.js";
-import { trainerBackSheet, type BattleRenderVersionGroup } from "../battle-render/assets.js";
+import { trainerBackIdleFrame, trainerBackSheet, type BattleRenderVersionGroup } from "../battle-render/assets.js";
 import type { DoubleBattleScene, DoubleScenePosition } from "../battle-render/double.js";
 import { renderDoublesHealthbox, renderOpponentHealthbox, renderPlayerHealthbox, type RenderContext } from "../battle-render/healthbox.js";
 import { blit, createImage, flipHorizontal, type RgbaImage } from "../battle-render/image.js";
@@ -27,7 +27,7 @@ import {
   type SceneTextbox,
 } from "../battle-render/scene.js";
 import { composeDoubleBattleScene } from "../battle-render/double.js";
-import { PARTY_SUMMARY, TRAINER_BACK_CENTER, TRAINER_BACK_MULTI_X, partySummaryBallCorner, partySummaryBarRect } from "../battle-render/layout.js";
+import { DOUBLE_SPRITE_SUBPRIORITY, PARTY_SUMMARY, TRAINER_BACK_CENTER, TRAINER_BACK_MULTI_X, partySummaryBallCorner, partySummaryBarRect } from "../battle-render/layout.js";
 import { partySummaryTiles, placeFoeTrainers, trainerFrontCorner, trainerFrontFile, type BallStatus, type SceneTrainer } from "../battle-render/trainer.js";
 import { loadBattleAnimPacks, type BattleAnimPacks } from "./assets.js";
 import { encodeGif, encodeGifFrames, gifContainer } from "./gif.js";
@@ -268,7 +268,68 @@ function runFallback(machine: BattleAnimMachine, target: number, frameStep: numb
 }
 
 /** otherSides: o script troca a pic de um Pokémon pela de outro (Transform). */
-type Launch = ((machine: BattleAnimMachine, packs: BattleAnimPacks) => string | null) & { otherSides?: boolean };
+type Launch = ((machine: BattleAnimMachine, packs: BattleAnimPacks) => string | null) & { otherSides?: boolean; standingTrainer?: boolean };
+
+/** AnimSetCenterToCornerVecX (sCenterToCornerVecXs do Emerald): quanto cada comando do arremesso anda para a direita. */
+const STANDING_THROW_X = [0, 16, 16, 0, 0];
+
+interface StandingTrainer {
+  frames: RgbaImage[];
+  idle: number;
+  anim: [number, number][];
+  corner: { x: number; y: number };
+}
+
+/** O treinador que joga do lugar dele (Safari e Wally do Emerald), com os quadros da folha. */
+async function loadStandingTrainer(scene: BattleScene | DoubleBattleScene, options: RenderAnimationOptions): Promise<StandingTrainer | null> {
+  const id = scene.playerTrainer;
+  const ctx = await createRenderContext(options.assets ?? (await loadDefaultBattleAssets()), scene.versionGroup);
+  const sheet = id ? trainerBackSheet(ctx.set, id) : undefined;
+  if (!id || !sheet) return null;
+  const count = Math.max(1, Math.round((await ctx.assets.image(sheet.file)).height / sheet.frameHeight));
+  return {
+    frames: await Promise.all(Array.from({ length: count }, (_, i) => sheetFrame(ctx, sheet.file, sheet.frameWidth, sheet.frameHeight, i))),
+    idle: trainerBackIdleFrame(scene.versionGroup, id),
+    anim: throwAnim(id, scene.versionGroup),
+    corner: { x: TRAINER_BACK_CENTER.x - sheet.frameWidth / 2, y: TRAINER_BACK_CENTER.y - sheet.frameHeight / 2 },
+  };
+}
+
+/** Põe o treinador na posição 0 e liga o SpriteCB_TrainerThrowObject (battle_main.c:3002) nele. */
+function placeStandingTrainer(machine: BattleAnimMachine, trainer: StandingTrainer): void {
+  const { R, G, S } = machine;
+  const id = machine.imageSprite(trainer.frames[trainer.idle] ?? trainer.frames[0]!, trainer.corner.x, trainer.corner.y);
+  const sprite = G.gSprites[id];
+  sprite.oam.priority = 2;
+  sprite.subpriority = DOUBLE_SPRITE_SUBPRIORITY.player;
+  // os quadros vêm da folha, não da VRAM: o AnimateSprite do jogo fica parado
+  sprite.animPaused = 1;
+  R.gBattlerSpriteIds[0] = id;
+  R.SpriteCB_TrainerThrowObject = (self: typeof sprite) => {
+    let command = 0;
+    let left = trainer.anim[0]![1];
+    const show = () => {
+      self.animCmdIndex = command;
+      self.oam.$rgba = trainer.frames[trainer.anim[command]![0]] ?? trainer.frames[0]!;
+      self.x2 = STANDING_THROW_X[command] ?? 0;
+    };
+    self.animEnded = 0;
+    self.callback = () => {
+      if (--left > 0) return;
+      if (command === trainer.anim.length - 1) {
+        self.animEnded = 1;
+        self.oam.$rgba = trainer.frames[trainer.idle] ?? trainer.frames[0]!;
+        self.x2 = 0;
+        self.callback = S.SpriteCallbackDummy;
+        return;
+      }
+      left = trainer.anim[++command]![1];
+      show();
+    };
+    show();
+  };
+  S.BuildOamBuffer();
+}
 
 /** moves.h MOVE_TRANSFORM (igual no FRLG e no Emerald) */
 const MOVE_TRANSFORM = 144;
@@ -294,7 +355,9 @@ async function play(
 ): Promise<{ result: RunResult; fallback: string | null }> {
   const vg = versionGroup ?? scene.versionGroup;
   const packs = await loadBattleAnimPacks(vg);
-  const machineScene = await buildMachineScene({ ...scene, versionGroup: vg }, packs, options, launch.otherSides ?? false);
+  const trainer = launch.standingTrainer && !isDouble(scene) ? await loadStandingTrainer({ ...scene, versionGroup: vg }, options) : null;
+  const staged = trainer && !isDouble(scene) ? { ...scene, player: null, playerTrainer: null, healthboxes: { ...scene.healthboxes, player: false } } : scene;
+  const machineScene = await buildMachineScene({ ...staged, versionGroup: vg }, packs, options, launch.otherSides ?? false);
   const frameStep = Math.max(1, Math.floor(options.frameStep ?? 2));
   const maxFrames = options.maxFrames ?? 1200;
   let result: RunResult | null = null;
@@ -302,6 +365,7 @@ async function play(
   try {
     const machine = new BattleAnimMachine(packs, machineScene);
     machine.versionGroup = vg;
+    if (trainer) placeStandingTrainer(machine, trainer);
     fallback = launch(machine, packs);
     if (!fallback) result = run(machine, frameStep, maxFrames);
   } catch (error) {
@@ -333,9 +397,12 @@ export async function renderGeneralAnimation(input: GeneralAnimationInput, optio
   return render(input.scene, input.versionGroup, options, input.target ?? input.attacker, generalLauncher(input));
 }
 
+/** Animações em que o treinador de costas joga alguma coisa sem sair do lugar (gBattlerSpriteIds[B_POSITION_PLAYER_LEFT] é ele). */
+const STANDING_TRAINER = new Set(["Special_BallThrowWithTrainer", "General_PokeblockThrow"]);
+
 function generalLauncher(input: Omit<GeneralAnimationInput, "scene">): Launch {
   const target = input.target ?? input.attacker;
-  return (machine, packs) => {
+  const launch: Launch = (machine, packs) => {
     const { tableNames, defines } = packs.data;
     const attacker = BATTLER_ID[input.attacker];
     const targetId = BATTLER_ID[target];
@@ -364,7 +431,7 @@ function generalLauncher(input: Omit<GeneralAnimationInput, "scene">): Launch {
     machine.R.gLastUsedItem = anim.ball ?? ITEM_POKE_BALL;
     // PlayerHandleBallThrowAnim: animationData->ballThrowCaseId (BALL_NO_SHAKES..BALL_3_SHAKES_SUCCESS)
     if (anim.ballCase !== undefined) machine.R.gBattleSpritesDataPtr.animationData.ballThrowCaseId = anim.ballCase;
-    if (label === "Special_BallThrow") {
+    if (label.startsWith("Special_BallThrow")) {
       // PlayerHandleBallThrowAnim liga gDoingBattleAnim e CompleteOnSpecialAnimDone segue a batalha quando ele
       // desliga: na captura isso é no começo da música (SpriteCB_BallThrow_CaptureMon, quadro 95), com a bola parada
       machine.R.gDoingBattleAnim = 1;
@@ -376,6 +443,9 @@ function generalLauncher(input: Omit<GeneralAnimationInput, "scene">): Launch {
     machine.launchTable(table, find(table, label), attacker, targetId, arg);
     return null;
   };
+  const anim = input.animation;
+  launch.standingTrainer = (anim.kind === "special" || anim.kind === "general") && STANDING_TRAINER.has((anim.kind === "special" ? "Special_" : "General_") + anim.name);
+  return launch;
 }
 
 /** Um passo de uma sequência: golpe, animação geral, barra de HP, desmaio ou a cena parada por alguns quadros. */
@@ -695,7 +765,7 @@ async function introSlideAnimation(step: IntroSlideAnimationInput, options: Rend
     const sheet = trainerBackSheet(ctx.set, id);
     if (!sheet) continue;
     // PlayerHandleDrawTrainerPic / LinkPartnerHandleDrawTrainerPic: x2 = DISPLAY_WIDTH, data[0] = -2
-    const image = await sheetFrame(ctx, sheet.file, sheet.frameWidth, sheet.frameHeight, 0);
+    const image = await sheetFrame(ctx, sheet.file, sheet.frameWidth, sheet.frameHeight, trainerBackIdleFrame(step.scene.versionGroup, id));
     trainers.push({ image, x: x - sheet.frameWidth / 2, y: TRAINER_BACK_CENTER.y - sheet.frameHeight / 2, speed: -2 });
   }
   for (const placed of placeFoeTrainers(step.fronts ?? [])) {
