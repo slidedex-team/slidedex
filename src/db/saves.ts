@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { eq } from "drizzle-orm";
-import { DEFAULT_REGION, REGIONS, type RegionId } from "../domain/games.js";
+import { DEFAULT_REGION, REGIONS, versionGroupOf, type RegionId } from "../domain/games.js";
 import { afterCommit } from "./atomic.js";
 import type { Database } from "./client.js";
 import { activeSaves } from "./schema.js";
@@ -27,6 +27,9 @@ export function regionOf(userId: string): RegionId {
   const { user, region } = split(userId);
   return region ?? forced.getStore() ?? active.get(user) ?? DEFAULT_REGION;
 }
+
+/** O jogo do save que vale agora para a pessoa: as telas e as regras saem daqui, nunca da configuração do servidor. */
+export const gameOf = (userId: string) => versionGroupOf(regionOf(userId));
 
 /** O ID da linha no banco. */
 export function saveKey(userId: string): string {

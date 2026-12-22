@@ -308,6 +308,8 @@ export interface SceneMove {
 
 export interface CampaignState {
   version: 1;
+  /** A região do save; sem ela, Kanto. */
+  region?: "hoenn";
   map: string;
   player: Position & { elevation: number };
   flags: string[];
@@ -437,6 +439,29 @@ const KANTO_HIDDEN = [
 /** Save que já recebeu as flags de KANTO_HIDDEN (os scripts limpam algumas depois, e elas não podem voltar). */
 const KANTO_FLAGS_DONE = "FLAG_SLIDEDEX_KANTO_FLAGS";
 
+/**
+ * WarpToTruck (new_game.c do Emerald): o caminhão da mudança. As flags do começo (EventScript_ResetAllMapFlags) são postas
+ * pelo próprio script, quando o save nasce (openSession).
+ */
+export function newHoennGame(): CampaignState {
+  return {
+    version: 1,
+    region: "hoenn",
+    map: "MAP_INSIDE_OF_TRUCK",
+    player: { x: 2, y: 2, facing: "down", elevation: 3 },
+    flags: [],
+    vars: {},
+    objectPerm: {},
+    session: { objects: {}, hidden: [], shown: [] },
+    respawn: "HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F",
+    encounter: { steps: 0, buff: 0, prevBehavior: 0 },
+    frames: [],
+    strVars: {},
+    pcItems: { potion: 1 },
+    playClock: true,
+  };
+}
+
 /** EventScript_ResetAllMapFlags e a cama do quarto. */
 export function newGame(): CampaignState {
   return {
@@ -460,6 +485,7 @@ export function newGame(): CampaignState {
 
 /** Saves de antes de um trecho novo da campanha: as flags que o começo do jogo liga e que o save ainda não tem. */
 export function upgradeState(state: CampaignState): void {
+  if (state.region) return;
   // saves de antes do PC de itens: a Potion do quarto continua lá se ainda não foi retirada
   state.pcItems ??= state.flags.includes("FLAG_SLIDEDEX_BEDROOM_PC_POTION") ? {} : { potion: 1 };
   // o ajudante do Oak em Pewter só aparece depois do Brock

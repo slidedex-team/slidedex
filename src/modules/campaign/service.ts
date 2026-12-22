@@ -1,3 +1,4 @@
+import { discordId, gameOf } from "../../db/saves.js";
 import { withCampaignLock } from "./lock.js";
 import { remember } from "../../core/boundedMap.js";
 import { currentEvent, currentOutbreak, describeEvent, eventTitle } from "../events/service.js";
@@ -339,6 +340,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
   const rng = syncGameRng(state);
   const playerOt = { name: playerName, gender: trainer.gender === "female" ? ("female" as const) : ("male" as const) };
   const world = loadWorld();
+  const versionGroup = gameOf(userId);
   return {
     world,
     state,
@@ -377,7 +379,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     bagItems: () => container.bag.get(userId),
     createMon(dex, level) {
       // CreateMon(mon, species, level, USE_RANDOM_IVS, FALSE, 0, OT_ID_PLAYER_ID, 0): Random32 para o PID e os IVs
-      return createPokemon(data, { species: dex, level, versionGroup: "firered-leafgreen", otId: container.game.otId(trainer), shiny: "personality", heldItem: null }, rng);
+      return createPokemon(data, { species: dex, level, versionGroup, otId: container.game.otId(trainer), shiny: "personality", heldItem: null }, rng);
     },
     async giveMon(dex, level) {
       // ScriptGiveMon -> GiveMonToPlayer: com a equipe e as 14 caixas cheias é MON_CANT_GIVE (VAR_RESULT = 2)
@@ -385,7 +387,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       const pokemon = createPokemon(data, {
         species: dex,
         level,
-        versionGroup: "firered-leafgreen",
+        versionGroup,
         otId: container.game.otId(trainer),
         shiny: "personality",
         ball: "poke-ball",
@@ -418,7 +420,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       const money = (await container.trainers.find(userId))?.money ?? 0;
       const badges = ((await container.campaigns?.badges(userId)) ?? []).filter(Boolean).length;
       const party = (await container.pokemon.party(userId)).map((owned) => owned.data).filter((mon) => !mon.isEgg);
-      const loss = whiteOutLoss("firered-leafgreen", money, party, badges);
+      const loss = whiteOutLoss(versionGroup, money, party, badges);
       if (loss > 0) await container.trainers.spend(userId, loss);
       await container.game.healParty(userId);
       return loss;
@@ -520,7 +522,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       if (!owned || owned.ownerId !== userId || !species) return;
       // CreateInGameTradePokemonInternal: CreateMon com a personalidade e o OT ID do NPC, IVs, habilidade e item fixos; o
       // nome e o gênero do OT também são os do NPC
-      const base = createPokemon(data, { species: dex, level: owned.data.level, versionGroup: "firered-leafgreen", otId: trade.otId, shiny: false, ball: "poke-ball", metLocation: IN_GAME_TRADE, heldItem: trade.heldItem });
+      const base = createPokemon(data, { species: dex, level: owned.data.level, versionGroup, otId: trade.otId, shiny: false, ball: "poke-ball", metLocation: IN_GAME_TRADE, heldItem: trade.heldItem });
       const [hp, attack, defense, speed, spAttack, spDefense] = trade.ivs;
       const { personality } = trade;
       await container.pokemon.update(pokemonId, {
@@ -1074,7 +1076,7 @@ async function partyPickImage(session: Session, cursor: number, half = false) {
     const mon = partyScreenMon(container, owned.data);
     return half ? { ...mon, description: !owned.data.isEgg && owned.data.hp !== 0 ? PARTY_DESCRIPTIONS.ableToBattle : PARTY_DESCRIPTIONS.notAbleToBattle } : mon;
   });
-  const png = await renderPartyScreen({ versionGroup: "firered-leafgreen", party: mons, cursor: at, message: "Escolha um POKéMON." }, { scale: 3 }).catch((error: unknown) => {
+  const png = await renderPartyScreen({ versionGroup: gameOf(userId), party: mons, cursor: at, message: "Escolha um POKéMON." }, { scale: 3 }).catch((error: unknown) => {
     container.logger?.warn("Falha ao desenhar a equipe", error);
     return undefined;
   });
@@ -1091,7 +1093,7 @@ async function tutorPartyImage(session: Session, move: string, cursor: number) {
   const at = party.length ? ((cursor % party.length) + party.length) % party.length : 0;
   const descriptions = { ok: PARTY_DESCRIPTIONS.able, cannot: PARTY_DESCRIPTIONS.notAble, knows: PARTY_DESCRIPTIONS.learned } as const;
   const mons = party.map((owned) => ({ ...partyScreenMon(container, owned.data), description: descriptions[tutorCheck(container, owned, move)] }));
-  const png = await renderPartyScreen({ versionGroup: "firered-leafgreen", party: mons, cursor: at, message: PARTY_DESCRIPTIONS.teachWhich }, { scale: 3 }).catch((error: unknown) => {
+  const png = await renderPartyScreen({ versionGroup: gameOf(userId), party: mons, cursor: at, message: PARTY_DESCRIPTIONS.teachWhich }, { scale: 3 }).catch((error: unknown) => {
     container.logger?.warn("Falha ao desenhar a equipe", error);
     return undefined;
   });
@@ -1103,9 +1105,9 @@ async function forgetMoveImage(session: Session, pokemonId: number, cursor: numb
   const { container } = session;
   const owned = await container.pokemon.findById(pokemonId);
   if (!owned) return undefined;
-  const mon = summaryMon(container, owned, "firered-leafgreen", { name: session.playerName, gender: session.trainer.gender === "female" ? "female" : "male", otId: container.game.otId(session.trainer) });
+  const mon = summaryMon(container, owned, gameOf(session.userId), { name: session.playerName, gender: session.trainer.gender === "female" ? "female" : "male", otId: container.game.otId(session.trainer) });
   const moveCursor = Math.max(0, Math.min(owned.data.moves.length - 1, cursor));
-  const png = await renderSummaryScreen({ versionGroup: "firered-leafgreen", page: "move-detail", moveCursor, mon }, { scale: 3, sprites: container.sprites }).catch((error: unknown) => {
+  const png = await renderSummaryScreen({ versionGroup: gameOf(session.userId), page: "move-detail", moveCursor, mon }, { scale: 3, sprites: container.sprites }).catch((error: unknown) => {
     container.logger?.warn("Falha ao desenhar o resumo", error);
     return undefined;
   });
@@ -1153,7 +1155,7 @@ async function sellImage(session: Session, wallet: number, mart: ScreenOptions["
   const { pocket, entries, chosen } = await sellView(session, mart);
   const row = Math.max(0, entries.findIndex((entry) => entry === chosen));
   const png = await renderBagScreen({
-    versionGroup: "firered-leafgreen",
+    versionGroup: gameOf(session.userId),
     gender: session.host.female ? "female" : "male",
     pocket: pocket as "items" | "poke-balls" | "tm-hm" | "berries",
     items: entries.map((entry) => ({ name: entry.name, displayName: entry.item.displayName, quantity: entry.quantity })),
@@ -2277,7 +2279,7 @@ function pcMon(container: Container, owned: OwnedMon): PcMon {
   if (owned.data.isEgg) return { name, speciesName: name, level, gender, egg: true, icon: EGG_ICON, pic: EGG_FRONT };
   const { sprites } = container;
   const ref = sprites.find(String(owned.data.species), owned.data.form === "default" ? undefined : owned.data.form) ?? sprites.find(String(owned.data.species));
-  const resolved = ref ? sprites.resolve(ref, { facing: "front", shiny: owned.data.shiny, gender, animated: false, versionGroup: "firered-leafgreen" })?.path : undefined;
+  const resolved = ref ? sprites.resolve(ref, { facing: "front", shiny: owned.data.shiny, gender, animated: false, versionGroup: gameOf(discordId(owned.ownerId)) })?.path : undefined;
   const pic = resolved && spindaPic(resolved, owned.data, "front");
   const item = owned.data.heldItem ? container.gameData.item(owned.data.heldItem)?.displayName ?? owned.data.heldItem : null;
   return { name, speciesName: container.gameData.species(owned.data.species)?.displayName ?? name, level, gender, heldItem: item, ...(icon ? { icon } : {}), ...(pic ? { pic } : {}) };
@@ -2652,7 +2654,7 @@ async function pcScreenImage(session: Session, view: PcView) {
     const description = picked ? "Guardar quantos " + name(picked.name) + "?" : entries[row] ? (container.text.itemDescription(entries[row]!.item) ?? entries[row]!.item.shortEffect) : undefined;
     return draw(() =>
       renderBagScreen({
-        versionGroup: "firered-leafgreen",
+        versionGroup: gameOf(session.userId),
         gender: session.host.female ? "female" : "male",
         pocket,
         items: entries.map((entry) => ({ name: entry.name, displayName: entry.item.displayName, quantity: entry.quantity })),
@@ -2671,7 +2673,7 @@ async function pcScreenImage(session: Session, view: PcView) {
   if (screen === "mail" && box[mailAt] && view.mailStep === "read") return draw(() => renderMailScreen(mailScreen(container, box[mailAt]!.item, gender, box[mailAt])));
   if (screen === "mail" && box.length && view.mailStep === "give") {
     const party = await container.game.party(session.userId);
-    return draw(() => renderPartyScreen({ versionGroup: "firered-leafgreen", party: party.map((owned) => partyScreenMon(container, owned.data)), cursor: 0, message: "Dar a qual POKéMON?" }, { scale: 3 }));
+    return draw(() => renderPartyScreen({ versionGroup: gameOf(session.userId), party: party.map((owned) => partyScreenMon(container, owned.data)), cursor: 0, message: "Dar a qual POKéMON?" }, { scale: 3 }));
   }
   const scene = snapshot(session.host, "");
   const look = lookCode(session.host.female, session.state.look);

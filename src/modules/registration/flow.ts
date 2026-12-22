@@ -12,6 +12,7 @@ import {
 import type { Container } from "../../core/container.js";
 import { customId, defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import { advanceClock, clockOffsetFor, formatClock, gameTime, parseClock, START_CLOCK, type ClockTime } from "../../domain/clock.js";
+import { inRegion, regionOf } from "../../db/saves.js";
 import { REGIONS, type RegionId } from "../../domain/games.js";
 import { battleRenderVersionGroup } from "../battle-render/index.js";
 import { renderWallClock, type ClockMode } from "../clock-render/index.js";
@@ -117,6 +118,16 @@ export function adjustClockRow(userId: string, gender: TrainerGender, offset: nu
   );
 }
 
+/** No Emerald o relógio se acerta no quarto (StartWallClock): até lá ele anda com a hora do save de Kanto. */
+async function startHoenn(interaction: ComponentInteraction, container: Container, userId: string, gender: TrainerGender): Promise<void> {
+  const clockOffset = (await inRegion("kanto", () => container.trainers.find(userId)))?.clockOffset ?? 0;
+  await container.game.register(userId, { trainerId: cryptoRng.next32() & 0xffff, secretId: cryptoRng.next32() & 0xffff }, { gender, clockOffset });
+  await interaction.update({
+    ...noticeCard("Cadastro completo! **" + interaction.user.username + "** · " + GENDER_LABELS[gender] + ".\nUse `" + container.config.discord.prefix + "jogar` para começar: você está no caminhão da mudança, a caminho de Littleroot Town.", COLORS.success),
+    attachments: [],
+  });
+}
+
 export const registerGenderButton = defineButton({
   prefix: "reg",
   async execute(interaction, [userId, genderText], container) {
@@ -127,6 +138,7 @@ export const registerGenderButton = defineButton({
       await interaction.reply(ephemeral(errorNotice("Você já está cadastrado(a).")));
       return;
     }
+    if (regionOf(userId!) === "hoenn") return startHoenn(interaction, container, userId!, gender);
     await interaction.deferUpdate();
     await interaction.editReply({ ...(await clockCard(container, userId!, "reg", gender, START_CLOCK, "adjust")), attachments: [] });
   },

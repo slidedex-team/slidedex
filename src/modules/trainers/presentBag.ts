@@ -1,11 +1,11 @@
+import { gameOf } from "../../db/saves.js";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, StringSelectMenuBuilder, type AttachmentBuilder, type MessageActionRowComponentBuilder } from "discord.js";
 import type { Container } from "../../core/container.js";
 import { customId } from "../../core/interactions/types.js";
 import type { ItemData } from "../../domain/gamedata.js";
-import { DEFAULT_REGION, REGIONS } from "../../domain/games.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
 import { renderBagScreen } from "../bag-render/index.js";
-import { battleRenderVersionGroup, type BattleRenderVersionGroup } from "../battle-render/index.js";
+import type { BattleRenderVersionGroup } from "../battle-render/index.js";
 import { canHold, HELD_PREFIX } from "../items/heldItems.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
 import { isFieldUsable, machineMove } from "../items/itemFlow.js";
@@ -173,8 +173,8 @@ export function bagPicker(container: Container, view: BagView, ids: BagPickerIds
 /** Item de um Pokémon (o "ITEM" da tela de equipe): a mochila do jogo para escolher o que ele vai segurar. */
 export async function heldBagCard(container: Container, owned: OwnedPokemon, guildId: string | null, pocket: Pocket = "items", cursor = 0, notice?: string): Promise<V2Payload> {
   const userId = owned.ownerId;
-  const [bag, trainer, settings] = await Promise.all([container.bag.get(userId), container.trainers.find(userId), guildId ? container.guildSettings.get(guildId) : undefined]);
-  const versionGroup = battleRenderVersionGroup(REGIONS[settings?.region ?? DEFAULT_REGION].spritePriority[0]);
+  const [bag, trainer] = await Promise.all([container.bag.get(userId), container.trainers.find(userId)]);
+  const versionGroup = gameOf(userId);
   const view = await bagView(container, { bag, versionGroup, gender: trainer?.gender === "female" ? "female" : "male", pocket, cursor });
   const name = pokemonName(container, owned.data);
   const heldName = owned.data.heldItem ? (container.gameData.item(owned.data.heldItem)?.displayName ?? owned.data.heldItem) : undefined;
@@ -234,13 +234,12 @@ export interface BagToss {
 }
 
 export async function bagCard(container: Container, userId: string, ownerName: string, guildId: string, pocket: Pocket, cursor: number | string = 0, notice?: string, toss?: BagToss): Promise<V2Payload> {
-  const [bag, trainer, settings, party] = await Promise.all([
+  const [bag, trainer, party] = await Promise.all([
     container.bag.get(userId),
     container.trainers.find(userId),
-    container.guildSettings.get(guildId),
     container.game.party(userId),
   ]);
-  const versionGroup = battleRenderVersionGroup(REGIONS[settings.region].spritePriority[0]);
+  const versionGroup = gameOf(userId);
   const view = await bagView(container, { bag, versionGroup, gender: trainer?.gender === "female" ? "female" : "male", pocket, cursor });
   const money = `₽${(trainer?.money ?? 0).toLocaleString("pt-BR")}`;
 

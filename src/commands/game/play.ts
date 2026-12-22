@@ -1,3 +1,4 @@
+import { gameOf, regionOf } from "../../db/saves.js";
 import { shinyRolls } from "../../modules/events/service.js";
 import { ActionRowBuilder, MessageFlags, ModalBuilder, PermissionFlagsBits, TextDisplayBuilder, TextInputBuilder, TextInputStyle, type ButtonInteraction, type Client, type Guild, type Message, type ModalSubmitInteraction, type StringSelectMenuInteraction } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
@@ -111,7 +112,7 @@ async function unionAction(session: Session, interaction: ComponentInteraction, 
   const created = await createLobby(container, {
     guildId: interaction.guildId ?? "",
     channelId: interaction.channelId,
-    versionGroup: "firered-leafgreen",
+    versionGroup: gameOf(userId),
     players: [{ userId, name: session.playerName }, { userId: other.userId, name: other.name }],
     format: format === "double" ? "double" : "single",
     union: true,
@@ -230,7 +231,7 @@ async function startWild(session: Session, interaction: { channelId: string; gui
     : createWildMon(container.gameData, { species, level: encounter.level, otId, metLocation, ...(encounter.marowak ? { marowak: true, mother: ghost === "unveiled" } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.scripted ? { scripted: true } : {}), ...(roamer ? { roamer: roamer.pokemon } : {}), ...(encounter.letter !== undefined ? { letter: encounter.letter } : {}), rolls: shinyRolls() }, rng);
   // a batalha continua do gRngValue do jogador (o jogo não troca de gerador ao entrar na batalha)
   const seed = gameRngState(session.host.rng);
-  const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: "kanto", versionGroup: "firered-leafgreen", species, pokemon, spawnedAt: Date.now() }, interaction.channelId, { ...(ghost ? { ghost } : {}), ...(safari ? { safari } : {}), ...(seed !== undefined ? { seed } : {}), ...(roamer ? { roamer: true } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.sighting ? { sighting: encounter.sighting.id } : {}), ...(raid ? { raid: { id: raid.id, bars: raid.bars, dealt: raid.fighters[userId]?.damage ?? 0 } } : {}), field: battleField(session.host.world, session.state), location: currentMapsec(session.host.world, session.state.map) });
+  const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: regionOf(userId), versionGroup: gameOf(userId), species, pokemon, spawnedAt: Date.now() }, interaction.channelId, { ...(ghost ? { ghost } : {}), ...(safari ? { safari } : {}), ...(seed !== undefined ? { seed } : {}), ...(roamer ? { roamer: true } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.sighting ? { sighting: encounter.sighting.id } : {}), ...(raid ? { raid: { id: raid.id, bars: raid.bars, dealt: raid.fighters[userId]?.damage ?? 0 } } : {}), field: battleField(session.host.world, session.state), location: currentMapsec(session.host.world, session.state.map) });
   if ("error" in started) return false;
   session.state.battle = { kind: "wild", early: false, species: species.dex, ...(roamer ? { roamer: true } : {}) };
   session.state.battleResult = undefined;
@@ -270,13 +271,13 @@ async function startTrainer(session: Session, interaction: { channelId: string; 
   if (pause.ereader) return startEReader(session, interaction, respond);
   if (pause.tower) return startTower(session, interaction, respond);
   const cat = await trainerCatalog();
-  const trainer = cat.trainer("firered-leafgreen", pause.trainer);
+  const trainer = cat.trainer(gameOf(userId), pause.trainer);
   if (!trainer) {
     container.logger?.warn("Treinador da campanha não encontrado: " + pause.trainer);
     await kept(session, () => resumeScript(session.host));
     return undefined;
   }
-  const started = await startNpcBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, versionGroup: "firered-leafgreen", trainer, early: pause.early, battleStyle: state.options?.battleStyle ?? "shift", field: battleField(session.host.world, state), location: currentMapsec(session.host.world, state.map), ...seedOf(session) });
+  const started = await startNpcBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, versionGroup: gameOf(userId), trainer, early: pause.early, battleStyle: state.options?.battleStyle ?? "shift", field: battleField(session.host.world, state), location: currentMapsec(session.host.world, state.map), ...seedOf(session) });
   if ("error" in started) return started.error;
   state.battle = { kind: "trainer", early: pause.early };
   state.battleResult = undefined;
@@ -1269,7 +1270,7 @@ async function buy(session: Session, interaction: ComponentInteraction | ModalSu
   if (!item || pause?.kind !== "mart" || !pause.items.some((constant) => itemNameOf(constant) === item.name) || !(quantity > 0)) return present(session, interaction);
   const total = item.price * quantity;
   if (!canAddBagItem(container.gameData, await container.bag.get(userId), item.name, quantity)) return present(session, interaction, { notice: "Você não tem mais espaço para este item.", mart: { mode: "buy", item: item.name } });
-  const bonus = premierBallBonus("firered-leafgreen", item.name, quantity);
+  const bonus = premierBallBonus(gameOf(userId), item.name, quantity);
   const paid = await atomic(container, async () => {
     if (!(await container.trainers.spend(userId, total))) return false;
     await addBagItem(container, userId, item.name, quantity);
