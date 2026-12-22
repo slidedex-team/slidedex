@@ -321,7 +321,7 @@
   },
   "BattleFrontier_BattleTowerLobby_Text_ChoseSameMonAsFriend": {
     "en": "You have chosen the same kind of\\nPOKéMON as your friend.\\pPlease choose two POKéMON different\\nfrom your friend's, match the level\\lyou wish to enter, and register again.",
-    "pt": "Você escolheu um Pokémon da mesma\\nespécie que o do seu amigo.\\pEscolha dois Pokémon diferentes dos\\ndo seu amigo, combinem o nível em\\lque querem entrar e se inscreva de\\lnovo, por favor."
+    "pt": "Você escolheu um Pokémon da mesma\\nespécie que o do seu amigo.\\pEscolha dois Pokémon diferentes dos\\ndo seu amigo, acerte com ele o nível\\lem que querem entrar e se inscreva\\lde novo, por favor."
   },
   "BattleFrontier_BattleTowerLobby_Text_LinkMultiOnlyForTwoPlayers": {
     "en": "The LINK MULTI BATTLE ROOM challenge\\nis only for two linked players.",
@@ -349,7 +349,7 @@
   },
   "BattleFrontier_BattleTowerLobby_Text_ChooseDifferentMonsMatchLvlMode": {
     "en": "Please choose two POKéMON different\\nfrom your friend's, match the level\\lyou wish to enter, and register again.",
-    "pt": "Escolha dois Pokémon diferentes dos\\ndo seu amigo, combinem o nível em\\lque querem entrar e se inscreva de\\lnovo, por favor."
+    "pt": "Escolha dois Pokémon diferentes dos\\ndo seu amigo, acerte com ele o nível\\lem que querem entrar e se inscreva\\lde novo, por favor."
   },
   "BattleFrontier_BattleTowerLobby_Text_SaveGameBeforeShowingIn": {
     "en": "I will save the game before\\nshowing you in. Please wait.",

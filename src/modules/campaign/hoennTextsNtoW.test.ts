@@ -16,6 +16,9 @@ const FILES = [
   "battle-dome-tournament",
   "battle-dome",
   "battle-factory",
+  "battle-frontier-exchange",
+  "battle-frontier-lounges",
+  "battle-frontier",
   "battle-palace",
   "battle-pike",
   "battle-pyramid",
@@ -84,24 +87,6 @@ const FILES = [
   "verdanturf-town",
   "victory-road",
 ];
-const PENDING = [
-  "maps/BattleFrontier_ExchangeServiceCorner/scripts.inc",
-  "maps/BattleFrontier_Lounge1/scripts.inc",
-  "maps/BattleFrontier_Lounge2/scripts.inc",
-  "maps/BattleFrontier_Lounge3/scripts.inc",
-  "maps/BattleFrontier_Lounge4/scripts.inc",
-  "maps/BattleFrontier_Lounge5/scripts.inc",
-  "maps/BattleFrontier_Lounge6/scripts.inc",
-  "maps/BattleFrontier_Lounge7/scripts.inc",
-  "maps/BattleFrontier_Lounge8/scripts.inc",
-  "maps/BattleFrontier_Mart/scripts.inc",
-  "maps/BattleFrontier_OutsideEast/scripts.inc",
-  "maps/BattleFrontier_OutsideWest/scripts.inc",
-  "maps/BattleFrontier_PokemonCenter_1F/scripts.inc",
-  "maps/BattleFrontier_RankingHall/scripts.inc",
-  "maps/BattleFrontier_ReceptionGate/scripts.inc",
-  "maps/BattleFrontier_ScottsHouse/scripts.inc",
-];
 const MAX_LINE = 40;
 
 type Texts = Record<string, { en: string; pt: string }>;
@@ -121,7 +106,7 @@ test("textos de Hoenn, mapas de N a W e comuns: os mesmos rótulos e o mesmo ing
   const common = ["scripts", "text"].flatMap((dir) => readdirSync(path.join(data, dir)).filter((name) => name.endsWith(".inc") && name !== "trainers.inc").map((name) => dir + "/" + name));
   const into: CampaignScripts = { scripts: {}, texts: {}, next: {} };
   for (const file of [...maps, "event_scripts.s", ...common]) {
-    if (!PENDING.includes(file) && existsSync(path.join(data, file))) parseScriptFile(readFileSync(path.join(data, file), "utf8"), into);
+    if (existsSync(path.join(data, file))) parseScriptFile(readFileSync(path.join(data, file), "utf8"), into);
   }
   const labels = new Set(entries.map((entry) => entry.label));
   assert.equal(labels.size, entries.length, "rótulo em dois arquivos");

@@ -1,0 +1,674 @@
+{
+  "BattleFrontier_Lounge1_Text_PokemonBreederIntro": {
+    "en": "For 70 years I have raised POKéMON!\\nI am the man they revere as\\lthe legendary top POKéMON BREEDER!\\pIf you ever become as seasoned as me,\\nyou'll see the abilities of POKéMON\\lat a glance.\\pYou're a TRAINER. Doesn't it interest\\nyou to know your own POKéMON's\\labilities?\\pHere!\\nLet's have a look at your POKéMON!",
+    "pt": "Há 70 anos eu crio Pokémon!\\nSou o homem reverenciado como o\\llendário maior Criador Pokémon!\\pSe um dia você tiver tanta\\nexperiência quanto eu, vai enxergar\\las habilidades dos Pokémon num\\lrelance.\\pVocê é Treinador. Não tem interesse\\nem conhecer as habilidades dos seus\\lpróprios Pokémon?\\pAqui!\\nVamos dar uma olhada nos seus\\lPokémon!"
+  },
+  "BattleFrontier_Lounge1_Text_AverageAbility": {
+    "en": "…Hmm…\\pThis one, overall, I would describe\\nas being of average ability.",
+    "pt": "…Hmm…\\pEste aqui, no geral, eu descreveria\\ncomo de habilidade mediana."
+  },
+  "BattleFrontier_Lounge1_Text_BetterThanAverageAbility": {
+    "en": "…Hmm…\\pThis one, overall, I would describe as\\nhaving better-than-average ability.",
+    "pt": "…Hmm…\\pEste aqui, no geral, eu descreveria\\ncomo de habilidade acima da média."
+  },
+  "BattleFrontier_Lounge1_Text_ImpressiveAbility": {
+    "en": "…Hmm…\\pThis one, overall, I would say is\\nquite impressive in ability!",
+    "pt": "…Hmm…\\pEste aqui, no geral, eu diria que\\ntem uma habilidade bem\\limpressionante!"
+  },
+  "BattleFrontier_Lounge1_Text_OutstandingAbility": {
+    "en": "…Hmm…\\pThis one, overall, I would say is\\nwonderfully outstanding in ability!",
+    "pt": "…Hmm…\\pEste aqui, no geral, eu diria que\\ntem uma habilidade maravilhosamente\\lexcepcional!"
+  },
+  "BattleFrontier_Lounge1_Text_BestAspectHP": {
+    "en": "Incidentally, the best aspect of it,\\nI would say, is its HP…",
+    "pt": "Aliás, eu diria que o melhor aspecto\\ndele são os PS…"
+  },
+  "BattleFrontier_Lounge1_Text_BestAspectAtk": {
+    "en": "Incidentally, the best aspect of it,\\nI would say, is its ATTACK…",
+    "pt": "Aliás, eu diria que o melhor aspecto\\ndele é o Ataque…"
+  },
+  "BattleFrontier_Lounge1_Text_BestAspectDef": {
+    "en": "Incidentally, the best aspect of it,\\nI would say, is its DEFENSE…",
+    "pt": "Aliás, eu diria que o melhor aspecto\\ndele é a Defesa…"
+  },
+  "BattleFrontier_Lounge1_Text_BestAspectSpAtk": {
+    "en": "Incidentally, the best aspect of it,\\nI would say, is its SPECIAL ATTACK…",
+    "pt": "Aliás, eu diria que o melhor aspecto\\ndele é o Ataque Especial…"
+  },
+  "BattleFrontier_Lounge1_Text_BestAspectSpDef": {
+    "en": "Incidentally, the best aspect of it,\\nI would say, is its SPECIAL DEFENSE…",
+    "pt": "Aliás, eu diria que o melhor aspecto\\ndele é a Defesa Especial…"
+  },
+  "BattleFrontier_Lounge1_Text_BestAspectSpeed": {
+    "en": "Incidentally, the best aspect of it,\\nI would say, is its SPEED…",
+    "pt": "Aliás, eu diria que o melhor aspecto\\ndele é a Velocidade…"
+  },
+  "BattleFrontier_Lounge1_Text_StatRelativelyGood": {
+    "en": "That stat is relatively good.\\n…Hm… That's how I call it.",
+    "pt": "Esse atributo é relativamente bom.\\n…Hm… É assim que eu vejo."
+  },
+  "BattleFrontier_Lounge1_Text_StatImpressive": {
+    "en": "That stat is quite impressive.\\n…Hm… That's how I call it.",
+    "pt": "Esse atributo é bem impressionante.\\n…Hm… É assim que eu vejo."
+  },
+  "BattleFrontier_Lounge1_Text_StatOutstanding": {
+    "en": "That stat is outstanding!\\n…Hm… That's how I call it.",
+    "pt": "Esse atributo é excepcional!\\n…Hm… É assim que eu vejo."
+  },
+  "BattleFrontier_Lounge1_Text_StatFlawless": {
+    "en": "It's flawless! A thing of perfection!\\n…Hm… That's how I call it.",
+    "pt": "É impecável! Uma perfeição!\\n…Hm… É assim que eu vejo."
+  },
+  "BattleFrontier_Lounge1_Text_NoTimeForMyAdvice": {
+    "en": "What?\\nYou have no time for my advice?\\pYou should always be eager to learn\\nfrom the experiences of your elders!",
+    "pt": "O quê?\\nNão tem tempo para os meus\\lconselhos?\\pVocê devia ter sempre vontade de\\naprender com a experiência dos mais\\lvelhos!"
+  },
+  "BattleFrontier_Lounge1_Text_HaveBusinessNeedsTending": {
+    "en": "Yes, what is it now?\\pI have business that needs tending!\\nSave it for next time!",
+    "pt": "Sim, o que foi agora?\\pTenho assuntos para resolver!\\nGuarde isso para a próxima vez!"
+  },
+  "BattleFrontier_Lounge1_Text_LetsLookAtYourPokemon": {
+    "en": "Ah, youngster! Do your POKéMON's\\nabilities intrigue you?\\pHere, here!\\nLet's have a look at your POKéMON!",
+    "pt": "Ah, juventude! As habilidades dos\\nseus Pokémon intrigam você?\\pAqui, aqui!\\nVamos dar uma olhada nos seus\\lPokémon!"
+  },
+  "BattleFrontier_Lounge1_Text_EvenICantTell": {
+    "en": "An expert I am, but even I can't tell\\nanything about an unhatched POKéMON!\\pShow me a POKéMON!\\nA POKéMON is what I need to see!",
+    "pt": "Eu sou um especialista, mas nem eu\\nconsigo dizer nada sobre um Pokémon\\lque ainda não nasceu!\\pMostre-me um Pokémon!\\nÉ um Pokémon que eu preciso ver!"
+  },
+  "BattleFrontier_Lounge1_Text_SaidMyMonIsOutstanding": {
+    "en": "He said my POKéMON is outstanding!\\nI'm glad I raised it carefully!",
+    "pt": "Ele disse que o meu Pokémon é\\nexcepcional!\\lQue bom que eu o criei com cuidado!"
+  },
+  "BattleFrontier_Lounge1_Text_DidntDoAnythingSpecialRaisingIt": {
+    "en": "He said my POKéMON is outstanding!\\nBut I didn't do anything special\\lraising it…",
+    "pt": "Ele disse que o meu Pokémon é\\nexcepcional!\\lMas eu não fiz nada de especial para\\lcriá-lo…"
+  },
+  "BattleFrontier_Lounge2_Text_FrontierManiacIntro": {
+    "en": "Howdy! When it comes to news about\\nthe BATTLE FRONTIER, I'm no. 1.\\pYou can think of me as\\nthe FRONTIER MANIAC.\\pJust checking, but you are a TRAINER,\\nisn't that right?\\pI'll happily share the hottest news\\nI gathered about the BATTLE FRONTIER.",
+    "pt": "Opa! Quando o assunto é novidade da\\nBattle Frontier, eu sou o nº 1.\\pPode me considerar o Maníaco pela\\nFrontier.\\pSó para confirmar: você é Treinador,\\nnão é?\\pVou ter prazer em contar as notícias\\nmais quentes que juntei sobre a\\lBattle Frontier."
+  },
+  "BattleFrontier_Lounge2_Text_SwingByForTheLatestWord": {
+    "en": "Howdy! Did you swing by to grill me\\nabout the latest word? Oh, all right!",
+    "pt": "Opa! Passou aqui para me encher de\\nperguntas sobre as últimas\\lnovidades? Oh, tudo bem!"
+  },
+  "BattleFrontier_Lounge2_Text_MyInformationsBeenUsefulRight": {
+    "en": "Well? Well? Well?\\pI'm sure my information's been\\nseriously useful to you, right?",
+    "pt": "E aí? E aí? E aí?\\pTenho certeza de que as minhas\\ninformações foram muito úteis para\\lvocê, né?"
+  },
+  "BattleFrontier_Lounge2_Text_FacilityIsHottest": {
+    "en": "Let's see now…\\pIt sounds like the {STR_VAR_1}\\nis the hottest place going.",
+    "pt": "Vamos ver…\\pParece que o lugar mais quente do\\nmomento é: {STR_VAR_1}."
+  },
+  "BattleFrontier_Lounge2_Text_BattleTowerIsHottest": {
+    "en": "Let's see now…\\pIt sounds like BATTLE TOWER\\n{STR_VAR_1} is the hottest.",
+    "pt": "Vamos ver…\\pParece que o mais quente do momento\\nna Battle Tower é: {STR_VAR_1}."
+  },
+  "BattleFrontier_Lounge2_Text_SalonMaidenIsThere": {
+    "en": "Bet you didn't know this!\\pOne of those top TRAINERS that SCOTT\\ncalls the FRONTIER BRAINS is there.\\pIt's this mysterious TRAINER called\\nthe SALON MAIDEN that runs the place.",
+    "pt": "Aposto que você não sabia disto!\\pUm daqueles grandes Treinadores que\\no Scott chama de Frontier Brains\\lestá lá.\\pÉ uma Treinadora misteriosa, chamada\\nde Dama do Salão, que comanda o\\llugar."
+  },
+  "BattleFrontier_Lounge2_Text_SalonMaidenSilverMons": {
+    "en": "Have you battled the SALON MAIDEN?\\pWhen she's measuring up her opponent,\\nshe apparently uses these POKéMON:\\pA PSYCHIC-type PSI POKéMON,\\na FIRE-type VOLCANO POKéMON,\\land a NORMAL-type SLEEPING POKéMON.",
+    "pt": "Você já batalhou com a Dama do\\nSalão?\\pQuando está medindo o oponente,\\nparece que ela usa estes Pokémon:\\pUm Pokémon Psi, do tipo Psíquico; um\\nPokémon Vulcão, do tipo Fogo; e um\\lPokémon Dorminhoco, do tipo Normal."
+  },
+  "BattleFrontier_Lounge2_Text_SalonMaidenGoldMons": {
+    "en": "Have you battled the SALON MAIDEN\\nwhen she's serious?\\pWhen she's battling flat out,\\nshe apparently uses these POKéMON:\\pA DRAGON & PSYCHIC EON POKéMON,\\nan ELECTRIC-type THUNDER POKéMON,\\land a NORMAL-type SLEEPING POKéMON.",
+    "pt": "Você já batalhou com a Dama do Salão\\nquando ela está falando sério?\\pQuando batalha com tudo, parece que\\nela usa estes Pokémon:\\pUm Pokémon Eon, dos tipos Dragão e\\nPsíquico; um Pokémon Trovão, do tipo\\lElétrico; e um Pokémon Dorminhoco,\\ldo tipo Normal."
+  },
+  "BattleFrontier_Lounge2_Text_DomeAceIsThere": {
+    "en": "Bet you didn't know this!\\pOne of those top TRAINERS that SCOTT\\ncalls the FRONTIER BRAINS is there.\\pIt's this flamboyant TRAINER called\\nthe DOME ACE that runs the place.",
+    "pt": "Aposto que você não sabia disto!\\pUm daqueles grandes Treinadores que\\no Scott chama de Frontier Brains\\lestá lá.\\pÉ um Treinador extravagante, chamado\\nde Ás do Domo, que comanda o lugar."
+  },
+  "BattleFrontier_Lounge2_Text_DomeAceSilverMons": {
+    "en": "Have you battled the DOME ACE?\\pWhen he's treating the opponent\\nlightly, he uses these three POKéMON:\\pA DRAGON & FLYING DRAGON POKéMON,\\na WATER & GROUND MUD FISH POKéMON,\\land a FIRE & FLYING FLAME POKéMON.",
+    "pt": "Você já batalhou com o Ás do Domo?\\pQuando pega leve com o oponente, ele\\nusa estes três Pokémon:\\pUm Pokémon Dragão, dos tipos Dragão\\ne Voador; um Pokémon Peixe de Lama,\\ldos tipos Água e Terrestre; e um\\lPokémon Chama, dos tipos Fogo e\\lVoador."
+  },
+  "BattleFrontier_Lounge2_Text_DomeAceGoldMons": {
+    "en": "Have you battled the DOME ACE\\nwhen he's serious?\\pWhen he's demonstrating his strategy,\\nhe uses these three POKéMON:\\pA DRAGON & FLYING EON POKéMON,\\na WATER & GROUND MUD FISH POKéMON,\\land a STEEL- & PSYCHIC-type IRON LEG\\lPOKéMON.",
+    "pt": "Você já batalhou com o Ás do Domo\\nquando ele está falando sério?\\pQuando demonstra a sua estratégia,\\nele usa estes três Pokémon:\\pUm Pokémon Eon, dos tipos Dragão e\\nVoador; um Pokémon Peixe de Lama,\\ldos tipos Água e Terrestre; e um\\lPokémon Perna de Ferro, dos tipos\\lAço e Psíquico."
+  },
+  "BattleFrontier_Lounge2_Text_FactoryHeadIsThere": {
+    "en": "Bet you didn't know this!\\pOne of those top TRAINERS that SCOTT\\ncalls the FRONTIER BRAINS is there.\\pIt's this freaky TRAINER called\\nthe FACTORY HEAD that runs the place.",
+    "pt": "Aposto que você não sabia disto!\\pUm daqueles grandes Treinadores que\\no Scott chama de Frontier Brains\\lestá lá.\\pÉ um Treinador esquisito, chamado de\\nChefe da Fábrica, que comanda o\\llugar."
+  },
+  "BattleFrontier_Lounge2_Text_FactoryHeadSilverMons": {
+    "en": "Have you battled the FACTORY HEAD\\nalready?\\pLet me think… When he goes to battle,\\nhe just gets three rental POKéMON.\\pHe battles under pretty much the same\\nconditions as you.",
+    "pt": "Você já batalhou com o Chefe da\\nFábrica?\\pDeixa eu pensar… Quando vai\\nbatalhar, ele só pega três Pokémon\\lalugados.\\pEle batalha praticamente nas mesmas\\ncondições que você."
+  },
+  "BattleFrontier_Lounge2_Text_FactoryHeadGoldMons": {
+    "en": "Have you battled the FACTORY HEAD\\nwhen he's serious?\\pWhen he goes seriously to battle,\\nhe still gets three rental POKéMON.\\pHe battles under virtually the same\\nconditions as you.",
+    "pt": "Você já batalhou com o Chefe da\\nFábrica quando ele está falando\\lsério?\\pQuando vai batalhar a sério, ele\\ncontinua pegando três Pokémon\\lalugados.\\pEle batalha quase nas mesmas\\ncondições que você."
+  },
+  "BattleFrontier_Lounge2_Text_PikeQueenIsThere": {
+    "en": "Bet you didn't know this!\\pOne of those top TRAINERS that SCOTT\\ncalls the FRONTIER BRAINS is there.\\pIt's this scary TRAINER called\\nthe PIKE QUEEN that runs the place.",
+    "pt": "Aposto que você não sabia disto!\\pUm daqueles grandes Treinadores que\\no Scott chama de Frontier Brains\\lestá lá.\\pÉ uma Treinadora assustadora,\\nchamada de Rainha do Pike, que\\lcomanda o lugar."
+  },
+  "BattleFrontier_Lounge2_Text_PikeQueenSilverMons": {
+    "en": "Have you battled the PIKE QUEEN\\nbefore?\\pWhen she's in a good mood, they say\\nshe uses these three POKéMON:\\pA POISON-type FANG SNAKE POKéMON,\\na BUG & ROCK MOLD POKéMON,\\land a WATER-type TENDER POKéMON.",
+    "pt": "Você já batalhou com a Rainha do\\nPike?\\pQuando está de bom humor, dizem que\\nela usa estes três Pokémon:\\pUm Pokémon Serpente de Presas, do\\ntipo Venenoso; um Pokémon Mofo, dos\\ltipos Inseto e Pedra; e um Pokémon\\lGentil, do tipo Água."
+  },
+  "BattleFrontier_Lounge2_Text_PikeQueenGoldMons": {
+    "en": "Have you battled the PIKE QUEEN\\nwhen she's serious?\\pWhen she's seriously annoyed, they say\\nshe uses these three POKéMON:\\pA POISON-type FANG SNAKE POKéMON,\\na STEEL & GROUND IRON SNAKE POKéMON,\\land a WATER- & FLYING-type ATROCIOUS\\lPOKéMON.",
+    "pt": "Você já batalhou com a Rainha do\\nPike quando ela está falando sério?\\pQuando está irritada de verdade,\\ndizem que ela usa estes três\\lPokémon:\\pUm Pokémon Serpente de Presas, do\\ntipo Venenoso; um Pokémon Serpente\\lde Ferro, dos tipos Aço e Terrestre;\\le um Pokémon Atroz, dos tipos Água e\\lVoador."
+  },
+  "BattleFrontier_Lounge2_Text_ArenaTycoonIsThere": {
+    "en": "Bet you didn't know this!\\pOne of those top TRAINERS that SCOTT\\ncalls the FRONTIER BRAINS is there.\\pIt's this cute TRAINER called\\nthe ARENA TYCOON that runs the place.",
+    "pt": "Aposto que você não sabia disto!\\pUm daqueles grandes Treinadores que\\no Scott chama de Frontier Brains\\lestá lá.\\pÉ uma Treinadora fofa, chamada de\\nMagnata da Arena, que comanda o\\llugar."
+  },
+  "BattleFrontier_Lounge2_Text_ArenaTycoonSilverMons": {
+    "en": "Have you battled the ARENA TYCOON\\nbefore?\\pWhen she's assessing the foe's ability,\\nshe supposedly uses these POKéMON:\\pA BUG & FIGHTING SINGLE HORN POKéMON,\\na DARK-type MOONLIGHT POKéMON,\\land a BUG & GHOST SHED POKéMON.",
+    "pt": "Você já batalhou com a Magnata da\\nArena?\\pQuando está avaliando a habilidade\\ndo oponente, supostamente ela usa\\lestes Pokémon:\\pUm Pokémon Chifre Único, dos tipos\\nInseto e Lutador; um Pokémon Luar,\\ldo tipo Sombrio; e um Pokémon Casca,\\ldos tipos Inseto e Fantasma."
+  },
+  "BattleFrontier_Lounge2_Text_ArenaTycoonGoldMons": {
+    "en": "Have you battled the ARENA TYCOON\\nwhen she's serious?\\pWhen she battles for keeps,\\nshe supposedly uses these POKéMON:\\pA DARK-type MOONLIGHT POKéMON,\\na GHOST & POISON SHADOW POKéMON\\land a GRASS- & FIGHTING-type\\lMUSHROOM POKéMON.",
+    "pt": "Você já batalhou com a Magnata da\\nArena quando ela está falando sério?\\pQuando batalha para valer,\\nsupostamente ela usa estes Pokémon:\\pUm Pokémon Luar, do tipo Sombrio; um\\nPokémon Sombra, dos tipos Fantasma e\\lVenenoso; e um Pokémon Cogumelo, dos\\ltipos Planta e Lutador."
+  },
+  "BattleFrontier_Lounge2_Text_PalaceMavenIsThere": {
+    "en": "Bet you didn't know this!\\pOne of those top TRAINERS that SCOTT\\ncalls the FRONTIER BRAINS is there.\\pIt's this sinister TRAINER called\\nthe PALACE MAVEN that runs the place.",
+    "pt": "Aposto que você não sabia disto!\\pUm daqueles grandes Treinadores que\\no Scott chama de Frontier Brains\\lestá lá.\\pÉ um Treinador sinistro, chamado de\\nMestre do Palácio, que comanda o\\llugar."
+  },
+  "BattleFrontier_Lounge2_Text_PalaceMavenSilverMons": {
+    "en": "Have you battled the PALACE MAVEN\\nbefore?\\pWhen he's testing the opponent's\\nspirit, he's said to use these POKéMON:\\pA POISON & FLYING-type BAT POKéMON,\\na NORMAL-type LAZY POKéMON, and a\\lWATER- & ICE-type TRANSPORT POKéMON.",
+    "pt": "Você já batalhou com o Mestre do\\nPalácio?\\pQuando está testando o espírito do\\noponente, dizem que ele usa estes\\lPokémon:\\pUm Pokémon Morcego, dos tipos\\nVenenoso e Voador; um Pokémon\\lPreguiçoso, do tipo Normal; e um\\lPokémon Transporte, dos tipos Água e\\lGelo."
+  },
+  "BattleFrontier_Lounge2_Text_PalaceMavenGoldMons": {
+    "en": "Have you battled the PALACE MAVEN\\nwhen he's serious?\\pWhen he throws his entire might into\\nbattle, he's said to use these POKéMON:\\pA FIRE-type LEGENDARY POKéMON,\\na NORMAL-type LAZY POKéMON,\\land a WATER-type AURORA POKéMON.",
+    "pt": "Você já batalhou com o Mestre do\\nPalácio quando ele está falando\\lsério?\\pQuando põe toda a sua força na\\nbatalha, dizem que ele usa estes\\lPokémon:\\pUm Pokémon Lendário, do tipo Fogo;\\num Pokémon Preguiçoso, do tipo\\lNormal; e um Pokémon Aurora, do tipo\\lÁgua."
+  },
+  "BattleFrontier_Lounge2_Text_PyramidKingIsThere": {
+    "en": "Bet you didn't know this!\\pOne of those top TRAINERS that SCOTT\\ncalls the FRONTIER BRAINS is there.\\pIt's this fiery-hot TRAINER called\\nthe PYRAMID KING that runs the place.",
+    "pt": "Aposto que você não sabia disto!\\pUm daqueles grandes Treinadores que\\no Scott chama de Frontier Brains\\lestá lá.\\pÉ um Treinador ardente, chamado de\\nRei da Pirâmide, que comanda o\\llugar."
+  },
+  "BattleFrontier_Lounge2_Text_PyramidKingSilverMons": {
+    "en": "Have you battled the PYRAMID KING\\nbefore?\\pWhen he's checking the foe's power,\\nhe apparently uses these POKéMON:\\pA ROCK-type ROCK PEAK POKéMON,\\nan ICE-type ICEBERG POKéMON,\\land a STEEL-type IRON POKéMON.",
+    "pt": "Você já batalhou com o Rei da\\nPirâmide?\\pQuando está conferindo a força do\\noponente, parece que ele usa estes\\lPokémon:\\pUm Pokémon Pico Rochoso, do tipo\\nPedra; um Pokémon Iceberg, do tipo\\lGelo; e um Pokémon Ferro, do tipo\\lAço."
+  },
+  "BattleFrontier_Lounge2_Text_PyramidKingGoldMons": {
+    "en": "Have you battled the PYRAMID KING\\nwhen he's serious?\\pWhen he's pumped with hot power,\\nhe apparently uses these POKéMON:\\pAn ICE & FLYING FREEZE POKéMON, an\\nELECTRIC & FLYING ELECTRIC POKéMON,\\land a FIRE- & FLYING-type FLAME\\lPOKéMON.",
+    "pt": "Você já batalhou com o Rei da\\nPirâmide quando ele está falando\\lsério?\\pQuando está cheio de energia\\nardente, parece que ele usa estes\\lPokémon:\\pUm Pokémon Congelante, dos tipos\\nGelo e Voador; um Pokémon Elétrico,\\ldos tipos Elétrico e Voador; e um\\lPokémon Chama, dos tipos Fogo e\\lVoador."
+  },
+  "BattleFrontier_Lounge2_Text_DoubleBattleAdvice1": {
+    "en": "Sure, there are several places where\\nyou can enter DOUBLE BATTLES.\\pBut the DOUBLE BATTLE ROOMS of\\nthe BATTLE TOWER are, like, basic!\\pThey're where you should learn about\\nhow DOUBLE BATTLES are played here\\lin the BATTLE FRONTIER.",
+    "pt": "Claro, há vários lugares onde você\\npode participar de Batalhas Duplas.\\pMas as salas de Batalha Dupla da\\nBattle Tower são, tipo, o básico!\\pÉ lá que você deve aprender como são\\nas Batalhas Duplas aqui na Battle\\lFrontier."
+  },
+  "BattleFrontier_Lounge2_Text_DoubleBattleAdvice2": {
+    "en": "Watch yourself in the battles here.\\pI hear there are TRAINERS that have\\nstrategies they developed just for\\lDOUBLE BATTLES.",
+    "pt": "Tome cuidado nas batalhas daqui.\\pOuvi dizer que há Treinadores com\\nestratégias criadas só para Batalhas\\lDuplas."
+  },
+  "BattleFrontier_Lounge2_Text_DoubleBattleAdvice3": {
+    "en": "Once you're confident and comfortable\\nwith DOUBLE BATTLES here, you should\\lthink about challenging other places\\loffering DOUBLE BATTLES.",
+    "pt": "Quando tiver confiança e se sentir à\\nvontade com as Batalhas Duplas\\ldaqui, pense em desafiar os outros\\llugares que têm Batalhas Duplas."
+  },
+  "BattleFrontier_Lounge2_Text_MultiBattleAdvice": {
+    "en": "All sorts of TRAINERS gather in\\nthe BATTLE SALON.\\pJust think--you may run into your\\nfriends or followers!\\lYou should look carefully!",
+    "pt": "Todo tipo de Treinador se reúne no\\nBattle Salon.\\pImagine só: você pode encontrar os\\nseus amigos ou seguidores!\\lProcure com atenção!"
+  },
+  "BattleFrontier_Lounge2_Text_LinkMultiBattleAdvice": {
+    "en": "If you're with a friend, head for the\\nLINK MULTI BATTLE ROOM.\\pIf you play with a strong friend,\\nyou can expect to see tough foes!",
+    "pt": "Se estiver com um amigo, vá para a\\nsala de Batalha Multi em conexão.\\pSe jogar com um amigo forte, pode\\nesperar oponentes duros!"
+  },
+  "BattleFrontier_Lounge2_Text_NewsGatheringPower": {
+    "en": "What amazing news-gathering power!\\nMy mentor's like none other!",
+    "pt": "Que incrível poder de juntar\\nnotícias!\\lO meu mestre é único!"
+  },
+  "BattleFrontier_Lounge2_Text_AmazingPowersOfObservation": {
+    "en": "What amazing powers of observation!\\nMy mentor's like none other!",
+    "pt": "Que incrível poder de observação!\\nO meu mestre é único!"
+  },
+  "BattleFrontier_Lounge2_Text_AmazingPowerOfPersuasion": {
+    "en": "What amazing power of persuasion!\\nMy mentor's like none other!",
+    "pt": "Que incrível poder de persuasão!\\nO meu mestre é único!"
+  },
+  "BattleFrontier_Lounge2_Text_ThisPlaceIsScaringMe": {
+    "en": "…What is this place?\\nIt's scaring me…",
+    "pt": "…Que lugar é este?\\nEle está me dando medo…"
+  },
+  "BattleFrontier_Lounge3_Text_CantYouSeeWereBusyHere": {
+    "en": "…What's that you want?\\pCan't you see we're kind of busy here?\\nCan't your business wait till later?",
+    "pt": "…O que você quer?\\pNão está vendo que a gente está meio\\nocupado aqui?\\lO seu assunto não pode esperar?"
+  },
+  "BattleFrontier_Lounge3_Text_YouLookToughExplainGambling": {
+    "en": "…Huh?\\nYou look to me like a tough TRAINER.\\pHeheh…\\nListen, I have this proposition.\\pWe have a little group going here,\\nand we play a little game with what\\lgoes on in the BATTLE FRONTIER.\\pThe rules are really simple.\\pFirst, we pick one of the facilities\\nin the BATTLE FRONTIER.\\pThen, we each pick a different TRAINER\\nwho's taking that facility's challenge,\\land bet with our Battle Points.\\pThe guy who bet on the TRAINER with\\nthe best record takes all the Battle\\lPoints in the pool.\\pSounds simple, huh?\\nSo, anyway…",
+    "pt": "…Hã?\\nVocê me parece ser um Treinador\\lforte.\\pHeheh…\\nEscuta, tenho uma proposta.\\pA gente tem um grupinho aqui e faz\\num joguinho com o que acontece na\\lBattle Frontier.\\pAs regras são muito simples.\\pPrimeiro, a gente escolhe uma das\\ninstalações da Battle Frontier.\\pDepois, cada um escolhe um Treinador\\nque esteja no desafio dessa\\linstalação e aposta os seus Battle\\lPoints.\\pQuem apostou no Treinador com o\\nmelhor resultado leva todos os\\lBattle Points do bolo.\\pSimples, né?\\nEntão, enfim…"
+  },
+  "BattleFrontier_Lounge3_Text_ChallengeBattleTowerSingle": {
+    "en": "What I'm looking for is a TRAINER who's\\ngoing to be challenging the BATTLE\\lTOWER's SINGLE BATTLE ROOMS.\\pBut so far, I haven't seen a TRAINER\\nthat has that winning quality.",
+    "pt": "O que eu procuro é um Treinador que\\nvá encarar o desafio da sala de\\lBatalha Simples da Battle Tower.\\pMas, até agora, não vi nenhum\\nTreinador com cara de vencedor."
+  },
+  "BattleFrontier_Lounge3_Text_ChallengeBattleTowerDouble": {
+    "en": "What I'm looking for is a TRAINER who's\\ngoing to be challenging the BATTLE\\lTOWER's DOUBLE BATTLE ROOMS.\\pBut so far, I haven't seen a TRAINER\\nthat has that winning quality.",
+    "pt": "O que eu procuro é um Treinador que\\nvá encarar o desafio da sala de\\lBatalha Dupla da Battle Tower.\\pMas, até agora, não vi nenhum\\nTreinador com cara de vencedor."
+  },
+  "BattleFrontier_Lounge3_Text_ChallengeBattleTowerMulti": {
+    "en": "What I'm looking for is a TRAINER who's\\ngoing to be challenging the BATTLE\\lTOWER's MULTI BATTLE ROOMS.\\pBut so far, I haven't seen a TRAINER\\nthat has that winning quality.",
+    "pt": "O que eu procuro é um Treinador que\\nvá encarar o desafio da sala de\\lBatalha Multi da Battle Tower.\\pMas, até agora, não vi nenhum\\nTreinador com cara de vencedor."
+  },
+  "BattleFrontier_Lounge3_Text_ChallengeBattleDomeSingle": {
+    "en": "What I'm looking for is a TRAINER who's\\ngoing to be entering the BATTLE\\lDOME's SINGLE BATTLE Tourney.\\pBut so far, I haven't seen a TRAINER\\nthat has that winning quality.",
+    "pt": "O que eu procuro é um Treinador que\\nvá encarar o desafio do Torneio de\\lBatalha Simples do Battle Dome.\\pMas, até agora, não vi nenhum\\nTreinador com cara de vencedor."
+  },
+  "BattleFrontier_Lounge3_Text_ChallengeBattleDomeDouble": {
+    "en": "What I'm looking for is a TRAINER who's\\ngoing to be entering the BATTLE\\lDOME's DOUBLE BATTLE Tourney.\\pBut so far, I haven't seen a TRAINER\\nthat has that winning quality.",
+    "pt": "O que eu procuro é um Treinador que\\nvá encarar o desafio do Torneio de\\lBatalha Dupla do Battle Dome.\\pMas, até agora, não vi nenhum\\nTreinador com cara de vencedor."
+  },
+  "BattleFrontier_Lounge3_Text_ChallengeBattleFactorySingle": {
+    "en": "What I'm looking for is a TRAINER who's\\ngoing to be entering the BATTLE\\lFACTORY's Battle Swap Single Tourney.\\pBut so far, I haven't seen a TRAINER\\nthat has that winning quality.",
+    "pt": "O que eu procuro é um Treinador que\\nvá encarar o desafio do Torneio\\lSimples do Battle Swap, na Battle\\lFactory.\\pMas, até agora, não vi nenhum\\nTreinador com cara de vencedor."
+  },
+  "BattleFrontier_Lounge3_Text_ChallengeBattleFactoryDouble": {
+    "en": "What I'm looking for is a TRAINER who's\\ngoing to be entering the BATTLE\\lFACTORY's Battle Swap Double Tourney.\\pBut so far, I haven't seen a TRAINER\\nthat has that winning quality.",
+    "pt": "O que eu procuro é um Treinador que\\nvá encarar o desafio do Torneio\\lDuplo do Battle Swap, na Battle\\lFactory.\\pMas, até agora, não vi nenhum\\nTreinador com cara de vencedor."
+  },
+  "BattleFrontier_Lounge3_Text_ChallengeBattlePalaceSingle": {
+    "en": "What I'm looking for is a TRAINER who's\\ngoing to be challenging the BATTLE\\lPALACE's SINGLE BATTLE HALLS.\\pBut so far, I haven't seen a TRAINER\\nthat has that winning quality.",
+    "pt": "O que eu procuro é um Treinador que\\nvá encarar o desafio do salão de\\lBatalha Simples do Battle Palace.\\pMas, até agora, não vi nenhum\\nTreinador com cara de vencedor."
+  },
+  "BattleFrontier_Lounge3_Text_ChallengeBattlePalaceDouble": {
+    "en": "What I'm looking for is a TRAINER who's\\ngoing to be challenging the BATTLE\\lPALACE's DOUBLE BATTLE HALLS.\\pBut so far, I haven't seen a TRAINER\\nthat has that winning quality.",
+    "pt": "O que eu procuro é um Treinador que\\nvá encarar o desafio do salão de\\lBatalha Dupla do Battle Palace.\\pMas, até agora, não vi nenhum\\nTreinador com cara de vencedor."
+  },
+  "BattleFrontier_Lounge3_Text_ChallengeBattleArena": {
+    "en": "What I'm looking for is a TRAINER who's\\ngoing to be entering the BATTLE\\lARENA's Set KO Tourney.\\pBut so far, I haven't seen a TRAINER\\nthat has that winning quality.",
+    "pt": "O que eu procuro é um Treinador que\\nvá encarar o desafio do Set KO\\lTourney da Battle Arena.\\pMas, até agora, não vi nenhum\\nTreinador com cara de vencedor."
+  },
+  "BattleFrontier_Lounge3_Text_ChallengeBattlePike": {
+    "en": "What I'm looking for is a TRAINER who's\\ngoing to be entering the BATTLE PIKE's\\lBattle Choice.\\pBut so far, I haven't seen a TRAINER\\nthat has that winning quality.",
+    "pt": "O que eu procuro é um Treinador que\\nvá encarar o desafio do Battle\\lChoice da Battle Pike.\\pMas, até agora, não vi nenhum\\nTreinador com cara de vencedor."
+  },
+  "BattleFrontier_Lounge3_Text_ChallengeBattlePyramid": {
+    "en": "What I'm looking for is a TRAINER who's\\ngoing to be entering the BATTLE\\lPYRAMID's Battle Quest.\\pBut so far, I haven't seen a TRAINER\\nthat has that winning quality.",
+    "pt": "O que eu procuro é um Treinador que\\nvá encarar o desafio da Battle Quest\\lda Battle Pyramid.\\pMas, até agora, não vi nenhum\\nTreinador com cara de vencedor."
+  },
+  "BattleFrontier_Lounge3_Text_HowAboutEnteringEventForMe": {
+    "en": "I'll see to it that you benefit, too.\\nSo how about it?\\lHow about entering that event for me?",
+    "pt": "Vou dar um jeito de você sair\\nganhando também.\\lE aí, que tal?\\lQue tal entrar nesse evento por mim?"
+  },
+  "BattleFrontier_Lounge3_Text_SpotMeSomeBattlePoints": {
+    "en": "All right, that's perfect.\\nSo, uh… How about spotting me some\\lof your Battle Points?\\pTrust me, I'll show you my gratitude\\nafterward.",
+    "pt": "Muito bem, perfeito.\\nEntão, ér… Que tal me emprestar uns\\lBattle Points seus?\\pConfie em mim, depois eu mostro a\\nminha gratidão."
+  },
+  "BattleFrontier_Lounge3_Text_HowMuchCanYouSpot": {
+    "en": "Great, great!\\nSo, how much can you spot me?",
+    "pt": "Ótimo, ótimo!\\nEntão, quanto você pode me\\lemprestar?"
+  },
+  "BattleFrontier_Lounge3_Text_YouDontHaveEnoughPoints": {
+    "en": "Oh, no, no, no!\\nYou don't have enough Battle Points!\\pI wish you wouldn't monkey around and\\nwaste everyone's time!",
+    "pt": "Oh, não, não, não!\\nVocê não tem Battle Points\\lsuficientes!\\pEu queria que você não ficasse de\\nbrincadeira, fazendo todo mundo\\lperder tempo!"
+  },
+  "BattleFrontier_Lounge3_Text_ThanksOffYouGo": {
+    "en": "Heheh! Thanks much!\\nSo, off you go!",
+    "pt": "Heheh! Muito obrigado!\\nEntão, pode ir!"
+  },
+  "BattleFrontier_Lounge3_Text_GetToBattleTowerSingle": {
+    "en": "Get to the BATTLE TOWER's\\nSINGLE BATTLE ROOMS pronto!\\pIt's a must-win situation!\\nDon't blow your chance!\\lBoth of our futures depend on you!",
+    "pt": "Vá já para a sala de Batalha Simples\\nda Battle Tower!\\pÉ ganhar ou ganhar!\\nNão desperdice a sua chance!\\lO futuro de nós dois depende de\\lvocê!"
+  },
+  "BattleFrontier_Lounge3_Text_GetToBattleTowerDouble": {
+    "en": "Get to the BATTLE TOWER's\\nDOUBLE BATTLE ROOMS pronto!\\pIt's a must-win situation!\\nDon't blow your chance!\\lBoth of our futures depend on you!",
+    "pt": "Vá já para a sala de Batalha Dupla\\nda Battle Tower!\\pÉ ganhar ou ganhar!\\nNão desperdice a sua chance!\\lO futuro de nós dois depende de\\lvocê!"
+  },
+  "BattleFrontier_Lounge3_Text_GetToBattleTowerMulti": {
+    "en": "Get to the BATTLE TOWER's\\nMULTI BATTLE ROOMS pronto!\\pIt's a must-win situation!\\nDon't blow your chance!\\lBoth of our futures depend on you!",
+    "pt": "Vá já para a sala de Batalha Multi\\nda Battle Tower!\\pÉ ganhar ou ganhar!\\nNão desperdice a sua chance!\\lO futuro de nós dois depende de\\lvocê!"
+  },
+  "BattleFrontier_Lounge3_Text_GetToBattleDomeSingle": {
+    "en": "Get to the BATTLE DOME's\\nSINGLE BATTLE Tourney pronto!\\pIt's a must-win situation!\\nDon't blow your chance!\\lBoth of our futures depend on you!",
+    "pt": "Vá já para o Torneio de Batalha\\nSimples do Battle Dome!\\pÉ ganhar ou ganhar!\\nNão desperdice a sua chance!\\lO futuro de nós dois depende de\\lvocê!"
+  },
+  "BattleFrontier_Lounge3_Text_GetToBattleDomeDouble": {
+    "en": "Get to the BATTLE DOME's\\nDOUBLE BATTLE Tourney pronto!\\pIt's a must-win situation!\\nDon't blow your chance!\\lBoth of our futures depend on you!",
+    "pt": "Vá já para o Torneio de Batalha\\nDupla do Battle Dome!\\pÉ ganhar ou ganhar!\\nNão desperdice a sua chance!\\lO futuro de nós dois depende de\\lvocê!"
+  },
+  "BattleFrontier_Lounge3_Text_GetToBattleFactorySingle": {
+    "en": "Get to the BATTLE FACTORY's\\nBattle Swap Single Tourney pronto!\\pIt's a must-win situation!\\nDon't blow your chance!\\lBoth of our futures depend on you!",
+    "pt": "Vá já para o Torneio Simples do\\nBattle Swap, na Battle Factory!\\pÉ ganhar ou ganhar!\\nNão desperdice a sua chance!\\lO futuro de nós dois depende de\\lvocê!"
+  },
+  "BattleFrontier_Lounge3_Text_GetToBattleFactoryDouble": {
+    "en": "Get to the BATTLE FACTORY's\\nBattle Swap Double Tourney pronto!\\pIt's a must-win situation!\\nDon't blow your chance!\\lBoth of our futures depend on you!",
+    "pt": "Vá já para o Torneio Duplo do Battle\\nSwap, na Battle Factory!\\pÉ ganhar ou ganhar!\\nNão desperdice a sua chance!\\lO futuro de nós dois depende de\\lvocê!"
+  },
+  "BattleFrontier_Lounge3_Text_GetToBattlePalaceSingle": {
+    "en": "Get to the BATTLE PALACE's\\nSINGLE BATTLE HALLS pronto!\\pIt's a must-win situation!\\nDon't blow your chance!\\lBoth of our futures depend on you!",
+    "pt": "Vá já para o salão de Batalha\\nSimples do Battle Palace!\\pÉ ganhar ou ganhar!\\nNão desperdice a sua chance!\\lO futuro de nós dois depende de\\lvocê!"
+  },
+  "BattleFrontier_Lounge3_Text_GetToBattlePalaceDouble": {
+    "en": "Get to the BATTLE PALACE's\\nDOUBLE BATTLE HALLS pronto!\\pIt's a must-win situation!\\nDon't blow your chance!\\lBoth of our futures depend on you!",
+    "pt": "Vá já para o salão de Batalha Dupla\\ndo Battle Palace!\\pÉ ganhar ou ganhar!\\nNão desperdice a sua chance!\\lO futuro de nós dois depende de\\lvocê!"
+  },
+  "BattleFrontier_Lounge3_Text_GetToBattleArena": {
+    "en": "Get to the BATTLE ARENA's\\nSet KO Tourney pronto!\\pIt's a must-win situation!\\nDon't blow your chance!\\lBoth of our futures depend on you!",
+    "pt": "Vá já para o Set KO Tourney da\\nBattle Arena!\\pÉ ganhar ou ganhar!\\nNão desperdice a sua chance!\\lO futuro de nós dois depende de\\lvocê!"
+  },
+  "BattleFrontier_Lounge3_Text_GetToBattlePike": {
+    "en": "Get to the BATTLE PIKE's\\nBattle Choice pronto!\\pIt's a must-win situation!\\nDon't blow your chance!\\lBoth of our futures depend on you!",
+    "pt": "Vá já para o Battle Choice da Battle\\nPike!\\pÉ ganhar ou ganhar!\\nNão desperdice a sua chance!\\lO futuro de nós dois depende de\\lvocê!"
+  },
+  "BattleFrontier_Lounge3_Text_GetToBattlePyramid": {
+    "en": "Get to the BATTLE PYRAMID's\\nBattle Quest pronto!\\pIt's a must-win situation!\\nDon't blow your chance!\\lBoth of our futures depend on you!",
+    "pt": "Vá já para a Battle Quest da Battle\\nPyramid!\\pÉ ganhar ou ganhar!\\nNão desperdice a sua chance!\\lO futuro de nós dois depende de\\lvocê!"
+  },
+  "BattleFrontier_Lounge3_Text_NiceTryCantReturnPoints": {
+    "en": "Oh, it's you…\\nNice try…\\pI hate to break it to you, but I can't\\nreturn your Battle Points…\\pI guess we'll have to let it motivate\\nus to try harder next time!",
+    "pt": "Oh, é você…\\nBoa tentativa…\\pOdeio dar a má notícia, mas não\\nposso devolver os seus Battle\\lPoints…\\pAcho que isso vai ter que servir de\\nmotivação para a gente se esforçar\\lmais da próxima vez!"
+  },
+  "BattleFrontier_Lounge3_Text_HelloChampHeresYourPoints": {
+    "en": "Oh, yes!\\nHello there, champ!\\pI knew you could!\\nI knew you would!\\lWe're both big winners!\\pI'll return your Battle Points and,\\nof course, a little extra from me!",
+    "pt": "Oh, isso!\\nOlha aí, que talento campeão!\\pEu sabia que você conseguia!\\nEu sabia que você ia conseguir!\\lNós dois ganhamos uma bolada!\\pVou devolver os seus Battle Points\\ne, é claro, um extra da minha parte!"
+  },
+  "BattleFrontier_Lounge3_Text_ObtainedBattlePoints": {
+    "en": "{PLAYER} obtained\\n{STR_VAR_1} Battle Points.",
+    "pt": "{PLAYER} conseguiu {STR_VAR_1} Battle\\nPoints."
+  },
+  "BattleFrontier_Lounge3_Text_ThinkOfMeForAnotherChallenge": {
+    "en": "If you're up for another challenge,\\nplease do think of me!",
+    "pt": "Se estiver a fim de outro desafio,\\nlembre-se de mim, por favor!"
+  },
+  "BattleFrontier_Lounge3_Text_NotInterested": {
+    "en": "Not interested?! You shouldn't be\\nso afraid to take a chance!",
+    "pt": "Não tem interesse?! Você não devia\\nter tanto medo de arriscar!"
+  },
+  "BattleFrontier_Lounge3_Text_Oh": {
+    "en": "Oh…",
+    "pt": "Oh…"
+  },
+  "BattleFrontier_Lounge3_Text_BackedWrongTrainer": {
+    "en": "I backed the wrong TRAINER again!\\pMaybe I should be battling normally\\nlike everyone else…",
+    "pt": "Apostei no Treinador errado de novo!\\pTalvez eu devesse batalhar\\nnormalmente, como todo mundo…"
+  },
+  "BattleFrontier_Lounge3_Text_TrainerGoodButRattled": {
+    "en": "That TRAINER…\\pHe's good, but he gets rattled too\\neasily to survive the BATTLE DOME…",
+    "pt": "Aquele Treinador…\\pEle é bom, mas fica abalado fácil\\ndemais para sobreviver no Battle\\lDome…"
+  },
+  "BattleFrontier_Lounge3_Text_KnowWinnerWhenISeeOne": {
+    "en": "Giggle!\\nI know a winner when I see one!",
+    "pt": "Hihihi!\\nEu reconheço um vencedor quando vejo\\lum!"
+  },
+  "BattleFrontier_Lounge3_Text_ShouldBeTakingChallenges": {
+    "en": "Those TRAINERS…\\nWhat are they doing?\\lThey should be taking challenges.",
+    "pt": "Aqueles Treinadores…\\nO que eles estão fazendo?\\lDeviam estar encarando desafios."
+  },
+  "BattleFrontier_Lounge4_Text_WonderIfInterviewsAiring": {
+    "en": "I wonder if they'll be airing interviews\\nwith tough TRAINERS today?",
+    "pt": "Será que hoje vão passar entrevistas\\ncom Treinadores fortes?"
+  },
+  "BattleFrontier_Lounge4_Text_IfIOpenedRestaurantHere": {
+    "en": "If I opened a restaurant here,\\nit'd make money for sure.",
+    "pt": "Se eu abrisse um restaurante aqui,\\ncom certeza daria dinheiro."
+  },
+  "BattleFrontier_Lounge4_Text_NeedBreatherAfterBattles": {
+    "en": "Whew…\\pI need to take a breather after\\nsome intense battles…\\pBut even now, I never take a break\\nfrom plotting strategy and combos.",
+    "pt": "Ufa…\\pPreciso de um descanso depois de\\nbatalhas tão intensas…\\pMas, mesmo agora, nunca paro de\\nbolar estratégias e combinações."
+  },
+  "BattleFrontier_Lounge5_Text_NatureGirlGreeting": {
+    "en": "Ehehe!\\nI can tell what POKéMON are thinking!\\pPlease!\\nCan I see your POKéMON?",
+    "pt": "Ehehe!\\nEu sei o que os Pokémon estão\\lpensando!\\pPor favor!\\nPosso ver o seu Pokémon?"
+  },
+  "BattleFrontier_Lounge5_Text_NatureGirlNoneShown": {
+    "en": "Boo!\\nCheapie!",
+    "pt": "Buu!\\nMão de vaca!"
+  },
+  "BattleFrontier_Lounge5_Text_NatureGirlHardy": {
+    "en": "Hmhm…\\pThis one says it likes to battle!\\nIt will battle even if it has a lot\\lof ouchies!",
+    "pt": "Hmhm…\\pEste diz que gosta de batalhar!\\nEle batalha até quando está cheio de\\ldodói!"
+  },
+  "BattleFrontier_Lounge5_Text_NatureGirlLonely": {
+    "en": "Hmhm…\\pThis one says it likes to be sneaky!\\nBut if it gets enough ouchies,\\lit will hit back!",
+    "pt": "Hmhm…\\pEste diz que gosta de ser\\nmalandrinho!\\lMas, se ficar com muito dodói, ele\\lrevida!"
+  },
+  "BattleFrontier_Lounge5_Text_NatureGirlBrave": {
+    "en": "Hmhm…\\pThis one says it likes to battle!\\nBut if it gets enough ouchies,\\lit will worry about itself!",
+    "pt": "Hmhm…\\pEste diz que gosta de batalhar!\\nMas, se ficar com muito dodói, ele\\lse preocupa consigo mesmo!"
+  },
+  "BattleFrontier_Lounge5_Text_NatureGirlAdamant": {
+    "en": "Hmhm…\\pThis one says it likes to battle!\\nIt will battle even if it has a lot\\lof ouchies!",
+    "pt": "Hmhm…\\pEste diz que gosta de batalhar!\\nEle batalha até quando está cheio de\\ldodói!"
+  },
+  "BattleFrontier_Lounge5_Text_NatureGirlNaughty": {
+    "en": "Hmhm…\\pThis one says it looks after itself!\\nBut if it gets enough ouchies,\\lit will hit back!",
+    "pt": "Hmhm…\\pEste diz que cuida de si mesmo!\\nMas, se ficar com muito dodói, ele\\lrevida!"
+  },
+  "BattleFrontier_Lounge5_Text_NatureGirlBold": {
+    "en": "Hmhm…\\pThis one says it likes to be sneaky!\\nBut if it gets enough ouchies,\\lit will worry about itself!",
+    "pt": "Hmhm…\\pEste diz que gosta de ser\\nmalandrinho!\\lMas, se ficar com muito dodói, ele\\lse preocupa consigo mesmo!"
+  },
+  "BattleFrontier_Lounge5_Text_NatureGirlDocileNaiveQuietQuirky": {
+    "en": "Hmhm…\\pThis one says it likes to battle!\\nIt will battle even if it has a lot\\lof ouchies!",
+    "pt": "Hmhm…\\pEste diz que gosta de batalhar!\\nEle batalha até quando está cheio de\\ldodói!"
+  },
+  "BattleFrontier_Lounge5_Text_NatureGirlRelaxed": {
+    "en": "Hmhm…\\pThis one says it likes to be sneaky!\\nBut if it gets enough ouchies,\\lit will hit back!",
+    "pt": "Hmhm…\\pEste diz que gosta de ser\\nmalandrinho!\\lMas, se ficar com muito dodói, ele\\lrevida!"
+  },
+  "BattleFrontier_Lounge5_Text_NatureGirlImpish": {
+    "en": "Hmhm…\\pThis one says it likes to battle!\\nBut if it gets enough ouchies,\\lit will worry about itself!",
+    "pt": "Hmhm…\\pEste diz que gosta de batalhar!\\nMas, se ficar com muito dodói, ele\\lse preocupa consigo mesmo!"
+  },
+  "BattleFrontier_Lounge5_Text_NatureGirlLax": {
+    "en": "Hmhm…\\pThis one says it likes to be sneaky!\\nIt says it likes to be sneaky even\\lif it has a lot of ouchies!",
+    "pt": "Hmhm…\\pEste diz que gosta de ser\\nmalandrinho!\\lEle diz que gosta de ser malandrinho\\laté quando está cheio de dodói!"
+  },
+  "BattleFrontier_Lounge5_Text_NatureGirlTimid": {
+    "en": "Hmhm…\\pThis one says it likes to battle!\\nBut if it gets enough ouchies,\\lit will turn sneaky!",
+    "pt": "Hmhm…\\pEste diz que gosta de batalhar!\\nMas, se ficar com muito dodói, ele\\lvira malandrinho!"
+  },
+  "BattleFrontier_Lounge5_Text_NatureGirlHasty": {
+    "en": "Hmhm…\\pThis one says it likes to battle!\\nIt will battle even if it has a lot\\lof ouchies!",
+    "pt": "Hmhm…\\pEste diz que gosta de batalhar!\\nEle batalha até quando está cheio de\\ldodói!"
+  },
+  "BattleFrontier_Lounge5_Text_NatureGirlSerious": {
+    "en": "Hmhm…\\pThis one says it likes to be sneaky!\\nIt says it likes to be sneaky even\\lif it has a lot of ouchies!",
+    "pt": "Hmhm…\\pEste diz que gosta de ser\\nmalandrinho!\\lEle diz que gosta de ser malandrinho\\laté quando está cheio de dodói!"
+  },
+  "BattleFrontier_Lounge5_Text_NatureGirlJolly": {
+    "en": "Hmhm…\\pThis one says it likes to be sneaky!\\nBut if it gets enough ouchies,\\lit will worry about itself!",
+    "pt": "Hmhm…\\pEste diz que gosta de ser\\nmalandrinho!\\lMas, se ficar com muito dodói, ele\\lse preocupa consigo mesmo!"
+  },
+  "BattleFrontier_Lounge5_Text_NatureGirlModest": {
+    "en": "Hmhm…\\pThis one says it looks after itself!\\nIt says it worries about itself whether\\lor not it has a lot of ouchies!",
+    "pt": "Hmhm…\\pEste diz que cuida de si mesmo!\\nEle diz que se preocupa consigo\\lmesmo, esteja ou não cheio de dodói!"
+  },
+  "BattleFrontier_Lounge5_Text_NatureGirlMild": {
+    "en": "Hmhm…\\pThis one says it looks after itself!\\nBut if it gets enough ouchies,\\lit will turn sneaky!",
+    "pt": "Hmhm…\\pEste diz que cuida de si mesmo!\\nMas, se ficar com muito dodói, ele\\lvira malandrinho!"
+  },
+  "BattleFrontier_Lounge5_Text_NatureGirlBashful": {
+    "en": "Hmhm…\\pThis one says it looks after itself!\\nIt says it worries about itself even\\lif it has a lot of ouchies!",
+    "pt": "Hmhm…\\pEste diz que cuida de si mesmo!\\nEle diz que se preocupa consigo\\lmesmo até quando está cheio de\\ldodói!"
+  },
+  "BattleFrontier_Lounge5_Text_NatureGirlRash": {
+    "en": "Hmhm…\\pThis one says it likes to be sneaky!\\nIt says it likes to be sneaky even\\lif it has a lot of ouchies!",
+    "pt": "Hmhm…\\pEste diz que gosta de ser\\nmalandrinho!\\lEle diz que gosta de ser malandrinho\\laté quando está cheio de dodói!"
+  },
+  "BattleFrontier_Lounge5_Text_NatureGirlCalm": {
+    "en": "Hmhm…\\pThis one says it looks after itself!\\nIt says it worries about itself even\\lif it has a lot of ouchies!",
+    "pt": "Hmhm…\\pEste diz que cuida de si mesmo!\\nEle diz que se preocupa consigo\\lmesmo até quando está cheio de\\ldodói!"
+  },
+  "BattleFrontier_Lounge5_Text_NatureGirlGentle": {
+    "en": "Hmhm…\\pThis one says it looks after itself!\\nBut if it gets enough ouchies,\\lit will hit back!",
+    "pt": "Hmhm…\\pEste diz que cuida de si mesmo!\\nMas, se ficar com muito dodói, ele\\lrevida!"
+  },
+  "BattleFrontier_Lounge5_Text_NatureGirlSassy": {
+    "en": "Hmhm…\\pThis one says it likes to battle!\\nBut if it gets enough ouchies,\\lit will turn sneaky!",
+    "pt": "Hmhm…\\pEste diz que gosta de batalhar!\\nMas, se ficar com muito dodói, ele\\lvira malandrinho!"
+  },
+  "BattleFrontier_Lounge5_Text_NatureGirlCareful": {
+    "en": "Hmhm…\\pThis one says it looks after itself!\\nBut if it gets enough ouchies,\\lit will turn sneaky!",
+    "pt": "Hmhm…\\pEste diz que cuida de si mesmo!\\nMas, se ficar com muito dodói, ele\\lvira malandrinho!"
+  },
+  "BattleFrontier_Lounge5_Text_NatureGirlEgg": {
+    "en": "That's silly! An EGG is asleep!\\nI can't talk to it!",
+    "pt": "Que bobagem! Um ovo está dormindo!\\nNão dá para falar com ele!"
+  },
+  "BattleFrontier_Lounge5_Text_LadyClaimsSheUnderstandsPokemon": {
+    "en": "How charming!\\nThat little lady claims she can\\lunderstand POKéMON!",
+    "pt": "Que encanto!\\nAquela mocinha diz que entende os\\lPokémon!"
+  },
+  "BattleFrontier_Lounge5_Text_GirlSayingSomethingProfound": {
+    "en": "I have this feeling that the little girl\\nis saying something profound.",
+    "pt": "Tenho a impressão de que aquela\\ngarotinha está dizendo algo\\lprofundo."
+  },
+  "BattleFrontier_Lounge5_Text_GirlPlaysAtRedHouseALot": {
+    "en": "I know something!\\pThat little girl plays at the red house\\na lot!",
+    "pt": "Eu sei de uma coisa!\\pAquela menininha brinca muito na\\ncasa vermelha!"
+  },
+  "BattleFrontier_Lounge6_Text_WouldYouLikeToTrade": {
+    "en": "My POKéMON is a {STR_VAR_2}.\\nDo you know it?\\lIt's quite cute and rather nice.\\pThis little one, I could trade with\\npride!\\pWould you like to trade me a {STR_VAR_1}\\nfor my {STR_VAR_2}?",
+    "pt": "O meu Pokémon é um {STR_VAR_2}.\\nVocê conhece?\\lEle é bem fofo e muito bonzinho.\\pEste pequenino eu trocaria com\\norgulho!\\pQuer trocar um {STR_VAR_1} pelo meu\\n{STR_VAR_2}?"
+  },
+  "BattleFrontier_Lounge6_Text_PromiseIllBeGoodToIt": {
+    "en": "Oh, it's adorable!\\nThank you!\\lI promise I'll be good to it!\\pOh! I hope you'll be good to\\nmy {STR_VAR_2}, too!",
+    "pt": "Oh, que adorável!\\nObrigada!\\lPrometo tratá-lo bem!\\pOh! Espero que você também trate bem\\no meu {STR_VAR_2}!"
+  },
+  "BattleFrontier_Lounge6_Text_DontTradeForAnythingButMon": {
+    "en": "Oh, I'm sorry!\\nI don't intend to trade for anything\\lbut a {STR_VAR_1}.",
+    "pt": "Oh, desculpe!\\nNão pretendo trocar por nada que não\\lseja um {STR_VAR_1}."
+  },
+  "BattleFrontier_Lounge6_Text_WellThatsFineToo": {
+    "en": "Oh, you won't?\\nWell, that's fine, too.\\lPlease come visit us again.",
+    "pt": "Oh, não quer?\\nBom, tudo bem também.\\lVenha nos visitar de novo, por\\lfavor."
+  },
+  "BattleFrontier_Lounge6_Text_SkittySoMuchCuterThanImagined": {
+    "en": "Giggle!\\nA SKITTY is so much cuter than I had\\limagined. I'm delighted!",
+    "pt": "Hihihi!\\nUm Skitty é tão mais fofo do que eu\\limaginava. Estou encantada!"
+  },
+  "BattleFrontier_Lounge7_Text_LeftTutorIntro": {
+    "en": "Buhahaha!\\pYou couldn't tell it from looking now,\\nbut I used to be one tough TRAINER.\\pI had a reputation as the toughest\\nBEAUTY around, I tell you!\\p… … … … … …\\pWhat is it now?\\nYou don't believe me.\\pI'm not like that blowhard woman over\\nthere. I'm actually talented!\\pLet me prove it to you.\\nI can teach your POKéMON special and\\lyet cute moves.\\pBut my lessons don't come free.\\nHow about paying for the moves I teach\\lwith a wee bit of Battle Points?",
+    "pt": "Buhahaha!\\pOlhando agora, nem dá para dizer,\\nmas eu já fui uma Treinadora das\\lfortes.\\pPois saiba que eu tinha fama de ser\\na Beldade mais forte das redondezas!\\p… … … … … …\\pO que foi agora?\\nVocê não acredita em mim.\\pNão sou como aquela gabola ali. Eu\\ntenho talento de verdade!\\pDeixe-me provar.\\nPosso ensinar ao seu Pokémon golpes\\lespeciais e, ainda assim, fofos.\\pMas as minhas aulas não são de\\ngraça.\\lQue tal pagar pelos golpes que\\lensino com uns Battle Pointzinhos?"
+  },
+  "BattleFrontier_Lounge7_Text_LeftTutorWelcomeBack": {
+    "en": "Buhahaha!\\pAre you back to learn special and\\nyet cute POKéMON moves?",
+    "pt": "Buhahaha!\\pVoltou para aprender golpes de\\nPokémon especiais e, ainda assim,\\lfofos?"
+  },
+  "BattleFrontier_Lounge7_Text_TeachWhichMove": {
+    "en": "Fine, fine, look here!\\nWhich move should I teach?",
+    "pt": "Muito bem, muito bem, olhe aqui!\\nQual golpe devo ensinar?"
+  },
+  "BattleFrontier_Lounge7_Text_MoveWillBeXBattlePoints": {
+    "en": "The move {STR_VAR_1}, is it?\\nThat will be {STR_VAR_2} Battle Points, okay?",
+    "pt": "O golpe {STR_VAR_1}, é?\\nSão {STR_VAR_2} Battle Points, tá?"
+  },
+  "BattleFrontier_Lounge7_Text_TeachMoveToWhichMon": {
+    "en": "Fine, fine, now pick the POKéMON\\nI should teach the move to.",
+    "pt": "Muito bem, muito bem, agora escolha\\no Pokémon que vai aprender o golpe."
+  },
+  "BattleFrontier_Lounge7_Text_HaventGotEnoughPoints": {
+    "en": "What the…\\nYou haven't got enough Battle Points!",
+    "pt": "Mas o quê…\\nVocê não tem Battle Points\\lsuficientes!"
+  },
+  "BattleFrontier_Lounge7_Text_IllTakeBattlePoints": {
+    "en": "Do you see how skilled I am now?\\nI'll take your Battle Points, thanks!",
+    "pt": "Viu agora como eu sou habilidosa?\\nVou ficar com os seus Battle Points,\\lobrigada!"
+  },
+  "BattleFrontier_Lounge7_Text_YouDontWantTo": {
+    "en": "What's that?\\nYou don't want to…\\pIf you want to see how skilled I am,\\nyou come see me anytime!",
+    "pt": "O que foi?\\nVocê não quer…\\pSe quiser ver como eu sou\\nhabilidosa, venha me ver quando\\lquiser!"
+  },
+  "BattleFrontier_Lounge7_Text_RightTutorIntro": {
+    "en": "Ihihihi!\\pI know it's hard to see now, but I used\\nto be one fantastic TRAINER.\\pI had a reputation as the most\\ninvincible SWIMMER around, I tell you!\\p… … … … … …\\pWhat's wrong?\\nYou don't believe me.\\pI'm not like that buffoonish woman over\\nthere. I'm actually experienced!\\pI can prove it to you.\\nI can teach your POKéMON hard and\\lyet pretty moves.\\pBut my lessons don't come free.\\nHow about paying for the moves I teach\\lwith a wee bit of Battle Points?",
+    "pt": "Ihihihi!\\pSei que agora é difícil de ver, mas\\neu já fui uma Treinadora fantástica.\\pPois saiba que eu tinha fama de ser\\na Nadadora mais invencível das\\lredondezas!\\p… … … … … …\\pQual é o problema?\\nVocê não acredita em mim.\\pNão sou como aquela palhaça ali. Eu\\ntenho experiência de verdade!\\pPosso provar.\\nPosso ensinar ao seu Pokémon golpes\\lduros e, ainda assim, bonitos.\\pMas as minhas aulas não são de\\ngraça.\\lQue tal pagar pelos golpes que\\lensino com uns Battle Pointzinhos?"
+  },
+  "BattleFrontier_Lounge7_Text_RightTutorWelcomeBack": {
+    "en": "Ihihihi!\\pHave you come to learn hard and\\nyet pretty POKéMON moves?",
+    "pt": "Ihihihi!\\pVeio aprender golpes de Pokémon\\nduros e, ainda assim, bonitos?"
+  },
+  "BattleFrontier_Lounge7_Text_ThinkLadiesDontGetAlong": {
+    "en": "Those ladies, the way they bad-mouth\\neach other, you probably think that\\lthey don't get along.\\pBut if that were true, they wouldn't\\nstay out here together, would they?",
+    "pt": "Do jeito que aquelas senhoras falam\\nmal uma da outra, você deve achar\\lque elas não se dão bem.\\pMas, se fosse verdade, elas não\\nficariam juntas aqui, não é?"
+  },
+  "BattleFrontier_Lounge7_Text_LadiesWereStrongAndBeautiful": {
+    "en": "When I was just a wee YOUNGSTER,\\nthose ladies were strong and beautiful.\\pThey were idols among us TRAINERS.\\pEven now, age hasn't dulled their\\nabilities.\\pIn fact, their POKéMON moves have\\ngrown even more polished.\\pBut… For some reason, I can't help\\nbut feel this…\\pTime is so cruel…",
+    "pt": "Quando eu era só um garotinho,\\naquelas senhoras eram fortes e\\llindas.\\pElas eram ídolos para nós,\\nTreinadores.\\pMesmo agora, a idade não diminuiu as\\nhabilidades delas.\\pNa verdade, os golpes dos Pokémon\\ndelas ficaram ainda mais refinados.\\pMas… Por algum motivo, não consigo\\ndeixar de sentir isto…\\pO tempo é tão cruel…"
+  },
+  "BattleFrontier_Lounge7_Text_SoftboiledDesc": {
+    "en": "Recovers up to\\nhalf the user's\\nmaximum HP.",
+    "pt": "Recupera até metade dos PS máximos\\nde quem usa."
+  },
+  "BattleFrontier_Lounge7_Text_SeismicTossDesc": {
+    "en": "Inflicts damage\\nidentical to the\\nuser's level.",
+    "pt": "Causa dano igual ao nível de quem\\nusa."
+  },
+  "BattleFrontier_Lounge7_Text_DreamEaterDesc": {
+    "en": "Recovers half the\\ndamage inflicted\\non a sleeping foe.",
+    "pt": "Recupera metade do dano causado a um\\noponente que dorme."
+  },
+  "BattleFrontier_Lounge7_Text_MegaPunchDesc": {
+    "en": "A strong punch\\nthrown with\\nincredible power.",
+    "pt": "Um soco forte, dado com um poder\\nincrível."
+  },
+  "BattleFrontier_Lounge7_Text_MegaKickDesc": {
+    "en": "An extremely\\npowerful kick with\\nintense force.",
+    "pt": "Um chute fortíssimo, de força\\nintensa."
+  },
+  "BattleFrontier_Lounge7_Text_BodySlamDesc": {
+    "en": "A full-body slam\\nthat may cause\\nparalysis.",
+    "pt": "Um ataque de corpo inteiro que pode\\nparalisar."
+  },
+  "BattleFrontier_Lounge7_Text_RockSlideDesc": {
+    "en": "Large boulders\\nare hurled. May\\ncause flinching.",
+    "pt": "Arremessa grandes pedras. Pode fazer\\no alvo hesitar."
+  },
+  "BattleFrontier_Lounge7_Text_CounterDesc": {
+    "en": "Retaliates any\\nphysical hit with\\ndouble the power.",
+    "pt": "Devolve um ataque físico com o dobro\\ndo poder."
+  },
+  "BattleFrontier_Lounge7_Text_ThunderWaveDesc": {
+    "en": "A weak jolt of\\nelectricity that\\nparalyzes the foe.",
+    "pt": "Um choque elétrico fraco que\\nparalisa o oponente."
+  },
+  "BattleFrontier_Lounge7_Text_SwordsDanceDesc": {
+    "en": "A fighting dance\\nthat sharply\\nraises ATTACK.",
+    "pt": "Uma dança de luta que aumenta o\\nAtaque em dois estágios."
+  },
+  "BattleFrontier_Lounge7_Text_DefenseCurlDesc": {
+    "en": "Curls up to con-\\nceal weak spots\\nand raise DEFENSE.",
+    "pt": "Encolhe-se para esconder pontos\\nfracos e aumentar a Defesa."
+  },
+  "BattleFrontier_Lounge7_Text_SnoreDesc": {
+    "en": "A loud attack\\nthat can be used\\nonly while asleep.",
+    "pt": "Um ataque barulhento que só pode ser\\nusado dormindo."
+  },
+  "BattleFrontier_Lounge7_Text_MudSlapDesc": {
+    "en": "Hurls mud in the\\nfoe's face to re-\\nduce its accuracy.",
+    "pt": "Joga lama no rosto do oponente e\\nreduz a precisão dele."
+  },
+  "BattleFrontier_Lounge7_Text_SwiftDesc": {
+    "en": "Sprays star-\\nshaped rays\\nthat never miss.",
+    "pt": "Lança raios em forma de estrela que\\nnunca erram."
+  },
+  "BattleFrontier_Lounge7_Text_IcyWindDesc": {
+    "en": "A chilling attack\\nthat lowers the\\nfoe's SPEED.",
+    "pt": "Um ataque gélido que reduz a\\nVelocidade do oponente."
+  },
+  "BattleFrontier_Lounge7_Text_EndureDesc": {
+    "en": "Endures any at-\\ntack for 1 turn,\\nleaving 1HP.",
+    "pt": "Aguenta qualquer ataque por 1 turno,\\nficando com 1 PS."
+  },
+  "BattleFrontier_Lounge7_Text_PsychUpDesc": {
+    "en": "Copies the foe's\\neffect(s) and\\ngives to the user.",
+    "pt": "Copia os efeitos do oponente e os\\naplica em quem usa."
+  },
+  "BattleFrontier_Lounge7_Text_IcePunchDesc": {
+    "en": "An icy punch\\nthat may\\nfreeze the foe.",
+    "pt": "Um soco gelado que pode congelar o\\noponente."
+  },
+  "BattleFrontier_Lounge7_Text_ThunderPunchDesc": {
+    "en": "An electrified\\npunch that may\\nparalyze the foe.",
+    "pt": "Um soco elétrico que pode paralisar\\no oponente."
+  },
+  "BattleFrontier_Lounge7_Text_FirePunchDesc": {
+    "en": "A fiery punch\\nthat may burn\\nthe foe.",
+    "pt": "Um soco ardente que pode queimar o\\noponente."
+  },
+  "BattleFrontier_Lounge8_Text_WhatATrainerNeeds": {
+    "en": "What a TRAINER needs…\\pKnowledge…\\nStrategy…\\lLuck…\\lGuts…\\lSpirit…\\lBravery…\\lAnd ability…\\pWell, I'm all set in every way!\\nI'll be unstoppable at every building!\\pHuh? POKéMON?\\nWhat's that?",
+    "pt": "O que um Treinador precisa ter…\\pConhecimento…\\nEstratégia…\\lSorte…\\lGarra…\\lEspírito…\\lBravura…\\lE habilidade…\\pBom, eu estou preparado em tudo!\\nNinguém me segura em nenhum prédio!\\pHã? Pokémon?\\nO que é isso?"
+  },
+  "BattleFrontier_Lounge8_Text_KnowAboutFrontierBrains": {
+    "en": "Do you know about the FRONTIER\\nBRAINS?\\pThat's what SCOTT calls the seven\\nspecial TRAINERS that run the seven\\lfacilities in the BATTLE FRONTIER.",
+    "pt": "Você sabe quem são os Frontier\\nBrains?\\pÉ assim que o Scott chama os sete\\nTreinadores especiais que comandam\\las sete instalações da Battle\\lFrontier."
+  },
+  "BattleFrontier_Lounge8_Text_ToldMeIHaveTalentForBattling": {
+    "en": "At the BATTLE TOWER, an older girl\\ntold me that I have a lot of talent\\lfor battling!\\pI like POKéMON CONTESTS more!\\pBut I'm no good at CONTESTS!\\pI guess having talent and liking\\nsomething aren't the same.",
+    "pt": "Na Battle Tower, uma garota mais\\nvelha me disse que eu tenho muito\\ltalento para batalhar!\\pMas eu gosto mais de Concursos\\nPokémon!\\pSó que eu não sou nada bom em\\nConcursos!\\pAcho que ter talento e gostar de\\nalguma coisa não são a mesma coisa."
+  }
+}
