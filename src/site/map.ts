@@ -334,7 +334,7 @@ function markersFor(catalog: Catalog, placed: Placed, locate: (map: string) => P
       marker.kind = "item";
     }
     const mart = scriptCommands(world, template.script, "pokemart")[0]?.[1];
-    const shop = mart ? catalog.martItems.get(map.id) : undefined;
+    const shop = mart ? catalog.martItems.get(mart) : undefined;
     if (shop) {
       marker.icon = "store";
       marker.shop = shop.map((entry) => ({ name: entry.name, label: entry.displayName, price: entry.price }));

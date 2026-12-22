@@ -190,3 +190,15 @@ test("Trainer Tower: o dono no terraço dá o prêmio uma vez, para o relógio e
   assert.match(texts(player), new RegExp("Simples: " + formatTowerTime(record.bestTime).replace(/[.*+?^$()|[\]\\]/g, "\\$&")));
   assert.match(texts(player), /Dupla: 59 min 59,/);
 });
+
+test("Trainer Tower: o prêmio do terraço vai para o bolso de Itens (bufferstdstring STDSTRING_ITEMS_POCKET, script_menu.c:599)", async () => {
+  const player = host([]);
+  await startChallenge(player, 0);
+  currentRecord(player.state).floorsCleared = 8;
+  player.now = T0 + 95_000;
+  await mapEntry.enterMap(player, "MAP_TRAINER_TOWER_ROOF", 9, 9, "up");
+  player.state.frames = [];
+  await startScript(player, "TrainerTower_Roof_EventScript_Owner", mapEntry);
+  while (player.state.script) await continueScript(player, mapEntry);
+  assert.match(texts(player), /guardou o ITEM_UP_GRADE\s+no bolso de Itens\./);
+});
