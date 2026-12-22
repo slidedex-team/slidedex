@@ -177,10 +177,13 @@ export class RaidHerald {
     try {
       clearTimeout(this.cards.get(raid.id));
       this.cards.delete(raid.id);
+      const first = !raid.told;
+      raid.told = true;
+      raid.version++;
       // a derrota vai para o banco antes de tudo (com a EXP de quem já tinha saído)
       await persistRaid(this.container, raid);
       this.pushSite();
-      this.site?.event({ at: raid.endedAt ?? Date.now(), tipo: "aparicao", raid: true, guildId: raid.guildId, estado: raid.state === "defeated" ? "derrotou" : "foi-embora", especie: raid.pokemon.species, nivel: raid.pokemon.level, lugar: raid.place, mapa: raid.map, fim: raid.end, ...(raid.winner ? { userId: raid.winner } : {}) });
+      if (first) this.site?.event({ at: raid.endedAt ?? Date.now(), tipo: "aparicao", raid: true, guildId: raid.guildId, estado: raid.state === "defeated" ? "derrotou" : "foi-embora", especie: raid.pokemon.species, nivel: raid.pokemon.level, lugar: raid.place, mapa: raid.map, fim: raid.end, ...(raid.winner ? { userId: raid.winner } : {}) });
       void this.editCard(raid);
       const inside = Object.entries(raid.fighters).filter(([, fighter]) => fighter.inside);
       for (const [userId] of inside) await this.closeBattle(raid, userId).catch((error: unknown) => this.container.logger?.warn("Não consegui encerrar a batalha da raid de " + userId, error));

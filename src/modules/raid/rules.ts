@@ -44,6 +44,8 @@ export interface Raid {
   endedAt?: number;
   /** derrotado e com a EXP de quem já tinha saído guardada no banco */
   settled?: boolean;
+  /** o fim já foi avisado (o site conta uma vez só) */
+  told?: boolean;
   /** cresce a cada mudança: o que está na memória só perde para um mais novo do banco */
   version: number;
   /** o cartão no canal, que acompanha o HP */

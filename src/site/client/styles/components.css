@@ -175,6 +175,12 @@
   .px-emo { display: inline-block; width: auto; height: 1.3em; margin: 0 0.04em; vertical-align: -0.3em; image-rendering: pixelated; }
   .toast > img, .toast .ti { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 6px; background: var(--bg-2); }
   .toast-act { flex: none; height: 32px; margin-right: -8px; padding: 0 12px; border-radius: 6px; background: var(--ink); color: var(--bg); font: var(--fs-r)/1 var(--font-game); --shc: transparent; }
+  /* no celular o botão desce para a linha de baixo, e o texto usa a largura toda */
+  @media (max-width: 767px) {
+    .toast:has(.toast-act) { flex-wrap: wrap; justify-content: flex-end; padding-right: 10px; }
+    .toast:has(.toast-act) > span:not(.ti) { flex: 1 1 calc(100% - 42px); }
+    .toast-act { margin-right: 0; }
+  }
   @keyframes toast { from { opacity: 0; transform: translateY(12px) scale(0.96); } }
   @keyframes toastout { to { opacity: 0; transform: translateY(8px); } }
 }

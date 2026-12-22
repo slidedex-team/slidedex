@@ -208,7 +208,8 @@ test("raid: dois treinadores jogando ao mesmo tempo tiram o HP do mesmo chefe, s
 test("raid: o último golpe paga uma vez cada um: quem golpeou, quem ainda batalhava e quem já tinha saído", async () => {
   const container = await setup(["a", "b", "c", "d"]);
   const { client, edits } = fakeClient();
-  new RaidHerald(client, container);
+  const events: { estado?: string }[] = [];
+  const herald = new RaidHerald(client, container, { event: (event) => events.push(event as never), raids: () => undefined });
   putRaid(raidOf());
   for (const userId of ["a", "b", "c", "d"]) await press(container, userId, "raid");
   const raid = raidIn("g1")!;
@@ -231,6 +232,8 @@ test("raid: o último golpe paga uma vez cada um: quem golpeou, quem ainda batal
   await until(() => edits.length > 0);
   assert.ok(edits.some((edit) => /O chefe da raid foi derrotado/.test(edit.body)), "a mensagem de quem batalhava vira o fim");
   assert.equal(raidIn("g1"), undefined);
+  await herald.tick();
+  assert.deepEqual(events.map((event) => event.estado), ["derrotou"], "o fim é contado uma vez");
 
   assert.equal(raidClaims("c").length, 1);
   const screens = await Promise.all([press(container, "c", "raidxp", "r1"), press(container, "c", "raidxp", "r1")]);
