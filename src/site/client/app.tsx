@@ -18,6 +18,7 @@ import Npc from "./pages/Npc.js";
 import Npcs from "./pages/Npcs.js";
 import Perfil, { NoGame } from "./pages/Perfil.js";
 import Personagem from "./pages/Personagem.js";
+import Box from "./pages/Box.js";
 import Pokedex from "./pages/Pokedex.js";
 import Pokemon from "./pages/Pokemon.js";
 import Ranking from "./pages/Ranking.js";
@@ -46,6 +47,7 @@ const ROUTES: [string, (params: Record<string, string>) => ReactNode, Layout?][]
   ["/perfil", () => <NoGame />],
   ["/perfil/:nome", ({ nome }) => <Perfil name={nome!} />],
   ["/personagem", () => <Personagem />],
+  ["/pokemon-box", () => <Box />],
   ["/entrar", () => <Entrar />, "bare"],
 ];
 

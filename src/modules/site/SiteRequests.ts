@@ -129,7 +129,7 @@ export class SiteRequests {
       const requests = parseRequests(await response.json());
       this.failed = false;
       if (!requests.length) return 0;
-      // cada pedido é de um jogador diferente (o site guarda só o último de cada um): um não espera o outro
+      // o site guarda só o último pedido de cada jogador (mais o do PC, que só lê e entra na vez dele): um não espera o outro
       const results: SiteResult[] = await Promise.all(
         requests.map(async (request) => {
           const result = await this.options.handle(request).catch((error: unknown) => {

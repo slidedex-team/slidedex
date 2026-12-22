@@ -17,7 +17,7 @@ export function sectionOf(pathname: string): Section | null {
   if (first === "ranking" || first === "jogadores" || first === "torneio") return "ranking";
   if (["pokedex", "golpes", "itens", "npcs"].includes(first)) return "pokedex";
   if (first === "comandos") return "guia";
-  if (first === "perfil" || first === "personagem") return "voce";
+  if (first === "perfil" || first === "personagem" || first === "pokemon-box") return "voce";
   return null;
 }
 
@@ -159,6 +159,14 @@ export function AccountMenu() {
               <Icon name="shirt" />
               <span>
                 Personagem<small className={sub}>{me.jogo.menina ? "Mudar o visual da Leaf" : "Mudar o visual do Red"}</small>
+              </span>
+            </Link>
+          ) : null}
+          {me.jogo ? (
+            <Link role="menuitem" to="/pokemon-box" className={item}>
+              <Icon name="monitor" />
+              <span>
+                Pokémon Box<small className={sub}>As caixas do seu PC</small>
               </span>
             </Link>
           ) : (

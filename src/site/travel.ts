@@ -321,7 +321,7 @@ export class TravelRequests {
   }
 
   /**
-   * O PC de quem entrou (a página Pokémon Box): o que o bot mandou há pouco ou, sem ele (ou com novo), um pedido ao bot,
+   * O PC de quem entrou (a página Pokémon Box): o que o bot respondeu há pouco (o PC ou o erro) ou, sem ele (ou com novo), um pedido ao bot,
    * esperando a resposta até waitMs. Só volta o PC do próprio userId: o site nunca pede nem guarda um PC para outra pessoa.
    * undefined: o bot ainda não respondeu (a página pergunta de novo).
    */
@@ -330,7 +330,7 @@ export class TravelRequests {
     this.forgetPcs(now);
     const known = this.pcs.get(userId);
     let asked = this.pcAsked.get(userId);
-    if (!asked && known && "pc" in known && !options.novo && now - known.at <= PC_FRESH_MS) return known;
+    if (!asked && known && !options.novo && now - known.at <= PC_FRESH_MS) return known;
     if (!asked) {
       if (!this.online(now)) return { erro: BOT_OFFLINE, at: now };
       asked = { id: randomUUID().slice(0, 8), userId, acao: "pc", at: now };

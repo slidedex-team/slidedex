@@ -1,0 +1,32 @@
+/*
+ * A Pokémon Box (pages/Box.tsx): a arte do PC do FRLG em pixels inteiros. --u é o tamanho de 1 pixel do GBA na tela
+ * (2 px no celular, 3 px no computador); as posições são as do jogo (pokemon_storage_system_graphics.c) vezes --u.
+ */
+@layer components {
+  .pc { --u: 2px; image-rendering: pixelated; }
+  @media (min-width: 1024px) { .pc { --u: 3px; } }
+  .pc-art { position: relative; background-repeat: no-repeat; background-size: 100% 100%; }
+  .pc-box { width: calc(var(--u) * 160); height: calc(var(--u) * 144); }
+  .pc-party { width: calc(var(--u) * 96); height: calc(var(--u) * 160); background-size: calc(var(--u) * 96) calc(var(--u) * 176); }
+  /* o botão CANCEL (em inglês) do painel: coberto pelo fundo listrado do próprio painel, como no PC do bot */
+  .pc-party-cancel { position: absolute; left: calc(var(--u) * 56); top: calc(var(--u) * 138); width: calc(var(--u) * 32); height: calc(var(--u) * 12); background-size: calc(var(--u) * 96) calc(var(--u) * 176); background-position: calc(var(--u) * -16) calc(var(--u) * -138); }
+  .pc-at { position: absolute; left: calc(var(--u) * var(--x)); top: calc(var(--u) * var(--y)); }
+  .pc-slot { width: calc(var(--u) * 24); height: calc(var(--u) * 24); border-radius: calc(var(--u) * 3); }
+  .pc-slot:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
+  .pc-slot.dim .pc-icon { opacity: 0.3; filter: grayscale(1); }
+  /* SpriteCB_MonIcon: os 2 quadros do ícone (32x64) trocando a cada 8 quadros do GBA (sMonIconAnim_MediumFast); o ícone
+     de 1 quadro só se repete (repeat-y), então fica parado */
+  .pc-icon { position: absolute; left: calc(var(--u) * -4); top: calc(var(--u) * -4); width: calc(var(--u) * 32); height: calc(var(--u) * 32); background-size: calc(var(--u) * 32) auto; background-repeat: repeat-y; pointer-events: none; animation: pcicon 268ms step-end infinite; }
+  @keyframes pcicon { 0%, 100% { background-position-y: 0; } 50% { background-position-y: calc(var(--u) * -32); } }
+  @media (prefers-reduced-motion: reduce) { .pc-icon { animation: none; } }
+  .pc-arrow { width: calc(var(--u) * 8); height: calc(var(--u) * 16); background-size: calc(var(--u) * 8) calc(var(--u) * 32); }
+  .pc-arrow.right { background-position-y: calc(var(--u) * -16); }
+  .pc-hand { width: calc(var(--u) * 32); height: calc(var(--u) * 32); background-size: calc(var(--u) * 32) calc(var(--u) * 128); pointer-events: none; animation: pchand 1s steps(1) infinite; }
+  @keyframes pchand { 0%, 100% { transform: none; } 50% { transform: translateY(calc(var(--u) * 2)); } }
+  @media (prefers-reduced-motion: reduce) { .pc-hand { animation: none; } }
+  .pc-title { position: absolute; inset: calc(var(--u) * 2) calc(var(--u) * 16) auto; height: calc(var(--u) * 20); display: grid; place-items: center; color: #fff; --shc: #393939; white-space: nowrap; overflow: hidden; }
+  /* a miniatura da caixa: o papel de parede pela metade e um ponto em cada vaga ocupada */
+  .pc-thumb { width: 80px; height: 72px; background-size: 100% 100%; image-rendering: auto; position: relative; border-radius: 4px; }
+  .pc-dot { position: absolute; width: 6px; height: 6px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55); }
+  .pc-dot.hit { background: var(--amber); }
+}
