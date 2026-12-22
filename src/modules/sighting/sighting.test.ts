@@ -74,6 +74,13 @@ test("aparição: a próxima começa sempre das 10h às 22h de Brasília", () =>
   assert.ok(!inSightingHours(Date.UTC(2026, 11, 20, 1)), "22h de Brasília");
 });
 
+test("aparição: quem ficou dormindo guarda quantos turnos faltam para o próximo", () => {
+  const slept = applySightingBattle(sighting(), "a", 4, { hp: 10, status: "sleep", sleepTurns: 2 }, NOW);
+  assert.deepEqual([slept.pokemon.status, slept.pokemon.sleepTurns], ["sleep", 2]);
+  // capturado ou derrotado: o do servidor fica como estava
+  assert.equal(applySightingBattle(slept, "b", 7, { hp: 10, status: "sleep", sleepTurns: 1 }, NOW).pokemon.sleepTurns, 2);
+});
+
 test("aparição: fugir ou perder deixa o HP e o status; capturar ou derrotar acaba e divide o prêmio", () => {
   const start = sighting();
   const fled = applySightingBattle(start, "a", 4, { hp: Math.floor(start.maxHp / 2), status: "paralysis" }, NOW);

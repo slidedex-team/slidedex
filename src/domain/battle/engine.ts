@@ -1,6 +1,6 @@
 import { isHmMove } from "../evolution/moves.js";
 import type { PokemonInstance } from "../pokemon/types.js";
-import { chooseWildMove, endTurnOrder, executeMove, forcedWildMove, hasUsableMove, pursuitOnSwitchOut, whoStrikesFirst, type ChosenMove } from "./actions.js";
+import { chooseWildMove, endTurnOrder, executeMove, forcedWildMove, hasUsableMove, noteChosenSlots, pursuitOnSwitchOut, whoStrikesFirst, type ChosenMove } from "./actions.js";
 import { currentHp, hasType, speciesOf } from "./combatant.js";
 import { safariCatchFactor } from "../pokemon/catch.js";
 import { BattleCore } from "./core.js";
@@ -11,13 +11,14 @@ import { randomSeed } from "./rng.js";
 import {
   freshSide,
   freshVolatile,
+  openingSleepTurns,
   opposite,
   type BattleState,
   type QueuedAction,
 } from "./state.js";
 import type { BattleAction, BattleEvent, BattleOutcome, SafariAction, Side, TurnResult, WildBattleInput } from "./types.js";
 import { battlerView, buildView, displayName } from "./view.js";
-import { battleMoves, hasSubstitute } from "./battlemon.js";
+import { adoptSleepTurns, battleMoves, hasSubstitute } from "./battlemon.js";
 import { beginTurn, onSwitchIn } from "./effects/copy.js";
 import { spikesOnSwitchIn } from "./effects/spikes.js";
 import { runEndTurn } from "./end-turn.js";
@@ -32,6 +33,7 @@ import {
   isRooted,
   lockedAction,
   onPlayerSwitchIn,
+  runDecidedLateEndTurn,
   runLateEndTurn,
   selectionBlock,
 } from "./effects/multiturn.js";
@@ -61,6 +63,7 @@ export class WildBattle {
   static restore(data: BattleDataSource, serialized: string): WildBattle {
     const state = JSON.parse(serialized) as BattleState;
     if (state.version !== 1) throw new BattleError(`Versão de batalha não suportada: ${String(state.version)}`);
+    adoptSleepTurns(state);
     return new WildBattle(data, state);
   }
 
@@ -101,6 +104,7 @@ export class WildBattle {
     let order: QueuedAction[] = [queued, foeAction];
     if (queued.kind === "move" && whoStrikesFirst(core, this.state.randomTurnNumber, priorities) !== 0) order = [foeAction, queued];
     this.state.progress = { actions: order, next: 0, phase: "actions" };
+    noteChosenSlots(core, order);
     beginTurn(core);
     clearRageStatuses(core, order);
     this.continueTurn(core);
@@ -156,9 +160,9 @@ export class WildBattle {
     }
     core.emit({ type: "send-out", side: "player", partyIndex: state.active, name: displayName(this.data, core.instance("player")) });
     state.party.forEach((instance, index) => {
-      if (instance.status === "sleep") state.sleepTurns.party[index] = (core.random() & 3) + 2;
+      state.sleepTurns.party[index] = openingSleepTurns(instance, () => core.random());
     });
-    if (state.wild.status === "sleep") state.sleepTurns.foe = (core.random() & 3) + 2;
+    state.sleepTurns.foe = openingSleepTurns(state.wild, () => core.random());
     state.randomTurnNumber = core.random();
     const order: Side[] = whoStrikesFirst(core, state.randomTurnNumber, { player: 0, foe: 0 }) ? ["foe", "player"] : ["player", "foe"];
     battleStartEffects(core, order);
@@ -472,6 +476,7 @@ export class WildBattle {
     if (core.isFainted("foe")) {
       core.checkFaint("foe");
       awardExperience(core);
+      this.finishDecidedTurn(core);
       if (!this.anyAlive()) {
         this.finish({ type: "blackout" });
         return true;
@@ -483,6 +488,7 @@ export class WildBattle {
     if (core.isFainted("player")) {
       core.checkFaint("player");
       if (!this.anyAlive()) {
+        this.finishDecidedTurn(core);
         this.finish({ type: "blackout" });
         return true;
       }
@@ -497,6 +503,11 @@ export class WildBattle {
       return true;
     }
     return false;
+  }
+
+  /** BattleTurnPassed: decidida no fim do turno, a batalha ainda passa por Future Sight e Perish Song antes de acabar. */
+  private finishDecidedTurn(core: BattleCore): void {
+    if (this.state.progress?.phase === "cleanup") runDecidedLateEndTurn(core);
   }
 
   private anyAlive(): boolean {

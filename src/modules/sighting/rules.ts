@@ -125,13 +125,14 @@ export function hpPercent(sighting: Pick<Sighting, "pokemon" | "maxHp">): number
 }
 
 /** Como a batalha acabou (B_OUTCOME_*): 7 capturou, 1 derrotou; o resto (fugiu, perdeu) deixa ele lá. */
-export function applySightingBattle(sighting: Sighting, userId: string, outcome: number, foe: { hp: number; status: MajorStatus | null } | undefined, now: number): Sighting {
+export function applySightingBattle(sighting: Sighting, userId: string, outcome: number, foe: { hp: number; status: MajorStatus | null; sleepTurns?: number | null } | undefined, now: number): Sighting {
   const before = sighting.pokemon.hp ?? sighting.maxHp;
   const after = outcome === 7 ? before : outcome === 1 ? 0 : Math.max(0, Math.min(before, foe?.hp ?? before));
   const dealt = outcome === 7 ? 0 : before - after;
   const damage = dealt > 0 ? { ...sighting.damage, [userId]: (sighting.damage[userId] ?? 0) + dealt } : sighting.damage;
   const { battler: _battler, ...rest } = sighting;
-  const pokemon = { ...sighting.pokemon, hp: after, status: outcome === 7 || outcome === 1 ? sighting.pokemon.status : (foe?.status ?? sighting.pokemon.status) };
+  const kept = outcome === 7 || outcome === 1 || !foe?.status ? sighting.pokemon : foe;
+  const pokemon = { ...sighting.pokemon, hp: after, status: kept.status, ...(kept.status === "sleep" ? { sleepTurns: kept.sleepTurns ?? null } : {}) };
   if (outcome === 7) return { ...rest, pokemon, damage, state: "caught", winner: userId, endedAt: now };
   if (outcome === 1) return { ...rest, pokemon, damage, state: "defeated", winner: userId, endedAt: now };
   return { ...rest, pokemon, damage };

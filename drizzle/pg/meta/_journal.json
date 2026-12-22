@@ -50,6 +50,13 @@
       "when": 1797910880765,
       "tag": "0006_lista_de_acesso",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797972211767,
+      "tag": "0007_sono_e_atributos",
+      "breakpoints": true
     }
   ]
 }

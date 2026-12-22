@@ -2,7 +2,7 @@ import type { MoveData } from "../gamedata.js";
 import { hasType } from "./combatant.js";
 import type { BattleCore } from "./core.js";
 import { applyRandomFactor, calculateBaseDamage, STAT_STAGE_RATIOS } from "./damage.js";
-import { requireMove, STRUGGLE } from "./data.js";
+import { NO_HOLD_EFFECT, requireMove, STRUGGLE } from "./data.js";
 import { effectHandler } from "./effects/index.js";
 import { afterMove, interceptMove } from "./effects/copy.js";
 import { battleMoves, consumeHeldItem, deductPp, hasSubstitute } from "./battlemon.js";
@@ -22,7 +22,7 @@ import {
   skipsPpDeduction,
   suppressAttackString,
 } from "./effects/multiturn.js";
-import { opposite, partnerOf, sideOf, type QueuedAction } from "./state.js";
+import { absentBattler, BATTLER_IDS, opposite, partnerOf, sideOf, type QueuedAction } from "./state.js";
 import { damageBadgesOf, disobedience, playerBadgesOf } from "./obedience.js";
 import type { BattlerId } from "./types.js";
 import type { MoveContext as MoveContextType } from "./move.js";
@@ -44,7 +44,11 @@ export interface ChosenMove {
 }
 
 export function effectiveSpeed(core: BattleCore, side: BattlerId, randomTurnNumber: number): number {
-  const mon = core.combatant(side);
+  const absent = absentBattler(core.state, side);
+  // FaintClearSetData e Cmd_cleareffectsonfaint: quem desmaiou fica sem estágios nem status
+  const mon = absent
+    ? { stats: { speed: absent.speed }, ability: absent.kept?.ability, hold: absent.kept?.hold ?? NO_HOLD_EFFECT, volatile: { stages: { speed: 0 } }, instance: { status: null } }
+    : core.combatant(side);
   const weather = core.weather();
   const multiplier =
     (mon.ability === "swift-swim" && weather === "rain") || (mon.ability === "chlorophyll" && weather === "sun") ? 2 : 1;
@@ -84,6 +88,19 @@ export function compareBattlers(
   return speedTie(core, speedFirst, speedSecond);
 }
 
+/** Os índices que GetWhoStrikesFirst compara: gBattlersCount conta também as posições vazias, com quem desmaiou nelas. */
+function comparedBattlers(core: BattleCore): BattlerId[] {
+  return core.isDouble ? BATTLER_IDS.filter((side) => core.isPresent(side) || absentBattler(core.state, side)) : core.battlers();
+}
+
+/** gBattleStruct->chosenMovePositions (battle_main.c:3158 e 3287): só muda quando o golpe é escolhido, não com Struggle nem travado. */
+export function noteChosenSlots(core: BattleCore, actions: readonly QueuedAction[]): void {
+  for (const action of actions) {
+    if (action.kind !== "move" || action.slot === null || lockedMoveOf(core.state, action.side)) continue;
+    core.state.chosenSlots = { ...core.state.chosenSlots, [action.side]: action.slot };
+  }
+}
+
 /**
  * SetActionsAndBattlersTurnOrder: fuga/desistência vai primeiro; senão itens e trocas na ordem de índice,
  * depois os golpes, ordenados por trocas sucessivas de pares (GetWhoStrikesFirst != 0 troca).
@@ -91,11 +108,15 @@ export function compareBattlers(
 export function sortTurnOrder(core: BattleCore, actions: QueuedAction[], randomTurnNumber: number): QueuedAction[] {
   const run = actions.find((action) => action.kind === "run");
   if (run) return [run, ...actions.filter((action) => action !== run)];
-  const order = [
+  type Compared = QueuedAction | { side: BattlerId; kind: "absent" };
+  const order: Compared[] = [
     ...actions.filter((action) => action.kind === "item" || action.kind === "switch"),
-    ...actions.filter((action) => action.kind !== "item" && action.kind !== "switch"),
+    // B_ACTION_NOTHING_FAINTED: a posição vazia entra na comparação com prioridade 0
+    ...comparedBattlers(core).flatMap((side): Compared[] =>
+      core.isPresent(side) ? actions.filter((action) => action.side === side && action.kind !== "item" && action.kind !== "switch") : [{ side, kind: "absent" }],
+    ),
   ];
-  const priority = (action: QueuedAction) => (action.kind === "move" ? requireMove(core.data, action.move).priority : 0);
+  const priority = (action: Compared) => (action.kind === "move" ? requireMove(core.data, action.move).priority : 0);
   for (let i = 0; i < order.length - 1; i++) {
     for (let j = i + 1; j < order.length; j++) {
       const a = order[i]!;
@@ -107,21 +128,24 @@ export function sortTurnOrder(core: BattleCore, actions: QueuedAction[], randomT
       }
     }
   }
-  return order;
+  return order.filter((action) => action.kind !== "absent");
 }
 
 /**
  * ENDTURN_ORDER (battle_util.c:484): refaz a ordem com GetWhoStrikesFirst, partindo dos índices. A prioridade é a do golpe que está
- * agora na posição escolhida (battle_main.c:3490), então o substituto de quem desmaiou usa o golpe dele naquela posição.
+ * agora na posição escolhida (battle_main.c:3490), então o substituto de quem desmaiou usa o golpe dele naquela posição. Depois do
+ * Struggle vale a última posição escolhida (HandleAction_UseMove já desligou o noValidMoves, battle_main.c:3984). As posições
+ * vazias também entram: quem usa a ordem confere isPresent.
  */
 export function endTurnOrder(core: BattleCore, actions: readonly QueuedAction[]): BattlerId[] {
   const priority = (side: BattlerId) => {
     const action = actions.find((entry) => entry.side === side);
-    if (action?.kind !== "move" || action.slot === null) return 0;
-    const slot = battleMoves(core.data, core.state, side)[action.slot];
-    return slot ? requireMove(core.data, slot.move).priority : 0;
+    if (action?.kind !== "move") return 0;
+    const moves = absentBattler(core.state, side)?.moves ?? battleMoves(core.data, core.state, side).map((slot) => slot.move);
+    const move = moves[core.state.chosenSlots?.[side] ?? action.slot ?? 0];
+    return move ? requireMove(core.data, move).priority : 0;
   };
-  const order = core.battlers();
+  const order = comparedBattlers(core);
   for (let i = 0; i < order.length - 1; i++) {
     for (let j = i + 1; j < order.length; j++) {
       const a = order[i]!;

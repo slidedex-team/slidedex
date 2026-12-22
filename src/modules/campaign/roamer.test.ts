@@ -73,6 +73,13 @@ test("roamer: fugiu guarda HP e status e muda de linha; vencido ou capturado som
   assert.equal(tryRoamerEncounter(state, rng), false);
 });
 
+test("UpdateRoamerHPStatus (roamer.c:243): a contagem de sono do cão lendário vai junto com o status", () => {
+  const state = newGame();
+  initRoamer(state, raikou, lcgRng(5));
+  roamerAfterBattle(state, 6, { hp: 40, status: "sleep", sleepTurns: 2 }, lcgRng(6));
+  assert.equal(state.roamer!.pokemon.sleepTurns, 2);
+});
+
 test("roamer: no mato do mapa dele o encontro pode ser o cão lendário, e andar pela divisa o move", async () => {
   const world = loadWorld();
   const state = newGame();

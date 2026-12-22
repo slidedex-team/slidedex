@@ -19,13 +19,19 @@ export function speciesForm(species: SpeciesData, form: string): SpeciesForm | u
   return species.forms.find((entry) => entry.key === form);
 }
 
+/**
+ * Os atributos guardados pelo último CalculateMonStats (pokemon.c:2102): os EVs ganhos depois dele ainda não contam. O
+ * GetDeoxysStat (pokemon.c:6157) refaz os do Deoxys na leitura, já com os EVs de agora; só o PS dele é o guardado.
+ */
 export function pokemonStats(instance: PokemonInstance, species: SpeciesData, options: { link?: boolean } = {}): StatBlock {
   assertSpecies(instance, species);
   const base = baseStatsOf(species, instance.form, options);
   const shedinja = species.dex === SPECIES_SHEDINJA;
+  const saved = instance.statEvs ?? instance.evs;
+  const live = species.dex === SPECIES_DEOXYS && !options.link ? instance.evs : saved;
   const stats = {} as StatBlock;
   for (const stat of STAT_KEYS) {
-    stats[stat] = calcStat(stat, base[stat], instance.ivs[stat], instance.evs[stat], instance.level, instance.nature, { shedinja });
+    stats[stat] = calcStat(stat, base[stat], instance.ivs[stat], (stat === "hp" ? saved : live)[stat], instance.level, instance.nature, { shedinja });
   }
   return stats;
 }

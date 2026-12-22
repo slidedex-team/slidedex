@@ -4,7 +4,7 @@ import type { PokemonType } from "../types.js";
 import { isPhysicalType } from "./combatant.js";
 import type { BattleCore } from "./core.js";
 import type { BattleDataSource } from "./data.js";
-import { isTrainerState, sideOf, type AnyBattleState, type PositionState, type TrainerBattleState } from "./state.js";
+import { battlersOf, isTrainerState, sideOf, type AnyBattleState, type PositionState, type TrainerBattleState } from "./state.js";
 import type { BattlerId } from "./types.js";
 
 export interface TransformState {
@@ -44,6 +44,20 @@ export function battlerInstance(state: AnyBattleState, side: BattlerId): Pokemon
   const instance = state.party[state.active];
   if (!instance) throw new Error(`Não há Pokémon no índice ${state.active} da equipe.`);
   return instance;
+}
+
+/** Batalha salva antes de a equipe guardar a contagem de sono: ela sai da contagem da batalha. */
+export function adoptSleepTurns(state: AnyBattleState): void {
+  const adopt = (instance: PokemonInstance, turns: number | undefined) => {
+    if (instance.status === "sleep" && !instance.sleepTurns && turns) instance.sleepTurns = turns;
+  };
+  for (const battler of battlersOf(state)) adopt(battlerInstance(state, battler), state.volatile[battler].partySleepTurns);
+  if (isTrainerState(state)) {
+    for (const trainer of state.trainers) trainer.party.forEach((instance, index) => adopt(instance, trainer.sleepTurns[index]));
+    return;
+  }
+  state.party.forEach((instance, index) => adopt(instance, state.sleepTurns.party[index]));
+  adopt(state.wild, state.sleepTurns.foe);
 }
 
 export function battlerPartyIndex(state: AnyBattleState, side: BattlerId): number {

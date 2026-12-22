@@ -34,6 +34,10 @@ export interface PokemonInstance {
   nickname: string | null;
   hp: number | null;
   status: MajorStatus | null;
+  /** status1 & STATUS1_SLEEP: os turnos de sono que faltam, só com status "sleep"; ausente em quem dormiu antes de ela ser guardada. */
+  sleepTurns?: number | null;
+  /** Os EVs do último CalculateMonStats, enquanto os ganhos em batalha não viram atributo; ausente = os próprios evs. */
+  statEvs?: StatBlock | null;
   /** Ovo (MON_DATA_IS_EGG): a amizade guarda os ciclos que faltam para chocar, como no jogo. */
   isEgg?: boolean;
   /**
