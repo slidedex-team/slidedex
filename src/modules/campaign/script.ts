@@ -1071,7 +1071,7 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, name: 
     if (ok) (kind === "goto" ? jump : call)(target);
     return "next";
   }
-  const emerald = state.region && (await emeraldCommand(host, run, op, args, collectText));
+  const emerald = state.region && (await emeraldCommand(host, run, op, args, collectText, entry));
   if (emerald) return emerald;
   switch (op) {
     case "end":
@@ -1791,7 +1791,7 @@ async function special(host: ScriptHost, run: ScriptRun, called: string, resultV
     if (resultVar) state.vars[resultVar] = value;
   };
   const name = state.region ? emeraldSpecialName(called) : called;
-  const emerald = state.region && (await emeraldSpecial(host, run, name, result, collectText));
+  const emerald = state.region && (await emeraldSpecial(host, run, name, result, collectText, entry));
   if (emerald) return emerald;
   switch (name) {
     case "ShouldTryRematchBattle": {

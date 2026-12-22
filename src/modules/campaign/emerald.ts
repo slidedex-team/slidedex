@@ -1,5 +1,6 @@
 import type { ScriptRun } from "./state.js";
-import { getVar, hasFlag, pauseScript, pushScriptText, scriptText, scriptValue, setFlag, setObjectAt, trainerFlag, type Outcome, type ScriptHost } from "./script.js";
+import { getVar, hasFlag, pauseScript, pushScriptText, scriptText, scriptValue, setFlag, setObjectAt, trainerFlag, type MapEntry, type Outcome, type ScriptHost } from "./script.js";
+import { EMERALD_PARTS } from "./emerald/parts.js";
 import { cryptoRng, randomCall } from "../../domain/pokemon/rng.js";
 import { isOutdoors } from "./world.js";
 
@@ -55,8 +56,12 @@ function warpTarget(host: ScriptHost, args: string[]): { map: string; x: number;
 
 export const matchCallFlag = (trainer: string): string => "FLAG_SLIDEDEX_MATCH_CALL_" + trainer.replace(/^TRAINER_/, "");
 
-export async function emeraldCommand(host: ScriptHost, run: ScriptRun, op: string, args: string[], collectText: boolean): Promise<Outcome | undefined> {
+export async function emeraldCommand(host: ScriptHost, run: ScriptRun, op: string, args: string[], collectText: boolean, entry: MapEntry): Promise<Outcome | undefined> {
   const { state } = host;
+  for (const part of EMERALD_PARTS) {
+    const outcome = await part.command?.({ host, state, run, collectText, entry }, op, args);
+    if (outcome) return outcome;
+  }
   switch (op) {
     case "setobjectxy":
       setObjectAt(host, args[0]!, Number(scriptValue(host, args[1])), Number(scriptValue(host, args[2])));
@@ -119,8 +124,12 @@ export async function emeraldCommand(host: ScriptHost, run: ScriptRun, op: strin
   }
 }
 
-export async function emeraldSpecial(host: ScriptHost, run: ScriptRun, name: string, result: (value: number) => void, collectText: boolean): Promise<Outcome | undefined> {
+export async function emeraldSpecial(host: ScriptHost, run: ScriptRun, name: string, result: (value: number) => void, collectText: boolean, entry: MapEntry): Promise<Outcome | undefined> {
   const { state } = host;
+  for (const part of EMERALD_PARTS) {
+    const outcome = await part.special?.({ host, state, run, collectText, entry }, name, result);
+    if (outcome) return outcome;
+  }
   const var8004 = () => Number(getVar(state, "VAR_0x8004")) || 0;
   switch (name) {
     case "ChooseStarter":
