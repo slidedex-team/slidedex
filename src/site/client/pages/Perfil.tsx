@@ -327,16 +327,7 @@ export default function Perfil({ name }: { name: string }) {
         <Now p={p} meta={meta} now={now} />
       </div>
       {p.equipe ? (
-        <Section
-          title="Equipe"
-          aside={
-            p.voce ? (
-              <Link to="/pokemon-box" className="link">
-                Abrir o PC <Icon name="arrow-right" />
-              </Link>
-            ) : undefined
-          }
-        >
+        <Section title="Equipe">
           <Team team={p.equipe} />
         </Section>
       ) : null}

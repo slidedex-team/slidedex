@@ -122,6 +122,12 @@ export class PokemonRepository {
     await this.db.update(pokemon).set(columnsOf(data)).where(eq(pokemon.id, id));
   }
 
+  /** Solto (ReleaseMon): sai do banco, só se ainda é dele. */
+  async release(ownerId: string, id: number): Promise<boolean> {
+    const rows = await this.db.delete(pokemon).where(and(eq(pokemon.id, id), eq(pokemon.ownerId, ownerId))).returning({ id: pokemon.id });
+    return rows.length > 0;
+  }
+
   async party(ownerId: string): Promise<OwnedPokemon[]> {
     const rows = await this.db.query.pokemon.findMany({
       where: and(eq(pokemon.ownerId, ownerId), isNotNull(pokemon.partySlot)),

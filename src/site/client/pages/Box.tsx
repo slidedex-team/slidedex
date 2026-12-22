@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type CSSProperties, type DragEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { TypeBadge } from "../components/Badge.js";
 import { Button, ButtonLink } from "../components/Button.js";
 import { Drawer } from "../components/Drawer.js";
@@ -55,9 +55,7 @@ interface Box {
 interface Pc {
   caixas: Box[];
   equipe: Entry[];
-  /** A versão do PC que a pessoa está vendo: cada escrita leva ela, e o bot recusa se o PC mudou. */
-  versao?: string;
-  /** Quem não tem vaga (PC de antes do limite de 420): aparece à parte, sem mover. */
+  /** Quem não tem vaga (PC de antes do limite de 420): aparece à parte. */
   semVaga?: Entry[];
 }
 interface Reply {
@@ -66,22 +64,10 @@ interface Reply {
   pc?: Pc;
   atualizado?: number;
   erro?: string;
-  /** POST /api/eu/pc: o aviso do bot, ou o pedido que ele ainda não respondeu. */
-  aviso?: string;
-  pedido?: string;
 }
 
 /** Onde está o Pokémon escolhido: numa vaga de uma caixa ou na equipe. */
 type Spot = { area: "caixa"; box: number; slot: number } | { area: "equipe"; slot: number };
-const sameSpot = (a: Spot | null, b: Spot) => Boolean(a && a.area === b.area && a.slot === b.slot && (a.area === "equipe" || a.box === (b as { box: number }).box));
-/** O lugar como o bot entende (pcSlots.ts: PcSpot). */
-const botSpot = (spot: Spot) => (spot.area === "equipe" ? { party: spot.slot } : { box: spot.box, slot: spot.slot });
-/** Os 16 papéis de parede do FRLG, na ordem dos arquivos (src/modules/pc-render: PC_WALLPAPERS). */
-const WALLPAPERS = ["Floresta", "Cidade", "Deserto", "Savana", "Rochedo", "Vulcão", "Neve", "Caverna", "Praia", "Fundo do mar", "Rio", "Céu", "Bolinhas", "Centro Pokémon", "Máquina", "Simples"];
-/** O nome da caixa no jogo: até 8 letras (BOX_NAME_LENGTH). */
-const BOX_NAME_LENGTH = 8;
-/** Quanto a página espera a resposta de uma escrita antes de dizer que o bot não respondeu. */
-const WRITE_WAIT_MS = 40_000;
 
 const COLUMNS = 6;
 const img = (name: string) => "/img/pc/" + name + ".png?v=" + boot.config.img;
@@ -119,63 +105,25 @@ function matches(entry: Entry, filters: Filters): boolean {
   return !filters.shiny || Boolean(entry.shiny);
 }
 
-/**
- * Mover Pokémon (MOVE POKéMON do PC do Bill): ligado, tocar num Pokémon pega e tocar numa vaga solta (com alguém lá, os
- * dois trocam de lugar); com o mouse, arrastar também. Quem confere e salva é o bot: a tela só muda com a resposta dele.
- */
-interface Mover {
-  on: boolean;
-  held: Spot | null;
-  busy: boolean;
-  /** Arrastou de um lugar e soltou em outro. */
-  dragged: (from: Spot, to: Spot) => void;
-}
-const DRAG_TYPE = "application/x-pokemon-box";
-
-/** Os eventos de arrastar de um lugar (o Pokémon) e de soltar nele (o Pokémon ou a vaga livre). */
-function dragProps(mover: Mover, spot: Spot, entry: Entry | null) {
-  if (!mover.on || mover.busy) return {};
-  return {
-    draggable: entry ? true : undefined,
-    onDragStart: entry ? (event: DragEvent) => event.dataTransfer.setData(DRAG_TYPE, JSON.stringify(spot)) : undefined,
-    onDragOver: (event: DragEvent) => {
-      if (event.dataTransfer.types.includes(DRAG_TYPE)) event.preventDefault();
-    },
-    onDrop: (event: DragEvent) => {
-      const from = event.dataTransfer.getData(DRAG_TYPE);
-      if (!from) return;
-      event.preventDefault();
-      mover.dragged(JSON.parse(from) as Spot, spot);
-    },
-  };
-}
-
 /** O ícone do jogo numa vaga (botão de 24x24 pixels do GBA, como o passo da grade do PC). */
-function Slot({ entry, x, y, current, dim, onPick, label, spot, mover }: { entry: Entry; x: number; y: number; current: boolean; dim: boolean; onPick: () => void; label: string; spot: Spot; mover: Mover }) {
-  const held = sameSpot(mover.held, spot);
+function Slot({ entry, x, y, current, dim, onPick }: { entry: Entry; x: number; y: number; current: boolean; dim: boolean; onPick: () => void }) {
+  const label = labelOf(entry);
   return (
-    <button type="button" className={"pc-at pc-slot" + (dim ? " dim" : "") + (held ? " held" : "") + (mover.on ? " pc-target" : "")} style={at(x, y)} aria-label={held ? label + " (pego)" : label} aria-current={current || undefined} aria-pressed={mover.on ? held : undefined} data-tip={label} onClick={onPick} {...dragProps(mover, spot, entry)}>
+    <button type="button" className={"pc-at pc-slot" + (dim ? " dim" : "")} style={at(x, y)} aria-label={label} aria-current={current || undefined} data-tip={label} onClick={onPick}>
       <span className="pc-icon" style={{ backgroundImage: "url(" + iconOf(entry) + ")" }} />
     </button>
   );
 }
 
-/** Uma vaga livre, que só vira botão com o Mover ligado (para soltar o Pokémon pego ali). */
-function FreeSlot({ x, y, label, onPick, spot, mover }: { x: number; y: number; label: string; onPick: () => void; spot: Spot; mover: Mover }) {
-  return <button type="button" className="pc-at pc-slot pc-target" style={at(x, y)} aria-label={label} data-tip={label} disabled={!mover.held || mover.busy} onClick={onPick} {...dragProps(mover, spot, null)} />;
-}
-
-/** A mão do PC: aberta no Pokémon do resumo, fechada (CURSOR_ANIM_FIST) no Pokémon pego. */
-const hand = (x: number, y: number, fist: boolean) => <span className={"pc-at pc-art pc-hand" + (fist ? " fist" : "")} style={{ ...at(x, y), backgroundImage: "url(" + img("mao") + ")" }} />;
+/** A mão do PC no Pokémon do resumo. */
+const hand = (x: number, y: number) => <span className="pc-at pc-art pc-hand" style={{ ...at(x, y), backgroundImage: "url(" + img("mao") + ")" }} />;
 
 const labelOf = (entry: Entry) => (entry.ovo ? "Ovo" : entry.nome + (entry.nome !== entry.nomeEspecie ? " (" + entry.nomeEspecie + ")" : "") + ", Nv. " + entry.nivel + (entry.shiny ? ", brilhante" : ""));
 
 /** A caixa como no PC do FRLG: o papel de parede, o nome entre as setas e a grade de 6x5 (posições de pokemon_storage_system_graphics.c). */
-function BoxScreen({ box, index, total, spot, filters, onPick, onBox, mover }: { box: Box; index: number; total: number; spot: Spot | null; filters: Filters; onPick: (slot: number) => void; onBox: (box: number) => void; mover: Mover }) {
+function BoxScreen({ box, index, total, spot, filters, onPick, onBox }: { box: Box; index: number; total: number; spot: Spot | null; filters: Filters; onPick: (slot: number) => void; onBox: (box: number) => void }) {
   const filtering = active(filters);
-  const heldHere = mover.held?.area === "caixa" && mover.held.box === index ? mover.held.slot : -1;
-  const chosen = heldHere >= 0 ? heldHere : spot?.area === "caixa" && spot.box === index ? spot.slot : -1;
-  const where = (slot: number): Spot => ({ area: "caixa", box: index, slot });
+  const chosen = spot?.area === "caixa" && spot.box === index ? spot.slot : -1;
   return (
     <div className="pc-art pc-box shrink-0" style={{ backgroundImage: "url(" + img("papel-" + box.papel) + ")" }} role="group" aria-label={box.nome}>
       <button type="button" className="pc-at pc-art pc-arrow" style={{ ...at(8, 4), backgroundImage: "url(" + img("setas") + ")" }} aria-label="Caixa anterior" onClick={() => onBox((index + total - 1) % total)} />
@@ -185,22 +133,18 @@ function BoxScreen({ box, index, total, spot, filters, onPick, onBox, mover }: {
       <button type="button" className="pc-at pc-art pc-arrow right" style={{ ...at(144, 4), backgroundImage: "url(" + img("setas") + ")" }} aria-label="Próxima caixa" onClick={() => onBox((index + 1) % total)} />
       {box.pokemon.map((entry, slot) =>
         entry ? (
-          <Slot key={slot} entry={entry} x={8 + (slot % COLUMNS) * 24} y={16 + Math.floor(slot / COLUMNS) * 24} current={slot === chosen} dim={filtering && !matches(entry, filters)} onPick={() => onPick(slot)} label={labelOf(entry)} spot={where(slot)} mover={mover} />
-        ) : mover.on ? (
-          <FreeSlot key={slot} x={8 + (slot % COLUMNS) * 24} y={16 + Math.floor(slot / COLUMNS) * 24} label={"Vaga " + (slot + 1) + " livre"} onPick={() => onPick(slot)} spot={where(slot)} mover={mover} />
+          <Slot key={slot} entry={entry} x={8 + (slot % COLUMNS) * 24} y={16 + Math.floor(slot / COLUMNS) * 24} current={slot === chosen} dim={filtering && !matches(entry, filters)} onPick={() => onPick(slot)} />
         ) : null,
       )}
-      {chosen >= 0 ? hand(4 + (chosen % COLUMNS) * 24, Math.floor(chosen / COLUMNS) * 24, heldHere >= 0) : null}
+      {chosen >= 0 ? hand(4 + (chosen % COLUMNS) * 24, Math.floor(chosen / COLUMNS) * 24) : null}
     </div>
   );
 }
 
 /** O painel da equipe do PC (gPokeStoragePartyMenu_Tilemap): o 1º na vaga grande e os outros 5 à direita. */
-function PartyPanel({ party, spot, filters, onPick, mover }: { party: Entry[]; spot: Spot | null; filters: Filters; onPick: (slot: number) => void; mover: Mover }) {
+function PartyPanel({ party, spot, filters, onPick }: { party: Entry[]; spot: Spot | null; filters: Filters; onPick: (slot: number) => void }) {
   const filtering = active(filters);
-  const heldHere = mover.held?.area === "equipe" ? mover.held.slot : -1;
-  const chosen = heldHere >= 0 ? heldHere : spot?.area === "equipe" ? spot.slot : -1;
-  const free = party.length;
+  const chosen = spot?.area === "equipe" ? spot.slot : -1;
   const panel = { backgroundImage: "url(" + img("equipe") + ")" };
   return (
     <div className="pc-art pc-party shrink-0" style={panel} role="group" aria-label="Equipe">
@@ -209,10 +153,9 @@ function PartyPanel({ party, spot, filters, onPick, mover }: { party: Entry[]; s
         <span key={slot} className="pc-at pc-art" style={{ ...at(56, 8 + (slot - 1) * 24), width: "calc(var(--u) * 32)", height: "calc(var(--u) * 24)", backgroundImage: "url(" + img(party[slot] ? "vaga-ocupada" : "vaga-livre") + ")" }} aria-hidden="true" />
       ))}
       {party.map((entry, slot) => (
-        <Slot key={slot} entry={entry} x={slot === 0 ? 12 : 60} y={slot === 0 ? 52 : 4 + (slot - 1) * 24} current={slot === chosen} dim={filtering && !matches(entry, filters)} onPick={() => onPick(slot)} label={labelOf(entry)} spot={{ area: "equipe", slot }} mover={mover} />
+        <Slot key={slot} entry={entry} x={slot === 0 ? 12 : 60} y={slot === 0 ? 52 : 4 + (slot - 1) * 24} current={slot === chosen} dim={filtering && !matches(entry, filters)} onPick={() => onPick(slot)} />
       ))}
-      {mover.on && free < 6 ? <FreeSlot x={free === 0 ? 12 : 60} y={free === 0 ? 52 : 4 + (free - 1) * 24} label="Vaga livre na equipe" onPick={() => onPick(free)} spot={{ area: "equipe", slot: free }} mover={mover} /> : null}
-      {chosen >= 0 ? hand(chosen === 0 ? 8 : 56, chosen === 0 ? 36 : (chosen - 1) * 24 - 12, heldHere >= 0) : null}
+      {chosen >= 0 ? hand(chosen === 0 ? 8 : 56, chosen === 0 ? 36 : (chosen - 1) * 24 - 12) : null}
     </div>
   );
 }
@@ -407,95 +350,23 @@ function Results({ pc, filters, onPick }: { pc: Pc; filters: Filters; onPick: (s
   );
 }
 
-/**
- * As ferramentas da caixa: Mover Pokémon (tocar para pegar e tocar para soltar), o nome da caixa (até 8 letras, como o
- * NAME do jogo) e o papel de parede (os 16 do FRLG). O aviso ou o erro é o que o bot respondeu.
- */
-function Tools(props: {
-  pc: Pc;
-  box: number;
-  moving: boolean;
-  sending: boolean;
-  editing: "nome" | "papel" | null;
-  name: string;
-  heldLabel: string | undefined;
-  note: { aviso?: string; erro?: string } | null;
-  onMoving: (on: boolean) => void;
-  onDrop: () => void;
-  onEdit: (what: "nome" | "papel" | null) => void;
-  onName: (name: string) => void;
-  onSave: (body: Record<string, unknown>) => void;
-}) {
-  const { pc, box, moving, sending, editing, name, heldLabel, note } = props;
-  const current = pc.caixas[box]!;
-  if (!pc.versao) return <p className="max-w-[480px] text-center text-read text-ink-3">O bot ainda não aceita mudanças pelo site. Para mover, use o PC de um Centro Pokémon no Discord.</p>;
+/** De qual save para qual: o de Kanto, que a pessoa já tem, e o de Hoenn, que ainda não existe no SlideDex. */
+function Saves({ stored, party }: { stored: number; party: number }) {
+  const card = "box flex min-w-0 flex-1 flex-col gap-1 px-4 py-3 ";
   return (
-    <div className="flex w-full max-w-[480px] flex-col gap-3">
-      <div className="flex flex-wrap justify-center gap-2" role="toolbar" aria-label="Ferramentas da caixa">
-        <Button size="s" variant={moving ? "ink" : "ghost"} icon="hand" aria-pressed={moving} disabled={sending} onClick={() => props.onMoving(!moving)}>
-          Mover Pokémon
-        </Button>
-        <Button size="s" variant={editing === "nome" ? "ink" : "ghost"} icon="tag" aria-pressed={editing === "nome"} disabled={sending} onClick={() => props.onEdit(editing === "nome" ? null : "nome")}>
-          Nome da caixa
-        </Button>
-        <Button size="s" variant={editing === "papel" ? "ink" : "ghost"} icon="layers-2" aria-pressed={editing === "papel"} disabled={sending} onClick={() => props.onEdit(editing === "papel" ? null : "papel")}>
-          Papel de parede
-        </Button>
+    <section aria-label="Saves" className="mb-6 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+      <div className={card + "bg-raised"}>
+        <p className="pixel-2">Kanto</p>
+        <p className="text-read text-ink-2">{"O seu save: " + stored + " no PC e " + party + " na equipe"}</p>
       </div>
-      {moving ? (
-        <div className="box bg-raised px-3 py-2.5">
-          {heldLabel ? (
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-read">
-                <span className="text-label text-ink-3">Pego: </span>
-                {heldLabel}
-              </p>
-              <Button size="xs" icon="x" disabled={sending} onClick={props.onDrop}>
-                Largar
-              </Button>
-            </div>
-          ) : null}
-          <p className={"text-read text-ink-2" + (heldLabel ? " mt-1" : "")}>
-            {heldLabel
-              ? "Toque na vaga de destino, nesta caixa, em outra (pelas setas ou pela lista de caixas) ou na equipe. Se a vaga tiver alguém, os dois trocam de lugar."
-              : "Toque num Pokémon para pegar e depois na vaga para soltar. Com o mouse, também dá para arrastar."}
-          </p>
-        </div>
-      ) : null}
-      {editing === "nome" ? (
-        <form
-          className="flex flex-wrap items-center gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            props.onSave({ acao: "pcnome", caixa: box, nome: name });
-          }}
-        >
-          <label className="input min-w-0 flex-1">
-            <span className="sr-only">{"Nome da caixa " + (box + 1)}</span>
-            <input value={name} maxLength={BOX_NAME_LENGTH} placeholder={"CAIXA " + (box + 1)} autoComplete="off" autoFocus onChange={(event) => props.onName(event.target.value)} />
-          </label>
-          <Button size="s" variant="red" icon="check" type="submit" disabled={sending}>
-            Salvar
-          </Button>
-          <p className="w-full text-label text-ink-3">{"Até " + BOX_NAME_LENGTH + " letras. Vazio volta para CAIXA " + (box + 1) + "."}</p>
-        </form>
-      ) : null}
-      {editing === "papel" ? (
-        <ul className="grid grid-cols-4 gap-2" aria-label={"Papel de parede de " + current.nome}>
-          {WALLPAPERS.map((label, index) => (
-            <li key={index}>
-              <button type="button" className={"box flex w-full flex-col items-center gap-1 px-1 py-1.5 " + (index === current.papel ? "bg-ink text-bg" : "bg-raised hover:bg-bg-2")} aria-pressed={index === current.papel} disabled={sending} onClick={() => index !== current.papel && props.onSave({ acao: "pcpapel", caixa: box, papel: index })}>
-                <span className="pc-thumb w-full max-w-[80px]" style={{ backgroundImage: "url(" + img("papel-" + index) + ")" }} aria-hidden="true" />
-                <span className="max-w-full truncate text-label">{label}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      <p className={"min-h-6 text-center text-read " + (note?.erro ? "text-red-ink" : note?.aviso ? "text-green" : "text-ink-3")} role="status" aria-live="polite">
-        {sending ? "O bot está conferindo e salvando…" : (note?.erro ?? note?.aviso ?? "")}
-      </p>
-    </div>
+      <span className="self-center text-ink-3 max-sm:rotate-90">
+        <Icon name="arrow-left-right" />
+      </span>
+      <div className={card + "bg-bg-2 text-ink-3"}>
+        <p className="pixel-2">Hoenn</p>
+        <p className="text-read">A transferência abre junto com a região</p>
+      </div>
+    </section>
   );
 }
 
@@ -509,7 +380,7 @@ function Loading() {
   );
 }
 
-/** A Pokémon Box: o PC de Kanto de quem entrou (as caixas, a equipe e o resumo de cada Pokémon), com o Mover, o nome e o papel de parede. */
+/** A Pokémon Box: levar um Pokémon de um save para o outro. Arrumar o PC é no jogo, no Discord. */
 export default function BoxPage() {
   useTitle("Pokémon Box");
   const now = useNow();
@@ -519,19 +390,12 @@ export default function BoxPage() {
   const [spot, setSpot] = useState<Spot | null>(null);
   const [open, setOpen] = useState(false);
   const [filters, setFilters] = useState<Filters>({ q: "", tipo: "", nivel: "", shiny: false });
-  const [moving, setMoving] = useState(false);
-  const [held, setHeld] = useState<Spot | null>(null);
-  const [sending, setSending] = useState(false);
-  const [note, setNote] = useState<{ aviso?: string; erro?: string } | null>(null);
-  const [editing, setEditing] = useState<"nome" | "papel" | null>(null);
-  const [name, setName] = useState("");
   const box = Math.min(13, Math.max(0, (Number(search.get("caixa")) || 1) - 1));
 
   const load = useCallback(async (novo = false) => {
     setBusy(true);
     const result = await fetchJson("/api/eu/pc" + (novo ? "?novo=1" : ""));
     setReply(result);
-    setHeld(null);
     setBusy(false);
   }, []);
   useEffect(() => {
@@ -556,74 +420,19 @@ export default function BoxPage() {
   const close = useCallback(() => setOpen(false), []);
 
   const pc = reply?.body?.pc;
-  const entryAt = useCallback((where: Spot) => (!pc ? undefined : where.area === "equipe" ? pc.equipe[where.slot] : (pc.caixas[where.box]?.pokemon[where.slot] ?? undefined)), [pc]);
-
-  /**
-   * Uma escrita no PC: vai ao bot com a versão que a pessoa está vendo e espera a resposta dele (o site segura até 8 s
-   * e devolve o id do pedido; a página pergunta de novo). Nada muda na tela antes: só o PC que o bot devolve.
-   */
-  const write = useCallback(
-    async (body: Record<string, unknown>) => {
-      if (!pc?.versao || sending) return false;
-      setSending(true);
-      setNote(null);
-      let result = await fetchJson("/api/eu/pc", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, versao: pc.versao }) });
-      const started = Date.now();
-      while (result.body?.pedido && !result.body.aviso && !result.body.erro && Date.now() - started < WRITE_WAIT_MS) result = await fetchJson("/api/eu/pc?pedido=" + encodeURIComponent(result.body.pedido));
-      const answer = (result.body ?? {}) as Reply;
-      if (answer.pc) setReply({ status: 200, body: { jogo: true, pc: answer.pc, atualizado: Date.now() } });
-      if (answer.aviso) setNote({ aviso: answer.aviso });
-      else if (answer.erro) setNote({ erro: answer.erro });
-      else setNote({ erro: "O bot não respondeu a tempo. Clique em Atualizar para ver como o PC ficou." });
-      setHeld(null);
-      setSending(false);
-      return Boolean(answer.aviso);
-    },
-    [pc?.versao, sending],
-  );
-  const move = useCallback(
-    (from: Spot, to: Spot) => {
-      const entry = entryAt(from);
-      if (!entry || sameSpot(from, to)) return;
-      void write({ acao: "pcmover", de: botSpot(from), para: botSpot(to), ref: entry.ref });
-    },
-    [entryAt, write],
-  );
-
   const pick = useCallback(
     (next: Spot) => {
-      if (sending) return;
-      if (moving) {
-        // Mover ligado: o primeiro toque pega, o segundo solta (no mesmo lugar, só larga)
-        if (!held) {
-          if (entryAt(next)) setHeld(next);
-        } else if (sameSpot(held, next)) setHeld(null);
-        else move(held, next);
-        return;
-      }
       if (next.area === "caixa") goBox(next.box);
       setSpot(next);
       setOpen(true);
     },
-    [goBox, moving, held, sending, entryAt, move],
-  );
-  const mover: Mover = { on: moving, held, busy: sending, dragged: move };
-  const startMove = useCallback(
-    (from: Spot | null) => {
-      setMoving(true);
-      setEditing(null);
-      setNote(null);
-      setHeld(from);
-      setOpen(false);
-    },
-    [],
+    [goBox],
   );
   const picked = useMemo(() => {
     if (!pc || !spot) return undefined;
     const entry = spot.area === "equipe" ? pc.equipe[spot.slot] : pc.caixas[spot.box]?.pokemon[spot.slot];
     return entry ? { entry, where: spot.area === "equipe" ? "Na equipe" : "Na " + pc.caixas[spot.box]!.nome } : undefined;
   }, [pc, spot]);
-  const heldEntry = held ? entryAt(held) : undefined;
   const typeOptions = useMemo(() => [{ id: "", nome: "Todos os tipos" }, ...Object.entries(boot.config.tipos).map(([id, info]) => ({ id, nome: info.nome }))], []);
 
   const header = (
@@ -640,7 +449,7 @@ export default function BoxPage() {
         ) : undefined
       }
     >
-      O seu PC de Kanto: as caixas, a equipe e o resumo de cada Pokémon. Mova os Pokémon entre as vagas, as caixas e a equipe, dê nome às caixas e troque o papel de parede: o bot confere e salva cada mudança.
+      Leve um Pokémon de um save para o outro. Para guardar, retirar, mover, soltar e arrumar as caixas, use o PC do Centro Pokémon no jogo, pelo Discord.
     </PageHeader>
   );
 
@@ -648,8 +457,8 @@ export default function BoxPage() {
   if (!reply || reply.body?.carregando) body = <Loading />;
   else if (reply.status === 401)
     body = (
-      <EmptyState title="Entre para ver o seu PC" action={<ButtonLink href="/entrar?volta=/pokemon-box" variant="discord" icon="log-in">Entrar com o Discord</ButtonLink>}>
-        A Pokémon Box mostra o PC de quem entrou com o Discord.
+      <EmptyState title="Entre para abrir a Pokémon Box" action={<ButtonLink href="/entrar?volta=/pokemon-box" variant="discord" icon="log-in">Entrar com o Discord</ButtonLink>}>
+        A Pokémon Box leva Pokémon entre os saves de quem entrou com o Discord.
       </EmptyState>
     );
   else if (reply.body?.jogo === false)
@@ -670,6 +479,7 @@ export default function BoxPage() {
     const filtering = active(filters);
     body = (
       <>
+        <Saves stored={stored} party={pc.equipe.length} />
         <div className="mb-5 flex flex-wrap items-center gap-2">
           <SearchInput value={filters.q} onChange={(q) => setFilters({ ...filters, q })} placeholder="Buscar pelo nome" className="w-full sm:w-64" />
           <Select value={filters.tipo} onChange={(tipo) => setFilters({ ...filters, tipo })} label="Tipo" options={typeOptions} />
@@ -686,45 +496,18 @@ export default function BoxPage() {
         {filtering ? <Results pc={pc} filters={filters} onPick={pick} /> : null}
         <div className={"pc mt-5 grid grid-cols-1 gap-6 lg:grid-cols-[auto_auto_minmax(0,1fr)] lg:items-start"}>
           <section aria-label="Caixa" className="flex flex-col items-center gap-2">
-            <div className={moving ? "pc-moving" : undefined} aria-busy={sending || undefined}>
-              <BoxScreen box={current} index={box} total={pc.caixas.length} spot={open ? spot : null} filters={filters} onPick={(slot) => pick({ area: "caixa", box, slot })} onBox={goBox} mover={mover} />
-            </div>
+            <BoxScreen box={current} index={box} total={pc.caixas.length} spot={open ? spot : null} filters={filters} onPick={(slot) => pick({ area: "caixa", box, slot })} onBox={goBox} />
             <p className="text-center text-read text-ink-3">
               {current.pokemon.filter(Boolean).length === 30 ? "Caixa cheia" : current.pokemon.filter(Boolean).length + " de 30 vagas ocupadas"}
               {" · "}
               {stored === 0 ? "nenhum Pokémon guardado no PC ainda" : stored === 1 ? "1 Pokémon no PC" : stored + " Pokémon no PC"}
             </p>
-            <Tools
-              pc={pc}
-              box={box}
-              moving={moving}
-              sending={sending}
-              editing={editing}
-              name={name}
-              heldLabel={heldEntry ? labelOf(heldEntry) + (held?.area === "equipe" ? " (equipe)" : held ? " (" + pc.caixas[held.box]!.nome + ")" : "") : undefined}
-              note={note}
-              onMoving={(on) => (on ? startMove(null) : (setMoving(false), setHeld(null)))}
-              onDrop={() => setHeld(null)}
-              onEdit={(what) => {
-                setEditing(what);
-                setMoving(false);
-                setHeld(null);
-                setNote(null);
-                setName(current.nome.startsWith("CAIXA ") ? "" : current.nome);
-              }}
-              onName={setName}
-              onSave={async (body) => {
-                if (await write(body)) setEditing(null);
-              }}
-            />
           </section>
           <section aria-label="Equipe" className="flex flex-col items-center gap-2 max-lg:order-last">
             <Heading level={3} className="mb-0 self-start lg:self-center">
               Equipe
             </Heading>
-            <div className={moving ? "pc-moving" : undefined}>
-              <PartyPanel party={pc.equipe} spot={open ? spot : null} filters={filters} onPick={(slot) => pick({ area: "equipe", slot })} mover={mover} />
-            </div>
+            <PartyPanel party={pc.equipe} spot={open ? spot : null} filters={filters} onPick={(slot) => pick({ area: "equipe", slot })} />
           </section>
           <section aria-label="Caixas" className="min-w-0">
             <Heading level={3}>Caixas</Heading>
@@ -747,13 +530,6 @@ export default function BoxPage() {
         </div>
         <Drawer open={open && Boolean(picked)} onClose={close} label={picked ? (picked.entry.ovo ? "Resumo do Ovo" : "Resumo de " + picked.entry.nome) : "Resumo"}>
           {picked ? <Summary entry={picked.entry} where={picked.where} /> : null}
-          {picked && spot && pc.versao ? (
-            <p className="px-4 pb-6">
-              <Button size="s" icon="hand" onClick={() => startMove(spot)}>
-                {"Mover " + (picked.entry.ovo ? "o Ovo" : picked.entry.nome)}
-              </Button>
-            </p>
-          ) : null}
         </Drawer>
       </>
     );

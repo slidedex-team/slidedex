@@ -161,12 +161,6 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
     if (slug === "eu" && extra === "pc" && two) {
       if (!user) return fail("Entre com o Discord para ver o seu PC.", 401);
       if (!players.get(user.id)) return ok({ jogo: false });
-      // a resposta de uma escrita (mover, nome, papel de parede) que o bot ainda não tinha respondido
-      const pedido = search.get("pedido");
-      if (pedido) {
-        const written = await requests.pcWriteOf(user.id, pedido.slice(0, 16), { waitMs: PC_WAIT_MS, ...(request.signal ? { signal: request.signal } : {}) });
-        return ok(written ? { jogo: true, ...written } : { jogo: true, pedido });
-      }
       const reply = await requests.pcOf(user.id, { waitMs: PC_WAIT_MS, novo: search.get("novo") === "1", ...(request.signal ? { signal: request.signal } : {}) });
       if (!reply) return ok({ jogo: true, carregando: true });
       return ok("pc" in reply ? { jogo: true, pc: reply.pc, atualizado: reply.at } : { jogo: true, erro: reply.erro, bot: requests.online() });
@@ -241,14 +235,6 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
         if (!isLookCode(code, record.female)) return json({ erro: "Visual inválido." }, 400);
         const added = requests.add(user.id, { acao: "visual", item: code });
         return "erro" in added ? json(added, 400) : json({ ok: true, pedido: added.pedido });
-      }
-      // as escritas da Pokémon Box: o bot faz (na vez do jogador, conferindo a versão do PC) e a resposta volta aqui
-      if (request.pathname === "/api/eu/pc") {
-        if (!user) return json({ erro: "Entre com o Discord para mexer no seu PC." }, 401);
-        if (!players.get(user.id)) return json({ erro: "Você ainda não começou o jogo no Discord." }, 404);
-        const reply = await requests.pcWrite(user.id, request.body, { waitMs: PC_WAIT_MS, ...(request.signal ? { signal: request.signal } : {}) });
-        if ("pedido" in reply) return json({ jogo: true, pedido: reply.pedido }, 202);
-        return json({ jogo: true, ...reply }, "at" in reply || !reply.erro ? 200 : 400);
       }
       if (request.pathname === "/api/bot/resultados") {
         if (!ctx.fromBot(request)) return json({ erro: "sem permissão" }, 401);

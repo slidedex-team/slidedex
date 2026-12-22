@@ -7,6 +7,7 @@ import type { Container } from "../../core/container.js";
 import { customId, defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
 import { withCampaignLock } from "../../modules/campaign/lock.js";
+import { pcNeighbors } from "../../modules/campaign/pcMoves.js";
 import { giveHeldItem, HELD_PREFIX, heldChangeNotice, takeHeldItem, type HeldChange } from "../../modules/items/heldItems.js";
 import type { SummaryPage } from "../../modules/summary-render/index.js";
 import { pokemonSummaryCard, SUMMARY_BUTTON } from "../../modules/pokemon/summary.js";
@@ -171,10 +172,10 @@ function changeHeldItem(container: Container, { id, ownerId }: OwnedPokemon, ite
   });
 }
 
-/** As páginas do resumo (Dados, Atributos, Golpes): psum:<quem vê>:<pokemonId>:<página>:<cursor do golpe>. */
+/** As páginas do resumo (Dados, Atributos, Golpes): psum:<quem vê>:<pokemonId>:<página>:<cursor do golpe>:<botão>[:pc, aberto pelo PC]. */
 export const summaryButton = defineButton({
   prefix: SUMMARY_BUTTON,
-  async execute(interaction, [viewerId, pokemonId, page, cursor], container) {
+  async execute(interaction, [viewerId, pokemonId, page, cursor, , from], container) {
     if (!interaction.isButton() || !viewerId) return;
     if (interaction.user.id !== viewerId) {
       await interaction.reply(ephemeral(errorNotice("Esse resumo não é seu. Use `.equipe info` para ver os seus Pokémon.")));
@@ -186,7 +187,9 @@ export const summaryButton = defineButton({
       return;
     }
     await interaction.deferUpdate();
+    const campaign = from === "pc" ? await container.campaigns.get(viewerId) : undefined;
     const payload = await pokemonSummaryCard(container, owned, {
+      ...(campaign ? { pc: await pcNeighbors(container, viewerId, campaign.state, owned.id) } : {}),
       viewerId,
       ownerName: interaction.user.username,
       ownerGender: trainerGender(trainer.gender),

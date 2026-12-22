@@ -61,6 +61,14 @@ As telas do jogo são desenhadas a cada passo a partir dos tiles, paletas e tile
 - Retirar e guardar na mesma tela, com **Dar a um Pokémon** e **Menu do PC**.
 - Escolhido o item, abre a janela RETIRAR/DAR (sem o CANCELAR do jogo) e depois a quantidade ou o Pokémon.
 
+### Pokémon do PC
+
+No PC do Bill, com o Pokémon escolhido (da caixa ou da equipe):
+
+- **Guardar no PC**, **Levar para a equipe** e **Mover** (para outra vaga, caixa ou a equipe; com alguém lá, os dois trocam de lugar).
+- **📋 Resumo** abre o resumo do jogo, com o anterior e o próximo da mesma caixa (ou da equipe) e **Voltar ao PC**.
+- **👋 Soltar** pergunta antes, e o Pokémon vai embora de vez, com o item que segura. Como no FireRed, não saem o último que luta na equipe, um ovo nem quem segura uma carta, e o único que sabe Surf ou Dive volta.
+
 ### Caixas com nome e papel de parede
 
 Como o NAME e o WALLPAPER do menu da caixa no FireRed, vendo uma caixa no PC do Bill:

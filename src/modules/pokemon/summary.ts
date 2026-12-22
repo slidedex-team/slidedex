@@ -37,6 +37,8 @@ export interface SummaryView {
   guildId: string | null;
   page?: SummaryPage;
   moveCursor?: number;
+  /** Aberto pelo SUMMARY do PC (pcNeighbors): o antes e o depois são os da caixa ou da equipe, e o botão volta para o PC. */
+  pc?: readonly number[];
 }
 
 function metInfo(location: string, level: number): Pick<SummaryMon, "metLocation" | "origin"> {
@@ -140,7 +142,7 @@ export async function pokemonSummaryCard(container: Container, owned: OwnedPokem
 
   const species = container.gameData.species(owned.data.species)!;
   const image = attachment(png, "resumo.png");
-  const button = (target: SummaryPage, cursor: number, tag: string) => customId(SUMMARY_BUTTON, view.viewerId, owned.id, target, cursor, tag);
+  const button = (target: SummaryPage, cursor: number, tag: string) => customId(SUMMARY_BUTTON, view.viewerId, owned.id, target, cursor, tag, ...(view.pc ? ["pc"] : []));
   const card = new ContainerBuilder()
     .setAccentColor(egg ? COLORS.neutral : owned.data.shiny ? COLORS.shiny : TYPE_COLORS[mon.types[0]!])
     .addMediaGalleryComponents(gallery({ url: image.url, description: egg ? "Resumo de um Ovo" : "Resumo de " + (owned.data.nickname ?? species.displayName) }))
@@ -179,21 +181,22 @@ export async function pokemonSummaryCard(container: Container, owned: OwnedPokem
     );
   }
 
-  if (owned.partySlot !== null) {
-    const party = await container.pokemon.party(owned.ownerId);
-    const at = party.findIndex((member) => member.id === owned.id);
+  if (view.pc || owned.partySlot !== null) {
+    const around = view.pc ?? (await container.pokemon.party(owned.ownerId)).map((member) => member.id);
+    const at = around.indexOf(owned.id);
     const buttons: ButtonBuilder[] = [];
-    if (party.length > 1 && at >= 0) {
-      const previous = party[(at - 1 + party.length) % party.length]!;
-      const next = party[(at + 1) % party.length]!;
+    if (around.length > 1 && at >= 0) {
+      const previous = around[(at - 1 + around.length) % around.length]!;
+      const next = around[(at + 1) % around.length]!;
       const keep = page === "move-detail" ? "moves" : page === "contest-detail" ? "contest-moves" : page;
       buttons.push(
-        new ButtonBuilder().setCustomId(customId(SUMMARY_BUTTON, view.viewerId, previous.id, keep, 0, "u")).setEmoji("⬆️").setLabel("Anterior").setStyle(ButtonStyle.Secondary),
-        new ButtonBuilder().setCustomId(customId(SUMMARY_BUTTON, view.viewerId, next.id, keep, 0, "d")).setEmoji("⬇️").setLabel("Próximo").setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId(customId(SUMMARY_BUTTON, view.viewerId, previous, keep, 0, "u", ...(view.pc ? ["pc"] : []))).setEmoji("⬆️").setLabel("Anterior").setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId(customId(SUMMARY_BUTTON, view.viewerId, next, keep, 0, "d", ...(view.pc ? ["pc"] : []))).setEmoji("⬇️").setLabel("Próximo").setStyle(ButtonStyle.Secondary),
       );
     }
+    if (view.pc) buttons.push(new ButtonBuilder().setCustomId(customId("jg", view.viewerId, "pcpick", owned.id)).setEmoji("💻").setLabel("Voltar ao PC").setStyle(ButtonStyle.Secondary));
     // o dono vê o item e volta para a equipe daqui mesmo
-    if (view.viewerId === owned.ownerId) {
+    else if (view.viewerId === owned.ownerId) {
       buttons.push(
         new ButtonBuilder().setCustomId(customId("partyact", view.viewerId, owned.id, "item")).setEmoji("🎒").setLabel("Item").setStyle(ButtonStyle.Secondary),
         new ButtonBuilder().setCustomId(customId("partyact", view.viewerId, owned.id, "party")).setLabel("Equipe").setStyle(ButtonStyle.Secondary),

@@ -31,7 +31,7 @@ export const DESCRIPTIONS = {
   mapa: "Mapa de Kanto e das Sevii Islands no SlideDex: quem está jogando agora, as pessoas, placas e lojas e os Pokémon de cada rota.",
   comandos: "Como começar a jogar o SlideDex no Discord e a lista de comandos.",
   personagem: "Monte a foto de treinadora da sua Leaf no SlideDex: roupa, cabelo, chapéu, sapatos e cores.",
-  box: "O seu PC de Kanto no SlideDex: as 14 caixas, a equipe e o resumo de cada Pokémon.",
+  box: "Leve um Pokémon do SlideDex de um save para o outro, entre as regiões.",
   entrar: "O SlideDex é o Pokémon FireRed jogado no Discord e está em teste fechado: entre com o Discord para jogar ou pedir uma vaga na waitlist.",
   waitlist: "O SlideDex está em teste fechado. Entre na waitlist para tentar uma vaga no teste.",
   jogadores: "Os treinadores do servidor no SlideDex: insígnias, Pokédex e quem está jogando agora.",

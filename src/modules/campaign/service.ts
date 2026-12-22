@@ -1227,6 +1227,8 @@ export interface PcView {
   wallpaper?: number;
   /** MOVE POKéMON: para onde levar o escolhido ("p" = a equipe, "0" a "13" = a caixa; "auto" = onde ele está). */
   move?: string;
+  /** RELEASE: a pergunta antes de soltar o escolhido. */
+  release?: boolean;
   /** Caixa de correio: a carta escolhida na lista e o que fazer com ela (LER, MANDAR P/ MOCHILA, DAR). */
   mail?: number;
   mailStep?: "read" | "bag" | "give";
@@ -2740,6 +2742,13 @@ async function storageControls(session: Session, card: ContainerBuilder, view: P
     card.addActionRowComponents(row(button(userId, "Cancelar", ["pcpick", moving.id], ButtonStyle.Secondary, "↩️")));
     return;
   }
+  // RELEASE: a pergunta do jogo (gText_ReleaseThisPokemon) antes de o Pokémon ir embora de vez
+  if (pc.picked && view.release) {
+    const held = pc.picked.data.heldItem ? itemMention(container, pc.picked.data.heldItem) : undefined;
+    card.addTextDisplayComponents(text("Soltar " + mention(pc.picked) + " Nv. " + pc.picked.data.level + "?", "-# Ele vai embora para sempre" + (held ? ", com " + held : "") + "."));
+    card.addActionRowComponents(row(button(userId, "Sim", ["pcrelyes", pc.picked.id], ButtonStyle.Danger), button(userId, "Não", ["pcpick", pc.picked.id])));
+    return;
+  }
   // onde olhar (a equipe ou uma caixa) e o Pokémon nos selects; escolher só mostra, e o botão leva ou guarda
   const where = pc.showParty ? "p" : String(pc.box);
   card.addActionRowComponents(
@@ -2779,9 +2788,12 @@ async function storageControls(session: Session, card: ContainerBuilder, view: P
   if (chosen) actions.push(button(userId, "Mover", ["pcmv", chosen.id], ButtonStyle.Secondary, "🔀"));
   // o FECHAR (CLOSE BOX) volta para o menu do PC do Bill
   card.addActionRowComponents(row(...actions, ...pages, button(userId, "Menu do PC", ["pcgo", "bill"], ButtonStyle.Secondary, "💻")));
-  // NAME e WALLPAPER do menu da caixa
-  if (!pc.showParty)
-    card.addActionRowComponents(row(button(userId, "Nomear caixa", ["pcname", pc.box], ButtonStyle.Secondary, "✏️"), button(userId, "Papel de parede", ["pcwp", pc.box], ButtonStyle.Secondary, "🖼️")));
+  // SUMMARY e RELEASE do Pokémon, NAME e WALLPAPER do menu da caixa
+  const more = [
+    ...(chosen ? [button(userId, "Resumo", ["pcsum", chosen.id], ButtonStyle.Secondary, "📋"), button(userId, "Soltar", ["pcrel", chosen.id], ButtonStyle.Secondary, "👋")] : []),
+    ...(pc.showParty ? [] : [button(userId, "Nomear caixa", ["pcname", pc.box], ButtonStyle.Secondary, "✏️"), button(userId, "Papel de parede", ["pcwp", pc.box], ButtonStyle.Secondary, "🖼️")]),
+  ];
+  if (more.length) card.addActionRowComponents(row(...more));
 }
 
 

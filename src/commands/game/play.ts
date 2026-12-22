@@ -25,7 +25,8 @@ import { useVsSeeker, vsSeekerText } from "../../modules/campaign/vsSeeker.js";
 import { flyTo, useFieldAction } from "../../modules/campaign/field.js";
 import { questLogDue, questLogLeaveShop, questLogOf, questLogShop, noteQuestLogActivity } from "../../modules/campaign/questLog.js";
 import { noteQuestLogBattle, noteQuestLogFieldMove, questLogScreen, QUEST_LOG_FIELD_MOVES } from "../../modules/campaign/questLogService.js";
-import { movePc } from "../../modules/campaign/pcMoves.js";
+import { pokemonSummaryCard } from "../../modules/pokemon/summary.js";
+import { movePc, pcNeighbors, releaseBlock, releaseFromPc } from "../../modules/campaign/pcMoves.js";
 import { parsePcSpot } from "../../modules/trainers/pcSlots.js";
 import { buildScreen, stopAtLight, journeyStatus, fieldAbilities, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, pcStorage, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcBoxName, pcBoxWallpaper, pcItems, PREFIX, setPcBox, saveSession, visibleRoutes, withCampaignLock, UNION_ROOM, unionRoomPlayers, meetPlayers, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
 import { PC_BOX_NAME_LENGTH, PC_TEXT } from "../../modules/pc-render/index.js";
@@ -1008,6 +1009,33 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         if (!from || !to || !parsePcSpot(to)) return present(session, interaction, { pc: {} });
         const result = await movePc(container, userId, state, from, to);
         return present(session, interaction, { notice: "ok" in result ? result.notice : result.error, pc: { pick: pokemonId } });
+      }
+      // SUMMARY: o resumo do jogo no lugar da tela, com o botão de volta ao PC
+      case "pcsum": {
+        const owned = await container.pokemon.findById(Number(rest[0]));
+        if (state.script?.pause?.kind !== "pc" || !owned || owned.ownerId !== userId) return present(session, interaction, { pc: {} });
+        const pc = await pcNeighbors(container, userId, state, owned.id);
+        await interaction.deferUpdate();
+        const payload = await pokemonSummaryCard(container, owned, { viewerId: userId, ownerName: interaction.user.username, ownerGender: session.host.female ? "female" : "male", guildId: interaction.guildId, pc });
+        await interaction.editReply({ ...payload, attachments: [] });
+        return;
+      }
+      // RELEASE: o que não pode ser solto nem abre a pergunta
+      case "pcrel": {
+        if (state.script?.pause?.kind !== "pc") return present(session, interaction);
+        const pick = Number(rest[0]);
+        const party = await container.game.party(userId);
+        const owned = await container.pokemon.findById(pick);
+        const block = owned?.ownerId === userId ? releaseBlock(party, owned) : undefined;
+        return present(session, interaction, block ? { notice: block, pc: { pick } } : { pc: { pick, release: true } });
+      }
+      case "pcrelyes": {
+        if (state.script?.pause?.kind !== "pc") return present(session, interaction);
+        const pick = Number(rest[0]);
+        const party = (await container.game.party(userId)).some((owned) => owned.id === pick);
+        const result = await kept(session, () => releaseFromPc(container, userId, state, pick));
+        if ("error" in result) return present(session, interaction, { notice: result.error, pc: { pick } });
+        return present(session, interaction, { notice: result.notice, pc: result.released ? { party } : { pick } });
       }
       // o select da equipe ou da caixa, e as páginas da caixa (30 por caixa, 25 por select)
       case "pcwhere": {

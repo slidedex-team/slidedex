@@ -10,9 +10,8 @@ import { advanceJourney, canJourney, JOURNEY_QUEUE, journeyBlocker, journeyStart
 import { currentMap, snapshot } from "./script.js";
 import { durationLabel, fieldAbilities, fieldParty, journeyDiary, openSession, REPELS, resolveEmoji, saveFieldParty, saveSession, teamHealth, withCampaignLock, type Session } from "./service.js";
 import type { Arrival, CampaignState, Journey } from "./state.js";
-import { PC_WRITE_ACTIONS, type SiteRequest, type SiteResult } from "../site/SiteRequests.js";
+import type { SiteRequest, SiteResult } from "../site/SiteRequests.js";
 import { sitePc } from "../site/pc.js";
-import { sitePcWrite } from "../site/pcWrite.js";
 import { mapLabel } from "./world.js";
 import { decodeLook, decodeRedLook, isDefaultLook, isDefaultRedLook } from "../look/catalog.js";
 import { deliverScreen, notifyPlayer } from "../playerThreads/notify.js";
@@ -512,10 +511,6 @@ const plain = (text: string) => text.replace(/\*\*/g, "").replace(/<a?:\w+:\d+>\
 export async function siteJourney(container: Container, request: SiteRequest): Promise<Omit<SiteResult, "id" | "userId">> {
   if (request.acao === "visual") return siteLook(container, request);
   if (request.acao === "pc") return sitePcRequest(container, request.userId);
-  if (PC_WRITE_ACTIONS.has(request.acao)) {
-    const user = await discord?.users.fetch(request.userId).catch(() => undefined);
-    return withCampaignLock(request.userId, () => sitePcWrite(container, request, user?.username ?? "Treinador"));
-  }
   const client = discord;
   if (!client) return { erro: "O bot ainda está ligando. Tente de novo em instantes." };
   const { userId } = request;
