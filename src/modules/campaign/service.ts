@@ -1207,6 +1207,8 @@ export interface PcView {
   pick?: number;
   /** O papel de parede escolhido no select (só aparece na caixa; o botão Usar é que troca). */
   wallpaper?: number;
+  /** MOVE POKéMON: para onde levar o escolhido ("p" = a equipe, "0" a "13" = a caixa; "auto" = onde ele está). */
+  move?: string;
   /** Caixa de correio: a carta escolhida na lista e o que fazer com ela (LER, MANDAR P/ MOCHILA, DAR). */
   mail?: number;
   mailStep?: "read" | "bag" | "give";
@@ -2217,7 +2219,7 @@ async function pcState(session: Session, view: PcView = {}) {
   const slots = layout.slots.slice(box * PC_BOX_SIZE, (box + 1) * PC_BOX_SIZE);
   const boxed = [...layout.slots.filter((owned): owned is OwnedMon => owned !== null), ...layout.overflow];
   const counts = Array.from({ length: boxes }, (_, index) => layout.slots.slice(index * PC_BOX_SIZE, (index + 1) * PC_BOX_SIZE).filter(Boolean).length);
-  return { party, boxed, boxes, box, showParty, picked, cursor, slots, counts, overflow: layout.overflow, inBox: slots.filter((owned): owned is OwnedMon => owned !== null) };
+  return { party, boxed, boxes, box, showParty, picked, cursor, slots, all: layout.slots, counts, overflow: layout.overflow, inBox: slots.filter((owned): owned is OwnedMon => owned !== null) };
 }
 
 function pcMon(container: Container, owned: OwnedMon): PcMon {
@@ -2347,9 +2349,10 @@ async function pcControls(session: Session, card: ContainerBuilder, view: PcView
     card.addTextDisplayComponents(text((bill ? "Acessou o PC do Bill." : "Acessou o PC de alguém.") + " Sistema de armazenamento de Pokémon aberto."));
     card.addActionRowComponents(
       row(
-        button(userId, "Retirar Pokémon", ["pcbox", 0, "w"], ButtonStyle.Primary, "📤"),
+        // o PC abre na caixa atual (StorageGetCurrentBox), como no jogo
+        button(userId, "Retirar Pokémon", ["pcbox", state.pcBox ?? 0, "w"], ButtonStyle.Primary, "📤"),
         button(userId, "Guardar Pokémon", ["pcparty"], ButtonStyle.Primary, "📥"),
-        button(userId, "Mover Pokémon", ["pcbox", 0, "m"], ButtonStyle.Primary, "🔀"),
+        button(userId, "Mover Pokémon", ["pcbox", state.pcBox ?? 0, "m"], ButtonStyle.Primary, "🔀"),
         button(userId, "Até mais!", ["pcgo", "main"]),
       ),
     );
@@ -2657,6 +2660,38 @@ async function storageControls(session: Session, card: ContainerBuilder, view: P
     card.addActionRowComponents(row(button(userId, "Usar este", ["pcwpset", pc.box, view.wallpaper], ButtonStyle.Primary, "🖼️").setDisabled(view.wallpaper === current), button(userId, "Voltar para a caixa", ["pcbox", pc.box], ButtonStyle.Secondary, "🗃️")));
     return;
   }
+  // MOVE POKéMON: para qual caixa (ou a equipe) e qual vaga; a vaga com alguém troca os dois de lugar (o SHIFT do jogo)
+  if (pc.picked && view.move !== undefined) {
+    const moving = pc.picked;
+    const area = view.move === "p" || /^\d+$/.test(view.move) ? view.move : pc.showParty ? "p" : String(pc.box);
+    const label = (owned: OwnedMon) => pokemonName(container, owned.data) + " Nv. " + owned.data.level;
+    card.addTextDisplayComponents(text("🔀 Mover " + mention(moving) + ": escolha a caixa (ou a equipe) e a vaga. Se a vaga tiver outro Pokémon, os dois trocam de lugar."));
+    card.addActionRowComponents(
+      row(
+        selectMenu(
+          customId(PREFIX, userId, "pcmvto", moving.id),
+          "Para onde?",
+          [{ label: "Equipe (" + pc.party.length + "/6)", value: "p", emoji: componentEmoji("👥") }, ...Array.from({ length: pc.boxes }, (_, box) => ({ label: pcBoxName(session.state, box) + " (" + pc.counts[box] + "/30)", value: String(box), emoji: componentEmoji("🗃️") }))],
+          area,
+        ),
+      ),
+    );
+    if (area === "p") {
+      const options = pc.party.flatMap((owned, index): PickOption[] => (owned.id === moving.id ? [] : [{ label: (index + 1) + "º · " + label(owned) + " (trocar)", value: "p" + index, emoji: componentEmoji(container.emojis.pokemon(owned.data.species)) }]));
+      if (pc.party.length < 6 && !pc.party.some((owned) => owned.id === moving.id)) options.push({ label: pc.party.length + 1 + "º · vaga livre", value: "p" + pc.party.length });
+      if (options.length) card.addActionRowComponents(row(selectMenu(customId(PREFIX, userId, "pcmvslot", moving.id), "Qual lugar da equipe?", options)));
+    } else {
+      const box = Number(area);
+      const slotOptions = (first: number) =>
+        pc.all.slice(box * PC_BOX_SIZE + first, box * PC_BOX_SIZE + first + 15).flatMap((owned, index): PickOption[] =>
+          owned?.id === moving.id ? [] : [{ label: "Vaga " + (first + index + 1) + " · " + (owned ? label(owned) + " (trocar)" : "vazia"), value: box + ":" + (first + index), ...(owned ? { emoji: componentEmoji(container.emojis.pokemon(owned.data.species)) } : {}) }],
+        );
+      card.addActionRowComponents(row(selectMenu(customId(PREFIX, userId, "pcmvslot", moving.id, "a"), "Vagas 1 a 15", slotOptions(0))));
+      card.addActionRowComponents(row(selectMenu(customId(PREFIX, userId, "pcmvslot", moving.id, "b"), "Vagas 16 a 30", slotOptions(15))));
+    }
+    card.addActionRowComponents(row(button(userId, "Cancelar", ["pcpick", moving.id], ButtonStyle.Secondary, "↩️")));
+    return;
+  }
   // onde olhar (a equipe ou uma caixa) e o Pokémon nos selects; escolher só mostra, e o botão leva ou guarda
   const where = pc.showParty ? "p" : String(pc.box);
   card.addActionRowComponents(
@@ -2693,6 +2728,7 @@ async function storageControls(session: Session, card: ContainerBuilder, view: P
       actions.push(button(userId, "Levar para a equipe", ["wd", chosen.id], ButtonStyle.Primary, "📤").setDisabled(pc.party.length >= 6));
     }
   }
+  if (chosen) actions.push(button(userId, "Mover", ["pcmv", chosen.id], ButtonStyle.Secondary, "🔀"));
   // o FECHAR (CLOSE BOX) volta para o menu do PC do Bill
   card.addActionRowComponents(row(...actions, ...pages, button(userId, "Menu do PC", ["pcgo", "bill"], ButtonStyle.Secondary, "💻")));
   // NAME e WALLPAPER do menu da caixa

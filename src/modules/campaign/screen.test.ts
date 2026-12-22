@@ -421,6 +421,58 @@ test("PC: dá para dar nome à caixa e trocar o papel de parede, como no menu da
   assert.match(edits.at(-1)!, /A caixa agora se chama \*\*CAIXA 1\*\*/);
 });
 
+test("PC: MOVE POKéMON leva para outra caixa e vaga (ou troca os dois de lugar) e da caixa para a equipe", async () => {
+  const { container, session } = await setup();
+  const { playButton } = await import("../../commands/game/play.js");
+  const added = [];
+  for (const species of [4, 16, 19, 10, 13, 21, 25, 27, 29]) added.push((await container.game.addPokemon("u1", createPokemon(data, { species, level: 5, versionGroup: "firered-leafgreen", otId: 1 }), null)).owned);
+  const [pikachu, sandshrew, nidoran] = added.slice(6);
+  session.state.script = { stack: [], pause: { kind: "pc" } };
+  await saveSession(session);
+  const box = json(await buildScreen(session, { pc: { box: 0 } }));
+  assert.match(box, /"custom_id":"jg:u1:pcmv:\d+"/, "o botão Mover do escolhido");
+  const moving = json(await buildScreen(session, { pc: { pick: pikachu!.id, move: "auto" } }));
+  assert.match(moving, /Mover .*Pikachu/);
+  assert.match(moving, /"custom_id":"jg:u1:pcmvto:\d+".*"value":"0","default":true/);
+  assert.match(moving, /Vagas 1 a 15.*"label":"Vaga 2 · Sandshrew Nv\. 5 \(trocar\)","value":"0:1".*"label":"Vaga 4 · vazia","value":"0:3"/);
+  assert.doesNotMatch(moving, /"value":"0:0"/, "a vaga dele mesmo não aparece");
+  const edits: string[] = [];
+  const base = {
+    user: { id: "u1", username: "Leaf" },
+    guildId: null,
+    guild: null,
+    channelId: "c",
+    message: { id: "m1" },
+    deferred: false,
+    replied: false,
+    isStringSelectMenu: () => true,
+    isButton: () => false,
+    isModalSubmit: () => false,
+    async deferUpdate() {
+      this.deferred = true;
+    },
+    async editReply(payload: { components: unknown[] }) {
+      edits.push(json(payload));
+      return { id: "m1" };
+    },
+  };
+  const slotsOf = async () => ((await openSession(container, "u1", "Leaf", null)) as Session).state.pcSlots;
+  // a vaga 20 da CAIXA 3 (vazia) e depois a troca com o Nidoran da vaga 3
+  await playButton.execute({ ...base, values: ["2:19"] } as never, ["u1", "pcmvslot", String(pikachu!.id), "a"], container);
+  assert.match(edits.at(-1)!, /Pikachu\*\* foi para CAIXA 3, vaga 20|Pikachu foi para CAIXA 3, vaga 20/);
+  let slots = await slotsOf();
+  assert.deepEqual([slots![0], slots![1], slots![2], slots![79]], [0, sandshrew!.id, nidoran!.id, pikachu!.id], "o buraco fica na vaga 1");
+  await playButton.execute({ ...base, values: ["0:2"] } as never, ["u1", "pcmvslot", String(pikachu!.id), "a"], container);
+  assert.match(edits.at(-1)!, /trocaram de lugar/);
+  slots = await slotsOf();
+  assert.deepEqual([slots![2], slots![79]], [pikachu!.id, nidoran!.id]);
+  // da caixa para a equipe cheia: troca com o 2º da equipe, que vai para a vaga do Pikachu
+  await playButton.execute({ ...base, values: ["p1"] } as never, ["u1", "pcmvslot", String(pikachu!.id)], container);
+  const party = await container.game.party("u1");
+  assert.equal(party[1]!.id, pikachu!.id);
+  assert.equal((await slotsOf())![2], added[1]!.id);
+});
+
 test("tela do jogo: o PC do quarto abre direto o PC do jogador, com a Potion guardada", async () => {
   const { container, session } = await setup();
   assert.deepEqual(session.state.pcItems, { potion: 1 });

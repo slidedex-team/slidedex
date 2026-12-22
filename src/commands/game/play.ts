@@ -24,7 +24,8 @@ import { useVsSeeker, vsSeekerText } from "../../modules/campaign/vsSeeker.js";
 import { flyTo, useFieldAction } from "../../modules/campaign/field.js";
 import { questLogDue, questLogLeaveShop, questLogOf, questLogShop, noteQuestLogActivity } from "../../modules/campaign/questLog.js";
 import { noteQuestLogBattle, noteQuestLogFieldMove, questLogScreen, QUEST_LOG_FIELD_MOVES } from "../../modules/campaign/questLogService.js";
-import { buildScreen, stopAtLight, journeyStatus, fieldAbilities, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcBoxName, pcBoxWallpaper, pcItems, PREFIX, setPcBox, saveSession, visibleRoutes, withCampaignLock, UNION_ROOM, unionRoomPlayers, meetPlayers, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
+import { movePc, parsePcSpot } from "../../modules/campaign/pcMoves.js";
+import { buildScreen, stopAtLight, journeyStatus, fieldAbilities, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, pcStorage, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcBoxName, pcBoxWallpaper, pcItems, PREFIX, setPcBox, saveSession, visibleRoutes, withCampaignLock, UNION_ROOM, unionRoomPlayers, meetPlayers, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
 import { PC_BOX_NAME_LENGTH, PC_TEXT } from "../../modules/pc-render/index.js";
 import { needsForget, relearnableMoves, teachTutorMove, tutorCheck } from "../../modules/campaign/tutor.js";
 import { mapLabel } from "../../modules/campaign/world.js";
@@ -920,6 +921,28 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         return present(session, interaction, { pc: { pick: Number(interaction.values[0]) } });
       case "pcbox":
         return present(session, interaction, { pc: { box: Number(rest[0]) || 0 } });
+      // MOVE POKéMON: o botão Mover, a caixa (ou a equipe) de destino, a vaga, e o Cancelar
+      case "pcpick":
+        return present(session, interaction, { pc: { pick: Number(rest[0]) } });
+      case "pcmv":
+        if (state.script?.pause?.kind !== "pc") return present(session, interaction);
+        return present(session, interaction, { pc: { pick: Number(rest[0]), move: "auto" } });
+      case "pcmvto":
+        if (state.script?.pause?.kind !== "pc" || !interaction.isStringSelectMenu()) return present(session, interaction);
+        return present(session, interaction, { pc: { pick: Number(rest[0]), move: interaction.values[0] ?? "auto" } });
+      case "pcmvslot": {
+        if (state.script?.pause?.kind !== "pc" || !interaction.isStringSelectMenu()) return present(session, interaction);
+        const pokemonId = Number(rest[0]);
+        const { party, layout } = await pcStorage(container, userId, state);
+        const inParty = party.findIndex((owned) => owned.id === pokemonId);
+        const inBox = layout.slots.findIndex((owned) => owned?.id === pokemonId);
+        const from = inParty >= 0 ? { party: inParty } : inBox >= 0 ? { box: Math.floor(inBox / 30), slot: inBox % 30 } : undefined;
+        const value = interaction.values[0] ?? "";
+        const to = /^p\d$/.test(value) ? { party: Number(value.slice(1)) } : /^\d+:\d+$/.test(value) ? { box: Number(value.split(":")[0]), slot: Number(value.split(":")[1]) } : undefined;
+        if (!from || !to || !parsePcSpot(to)) return present(session, interaction, { pc: {} });
+        const result = await movePc(container, userId, state, from, to);
+        return present(session, interaction, { notice: "ok" in result ? result.notice : result.error, pc: { pick: pokemonId } });
+      }
       // o select da equipe ou da caixa, e as páginas da caixa (30 por caixa, 25 por select)
       case "pcwhere": {
         const value = interaction.isStringSelectMenu() ? interaction.values[0] : rest[0];

@@ -128,3 +128,42 @@ test("vagas do PC no bot: com as 420 cheias não entra mais ninguém, e o PC de 
   assert.deepEqual(view.layout.overflow.map((owned) => owned.id), [extra.id]);
   assert.equal(session.state.pcSlots!.length, PC_CAPACITY);
 });
+
+test("MOVE POKéMON: as regras do jogo (equipe até 6, sem ficar sem quem lute, carta não vai para a caixa) e ninguém some", async () => {
+  const { container, session, pokemon, add, look, userId } = await setup();
+  const lead = await add(4);
+  const boxed = [await add(16), await add(19)];
+  for (const owned of boxed) await pokemon.setPartySlot(owned.id, null);
+  await look();
+  const { movePc } = await import("./pcMoves.js");
+  const move = (from: Parameters<typeof movePc>[3], to: Parameters<typeof movePc>[4]) => movePc(container, userId, session.state, from, to);
+  // o único da equipe não vai para a caixa vazia; trocar com um da caixa pode (a equipe continua com quem lute)
+  assert.match(((await move({ party: 0 }, { box: 0, slot: 5 })) as { error: string }).error, /sem nenhum Pokémon que lute/);
+  assert.equal("ok" in (await move({ party: 0 }, { box: 0, slot: 0 })), true);
+  let view = await look();
+  assert.deepEqual([view.slotOf(lead.id), view.slotOf(boxed[0]!.id)], [0, "equipe"]);
+  // carta não vai para a caixa (nem trocando)
+  await pokemon.update(boxed[0]!.id, { heldItem: "orange-mail" });
+  assert.match(((await move({ party: 0 }, { box: 0, slot: 1 })) as { error: string }).error, /carta/i);
+  await pokemon.update(boxed[0]!.id, { heldItem: null });
+  // ovo sozinho na equipe não luta
+  const egg = await add(175);
+  await pokemon.update(egg.id, { isEgg: true });
+  await pokemon.setPartyOrder(userId, [egg.id, boxed[0]!.id]);
+  assert.match(((await move({ party: 1 }, { box: 1, slot: 0 })) as { error: string }).error, /sem nenhum Pokémon que lute/);
+  // equipe cheia: só trocando (o da caixa entra no lugar do 6º, que vai para a vaga dele)
+  for (let index = 0; index < 4; index++) await add(10 + index);
+  const sixth = (await container.game.party(userId))[5]!;
+  assert.equal("ok" in (await move({ box: 0, slot: 0 }, { party: 5 })), true);
+  view = await look();
+  assert.deepEqual([view.slotOf(lead.id), view.slotOf(sixth.id)], ["equipe", 0]);
+  assert.equal(view.party.length, 6);
+  // o desmaiado que entra na caixa sai com o HP cheio (MonToBoxMon)
+  const fainted = view.party[5]!;
+  await pokemon.update(fainted.id, { hp: 0, status: "burn" });
+  assert.equal("ok" in (await move({ party: 5 }, { box: 2, slot: 7 })), true);
+  const stored = await pokemon.findById(fainted.id);
+  assert.deepEqual([stored!.data.hp, stored!.data.status, (await look()).slotOf(fainted.id)], [null, null, 67]);
+  assert.equal(session.state.pcBox, 2, "a caixa onde guardou vira a atual");
+});
+
