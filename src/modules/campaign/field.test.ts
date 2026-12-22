@@ -196,6 +196,39 @@ test("Mt. Ember: depois do Celio pedir a Ruby, o ON_LOAD abre a caverna (setmeta
   assert.equal(host.state.map, "MAP_MT_EMBER_RUBY_PATH_1F");
 });
 
+test("Viagem: o Dunsparce Tunnel cavado (setmaplayoutindex do ON_TRANSITION) aparece para a viagem depois da National Dex", () => {
+  // ThreeIsland_DunsparceTunnel_OnTransition: IsNationalPokedexEnabled troca para LAYOUT_THREE_ISLAND_DUNSPARCE_TUNNEL_DUG_OUT
+  const { host } = fakeHost();
+  place(host, "MAP_THREE_ISLAND_PORT", 16, 6);
+  const dug = { map: "MAP_THREE_ISLAND_DUNSPARCE_TUNNEL", x: 14, y: 3 };
+  assert.equal(planJourney(host, dug), null, "sem a National Dex o túnel ainda não foi cavado");
+  host.state.flags.push("FLAG_SYS_NATIONAL_DEX");
+  const flags = [...host.state.flags];
+  assert.ok(planJourney(host, dug), "a viagem enxerga o túnel cavado");
+  assert.deepEqual(host.state.flags, flags, "planejar não mexe no save");
+});
+
+test("Viagem: com as duas pedras no B3F e no B4F, as correntezas das Seafoam Islands param (ON_TRANSITION) e a viagem passa", () => {
+  const { host } = fakeHost({ moves: { surf: "Lapras", strength: "Machamp" }, rods: [], items: [] });
+  const boulders = ["FLAG_HIDE_SEAFOAM_B3F_BOULDER_1", "FLAG_HIDE_SEAFOAM_B3F_BOULDER_2", "FLAG_HIDE_SEAFOAM_B4F_BOULDER_1", "FLAG_HIDE_SEAFOAM_B4F_BOULDER_2"];
+  host.state.flags.push(...boulders);
+  place(host, "MAP_SEAFOAM_ISLANDS_1F", 32, 20);
+  const pool = { map: "MAP_SEAFOAM_ISLANDS_B3F", x: 21, y: 12 };
+  const articuno = { map: "MAP_SEAFOAM_ISLANDS_B4F", x: 13, y: 14 };
+  assert.equal(planJourney(host, pool), null, "a correnteza do B3F leva o jogador embora");
+  assert.equal(planJourney(host, articuno), null, "a do B4F também");
+  // as pedras derrubadas do B2F (os FLAG_HIDE_* desligados): a correnteza para já na chegada, com
+  // FLAG_STOPPED_SEAFOAM_B3F_CURRENT ligado só na cópia (SeafoamIslands_B3F_EventScript_CheckStoppedCurrent)
+  host.state.flags = host.state.flags.filter((flag) => !boulders.includes(flag));
+  const flags = [...host.state.flags];
+  assert.ok(planJourney(host, pool), "B3F com a correnteza parada");
+  assert.ok(planJourney(host, articuno), "B4F com a correnteza parada");
+  assert.deepEqual(host.state.flags, flags, "planejar não mexe no save");
+  // e o que já ficou guardado (FLAG_STOPPED_*) também vale, com as pedras já fora do mapa de novo
+  host.state.flags.push(...boulders, "FLAG_STOPPED_SEAFOAM_B3F_CURRENT", "FLAG_STOPPED_SEAFOAM_B4F_CURRENT");
+  assert.ok(planJourney(host, pool) && planJourney(host, articuno), "a correnteza parada fica parada");
+});
+
 test("Viagem: depois das pedras do Strength (Ruby Path B2F), o motivo é que a viagem não empurra pedras", () => {
   const { host } = fakeHost({ moves: { surf: "Lapras", strength: "Machamp", "rock-smash": "Geodude" }, rods: [], items: [] });
   host.state.flags.push("FLAG_HIDE_MT_EMBER_EXTERIOR_ROCKETS", "FLAG_BADGE04_GET");

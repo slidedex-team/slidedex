@@ -2705,14 +2705,41 @@ export async function runSilently(host: ScriptHost, label: string, entry: MapEnt
   await execute(host, run, entry, false);
 }
 
+const tileScripts = new WeakMap<WorldMap, boolean>();
+
+/** Os scripts de entrada do mapa chegam a algum setmetatile ou setmaplayoutindex (guardado por mapa: a viagem pergunta muito). */
+function changesTiles(world: World, map: WorldMap, labels: string[]): boolean {
+  const known = tileScripts.get(map);
+  if (known !== undefined) return known;
+  const seen = new Set<string>();
+  const visit = (name: string): boolean => {
+    if (seen.has(name)) return false;
+    seen.add(name);
+    return (world.scripts.scripts[name] ?? []).some(([op, ...args]) => op === "setmetatile" || op === "setmaplayoutindex" || args.some((arg) => typeof arg === "string" && arg in world.scripts.scripts && visit(arg)));
+  };
+  const result = labels.some(visit);
+  tileScripts.set(map, result);
+  return result;
+}
+
+/** Os special que os scripts de entrada usam para decidir o layout e que dá para responder sem o jogo rodando. */
+const LOAD_SPECIALS: Record<string, (state: CampaignState) => number> = {
+  IsNationalPokedexEnabled: (state) => (hasFlag(state, "FLAG_SYS_NATIONAL_DEX") ? 1 : 0),
+};
+
 /**
- * Os setmetatile do ON_LOAD de um mapa em que o jogador não está (a porta do Dotted Hole aberta, o depósito da Rocket
- * destrancado), sem rodar nada: para a viagem enxergar o mapa como ele vai estar ao chegar.
+ * Os blocos de um mapa em que o jogador não está, como ele vai estar ao chegar: o ON_TRANSITION (setmaplayoutindex: o
+ * Dunsparce Tunnel cavado depois da National Dex, as correntezas paradas das Seafoam Islands) e depois o ON_LOAD
+ * (setmetatile: a porta do Dotted Hole aberta, o depósito da Rocket destrancado), com os flags e vars do jogador, numa
+ * cópia: nada volta para o save. Um special que só o jogo responde (ValidateEReaderTrainer) não bate com nenhum valor.
  */
 export function loadTiles(world: World, state: CampaignState, map: WorldMap): TileOverrides | undefined {
-  const label = mapScript(world, map, "MAP_SCRIPT_ON_LOAD");
-  if (!label) return undefined;
-  const host = { world, state: { ...state, vars: { ...state.vars } } } as unknown as ScriptHost;
+  const labels = [mapScript(world, map, "MAP_SCRIPT_ON_TRANSITION"), mapScript(world, map, "MAP_SCRIPT_ON_LOAD")].filter((label): label is string => Boolean(label));
+  if (!labels.length || !changesTiles(world, map, labels)) return undefined;
+  // ao entrar no mapa os FLAG_TEMP_* e VAR_TEMP_* zeram (resetMapData)
+  const flags = state.flags.filter((flag) => !/^FLAG_TEMP_/.test(flag));
+  const vars = Object.fromEntries(Object.entries(state.vars).filter(([name]) => !/^VAR_TEMP_/.test(name)));
+  const host = { world, state: { ...state, map: map.id, flags, vars }, speciesDex: () => undefined } as unknown as ScriptHost;
   const tiles: TileOverrides = {};
   const compare = (op: string, a: number | string, b: number | string) =>
     op === "eq" ? a === b : op === "ne" ? a !== b : typeof a === "number" && typeof b === "number" && (op === "lt" ? a < b : op === "le" ? a <= b : op === "gt" ? a > b : a >= b);
@@ -2722,8 +2749,13 @@ export function loadTiles(world: World, state: CampaignState, map: WorldMap): Ti
       if (op === "end") return true;
       if (op === "return") return false;
       if (op === "setmetatile") tiles[Number(value(host, args[0])) + "," + Number(value(host, args[1]))] = { metatile: args[2]!, collision: Number(value(host, args[3] ?? "0")) || 0 };
+      else if (op === "setmaplayoutindex") for (const change of map.layouts?.[args[0]!] ?? []) tiles[change.x + "," + change.y] = { metatile: change.metatile, collision: change.collision };
       else if (op === "setvar") host.state.vars[args[0]!] = value(host, args[1]);
       else if (op === "addvar") host.state.vars[args[0]!] = Number(getVar(host.state, args[0]!)) + Number(value(host, args[1]));
+      else if (op === "copyvar") host.state.vars[args[0]!] = getVar(host.state, args[1]!);
+      else if (op === "setflag" || op === "clearflag") setFlag(host.state, args[0]!, op === "setflag");
+      else if (op === "specialvar") host.state.vars[args[0]!] = LOAD_SPECIALS[args[1]!]?.(host.state) ?? "?";
+      else if (op === "special") host.state.vars.VAR_RESULT = LOAD_SPECIALS[args[0]!]?.(host.state) ?? "?";
       else if (op === "call" || op === "goto") {
         if (run(args[0]!, depth + 1) || op === "goto") return true;
       } else {
@@ -2740,7 +2772,7 @@ export function loadTiles(world: World, state: CampaignState, map: WorldMap): Ti
     }
     return false;
   };
-  run(label, 0);
+  for (const label of labels) run(label, 0);
   return Object.keys(tiles).length ? tiles : undefined;
 }
 
