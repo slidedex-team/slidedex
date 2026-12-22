@@ -10,6 +10,7 @@ import { seasonKey } from "../../modules/season/rules.js";
 import { COLORS, errorNotice, separator, text, v2, type V2Payload } from "../../modules/ui/v2.js";
 import { addHeading, withTabs } from "../../modules/ui/hub.js";
 import { sightingIn, sightingLine } from "../../modules/sighting/service.js";
+import { raidIn, raidLine } from "../../modules/raid/service.js";
 import { guildNames } from "./ranking.js";
 
 const ts = (ms: number, style: string) => "<t:" + Math.floor(ms / 1000) + ":" + style + ">";
@@ -63,6 +64,7 @@ export async function guideCard(container: Container, guild: Guild | null, userI
   ).slice(0, 3);
 
   const sighting = sightingIn(guild?.id, now);
+  const raid = raidIn(guild?.id, now);
   const card = addHeading(new ContainerBuilder().setAccentColor(COLORS.brand), "🧭 O que fazer agora", intro ?? "Jogue com `" + prefix + "jogar`; o botão Ajuda do jogo tem dicas de onde você está.")
     .addTextDisplayComponents(text("### " + step.title, step.text))
     .addSeparatorComponents(separator())
@@ -71,6 +73,7 @@ export async function guideCard(container: Container, guild: Guild | null, userI
         "### Hoje",
         eventLine,
         ...(sighting ? [sightingLine(container, sighting) + ". Vá até lá no `" + prefix + "jogar` para enfrentar."] : []),
+        ...(raid ? [raidLine(container, raid, now) + ". Vá até lá no `" + prefix + "jogar` e use **Entrar na raid**."] : []),
         missionLine,
         seasonLine,
       ),

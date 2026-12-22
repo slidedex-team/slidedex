@@ -14,6 +14,7 @@ import {
   MIN_STAT_STAGE,
   opposite,
   partnerOf,
+  raidOf,
   sideOf,
   type AnyBattleState,
   type BattleState,
@@ -244,7 +245,20 @@ export class BattleCore {
       cause,
       ...(extra.quiet ? { quiet: true as const } : {}),
     });
+    if (side === "foe") this.breakRaidBar(dealt, hp, mon.maxHp);
     return dealt;
+  }
+
+  /** Raid (SlideDex): soma o que o jogador tirou e, com a barra vazia, põe a próxima no lugar (o chefe só desmaia na última). */
+  private breakRaidBar(dealt: number, hp: number, maxHp: number): void {
+    const raid = raidOf(this.state);
+    if (!raid) return;
+    raid.dealt += dealt;
+    if (hp > 0 || raid.bars === 0) return;
+    raid.bars--;
+    this.setHp("foe", maxHp);
+    this.emit({ type: "heal", side: "foe", amount: maxHp, hp: maxHp, maxHp, cause: "raid", quiet: true });
+    this.message(raid.bars ? "raid-bar-broken" : "raid-last-bar", { side: "foe", bars: raid.bars + 1 });
   }
 
   heal(side: BattlerId, amount: number, cause: string, quiet = false): number {

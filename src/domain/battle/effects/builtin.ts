@@ -1,6 +1,6 @@
 import { hasType } from "../combatant.js";
 import type { MoveContext } from "../move.js";
-import { sideOf } from "../state.js";
+import { raidOf, sideOf } from "../state.js";
 import type { BattleStat } from "../types.js";
 import {
   fixedDamageScript,
@@ -362,7 +362,8 @@ const flinchMinimizeHit: EffectHandler = (ctx) => {
 };
 
 const teleport: EffectHandler = (ctx) => {
-  if (ctx.core.isTrainer) return ctx.fail();
+  // na raid ninguém encerra a batalha com Teleport: o chefe não sai, e o jogador sai pelo Fugir
+  if (ctx.core.isTrainer || raidOf(ctx.core.state)) return ctx.fail();
   const check = ctx.core.escapeCheck(ctx.attacker);
   if (check.result === "forbidden") return ctx.fail();
   if (check.result === "failure") {

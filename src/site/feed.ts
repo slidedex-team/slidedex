@@ -102,7 +102,7 @@ export function parseSightings(body: unknown): SiteSighting[] {
     const id = short(e.id, 30);
     const fim = typeof e.fim === "number" && Number.isFinite(e.fim) ? e.fim : undefined;
     if (!guild || !especie || !mapa || !lugar || !id || !fim) return [];
-    return [{ id, guildId: guild, especie, nivel: Math.max(1, Math.min(100, Number(e.nivel) || 1)), ...(e.shiny ? { shiny: true } : {}), lugar, mapa, hp: Math.max(0, Math.min(100, Math.round(Number(e.hp) || 0))), fim, ...(e.batalhando ? { batalhando: true } : {}) }];
+    return [{ id, guildId: guild, especie, nivel: Math.max(1, Math.min(100, Number(e.nivel) || 1)), ...(e.shiny ? { shiny: true } : {}), lugar, mapa, hp: Math.max(0, Math.min(100, Math.round(Number(e.hp) || 0))), fim, ...(e.batalhando ? { batalhando: true } : {}), ...(e.raid ? { raid: true, inicio: typeof e.inicio === "number" && Number.isFinite(e.inicio) ? e.inicio : 0, treinadores: Math.max(0, Math.min(99, Math.trunc(Number(e.treinadores) || 0))) } : {}) }];
   });
 }
 
@@ -181,7 +181,7 @@ export function parseFeedEvents(body: unknown): SiteFeedEvent[] {
         const fim = typeof e.fim === "number" && Number.isFinite(e.fim) ? e.fim : undefined;
         const who = userId(e.userId);
         if (!guild || !estado || !especie || !lugar || !mapa || !fim) return [];
-        return [{ at, tipo: "aparicao", guildId: guild, estado, especie, nivel: Math.max(1, Math.min(100, Number(e.nivel) || 1)), lugar, mapa, fim, ...(who ? { userId: who } : {}), ...(e.shiny ? { shiny: true } : {}) }];
+        return [{ at, tipo: "aparicao", guildId: guild, estado, especie, nivel: Math.max(1, Math.min(100, Number(e.nivel) || 1)), lugar, mapa, fim, ...(who ? { userId: who } : {}), ...(e.shiny ? { shiny: true } : {}), ...(e.raid ? { raid: true } : {}), ...(e.raid && typeof e.inicio === "number" && Number.isFinite(e.inicio) ? { inicio: e.inicio } : {}) }];
       }
       case "torneio": {
         const guild = guildId(e.guildId);
@@ -375,7 +375,28 @@ export function feedEntry(catalog: Catalog, record: FeedRecord, name: (userId: s
       const until = new Date(record.fim).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
       const label = (record.shiny ? "✨ " : "") + monName(record.especie);
       const imagem = { pokemon: slug(record.especie) };
-      const marca = { nome: label + " Nv. " + record.nivel + " em " + record.lugar, emoji: "🌟", fim: record.fim, mapa: record.mapa };
+      const marca = { nome: label + " Nv. " + record.nivel + " em " + record.lugar, emoji: record.raid ? "🔥" : "🌟", fim: record.fim, mapa: record.mapa };
+      if (record.raid) {
+        const opens = record.inicio ? new Date(record.inicio).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }) : undefined;
+        if (record.estado === "apareceu")
+          return {
+            ...base,
+            grupo: "batalha",
+            texto: html`Uma raid de ${monLink(record.especie)} Nv. ${record.nivel} ${opens ? "começa às " + opens : "começou"} em ${placeLink(record.lugar)}`.value,
+            detalhe: "Raid até " + until,
+            imagem,
+            evento: { ...marca, nome: "Raid de " + marca.nome, aviso: "🔥 Raid de " + label + " Nv. " + record.nivel + " em " + record.lugar + (opens ? ", às " + opens : "") + "! Vá até lá no jogo para entrar." },
+          };
+        if (record.estado === "foi-embora") return { ...base, grupo: "outro", texto: html`O ${monLink(record.especie)} da raid foi embora de ${placeLink(record.lugar)}`.value, detalhe: "Raid", imagem };
+        return {
+          ...base,
+          grupo: "batalha",
+          texto: html`${record.userId ? who(record.userId, true) : html`Um treinador`} deu o último golpe no ${monLink(record.especie)} da raid em ${placeLink(record.lugar)}`.value,
+          detalhe: "Raid",
+          imagem,
+          evento: { nome: marca.nome, emoji: marca.emoji, fim: record.fim, aviso: "🎉 O " + label + " da raid foi derrotado!" },
+        };
+      }
       if (record.estado === "apareceu")
         return {
           ...base,

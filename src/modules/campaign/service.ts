@@ -88,6 +88,9 @@ import { isLinkRoom, linkedWith, linkModeOf, MODE_LABELS } from "./cableClub.js"
 import { avatarOf, faceToward, freeSpot, isPresent, MEET_KEY, MEET_NEED_TWO_MONS, meetDestination, meetGreeting, meetProblem, meetWindow, NO_MEET_MAPS, PLAYER_OBJECT, playerSpot, travelerSpot, type PlayerSpot } from "./meet.js";
 import { sightingIn, sightingLine, sightingName } from "../sighting/service.js";
 import { hpPercent, sightingBusy, type Sighting } from "../sighting/rules.js";
+import { raidClaims, raidIn, raidLine, raidName } from "../raid/service.js";
+import { hpBar } from "../emojis/hpBarEmojis.js";
+import { RAID_ROOM, raidCrowd, raidPercent, raidPool, type Raid, type RaidClaim } from "../raid/rules.js";
 import { clip } from "../../shared/text.js";
 
 export { highlightNames };
@@ -1308,7 +1311,8 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const image = buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : selling ? await sellImage(session, trainer.money, options.mart) : pause?.kind === "party" ? await partyPickImage(session, options.party ?? 0, pause.purpose === "half") : pause?.kind === "tutor" ? (pause.pokemonId === undefined ? await tutorPartyImage(session, pause.move, options.party ?? 0) : await forgetMoveImage(session, pause.pokemonId, options.move ?? 0)) : pause?.kind === "forget-move" ? await forgetMoveImage(session, pause.pokemonId, options.move ?? 0) : pause?.kind === "pc" ? await pcScreenImage(session, options.pc ?? {}) : pause?.kind === "slots" ? await slotImage(session, pause) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes), false, pause?.kind === "choice" ? choiceWindow(pause, options.choice) : undefined);
   const event = currentEvent();
   const sighting = sightingIn(session.guild?.id);
-  card.addTextDisplayComponents(text(header, event ? "-# " + eventTitle(container, event) + " até <t:" + Math.floor(event.end / 1000) + ":t>: " + describeEvent(container, event) : null, sighting && sighting.map !== state.map ? "-# " + sightingLine(container, sighting) + "." : null));
+  const raid = raidIn(session.guild?.id);
+  card.addTextDisplayComponents(text(header, event ? "-# " + eventTitle(container, event) + " até <t:" + Math.floor(event.end / 1000) + ":t>: " + describeEvent(container, event) : null, sighting && sighting.map !== state.map ? "-# " + sightingLine(container, sighting) + "." : null, raid && raid.map !== state.map ? "-# " + raidLine(container, raid) + "." : null));
   if (image) {
     card.addMediaGalleryComponents(gallery({ url: image.url, description: buying ? "Poké Mart" : pause?.kind === "party" || (pause?.kind === "tutor" && pause.pokemonId === undefined) ? "Equipe" : pause?.kind === "tutor" ? "Golpes" : pause?.kind === "forget-move" ? "Golpes" : pause?.kind === "pc" ? "PC" : pause?.kind === "slots" ? "Slot machine" : mapLabel(state.map) }));
     files.push(image.file);
@@ -1416,6 +1420,9 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     card.addActionRowComponents(row(button(userId, "Sim", ["pass"], ButtonStyle.Primary, resolveEmoji(container, through?.destination.emoji ?? "🚪", "🚪")), button(userId, "Não", ["nopass"])));
   }
   if (sighting && sighting.map === state.map && !state.journey) sightingControls(session, card, sighting);
+  if (raid && raid.map === state.map && !state.journey) raidControls(session, card, raid);
+  const [claim] = state.journey ? [] : raidClaims(userId);
+  if (claim) raidClaimControls(session, card, claim);
   if (state.journey && state.journey.until === undefined) await journeyPanel(session, card);
   mapControls(session, card, routes);
   // as viagens começam só pelo site: o botão abre o mapa (Viajar até aqui)
@@ -1424,6 +1431,32 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const notes = await fieldNotes(session);
   if (notes.length) card.addSeparatorComponents(separator()).addTextDisplayComponents(text(...notes.map((note) => "-# " + note)));
   return v2(card, files);
+}
+
+/** O chefe da raid está neste lugar: o HP de todas as barras, quem está batalhando e o botão de entrar. */
+function raidControls(session: Session, card: ContainerBuilder, raid: Raid): void {
+  const { container, userId, state } = session;
+  const now = Date.now();
+  const waiting = now < raid.start;
+  const crowd = raidCrowd(raid, now, userId);
+  const start = Math.floor(raid.start / 1000);
+  card.addTextDisplayComponents(
+    text(
+      "🔥 **Raid de " + raidName(container, raid) + " Nv. " + raid.pokemon.level + "** " + (waiting ? "começa aqui <t:" + start + ":R>." : "aqui, até <t:" + Math.floor(raid.end / 1000) + ":t>."),
+      waiting ? null : hpBar(container.emojis, raidPool(raid), raid.maxBars * raid.maxHp) + " " + raidPercent(raid) + "%" + (crowd ? " · " + crowd + (crowd === 1 ? " treinador" : " treinadores") + " na batalha" : ""),
+      "-# Todo mundo batalha ao mesmo tempo contra ele (até " + RAID_ROOM + "). Só dá EXP, e não dá para capturar.",
+    ),
+  );
+  // o botão fica ligado antes da hora: quem clica vê quanto falta, sem ter que abrir a tela de novo quando ela começa
+  card.addActionRowComponents(row(button(userId, "Entrar na raid", ["raid"], ButtonStyle.Danger, "🔥").setDisabled(crowd >= RAID_ROOM || Boolean(state.script))));
+}
+
+/** A EXP de uma raid em que o jogador ajudou e já tinha saído quando o chefe caiu. */
+function raidClaimControls(session: Session, card: ContainerBuilder, claim: RaidClaim): void {
+  const { container, userId } = session;
+  const name = monMention(container, claim.pokemon.species, container.gameData.species(claim.pokemon.species)?.displayName ?? "Pokémon");
+  card.addTextDisplayComponents(text("🎁 O " + name + " da raid foi derrotado depois que você saiu! A EXP de quem lutou espera por você até <t:" + Math.floor(claim.until / 1000) + ":d>."));
+  card.addActionRowComponents(row(button(userId, "Receber a EXP da raid", ["raidxp", claim.raidId], ButtonStyle.Success, "🎁")));
 }
 
 /** O Pokémon do servidor está neste lugar: o HP de agora e o botão de enfrentar (uma batalha por vez). */

@@ -8,6 +8,7 @@ import { requireMove, STRUGGLE, type BattleDataSource } from "./data.js";
 import { awardExperience } from "./experience.js";
 import { itemHasEffect, itemKind, itemNeedsMove, throwBall, useItemEffect, usePokeFlute } from "./items.js";
 import { randomSeed } from "./rng.js";
+import type { RaidFoe, RaidState } from "./raid.js";
 import {
   freshSide,
   freshVolatile,
@@ -81,6 +82,69 @@ export class WildBattle {
 
   get outcome(): BattleOutcome | null {
     return this.state.outcome;
+  }
+
+  /** Raid do servidor: o id e o HP que este jogador já tirou. */
+  get raid(): Readonly<RaidState> | undefined {
+    return this.state.raid;
+  }
+
+  /** Quem deste jogador já entrou em campo (índices da equipe). */
+  get participants(): readonly number[] {
+    return this.state.participants;
+  }
+
+  /** Como o chefe da raid ficou nesta batalha. */
+  raidFoe(): RaidFoe {
+    const { wild, raid, sleepTurns } = this.state;
+    return { hp: currentHp(this.data, wild), bars: raid?.bars ?? 0, status: wild.status, sleepTurns: wild.status === "sleep" ? sleepTurns.foe : 0 };
+  }
+
+  /** Antes de cada turno da raid: o HP, as barras e o status do chefe como as batalhas dos outros deixaram. */
+  syncRaid(foe: RaidFoe, dealt: number): void {
+    const state = this.state;
+    if (!state.raid || state.outcome) return;
+    state.raid.bars = foe.bars;
+    state.raid.dealt = dealt;
+    state.wild.hp = foe.hp;
+    if (state.wild.status !== foe.status) state.volatile.foe.toxicCounter = 0;
+    state.wild.status = foe.status;
+    state.wild.sleepTurns = foe.sleepTurns || null;
+    state.sleepTurns.foe = foe.sleepTurns;
+    delete state.volatile.foe.partySleepTurns;
+  }
+
+  /** O chefe caiu na batalha de outro jogador: esta acaba agora, e quem tirou HP dele ganha a EXP. */
+  concludeRaid(dealt: number): TurnResult {
+    const core = this.core();
+    const state = this.state;
+    if (!state.raid || state.outcome) return this.result(core);
+    state.raid.bars = 0;
+    state.raid.dealt = dealt;
+    state.wild.hp = 0;
+    core.message("raid-foe-defeated", { side: "foe" });
+    core.checkFaint("foe");
+    if (dealt > 0) awardExperience(core);
+    else core.message("raid-no-share", { side: "foe" });
+    this.finish({ type: "foe-fainted" });
+    return this.result(core);
+  }
+
+  /** O tempo da raid acabou: o chefe vai embora sem dar nada. */
+  endRaid(): TurnResult {
+    const core = this.core();
+    if (!this.state.raid || this.state.outcome) return this.result(core);
+    core.message("raid-foe-left", { side: "foe" });
+    this.finish({ type: "foe-fled" });
+    return this.result(core);
+  }
+
+  /** A EXP de quem ajudou e já tinha saído da batalha quando o chefe caiu: vai para quem lutou e está na equipe. */
+  static raidReward(data: BattleDataSource, input: WildBattleInput & { raid: RaidState }, participants: number[]): WildBattleStart {
+    const battle = new WildBattle(data, createState(data, input));
+    battle.state.started = true;
+    battle.state.participants = [...participants];
+    return { battle, result: battle.concludeRaid(input.raid.dealt) };
   }
 
   submit(action: BattleAction): TurnResult {
@@ -375,6 +439,11 @@ export class WildBattle {
       return null;
     }
     // BattleUseFunc_PokeBallEtc (item_use.c:739): equipe e PC cheios, a bola fica na mochila (gText_BoxFull)
+    // o chefe da raid não pode ser capturado: a bola nem sai da mochila
+    if (kind === "ball" && state.raid) {
+      core.message("raid-no-catch");
+      return null;
+    }
     if (kind === "ball" && state.boxFull) {
       core.message("box-full");
       return null;
@@ -479,6 +548,11 @@ export class WildBattle {
       this.finishDecidedTurn(core);
       if (!this.anyAlive()) {
         this.finish({ type: "blackout" });
+        return true;
+      }
+      // a raid só dá EXP: nem o dinheiro do Pay Day nem os itens do Pickup
+      if (state.raid) {
+        this.finish({ type: "foe-fainted" });
         return true;
       }
       const { money } = battleWonRewards(core);
@@ -717,6 +791,7 @@ function createState(data: BattleDataSource, input: WildBattleInput): BattleStat
     ...(input.boxFull ? { boxFull: true as const } : {}),
     ...(input.roamer ? { roamer: true as const } : {}),
     ...(input.sighting ? { sighting: input.sighting } : {}),
+    ...(input.raid ? { raid: { ...input.raid } } : {}),
     party,
     active,
     wild,

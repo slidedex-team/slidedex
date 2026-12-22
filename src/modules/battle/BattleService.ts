@@ -43,6 +43,8 @@ import { battleLines, formatBattleLog, withTrainerEmojis, type TextContext } fro
 import { monMention, withMonEmojis } from "../pokemon/monEmoji.js";
 import { helpOpenButton } from "../help/index.js";
 import { settleSightingBattle } from "../sighting/service.js";
+import { claimOf, dropClaim, leaveRaid, liveRaid, markRaidPaid, noteRaidTurn, persistRaid, raidBattleLine, raidById, raidChanged, raidNews, raidsReady, syncRaidBattle, writeRaid } from "../raid/service.js";
+import type { Raid, RaidClaim } from "../raid/rules.js";
 
 export const BATTLE_IDLE_MS = 30 * 60_000;
 const LOG_LIMIT = 14;
@@ -418,6 +420,8 @@ function assembleBattleCard(
       .addSeparatorComponents(separator({ divider: false }))
       .addTextDisplayComponents(text(view.safari ? `🎯 Safari Balls: **${view.safari.balls}**` : battlerBlock(container, view.player, true)));
   }
+  const raidLine = view.raid ? raidBattleLine(view.raid.id, view.raid.bars) : undefined;
+  if (raidLine) card.addTextDisplayComponents(text(raidLine));
   card.addSeparatorComponents(separator());
   const targetMove = menu.kind === "target" ? view.player.moves[menu.moveIndex]?.move : undefined;
   const stopLearning = view.awaiting === "move-learn" && menu.kind === "stop-learn" ? view.pendingMoveLearn?.move : undefined;
@@ -493,10 +497,16 @@ function roamerFoe(state: string): { foe?: { hp: number; status: PokemonInstance
   return parsed.roamer && parsed.wild ? { foe: { hp: parsed.wild.hp ?? 0, status: parsed.wild.status, sleepTurns: parsed.wild.sleepTurns ?? null } } : {};
 }
 
-async function finalize(container: Container, row: BattleRow, outcome: BattleOutcome, party: PokemonInstance[], consumed: Record<string, number>, log: string[], safari?: { balls: number }, finalState = row.state): Promise<string[]> {
+async function finalize(container: Container, row: BattleRow, outcome: BattleOutcome, party: PokemonInstance[], consumed: Record<string, number>, log: string[], safari?: { balls: number }, finalState = row.state, together?: () => Promise<void>): Promise<string[]> {
   // a equipe, a mochila, a captura, o dinheiro, o fim da batalha e o recado para o jogo valem juntos: se o bot cai no
   // meio, a batalha continua de onde estava e nada foi gasto nem capturado duas vezes
-  const extra = await atomic(container, () => settleWild(container, row, outcome, party, consumed, safari, finalState));
+  const extra = await atomic(container, async () => {
+    const lines = await settleWild(container, row, outcome, party, consumed, safari, finalState);
+    await together?.();
+    return lines;
+  });
+  // a raid só dá EXP: não conta para as missões nem para a atividade do servidor
+  if (raidOfState(finalState)) return [...log, ...extra];
   if (outcome.type === "caught") container.activity?.({ kind: "caught", userId: row.userId, pokemon: outcome.pokemon });
   // missões e conquistas: capturar e derrotar selvagens
   if (outcome.type === "caught") extra.push(...((await container.progress?.({ kind: "caught", userId: row.userId, species: outcome.pokemon.species, types: container.gameData.species(outcome.pokemon.species)?.types ?? [], ...(outcome.pokemon.shiny ? { shiny: true } : {}), ...(isOutbreakSpecies(container, outcome.pokemon.species) ? { outbreak: true } : {}) })) ?? []));
@@ -544,7 +554,8 @@ async function settleWild(container: Container, row: BattleRow, outcome: BattleO
     const trainer = await container.trainers.find(row.userId);
     const money = trainer?.money ?? 0;
     const badges = ((await container.campaigns?.badges(row.userId)) ?? []).filter(Boolean).length;
-    const loss = whiteOutLoss(versionGroupOf(row.state), money, party, badges);
+    // perder para o chefe da raid não custa dinheiro (como na batalha entre jogadores e na Trainer Tower)
+    const loss = raidOfState(row.state) ? 0 : whiteOutLoss(versionGroupOf(row.state), money, party, badges);
     if (loss > 0) await container.trainers.spend(row.userId, loss);
     await container.game.healParty(row.userId);
     // FRLG (sText_PlayerPanicked): entrou em pânico, perdeu o dinheiro e apagou; o Emerald corre para o Centro Pokémon
@@ -559,15 +570,115 @@ async function settleWild(container: Container, row: BattleRow, outcome: BattleO
   return extra;
 }
 
+/** O id da raid desta batalha selvagem. */
+function raidOfState(state: string): string | undefined {
+  return (JSON.parse(state) as { raid?: { id: string } }).raid?.id;
+}
+
+/** A mesma coisa, só enquanto a batalha não acabou. */
+function raidUnderway(row: BattleRow): string | undefined {
+  const state = JSON.parse(row.state) as { raid?: { id: string }; outcome?: unknown };
+  return state.outcome ? undefined : state.raid?.id;
+}
+
+/** Os ids dos Pokémon que já entraram em campo nesta batalha. */
+function foughtIds(row: BattleRow, battle: WildBattle): number[] {
+  return battle.participants.flatMap((index) => row.partyIds[index] ?? []);
+}
+
+/** A raid acabou enquanto esta batalha estava aberta (outro jogador derrotou o chefe, ou o tempo passou): encerra ela. */
+export async function closeIfRaidOver(container: Container, row: BattleRow): Promise<V2Payload | undefined> {
+  const id = raidUnderway(row);
+  if (!id) return undefined;
+  await raidsReady(container);
+  return liveRaid(id) ? undefined : closeRaidBattle(container, row, id);
+}
+
+async function closeRaidBattle(container: Container, row: BattleRow, id: string): Promise<V2Payload> {
+  const { userId } = row;
+  const raid = raidById(id);
+  const battle = WildBattle.restore(container.gameData, row.state);
+  const before = battle.view();
+  const result = raid?.state === "defeated" ? battle.concludeRaid(raid.fighters[userId]?.damage ?? battle.raid?.dealt ?? 0) : battle.endRaid();
+  const undo = raid && markRaidPaid(raid, userId);
+  const log = battleLines(container, result.events, context(before));
+  const state = battle.serialize();
+  const together = async () => {
+    const claim = claimOf(id, userId);
+    if (claim) await dropClaim(container, claim);
+    if (raid) await writeRaid(container, raid);
+  };
+  const options = { ...(await cardOptions(container, userId, state, result.view)), turn: { before: row.state, events: result.events } };
+  try {
+    if (result.outcome && result.view.awaiting === "finished") return await battleCard(container, userId, result.view, await finalize(container, row, result.outcome, result.party, result.consumedItems, log, undefined, state, together), options);
+    await atomic(container, async () => {
+      await container.battles.save({ ...row, state, log, updatedAt: new Date() });
+      await together();
+    });
+  } catch (error) {
+    undo?.();
+    throw error;
+  }
+  return battleCard(container, userId, result.view, log, options);
+}
+
+/**
+ * A EXP guardada de uma raid: quem lutou e está na equipe recebe agora, com os níveis, os golpes novos e as evoluções de
+ * uma batalha normal. A EXP some do banco na mesma gravação que a paga.
+ */
+export async function startRaidReward(container: Container, userId: string, claim: RaidClaim, place: { guildId: string; channelId: string; field: { environment: BattleEnvironment; background: string }; location: string }): Promise<{ error: string } | { payload: V2Payload }> {
+  const party = (await container.game.party(userId)).filter((member) => !member.data.isEgg);
+  const fought = party.flatMap((member, index) => (claim.party.includes(member.id) ? [index] : []));
+  if (!fought.length) return { error: "Ponha na equipe um dos Pokémon que lutaram na raid para ele receber a EXP." };
+  const able = fought.filter((index) => (party[index]!.data.hp ?? 1) > 0);
+  if (!able.length) return { error: "Quem lutou na raid está desmaiado, e Pokémon desmaiado não ganha EXP. Cure a equipe antes de receber." };
+  const trainer = (await container.trainers.find(userId))!;
+  const { battle, result } = WildBattle.raidReward(
+    container.gameData,
+    {
+      party: party.map((member) => member.data),
+      activeIndex: able[0]!,
+      wild: claim.pokemon,
+      bag: {},
+      versionGroup: "firered-leafgreen",
+      environment: place.field.environment,
+      alreadyCaught: () => false,
+      playerOtId: container.game.otId(trainer),
+      expBonus: claim.bonus,
+      location: place.location,
+      raid: { id: claim.raidId, bars: 0, dealt: claim.dealt },
+    },
+    fought,
+  );
+  const log = battleLines(container, result.events, context(result.view));
+  const state = JSON.stringify({ ...JSON.parse(battle.serialize()), background: place.field.background });
+  const row: BattleRow = { userId, guildId: place.guildId, channelId: place.channelId, messageId: null, partyIds: party.map((member) => member.id), state, log, updatedAt: new Date() };
+  const options = await cardOptions(container, userId, state, result.view);
+  const together = () => dropClaim(container, claim);
+  if (result.outcome && result.view.awaiting === "finished") return { payload: await battleCard(container, userId, result.view, await finalize(container, row, result.outcome, result.party, {}, log, undefined, state, together), options) };
+  await atomic(container, async () => {
+    await container.battles.save(row);
+    await together();
+  });
+  return { payload: await battleCard(container, userId, result.view, log, options) };
+}
+
 export async function expireIfIdle(container: Container, userId: string, now = Date.now()): Promise<boolean> {
   const row = await container.battles.get(userId);
-  if (!row || now - row.updatedAt.getTime() < BATTLE_IDLE_MS) return false;
+  if (!row) return false;
+  // a raid acabou com esta batalha aberta: ela se encerra com a EXP, sem esperar ficar parada
+  if (await closeIfRaidOver(container, row)) return !(await container.battles.get(userId));
+  if (now - row.updatedAt.getTime() < BATTLE_IDLE_MS) return false;
   if (isNpcState(row.state)) {
     await npcAction(container, row, { kind: "forfeit" });
     return true;
   }
   const state = JSON.parse(row.state) as { party: PokemonInstance[]; consumed: Record<string, number>; safari?: { balls: number } };
-  await finalize(container, row, { type: "fled" }, state.party, state.consumed ?? {}, [], state.safari);
+  const raidId = raidUnderway(row);
+  const raid = raidId ? liveRaid(raidId) : undefined;
+  if (raid) leaveRaid(raid, userId, foughtIds(row, WildBattle.restore(container.gameData, row.state)));
+  await finalize(container, row, { type: "fled" }, state.party, state.consumed ?? {}, [], state.safari, row.state, raid && (() => writeRaid(container, raid)));
+  if (raid) raidChanged(raid);
   return true;
 }
 
@@ -578,7 +689,7 @@ export async function inBattle(container: Container, userId: string): Promise<bo
 
 export const IN_BATTLE_MESSAGE = "Você está numa batalha agora. Termine ela primeiro (`batalha` mostra de novo).";
 
-export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string, options: { ghost?: Ghost; safari?: { balls: number }; seed?: number; roamer?: boolean; /** BATTLE_TYPE_LEGENDARY (StartLegendaryBattle) */ legendary?: boolean; sighting?: string; /** o terreno (efeitos) e o fundo da cena de onde a batalha começou; sem ele, mato */ field?: { environment: BattleEnvironment; background: string }; /** GetCurrentRegionMapSectionId: o lugar da batalha (amizade) */ location?: string } = {}): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
+export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string, options: { ghost?: Ghost; safari?: { balls: number }; seed?: number; roamer?: boolean; /** BATTLE_TYPE_LEGENDARY (StartLegendaryBattle) */ legendary?: boolean; sighting?: string; /** a raid do servidor, com as barras de agora e o HP que ele já tirou */ raid?: { id: string; bars: number; dealt: number }; /** o terreno (efeitos) e o fundo da cena de onde a batalha começou; sem ele, mato */ field?: { environment: BattleEnvironment; background: string }; /** GetCurrentRegionMapSectionId: o lugar da batalha (amizade) */ location?: string } = {}): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
   // ovos não entram na batalha
   const party = (await container.game.party(userId)).filter((member) => !member.data.isEgg);
   if (!party.length) return { error: "Você não tem Pokémon na equipe." };
@@ -601,6 +712,7 @@ export async function startBattle(container: Container, userId: string, spawn: A
     ...(options.seed !== undefined ? { seed: options.seed } : {}),
     ...(options.roamer ? { roamer: true } : {}),
     ...(options.sighting ? { sighting: options.sighting } : {}),
+    ...(options.raid ? { raid: options.raid } : {}),
     ...(options.location ? { location: options.location } : {}),
   });
   const log = battleLines(container, result.events, context(result.view));
@@ -617,7 +729,7 @@ export async function startBattle(container: Container, userId: string, spawn: A
   };
   await container.battles.save(row);
   const wild = (JSON.parse(row.state) as { wild?: PokemonInstance }).wild;
-  if (wild && !options.ghost && isRareWild(wild)) container.activity?.({ kind: "rare-wild", userId, pokemon: wild });
+  if (wild && !options.ghost && !options.raid && isRareWild(wild)) container.activity?.({ kind: "rare-wild", userId, pokemon: wild });
   // abertura animada: a healthbox do selvagem entra e o jogador joga a bola do primeiro Pokémon
   const back = playerBack(spawn.versionGroup, trainer.gender === "female");
   const turn = { before: row.state, events: result.events, intro: { back } };
@@ -639,6 +751,8 @@ export type BattleCommand =
 export async function battleMenu(container: Container, userId: string, menu: BattleMenu): Promise<V2Payload | undefined> {
   const row = await container.battles.get(userId);
   if (!row) return undefined;
+  const closed = await closeIfRaidOver(container, row);
+  if (closed) return closed;
   const { view, npc } = currentBattleView(container, row);
   return battleCard(container, userId, view, row.log, { ...(await cardOptions(container, userId, row.state, view, npc)), menu });
 }
@@ -649,7 +763,10 @@ export function currentBattleView(container: Container, row: BattleRow): { view:
     const { view, info } = npcBattleView(restoreNpc(container, row.state), row.state);
     return { view, npc: info };
   }
-  return { view: WildBattle.restore(container.gameData, row.state).view() };
+  const battle = WildBattle.restore(container.gameData, row.state);
+  const raid = battle.raid && !battle.outcome ? liveRaid(battle.raid.id) : undefined;
+  if (raid) syncRaidBattle(raid, row.userId, battle);
+  return { view: battle.view() };
 }
 
 /** Tira a abertura (treinador e Poké Balls) e mostra o campo. */
@@ -819,7 +936,14 @@ export async function battleAction(container: Container, userId: string, command
   if (!row) return undefined;
   if (isNpcState(row.state)) return npcBattleAction(container, row, command);
   if (command.kind === "noshift" || command.kind === "target" || command.kind === "undo") return undefined;
+  const closed = await closeIfRaidOver(container, row);
+  if (closed) return closed;
   const battle = WildBattle.restore(container.gameData, row.state);
+  // raid: daqui até noteRaidTurn não pode ter nenhuma espera (o turno de outro jogador entraria no meio)
+  const raid = battle.raid && !battle.outcome ? liveRaid(battle.raid.id) : undefined;
+  const news = raid ? raidNews(raid, userId) : [];
+  if (raid) syncRaidBattle(raid, userId, battle);
+  const opening = raid ? battle.serialize() : row.state;
   const before = battle.view();
   let result: TurnResult;
   try {
@@ -860,15 +984,28 @@ export async function battleAction(container: Container, userId: string, command
     turn.push(...battleLines(container, result.events, context(view)));
     events.push(...result.events);
   }
+  if (raid) noteRaidTurn(raid, userId, battle, result.outcome, foughtIds(row, battle));
   // depois da troca obrigatória ou do golpe novo, só o que aconteceu agora (o turno anterior já foi mostrado)
-  const log = turn.length ? turn : row.log;
-  const played = { turn: { before: row.state, events } };
+  const log = turn.length ? [...news, ...turn] : row.log;
+  const played = { turn: { before: opening, events } };
   if (result.outcome && result.view.awaiting === "finished") {
     const options = await cardOptions(container, userId, battle.serialize(), result.view);
-    const final = await finalize(container, row, result.outcome, result.party, result.consumedItems, log, result.view.safari, battle.serialize());
+    const final = await finalize(container, row, result.outcome, result.party, result.consumedItems, log, result.view.safari, battle.serialize(), raid && (() => writeRaid(container, raid)));
+    if (raid) raidChanged(raid);
     return battleCard(container, userId, result.view, final, { ...options, ...played });
   }
   const state = battle.serialize();
-  const [, options] = await Promise.all([container.battles.save({ ...row, state, log, updatedAt: new Date() }), cardOptions(container, userId, state, result.view)]);
+  const save = () => container.battles.save({ ...row, state, log, updatedAt: new Date() });
+  const options = await cardOptions(container, userId, state, result.view);
+  if (raid?.state === "defeated")
+    await atomic(container, async () => {
+      await save();
+      await writeRaid(container, raid);
+    });
+  else await save();
+  if (raid) {
+    void persistRaid(container, raid);
+    raidChanged(raid);
+  }
   return battleCard(container, userId, result.view, log, { ...options, ...played });
 }

@@ -36,6 +36,8 @@ const ACTION_NAMES: Record<string, string> = {
   "jg.grass": "Procurar no mato",
   "jg.field": "menu do jogo",
   "jg.sight": "Enfrentar aparição",
+  "jg.raid": "Entrar na raid",
+  "jg.raidxp": "Receber a EXP da raid",
   "jg.fight": "Batalhar",
   "jg.after": "Continuar depois da batalha",
 };

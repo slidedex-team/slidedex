@@ -7,7 +7,7 @@ import { Spinner } from "../components/Skeleton.js";
 import { Icon } from "../components/Icon.js";
 import { EmojiText } from "../components/Emoji.js";
 import { PokemonSprite } from "../components/Sprites.js";
-import { useGameEvents, useSightings, whenOf } from "../events.js";
+import { useGameEvents, useSightings, whenOf, type SightingView } from "../events.js";
 import { store } from "../dom.js";
 import { capital, clockAt } from "../format.js";
 import { useTitle } from "../hooks/usePage.js";
@@ -280,8 +280,14 @@ function HpBar({ hp }: { hp: number }) {
   );
 }
 
+/** O que a raid é e como entrar (a dica da linha e do lugar marcado no mapa). */
+function raidText(raid: SightingView): string {
+  const when = (raid.inicio ?? 0) > Date.now() ? "começa às " + clockAt(raid.inicio!) : "HP " + raid.hp + "%, até " + clockAt(raid.fim) + (raid.treinadores ? ", com " + raid.treinadores + (raid.treinadores === 1 ? " treinador" : " treinadores") + " na batalha" : "");
+  return "Raid do servidor: " + when + ". Vá até " + raid.lugar + " no jogo e use o botão Entrar na raid. Todo mundo batalha ao mesmo tempo. Só dá EXP.";
+}
+
 /**
- * O cartão "Agora no mapa", no canto: as aparições dos seus servidores e o evento de agora (ou o próximo). Com mais de
+ * O cartão "Agora no mapa", no canto: as raids e as aparições dos seus servidores e o evento de agora (ou o próximo). Com mais de
  * uma coisa, fica recolhido numa linha (o resumo) e abre a lista por cima, com rolagem, sem cobrir o mapa todo.
  */
 function NowCard() {
@@ -293,7 +299,10 @@ function NowCard() {
   const [open, setOpen] = useState(() => store.get("mapa-agora") === "1" && !window.matchMedia("(max-width:767px)").matches);
   const agora = events?.agora ?? null;
   const place = agora?.lugar?.mapa ?? null;
-  const key = sightings.map((sighting) => sighting.id + ":" + sighting.hp).join(",");
+  // as raids vêm na mesma lista, mas não contam para a missão das aparições
+  const wild = sightings.filter((sighting) => !sighting.raid);
+  const raids = sightings.length - wild.length;
+  const key = sightings.map((sighting) => sighting.id + ":" + sighting.hp + ":" + (sighting.treinadores ?? "")).join(",");
   useEffect(() => {
     setMapMarks("evento", agora && place ? [{ nome: agora.nome, emoji: agora.emoji, mapa: place, efeito: agora.efeito, tom: "evento", ...(agora.especie ? { especie: agora.especie.slug } : {}) }] : []);
     return () => setMapMarks("evento", []);
@@ -301,13 +310,13 @@ function NowCard() {
   useEffect(() => {
     setMapMarks(
       "aparicao",
-      sightings.map((sighting) => ({ nome: (sighting.shiny ? "✨ " : "") + sighting.nome + " Nv. " + sighting.nivel, emoji: "🌟", mapa: sighting.mapa, efeito: "Aparição do servidor: HP " + sighting.hp + "%, até " + clockAt(sighting.fim) + ". Venha até aqui no jogo e use o botão Enfrentar.", tom: "aparicao", especie: sighting.slug, hp: sighting.hp })),
+      sightings.map((sighting) => ({ nome: (sighting.raid ? "Raid: " : "") + (sighting.shiny ? "✨ " : "") + sighting.nome + " Nv. " + sighting.nivel, emoji: sighting.raid ? "🔥" : "🌟", mapa: sighting.mapa, efeito: sighting.raid ? raidText(sighting) : "Aparição do servidor: HP " + sighting.hp + "%, até " + clockAt(sighting.fim) + ". Venha até aqui no jogo e use o botão Enfrentar.", tom: "aparicao", especie: sighting.slug, hp: sighting.hp })),
     );
     return () => setMapMarks("aparicao", []);
   }, [key]);
   // só as missões que o mapa ajuda a cumprir, e que ainda não foram cumpridas: com lugares, o Surto de agora ou as aparições
   const surto = agora?.tipo === "surto" && place ? place : null;
-  const missions = allMissions.filter((mission) => !mission.feita && ((mission.onde === "lugares" && mission.lugares?.length) || (mission.onde === "surto" && surto) || (mission.onde === "aparicoes" && sightings.length)));
+  const missions = allMissions.filter((mission) => !mission.feita && ((mission.onde === "lugares" && mission.lugares?.length) || (mission.onde === "surto" && surto) || (mission.onde === "aparicoes" && wild.length)));
   const missionKey = missions.map((mission) => mission.id + ":" + (mission.lugares?.length ?? 0)).join(",");
   useEffect(() => {
     setMapMarks(
@@ -331,7 +340,7 @@ function NowCard() {
   };
   /** Cada clique leva ao próximo lugar da missão (os já visitados primeiro). */
   const goMission = (mission: MissionView) => {
-    const spots = mission.onde === "surto" && surto ? [surto] : mission.onde === "aparicoes" ? sightings.map((sighting) => sighting.mapa) : (mission.lugares ?? []).map((spot) => spot.mapa);
+    const spots = mission.onde === "surto" && surto ? [surto] : mission.onde === "aparicoes" ? wild.map((sighting) => sighting.mapa) : (mission.lugares ?? []).map((spot) => spot.mapa);
     if (!spots.length) return;
     const index = (turn[mission.id] ?? 0) % spots.length;
     setTurn({ ...turn, [mission.id]: index + 1 });
@@ -345,9 +354,9 @@ function NowCard() {
       mission.onde === "surto"
         ? (agora?.lugar?.nome ?? "Surto")
         : mission.onde === "aparicoes"
-          ? sightings.length === 1
-            ? sightings[0]!.lugar
-            : sightings.length + " lugares"
+          ? wild.length === 1
+            ? wild[0]!.lugar
+            : wild.length + " lugares"
           : spots[0]!.nome + (total > 1 ? " e mais " + (total - 1) : "");
     return (
       <NowRow
@@ -373,13 +382,13 @@ function NowCard() {
     <NowRow
       key={sighting.id}
       art={<PokemonSprite slug={sighting.slug} kind="icon" size={32} lazy={false} />}
-      title={"Aparição do servidor. Vá até " + sighting.lugar + " no jogo e use o botão Enfrentar. Uma batalha por vez." + (sighting.batalhando ? " Agora alguém está batalhando com ele." : "")}
-      name={(sighting.shiny ? "✨ " : "") + sighting.nome + " Nv. " + sighting.nivel}
+      title={sighting.raid ? raidText(sighting) : "Aparição do servidor. Vá até " + sighting.lugar + " no jogo e use o botão Enfrentar. Uma batalha por vez." + (sighting.batalhando ? " Agora alguém está batalhando com ele." : "")}
+      name={(sighting.raid ? "Raid: " : "") + (sighting.shiny ? "✨ " : "") + sighting.nome + " Nv. " + sighting.nivel}
       place={sighting.lugar}
       onGo={() => go(sighting.mapa)}
     >
       <HpBar hp={sighting.hp} />
-      <EmojiText text={sighting.hp + "% · até " + clockAt(sighting.fim) + (sighting.batalhando ? " · ⚔️" : "")} />
+      <EmojiText text={(sighting.raid && (sighting.inicio ?? 0) > Date.now() ? "Começa às " + clockAt(sighting.inicio!) : sighting.hp + "% · até " + clockAt(sighting.fim)) + (sighting.batalhando ? " · ⚔️" : sighting.treinadores ? " · ⚔️ " + sighting.treinadores : "")} />
     </NowRow>
   ));
   if (event)
@@ -409,7 +418,7 @@ function NowCard() {
     if (!open) window.dispatchEvent(new CustomEvent(NOW_OPENED));
     setOpen(!open);
   };
-  const summary = [sightings.length ? (sightings.length === 1 ? "1 aparição" : sightings.length + " aparições") : "", agora ? agora.nome : event ? "Próximo: " + event.nome : "", missions.length ? (missions.length === 1 ? "1 missão" : missions.length + " missões") : ""].filter(Boolean).join(" · ");
+  const summary = [raids ? (raids === 1 ? "1 raid" : raids + " raids") : "", wild.length ? (wild.length === 1 ? "1 aparição" : wild.length + " aparições") : "", agora ? agora.nome : event ? "Próximo: " + event.nome : "", missions.length ? (missions.length === 1 ? "1 missão" : missions.length + " missões") : ""].filter(Boolean).join(" · ");
   const extra = sightings.length < 3 && event ? (event.especie ? <PokemonSprite slug={event.especie.slug} kind="icon" size={32} lazy={false} /> : <span className="emo"><EmojiText text={event.emoji} /></span>) : null;
   return (
     <div className={"map-now" + (open ? " open" : "")}>

@@ -39,6 +39,7 @@ export { BATTLER_IDS, opposite, partnerOf, sideOf } from "./state.js";
 export { calculateBaseDamage, applyTypeCalc, accuracyThreshold, STAT_STAGE_RATIOS, ACCURACY_STAGE_RATIOS } from "./damage.js";
 export { ITEM_EFFECTS, itemKind, maxPp } from "./items.js";
 export { baseExperience, splitExperience } from "./experience.js";
+export { RAID_EXP_MAX, raidExpMultiplier, type RaidFoe, type RaidState } from "./raid.js";
 export { buildView } from "./view.js";
 export * from "./effects/index.js";
 export * from "./types.js";

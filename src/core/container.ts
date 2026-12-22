@@ -29,6 +29,8 @@ import type { SeasonRepository } from "../db/repositories/SeasonRepository.js";
 import type { UsageTracker } from "../modules/usage/tracker.js";
 import type { MysteryGiftRepository } from "../modules/mysteryGift/repository.js";
 import type { ProgressEvent } from "../modules/missions/rules.js";
+import type { Raid } from "../modules/raid/rules.js";
+import type { Guild } from "discord.js";
 
 export interface Container {
   config: AppConfig;
@@ -62,6 +64,8 @@ export interface Container {
   usage?: UsageTracker;
   /** Mystery Gift: as distribuições do dono do bot e o que cada jogador recebeu. */
   mysteryGifts?: MysteryGiftRepository;
+  /** O dono do bot começa uma raid agora no servidor (no mapa dado, se der para batalhar lá). */
+  startRaid?: (guild: Guild, map: string | undefined) => Promise<Raid | undefined>;
   /** Um acontecimento que conta para as missões e conquistas: devolve as linhas para mostrar a quem jogou. */
   progress?: (event: ProgressEvent) => Promise<string[]>;
   game: TrainerService;

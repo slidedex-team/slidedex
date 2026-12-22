@@ -7,7 +7,7 @@ import { customId, defineButton, type ComponentInteraction } from "../../core/in
 import { busyOf } from "../../core/interactions/busy.js";
 import { createWildMon } from "../../modules/campaign/wildMon.js";
 import { roamerAfterBattle } from "../../modules/campaign/roamer.js";
-import { battleAction, battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStillSwap, startBattle, withBattleLock } from "../../modules/battle/BattleService.js";
+import { battleAction, battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStillSwap, startBattle, startRaidReward, withBattleLock } from "../../modules/battle/BattleService.js";
 import { monMention } from "../../modules/pokemon/monEmoji.js";
 import { startEReaderBattle, startNpcBattle, startTowerBattle, trainerCatalog } from "../../modules/battle/npcBattle.js";
 import { openTradeInvite } from "../trade/trade.js";
@@ -59,6 +59,8 @@ import { chatLink, chatOpened, startUnionChat } from "../../modules/unionRoomCha
 import { profileCard } from "../trainer/profile.js";
 import { claimSighting, releaseSighting } from "../../modules/sighting/service.js";
 import type { Sighting } from "../../modules/sighting/rules.js";
+import { enterRaid, raidChanged, raidClaims, raidsReady } from "../../modules/raid/service.js";
+import type { Raid } from "../../modules/raid/rules.js";
 
 const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
 
@@ -202,7 +204,7 @@ function seedOf(session: Session): { seed?: number } {
 }
 
 /** Começa a batalha selvagem na própria mensagem do jogo. */
-async function startWild(session: Session, interaction: { channelId: string; guildId: string | null }, encounter: { species: number; level: number; marowak?: boolean; legendary?: boolean; scripted?: boolean; roamer?: boolean; letter?: number; sighting?: Sighting }, respond: Respond): Promise<boolean> {
+async function startWild(session: Session, interaction: { channelId: string; guildId: string | null }, encounter: { species: number; level: number; marowak?: boolean; legendary?: boolean; scripted?: boolean; roamer?: boolean; letter?: number; sighting?: Sighting; raid?: Raid }, respond: Respond): Promise<boolean> {
   const { container, userId } = session;
   // StartWildBattle/StartMarowakBattle: na Pokémon Tower sem a Silph Scope o selvagem é um Fantasma
   const scope = await session.host.hasItem("ITEM_SILPH_SCOPE", 1);
@@ -219,13 +221,15 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   const roamer = encounter.roamer ? session.state.roamer : undefined;
   const metLocation = currentMapsec(session.host.world, session.state.map);
   // a aparição do servidor: o mesmo Pokémon para todo mundo, com o HP e o status de como a última batalha acabou
-  const shared = encounter.sighting;
+  // (e o chefe da raid, o mesmo na batalha de cada um)
+  const { raid } = encounter;
+  const shared = encounter.sighting ?? raid;
   const pokemon = shared
     ? { ...shared.pokemon, metLocation }
     : createWildMon(container.gameData, { species, level: encounter.level, otId, metLocation, ...(encounter.marowak ? { marowak: true, mother: ghost === "unveiled" } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.scripted ? { scripted: true } : {}), ...(roamer ? { roamer: roamer.pokemon } : {}), ...(encounter.letter !== undefined ? { letter: encounter.letter } : {}), rolls: shinyRolls() }, rng);
   // a batalha continua do gRngValue do jogador (o jogo não troca de gerador ao entrar na batalha)
   const seed = gameRngState(session.host.rng);
-  const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: "kanto", versionGroup: "firered-leafgreen", species, pokemon, spawnedAt: Date.now() }, interaction.channelId, { ...(ghost ? { ghost } : {}), ...(safari ? { safari } : {}), ...(seed !== undefined ? { seed } : {}), ...(roamer ? { roamer: true } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(shared ? { sighting: shared.id } : {}), field: battleField(session.host.world, session.state), location: currentMapsec(session.host.world, session.state.map) });
+  const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: "kanto", versionGroup: "firered-leafgreen", species, pokemon, spawnedAt: Date.now() }, interaction.channelId, { ...(ghost ? { ghost } : {}), ...(safari ? { safari } : {}), ...(seed !== undefined ? { seed } : {}), ...(roamer ? { roamer: true } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.sighting ? { sighting: encounter.sighting.id } : {}), ...(raid ? { raid: { id: raid.id, bars: raid.bars, dealt: raid.fighters[userId]?.damage ?? 0 } } : {}), field: battleField(session.host.world, session.state), location: currentMapsec(session.host.world, session.state.map) });
   if ("error" in started) return false;
   session.state.battle = { kind: "wild", early: false, species: species.dex, ...(roamer ? { roamer: true } : {}) };
   session.state.battleResult = undefined;
@@ -234,6 +238,27 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   await container.battles.setMessage(userId, { messageId: sent?.id ?? null });
   scheduleStillSwap(userId, started.payload, (still) => respond(still));
   return true;
+}
+
+/** A EXP guardada da raid: a tela do fim da batalha, com os níveis e os golpes novos de quem lutou. */
+async function raidReward(session: Session, interaction: ComponentInteraction, raidId: string | undefined): Promise<void> {
+  const { container, userId, state } = session;
+  if (state.script || state.frames.length || state.journey) return present(session, interaction);
+  await raidsReady(container);
+  const claim = raidClaims(userId).find((entry) => entry.raidId === raidId);
+  if (!claim) return present(session, interaction, { notice: "🔥 Essa EXP já foi recebida." });
+  if (!interaction.deferred && !interaction.replied) await interaction.deferUpdate();
+  // o save já sabe da batalha quando o fim dela for gravado (o Continuar e a evolução dependem disso)
+  state.battle = { kind: "wild", early: false, species: claim.pokemon.species };
+  state.battleResult = undefined;
+  await saveSession(session);
+  const given = await startRaidReward(container, userId, claim, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, field: battleField(session.host.world, state), location: currentMapsec(session.host.world, state.map) });
+  if ("error" in given) {
+    state.battle = undefined;
+    return present(session, interaction, { notice: "🔥 " + given.error });
+  }
+  const sent = await interaction.editReply({ ...given.payload, attachments: [] });
+  if (await container.battles.get(userId)) await container.battles.setMessage(userId, { messageId: sent.id });
 }
 
 /** trainerbattle_* do script: o rival (ou treinador) na mesma mensagem. */
@@ -706,6 +731,25 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         releaseSighting(sighting.id, userId);
         return present(session, interaction, { notice: "🌟 Ninguém da sua equipe está em condição de lutar. Cure os Pokémon antes de enfrentar." });
       }
+      case "raid": {
+        // o chefe do servidor: todo mundo que está no lugar batalha ao mesmo tempo, cada um na sua batalha
+        if (state.script || state.frames.length || state.journey) return present(session, interaction);
+        await raidsReady(container);
+        const entered = enterRaid(interaction.guildId, userId, state.map);
+        if ("error" in entered) return present(session, interaction, { notice: "🔥 " + entered.error });
+        const { raid } = entered;
+        try {
+          if (!interaction.deferred && !interaction.replied) await interaction.deferUpdate();
+          if (await startWild(session, interaction, { species: raid.pokemon.species, level: raid.pokemon.level, raid }, (payload) => interaction.editReply({ ...payload, attachments: [] }))) return raidChanged(raid);
+        } catch (error) {
+          if (!(await container.battles.get(userId))) entered.undo();
+          throw error;
+        }
+        entered.undo();
+        return present(session, interaction, { notice: "🔥 Ninguém da sua equipe está em condição de lutar. Cure os Pokémon antes de entrar." });
+      }
+      case "raidxp":
+        return raidReward(session, interaction, rest[0]);
       case "walk":
         // as setas: andar meia tela para um lado (o mesmo destino "e:" do menu)
         if (state.script || state.frames.length) return present(session, interaction);

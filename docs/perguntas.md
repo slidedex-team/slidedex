@@ -28,7 +28,7 @@ Para usar o golpe fora da batalha, o Pokémon precisa saber o golpe e você prec
 
 ## Como acho Pokémon selvagens?
 
-Nos mapas com Pokémon selvagem, o botão Procurar ao lado das setas faz a rodada no mato (ou na caverna, ou na água surfando). Também aparecem Pokémon selvagens no chat do servidor e nas aparições. Veja [Aparições](aparicoes.md).
+Nos mapas com Pokémon selvagem, o botão Procurar ao lado das setas faz a rodada no mato (ou na caverna, ou na água surfando). Também aparecem Pokémon selvagens no chat do servidor e nas aparições. Veja [Aparições](aparicoes.md). O chefe das [raids](raids.md) não pode ser capturado.
 
 ## Como viajo até outro lugar?
 

@@ -5,7 +5,7 @@ import { hasType, speciesOf } from "../combatant.js";
 import type { MoveEffect } from "../core.js";
 import { requireMove } from "../data.js";
 import { MoveContext } from "../move.js";
-import { MAX_STAT_STAGE, partnerOf, sideOf } from "../state.js";
+import { MAX_STAT_STAGE, partnerOf, raidOf, sideOf } from "../state.js";
 import type { BattlerId, BattleStat } from "../types.js";
 import { forceRandomSwitch } from "../switching.js";
 import { switchOutAbilities } from "../abilities.js";
@@ -239,6 +239,8 @@ const roar: EffectHandler = (ctx) => {
     if (!forceRandomSwitch(ctx.core, ctx.defender)) ctx.fail();
     return;
   }
+  // o Roar e o Whirlwind não tiram ninguém da raid
+  if (raidOf(ctx.core.state)) return ctx.fail();
   switchOutAbilities(ctx.core, ctx.defender);
   ctx.message("blown-away", { side: ctx.defender });
   ctx.core.wildState.outcome = ctx.attacker === "player" ? { type: "foe-fled" } : { type: "fled" };

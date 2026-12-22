@@ -28,7 +28,7 @@ export interface Hit {
 }
 
 /** Os documentos para quem joga (os de código, traduções e planos ficam de fora). */
-export const PLAYER_DOCS = ["perguntas.md", "comandos.md", "campanha.md", "viagem.md", "site.md", "jogadores.md", "aparicoes.md", "eventos.md", "torneio.md", "temporada.md", "personagem.md", "batalha.md", "configuracao.md", "conversa.md", "telas.md"];
+export const PLAYER_DOCS = ["perguntas.md", "comandos.md", "campanha.md", "viagem.md", "site.md", "jogadores.md", "aparicoes.md", "raids.md", "eventos.md", "torneio.md", "temporada.md", "personagem.md", "batalha.md", "configuracao.md", "conversa.md", "telas.md"];
 
 /** As seções de bastidor (código, scripts, banco): não respondem dúvida de quem joga. */
 const SKIP_HEADINGS = /^(no codigo|codigo|arquivos|onde fica salvo|como a folha|ajustes da foto|as folhas|como os outros quadros|camadas|como o site fala com o bot|mapas e scripts|motor da gen 3|o rng|emojis|telas desenhadas|scripts|banco e backups|variaveis de ambiente|graficos|dados e assets|por que os graficos|como rodar)/;

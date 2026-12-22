@@ -125,7 +125,7 @@ export type SiteFeedEvent = { at: number } & (
   /** o torneio do servidor: abriu as inscrições, começou uma rodada ou acabou (com o campeão); só quem é do servidor vê */
   | { tipo: "torneio"; guildId: string; estado: "inscricoes" | "rodada" | "fim"; rodada?: string; fim?: number; userId?: string }
   /** uma aparição do servidor: começou, ou acabou (quem capturou ou derrotou, ou foi embora); só quem é do servidor vê */
-  | { tipo: "aparicao"; guildId: string; estado: "apareceu" | "capturou" | "derrotou" | "foi-embora"; especie: number; nivel: number; lugar: string; mapa: string; fim: number; userId?: string; shiny?: boolean }
+  | { tipo: "aparicao"; guildId: string; estado: "apareceu" | "capturou" | "derrotou" | "foi-embora"; especie: number; nivel: number; lugar: string; mapa: string; fim: number; userId?: string; shiny?: boolean; /** é uma raid (com o começo, se ainda não abriu) */ raid?: boolean; inicio?: number }
 );
 
 /** Uma aparição de agora, como o mapa do site mostra (o HP em porcentagem). */
@@ -141,6 +141,10 @@ export interface SiteSighting {
   fim: number;
   /** alguém está batalhando com ele agora */
   batalhando?: boolean;
+  /** é o chefe da raid: quando ela abre e quantos treinadores estão na batalha */
+  raid?: boolean;
+  inicio?: number;
+  treinadores?: number;
 }
 
 /** O torneio de um servidor como o site mostra: a chave, as partidas e os nomes de quem joga (o nome no servidor). */

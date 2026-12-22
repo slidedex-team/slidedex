@@ -2,6 +2,7 @@ import type { SpriteVersionGroup } from "../games.js";
 import type { MajorStatus, PokemonInstance } from "../pokemon/types.js";
 import type { StatBlock } from "../stats.js";
 import type { PokemonType } from "../types.js";
+import type { RaidState } from "./raid.js";
 
 /** Lado da batalha (B_SIDE_PLAYER / B_SIDE_OPPONENT). */
 export type Side = "player" | "foe";
@@ -53,6 +54,8 @@ export interface WildBattleInput {
   roamer?: boolean;
   /** Aparição do servidor (SlideDex): o id; o HP e o status com que ele sai da batalha voltam para ela. */
   sighting?: string;
+  /** Raid do servidor (SlideDex): o chefe com várias barras de HP, que não pode ser capturado. */
+  raid?: RaidState;
 }
 
 export type Ghost = "hidden" | "unveiled";
@@ -98,6 +101,8 @@ export interface BattleView {
   pendingMoveLearn?: { partyIndex: number; move: string; known: string[] };
   /** Safari Zone: Safari Balls que sobraram */
   safari?: { balls: number };
+  /** Raid do servidor: o id e as barras que ainda vêm depois da que está na tela */
+  raid?: { id: string; bars: number };
 }
 
 export type BattleEventOf<B extends string> =

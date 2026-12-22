@@ -1,6 +1,7 @@
 import { ClockLease } from "./core/clockLease.js";
 import { EventHerald } from "./modules/events/service.js";
 import { SightingHerald } from "./modules/sighting/service.js";
+import { RaidHerald } from "./modules/raid/herald.js";
 import { TournamentHerald } from "./modules/tournament/service.js";
 import { Events, type MessageCreateOptions } from "discord.js";
 import { existsSync } from "node:fs";
@@ -260,12 +261,21 @@ async function main() {
   announce = new AnnounceFeed(client, container);
   const herald = new EventHerald(client, container, (event) => siteEvent?.(event));
   const tournaments = new TournamentHerald(client, container, { event: (event) => siteEvent?.(event), tournaments: (list) => siteTournaments?.(list) });
-  const sightings = new SightingHerald(client, container, { event: (event) => siteEvent?.(event), sightings: (list) => siteSightings?.(list) });
+  // as aparições e as raids vão numa lista só para o mapa do site
+  const onMap: { sightings: SiteSighting[]; raids: SiteSighting[] } = { sightings: [], raids: [] };
+  const showOnMap = (part: Partial<typeof onMap>) => {
+    Object.assign(onMap, part);
+    siteSightings?.([...onMap.raids, ...onMap.sightings]);
+  };
+  const sightings = new SightingHerald(client, container, { event: (event) => siteEvent?.(event), sightings: (list) => showOnMap({ sightings: list }) });
+  const raids = new RaidHerald(client, container, { event: (event) => siteEvent?.(event), raids: (list) => showOnMap({ raids: list }) });
+  container.startRaid = (guild, map) => raids.startNow(guild, map);
   client.once(Events.ClientReady, () => {
     markReady(client);
     announce?.start();
     herald.start().catch((error: unknown) => logger.warn("Não consegui ligar os avisos de evento", error));
     sightings.start().catch((error: unknown) => logger.warn("Não consegui ligar as aparições", error));
+    raids.start().catch((error: unknown) => logger.warn("Não consegui ligar as raids", error));
     container.usage?.start();
     tournaments.start().catch((error: unknown) => logger.warn("Não consegui ligar o torneio", error));
     // a lista vai para o site já com o dono do app; sem saber quem é, vai assim mesmo e se acerta no envio seguinte

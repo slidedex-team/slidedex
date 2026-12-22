@@ -6,6 +6,7 @@ import { currentHp, maxHpOf, speciesOf } from "./combatant.js";
 import type { BattleCore } from "./core.js";
 import { holdEffectOf } from "./data.js";
 import { adjustFriendship } from "./friendship.js";
+import { raidExpMultiplier } from "./raid.js";
 import type { PendingMoveLearn } from "./state.js";
 import type { SpeciesData } from "../gamedata.js";
 import type { BattlerId } from "./types.js";
@@ -90,7 +91,9 @@ export function awardExperience(core: BattleCore): void {
   if (state.expGiven) return;
   state.expGiven = true;
   const foe = state.wild;
-  distributeExperience(core, state, speciesOf(core.data, foe), foe.level, state.participants, false);
+  // a raid paga pela parte de cada um; os golpes a aprender e a equipe são os do próprio estado
+  const recipient = state.raid ? { ...state, expBonus: (state.expBonus ?? 1) * raidExpMultiplier(state.raid.dealt, maxHpOf(core.data, foe)) } : state;
+  distributeExperience(core, recipient, speciesOf(core.data, foe), foe.level, state.participants, false);
 }
 
 /**

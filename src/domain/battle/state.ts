@@ -7,6 +7,7 @@ import type { TransformState } from "./battlemon.js";
 import type { MultiTurnField, MultiTurnVolatile } from "./effects/multiturn-state.js";
 import type { AiDialect } from "./ai/constants.js";
 import type { HoldEffect } from "./data.js";
+import type { RaidState } from "./raid.js";
 
 export const BATTLE_STATS: readonly BattleStat[] = ["attack", "defense", "speed", "spAttack", "spDefense", "accuracy", "evasion"];
 export const MIN_STAT_STAGE = -6;
@@ -180,6 +181,8 @@ export interface BattleState extends FieldState {
   aiAbility?: string;
   /** Aparição do servidor (SlideDex): o id; o HP e o status com que ele sai da batalha voltam para ela. */
   sighting?: string;
+  /** Raid do servidor (SlideDex): o chefe tem várias barras de HP, divididas com as batalhas dos outros, e não pode ser capturado. */
+  raid?: RaidState;
   party: PokemonInstance[];
   active: number;
   wild: PokemonInstance;
@@ -338,6 +341,11 @@ export type AnyBattleState = BattleState | TrainerBattleState;
 
 export function isTrainerState(state: AnyBattleState): state is TrainerBattleState {
   return state.kind === "trainer";
+}
+
+/** Raid do servidor na batalha atual (só na selvagem). */
+export function raidOf(state: AnyBattleState): RaidState | undefined {
+  return isTrainerState(state) ? undefined : state.raid;
 }
 
 export function isWildState(state: AnyBattleState): state is BattleState {

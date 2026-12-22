@@ -35,6 +35,10 @@ export interface SightingView {
   hp: number;
   fim: number;
   batalhando?: boolean;
+  /** é o chefe da raid: quando ela abre e quantos treinadores estão na batalha */
+  raid?: boolean;
+  inicio?: number;
+  treinadores?: number;
   slug: string;
   nome: string;
 }

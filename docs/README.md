@@ -8,6 +8,7 @@
 | [Viagem](viagem.md) | Viajar sozinho até um lugar, paradas, fila, e a viagem pelo site. |
 | [Conversa e comunidade](conversa.md) | O chat movendo o jogo, Hora do Rush, selvagem do chat, missões e conquistas. |
 | [Eventos](eventos.md) | A agenda de todo dia: Surto, Chuva de Brilho e EXP em Dobro. |
+| [Raids](raids.md) | O chefe do servidor às 13h e às 20h: todo mundo batalha ao mesmo tempo, e só dá EXP. |
 | [Aparições](aparicoes.md) | O Pokémon do servidor: onde aparece, o HP dividido, uma batalha por vez e os prêmios. |
 | [Torneio](torneio.md) | O torneio do servidor: inscrições, chave, rodadas de 24 horas, W.O. e prêmios. |
 | [Temporada](temporada.md) | O ranking do mês: quanto cada coisa vale, os prêmios do pódio e onde ver. |
