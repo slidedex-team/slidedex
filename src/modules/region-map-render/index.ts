@@ -61,7 +61,7 @@ export interface RegionMapPlayer {
 }
 
 /** Os mapas do mundo que a posição usa (tipo, tamanho e a seção do mapa da região). */
-export type RegionMapWorld = Record<string, { type: string; width: number; height: number; mapsec?: string } | undefined>;
+export type RegionMapWorld = Record<string, { type: string; width: number; height: number; mapsec?: string; allowEscaping?: boolean } | undefined>;
 
 const has = (player: Pick<RegionMapPlayer, "flags">, flag: string) => player.flags.includes(flag);
 

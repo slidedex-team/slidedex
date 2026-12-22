@@ -1,5 +1,6 @@
 import { blit, type RgbaImage } from "../battle-render/image.js";
-import type { World } from "./world.js";
+import type { CampaignState } from "./state.js";
+import type { World, WorldMap } from "./world.js";
 
 /** src/field_weather.c e src/field_weather_effect.c do Emerald: o clima parado numa foto (Kanto só tem a sombra e a névoa, em render.ts). */
 
@@ -15,6 +16,23 @@ export function weatherNow(weather: string | undefined, stage = 0): string | und
   if (cycle) return cycle[((stage % cycle.length) + cycle.length) % cycle.length];
   // WEATHER_ABNORMAL (Kyogre e Groudon): começa na chuva forte e alterna com a seca a cada 10 segundos
   return weather === "abnormal" ? "downpour" : weather;
+}
+
+/** O nome do clima do script (WEATHER_*) como o overworld.json guarda. */
+const weatherName = (constant: string) => (constant === "WEATHER_FOG_HORIZONTAL" ? "fog" : constant.replace(/^WEATHER_/, "").toLowerCase().replace(/_/g, "-"));
+
+/** gSaveBlock1Ptr->weather: o do script ou do bloco de clima em que pisou, senão o do mapa. Só Hoenn troca de clima. */
+export function savedWeather(world: World, state: Pick<CampaignState, "map" | "session">, days: number): string | undefined {
+  if (world.region !== "hoenn") return undefined;
+  const saved = state.session.weather;
+  return weatherNow(saved === undefined ? world.maps[state.map]?.weather : weatherName(saved), days);
+}
+
+/** DoCoordEventWeather: pisar num bloco de clima troca o clima até sair do mapa. */
+export function stepWeather(map: WorldMap, state: Pick<CampaignState, "player" | "session">): void {
+  const { x, y, elevation } = state.player;
+  const coord = map.weatherCoords?.find((entry) => entry.x === x && entry.y === y && (entry.elevation === 0 || entry.elevation === elevation));
+  if (coord) state.session.weather = coord.weather;
 }
 
 /** targetColorMapIndex 3: a chuva e a sombra escurecem as paletas do mapa. */

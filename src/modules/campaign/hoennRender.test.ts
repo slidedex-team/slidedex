@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { composeOverworld, playerGraphics } from "./render.js";
-import type { SceneFrame } from "./state.js";
-import { darkensMap, weatherNow } from "./weather.js";
-import { cellElevation, loadWorld } from "./world.js";
+import { HOENN_LABELS } from "./hoennLabels.js";
+import { newHoennGame, type SceneFrame } from "./state.js";
+import { darkensMap, savedWeather, stepWeather, weatherNow } from "./weather.js";
+import { cellElevation, loadWorld, MAP_LABELS } from "./world.js";
 
 const world = loadWorld("hoenn");
 const scene = (map: string, x: number, y: number, extra: Partial<SceneFrame> = {}): Omit<SceneFrame, "text"> => ({ map, player: { x, y, facing: "down" }, objects: [], ...extra });
@@ -30,6 +31,24 @@ test("Hoenn: o clima da Rota 119 e da 123 muda a cada dia (TranslateWeatherNum) 
   assert.deepEqual([0, 1, 2, 3].map((day) => weatherNow("route123-cycle", day)), ["sunny", "sunny", "rain", "sunny"]);
   assert.equal(weatherNow(undefined), undefined);
   assert.ok(darkensMap("rain") && !darkensMap("sandstorm") && !darkensMap(undefined));
+});
+
+test("Hoenn: o clima vem do script, do bloco em que pisou ou do mapa", () => {
+  const state = { ...newHoennGame(), map: "MAP_ROUTE113", player: { x: 0, y: 0, facing: "down" as const, elevation: 3 } };
+  const map = world.maps.MAP_ROUTE113!;
+  const ash = map.weatherCoords!.find((entry) => entry.weather === "volcanic-ash")!;
+  Object.assign(state.player, { x: ash.x, y: ash.y, elevation: ash.elevation || 3 });
+  stepWeather(map, state);
+  assert.equal(savedWeather(world, state, 0), "volcanic-ash");
+  state.session.weather = "WEATHER_FOG_HORIZONTAL";
+  assert.equal(savedWeather(world, state, 0), "fog");
+  state.session.weather = "WEATHER_ROUTE119_CYCLE";
+  assert.equal(savedWeather(world, state, 2), "rain-thunderstorm");
+  assert.equal(savedWeather(loadWorld(), { map: "MAP_VIRIDIAN_FOREST", session: state.session }, 0), undefined, "Kanto fica com o clima do mapa");
+});
+
+test("Hoenn: todo mapa tem nome", () => {
+  for (const id of Object.keys(world.maps)) assert.ok(HOENN_LABELS[id] ?? MAP_LABELS[id], id);
 });
 
 test("Hoenn: cada clima muda a tela do mapa", async () => {
