@@ -81,7 +81,7 @@ function App() {
     );
   return (
     <>
-      <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-100 focus:rounded-md focus:bg-raised focus:px-4 focus:py-2 focus:font-round focus:font-bold">
+      <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-100 focus:rounded-md focus:bg-raised focus:px-4 focus:py-2 focus:font-bold">
         Pular para o conteúdo
       </a>
       <Header />

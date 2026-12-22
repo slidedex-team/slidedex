@@ -96,7 +96,7 @@ test("site: páginas, imagens, mapa, situações dos personagens e progresso de 
   // o React desenha a página (createRoot em #app) e o texto das telas vem no script
   assert.match(code, /getElementById\("app"\)/);
   for (const text of ["Essa conta não está no servidor", "/entrar/ir", "Pular para o conteúdo", "Recolher o painel"]) assert.ok(code.includes(text), text);
-  assert.equal((await get("/static/fonts/inter.woff2")).type, "font/woff2");
+  assert.equal((await get("/static/fonts/rounded-800.woff2")).type, "font/woff2");
 
   const region = site.maps.views.find((view) => view.id === "kanto")!;
   const playable = region.areas.filter((area) => !area.soon).map((area) => area.label);

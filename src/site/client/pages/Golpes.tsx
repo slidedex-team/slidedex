@@ -38,8 +38,8 @@ export default function Golpes() {
       </PageHeader>
       <div className="sticky top-(--head) z-5 -mx-4 mb-5 flex flex-wrap items-center gap-2.5 bg-bg/95 px-4 py-3 backdrop-blur-sm sm:mx-0 sm:px-0">
         <SearchInput value={filters.q} onChange={(value) => set("q", value)} placeholder="Buscar golpe" className="w-full sm:w-auto sm:flex-[1_1_260px]" />
-        <Select className="flex-1 sm:flex-none" label="Tipo" value={filters.tipo} onChange={(value) => set("tipo", value)} options={[{ id: "", nome: "Todos os tipos" }, ...Object.entries(boot.config.tipos).map(([id, info]) => ({ id, nome: info.nome }))]} />
-        <Select className="flex-1 sm:flex-none" label="Categoria" value={filters.cat} onChange={(value) => set("cat", value)} options={[{ id: "", nome: "Todas as categorias" }, ...(data?.categorias ?? [])]} />
+        <Select className="min-w-max flex-1 sm:flex-none" label="Tipo" value={filters.tipo} onChange={(value) => set("tipo", value)} options={[{ id: "", nome: "Todos os tipos" }, ...Object.entries(boot.config.tipos).map(([id, info]) => ({ id, nome: info.nome }))]} />
+        <Select className="min-w-max flex-1 sm:flex-none" label="Categoria" value={filters.cat} onChange={(value) => set("cat", value)} options={[{ id: "", nome: "Todas as categorias" }, ...(data?.categorias ?? [])]} />
       </div>
       {error ? (
         <EmptyState title="Não deu para abrir os golpes">{error}</EmptyState>
@@ -55,7 +55,7 @@ export default function Golpes() {
         </EmptyState>
       ) : (
         <>
-          <table className="hidden w-full border-collapse text-[14px] md:table">
+          <table className="hidden w-full border-collapse text-read md:table">
             <thead>
               <tr>
                 <th className={head}>Golpe</th>
@@ -80,7 +80,7 @@ export default function Golpes() {
                   <td className={cell + " text-right tnum"}>{move.poder ?? none}</td>
                   <td className={cell + " text-right tnum"}>{move.precisao ? move.precisao + "%" : none}</td>
                   <td className={cell + " text-right tnum"}>{move.pp}</td>
-                  <td className={cell + " text-[13px] text-ink-2 max-lg:hidden"}>{move.efeito}</td>
+                  <td className={cell + " text-read text-ink-2 max-lg:hidden"}>{move.efeito}</td>
                 </tr>
               ))}
             </tbody>
@@ -90,14 +90,14 @@ export default function Golpes() {
               <li key={move.slug}>
                 <Link to={"/golpes/" + move.slug} className="box flex min-h-11 items-start gap-3 bg-raised px-3 py-2.5">
                   <span className="min-w-0 flex-1">
-                    <b className="block font-round text-[15px]">{move.nome}</b>
-                    <span className="block text-[12.5px] text-ink-2">
+                    <b className="block text-read">{move.nome}</b>
+                    <span className="block text-label text-ink-2">
                       {move.categoria}
                       {move.poder ? " · Poder " + move.poder : ""}
                       {move.precisao ? " · " + move.precisao + "%" : ""}
                       {" · PP " + move.pp}
                     </span>
-                    {move.efeito ? <span className="mt-1 line-clamp-2 block text-[12.5px] text-ink-3">{move.efeito}</span> : null}
+                    {move.efeito ? <span className="mt-1 line-clamp-2 block text-label text-ink-3">{move.efeito}</span> : null}
                   </span>
                   {move.tipo ? <TypeBadge type={move.tipo} small link={false} /> : null}
                 </Link>

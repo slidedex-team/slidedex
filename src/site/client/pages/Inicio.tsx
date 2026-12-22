@@ -40,18 +40,18 @@ function EventsPanel({ events }: { events: NonNullable<Home["eventos"]> }) {
       <div className="box flex items-center gap-3.5 bg-raised py-3.5 pr-4 pl-2.5">
         {art(main, 64)}
         <span className="flex min-w-0 flex-col gap-0.5">
-          <b className="font-round text-[16px] font-extrabold">{main.nome}</b>
-          <span className="text-[13px] text-ink-2">{main.efeito}</span>
-          <span className="text-[12.5px] font-semibold text-ink-3">{agora ? "Até " + clockAt(main.fim) : capital(whenOf(main.inicio)) + " até " + clockAt(main.fim)}</span>
+          <b className="text-read font-extrabold">{main.nome}</b>
+          <span className="text-read text-ink-2">{main.efeito}</span>
+          <span className="text-label font-semibold text-ink-3">{agora ? "Até " + clockAt(main.fim) : capital(whenOf(main.inicio)) + " até " + clockAt(main.fim)}</span>
           {main.lugar?.mapa ? (
-            <Link to={"/mapa?local=" + encodeURIComponent(main.lugar.mapa)} className="text-[13px] font-semibold text-red hover:underline">
+            <Link to={"/mapa?local=" + encodeURIComponent(main.lugar.mapa)} className="text-read font-semibold text-red hover:underline">
               Ver {main.lugar.nome} no mapa
             </Link>
           ) : null}
         </span>
       </div>
       {rest.length ? (
-        <ul className="mt-2.5 grid gap-1 text-[13px] text-ink-2">
+        <ul className="mt-2.5 grid gap-1 text-read text-ink-2">
           {rest.map((event) => (
             <li key={event.inicio} className="flex items-center gap-2">
               <span aria-hidden="true">
@@ -72,7 +72,7 @@ function EventsPanel({ events }: { events: NonNullable<Home["eventos"]> }) {
 function HeroPanel({ me }: { me: Me | undefined }) {
   const { data: profile, error: profileError } = useQuery<Profile>(me?.perfil ? "/api/perfil/" + encodeURIComponent(me.perfil) : null);
   const kicker = (text: string) => (
-    <p className="flex items-center gap-2 font-round text-[13px] font-extrabold text-red">
+    <p className="flex items-center gap-2 text-read font-extrabold text-red">
       <span className="size-2 animate-blink rounded-full bg-red" />
       {text}
     </p>
@@ -123,7 +123,7 @@ function HeroPanel({ me }: { me: Me | undefined }) {
           ].map(([value, label]) => (
             <div key={label} className="px-3 py-2.5 md:px-3.5 md:py-3">
               <b className="block pixel-2 tnum max-md:pixel-1">{value}</b>
-              <span className="text-[12.5px] text-ink-2">{label}</span>
+              <span className="text-label text-ink-2">{label}</span>
             </div>
           ))}
         </div>
@@ -135,7 +135,7 @@ function HeroPanel({ me }: { me: Me | undefined }) {
             Meu perfil
           </ButtonLink>
         </div>
-        <p className="text-[13px] text-ink-3">No mapa dá para viajar a pé até qualquer lugar já aberto no seu jogo.</p>
+        <p className="text-read text-ink-3">No mapa dá para viajar a pé até qualquer lugar já aberto no seu jogo.</p>
       </div>
     );
   }
@@ -189,7 +189,7 @@ function OnlineList({ players, ready }: { players: Player[]; ready: boolean }) {
   return (
     <section>
       <h3 className="mb-3 flex items-center justify-between">
-        Online agora <span className="font-sans text-[13px] font-semibold text-ink-3 no-shade">{list.length || ""}</span>
+        Online agora <span className="text-read font-semibold text-ink-3 no-shade">{list.length || ""}</span>
       </h3>
       {!ready ? (
         <Loading className="-mx-2.5">
@@ -210,8 +210,8 @@ function OnlineList({ players, ready }: { players: Player[]; ready: boolean }) {
               <Link to={"/mapa?jogador=" + encodeURIComponent(player.id)} className="flex min-h-12 items-center gap-3 rounded-lg px-2.5 py-1.5 hover:bg-bg-2">
                 <Avatar player={player} size={40} />
                 <span className="min-w-0 flex-1">
-                  <b className="block truncate font-round text-[14.5px] leading-tight">{nameOf(player)}</b>
-                  <span className="flex items-center gap-1.5 truncate text-[13px] text-ink-2 [&_.i]:size-3.5">
+                  <b className="block truncate text-read leading-tight">{nameOf(player)}</b>
+                  <span className="flex items-center gap-1.5 truncate text-read text-ink-2 [&_.i]:size-3.5">
                     <Icon name={statusIcon(player)} />
                     <span className="truncate">{statusLine(player)}</span>
                   </span>
@@ -245,7 +245,7 @@ export default function Inicio() {
     <Page>
       <div className="pt-6 pb-4.5 md:pt-11 md:pb-6.5">
         {me ? <h1>{name ? "Olá, " + name + "." : "Olá."}</h1> : <Skeleton className="h-8 w-64 md:h-12" />}
-        <p className="mt-2.5 text-[15.5px] text-ink-2">
+        <p className="mt-2.5 text-read text-ink-2">
           {ready ? (
             <>
               <b className="font-semibold text-ink">{count === 1 ? "1 pessoa jogando agora" : count + " pessoas jogando agora"}</b>
@@ -264,7 +264,7 @@ export default function Inicio() {
             </span>
           ) : null}
           <MiniMap meta={data?.mapa} focus={target ? { view: target.view, x: target.x + 8, y: target.y + 8 } : null} follow={target?.id ?? null} className="[&_.pl]:pointer-events-none" />
-          <span className="absolute top-3 left-3 z-3 inline-flex h-7.5 items-center gap-1.5 rounded-md border-2 border-[#293131] bg-white px-3 font-round text-[12.5px] font-extrabold text-[#151515] md:top-4.5 md:left-4.5">
+          <span className="absolute top-3 left-3 z-3 inline-flex h-7.5 items-center gap-1.5 rounded-md border-2 border-[#293131] bg-white px-3 text-label font-extrabold text-[#151515] md:top-4.5 md:left-4.5">
             <span className="pulse" />
             {ready && target ? (target.voce ? "Você · " : "Ao vivo · ") + target.lugar : "Ao vivo"}
           </span>
@@ -292,8 +292,8 @@ export default function Inicio() {
               <Link to={"/pokedex?ver=" + data.semana.slug} className="box lift flex items-center gap-3.5 bg-raised py-3.5 pr-4 pl-2.5">
                 <PokemonSprite slug={data.semana.slug} size={64} lazy={false} />
                 <span className="flex flex-col gap-0.5">
-                  <b className="font-round text-[16px] font-extrabold">{data.semana.nome}</b>
-                  <span className="text-[13px] text-ink-2">Aparece mais nos selvagens do chat até domingo.</span>
+                  <b className="text-read font-extrabold">{data.semana.nome}</b>
+                  <span className="text-read text-ink-2">Aparece mais nos selvagens do chat até domingo.</span>
                 </span>
               </Link>
             </section>

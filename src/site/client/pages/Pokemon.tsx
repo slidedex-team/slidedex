@@ -37,7 +37,7 @@ interface Detail extends Ref {
 }
 
 /** As caixinhas de navegação (anterior e próximo, voltar à lista). */
-export const navBox = "box inline-flex min-h-11 items-center gap-1.5 bg-raised px-3 font-round text-[13.5px] font-bold text-ink hover:bg-bg-2 [&_.i]:size-4";
+export const navBox = "box inline-flex min-h-11 items-center gap-1.5 bg-raised px-3 text-read font-bold text-ink hover:bg-bg-2 [&_.i]:size-4";
 
 /** A citação da Pokédex (ou a fala do NPC), com a fonte embaixo. */
 export function Quote({ children, cite }: { children: ReactNode; cite: string }) {
@@ -52,7 +52,7 @@ export function Quote({ children, cite }: { children: ReactNode; cite: string })
 /** Os dados em duas colunas (nome e valor). */
 export function Facts({ rows }: { rows: { nome: string; valor: ReactNode }[] }) {
   return (
-    <dl className="grid grid-cols-[max-content_1fr] gap-x-5 gap-y-2 text-[14.5px]">
+    <dl className="grid grid-cols-[max-content_1fr] gap-x-5 gap-y-2 text-read">
       {rows.map((row) => (
         <div key={row.nome} className="contents">
           <dt className="text-ink-2">{row.nome}</dt>
@@ -66,7 +66,7 @@ export function Facts({ rows }: { rows: { nome: string; valor: ReactNode }[] }) 
 function Evolution({ node, current }: { node: EvolutionNode; current: string }) {
   return (
     <div className="flex items-center gap-1">
-      <Link to={"/pokedex/" + node.slug} className={"flex min-w-24 flex-col items-center rounded-2xl px-3 py-2 font-round text-[14px] font-bold hover:bg-bg-2 " + (node.slug === current ? "bg-red-soft" : "")}>
+      <Link to={"/pokedex/" + node.slug} className={"flex min-w-24 flex-col items-center rounded-2xl px-3 py-2 text-read font-bold hover:bg-bg-2 " + (node.slug === current ? "bg-red-soft" : "")}>
         <PokemonSprite slug={node.slug} size={64} />
         <span>{node.nome}</span>
       </Link>
@@ -74,7 +74,7 @@ function Evolution({ node, current }: { node: EvolutionNode; current: string }) 
         <div className="flex flex-col gap-1.5">
           {node.proximas.map((branch) => (
             <div key={branch.para.slug} className="flex items-center gap-1">
-              <span className="flex max-w-32 flex-col items-center gap-0.5 px-2 text-center text-[12px] text-ink-2">
+              <span className="flex max-w-32 flex-col items-center gap-0.5 px-2 text-center text-label text-ink-2">
                 <span>{branch.como}</span>
                 <Icon name="arrow-right" className="text-ink-3" />
               </span>
@@ -130,7 +130,7 @@ export default function Pokemon({ slug }: { slug: string }) {
       <div className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Window>
           <Heading>Atributos base</Heading>
-          <table className="w-full border-collapse text-[14px]">
+          <table className="w-full border-collapse text-read">
             <tbody>
               {data.atributos.map((stat) => (
                 <tr key={stat.nome}>
@@ -176,14 +176,14 @@ export default function Pokemon({ slug }: { slug: string }) {
           <Heading>Habilidades</Heading>
           {data.habilidades.map((ability) => (
             <div key={ability.nome} className="mt-3 first:mt-0">
-              <b className="font-round text-[15px] font-extrabold">{ability.nome}</b>
-              <p className="mt-0.5 text-[14px] text-ink-2">{ability.texto}</p>
+              <b className="text-read font-extrabold">{ability.nome}</b>
+              <p className="mt-0.5 text-read text-ink-2">{ability.texto}</p>
             </div>
           ))}
         </Window>
         <Window>
           <Heading>Fraquezas e resistências</Heading>
-          <p className="text-[13px] text-ink-2">Dano que golpes de cada tipo causam neste Pokémon.</p>
+          <p className="text-read text-ink-2">Dano que golpes de cada tipo causam neste Pokémon.</p>
           <dl className="mt-3 grid grid-cols-[3em_1fr] items-start gap-2">
             {data.fraquezas.map((row) => (
               <div key={row.vezes} className="contents">
@@ -215,7 +215,7 @@ export default function Pokemon({ slug }: { slug: string }) {
             {sprites.map(([kind, label]) => (
               <figure key={kind} className="box bg-raised px-3 py-2 text-center">
                 <PokemonSprite slug={data.slug} kind={kind} size={128} className="size-24 sm:size-32" />
-                <figcaption className="text-[12px] text-ink-2">{label}</figcaption>
+                <figcaption className="text-label text-ink-2">{label}</figcaption>
               </figure>
             ))}
           </div>

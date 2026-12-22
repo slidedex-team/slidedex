@@ -6,38 +6,45 @@
   }
   /* a barra de rolagem sempre no lugar: sem ela (no mapa) o cabeçalho e o conteúdo andariam meia barra para o lado */
   html { overflow-y: scroll; scrollbar-gutter: stable; }
+  /* todo o texto na fonte do jogo, no tamanho de leitura (theme.css: cada pixel do GBA num número inteiro de pixels da tela) */
   body {
-    font: 15px/1.55 var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
+    font: var(--fs-r)/1.25 var(--font-game);
+    letter-spacing: 0;
+    font-synthesis: none;
+    -webkit-font-smoothing: none;
+    -moz-osx-font-smoothing: auto;
     overflow-x: hidden;
   }
+  /* a sombra de um pixel do GBA, como no jogo: cada elemento calcula a sua (--p é 1/16 do tamanho da letra dele) */
+  body, body * { text-shadow: var(--p) 0 0 var(--shc), 0 var(--p) 0 var(--shc), var(--p) var(--p) 0 var(--shc); }
   button { cursor: pointer; }
   /* toda arte do jogo é de pixel: nada de borrar ao ampliar (Pokémon, itens, bonecos, fotos, blocos e cômodos do mapa) */
   img { image-rendering: pixelated; image-rendering: crisp-edges; }
   img.smooth { image-rendering: auto; }
   :focus-visible { outline: 2.5px solid var(--red); outline-offset: 2px; border-radius: 4px; }
   ::selection { background: var(--red); color: #fff; }
-  h1, h2, h3, h4 { font-weight: 800; line-height: 1.15; }
+  h1, h2, h3, h4 { font-weight: 800; line-height: 1.25; }
   /* os títulos na fonte do jogo, com a sombra de um pixel do GBA */
-  h1, h2, h3 { font-family: var(--font-game); font-weight: 400; letter-spacing: 0; -webkit-font-smoothing: none; font-synthesis: none; text-shadow: var(--p) 0 0 var(--shc), 0 var(--p) 0 var(--shc), var(--p) var(--p) 0 var(--shc); }
-  h1 { font-size: 32px; --p: 2px; line-height: 1.05; }
-  h2, h3 { font-size: 32px; --p: 2px; line-height: 1.1; }
-  @media (width >= 48rem) { h1 { font-size: 48px; --p: 3px; } }
-  .noscript { padding: 48px 20px; text-align: center; font: 700 16px/1.4 var(--font-round); }
+  h1, h2, h3 { font-family: var(--font-game); font-weight: 400; letter-spacing: 0; -webkit-font-smoothing: none; font-synthesis: none; }
+  h1 { font-size: var(--fs-2); line-height: 1.125; }
+  h2, h3 { font-size: var(--fs-2); line-height: 1.125; }
+  @media (width >= 48rem) { h1 { font-size: var(--fs-3); line-height: 1.0625; } }
+  .noscript { padding: 48px 20px; text-align: center; font: var(--fs-r)/1.5 var(--font-game); }
 }
 
-/* o texto na fonte do jogo: pixel-1 (16 px), pixel-2 (32 px) e pixel-3 (48 px) */
-@utility pixel-1 { font-family: var(--font-game); font-weight: 400; letter-spacing: 0; -webkit-font-smoothing: none; font-synthesis: none; --p: 1px; font-size: 16px; line-height: 1.25; text-shadow: var(--p) 0 0 var(--shc), 0 var(--p) 0 var(--shc), var(--p) var(--p) 0 var(--shc); }
-@utility pixel-2 { font-family: var(--font-game); font-weight: 400; letter-spacing: 0; -webkit-font-smoothing: none; font-synthesis: none; --p: 2px; font-size: 32px; line-height: 1.1; text-shadow: var(--p) 0 0 var(--shc), 0 var(--p) 0 var(--shc), var(--p) var(--p) 0 var(--shc); }
-@utility pixel-3 { font-family: var(--font-game); font-weight: 400; letter-spacing: 0; -webkit-font-smoothing: none; font-synthesis: none; --p: 3px; font-size: 48px; line-height: 1.05; text-shadow: var(--p) 0 0 var(--shc), 0 var(--p) 0 var(--shc), var(--p) var(--p) 0 var(--shc); }
+/* o texto na fonte do jogo nos tamanhos de theme.css: pixel-1 (rótulo, perto de 16 px), pixel-2 (título, perto de 32 px) e pixel-3 (perto de 48 px) */
+@utility pixel-1 { font-family: var(--font-game); font-weight: 400; letter-spacing: 0; -webkit-font-smoothing: none; font-synthesis: none; font-size: var(--fs-1); line-height: 1.25; text-shadow: var(--p) 0 0 var(--shc), 0 var(--p) 0 var(--shc), var(--p) var(--p) 0 var(--shc); }
+@utility pixel-2 { font-family: var(--font-game); font-weight: 400; letter-spacing: 0; -webkit-font-smoothing: none; font-synthesis: none; font-size: var(--fs-2); line-height: 1.125; text-shadow: var(--p) 0 0 var(--shc), 0 var(--p) 0 var(--shc), var(--p) var(--p) 0 var(--shc); }
+@utility pixel-3 { font-family: var(--font-game); font-weight: 400; letter-spacing: 0; -webkit-font-smoothing: none; font-synthesis: none; font-size: var(--fs-3); line-height: 1.0625; text-shadow: var(--p) 0 0 var(--shc), 0 var(--p) 0 var(--shc), var(--p) var(--p) 0 var(--shc); }
+/* só o tamanho: o texto de leitura e o rótulo miúdo */
+@utility text-read { font-size: var(--fs-r); }
+@utility text-label { font-size: var(--fs-1); }
 /* sem a sombra (texto do jogo sobre fundo escuro ou colorido) */
 @utility no-shade { --shc: transparent; }
 @utility shade-red { --shc: var(--shc-red); }
 @utility shade-top { --shc: #802010; }
 /* a seta do menu do jogo antes do item escolhido */
-@utility menu-arrow { &::before { content: "▶"; margin-right: 4px; font-family: var(--font-game); font-size: 16px; --p: 1px; } }
+@utility menu-arrow { &::before { content: "▶"; margin-right: 4px; font-family: var(--font-game); font-size: var(--fs-1); } }
 
 /* a moldura da janela do menu START (desenhada no CSS para valer no escuro): as caixas grandes */
 @utility win { border: 2px solid var(--fr-out); border-radius: var(--radius-win); background: var(--bg-raised); box-shadow: var(--win), var(--sh-2); }
@@ -57,16 +64,16 @@
   .i { width: 18px; height: 18px; flex: none; }
   .muted { color: var(--ink-2); }
   .faint { color: var(--ink-3); }
-  .small { font-size: 13px; }
+  .small { font-size: var(--fs-1); }
 
   /* botões: a caixinha de pixel com a fonte do jogo; o principal em vermelho */
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 2px solid var(--fr-out); border-radius: 8px; background: var(--bg-raised); color: var(--ink); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.14); font: 800 15px/1 var(--font-round); white-space: nowrap; transition: transform 0.15s var(--ease-snap), background 0.15s, box-shadow 0.15s; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 2px solid var(--fr-out); border-radius: 8px; background: var(--bg-raised); color: var(--ink); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.14); font: var(--fs-r)/1 var(--font-game); white-space: nowrap; transition: transform 0.15s var(--ease-snap), background 0.15s, box-shadow 0.15s; }
   .btn:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.14); }
   .btn:hover { background: var(--bg-2); }
   .btn[disabled], .btn:disabled { opacity: 0.5; pointer-events: none; }
   .btn .i { width: 17px; height: 17px; }
-  .btn-game { font-family: var(--font-game); font-weight: 400; font-size: 32px; --p: 2px; letter-spacing: 0; line-height: 1; -webkit-font-smoothing: none; text-shadow: var(--p) 0 0 var(--shc), 0 var(--p) 0 var(--shc), var(--p) var(--p) 0 var(--shc); }
-  @media (width < 48rem) { .btn-game:not(.btn-discord) { font: 800 15px/1 var(--font-round); text-shadow: none; } }
+  .btn-game { font-family: var(--font-game); font-weight: 400; font-size: var(--fs-2); letter-spacing: 0; line-height: 1; -webkit-font-smoothing: none; }
+  @media (width < 48rem) { .btn-game:not(.btn-discord) { font-size: var(--fs-r); } }
   .btn-red, .btn.primary { background: var(--red); color: #fff; --shc: #802010; }
   .btn-red:hover, .btn.primary:hover { background: var(--red-ink); }
   .btn-ink { background: var(--ink); color: var(--bg); --shc: transparent; }
@@ -77,8 +84,8 @@
   .btn-discord { width: 100%; min-height: 56px; background: #5865f2; border-color: #2a2f80; color: #fff; --shc: #2f378f; }
   .btn-discord:hover { background: #4752c4; }
   .btn-discord svg { width: 22px; height: 22px; }
-  .btn-s { min-height: 38px; padding: 0 14px; font-size: 14px; }
-  .btn-xs { min-height: 32px; padding: 0 10px; font-size: 13px; gap: 6px; }
+  .btn-s { min-height: 38px; padding: 0 14px; }
+  .btn-xs { min-height: 32px; padding: 0 10px; gap: 6px; }
   .btn-xs .i { width: 15px; height: 15px; }
   .icon-btn { width: 44px; height: 44px; border-radius: 8px; display: inline-grid; place-items: center; color: var(--ink-2); transition: background 0.15s, color 0.15s; }
   .icon-btn:hover { background: var(--bg-2); color: var(--ink); }
@@ -89,35 +96,35 @@
 
   /* abas (seg), chips e etiquetas */
   .seg { display: inline-flex; gap: 2px; padding: 3px; border: 2px solid var(--fr-out); border-radius: 8px; background: var(--bg-raised); box-shadow: var(--box); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-  .seg > button, .seg > a { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 12px; border-radius: 5px; font: 700 14px/1 var(--font-round); color: var(--ink-2); white-space: nowrap; transition: background 0.2s, color 0.2s; }
+  .seg > button, .seg > a { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 12px; border-radius: 5px; font: var(--fs-r)/1 var(--font-game); color: var(--ink-2); white-space: nowrap; transition: background 0.2s, color 0.2s; }
   .seg > button:hover, .seg > a:hover { color: var(--ink); }
-  .seg > [aria-selected="true"], .seg > [aria-selected="true"]:hover { background: var(--ink); color: var(--bg); }
+  .seg > [aria-selected="true"], .seg > [aria-selected="true"]:hover { background: var(--ink); color: var(--bg); --shc: transparent; }
   .seg > [aria-selected="true"]::before { content: "▶"; margin-right: 4px; }
-  .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 2px solid var(--fr-out); border-radius: 8px; background: var(--bg-raised); color: var(--ink-2); box-shadow: var(--box); font: 700 13.5px/1 var(--font-round); white-space: nowrap; transition: background 0.15s, color 0.15s; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 2px solid var(--fr-out); border-radius: 8px; background: var(--bg-raised); color: var(--ink-2); box-shadow: var(--box); font: var(--fs-r)/1 var(--font-game); white-space: nowrap; transition: background 0.15s, color 0.15s; }
   .chip:hover { background: var(--bg-2); color: var(--ink); }
-  .chip[aria-pressed="true"], .chip[aria-selected="true"], .chip[aria-pressed="true"]:hover, .chip[aria-selected="true"]:hover { background: var(--ink); color: var(--bg); box-shadow: none; }
+  .chip[aria-pressed="true"], .chip[aria-selected="true"], .chip[aria-pressed="true"]:hover, .chip[aria-selected="true"]:hover { background: var(--ink); color: var(--bg); box-shadow: none; --shc: transparent; }
   .chip .i { width: 16px; height: 16px; }
   .chip.static { cursor: default; }
-  .count { font: 700 11.5px/1 var(--font-sans); background: var(--bg-2); color: var(--ink-2); border-radius: 4px; padding: 2px 5px; }
+  .count { font: var(--fs-1)/1 var(--font-game); background: var(--bg-2); color: var(--ink-2); border-radius: 4px; padding: 2px 5px; }
   .chip[aria-pressed="true"] .count { background: rgba(127, 127, 127, 0.3); color: inherit; }
-  .tag { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 6px; border-radius: 4px; background: var(--bg-2); color: var(--ink-2); font: 700 11.5px/1 var(--font-round); white-space: nowrap; }
+  .tag { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 6px; border-radius: 4px; background: var(--bg-2); color: var(--ink-2); font: var(--fs-1)/1 var(--font-game); white-space: nowrap; }
   .tag.red { background: var(--red-soft); color: var(--red-ink); }
   .tag.green { background: var(--green-soft); color: var(--green); }
   .tag.amber { background: var(--amber-soft); color: var(--amber-ink); }
   .tag .i { width: 13px; height: 13px; }
-  .pill { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border: 2px solid var(--fr-out); border-radius: 4px; background: var(--bg-raised); color: var(--ink); font: 700 12px/1 var(--font-round); vertical-align: middle; }
-  .price { display: inline-flex; align-items: center; gap: 5px; font: 700 13.5px/1 var(--font-round); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .pill { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border: 2px solid var(--fr-out); border-radius: 4px; background: var(--bg-raised); color: var(--ink); font: var(--fs-1)/1 var(--font-game); vertical-align: middle; }
+  .price { display: inline-flex; align-items: center; gap: 5px; font: var(--fs-r)/1 var(--font-game); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .price .i { width: 15px; height: 15px; color: var(--amber); }
-  .price.off { color: var(--ink-3); font-weight: 600; font-size: 12.5px; }
+  .price.off { color: var(--ink-3); }
 
   /* busca e interruptor */
   .input { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 2px solid var(--fr-out); border-radius: 8px; background: var(--bg-raised); color: var(--ink-3); box-shadow: inset 0 3px 0 var(--bg-2); transition: box-shadow 0.15s; }
   .input:focus-within { box-shadow: inset 0 3px 0 var(--bg-2), 0 0 0 3px color-mix(in srgb, var(--red) 35%, transparent); }
-  .input input, .input select { flex: 1; min-width: 0; border: 0; background: none; outline: 0; color: var(--ink); font-size: 16px; }
+  .input input, .input select { flex: 1; min-width: 0; border: 0; background: none; outline: 0; color: var(--ink); font-size: var(--fs-r); }
   .input input::placeholder { color: var(--ink-3); }
   .input input::-webkit-search-cancel-button { display: none; }
-  .select { min-height: 44px; padding: 0 12px; border: 2px solid var(--fr-out); border-radius: 8px; background: var(--bg-raised); color: var(--ink); box-shadow: inset 0 3px 0 var(--bg-2); font: 700 14px/1 var(--font-round); cursor: pointer; min-width: 0; }
-  .toggle { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 700 14px/1.2 var(--font-round); color: var(--ink-2); cursor: pointer; user-select: none; }
+  .select { min-height: 44px; padding: 0 12px; border: 2px solid var(--fr-out); border-radius: 8px; background: var(--bg-raised); color: var(--ink); box-shadow: inset 0 3px 0 var(--bg-2); font: var(--fs-r)/1 var(--font-game); cursor: pointer; min-width: 0; }
+  .toggle { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: var(--fs-r)/1.25 var(--font-game); color: var(--ink-2); cursor: pointer; user-select: none; }
   .toggle input { appearance: none; -webkit-appearance: none; position: relative; flex: none; box-sizing: border-box; width: 46px; height: 26px; margin: 0; border: 2px solid var(--fr-out); border-radius: 999px; background: var(--bg-2); box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.08); cursor: pointer; transition: background 0.2s, border-color 0.2s; }
   .toggle input::after { content: ""; position: absolute; left: 2px; top: 50%; box-sizing: border-box; width: 18px; height: 18px; border: 2px solid var(--fr-out); border-radius: 50%; background: #fff; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.12); transform: translate(0, -50%); transition: transform 0.25s var(--ease-snap); }
   .toggle input:checked { background: var(--red); border-color: var(--red-ink, var(--fr-out)); }
@@ -135,12 +142,12 @@
   @keyframes pulse { 0% { transform: scale(1); opacity: 0.6; } 80%, 100% { transform: scale(2.8); opacity: 0; } }
 
   /* a etiqueta de tipo em CSS (quando não há o ícone do bot) */
-  .type { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border: 2px solid rgba(0, 0, 0, 0.3); border-radius: 4px; background: var(--c, #999); color: #fff; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3); font: 700 11.5px/1 var(--font-round); }
+  .type { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border: 2px solid rgba(0, 0, 0, 0.3); border-radius: 4px; background: var(--c, #999); color: #fff; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3); font: var(--fs-1)/1 var(--font-game); --shc: rgba(0, 0, 0, 0.3); }
 
-  /* o texto do "Acontecendo" vem pronto do servidor: os nomes, os Pokémon e os lugares são links */
-  .feed-text a { font-weight: 650; }
+  /* o texto do "Acontecendo" vem pronto do servidor: os nomes, os Pokémon e os lugares são links; a fonte do jogo não tem negrito, então o destaque é a cor forte contra a secundária */
+  .feed-text { color: var(--ink-2); }
+  .feed-text a, .feed-text b { color: var(--ink); }
   .feed-text a:hover { color: var(--red); text-decoration: underline; text-underline-offset: 3px; }
-  .feed-text b { font-weight: 650; }
 
   /* carregando: o esqueleto (o formato do que vai chegar, com o brilho passando) e a Poké Ball girando */
   .skel { background: linear-gradient(90deg, var(--bg-3) 0 40%, color-mix(in srgb, var(--bg-3) 55%, var(--bg-raised)) 50%, var(--bg-3) 60% 100%) 0 0 / 300% 100%; animation: skel 1.6s linear infinite; }
@@ -150,7 +157,7 @@
   .ball, .spinner { --s: 22px; display: inline-block; flex: none; width: var(--s); height: var(--s); border: calc(var(--s) / 9) solid #282828; border-radius: 50%; background: radial-gradient(circle, #fff 0 14%, #293131 15% 25%, transparent 26%), linear-gradient(transparent calc(50% - var(--s) / 18), #293131 0 calc(50% + var(--s) / 18), transparent 0), linear-gradient(#f05040 50%, #fff 50%); }
   .spinner { --s: 20px; animation: spin 0.9s steps(8) infinite; }
   /* a aba do topo escolhida: a seta do menu do jogo */
-  .nav-link[aria-current="page"]::before { content: "▶"; margin-right: 2px; font-size: 12px; }
+  .nav-link[aria-current="page"]::before { content: "▶"; margin-right: 2px; font-size: var(--fs-1); }
 
   /* o boneco do mapa andando na tela Personagem e as cores para escolher */
   .look-walk { width: 48px; height: 96px; background-size: 192px 96px; background-repeat: no-repeat; image-rendering: pixelated; animation: lookwalk 1068ms steps(4) infinite; }
@@ -160,11 +167,11 @@
   .look-swatch[aria-pressed="true"] { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2), 0 0 0 2.5px var(--bg-raised), 0 0 0 4.5px var(--ink); }
 
   /* avisos rápidos (toasts) */
-  .toast { display: flex; align-items: center; gap: 10px; min-height: 46px; max-width: 100%; padding: 8px 18px 8px 10px; border: 2px solid var(--fr-out); border-radius: 8px; background: var(--bg-raised); color: var(--ink); box-shadow: var(--win), var(--sh-3); font: 700 14px/1.3 var(--font-round); pointer-events: auto; animation: toast 0.4s var(--ease-soft) both; }
+  .toast { display: flex; align-items: center; gap: 10px; min-height: 46px; max-width: 100%; padding: 8px 18px 8px 10px; border: 2px solid var(--fr-out); border-radius: 8px; background: var(--bg-raised); color: var(--ink); box-shadow: var(--win), var(--sh-3); font: var(--fs-r)/1.25 var(--font-game); pointer-events: auto; animation: toast 0.4s var(--ease-soft) both; }
   .toast.out { animation: toastout 0.3s ease both; }
   .px-emo { display: inline-block; width: auto; height: 1.3em; margin: 0 0.04em; vertical-align: -0.3em; image-rendering: pixelated; }
   .toast > img, .toast .ti { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 6px; background: var(--bg-2); }
-  .toast-act { flex: none; height: 32px; margin-right: -8px; padding: 0 12px; border-radius: 6px; background: var(--ink); color: var(--bg); font: 800 13px/1 var(--font-round); }
+  .toast-act { flex: none; height: 32px; margin-right: -8px; padding: 0 12px; border-radius: 6px; background: var(--ink); color: var(--bg); font: var(--fs-r)/1 var(--font-game); --shc: transparent; }
   @keyframes toast { from { opacity: 0; transform: translateY(12px) scale(0.96); } }
   @keyframes toastout { to { opacity: 0; transform: translateY(8px); } }
 }
@@ -179,7 +186,7 @@
 .tip {
   position: fixed; z-index: 1000; max-width: min(320px, calc(100vw - 8px)); padding: 6px 9px;
   border-radius: 6px; background: var(--ink); color: var(--bg); box-shadow: var(--sh-2);
-  font: 700 12.5px/1.35 var(--font-round); white-space: normal; overflow-wrap: break-word; pointer-events: none;
+  font: var(--fs-1)/1.25 var(--font-game); --shc: transparent; white-space: normal; overflow-wrap: break-word; pointer-events: none;
   animation: tipin .12s ease-out;
 }
 .tip[hidden] { display: none; }

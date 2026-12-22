@@ -91,14 +91,14 @@ function DexDrawer({ slug, owners, prev, next, go }: { slug: string; owners: num
         </div>
         {data.texto ? <p className="mt-4 leading-relaxed">{data.texto}</p> : null}
         {owners ? (
-          <p className="mt-7 flex items-center gap-3 text-[14px] text-ink-2">
+          <p className="mt-7 flex items-center gap-3 text-read text-ink-2">
             <Icon name="users" />
             {owners === 1 ? "1 treinador do servidor já pegou." : owners + " treinadores do servidor já pegaram."}
           </p>
         ) : null}
         <section className="mt-7">
           <h3 className="mb-3 pixel-1">Atributos base</h3>
-          <div className="grid grid-cols-[96px_34px_1fr] items-center gap-x-3 gap-y-2.5 text-[13.5px]">
+          <div className="grid grid-cols-[96px_34px_1fr] items-center gap-x-3 gap-y-2.5 text-read">
             {data.atributos.map((stat) => (
               <div key={stat.nome} className="contents">
                 <span className="text-ink-2">{stat.nome}</span>
@@ -120,10 +120,10 @@ function DexDrawer({ slug, owners, prev, next, go }: { slug: string; owners: num
                     <Icon name="map-pin" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="font-round text-[14.5px] font-bold">{place.lugar}</p>
-                    <span className="text-[12.5px] text-ink-2">{place.como}</span>
+                    <p className="text-read font-bold">{place.lugar}</p>
+                    <span className="text-label text-ink-2">{place.como}</span>
                   </div>
-                  <Link to={"/mapa?local=" + encodeURIComponent(place.mapa)} className="link shrink-0 text-[13px]">
+                  <Link to={"/mapa?local=" + encodeURIComponent(place.mapa)} className="link shrink-0 text-read">
                     Ver no mapa
                   </Link>
                 </li>
@@ -200,7 +200,7 @@ export default function Pokedex() {
         </Toggle>
       </div>
       <ChipGroup label="Tipo" items={[{ id: "", label: "Todos" }, ...tipos]} value={type} onChange={(id) => setType(id === type ? "" : id)} className="mb-5" />
-      <p className="mb-3 text-[13.5px] text-ink-3" aria-live="polite">
+      <p className="mb-3 text-read text-ink-3" aria-live="polite">
         {!data ? <Skeleton className="inline-block h-[1em] w-24 align-middle" /> : shown.length === 1 ? "1 Pokémon" : fmt(shown.length) + " Pokémon"}
       </p>
       {error ? (
@@ -235,9 +235,9 @@ export default function Pokedex() {
                   <PokemonSprite slug={entry.slug} size={96} className="size-[84%]" />
                 </span>
                 <span className="mt-2 px-1 pixel-1 text-ink-3 tnum">{dexNo(entry.numero)}</span>
-                <b className="mt-0.5 truncate px-1 font-round text-[13.5px] font-extrabold sm:text-[14.5px]">{entry.nome}</b>
+                <b className="mt-0.5 truncate px-1 text-read font-extrabold">{entry.nome}</b>
                 {count ? (
-                  <span data-tip={count === 1 ? "1 treinador do servidor tem" : count + " treinadores do servidor têm"} className="absolute top-2.5 right-2.5 flex items-center gap-1 rounded-md border-2 border-frame bg-raised px-1.5 py-0.5 font-round text-[11px] font-bold text-ink-2 sm:top-3.5 sm:right-3.5">
+                  <span data-tip={count === 1 ? "1 treinador do servidor tem" : count + " treinadores do servidor têm"} className="absolute top-2.5 right-2.5 flex items-center gap-1 rounded-md border-2 border-frame bg-raised px-1.5 py-0.5 text-label font-bold text-ink-2 sm:top-3.5 sm:right-3.5">
                     <i className="size-1.5 rounded-full bg-red" />
                     {count}
                   </span>

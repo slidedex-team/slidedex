@@ -78,20 +78,20 @@ export default function Itens() {
                   </span>
                   <span className="flex min-w-0 flex-col gap-0.5">
                     <span className="flex flex-wrap items-center gap-1.5">
-                      <b className="font-round text-[15px] font-extrabold">{item.nome}</b>
+                      <b className="text-read font-extrabold">{item.nome}</b>
                       {item.golpe ? (
                         <>
-                          <span className="text-[13.5px] font-semibold text-ink-2">{item.golpe.nome}</span>
+                          <span className="text-read font-semibold text-ink-2">{item.golpe.nome}</span>
                           <TypeBadge type={item.golpe.tipo} small link={false} />
                         </>
                       ) : null}
                     </span>
-                    <span className="line-clamp-2 text-[13px] leading-snug text-ink-2">{item.texto}</span>
+                    <span className="line-clamp-2 text-read leading-snug text-ink-2">{item.texto}</span>
                   </span>
                   <span className="flex flex-col items-end gap-1.5">
                     <Price value={item.preco} />
                     {item.jogo ? (
-                      <span data-tip="Dá para conseguir no jogo" className="inline-flex items-center gap-1 rounded-full bg-red-soft py-1 pr-2 pl-1.5 font-round text-[11.5px] font-bold whitespace-nowrap text-red-ink [&_.i]:size-3.5">
+                      <span data-tip="Dá para conseguir no jogo" className="inline-flex items-center gap-1 rounded-full bg-red-soft py-1 pr-2 pl-1.5 text-label font-bold whitespace-nowrap text-red-ink [&_.i]:size-3.5">
                         <Icon name="map-pin" />
                         No jogo
                       </span>

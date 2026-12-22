@@ -1,9 +1,9 @@
 /* Tema Pokédex: o creme listrado das telas do FireRed, a faixa vermelha do topo e a moldura da janela do menu. */
-@font-face { font-family: "SD Rounded"; font-weight: 700; font-display: swap; src: url(/static/fonts/rounded-700.woff2) format("woff2"); }
-@font-face { font-family: "SD Rounded"; font-weight: 800; font-display: swap; src: url(/static/fonts/rounded-800.woff2) format("woff2"); }
-@font-face { font-family: "SD Text"; font-weight: 100 900; font-display: swap; src: url(/static/fonts/inter.woff2) format("woff2"); }
-/* a fonte do jogo, gerada pelo site (sempre em 16, 32 ou 48 px: cada pixel do GBA cai num pixel inteiro) */
-@font-face { font-family: "SlideDex GBA"; font-display: swap; src: url(/fonte/frlg.ttf) format("truetype"); }
+/* a fonte do jogo, gerada pelo site (sempre em 16, 32 ou 48 px: cada pixel do GBA cai num pixel inteiro): o site inteiro usa só ela */
+@font-face { font-family: "SlideDex GBA"; font-weight: 100 900; font-display: swap; src: url(/fonte/frlg.ttf) format("truetype"); }
+/* o que nem o jogo nem os sinais desenhados em src/site/font.ts têm (§, ±, ½, ™, letras de outras línguas…) vem da fonte arredondada,
+ * só nesses caracteres; o que nenhuma das duas tem (emoji) cai na do sistema */
+@font-face { font-family: "SlideDex GBA"; font-weight: 100 900; font-display: swap; src: url(/static/fonts/rounded-800.woff2) format("woff2"); unicode-range: U+A2, U+A4, U+A6-A8, U+AC-AF, U+B1-B6, U+B8-B9, U+BC-BE, U+C5-C6, U+D0, U+D8, U+DD-DE, U+E5-E6, U+F0, U+F7-F8, U+FD-FF, U+131, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+2002, U+2009, U+201A, U+201E, U+2022, U+2032-2033, U+2039-203A, U+2044, U+2122, U+2212, U+2215; }
 
 /* o modo escuro segue o data-theme do <html> (o botão da lua; sem escolha, o sistema) */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -17,10 +17,7 @@
   --color-grass: #62b05f;
 
   --font-*: initial;
-  --font-sans: "SD Text", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-round: "SD Rounded", "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", ui-rounded, system-ui, sans-serif;
-  --font-game: "SlideDex GBA", "SD Rounded", ui-rounded, system-ui, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  --font-game: "SlideDex GBA", ui-rounded, system-ui, sans-serif;
 
   --breakpoint-wide: 90rem;
 
@@ -102,16 +99,26 @@
   --lift: 4px 4px 0 rgba(41, 49, 49, 0.22);
   --head: 64px;
   --tab: 0px;
-  /* fontes e curvas com os nomes de antes: o CSS do mapa usa */
-  --f-d: var(--font-round);
-  --f-t: var(--font-sans);
-  --f-m: var(--font-mono);
+  /* a fonte e as curvas com os nomes de antes: o CSS do mapa usa */
   --gba: var(--font-game);
   --ease: var(--ease-snap);
   --ease-out: var(--ease-soft);
   --r-s: 12px; --r-m: 18px; --r-l: 26px; --r-xl: 34px;
+  /*
+   * Os tamanhos da fonte do jogo. Cada pixel do GBA é 1/16 do tamanho, então o tamanho vale k × 16 px ÷ densidade da tela
+   * (k inteiro): cada pixel do jogo cai em k pixels da tela, sem borrar nem serrilhar torto. Rótulo miúdo (--fs-1), leitura
+   * (--fs-r: parágrafo, tabela, campo, botão, aba), título (--fs-2) e título grande (--fs-3). A sombra do texto é 1 pixel do jogo.
+   * A leitura fica perto de 24 px: 32 na densidade 1 (24 ali seria 1,5 pixel por pixel do jogo, borrado), 25,6 em 1,25,
+   * 21,3 em 1,5 e em 3, 24 em 2. O rótulo fica em 16 px (em 1,25 e 1,5 o inteiro abaixo some de tão pequeno).
+   */
+  --fs-1: 16px; --fs-r: 24px; --fs-2: 32px; --fs-3: 48px;
+  --p: 0.0625em;
   color-scheme: light;
 }
+@media (max-resolution: 1.12dppx) { :root { --fs-r: 32px; } }
+@media (min-resolution: 1.13dppx) and (max-resolution: 1.37dppx) { :root { --fs-r: 25.6px; --fs-2: 38.4px; --fs-3: 51.2px; } }
+@media (min-resolution: 1.38dppx) and (max-resolution: 1.62dppx) { :root { --fs-r: 21.3333px; --fs-3: 42.6667px; } }
+@media (min-resolution: 2.88dppx) and (max-resolution: 3.12dppx) { :root { --fs-r: 21.3333px; } }
 :root[data-theme="dark"] {
   --bg: #16171d; --bg-2: #20222b; --bg-3: #2b2d38; --bg-raised: #1c1e26;
   --ink: #eeede6; --ink-2: #aeadb5; --ink-3: #7a7983; --line: #2c2e39; --line-2: #3a3c49;

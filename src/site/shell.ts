@@ -51,8 +51,6 @@ export function shellPage(options: ShellOptions): string {
     '<link rel="icon" href="/img/item/poke-ball.png">',
     "<script>" + THEME_BOOT + "</script>",
     '<link rel="preload" href="/fonte/frlg.ttf" as="font" type="font/ttf" crossorigin>',
-    '<link rel="preload" href="' + asset("fonts/rounded-800.woff2") + '" as="font" type="font/woff2" crossorigin>',
-    '<link rel="preload" href="' + asset("fonts/inter.woff2") + '" as="font" type="font/woff2" crossorigin>',
     '<link rel="stylesheet" href="' + asset("site.css") + '">',
     '<script src="' + asset("site.js") + '" defer></script>',
     "</head>",
