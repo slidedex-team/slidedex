@@ -12,7 +12,7 @@ import { DatabaseSync } from "node:sqlite";
 import { gunzipSync } from "node:zlib";
 import { databaseFromEnv, loadEnvFiles } from "../../src/config/env.js";
 import { closeDatabase, openDatabase } from "../../src/db/client.js";
-import { compareSnapshots, countRows, exportSnapshot, importSnapshot, tableName, TABLES, type Snapshot } from "../../src/db/transfer.js";
+import { compareSnapshots, countRows, exportSnapshot, importSnapshot, keepsTarget, tableName, TABLES, type Snapshot } from "../../src/db/transfer.js";
 import { paths } from "../../src/shared/paths.js";
 
 function args(argv: string[]) {
@@ -41,7 +41,7 @@ export function readSqlite(file: string, options: { force?: boolean } = {}): Sna
     const tables: Snapshot["tables"] = {};
     for (const table of TABLES) {
       const name = tableName(table);
-      tables[name] = existing.has(name) ? (db.prepare(`SELECT * FROM "${name}"`).all() as Record<string, unknown>[]) : [];
+      if (existing.has(name)) tables[name] = db.prepare(`SELECT * FROM "${name}"`).all() as Record<string, unknown>[];
     }
     const sequences: Record<string, number> = {};
     if (existing.has("sqlite_sequence")) for (const row of db.prepare("SELECT name, seq FROM sqlite_sequence").all() as { name: string; seq: number }[]) sequences[row.name] = Number(row.seq);
@@ -77,7 +77,7 @@ async function main() {
     const counts = await countRows(db);
     const copy = await exportSnapshot(db);
     const rows = TABLES.map(tableName).map((name) => ({ tabela: name, origem: source.tables[name]?.length ?? 0, destino: counts[name] ?? 0 }));
-    console.table(rows.map((row) => ({ ...row, ok: row.origem === row.destino ? "sim" : "NÃO" })));
+    console.table(rows.map((row) => ({ ...row, ok: keepsTarget(source, row.tabela) ? "fica a do destino" : row.origem === row.destino ? "sim" : "NÃO" })));
     const problems = compareSnapshots(source, copy);
     const saves = (source.tables.campaigns ?? []).filter((row) => copy.tables.campaigns?.find((other) => other.user_id === row.user_id)?.state === (typeof row.state === "string" ? row.state : JSON.stringify(row.state))).length;
     console.log(`Saves com o JSON idêntico (texto, mesma ordem das chaves): ${saves}/${source.tables.campaigns?.length ?? 0}.`);

@@ -4,8 +4,9 @@ import type { Container } from "../../core/container.js";
 import { commandGate } from "../../core/commands/gate.js";
 import interactionCreate from "../../core/events/interactionCreate.js";
 import messageCreate from "../../core/events/messageCreate.js";
-import { openDatabase } from "../../db/client.js";
+import { closeDatabase, openDatabase } from "../../db/client.js";
 import { AccessRepository } from "../../db/repositories/AccessRepository.js";
+import { compareSnapshots, exportSnapshot, importSnapshot } from "../../db/transfer.js";
 import { AccessList, cleanText } from "./access.js";
 import { accessCommand, idsOf, isAccessAction, plainQuote } from "./commands.js";
 import { WaitlistNews } from "./news.js";
@@ -142,4 +143,29 @@ test("waitlist: os donos recebem um aviso só, com todo mundo que entrou perto u
   assert.equal(sent.length, 1);
   assert.match(sent[0]!, /12 treinadores/);
   assert.match(sent[0]!, /\\@everyone[\s\S]*e mais 2\./);
+});
+
+test("teste fechado: o backup leva a lista de acesso, e um backup de antes dela não apaga a que existe", async () => {
+  const from = await openDatabase("memory:");
+  const to = await openDatabase("memory:");
+  const by = async (db: typeof from) => Object.fromEntries((await new AccessRepository(db).all()).map((row) => [row.userId, row.status]));
+  try {
+    const repository = new AccessRepository(from);
+    await repository.decide("532970259422904340", "removed", "1", new Date(1));
+    await repository.join("900000000000000001", "Ash", "quero testar", new Date(2));
+    const snapshot = await exportSnapshot(from);
+    await importSnapshot(to, snapshot);
+    assert.deepEqual(await by(to), await by(from));
+    assert.deepEqual(compareSnapshots(snapshot, await exportSnapshot(to)), []);
+    // a lista com decisões de verdade conta como dados: só com --replace
+    await assert.rejects(importSnapshot(to, snapshot), /access_list: 2/);
+    const { access_list: _list, ...tables } = snapshot.tables;
+    const old = { ...snapshot, tables };
+    await importSnapshot(to, old, { replace: true });
+    assert.deepEqual(await by(to), await by(from));
+    assert.deepEqual(compareSnapshots(old, await exportSnapshot(to)), []);
+  } finally {
+    await closeDatabase(from);
+    await closeDatabase(to);
+  }
 });

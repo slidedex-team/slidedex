@@ -32,6 +32,14 @@ export const TABLES: PgTable[] = [
 /** As tabelas com id automático (o próximo id continua de onde parou, sem reaproveitar o de um Pokémon solto). */
 const IDENTITY: Record<string, string> = { pokemon: "id", mystery_gifts: "id" };
 
+const ACCESS = tableName(schema.accessList);
+
+/**
+ * A lista de acesso já nasce com os ids da migração 0006. Uma cópia de antes dela não tem a tabela: a do destino fica
+ * como está (apagar deixaria todo mundo de fora).
+ */
+export const keepsTarget = (snapshot: Snapshot, name: string): boolean => name === ACCESS && !snapshot.tables[name];
+
 /** Uma linha com os nomes das colunas do banco (user_id, state...): o JSON fica como texto, as datas em ms ou ISO. */
 export type RawRow = Record<string, unknown>;
 
@@ -132,9 +140,13 @@ export async function importSnapshot(db: Database, snapshot: Snapshot, options: 
   if (unknown.length) throw new Error("Tabelas que o banco novo não conhece: " + unknown.join(", "));
   return db.transaction(async (tx) => {
     const existing = await countRows(tx);
+    // os ids que a migração põe na lista de acesso não contam como dados de alguém
+    const [seeded] = await selectRows<{ total: string | number }>(tx, sql`SELECT COUNT(*) AS total FROM ${schema.accessList} WHERE ${schema.accessList.decidedBy} = 'lista inicial'`);
+    existing[ACCESS] = (existing[ACCESS] ?? 0) - Number(seeded?.total ?? 0);
     const filled = Object.entries(existing).filter(([, total]) => total > 0);
     if (filled.length && !options.replace) throw new Error("O banco de destino já tem dados (" + filled.map(([name, total]) => name + ": " + total).join(", ") + "). Rode com --replace para apagar e copiar de novo.");
-    if (options.replace) await tx.execute(sql`TRUNCATE ${sql.join(TABLES.map((table) => sql.identifier(tableName(table))), sql`, `)} RESTART IDENTITY CASCADE`);
+    if (!keepsTarget(snapshot, ACCESS)) await tx.execute(sql`DELETE FROM ${schema.accessList}`);
+    if (options.replace) await tx.execute(sql`TRUNCATE ${sql.join(TABLES.filter((table) => tableName(table) !== ACCESS).map((table) => sql.identifier(tableName(table))), sql`, `)} RESTART IDENTITY CASCADE`);
     const inserted: Record<string, number> = {};
     for (const table of TABLES) {
       const name = tableName(table);
@@ -174,6 +186,7 @@ export function compareSnapshots(source: Snapshot, target: Snapshot, limit = 20)
   const problems: string[] = [];
   for (const table of TABLES) {
     const name = tableName(table);
+    if (keepsTarget(source, name)) continue;
     const columns = columnsOf(table);
     const keyColumns = keyColumnsOf(table);
     const normalize = (row: RawRow) =>
