@@ -354,7 +354,7 @@ export interface Journey {
 export type Arrival =
   | { kind: "none" }
   | { kind: "encounter"; species: number; level: number; /** o cão lendário (TryStartRoamerEncounter) */ roamer?: boolean; /** a letra do Unown nas câmaras de Tanoby (sUnownLetterSlots) */ letter?: number; /** os golpes do surto da TV */ moves?: readonly string[] }
-  | { kind: "script"; label: string }
+  | { kind: "script"; label: string; /** Dá um passo à frente antes (volta para o interruptor em que já estava). */ onto?: true }
   | { kind: "talk"; object: string }
   /** Um treinador viu o jogador: ele vem até o jogador e a batalha começa. */
   | { kind: "trainer"; object: string }

@@ -14,6 +14,7 @@ import { TV_PART } from "./tvPart.js";
 import type { MapEntry, Outcome, ScriptHost } from "../script.js";
 import { berryPart } from "./berries.js";
 import { pokeblockPart } from "./pokeblocks.js";
+import { rotatingTilesPart } from "./rotatingTiles.js";
 
 /** O que um comando ou special recebe: quem joga, o save, o script rodando e como trocar de mapa. */
 export interface EmeraldContext {
@@ -36,4 +37,4 @@ export interface EmeraldPart {
 }
 
 /** Montada no uso: os sistemas e o script.ts se importam, e um deles pode ainda não ter carregado aqui. */
-export const emeraldParts = (): readonly EmeraldPart[] => [battles, berryPart, pokeblockPart, SECRET_BASE_PART, DECORATION_PART, DECOR_EFFECTS_PART, EASY_CHAT_PART, INTERVIEW_PART, FAN_CLUB_PART, LUCK_PART, TV_PART, REMATCH_PART, POKENAV_PART, storyPart];
+export const emeraldParts = (): readonly EmeraldPart[] => [battles, berryPart, pokeblockPart, SECRET_BASE_PART, DECORATION_PART, DECOR_EFFECTS_PART, EASY_CHAT_PART, INTERVIEW_PART, FAN_CLUB_PART, LUCK_PART, TV_PART, REMATCH_PART, POKENAV_PART, rotatingTilesPart, storyPart];
