@@ -1,6 +1,6 @@
 import { behaviorName, isWarp, type Destination, type Node, type Walker } from "../engine.js";
 import { isSlippery, PUSHES, sideBlocked } from "../hoennTiles.js";
-import { mapScript, sceneObjects, setFlag, tableScript, type ScriptHost } from "../script.js";
+import { getVar, mapScript, sceneObjects, setFlag, tableScript, type ScriptHost } from "../script.js";
 import type { CampaignState, Facing } from "../state.js";
 import { cellAt, cellCollision, cellElevation, isSurfable, liveCell, type World, type WorldMap } from "../world.js";
 import { BACK_OF, FACINGS_ALL } from "./facing.js";
@@ -322,7 +322,7 @@ export function emeraldDestinations(host: Walker): Destination[] {
   }
   if (dive.length) result.push({ key: "dive", label: under ? "Voltar à superfície" : "Mergulhar", emoji: under ? "🌊" : "🤿", goals: dive, targets: dive.map(({ x, y }) => ({ x, y })) });
   if (GATE_PUZZLES[map.id]) result.push(...gateDestinations(host, map));
-  result.push(...switchDestinations(host, map));
+  result.push(...switchDestinations(host, map), ...sceneDestinations(host, map));
   result.push(...secretBaseDestinations(host));
   return result;
 }
@@ -336,6 +336,22 @@ const looseSwitch = (state: CampaignState, trigger: WorldMap["coords"][number]) 
 export const switchAt = (host: Walker, map: WorldMap, x: number, y: number): boolean => Boolean(host.state.region) && map.coords.some((trigger) => trigger.x === x && trigger.y === y && looseSwitch(host.state, trigger));
 
 /** Os interruptores do chão (Mauville, Mossdeep, New Mauville e a Trick House): um coord_event que só vale ainda solto. */
+/** Quem fecha o caminho e só sai quando o jogador pisa no gatilho (os Aqua da Route 121): o gatilho vira destino, porque atrás deles nada está ao alcance. */
+function sceneDestinations(host: Walker, map: WorldMap): Destination[] {
+  const { world, state } = host;
+  const standing = new Set(sceneObjects(world, state).map((object) => object.id));
+  const scenes = new Map<string, Destination>();
+  for (const { x, y, script, var: name, value } of map.coords) {
+    if (name === "0" || name === RUN_NOW || SWITCH_SCRIPT.test(script) || String(getVar(state, name)) !== String(Number(value))) continue;
+    if (!world.scripts.scripts[script]?.some(([command, target]) => command === "removeobject" && standing.has(String(target)))) continue;
+    const scene = scenes.get(script) ?? { key: "t:" + script, label: "Seguir em frente", emoji: "👣", goals: [], targets: [] };
+    scene.goals.push({ x, y, facing: state.player.facing, arrival: { kind: "script", label: script } });
+    scene.targets.push({ x, y });
+    scenes.set(script, scene);
+  }
+  return [...scenes.values()];
+}
+
 function switchDestinations(host: Walker, map: WorldMap): Destination[] {
   const { state } = host;
   return map.coords.flatMap((trigger): Destination[] => {
