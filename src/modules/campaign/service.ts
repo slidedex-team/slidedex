@@ -1099,7 +1099,7 @@ async function sceneImage(session: Session, base: Omit<SceneFrame, "text">, rout
   const scene = others.objects.length ? { ...base, objects: [...base.objects, ...others.objects] } : base;
   const labels = [...(routeTags ?? []), ...others.labels];
   const look = lookCode(session.host.female, session.state.look);
-  const png = await renderOverworld(session.host.world, scene, { female: session.host.female, ...(look ? { look } : {}), ...(labels.length ? { labels } : {}), ...(menu ? { menu } : {}) }).catch((error: unknown) => {
+  const png = await renderOverworld(session.host.world, scene, { female: session.host.female, versionGroup: gameOf(session.userId), ...(look ? { look } : {}), ...(labels.length ? { labels } : {}), ...(menu ? { menu } : {}) }).catch((error: unknown) => {
     session.container.logger?.warn("Falha ao desenhar o mapa", error);
     return undefined;
   });
@@ -1404,8 +1404,10 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
         break;
       case "minigame": {
         // TryBecomeLinkLeader: em vez de procurar o grupo pelo adaptador sem fio, os outros treinadores do servidor
-        const limits = MINIGAME_LIMITS[pause.game];
-        card.addTextDisplayComponents(text("📡 **" + MINIGAME_TITLES[pause.game] + "** é de " + limits.min + " a " + limits.max + " treinadores. Escolha quem você vai chamar: a sala abre no canal e cada um entra por lá."));
+        const { min, max } = MINIGAME_LIMITS[pause.game];
+        // o Modo G dos Concursos é só para quatro
+        const limits = { min: pause.game === "contest" && pause.full ? max : min, max };
+        card.addTextDisplayComponents(text("📡 **" + MINIGAME_TITLES[pause.game] + "** é " + (limits.min === max ? "para " + max : "de " + min + " a " + max) + " treinadores. Escolha quem você vai chamar: a sala abre no canal e cada um entra por lá."));
         card.addActionRowComponents(row(new UserSelectMenuBuilder().setCustomId(customId(PREFIX, userId, "mgsel")).setPlaceholder("Chamar treinadores…").setMinValues(limits.min - 1).setMaxValues(limits.max - 1)));
         card.addActionRowComponents(row(button(userId, "Não chamar ninguém", ["linkcancel"], ButtonStyle.Danger)));
         break;

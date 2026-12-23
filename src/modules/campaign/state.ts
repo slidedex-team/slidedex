@@ -89,7 +89,7 @@ export interface Boxes {
 }
 
 /** Os minijogos sem fio: Berry Crush (Direct Corner), Pokémon Jump e Dodrio Berry Picking (Joyful Game Corner). */
-export type MinigameKind = "berry-crush" | "pokemon-jump" | "dodrio" | "berry-blender";
+export type MinigameKind = "berry-crush" | "pokemon-jump" | "dodrio" | "berry-blender" | "contest";
 
 /** gSaveBlock2Ptr->berryCrush, pokeJump e berryPick: os recordes de cada minijogo. */
 export interface MinigameRecords {
@@ -99,6 +99,8 @@ export interface MinigameRecords {
   dodrio?: { berriesPicked: number; bestScore: number; berriesPickedInRow: number };
   /** gSaveBlock1Ptr->berryBlenderRecords: a maior velocidade (centésimos de RPM) com 2, 3 e 4 jogadores. */
   berryBlender?: [number, number, number];
+  /** gSaveBlock2Ptr->contestLinkResults: por categoria, quantas vezes ficou em cada lugar nos Concursos em grupo. */
+  linkContests?: number[][];
 }
 
 export type ScriptPause =
@@ -175,7 +177,9 @@ export type ScriptPause =
   /** EASY_CHAT_TYPE_GOOD_SAYING: as duas palavras que a mulher do Berry Master pede. */
   | { kind: "saying" }
   /** TryBecomeLinkLeader / TryJoinLinkGroup nos minijogos sem fio: o jogador chama os outros treinadores do servidor. */
-  | { kind: "minigame"; game: MinigameKind }
+  | { kind: "minigame"; game: Exclude<MinigameKind, "contest"> }
+  /** TryContestEModeLinkup e TryContestGModeLinkup (full: só com os quatro), com o Pokémon já inscrito no balcão. */
+  | { kind: "minigame"; game: "contest"; category: number; pokemonId?: number; full?: true }
   /** ShowEasyChatScreen (EASY_CHAT_TYPE_PROFILE): o jogador escreve as 4 palavras do perfil ou desiste. */
   | { kind: "easychat" }
   /**

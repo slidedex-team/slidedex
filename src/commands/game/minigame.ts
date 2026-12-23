@@ -1,7 +1,7 @@
 import { MessageFlags, type Client } from "discord.js";
 import type { Container } from "../../core/container.js";
 import { defineButton } from "../../core/interactions/types.js";
-import { applyResults, closeRoom, choose, createRoom, EDIT_MS, forgetRoom, getRoom, joinMenu, leave, persistRoom, press, refundBerries, restoreRooms, roomCard, roomMessage, startIfReady, tickRoom, type MinigameRoom, type RoomInput } from "../../modules/minigames/MinigameService.js";
+import { applyResults, closeRoom, choose, createRoom, EDIT_MS, forgetRoom, getRoom, joinMenu, leave, persistRoom, press, moveMenu, refundBerries, restoreRooms, roomCard, roomMessage, roomShown, startIfReady, tickContest, tickRoom, useMove, type MinigameRoom, type RoomInput } from "../../modules/minigames/MinigameService.js";
 import { errorNotice, notice, type V2Payload, ephemeral, noticeCard, errorCard } from "../../modules/ui/v2.js";
 
 /** O relógio das salas: anda o jogo e edita a mensagem no canal quando muda. */
@@ -16,6 +16,7 @@ async function editRoom(client: Client, container: Container, room: MinigameRoom
   const channel = client.channels.cache.get(room.channelId) ?? (await client.channels.fetch(room.channelId).catch(() => null));
   if (!channel?.isTextBased()) return;
   await channel.messages.edit(room.messageId, { ...(await roomMessage(container, room)), attachments: [] }).catch((error: unknown) => container.logger?.warn("Falha ao atualizar o minijogo", error));
+  roomShown(room);
 }
 
 function startLoop(client: Client, container: Container, room: MinigameRoom): void {
@@ -26,7 +27,7 @@ function startLoop(client: Client, container: Container, room: MinigameRoom): vo
     busy = true;
     void (async () => {
       const now = Date.now();
-      if (tickRoom(room, now)) await applyResults(container, room);
+      if (tickRoom(room, now) || (await tickContest(room, now))) await applyResults(container, room);
       if (room.status === "countdown") room.dirty = true;
       const due = room.urgent ? now - room.lastEdit >= 300 : now - room.lastEdit >= EDIT_MS;
       if (room.dirty && due) await editRoom(client, container, room);
@@ -103,6 +104,22 @@ export const minigameButton = defineButton({
         const error = await choose(container, room, userId, interaction.values[0] ?? "");
         await interaction.update({ ...(error ? errorCard(error) : noticeCard("✅ Pronto! O jogo começa quando todos entrarem.")), attachments: [] });
         await startIfReady(container, room);
+        return;
+      }
+      case "appeal": {
+        const menu = await moveMenu(container, room, userId);
+        await interaction.reply(ephemeral(typeof menu === "string" ? errorNotice(menu) : menu));
+        return;
+      }
+      case "move": {
+        if (!interaction.isStringSelectMenu()) return;
+        const menu = await moveMenu(container, room, userId, Number(interaction.values[0]));
+        await interaction.update({ ...(typeof menu === "string" ? errorCard(menu) : menu), attachments: [] });
+        return;
+      }
+      case "use": {
+        const move = useMove(container, room, userId, Number(args[0]), Number(args[1]));
+        await interaction.update({ ...(move ? noticeCard("✅ **" + move + "** escolhido! A apresentação começa quando todos escolherem.") : errorCard("Essa apresentação já passou.")), attachments: [] });
         return;
       }
       case "leave":
