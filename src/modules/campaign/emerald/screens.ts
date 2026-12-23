@@ -34,11 +34,8 @@ const SCREENS: { [K in ScriptPause["kind"]]?: EmeraldScreen<K> } = {
   painting: paintingScreen,
   roulette: rouletteScreen,
   "mauville-slots": slotsScreen,
-<<<<<<< HEAD
   "wall-map": wallMapScreen,
-=======
   film: filmScreen,
->>>>>>> origin/capy/hoenn-telas
 };
 
 const screenOf = (pause: ScriptPause | undefined) => (pause ? (SCREENS[pause.kind] as EmeraldScreen<ScriptPause["kind"]> | undefined) : undefined);

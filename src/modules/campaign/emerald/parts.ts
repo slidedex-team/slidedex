@@ -86,10 +86,7 @@ export const emeraldParts = (): readonly EmeraldPart[] => [
   RECORD_CORNER_PART,
   roulettePart,
   slotsPart,
-<<<<<<< HEAD
   VISITING_HOUSE_PART,
-=======
   filmPart,
->>>>>>> origin/capy/hoenn-telas
   storyPart,
 ];
