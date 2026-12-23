@@ -6,6 +6,7 @@ import { EmptyState } from "../components/EmptyState.js";
 import { SearchInput, Select, Toggle } from "../components/Fields.js";
 import { Icon } from "../components/Icon.js";
 import { Skeleton } from "../components/Skeleton.js";
+import { toast } from "../components/Toasts.js";
 import { ItemIcon, pokemonImg } from "../components/Sprites.js";
 import { Heading, Page, PageHeader } from "../components/Window.js";
 import { boot } from "../boot.js";
@@ -17,6 +18,8 @@ import { Link, setSearch, useLocation } from "../router.js";
 /** GET /api/eu/pc: o PC de quem entrou (src/modules/site/pc.ts), conferido no site (src/site/pc.ts). */
 interface Egg {
   ovo: true;
+  /** Por que não pode ir para o outro save. */
+  preso?: string;
   ref: string;
   nome: string;
   frase: string;
@@ -24,6 +27,7 @@ interface Egg {
 }
 interface Mon {
   ovo?: undefined;
+  preso?: string;
   ref: string;
   nome: string;
   especie: string;
@@ -53,6 +57,9 @@ interface Box {
   pokemon: (Entry | null)[];
 }
 interface Pc {
+  /** Hoenn: o papel de parede da Walda (o de número 16). */
+  amigos?: string;
+  versao?: string;
   caixas: Box[];
   equipe: Entry[];
   /** Quem não tem vaga (PC de antes do limite de 420): aparece à parte. */
@@ -62,6 +69,10 @@ interface Reply {
   jogo?: boolean;
   carregando?: true;
   pc?: Pc;
+  /** Com os dois saves, o de Hoenn (e o pc é o de Kanto). */
+  hoenn?: Pc;
+  aviso?: string;
+  recusa?: string;
   atualizado?: number;
   erro?: string;
 }
@@ -69,8 +80,14 @@ interface Reply {
 /** Onde está o Pokémon escolhido: numa vaga de uma caixa ou na equipe. */
 type Spot = { area: "caixa"; box: number; slot: number } | { area: "equipe"; slot: number };
 
+type Region = "kanto" | "hoenn";
+const REGIONS: Record<Region, string> = { kanto: "Kanto", hoenn: "Hoenn" };
+
 const COLUMNS = 6;
 const img = (name: string) => "/img/pc/" + name + ".png?v=" + boot.config.img;
+/** A arte do PC do jogo daquele save: a do FRLG ou a do Emerald. */
+type Art = (name: string) => string;
+const artOf = (pc: Pc): Art => (name) => img(!pc.amigos ? name : name === "papel-16" ? "hoenn/amigos-" + pc.amigos : "hoenn/" + name);
 const iconOf = (entry: Entry) => (entry.ovo ? img("ovo") : "/img/pc/icone/" + entry.especie + ".png?v=" + boot.config.img + (entry.forma ? "&forma=" + entry.forma : ""));
 const at = (x: number, y: number) => ({ ["--x" as string]: x, ["--y" as string]: y }) as CSSProperties;
 const STATUS: Record<string, string> = { sleep: "Dormindo", poison: "Envenenado", toxic: "Muito envenenado", paralysis: "Paralisado", burn: "Queimado", freeze: "Congelado" };
@@ -116,52 +133,52 @@ function Slot({ entry, x, y, current, dim, onPick }: { entry: Entry; x: number; 
 }
 
 /** A mão do PC no Pokémon do resumo. */
-const hand = (x: number, y: number) => <span className="pc-at pc-art pc-hand" style={{ ...at(x, y), backgroundImage: "url(" + img("mao") + ")" }} />;
+const hand = (art: Art, x: number, y: number) => <span className="pc-at pc-art pc-hand" style={{ ...at(x, y), backgroundImage: "url(" + art("mao") + ")" }} />;
 
 const labelOf = (entry: Entry) => (entry.ovo ? "Ovo" : entry.nome + (entry.nome !== entry.nomeEspecie ? " (" + entry.nomeEspecie + ")" : "") + ", Nv. " + entry.nivel + (entry.shiny ? ", brilhante" : ""));
 
 /** A caixa como no PC do FRLG: o papel de parede, o nome entre as setas e a grade de 6x5 (posições de pokemon_storage_system_graphics.c). */
-function BoxScreen({ box, index, total, spot, filters, onPick, onBox }: { box: Box; index: number; total: number; spot: Spot | null; filters: Filters; onPick: (slot: number) => void; onBox: (box: number) => void }) {
+function BoxScreen({ art, box, index, total, spot, filters, onPick, onBox }: { art: Art; box: Box; index: number; total: number; spot: Spot | null; filters: Filters; onPick: (slot: number) => void; onBox: (box: number) => void }) {
   const filtering = active(filters);
   const chosen = spot?.area === "caixa" && spot.box === index ? spot.slot : -1;
   return (
-    <div className="pc-art pc-box shrink-0" style={{ backgroundImage: "url(" + img("papel-" + box.papel) + ")" }} role="group" aria-label={box.nome}>
-      <button type="button" className="pc-at pc-art pc-arrow" style={{ ...at(8, 4), backgroundImage: "url(" + img("setas") + ")" }} aria-label="Caixa anterior" onClick={() => onBox((index + total - 1) % total)} />
+    <div className="pc-art pc-box shrink-0" style={{ backgroundImage: "url(" + art("papel-" + box.papel) + ")" }} role="group" aria-label={box.nome}>
+      <button type="button" className="pc-at pc-art pc-arrow" style={{ ...at(8, 4), backgroundImage: "url(" + art("setas") + ")" }} aria-label="Caixa anterior" onClick={() => onBox((index + total - 1) % total)} />
       <p className="pc-title pixel-2 lg:pixel-3" aria-live="polite">
         {box.nome}
       </p>
-      <button type="button" className="pc-at pc-art pc-arrow right" style={{ ...at(144, 4), backgroundImage: "url(" + img("setas") + ")" }} aria-label="Próxima caixa" onClick={() => onBox((index + 1) % total)} />
+      <button type="button" className="pc-at pc-art pc-arrow right" style={{ ...at(144, 4), backgroundImage: "url(" + art("setas") + ")" }} aria-label="Próxima caixa" onClick={() => onBox((index + 1) % total)} />
       {box.pokemon.map((entry, slot) =>
         entry ? (
           <Slot key={slot} entry={entry} x={8 + (slot % COLUMNS) * 24} y={16 + Math.floor(slot / COLUMNS) * 24} current={slot === chosen} dim={filtering && !matches(entry, filters)} onPick={() => onPick(slot)} />
         ) : null,
       )}
-      {chosen >= 0 ? hand(4 + (chosen % COLUMNS) * 24, Math.floor(chosen / COLUMNS) * 24) : null}
+      {chosen >= 0 ? hand(art, 4 + (chosen % COLUMNS) * 24, Math.floor(chosen / COLUMNS) * 24) : null}
     </div>
   );
 }
 
 /** O painel da equipe do PC (gPokeStoragePartyMenu_Tilemap): o 1º na vaga grande e os outros 5 à direita. */
-function PartyPanel({ party, spot, filters, onPick }: { party: Entry[]; spot: Spot | null; filters: Filters; onPick: (slot: number) => void }) {
+function PartyPanel({ art, party, spot, filters, onPick }: { art: Art; party: Entry[]; spot: Spot | null; filters: Filters; onPick: (slot: number) => void }) {
   const filtering = active(filters);
   const chosen = spot?.area === "equipe" ? spot.slot : -1;
-  const panel = { backgroundImage: "url(" + img("equipe") + ")" };
+  const panel = { backgroundImage: "url(" + art("equipe") + ")" };
   return (
     <div className="pc-art pc-party shrink-0" style={panel} role="group" aria-label="Equipe">
       <span className="pc-party-cancel" style={panel} aria-hidden="true" />
       {[1, 2, 3, 4, 5].map((slot) => (
-        <span key={slot} className="pc-at pc-art" style={{ ...at(56, 8 + (slot - 1) * 24), width: "calc(var(--u) * 32)", height: "calc(var(--u) * 24)", backgroundImage: "url(" + img(party[slot] ? "vaga-ocupada" : "vaga-livre") + ")" }} aria-hidden="true" />
+        <span key={slot} className="pc-at pc-art" style={{ ...at(56, 8 + (slot - 1) * 24), width: "calc(var(--u) * 32)", height: "calc(var(--u) * 24)", backgroundImage: "url(" + art(party[slot] ? "vaga-ocupada" : "vaga-livre") + ")" }} aria-hidden="true" />
       ))}
       {party.map((entry, slot) => (
         <Slot key={slot} entry={entry} x={slot === 0 ? 12 : 60} y={slot === 0 ? 52 : 4 + (slot - 1) * 24} current={slot === chosen} dim={filtering && !matches(entry, filters)} onPick={() => onPick(slot)} />
       ))}
-      {chosen >= 0 ? hand(chosen === 0 ? 8 : 56, chosen === 0 ? 36 : (chosen - 1) * 24 - 12) : null}
+      {chosen >= 0 ? hand(art, chosen === 0 ? 8 : 56, chosen === 0 ? 36 : (chosen - 1) * 24 - 12) : null}
     </div>
   );
 }
 
 /** As 14 caixas em miniatura: o papel de parede, um ponto em cada vaga ocupada (dourado se passa na busca) e quantas tem. */
-function BoxList({ boxes, current, filters, onBox }: { boxes: Box[]; current: number; filters: Filters; onBox: (box: number) => void }) {
+function BoxList({ art, boxes, current, filters, onBox }: { art: Art; boxes: Box[]; current: number; filters: Filters; onBox: (box: number) => void }) {
   const filtering = active(filters);
   return (
     <ol className="-mx-4 flex scrollbar-none gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-[repeat(3,120px)] lg:overflow-visible" aria-label="Caixas">
@@ -171,7 +188,7 @@ function BoxList({ boxes, current, filters, onBox }: { boxes: Box[]; current: nu
         return (
           <li key={index} className="shrink-0">
             <button type="button" onClick={() => onBox(index)} aria-current={index === current || undefined} className={"box relative flex w-[120px] flex-col items-center gap-1 px-1 py-1.5 text-center " + (index === current ? "bg-ink text-bg" : "bg-raised hover:bg-bg-2")}>
-              <span className="pc-thumb" style={{ backgroundImage: "url(" + img("papel-" + box.papel) + ")" }} aria-hidden="true">
+              <span className="pc-thumb" style={{ backgroundImage: "url(" + art("papel-" + box.papel) + ")" }} aria-hidden="true">
                 {box.pokemon.map((entry, slot) => (entry ? <i key={slot} className={"pc-dot" + (filtering && matches(entry, filters) ? " hit" : "")} style={{ left: 7 + (slot % COLUMNS) * 12 + "px", top: 11 + Math.floor(slot / COLUMNS) * 12 + "px" }} /> : null))}
               </span>
               <span className="max-w-full truncate text-read">{box.nome}</span>
@@ -200,8 +217,42 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 
 const genderSign = (gender: "male" | "female" | undefined) => (gender === "male" ? <span className="text-blue">♂</span> : gender === "female" ? <span className="text-red">♀</span> : null);
 
+/** Levar para o outro save: o botão e a confirmação ou, para quem não pode ir, o motivo (transferBlock no bot). */
+function Transfer({ entry, to, busy, onSend }: { entry: Entry; to: Region; busy: boolean; onSend: () => void }) {
+  const [sure, setSure] = useState(false);
+  const place = REGIONS[to];
+  if (entry.preso)
+    return (
+      <div className="box mt-4 flex items-start gap-2 bg-bg-2 px-3 py-2.5 text-read text-ink-2">
+        <Icon name="ban" />
+        <p>{"Não pode ir para " + place + ". " + entry.preso}</p>
+      </div>
+    );
+  if (!sure)
+    return (
+      <p className="mt-4">
+        <Button variant="red" icon="arrow-left-right" onClick={() => setSure(true)}>
+          {"Levar para " + place}
+        </Button>
+      </p>
+    );
+  return (
+    <div className="box mt-4 bg-raised px-3 py-3" role="group" aria-label={"Levar para " + place}>
+      <p className="text-read">{(entry.ovo ? "O Ovo" : entry.nome) + " sai deste save e vai para o PC de " + place + "."}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Button variant="red" size="s" onClick={onSend} disabled={busy} autoFocus>
+          {busy ? "Levando…" : "Levar"}
+        </Button>
+        <Button size="s" onClick={() => setSure(false)} disabled={busy}>
+          Cancelar
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 /** O resumo como o do jogo (DADOS POKéMON, ATRIBUTOS e GOLPES), sem IVs e EVs; o ovo só com o que o jogo mostra dele. */
-function Summary({ entry, where }: { entry: Entry; where: string }) {
+function Summary({ entry, where, children }: { entry: Entry; where: string; children?: ReactNode }) {
   if (entry.ovo)
     return (
       <div className="p-4 pt-12">
@@ -212,6 +263,7 @@ function Summary({ entry, where }: { entry: Entry; where: string }) {
             <p className="text-label text-ink-3">{where}</p>
           </div>
         </div>
+        {children}
         <p className="mt-4 text-read">{entry.frase}</p>
         <p className="mt-2 text-read text-ink-2">{entry.memo}</p>
       </div>
@@ -249,6 +301,7 @@ function Summary({ entry, where }: { entry: Entry; where: string }) {
           <p className="mt-1 text-label text-ink-3">{where}</p>
         </div>
       </div>
+      {children}
       <Heading level={3} className="mt-5">
         Dados
       </Heading>
@@ -350,14 +403,39 @@ function Results({ pc, filters, onPick }: { pc: Pc; filters: Filters; onPick: (s
   );
 }
 
-/** De qual save para qual: o de Kanto, que a pessoa já tem, e o de Hoenn, que ainda não existe no SlideDex. */
-function Saves({ stored, party }: { stored: number; party: number }) {
+const storedIn = (pc: Pc) => pc.caixas.reduce((sum, entry) => sum + entry.pokemon.filter(Boolean).length, 0);
+const holds = (pc: Pc) => storedIn(pc) + " no PC e " + pc.equipe.length + " na equipe";
+
+/** De qual save para qual: com os dois, cada cartão abre o PC dele; só com um, o outro avisa que ainda não dá. */
+function Saves({ pcs, region, onRegion }: { pcs: Partial<Record<Region, Pc>>; region: Region; onRegion: (region: Region) => void }) {
   const card = "box flex min-w-0 flex-1 flex-col gap-1 px-4 py-3 ";
+  const { kanto, hoenn } = pcs;
+  if (hoenn) {
+    const save = (id: Region) => {
+      const pc = pcs[id];
+      const open = id === region;
+      return (
+        <button type="button" className={card + "text-left " + (open ? "bg-ink text-bg" : pc ? "bg-raised hover:bg-bg-2" : "bg-bg-2 text-ink-3")} aria-pressed={open} disabled={!pc} onClick={() => onRegion(id)}>
+          <span className="pixel-2">{REGIONS[id]}</span>
+          <span className={"text-read " + (open ? "" : "text-ink-2")}>{pc ? holds(pc) : "Você ainda não começou o jogo aqui"}</span>
+        </button>
+      );
+    };
+    return (
+      <section aria-label="Saves" className="mb-6 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+        {save("kanto")}
+        <span className="self-center text-ink-3 max-sm:rotate-90">
+          <Icon name="arrow-left-right" />
+        </span>
+        {save("hoenn")}
+      </section>
+    );
+  }
   return (
     <section aria-label="Saves" className="mb-6 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
       <div className={card + "bg-raised"}>
         <p className="pixel-2">Kanto</p>
-        <p className="text-read text-ink-2">{"O seu save: " + stored + " no PC e " + party + " na equipe"}</p>
+        <p className="text-read text-ink-2">{"O seu save: " + holds(kanto!)}</p>
       </div>
       <span className="self-center text-ink-3 max-sm:rotate-90">
         <Icon name="arrow-left-right" />
@@ -419,7 +497,38 @@ export default function BoxPage() {
   );
   const close = useCallback(() => setOpen(false), []);
 
-  const pc = reply?.body?.pc;
+  const pcs = useMemo<Partial<Record<Region, Pc>>>(() => {
+    const { pc, hoenn } = reply?.body ?? {};
+    if (!pc) return {};
+    return hoenn ? { kanto: pc, hoenn } : { [pc.amigos ? "hoenn" : "kanto"]: pc };
+  }, [reply]);
+  const both = Boolean(pcs.kanto && pcs.hoenn);
+  const wanted = search.get("save");
+  const region: Region = !both ? (pcs.hoenn ? "hoenn" : "kanto") : wanted === "kanto" || wanted === "hoenn" ? wanted : (boot.config.regiao ?? "kanto");
+  const other: Region = region === "kanto" ? "hoenn" : "kanto";
+  const pc = pcs[region];
+  const goRegion = useCallback((next: Region) => {
+    setOpen(false);
+    setSpot(null);
+    setSearch(new URLSearchParams({ save: next }));
+  }, []);
+  const send = async (entry: Entry) => {
+    setBusy(true);
+    let result: { status: number; body: Reply | null } = await fetchJson("/api/eu/pc/transferir", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ref: entry.ref, de: region, versao: pc?.versao }) });
+    while (result.body?.carregando) {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      result = await fetchJson("/api/eu/pc");
+    }
+    setBusy(false);
+    const { aviso, recusa, erro } = result.body ?? {};
+    if (result.status === 200) {
+      setReply(result);
+      setOpen(false);
+      setSpot(null);
+    }
+    if (aviso) toast(aviso, { img: entry.ovo ? img("ovo-frente") : pokemonImg(entry.especie, entry.shiny ? "front-shiny" : "front") + (entry.forma ? "&forma=" + entry.forma : ""), ms: 6000 });
+    else toast(recusa ?? erro ?? "O bot não respondeu. Atualize a página para ver onde ele está.", { icon: "ban", ms: 6000 });
+  };
   const pick = useCallback(
     (next: Spot) => {
       if (next.area === "caixa") goBox(next.box);
@@ -475,11 +584,12 @@ export default function BoxPage() {
     );
   else {
     const current = pc.caixas[box]!;
-    const stored = pc.caixas.reduce((sum, entry) => sum + entry.pokemon.filter(Boolean).length, 0);
+    const stored = storedIn(pc);
+    const art = artOf(pc);
     const filtering = active(filters);
     body = (
       <>
-        <Saves stored={stored} party={pc.equipe.length} />
+        <Saves pcs={pcs} region={region} onRegion={goRegion} />
         <div className="mb-5 flex flex-wrap items-center gap-2">
           <SearchInput value={filters.q} onChange={(q) => setFilters({ ...filters, q })} placeholder="Buscar pelo nome" className="w-full sm:w-64" />
           <Select value={filters.tipo} onChange={(tipo) => setFilters({ ...filters, tipo })} label="Tipo" options={typeOptions} />
@@ -496,7 +606,7 @@ export default function BoxPage() {
         {filtering ? <Results pc={pc} filters={filters} onPick={pick} /> : null}
         <div className={"pc mt-5 grid grid-cols-1 gap-6 lg:grid-cols-[auto_auto_minmax(0,1fr)] lg:items-start"}>
           <section aria-label="Caixa" className="flex flex-col items-center gap-2">
-            <BoxScreen box={current} index={box} total={pc.caixas.length} spot={open ? spot : null} filters={filters} onPick={(slot) => pick({ area: "caixa", box, slot })} onBox={goBox} />
+            <BoxScreen art={art} box={current} index={box} total={pc.caixas.length} spot={open ? spot : null} filters={filters} onPick={(slot) => pick({ area: "caixa", box, slot })} onBox={goBox} />
             <p className="text-center text-read text-ink-3">
               {current.pokemon.filter(Boolean).length === 30 ? "Caixa cheia" : current.pokemon.filter(Boolean).length + " de 30 vagas ocupadas"}
               {" · "}
@@ -507,11 +617,11 @@ export default function BoxPage() {
             <Heading level={3} className="mb-0 self-start lg:self-center">
               Equipe
             </Heading>
-            <PartyPanel party={pc.equipe} spot={open ? spot : null} filters={filters} onPick={(slot) => pick({ area: "equipe", slot })} />
+            <PartyPanel art={art} party={pc.equipe} spot={open ? spot : null} filters={filters} onPick={(slot) => pick({ area: "equipe", slot })} />
           </section>
           <section aria-label="Caixas" className="min-w-0">
             <Heading level={3}>Caixas</Heading>
-            <BoxList boxes={pc.caixas} current={box} filters={filters} onBox={goBox} />
+            <BoxList art={art} boxes={pc.caixas} current={box} filters={filters} onBox={goBox} />
             {pc.semVaga?.length ? (
               <div className="mt-5">
                 <Heading level={3}>Sem vaga</Heading>
@@ -529,7 +639,11 @@ export default function BoxPage() {
           </section>
         </div>
         <Drawer open={open && Boolean(picked)} onClose={close} label={picked ? (picked.entry.ovo ? "Resumo do Ovo" : "Resumo de " + picked.entry.nome) : "Resumo"}>
-          {picked ? <Summary entry={picked.entry} where={picked.where} /> : null}
+          {picked ? (
+            <Summary entry={picked.entry} where={picked.where}>
+              {both ? <Transfer key={picked.entry.ref} entry={picked.entry} to={other} busy={busy} onSend={() => void send(picked.entry)} /> : null}
+            </Summary>
+          ) : null}
         </Drawer>
       </>
     );
