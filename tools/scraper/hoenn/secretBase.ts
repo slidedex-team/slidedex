@@ -2,7 +2,7 @@ import path from "node:path";
 import { paths } from "../../../src/shared/paths.js";
 import { writeFileAtomic } from "../lib/fs.js";
 import { enumValues } from "../overworld/emerald.js";
-import { HoennArea, renderSprite, type Palette, type RgbaImage } from "./kit.js";
+import { HoennArea, renderSprite, sprite, type Palette, type RgbaImage } from "./kit.js";
 
 const IN_PRIMARY = 512;
 const PALS_IN_PRIMARY = 6;
@@ -17,6 +17,8 @@ const ENTRANCES: [closed: string, open: string][] = [
   ["Fallarbor_BrownCaveIndent", "Fallarbor_BrownCaveOpen"],
   ["Fortree_SecretBase_Shrub", "Fortree_SecretBase_ShrubOpen"],
 ];
+/** Os textos do menu de decorar (src/strings.c). */
+const MENU_TEXTS = ["PutOutSelectedDecorItem", "StoreChosenDecorInPC", "ThrowAwayUnwantedDecors", "GoBackPrevMenu", "NoDecorations", "NoDecorationsInUse", "PlaceItHere", "CantBePlacedHere", "CancelDecorating", "InUseAlready", "NoMoreDecorations", "CantPlaceInRoom", "CantThrowAwayInUse", "DecorationWillBeDiscarded", "DecorationThrownAway", "StopPuttingAwayDecorations", "NoDecorationHere", "ReturnDecorationToPC", "DecorationReturnedToPC"].map((name) => "gText_" + name);
 /** Os seis tilesets das bases: os mesmos blocos, com os desenhos e as cores de cada tipo de lugar. */
 const BASES = ["red_cave", "brown_cave", "blue_cave", "yellow_cave", "tree", "shrub"];
 
@@ -66,6 +68,26 @@ export async function scrapeHoennSecretBase(): Promise<void> {
       }
     }
     return { below, above, behavior: attributes & 0xff, layer };
+  };
+  /** SetDecorSelectionMetatiles e CopyTile: a decoração na mão é só a camada de cima dos blocos, com as cores do primeiro. */
+  const held = (red: Tileset, blocks: number[], [width, height]: [number, number]): RgbaImage => {
+    const image: RgbaImage = { width: width * 16, height: height * 16, data: new Uint8Array(width * height * 1024) };
+    const colors = primary.palettes[red.metatiles.getUint16((blocks[0]! % IN_PRIMARY) * 16 + 14, true) >> 12]!;
+    for (const [n, id] of blocks.entries()) {
+      for (let t = 0; t < 4; t++) {
+        const entry = red.metatiles.getUint16((id % IN_PRIMARY) * 16 + 8 + t * 2, true);
+        const pixels = primary.tiles[entry & 0x3ff];
+        if (!pixels) continue;
+        for (let i = 0; i < 64; i++) {
+          const x = i & 7;
+          const y = i >> 3;
+          const index = pixels[(entry & 0x800 ? 7 - y : y) * 8 + (entry & 0x400 ? 7 - x : x)]!;
+          const at = (Math.floor(n / width) * 16 + (t >> 1) * 8 + y) * image.width + (n % width) * 16 + (t & 1) * 8 + x;
+          if (index) image.data.set([...colors[index]!, 255], at * 4);
+        }
+      }
+    }
+    return image;
   };
   const visible = (image: RgbaImage) => image.data.some((value, i) => i % 4 === 3 && value > 0);
   const same = (images: RgbaImage[]) => images.every((image) => Buffer.compare(Buffer.from(image.data), Buffer.from(images[0]!.data)) === 0);
@@ -150,21 +172,33 @@ export async function scrapeHoennSecretBase(): Promise<void> {
     const parts = gfx[field("tiles")]!;
     const symbol = icons[id];
     const icon = symbol && symbol !== "NULL" ? await area.png(iconFiles[symbol]!) : undefined;
+    const shape = SHAPES[field("shape").replace("DECORSHAPE_", "")]!;
+    const blocks = parts[0]!.startsWith("OBJ_EVENT_GFX_") ? undefined : parts.map((part) => labels["SecretBase_" + /DECOR_TILE\((\w+)\)/.exec(part)![1]!]!);
+    if (blocks) await area.write("held/" + id.replace("DECOR_", "").toLowerCase() + ".png", held(bases[0]!, blocks, shape));
     texts[field("description")] = descriptions[field("description")]!;
     decorations.push({
       id,
       name: properName(/"([^"]+)"/.exec(field("name"))![1]!),
       description: field("description"),
       permission: field("permission").replace("DECORPERM_", ""),
-      shape: SHAPES[field("shape").replace("DECORSHAPE_", "")]!,
+      shape,
       category: field("category").replace("DECORCAT_", ""),
       price: Number(field("price")),
-      ...(parts[0]!.startsWith("OBJ_EVENT_GFX_") ? { gfx: parts[0] } : { tiles: parts.map((part) => labels["SecretBase_" + /DECOR_TILE\((\w+)\)/.exec(part)![1]!]!) }),
+      ...(blocks ? { tiles: blocks } : { gfx: parts[0] }),
       ...(icon ? { icon: await area.write("icons/" + id.replace("DECOR_", "").toLowerCase() + ".png", renderSprite(icon)) } : {}),
     });
   }
+  const strings = await area.text("src/strings.c");
+  for (const name of MENU_TEXTS) texts[name] = new RegExp("const u8 " + name + "\\[\\] = _\\(\"([^\"]*)\"\\)").exec(strings)![1]!.replace("{PAUSE_UNTIL_PRESS}", "");
+  const menu = (await area.pal("graphics/decorations/decoration_menu.pal"))[0]!;
+  // MENU_INFO_ICON_BALL_RED e _BLUE: a decoração em uso na base e no quarto
+  const info = await area.tiles("graphics/interface/menu_info.png");
+  await area.write("in-base.png", sprite(info, menu, 0xae, 1, 1));
+  await area.write("in-room.png", sprite(info, menu, 0xaf, 1, 1));
+  const cursor = await area.png("graphics/decorations/put_away_cursor.png");
+  for (const who of ["brendan", "may"]) await area.write("cursor-" + who + ".png", renderSprite(cursor, (await area.pal("graphics/decorations/" + who + ".pal"))[0]!));
   const used = Object.fromEntries(Object.entries(labels).filter(([name]) => name.startsWith("SecretBase_")).map(([name, id]) => [name.replace("SecretBase_", ""), id]));
-  await writeFileAtomic(path.join(paths.generatedData, "hoenn", "secret-base.json"), JSON.stringify({ tiles, labels: used, maps, entrances, decorations, texts }) + "\n");
+  await writeFileAtomic(path.join(paths.generatedData, "hoenn", "secret-base.json"), JSON.stringify({ tiles, labels: used, maps, entrances, decorations, texts, menu }) + "\n");
   console.log("Hoenn/secret-base: " + Object.keys(tiles).length + " blocos, " + Object.keys(maps).length + " bases, " + decorations.length + " decorações, " + area.writer.files.length + " imagens");
 }
 

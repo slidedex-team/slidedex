@@ -41,6 +41,8 @@ import { BLACK_FLUTE_FLAG, grassRoute, mapEntry, menuRoutes, reachable, RIVAL_EM
 import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { numbered, unnumbered } from "./labels.js";
 import { NOTIFY_MODES, notifyMode, type NotifyMode } from "../playerThreads/modes.js";
+import { chosenDecoration, decorText, type DecorPause } from "./emerald/decorating.js";
+import { DECOR_ACTIONS, decorCategories, decorItems, renderDecorating } from "./emerald/decorScreen.js";
 import { cameraFor, composeOverworld, onScreen, playerGraphics, renderOverworld, shortLabel, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
 import { DARK_SIGHT, enteredHallOfFame, formatText, giveEventTickets, hasFlag, type VisitingTrainer, isDark, moveId, profileOf, runSilently, SAFARI_FLAG, sceneObjects, setFlag, snapshot, type FieldParty, type ScriptHost } from "./script.js";
@@ -1323,6 +1325,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const pause = state.script?.pause;
   if (pause?.kind === "starter") return starterScreen(session, header, pause.pick);
   if (pause?.kind === "clock") return clockScreen(session, header, pause);
+  if (pause?.kind === "decor") return decorScreen(session, header, pause);
   if (pause?.kind === "cutscene") return cutsceneScreen(session, header, pause.scene);
   if (pause?.kind === "diploma") return diplomaScreen(session, header, Boolean(pause.national));
   if (pause?.kind === "hall-of-fame") return hallOfFameScreen(session, header);
@@ -2018,6 +2021,45 @@ async function starterScreen(session: Session, header: string, pick: number | un
   return v2(card);
 }
 
+/** decoration.c: o menu DECORAÇÃO do PC da Secret Base e do quarto. */
+async function decorScreen(session: Session, header: string, pause: DecorPause): Promise<V2Payload> {
+  const { container, userId, host } = session;
+  const press = (label: string, op: string, style = ButtonStyle.Secondary, emoji?: string, arg?: string) => button(userId, label, ["decor", op, ...(arg === undefined ? [] : [arg])], style, emoji);
+  const png = await renderDecorating(host, pause).catch((error: unknown) => {
+    container.logger?.warn("Falha ao desenhar o menu de decorar", error);
+    return undefined;
+  });
+  const picture = png ? attachment(png, "decoracao.png") : undefined;
+  const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(header));
+  if (picture) card.addMediaGalleryComponents(gallery({ url: picture.url, description: "Decoração" }));
+  const files = picture ? [picture.file] : [];
+  const line = decorText(host, pause);
+  if (line) card.addTextDisplayComponents(text("💬 " + line));
+  const chosen = chosenDecoration(host.state, pause);
+  if (pause.ask) card.addActionRowComponents(row(press("Sim", "yes", ButtonStyle.Success), press("Não", "no", ButtonStyle.Danger)));
+  else if (pause.at === "menu") {
+    if (!line) card.addTextDisplayComponents(text(...DECOR_ACTIONS.slice(0, 3).map((action) => "**" + action.label + "**: " + formatText(host, host.world.texts[action.text] ?? ""))));
+    card.addActionRowComponents(row(...DECOR_ACTIONS.map((action) => press(action.label, action.op, action.op === "back" ? ButtonStyle.Secondary : ButtonStyle.Primary))));
+  } else if (pause.at === "categories") {
+    card.addActionRowComponents(row(selectMenu(customId(PREFIX, userId, "decor", "category"), "Escolha a categoria…", decorCategories(host, pause).map((entry, index) => ({ label: entry.name, value: String(index), description: entry.count + " de " + entry.size + (entry.off ? " · não dá para pôr no quarto" : "") })))));
+    card.addActionRowComponents(row(press("Cancelar", "back")));
+  } else if (pause.at === "items") {
+    const items = decorItems(host, pause);
+    if (items.length) {
+      const paged = pagedSelect(customId(PREFIX, userId, "decor", "item"), "Escolha a decoração…", items.map((item, index) => ({ label: item.name, value: String(index), ...(item.used ? { description: item.used === "base" ? "Em uso na Secret Base" : "Em uso no quarto" } : {}) })), pause.index ?? 0);
+      card.addActionRowComponents(row(paged.menu));
+      const pages = pageButtons(paged, (start) => customId(PREFIX, userId, "decor", "item", start));
+      if (pages.length) card.addActionRowComponents(row(...pages));
+    }
+    card.addActionRowComponents(row(...(chosen ? [press(pause.toss ? "Jogar fora" : "Colocar", "ok", pause.toss ? ButtonStyle.Danger : ButtonStyle.Success)] : []), press("Cancelar", "back")));
+  } else {
+    if (chosen && pause.at === "place" && !line) card.addTextDisplayComponents(text("Onde colocar: **" + chosen.name + "**"));
+    card.addActionRowComponents(row(press("Esquerda", "move", ButtonStyle.Secondary, "⬅️", "left"), press("Cima", "move", ButtonStyle.Secondary, "⬆️", "up"), press("Baixo", "move", ButtonStyle.Secondary, "⬇️", "down"), press("Direita", "move", ButtonStyle.Secondary, "➡️", "right")));
+    card.addActionRowComponents(row(press(pause.at === "place" ? "Colocar aqui" : "Guardar esta", "ok", ButtonStyle.Success), press("Cancelar", "back")));
+  }
+  return v2(card, files);
+}
+
 /** wallclock.c: acertar os ponteiros (StartWallClock) ou só ver a hora (ViewWallClock). */
 async function clockScreen(session: Session, header: string, pause: Extract<ScriptPause, { kind: "clock" }>): Promise<V2Payload> {
   const { container, userId, host } = session;
@@ -2477,6 +2519,8 @@ async function pcControls(session: Session, card: ContainerBuilder, view: PcView
       row(
         button(userId, "Itens guardados", ["pcgo", "items"], ButtonStyle.Primary, "📦"),
         button(userId, "Caixa de correio", ["pcgo", "mail"], ButtonStyle.Secondary, "✉️"),
+        // sPlayerPCMenuActions do Emerald: DECORATION só no PC do quarto
+        ...(bedroom && state.region === "hoenn" ? [button(userId, "Decoração", ["pcdecor"], ButtonStyle.Secondary, "🧸")] : []),
         button(userId, "Desligar", bedroom ? ["off"] : ["pcgo", "main"]),
       ),
     );

@@ -1,5 +1,5 @@
 import { behaviorName, type Destination, type Walker } from "../engine.js";
-import { dynamicWarp, getVar, hasFlag, setFlag, setObjectAt, snapshot, step, type MapEntry, type ScriptHost } from "../script.js";
+import { dynamicWarp, getVar, hasFlag, pauseScript, setFlag, setObjectAt, snapshot, step, type MapEntry, type ScriptHost } from "../script.js";
 import type { CampaignState, SecretBase } from "../state.js";
 import { cellElevation, liveCell, mapLabel, type WorldMap } from "../world.js";
 import type { EmeraldPart } from "./parts.js";
@@ -140,6 +140,25 @@ export function showDecoration(host: Pick<ScriptHost, "state" | "world">, decora
   });
 }
 
+function showDecorations(host: ScriptHost): void {
+  for (const placed of currentBase(host.state).decorations) {
+    const decoration = placed && decorationOf(placed.id);
+    if (decoration && decoration.permission !== "SPRITE") showDecoration(host, decoration, placed.x, placed.y);
+  }
+}
+
+/** Depois de colocar ou guardar, o jogo recarrega o mapa (WarpToInitialPosition e SecretBase_EventScript_InitDecorations). */
+export function refreshDecorations(host: ScriptHost): void {
+  const { state } = host;
+  if (inSecretBase(state)) {
+    state.session.tiles = {};
+    showDecorations(host);
+  }
+  for (let n = 1; n <= NUM_DECORATION_FLAGS; n++) setFlag(state, "FLAG_DECORATION_" + n);
+  state.vars.VAR_0x8004 = 0;
+  placeSprites(host);
+}
+
 /** O que muda no mapa ao carregar: as entradas ocupadas abertas (SetOccupiedSecretBaseEntranceMetatiles) e a base decorada (InitSecretBaseAppearance). */
 export function loadSecretBases(host: ScriptHost, map: WorldMap): void {
   const { state } = host;
@@ -152,10 +171,7 @@ export function loadSecretBases(host: ScriptHost, map: WorldMap): void {
     }
     return;
   }
-  for (const placed of currentBase(state).decorations) {
-    const decoration = placed && decorationOf(placed.id);
-    if (decoration && decoration.permission !== "SPRITE") showDecoration(host, decoration, placed.x, placed.y);
-  }
+  showDecorations(host);
   const [x, y] = spot.pc;
   if (currentBaseIndex(state)) setBaseTile(host, x, y, baseTile("RegisterPC"), 1);
   // antes de aceitar a base nova, o computador ainda não está lá
@@ -184,8 +200,16 @@ function placeSprites(host: ScriptHost): void {
   state.vars.VAR_0x8004 = next;
 }
 
+/** MultichoiceList_BasePC* e MultichoiceList_RegisterMenu (script_menu.h). */
+const PC_MENUS: Record<string, string[]> = {
+  MULTI_BASE_PC_NO_REGISTRY: ["Decoração", "Desmontar", "Sair"],
+  MULTI_BASE_PC_WITH_REGISTRY: ["Decoração", "Desmontar", "Registro", "Sair"],
+  MULTI_REGISTER_MENU: ["Registrar", "Registro", "Informações", "Cancelar"],
+};
+
 export const SECRET_BASE_PART: EmeraldPart = {
   async command({ host, state, run, entry }, op, args) {
+    if (op === "multichoice" && PC_MENUS[args[2] ?? ""]) return pauseScript(host, run, { kind: "choice", options: PC_MENUS[args[2]!]!, x: Number(args[0]) || 0, y: Number(args[1]) || 0 });
     if (op === "dofieldeffect" && /^FLDEFF_USE_SECRET_POWER_/.test(args[0] ?? "")) {
       openEntrance(host);
       return "next";
@@ -231,6 +255,8 @@ export const SECRET_BASE_PART: EmeraldPart = {
         if (state.session.tiles) delete state.session.tiles[spot.pc.join(",")];
         return "next";
       }
+      case "ShowSecretBaseDecorationMenu":
+        return pauseScript(host, run, { kind: "decor", at: "menu" });
       case "MoveOutOfSecretBase":
         countMove(state);
         clearPlayerBase(state);

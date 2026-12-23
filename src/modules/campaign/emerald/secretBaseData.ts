@@ -32,14 +32,17 @@ interface SecretBaseFile {
   entrances: Record<string, { tiles: Record<string, string>; metatiles: NonNullable<WorldMap["metatiles"]> }>;
   decorations: Decoration[];
   texts: Record<string, string>;
+  /** decoration_menu.pal: as cores das janelas de decorar. */
+  menu: [number, number, number][];
 }
 
-const EMPTY: SecretBaseFile = { tiles: {}, labels: {}, maps: {}, entrances: {}, decorations: [], texts: {} };
+const EMPTY: SecretBaseFile = { tiles: {}, labels: {}, maps: {}, entrances: {}, decorations: [], texts: {}, menu: [] };
 const file = path.join(paths.generatedData, "hoenn", "secret-base.json");
 const data: SecretBaseFile = existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as SecretBaseFile) : EMPTY;
 
 export const DECORATIONS: readonly Decoration[] = data.decorations;
 const byId = new Map(DECORATIONS.map((decoration) => [decoration.id, decoration]));
+export const DECOR_MENU_COLORS = data.menu;
 export const decorationOf = (id: string): Decoration | undefined => byId.get(id);
 
 /** METATILE_SecretBase_*: o número do bloco. */

@@ -97,6 +97,23 @@ export type ScriptPause =
       ereader?: boolean;
     }
   | { kind: "mart"; items: string[] }
+  /** O menu DECORAÇÃO do PC (decoration.c): o da Secret Base ou, com room, o do quarto do jogador. */
+  | {
+      kind: "decor";
+      room?: true;
+      at: "menu" | "categories" | "items" | "place" | "putaway";
+      /** Na lista: colocar ou jogar fora. */
+      toss?: true;
+      category?: number;
+      /** A decoração escolhida na lista da categoria. */
+      index?: number;
+      /** O cursor no mapa (o canto de baixo à esquerda da decoração). */
+      x?: number;
+      y?: number;
+      /** Rótulo da fala, e a pergunta Sim/Não que ela faz. */
+      text?: string;
+      ask?: "place" | "cancel" | "return" | "stop" | "toss";
+    }
   /** ChooseStarter: a mala do Prof. Birch com as três Poké Balls (VAR_RESULT = 0 Treecko, 1 Torchic, 2 Mudkip). */
   | { kind: "starter"; /** A Poké Ball escolhida, esperando o "Você escolhe este POKéMON?". */ pick?: number }
   /** O relógio de parede do quarto: StartWallClock (set) acerta a hora; Special_ViewWallClock só mostra. */
@@ -445,6 +462,8 @@ export interface CampaignState {
   /** Hoenn: gSaveBlock1Ptr->secretBases (a primeira é a do jogador) e os bonecos do quarto (playerRoomDecorations). */
   secretBases?: SecretBase[];
   roomDecorations?: (PlacedDecoration | null)[];
+  /** gDecorationInventories: as decorações guardadas no PC, inclusive as que estão em uso (DECOR_*). */
+  decorations?: string[];
   /** Hoenn: a bicicleta do Rydel que está na mochila, e se o jogador desceu dela. */
   bike?: "mach" | "acro";
   bikeOff?: true;

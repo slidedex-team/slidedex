@@ -23,6 +23,7 @@ import type { FieldMove } from "../../modules/campaign/state.js";
 import { towerBattle } from "../../modules/campaign/trainerTower.js";
 import { arrive, battleField, finishCredits, finishHallOfFame, GRASS_SEARCH_MS, grassRoute, mapEntry, resumeScript, safariOutOfBallsMidBattle, settle, stepMs, travelMs, walk, whiteOut, type Route, type WildEncounter } from "../../modules/campaign/engine.js";
 import { answerScript, halfPartyOf, hasFlag, profileOf, SAFARI_FLAG, snapshot, startScript, submitEasyChat, visitingTrainerOf } from "../../modules/campaign/script.js";
+import { decorInput } from "../../modules/campaign/emerald/decorating.js";
 import { useVsSeeker, vsSeekerText } from "../../modules/campaign/vsSeeker.js";
 import { flyTo, useFieldAction } from "../../modules/campaign/field.js";
 import { questLogDue, questLogLeaveShop, questLogOf, questLogShop, noteQuestLogActivity } from "../../modules/campaign/questLog.js";
@@ -939,6 +940,21 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         if (rest[0] === "yes" && pause.pick !== undefined) await kept(session, () => answerScript(session.host, pause.pick!, mapEntry));
         else if (rest[0] === "no") delete pause.pick;
         else if (["0", "1", "2"].includes(rest[0] ?? "")) pause.pick = Number(rest[0]);
+        return present(session, interaction);
+      }
+      case "pcdecor":
+        if (state.script?.pause?.kind === "pc" && state.script.pause.where === "bedroom" && state.region === "hoenn") {
+          await kept(session, async () => void (state.script!.pause = { kind: "decor", room: true, at: "menu" }));
+        }
+        return present(session, interaction);
+      case "decor": {
+        const pause = state.script?.pause;
+        if (pause?.kind !== "decor") return present(session, interaction);
+        const arg = interaction.isStringSelectMenu() ? interaction.values[0] : rest[1];
+        await kept(session, async () => {
+          await decorInput(session.host, pause, rest[0] ?? "", arg, mapEntry);
+          await settle(session.host);
+        });
         return present(session, interaction);
       }
       case "wclk": {
