@@ -47,6 +47,8 @@ export interface NpcMeta {
   early?: boolean;
   /** BATTLE_TYPE_TRAINER_TOWER: sem dinheiro nem Centro Pokémon; as falas de vitória e derrota de cada treinador. */
   tower?: { playerWon: string[]; playerLost: string[] };
+  /** SPECIAL_BATTLE_SECRET_BASE: há EXP e prêmio, e os itens da equipe voltam como eram antes da batalha. */
+  secretBase?: true;
 }
 
 const META_KEY = "slidedex";
@@ -483,6 +485,60 @@ export async function startEReaderBattle(
   return { row };
 }
 
+/** sSecretBaseFacilityClasses: a classe e a foto do dono da base (GetSecretBaseTrainerClass), pelo jeito dele (0 a 9). */
+const SECRET_BASE_CLASSES = [
+  ["YOUNGSTER", "youngster"], ["BUG_CATCHER", "bug-catcher"], ["RICH_BOY", "rich-boy"], ["CAMPER", "camper"], ["COOLTRAINER", "cooltrainer-m"],
+  ["LASS", "lass"], ["SCHOOL_KID", "school-kid-f"], ["LADY", "lady"], ["PICNICKER", "picnicker"], ["COOLTRAINER", "cooltrainer-f"],
+] as const;
+
+/**
+ * CreateSecretBaseEnemyParty: a equipe do dono (com IVs 15, sem ser shiny e cheia de PS e PP). O jogo guarda os EVs dele
+ * depois de calcular os atributos e não os recalcula, então eles não contam.
+ */
+function secretBaseParty(container: Container, party: readonly PokemonInstance[]): PokemonInstance[] {
+  const data = container.gameData;
+  return party.filter((mon) => !mon.isEgg).map((mon) => ({
+    ...withPersonality(createPokemon(data, { species: mon.species, level: mon.level, versionGroup: "emerald", otId: 0, shiny: false, fixedIv: 15, heldItem: mon.heldItem ?? null }), data.species(mon.species)!, (mon.personality ?? 0) >>> 0),
+    moves: mon.moves.map(({ move }) => ({ move, pp: movePp(data, move), ppUps: 0 })),
+  }));
+}
+
+/** DoSpecialTrainerBattle com SPECIAL_BATTLE_SECRET_BASE: o dono da base, com a equipe que ele tem em Hoenn. */
+export async function startSecretBaseBattle(
+  container: Container,
+  input: { userId: string; playerName: string; guildId: string; channelId: string; owner: { userId: string; name: string; type: number }; defeat: string; seed?: number; battleStyle?: "shift" | "set"; field: { environment: BattleEnvironment; background: string }; location?: string },
+): Promise<{ error: string } | { row: BattleRow }> {
+  const { owner, field } = input;
+  const owned = (await container.game.party(input.userId)).filter((member) => !member.data.isEgg);
+  if (!owned.length) return { error: "Você não tem Pokémon na equipe." };
+  const foes = secretBaseParty(container, (await container.pokemon.party(owner.userId + ".hoenn")).map((member) => member.data));
+  if (!foes.length) return { error: owner.name + " não está mais com a equipe aqui." };
+  const player = (await container.trainers.find(input.userId))!;
+  const bag = await container.bag.get(input.userId);
+  const [trainerClass, pic] = SECRET_BASE_CLASSES[owner.type] ?? SECRET_BASE_CLASSES[0];
+  const title = (await trainerCatalog()).className("emerald", { trainerClass: "TRAINER_CLASS_" + trainerClass, className: "" } as TrainerData) + " " + owner.name;
+  const rng = input.seed === undefined ? undefined : lcgRng(input.seed);
+  const { battle, result } = NpcBattle.create(container.gameData, {
+    format: "single",
+    player: { id: input.userId, name: input.playerName, party: owned.map((member) => member.data), bag, otId: container.game.otId(player), ...(container.campaigns ? { badges: await container.campaigns.badges(input.userId) } : {}) },
+    trainer: { id: "TRAINER_SECRET_BASE", name: title, party: foes, aiFlags: ["AI_SCRIPT_CHECK_BAD_MOVE", "AI_SCRIPT_TRY_TO_FAINT", "AI_SCRIPT_CHECK_VIABILITY"], items: [] },
+    versionGroup: "emerald",
+    environment: field.environment,
+    // GetTrainerMoneyToGive: 20 x o nível do primeiro Pokémon do dono
+    prizeMoney: 20 * foes[0]!.level,
+    secretBase: true,
+    expBonus: expMultiplier(),
+    ...(input.battleStyle ? { battleStyle: input.battleStyle } : {}),
+    ...(rng ? { seed: rng.state } : {}),
+    ...(input.location ? { location: input.location } : {}),
+  });
+  const meta: NpcMeta = { trainerId: "TRAINER_SECRET_BASE", versionGroup: "emerald", name: title, pic, background: field.background, startBag: bag, intro: true, playerName: input.playerName, introEvents: result.events as FieldEvent[], tower: { playerWon: [input.defeat], playerLost: [] }, secretBase: true };
+  const log = battleLines(container, result.events as FieldEvent[], npcTextContext(result.view, meta));
+  const row: BattleRow = { userId: input.userId, guildId: input.guildId, channelId: input.channelId, messageId: null, partyIds: owned.map((member) => member.id), state: serializeNpc(battle, meta), log, updatedAt: new Date() };
+  await container.battles.save(row);
+  return { row };
+}
+
 /** Tira a abertura da tela. */
 export async function dismissIntro(container: Container, row: BattleRow): Promise<BattleRow> {
   const meta = npcMeta(row.state);
@@ -576,7 +632,7 @@ export async function finalizeNpc(container: Container, row: BattleRow, battle: 
   const result = battle.npcResult;
   if (result?.victory) extra.push(...((await container.progress?.({ kind: "trainer-win", userId: row.userId })) ?? []));
   if (result && !result.drew && (!result.victory || NOTABLE_TRAINER.test(meta.trainerId))) {
-    container.activity?.({ kind: "trainer-battle", userId: row.userId, trainer: meta.name, victory: result.victory, ...(meta.tower ? { tower: true } : {}), ...(trainerEmojiName(meta.pic) ? { emoji: trainerEmojiName(meta.pic)! } : {}) });
+    container.activity?.({ kind: "trainer-battle", userId: row.userId, trainer: meta.name, victory: result.victory, ...(meta.tower && !meta.secretBase ? { tower: true } : {}), ...(trainerEmojiName(meta.pic) ? { emoji: trainerEmojiName(meta.pic)! } : {}) });
   }
   return [...log, ...extra];
 }
@@ -588,7 +644,10 @@ async function settleNpc(container: Container, row: BattleRow, battle: NpcBattle
   rememberLevelUps(row.userId, battle.npcResult?.victory ? leveledUp(levelsBefore, party).map((index) => row.partyIds[index]!) : []);
   for (const [index, id] of row.partyIds.entries()) {
     const data = party[index];
-    if (data) await container.pokemon.update(id, data);
+    if (!data) continue;
+    // HandleSpecialTrainerBattleEnd: cada um volta com o item que segurava antes (gSaveBlock1Ptr->playerParty)
+    const before = meta.secretBase ? (await container.pokemon.findById(id))?.data : undefined;
+    await container.pokemon.update(id, before ? { ...data, heldItem: before.heldItem } : data);
   }
   const finalBag = tv.trainers.find((trainer) => trainer.side === "player")?.bag ?? meta.startBag;
   const consumed: Record<string, number> = {};

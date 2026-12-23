@@ -347,6 +347,8 @@ export interface NpcState {
   trainerTower?: boolean;
   /** BATTLE_TYPE_EREADER_TRAINER: as insígnias não aumentam o dano. */
   eReader?: boolean;
+  /** BATTLE_TYPE_SECRET_BASE (Emerald): as insígnias não aumentam o dano, e o oponente também rouba e troca itens. */
+  secretBase?: boolean;
   result: NpcBattleResult | null;
 }
 
@@ -366,6 +368,11 @@ export function partySlot(state: TrainerBattleState, battler: BattlerId, partyIn
 /** BATTLE_TYPE_TRAINER_TOWER na batalha atual. */
 export function isTrainerTowerBattle(state: AnyBattleState): boolean {
   return isTrainerState(state) && Boolean(state.npc?.trainerTower);
+}
+
+/** BATTLE_TYPE_SECRET_BASE na batalha atual. */
+export function isSecretBaseBattle(state: AnyBattleState): boolean {
+  return isTrainerState(state) && Boolean(state.npc?.secretBase);
 }
 
 export type AnyBattleState = BattleState | TrainerBattleState;

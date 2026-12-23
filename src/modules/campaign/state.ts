@@ -95,6 +95,8 @@ export type ScriptPause =
       tower?: boolean;
       /** StartSpecialBattle (VAR_0x8004 = 2): o treinador do e-Reader de Seven Island, 3 contra 3. */
       ereader?: boolean;
+      /** SPECIAL_BATTLE_SECRET_BASE: o dono da Secret Base em que o jogador está. */
+      secretBase?: true;
     }
   | { kind: "mart"; items: string[]; /** pokemartdecoration e pokemartdecoration2: vende decorações (DECOR_*), uma de cada vez. */ decor?: 1 | 2 }
   /** O menu DECORAÇÃO do PC (decoration.c): o da Secret Base ou, com room, o do quarto do jogador. */
@@ -114,6 +116,8 @@ export type ScriptPause =
       text?: string;
       ask?: "place" | "cancel" | "return" | "stop" | "toss";
     }
+  /** ShowSecretBaseRegistryMenu: as Secret Bases registradas. base é a escolhida (Apagar / Cancelar) e ask, a pergunta Sim/Não. */
+  | { kind: "registry"; base?: number; ask?: true; text?: string }
   /** ChooseStarter: a mala do Prof. Birch com as três Poké Balls (VAR_RESULT = 0 Treecko, 1 Torchic, 2 Mudkip). */
   | { kind: "starter"; /** A Poké Ball escolhida, esperando o "Você escolhe este POKéMON?". */ pick?: number }
   /** O relógio de parede do quarto: StartWallClock (set) acerta a hora; Special_ViewWallClock só mostra. */
@@ -215,6 +219,12 @@ export interface SecretBase {
   /** numTimesEntered e numSecretBasesReceived. */
   entered: number;
   received?: number;
+  /** Quem é o dono, nas dos outros treinadores do servidor (a do jogador não tem). */
+  userId?: string;
+  /** registryStatus == REGISTERED: não some quando chegam bases novas. */
+  registered?: true;
+  /** battledOwnerToday */
+  battled?: true;
   /** decorations e decorationPositions: até 16 lugares, na ordem em que entraram; x, y é o canto de baixo à esquerda. */
   decorations: (PlacedDecoration | null)[];
 }

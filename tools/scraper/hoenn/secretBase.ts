@@ -18,7 +18,7 @@ const ENTRANCES: [closed: string, open: string][] = [
   ["Fortree_SecretBase_Shrub", "Fortree_SecretBase_ShrubOpen"],
 ];
 /** Os textos do menu de decorar (src/strings.c). */
-const MENU_TEXTS = ["PutOutSelectedDecorItem", "StoreChosenDecorInPC", "ThrowAwayUnwantedDecors", "GoBackPrevMenu", "NoDecorations", "NoDecorationsInUse", "PlaceItHere", "CantBePlacedHere", "CancelDecorating", "InUseAlready", "NoMoreDecorations", "CantPlaceInRoom", "CantThrowAwayInUse", "DecorationWillBeDiscarded", "DecorationThrownAway", "StopPuttingAwayDecorations", "NoDecorationHere", "ReturnDecorationToPC", "DecorationReturnedToPC"].map((name) => "gText_" + name);
+const MENU_TEXTS = ["PutOutSelectedDecorItem", "StoreChosenDecorInPC", "ThrowAwayUnwantedDecors", "GoBackPrevMenu", "NoDecorations", "NoDecorationsInUse", "PlaceItHere", "CantBePlacedHere", "CancelDecorating", "InUseAlready", "NoMoreDecorations", "CantPlaceInRoom", "CantThrowAwayInUse", "DecorationWillBeDiscarded", "DecorationThrownAway", "StopPuttingAwayDecorations", "NoDecorationHere", "ReturnDecorationToPC", "DecorationReturnedToPC", "NoRegistry", "OkayToDeleteFromRegistry", "RegisteredDataDeleted"].map((name) => "gText_" + name);
 /** Os seis tilesets das bases: os mesmos blocos, com os desenhos e as cores de cada tipo de lugar. */
 const BASES = ["red_cave", "brown_cave", "blue_cave", "yellow_cave", "tree", "shrub"];
 

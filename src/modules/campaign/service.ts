@@ -41,15 +41,17 @@ import { BLACK_FLUTE_FLAG, grassRoute, mapEntry, menuRoutes, reachable, RIVAL_EM
 import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { numbered, unnumbered } from "./labels.js";
 import { NOTIFY_MODES, notifyMode, type NotifyMode } from "../playerThreads/modes.js";
+import { baseName, entranceMapOf, registeredBases, registryText, type RegistryPause } from "./emerald/baseRegistry.js";
+import { updatePerDay } from "./emerald/daily.js";
 import { chosenDecoration, decorText, type DecorPause } from "./emerald/decorating.js";
-import { DECOR_ACTIONS, decorCategories, decorDescription, decorItems, renderDecorating, renderDecorShop } from "./emerald/decorScreen.js";
+import { DECOR_ACTIONS, decorCategories, decorDescription, decorItems, renderDecorating, renderDecorShop, renderRegistry } from "./emerald/decorScreen.js";
 import { decorationOf } from "./emerald/secretBaseData.js";
 import { cameraFor, composeOverworld, onScreen, playerGraphics, renderOverworld, shortLabel, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
 import { DARK_SIGHT, enteredHallOfFame, formatText, giveEventTickets, hasFlag, type VisitingTrainer, isDark, moveId, profileOf, runSilently, SAFARI_FLAG, sceneObjects, setFlag, snapshot, type FieldParty, type ScriptHost } from "./script.js";
 import { closedText } from "../moderation/moderation.js";
 import { originalTrainer } from "../pokemon/originalTrainer.js";
-import { daycareIds, newGame, newHoennGame, upgradeState, type CampaignState, type HallOfFameTeam, type Facing, type Position, type FieldAbilities, type FieldMove, type HpShare, type Journey, type SceneFrame, type ScriptPause } from "./state.js";
+import { daycareIds, newGame, newHoennGame, upgradeState, type CampaignState, type HallOfFameTeam, type Facing, type Position, type FieldAbilities, type FieldMove, type HpShare, type Journey, type SceneFrame, type ScriptPause, type SecretBase } from "./state.js";
 import { cleanNickname } from "../../domain/pokemon/nickname.js";
 import { fieldActions, fieldMoveBadges, flyMapDestinations, useFieldAction } from "./field.js";
 import { needsForget, relearnableMoves, tutorCheck } from "./tutor.js";
@@ -665,6 +667,8 @@ export async function openSession(container: Container, userId: string, playerNa
   if (!state.region) await grantPocketCases(container, userId);
   if (!state.region && (await container.bag.get(userId))["berry-pouch"]) setFlag(state, "FLAG_SYS_GOT_BERRY_POUCH");
   host.visitingTrainer = () => visitingTrainer(container, userId, guild);
+  host.serverBases = () => serverBases(container, userId, guild);
+  if (state.region === "hoenn") updatePerDay(host);
   host.mysteryGift = mysteryGiftHost(container, userId, guildId, host.rng);
   const outbreak = currentOutbreak();
   if (outbreak) host.outbreak = outbreak;
@@ -962,6 +966,22 @@ export async function visitingTrainer(container: Container, userId: string, guil
     };
   }
   return undefined;
+}
+
+/**
+ * As Secret Bases dos outros treinadores de Hoenn deste servidor, no lugar da mistura de registros: o nome é o do Discord.
+ * Com mais bases do que cabem no save, cada dia começa de um treinador diferente.
+ */
+export async function serverBases(container: Container, userId: string, guild: Guild | null | undefined, now = Date.now()): Promise<SecretBase[] | undefined> {
+  if (!guild) return undefined;
+  const rows = (await container.campaigns.secretBases()).filter((row) => row.userId !== userId).sort((a, b) => (a.userId < b.userId ? -1 : 1));
+  const start = rows.length ? dayNumber(now) % rows.length : 0;
+  const bases: SecretBase[] = [];
+  for (const { userId: owner, base } of [...rows.slice(start), ...rows.slice(0, start)]) {
+    const name = await memberName(guild, owner);
+    if (name) bases.push({ id: base.id, userId: owner, trainerId: base.trainerId, name, female: base.female, entered: base.entered, decorations: base.decorations });
+  }
+  return bases;
 }
 
 /** O quarto e a sala do jogador são de cada um: lá não aparece mais ninguém. */
@@ -1327,6 +1347,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   if (pause?.kind === "starter") return starterScreen(session, header, pause.pick);
   if (pause?.kind === "clock") return clockScreen(session, header, pause);
   if (pause?.kind === "decor") return decorScreen(session, header, pause);
+  if (pause?.kind === "registry") return registryScreen(session, header, pause);
   if (pause?.kind === "mart" && pause.decor) return decorShopScreen(session, header, pause.items, options.mart?.item, options.notice);
   if (pause?.kind === "cutscene") return cutsceneScreen(session, header, pause.scene);
   if (pause?.kind === "diploma") return diplomaScreen(session, header, Boolean(pause.national));
@@ -2060,6 +2081,28 @@ async function decorScreen(session: Session, header: string, pause: DecorPause):
     card.addActionRowComponents(row(press(pause.at === "place" ? "Colocar aqui" : "Guardar esta", "ok", ButtonStyle.Success), press("Cancelar", "back")));
   }
   return v2(card, files);
+}
+
+/** secret_base.c: o registro das Secret Bases no PC da base. */
+async function registryScreen(session: Session, header: string, pause: RegistryPause): Promise<V2Payload> {
+  const { container, userId, host } = session;
+  const png = await renderRegistry(host, pause).catch((error: unknown) => {
+    container.logger?.warn("Falha ao desenhar o registro de Secret Bases", error);
+    return undefined;
+  });
+  const picture = png ? attachment(png, "registro.png") : undefined;
+  const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(header));
+  if (picture) card.addMediaGalleryComponents(gallery({ url: picture.url, description: "Registro de Secret Bases" }));
+  const line = registryText(host, pause);
+  if (line) card.addTextDisplayComponents(text("💬 " + line));
+  const press = (label: string, op: string, style = ButtonStyle.Secondary) => button(userId, label, ["registry", op], style);
+  const rows = registeredBases(host.state);
+  if (pause.ask) card.addActionRowComponents(row(press("Sim", "yes", ButtonStyle.Success), press("Não", "no", ButtonStyle.Danger)));
+  else {
+    if (rows.length) card.addActionRowComponents(row(selectMenu(customId(PREFIX, userId, "registry", "pick"), "Escolha a Secret Base…", rows.map(({ index, base }) => ({ label: baseName(base), value: String(index), description: mapLabel(entranceMapOf(host.world, base)) })), pause.base === undefined ? undefined : String(pause.base))));
+    card.addActionRowComponents(row(...(pause.base === undefined ? [] : [press("Apagar do registro", "delete", ButtonStyle.Danger)]), press("Cancelar", "back")));
+  }
+  return v2(card, picture ? [picture.file] : []);
 }
 
 /** shop.c com MART_TYPE_DECOR: uma decoração de cada vez, mandada para o PC de casa; nessas lojas não dá para vender. */

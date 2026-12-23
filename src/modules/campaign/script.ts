@@ -1,4 +1,4 @@
-import type { CampaignState, HallOfFameTeam, Facing, FieldAbilities, Position, ScriptPause, ScriptRun, SceneFrame, Speaker } from "./state.js";
+import type { CampaignState, HallOfFameTeam, Facing, FieldAbilities, Position, ScriptPause, ScriptRun, SceneFrame, SecretBase, Speaker } from "./state.js";
 import { battleStartCounters, DIR_VALUES } from "./state.js";
 import type { Outbreak } from "../events/rules.js";
 import type { PokemonInstance, Rng } from "../../domain/pokemon/types.js";
@@ -111,6 +111,8 @@ export interface ScriptHost {
   hallOfFameTeam?(): Promise<Omit<HallOfFameTeam, "at">>;
   /** O treinador do e-Reader de Seven Island: outro jogador do SlideDex deste servidor (um por dia). */
   visitingTrainer?(): Promise<VisitingTrainer | undefined>;
+  /** As Secret Bases dos outros treinadores deste servidor; undefined fora de um servidor. */
+  serverBases?(): Promise<SecretBase[] | undefined>;
   /** Conta no canal de atividade: insígnia nova e entrada no Hall da Fama. */
   activity?(event: { kind: "badge"; badge: number } | { kind: "hall-of-fame"; species: number[]; count: number }): void;
   /** gSaveBlock2Ptr->playTimeHours: horas de jogo (o Trainer Fan Club perde fãs com o tempo). */
@@ -2713,7 +2715,7 @@ export async function continueScript(host: ScriptHost, entry: MapEntry): Promise
     const outcome = Number(host.state.vars.VAR_RESULT);
     host.state.strVars.gStringVar4 = outcome === 1 ? (visitor?.won ?? "") : outcome === 2 ? (visitor?.lost ?? "") : "";
   }
-  else if (paused?.kind === "battle" && !paused.single && !paused.early) setFlag(host.state, trainerFlag(paused.trainer));
+  else if (paused?.kind === "battle" && !paused.single && !paused.early && !paused.secretBase) setFlag(host.state, trainerFlag(paused.trainer));
   if (paused?.kind === "battle" && paused.single) {
     // trainerbattle_single: venceu; segue no script de depois da batalha ou volta para o mapa
     setFlag(host.state, trainerFlag(paused.trainer));

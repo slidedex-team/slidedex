@@ -11,7 +11,7 @@ import { createWildMon } from "../../modules/campaign/wildMon.js";
 import { roamerAfterBattle } from "../../modules/campaign/roamer.js";
 import { battleAction, battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStillSwap, startBattle, startRaidReward, withBattleLock } from "../../modules/battle/BattleService.js";
 import { monMention } from "../../modules/pokemon/monEmoji.js";
-import { startEReaderBattle, startNpcBattle, startTowerBattle, trainerCatalog } from "../../modules/battle/npcBattle.js";
+import { startEReaderBattle, startSecretBaseBattle, startNpcBattle, startTowerBattle, trainerCatalog } from "../../modules/battle/npcBattle.js";
 import { openTradeInvite } from "../trade/trade.js";
 import { cableSelect, cableTick, seatLeave } from "./cableClub.js";
 import { challengeBlocker, openChallenge } from "../battle/challenge.js";
@@ -23,6 +23,7 @@ import type { FieldMove } from "../../modules/campaign/state.js";
 import { towerBattle } from "../../modules/campaign/trainerTower.js";
 import { arrive, battleField, finishCredits, finishHallOfFame, GRASS_SEARCH_MS, grassRoute, mapEntry, resumeScript, safariOutOfBallsMidBattle, settle, stepMs, travelMs, walk, whiteOut, type Route, type WildEncounter } from "../../modules/campaign/engine.js";
 import { answerScript, halfPartyOf, hasFlag, profileOf, SAFARI_FLAG, snapshot, startScript, submitEasyChat, visitingTrainerOf } from "../../modules/campaign/script.js";
+import { registryInput, secretBaseOwner } from "../../modules/campaign/emerald/baseRegistry.js";
 import { decorInput } from "../../modules/campaign/emerald/decorating.js";
 import { addDecoration, hasDecorationSpace } from "../../modules/campaign/emerald/decorations.js";
 import { decorationOf } from "../../modules/campaign/emerald/secretBaseData.js";
@@ -272,7 +273,7 @@ async function startTrainer(session: Session, interaction: { channelId: string; 
   const { container, userId, state } = session;
   const pause = state.script?.pause;
   if (pause?.kind !== "battle") return undefined;
-  if (pause.ereader) return startEReader(session, interaction, respond);
+  if (pause.ereader || pause.secretBase) return startSpecial(session, interaction, respond);
   if (pause.tower) return startTower(session, interaction, respond);
   const cat = await trainerCatalog();
   const trainer = cat.trainer(gameOf(userId), pause.trainer);
@@ -294,13 +295,18 @@ async function startTrainer(session: Session, interaction: { channelId: string; 
   return undefined;
 }
 
-/** StartSpecialBattle: o treinador do e-Reader de Seven Island contra os 3 que o jogador escolheu. */
-async function startEReader(session: Session, interaction: { channelId: string; guildId: string | null }, respond: Respond): Promise<string | undefined> {
+/** StartSpecialBattle e DoSpecialTrainerBattle: o treinador do e-Reader de Seven Island contra os 3 que o jogador escolheu, e o dono da Secret Base. */
+async function startSpecial(session: Session, interaction: { channelId: string; guildId: string | null }, respond: Respond): Promise<string | undefined> {
   const { container, userId, state } = session;
   const visitor = visitingTrainerOf(state);
-  const started = visitor
-    ? await startEReaderBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, visitor, partyIds: halfPartyOf(state), battleStyle: state.options?.battleStyle ?? "shift", ...seedOf(session) })
-    : { error: "O treinador visitante já foi embora." };
+  const common = { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, battleStyle: state.options?.battleStyle ?? "shift", ...seedOf(session) };
+  const pause = state.script?.pause;
+  const owner = pause?.kind === "battle" && pause.secretBase ? secretBaseOwner(session.host) : undefined;
+  const started = owner
+    ? await startSecretBaseBattle(container, { ...common, ...owner, field: battleField(session.host.world, state), location: currentMapsec(session.host.world, state.map) })
+    : visitor
+      ? await startEReaderBattle(container, { ...common, visitor, partyIds: halfPartyOf(state) })
+      : { error: "O treinador visitante já foi embora." };
   if ("error" in started) {
     // sem batalha: conta como empate e o script segue (a velha comenta e o jogador sobe)
     state.vars.SLIDEDEX_BATTLE_OUTCOME = 3;
@@ -955,6 +961,16 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         const arg = interaction.isStringSelectMenu() ? interaction.values[0] : rest[1];
         await kept(session, async () => {
           await decorInput(session.host, pause, rest[0] ?? "", arg, mapEntry);
+          await settle(session.host);
+        });
+        return present(session, interaction);
+      }
+      case "registry": {
+        const pause = state.script?.pause;
+        if (pause?.kind !== "registry") return present(session, interaction);
+        const arg = interaction.isStringSelectMenu() ? interaction.values[0] : rest[1];
+        await kept(session, async () => {
+          await registryInput(session.host, pause, rest[0] ?? "", arg, mapEntry);
           await settle(session.host);
         });
         return present(session, interaction);

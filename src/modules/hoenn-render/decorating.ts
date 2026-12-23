@@ -8,6 +8,9 @@ const LIST: TileWindow = { left: 1, top: 1, width: 13, height: 18 };
 const SUMMARY: TileWindow = { left: 17, top: 1, width: 12, height: 2 };
 const DETAIL: TileWindow = { left: 16, top: 13, width: 13, height: 6 };
 const SHOWN = 8;
+/** sRegistryWindowTemplates de secret_base.c: a lista e "DEL REGIST." / "CANCEL". */
+const REGISTRY: TileWindow = { left: 18, top: 1, width: 11, height: 18 };
+const REGISTRY_ACTIONS = { left: 2, top: 1 };
 
 export interface DecorCategoryRow {
   name: string;
@@ -29,6 +32,21 @@ function categoryRow(target: RgbaImage, kit: EmeraldKit, row: DecorCategoryRow, 
   const count = String(row.count).padStart(2) + "/" + String(row.size).padStart(2);
   print(target, kit, "normal", row.name, x, y, color(row.off));
   print(target, kit, "normal", count, x + rightX(kit, "normal", count, width), y, color(row.off));
+}
+
+/** Task_ShowSecretBaseRegistryMenu: os nomes das bases registradas e, com uma escolhida, o que fazer com ela. */
+export async function drawRegistryWindows(target: RgbaImage, view: { names: string[]; cursor: number; actions?: string[] }, frame?: number): Promise<void> {
+  const kit = await emeraldKit();
+  await drawWindow(target, kit, REGISTRY, frame);
+  const [left, top, width] = [REGISTRY.left * 8, REGISTRY.top * 8, REGISTRY.width * 8];
+  const first = listTop(view.cursor, view.names.length, Math.min(SHOWN, view.names.length));
+  for (const [line, name] of view.names.slice(first, first + SHOWN).entries()) {
+    const y = top + 9 + line * 16;
+    print(target, kit, fitFont(kit, name, width - 8, ["normal", "narrow"]), name, left + 8, y, windowInk(kit), { clip: { x: left, y: top, width, height: REGISTRY.height * 8 } });
+    if (first + line === view.cursor) print(target, kit, "normal", "▶", left, y, windowInk(kit));
+  }
+  if (view.actions) await drawMenu(target, kit, { ...REGISTRY_ACTIONS, options: view.actions, cursor: 0 }, frame);
+  else await drawArrows(target, first > 0, first + SHOWN < view.names.length, { x: 188, top: 12, bottom: 148 });
 }
 
 export async function drawDecorWindows(target: RgbaImage, view: DecorWindows, frame?: number): Promise<void> {

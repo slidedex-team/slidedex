@@ -181,7 +181,7 @@ export async function runMapLoadScripts(host: ScriptHost, map: WorldMap): Promis
   const { world } = host;
   const transition = mapScript(world, map, "MAP_SCRIPT_ON_TRANSITION");
   if (transition) await runSilently(host, transition, mapEntry);
-  if (host.state.region) loadSecretBases(host, map);
+  if (host.state.region) await loadSecretBases(host, map);
   const load = mapScript(world, map, "MAP_SCRIPT_ON_LOAD");
   if (load) await runSilently(host, load, mapEntry);
   // UnionRoom_OnResume: esconde as 8 vagas de jogador do GBA (os jogadores do bot são desenhados à parte)

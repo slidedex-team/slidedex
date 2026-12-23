@@ -33,10 +33,10 @@ export function playerBadgesOf(core: BattleCore): boolean[] | undefined {
   return (isTrainerState(state) ? state.npc : state)?.playerBadges;
 }
 
-/** ShouldGetStatBadgeBoost (pokemon.c:2382): no dano, as insígnias não valem contra o treinador do e-Reader (a de Speed vale). */
+/** ShouldGetStatBadgeBoost (pokemon.c:2382): no dano, as insígnias não valem contra o treinador do e-Reader nem contra o dono de uma Secret Base (a de Speed vale). */
 export function damageBadgesOf(core: BattleCore): boolean[] | undefined {
   const state = core.state;
-  return isTrainerState(state) && state.npc?.eReader ? undefined : playerBadgesOf(core);
+  return isTrainerState(state) && (state.npc?.eReader || state.npc?.secretBase) ? undefined : playerBadgesOf(core);
 }
 
 export function disobedience(core: BattleCore, side: BattlerId, move: MoveData, slot: number | null): Disobedience {

@@ -1,10 +1,10 @@
 import { eq, or, sql } from "drizzle-orm";
-import type { CampaignState } from "../../modules/campaign/state.js";
+import type { CampaignState, SecretBase } from "../../modules/campaign/state.js";
 import type { Pokeblock } from "../../domain/battle/types.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import { afterCommit } from "../atomic.js";
 import type { Database } from "../client.js";
-import { activeRows, saveKey, saveOwner } from "../saves.js";
+import { activeRows, discordId, saveKey, saveOwner } from "../saves.js";
 import { campaigns, type CampaignRow } from "../schema.js";
 import { jsonArray } from "../sql.js";
 
@@ -54,6 +54,15 @@ export class CampaignRepository {
       .select({ userId: campaigns.userId, map: sql<string>`${campaigns.state} ->> 'map'`, visited: sql<string | null>`(${campaigns.state} -> 'visited')::text` })
       .from(campaigns);
     return activeRows(rows).map((row) => ({ userId: row.userId, map: row.map, visited: row.visited ? (JSON.parse(row.visited) as string[] | null) ?? [] : [] }));
+  }
+
+  /** A Secret Base de cada jogador de Hoenn que tem uma, seja qual for o save que vale agora (sem carregar o resto do estado). */
+  async secretBases(): Promise<{ userId: string; base: SecretBase }[]> {
+    const rows = await this.db
+      .select({ userId: campaigns.userId, base: sql<string>`(${campaigns.state} #> '{secretBases,0}')::text` })
+      .from(campaigns)
+      .where(sql`${campaigns.state} #>> '{secretBases,0,id}' <> ''`);
+    return rows.map((row) => ({ userId: discordId(row.userId), base: JSON.parse(row.base) as SecretBase }));
   }
 
   /** Os saves que ainda não passaram pela estimativa do tempo de jogo (playTime.ts). */

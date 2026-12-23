@@ -1,9 +1,10 @@
 import { blit, encodePng } from "../../battle-render/image.js";
-import { drawDecorWindows, type DecorWindows } from "../../hoenn-render/decorating.js";
+import { drawDecorWindows, drawRegistryWindows, type DecorWindows } from "../../hoenn-render/decorating.js";
 import { composeEmeraldShopScreen } from "../../hoenn-render/shop.js";
 import type { World } from "../world.js";
 import { composeOverworld, image, sprite } from "../render.js";
 import { formatText, snapshot, type ScriptHost } from "../script.js";
+import { baseName, registeredBases, type RegistryPause } from "./baseRegistry.js";
 import { categoryOf, chosenDecoration, isCategoryOff, markedDecoration, type DecorPause } from "./decorating.js";
 import { DECOR_CATEGORIES, decorationsIn, decorationsInUse } from "./decorations.js";
 import { decorationOf, type Decoration } from "./secretBaseData.js";
@@ -93,5 +94,15 @@ export async function renderDecorating(host: ScriptHost, pause: DecorPause, opti
   }
   const windows = windowsOf(host, pause);
   if (windows) await drawDecorWindows(canvas, windows, options.frame);
+  return encodePng(canvas, options.scale ?? 3);
+}
+
+/** O registro das Secret Bases por cima da base; a pergunta e o aviso ficam sem as janelas (ShowRegistryMenuDeleteConfirmation). */
+export async function renderRegistry(host: ScriptHost, pause: RegistryPause, options: { frame?: number; scale?: number } = {}): Promise<Buffer> {
+  const { state, world } = host;
+  const camera = { originX: state.player.x * 16 + 8 - 120, originY: state.player.y * 16 + 16 - 80, viewW: 240, viewH: 160 };
+  const canvas = await composeOverworld(world, snapshot(host, ""), camera, { female: host.female });
+  const rows = registeredBases(state);
+  if (!pause.ask) await drawRegistryWindows(canvas, { names: [...rows.map((row) => baseName(row.base)), "Cancelar"], cursor: Math.max(0, rows.findIndex((row) => row.index === pause.base)), ...(pause.base === undefined ? {} : { actions: ["Apagar", "Cancelar"] }) }, options.frame);
   return encodePng(canvas, options.scale ?? 3);
 }

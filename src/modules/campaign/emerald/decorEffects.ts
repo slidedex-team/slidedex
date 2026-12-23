@@ -18,6 +18,12 @@ function tvFlags(state: CampaignState, half: "LOW" | "HIGH", change: (flags: num
 export const noteLow = (state: CampaignState, flag: number): void => tvFlags(state, "LOW", (flags) => flags | flag);
 export const noteHigh = (state: CampaignState, flag: number): void => tvFlags(state, "HIGH", (flags) => flags | flag);
 
+/** WonSecretBaseBattle, LostSecretBaseBattle, DrewSecretBaseBattle e DeclinedSecretBaseBattle: vale o último resultado. */
+export function noteBattle(state: CampaignState, low: number, high = 0): void {
+  tvFlags(state, "LOW", (flags) => (flags & ~(LOW_TV.BATTLED_WON | LOW_TV.BATTLED_LOST | LOW_TV.DECLINED_BATTLE)) | low);
+  tvFlags(state, "HIGH", (flags) => (flags & ~HIGH_TV.BATTLED_DRAW) | high);
+}
+
 const tileAt = (state: CampaignState, at: { x: number; y: number }) => baseTileId(state.session.tiles?.[at.x + "," + at.y]?.metatile);
 const named = (...labels: string[]) => new Set(labels.map(baseTile));
 
