@@ -11,16 +11,19 @@ export function MiniMap({ meta, focus, follow, names = true, className = "" }: {
   const root = useRef<HTMLDivElement>(null);
   const mini = useRef<Mini | null>(null);
   // o mapa no jogo de quem está vendo (a versão dele no endereço das imagens)
-  const version = useMe()?.mapa;
+  const me = useMe();
+  const version = me?.mapa;
   useEffect(() => {
     if (!meta || !root.current) return;
-    const map = createMini(root.current, meta, { zoom: 2, names, ...(version ? { version } : {}) });
+    const map = createMini(root.current, meta, { zoom: 2, names, ...(version ? { version } : {}), ...(me?.versao ? { story: me.versao } : {}) });
     mini.current = map;
     map.focus(meta.region, meta.inicio.x, meta.inicio.y);
     return () => {
       map.destroy();
       mini.current = null;
     };
+    // a versão da história só vale ao nascer (depois ela chega pelo ao vivo)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [meta, names, version]);
   const target = focus ? focus.view + ":" + Math.round(focus.x) + ":" + Math.round(focus.y) : "";
   useEffect(() => {

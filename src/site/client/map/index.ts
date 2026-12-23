@@ -140,11 +140,12 @@ export function startMap(data: any): () => void {
   const lensQuery = (first: boolean) => (lens ? (first ? "?" : "&") + "de=" + encodeURIComponent(lens.id) : "");
   // o mapa é o do seu jogo (sem jogo: o começo do jogo) ou, vendo pelo de outro, o dele
   const personal = () => Boolean(me);
-  /** A versão do seu jogo no endereço das imagens do mapa (a casca já traz; muda quando muda a sua história). */
+  /** A versão do chão no endereço das imagens do mapa (a casca já traz; só muda quando muda o desenho). */
   let accountVersion: string = (boot.dados?.["/api/eu"]?.body as any)?.mapa || data.versao || "";
-  const mapVersion = () => (me && me.versao) || accountVersion;
+  const mapVersion = () => (me && me.chao) || accountVersion;
+  const storyVersion = () => (me && me.versao) || accountVersion;
   /** As pessoas mudam com a história e com a viagem andando (a árvore que ela corta no caminho). */
-  const actorsVersion = () => mapVersion() + "/" + ((me && me.viagem) || "");
+  const actorsVersion = () => storyVersion() + "/" + ((me && me.viagem) || "");
 
   const dpr = () => window.devicePixelRatio || 1;
   // translate em pixels da tela de verdade (monitor com escala 125%/150% também fica alinhado)
@@ -181,8 +182,12 @@ export function startMap(data: any): () => void {
   }
 
   // a camada do que se mexe: blocos animados e as pessoas do jogo (entre o mapa e os marcadores)
-  const scene = createScene(() => ({ tx: devicePx(tx), ty: devicePx(ty), zoom, vw: viewport.clientWidth, vh: viewport.clientHeight }), data.animacao, () => clock());
-  offs.push(() => scene.destroy());
+  // o tamanho fica guardado: perguntar ao navegador a cada quadro refaz o layout da página
+  const room = { vw: viewport.clientWidth, vh: viewport.clientHeight };
+  const sized = new ResizeObserver(() => Object.assign(room, { vw: viewport.clientWidth, vh: viewport.clientHeight }));
+  sized.observe(viewport);
+  const scene = createScene(() => ({ tx: devicePx(tx), ty: devicePx(ty), zoom, ...room }), data.animacao, () => clock());
+  offs.push(() => scene.destroy(), () => sized.disconnect());
   // o marcador de quem anda (na área dele ou indo para o lugar novo) vai junto com o boneco
   scene.onFrame((now) => {
     for (const entry of markerNodes) {

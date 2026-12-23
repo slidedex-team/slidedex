@@ -72,8 +72,10 @@ export interface Me {
   perfil?: string | null;
   /** O convite do servidor do Discord, só para quem foi liberado e ainda não joga. */
   convite?: string;
-  /** A versão do seu mapa (o do seu jogo) no endereço das imagens. */
+  /** A versão das imagens do seu mapa (o do seu jogo): só muda quando o desenho muda. */
   mapa?: string;
+  /** A versão da sua história (as pessoas, as situações): muda mais que as imagens. */
+  versao?: string;
   jogo?: { lugar: string; atualizado: number; menina: boolean; visual?: string; forma?: Form; estado?: string; balao?: string } | null;
 }
 

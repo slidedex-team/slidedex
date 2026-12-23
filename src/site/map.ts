@@ -88,6 +88,8 @@ export interface MapSet {
   render(viewId: string, state: CampaignState | undefined): Promise<Buffer | undefined>;
   /** A região no momento da história de alguém (sem jogo: como no começo), já cortada em blocos. */
   renderTiles(state: CampaignState | undefined): Promise<TileSet>;
+  /** Desenha aos poucos, sem ninguém pedir, os blocos do nível de detalhe do zoom afastado (os mais lentos de desenhar na hora). */
+  warm(): Promise<void>;
   /**
    * O círculo aceso em volta de quem está numa caverna escura (o mesmo do bot: DARK_RADIUS em volta do meio do bloco),
    * como esse jogador vê agora, transparente fora do círculo; x e y: o canto do recorte na vista. Fora de caverna
@@ -567,23 +569,43 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
     const patched = new Map<string, { below: RgbaImage; above: RgbaImage }>();
     const tiles: Record<string, unknown> = {};
     const dark = new Set<string>();
+    /** O que cada mapa tem de diferente do desenho de sempre (para dividir os blocos onde nada mudou). */
+    const changes = new Map<string, string>();
     for (const layer of playable) {
       if (!litFor(layer.playable!, state)) {
         dark.add(layer.id);
+        changes.set(layer.id, "escuro");
         continue;
       }
       const there = await mapState(world, layer.id, state);
       if (there.session.tiles && Object.keys(there.session.tiles).length) {
         patched.set(layer.id, await layersOf(layer.playable!, there));
         tiles[layer.id] = there.session.tiles;
+        changes.set(layer.id, JSON.stringify(there.session.tiles));
       }
     }
-    return { patched, dark, key: keyOf([tiles, [...dark]]) };
+    return { patched, dark, changes, key: keyOf([tiles, [...dark]]) };
   };
   const regionCache = lru<TileSet>(12);
   const regionTilesFor = async (state: CampaignState | undefined, keep = 300): Promise<TileSet> => {
     const scene = await regionScene(state);
     return regionCache(scene.key, async () => lazyTiles(width, height, (left, top, w, h) => paintWindow(scene.patched, scene.dark, left, top, w, h), keep));
+  };
+  /**
+   * Os blocos do jogo de alguém: só os que pegam um mapa diferente do começo do jogo são desenhados para ele; os outros
+   * são os mesmos de todo mundo (já prontos nos níveis afastados), sem desenhar nem guardar uma cópia por pessoa.
+   */
+  const sharedTiles = (own: TileSet, common: TileSet, layersChanged: Layer[]): TileSet => {
+    const boxes = layersChanged.map((layer) => ({ x: (layer.dx + layer.clip.x - minX) * 16, y: (layer.dy + layer.clip.y - minY) * 16, w: layer.clip.w * 16, h: layer.clip.h * 16 }));
+    return {
+      ...own,
+      tile(level, x, y) {
+        const side = own.size * 2 ** level;
+        const [left, top] = [x * side, y * side];
+        const touched = boxes.some((box) => box.x < left + side && box.x + box.w > left && box.y < top + side && box.y + box.h > top);
+        return (touched ? own : common).tile(level, x, y);
+      },
+    };
   };
 
   /**
@@ -685,7 +707,7 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
     return layer.playable ? areaFor(catalog, layer.playable, box, placed) : { map: layer.id, label: mapLabel(layer.id), ...box, soon: true, encounters: [], scripted: [], places: [] };
   });
   const regionTiles = await regionTilesFor(undefined, 2000);
-  const startRegion = (await regionScene(undefined)).key;
+  const startScene = await regionScene(undefined);
   // os blocos mais afastados já ficam prontos (são poucos e são os primeiros que o navegador pede)
   // a versão na URL dos blocos (guardados por um ano no navegador) vem do conteúdo desses blocos
   const hash = createHash("sha1").update(width + "x" + height);
@@ -715,7 +737,22 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
     views,
     place: locate,
     render: (viewId, state) => (viewId === REGION ? Promise.resolve(undefined) : drawRoom(viewId, state)),
-    renderTiles: async (state) => ((await regionScene(state)).key === startRegion ? regionTiles : regionTilesFor(state)),
+    renderTiles: async (state) => {
+      const scene = await regionScene(state);
+      if (scene.key === startScene.key) return regionTiles;
+      const changed = playable.filter((layer) => scene.changes.get(layer.id) !== startScene.changes.get(layer.id));
+      return sharedTiles(await regionTilesFor(state), regionTiles, changed);
+    },
     light,
+    async warm() {
+      const level = TILE_LEVELS - 3;
+      const { w, h } = regionTiles.levels[level]!;
+      for (let y = 0; y * regionTiles.size < h; y++)
+        for (let x = 0; x * regionTiles.size < w; x++) {
+          await regionTiles.tile(level, x, y);
+          // folga entre um e outro: os pedidos de quem está no site passam na frente
+          await new Promise((resolve) => setTimeout(resolve, 40));
+        }
+    },
   };
 }

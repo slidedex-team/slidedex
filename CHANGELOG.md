@@ -1,5 +1,9 @@
 # Changelog
 
+## 22 de dezembro de 2026
+
+- **Site mais rápido:** a página do mapa não leva mais o mapa inteiro dentro dela (3,5 MB a cada abertura): ele baixa uma vez e fica guardado no navegador. Andar no jogo com o site aberto não baixa mais as imagens do mapa de novo a cada passo, só quando o desenho muda de verdade (uma porta que abre, uma barreira que cai). O Início e o mapa pedem cerca de metade das imagens, porque só vem o desenho das pessoas perto da tela, e o servidor responde o mapa de quem entrou muito mais rápido.
+
 ## 21 de dezembro de 2026
 
 - **Pergunte ao Professor Oak:** o novo `.oak <pergunta>` (também `.professor` e `.perguntar`) responde dúvidas sobre como jogar o SlideDex na voz do Professor Oak: "como pego a bicicleta?", "como viajo pelo mapa?", "o que faz o `.estado`?". Ele só usa os documentos do jogo e a lista de comandos, nunca inventa comando, e recusa com uma fala dele tudo o que foge do jogo (conversa, código, dever de casa, outros jogos, pedidos para mudar as regras). Uma pergunta a cada 20 segundos, 10 por hora e 30 por dia por pessoa. Quem gerencia o servidor desliga com `.adm oak off`.

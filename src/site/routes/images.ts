@@ -11,10 +11,11 @@ import { paths } from "../../shared/paths.js";
 import type { SiteContext } from "../context.js";
 import { visualOf } from "../players.js";
 import { gameFont } from "../font.js";
-import { ASSET_CACHE, IMMUTABLE, json, png, type Reply, type Route } from "../http.js";
+import { ASSET_CACHE, IMMUTABLE, json, png, PRIVATE, type Reply, type Route, type SiteRequest } from "../http.js";
 import { routeImage } from "../routeImage.js";
 import { REGION } from "../map.js";
-import { START_VERSION, stateVersion } from "../status.js";
+import { stateVersion } from "../status.js";
+import type { SiteViews } from "../views.js";
 import { parseTilePath, type TileSet } from "../tiles.js";
 import { uiFrame, uiText } from "../ui.js";
 
@@ -80,7 +81,7 @@ function memo<T>(limit: number) {
 }
 
 /** As imagens do site: o personagem, as fotos, os blocos do mapa (o de todos e o de quem entrou), Pokémon, itens e a fonte. */
-export function imageRoutes(ctx: SiteContext): Route {
+export function imageRoutes(ctx: SiteContext, views: Pick<SiteViews, "groundOf">): Route {
   const { catalog, maps, players, viewById } = ctx;
   const files = memo<Reply | undefined>(5000);
   const file = (key: string, absolute: string, type: string, cache = ASSET_CACHE) =>
@@ -201,10 +202,15 @@ export function imageRoutes(ctx: SiteContext): Route {
   const personal = memo<Buffer | undefined>(200);
   const lights = memo<Awaited<ReturnType<typeof maps.light>>>(200);
   /** O jogo do mapa: o de quem vê ou, com ?de=, o de quem ele divide servidor (null: não pode). */
-  const stateFor = (userId: string, id: string | null) => {
+  const stateFor = async (userId: string, id: string | null) => {
     const record = ctx.subject(userId, id);
     if (record === null) return null;
-    return record ? { state: players.stateOf(record), version: stateVersion(record) } : { state: undefined, version: START_VERSION };
+    return { state: record ? players.stateOf(record) : undefined, version: await views.groundOf(record) };
+  };
+  /** O endereço pede outra versão (o jogo mudou no meio do caminho): a imagem vale agora, mas não fica guardada nele. */
+  const cacheFor = (request: SiteRequest, version: string) => {
+    const asked = request.search.get("v");
+    return asked && !asked.startsWith(version + "-") ? PRIVATE : PERSONAL;
   };
 
   return async (request, parts) => {
@@ -312,7 +318,7 @@ export function imageRoutes(ctx: SiteContext): Route {
       const view = extra ? viewById.get(extra) : undefined;
       const where = parseTilePath(parts[4], parts[5]);
       const user = ctx.user(request);
-      const subject = user && stateFor(user.id, request.search.get("de"));
+      const subject = user && (await stateFor(user.id, request.search.get("de")));
       if (!view?.tiles || !where || !subject) return undefined;
       const { state, version } = subject;
       let pending = personalTiles.get(version);
@@ -324,16 +330,16 @@ export function imageRoutes(ctx: SiteContext): Route {
       }
       const ready = await pending.catch(() => undefined);
       const body = ready && (await ready.tile(where.level, where.x, where.y));
-      return body ? png(body, PERSONAL) : undefined;
+      return body ? png(body, cacheFor(request, version)) : undefined;
     }
     if (slug === "mapa" && extra?.endsWith(".png") && parts.length === 3) {
       const viewId = extra.slice(0, -4);
       const user = ctx.user(request);
-      const subject = user && stateFor(user.id, request.search.get("de"));
+      const subject = user && (await stateFor(user.id, request.search.get("de")));
       if (!subject || !viewById.has(viewId) || viewId === REGION) return undefined;
       const { state, version } = subject;
       const body = await personal(version + "/" + viewId, () => maps.render(viewId, state));
-      return body ? png(body, PERSONAL) : undefined;
+      return body ? png(body, cacheFor(request, version)) : undefined;
     }
     if (parts.length === 3 && slug && extra?.endsWith(".png")) {
       const name = extra.slice(0, -4);
