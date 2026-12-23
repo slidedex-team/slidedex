@@ -50,6 +50,7 @@ import { renewableItemStep, tryRegenerateRenewableHiddenItems } from "./renewabl
 import { CARD_COLORS, isLinkRoom, seatFacing, seatLabel, seatOfScript } from "./cableClub.js";
 import { doorExit, HOENN_WARP_TILES, hoennTerrain, isSlippery, PUSHES, sideBlocked } from "./hoennTiles.js";
 import { diveTarget, emeraldDestinations, emeraldGlide, emeraldStepOnce, emeraldStepScript, emeraldTile, frameScript, RUN_NOW, stepByStep, turnGate } from "./emerald/walk.js";
+import { BERRY_TREE_GFX, berryTreeLabel, seeTrees } from "./emerald/berries.js";
 import { hoennWhiteOut } from "./emerald/moves.js";
 import { stepWeather } from "./weather.js";
 import { caveLadder, cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, isOutdoors, isSurfable, liveCell, mapLabel, type EncounterTable, type World, type WorldMap } from "./world.js";
@@ -889,7 +890,8 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
     const template = map.objects.find((entry) => entry.id === object.id);
     // a atendente de dentro da Union Room só serve ao RunUnionRoom do GBA; aqui a saída é a porta
     if (!template || template.script === "0x0" || template.script === "UnionRoom_EventScript_Attendant") continue;
-    const same = scripted.get(template.script);
+    const tree = template.gfx === BERRY_TREE_GFX ? berryTreeLabel(state, template) : undefined;
+    const same = tree ? undefined : scripted.get(template.script);
     const goals: Goal[] = same?.goals ?? [];
     for (const facing of FACINGS) {
       const back = opposite(facing);
@@ -903,6 +905,10 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
       continue;
     }
     const [label, emoji] = object.gfx === "OBJ_EVENT_GFX_BLUE" ? [host.rivalName, RIVAL_EMOJI] : /_BALL$/.test(object.id) && map.id === "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB" ? ["Poké Ball na mesa", "item:poke-ball"] : (OBJECT_LABELS[object.id] ?? gfxLabel(object.gfx));
+    if (tree) {
+      result.push({ key: "o:" + object.id, label: "Ver: " + tree[0], emoji: tree[1], goals, x: object.x, targets: [{ x: object.x, y: object.y }] });
+      continue;
+    }
     const verb = /ITEM_BALL|POKEDEX|TOWN_MAP|CUT_TREE|FOSSIL|CLIPBOARD|BOULDER|ROCK_SMASH/.test(object.gfx) ? "Ver: " : "Falar com ";
     const rematch = state.session.rematches?.[object.id] ? " ‼️" : "";
     const destination: Destination = { key: "o:" + object.id, label: verb + label + rematch, emoji, goals, x: object.x, targets: [{ x: object.x, y: object.y }] };
@@ -1681,7 +1687,10 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
     if (massage < 500) state.vars.VAR_MASSAGE_COOLDOWN_STEP_COUNTER = Math.min(500, massage + delta);
     const facing: Facing = node.x > before.x ? "right" : node.x < before.x ? "left" : node.y > before.y ? "down" : "up";
     state.player = { x: node.x, y: node.y, facing, elevation: node.z };
-    if (state.region) stepWeather(map, state);
+    if (state.region) {
+      stepWeather(map, state);
+      seeTrees(host);
+    }
     respawnInView(host);
     // entrou na água: o Pokémon do Surf leva o jogador; pisou na margem: desce
     if (node.water) state.surfing = true;

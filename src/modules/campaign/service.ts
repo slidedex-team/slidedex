@@ -1,6 +1,8 @@
 import { advanceClock, formatClock, gameTime, START_CLOCK } from "../../domain/clock.js";
 import { renderWallClock } from "../clock-render/index.js";
 import { HOENN_STARTERS } from "./emerald.js";
+import { updateTrees } from "./emerald/berries.js";
+import { emeraldScreen } from "./emerald/screens.js";
 import { discordId, gameOf, regionOf } from "../../db/saves.js";
 import { withCampaignLock } from "./lock.js";
 import { remember } from "../../core/boundedMap.js";
@@ -221,7 +223,7 @@ export async function abilitiesOf(container: Container, userId: string, state: C
   // o ITEM_ITEMFINDER fica na mochila como dowsing-machine (o nome do PokéAPI)
   const hasItem = (key: string) => has(container.gameData.item(key)?.name ?? key);
   const shareHp = hpSharesOf(container, party);
-  return { moves, rods: (["old-rod", "good-rod", "super-rod"] as const).filter(has), items: ["vs-seeker", "itemfinder", "escape-rope"].filter(hasItem), ...(shareHp.length ? { shareHp } : {}) };
+  return { moves, rods: (["old-rod", "good-rod", "super-rod"] as const).filter(has), items: ["vs-seeker", "itemfinder", "escape-rope", "wailmer-pail"].filter(hasItem), ...(shareHp.length ? { shareHp } : {}) };
 }
 
 const SHARE_HP_MOVES = ["soft-boiled", "milk-drink"] as const;
@@ -295,6 +297,7 @@ export async function useGlassFlute(container: Container, userId: string, item: 
 export const FIELD_BAG_ITEMS = new Map([
   ["escape-rope", "escape-rope"],
   ["dowsing-machine", "itemfinder"],
+  ["wailmer-pail", "wailmer-pail"],
 ]);
 
 /** A tela do jogo que o uso pela mochila redesenha (a mensagem guardada no save). */
@@ -673,6 +676,7 @@ export async function openSession(container: Container, userId: string, playerNa
     await mapEntry.enterMap(host, state.map, state.player.x, state.player.y, "up");
     await settle(host);
   }
+  if (state.region) await updateTrees(host);
   return { container, userId, playerName, trainer, state, host, guild };
 }
 
@@ -1323,6 +1327,8 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const pause = state.script?.pause;
   if (pause?.kind === "starter") return starterScreen(session, header, pause.pick);
   if (pause?.kind === "clock") return clockScreen(session, header, pause);
+  const own = await emeraldScreen(session, header, options.notice);
+  if (own) return own;
   if (pause?.kind === "cutscene") return cutsceneScreen(session, header, pause.scene);
   if (pause?.kind === "diploma") return diplomaScreen(session, header, Boolean(pause.national));
   if (pause?.kind === "hall-of-fame") return hallOfFameScreen(session, header);
