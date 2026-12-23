@@ -116,6 +116,7 @@ export function fieldActions(host: ScriptHost): FieldAction[] {
   if (safari) result.push({ key: "f:safari-retire", label: "Sair da Safari Zone", description: "Safari Balls: " + Number(state.vars.SLIDEDEX_SAFARI_BALLS ?? 0) + " · Passos: " + Number(state.vars.SLIDEDEX_SAFARI_STEPS ?? 0) + "/600", emoji: "🏳️" });
   if (items.has("vs-seeker") && vsSeekerUsable(map)) result.push({ key: "f:vs-seeker", label: "Usar o VS Seeker", description: "Procura Treinadores na tela que querem revanche", emoji: "item:vs-seeker" });
   if (items.has("wailmer-pail") && waterableTree(host)) result.push({ key: "f:wailmer-pail", label: "Regar com o Wailmer Pail", description: "Rega a planta da frente", emoji: "item:wailmer-pail" });
+  if (items.has("pokeblock-case")) result.push({ key: "f:pokeblock-case", label: "Abrir o Pokéblock Case", description: "Pokéblocks: " + (state.pokeblocks?.length ?? 0) + "/40", emoji: "item:pokeblock-case" });
   if (items.has("itemfinder")) result.push({ key: "f:itemfinder", label: "Usar o Itemfinder", description: "Procura itens escondidos aqui por perto", emoji: "item:dowsing-machine" });
   const escape = map.allowEscaping && state.escapeWarp && world.maps[state.escapeWarp.map];
   if (escape && items.has("escape-rope")) result.push({ key: "f:escape-rope", label: "Usar o Escape Rope", description: "Volta para a entrada: " + mapLabel(state.escapeWarp!.map), emoji: "item:escape-rope" });
@@ -161,7 +162,7 @@ export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): P
     state.frames.push(snapshot(host, shared.name + " recuperou " + shared.amount + " de HP."));
     return {};
   }
-  const name = key.slice(2) as FieldMove | "itemfinder" | "escape-rope" | "vs-seeker" | "safari-retire" | "wailmer-pail";
+  const name = key.slice(2) as FieldMove | "itemfinder" | "escape-rope" | "vs-seeker" | "safari-retire" | "wailmer-pail" | "pokeblock-case";
   const user = host.abilities?.moves[name as FieldMove];
   const used = (move: FieldMove) => state.frames.push(snapshot(host, (user ?? host.playerName) + " usou " + MOVE_NAMES[move] + "!"));
   const tomb = state.region && user ? tombHere(state, name as FieldMove) : undefined;
@@ -177,6 +178,9 @@ export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): P
     case "wailmer-pail":
       state.vars.VAR_LAST_TALKED = waterableTree(host)!.id;
       await startScript(host, "BerryTree_EventScript_ItemUseWailmerPail", mapEntry);
+      return {};
+    case "pokeblock-case":
+      state.script = { stack: [], pause: { kind: "pokeblocks", where: "field" } };
       return {};
     case "itemfinder": {
       const near = hiddenItemsNear(host);

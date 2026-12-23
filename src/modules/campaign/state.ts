@@ -3,7 +3,8 @@ import type { TrainerTowerState } from './trainerTower.js';
 import type { SlotMachine } from './slots.js';
 import type { RoamerState } from './roamer.js';
 import type { MailState } from '../mail/mail.js';
-import type { Pokeblock } from '../../domain/battle/types.js';
+import type { Pokeblock, PokeblockColor } from '../../domain/battle/types.js';
+import type { PokemonCondition } from '../../domain/pokemon/condition.js';
 import type { PokemonInstance } from '../../domain/pokemon/types.js';
 import type { BlenderNpc } from '../minigames/berryBlender.js';
 import type { QuestLogState } from './questLog.js';
@@ -108,6 +109,20 @@ export type ScriptPause =
   | { kind: "berry"; purpose: "plant"; item?: string }
   /** DoBerryBlending com os NPCs do saguão: o bolso de Berries aberto para escolher a que vai no Berry Blender. */
   | { kind: "blender"; npcs: BlenderNpc[]; item?: string }
+  /**
+   * OpenPokeblockCase: o POKéBLOCK CASE aberto pela mochila (field), num comedouro da Safari Zone (feeder) ou para a
+   * Contest Lady (lady). give: a tela de dar o Pokéblock a um Pokémon (use_pokeblock.c), com o que mudou depois que ele comeu.
+   */
+  | {
+      kind: "pokeblocks";
+      where: "field" | "feeder" | "lady";
+      cursor?: number;
+      /** SELECT: o Pokéblock que está mudando de lugar. */
+      swap?: number;
+      /** "Jogar fora este Pokéblock?" */
+      toss?: true;
+      give?: { pokemonId?: number; /** "X recebe um POKéBLOCK?" */ ask?: true; /** O SHEEN dele está cheio. */ full?: true; /** O que ele comeu e as condições de antes. */ ate?: { color: PokeblockColor; gain: number; before: PokemonCondition } };
+    }
   /** EASY_CHAT_TYPE_GOOD_SAYING: as duas palavras que a mulher do Berry Master pede. */
   | { kind: "saying" }
   /** TryBecomeLinkLeader / TryJoinLinkGroup nos minijogos sem fio: o jogador chama os outros treinadores do servidor. */

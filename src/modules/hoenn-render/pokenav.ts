@@ -360,7 +360,7 @@ async function drawPlaceInfo({ target, kit }: Context, screen: Screen<"map">, at
 const GENDER = { male: "♂", female: "♀" } as const;
 
 /** O nome em x e, 60 pixels depois, o sexo e o nível. */
-function printMon({ target, kit }: Context, mon: PokenavMon, x: number, y: number, text: Ink, genders: Record<"male" | "female", Ink>): void {
+export function printMon({ target, kit }: Context, mon: PokenavMon, x: number, y: number, text: Ink, genders: Record<"male" | "female", Ink>): void {
   print(target, kit, "normal", mon.name, x, y, text);
   const sign = mon.gender ? GENDER[mon.gender] : "";
   if (mon.gender) print(target, kit, "normal", sign, x + 60, y, genders[mon.gender]);
@@ -377,7 +377,7 @@ async function loadPic(file: string | undefined): Promise<RgbaImage | undefined>
   return file ? await (await loadDefaultBattleAssets()).image(file).catch(() => undefined) : undefined;
 }
 
-async function drawPic(target: RgbaImage, file: string | undefined, centerX: number, centerY: number): Promise<void> {
+export async function drawPic(target: RgbaImage, file: string | undefined, centerX: number, centerY: number): Promise<void> {
   const pic = await loadPic(file);
   if (pic) blit(target, pic, centerX - 32, centerY - 32, { sx: 0, sy: 0, width: 64, height: 64 });
 }
@@ -391,13 +391,8 @@ async function drawCondition(context: Context, screen: Screen<"condition">): Pro
   const { target, kit } = context;
   const { mon, party, found } = screen;
   blit(target, await part(found ? "graph-search" : "graph"), 0, 0);
-  const { condition: colors, graph } = data().colors;
-  // BLDALPHA_BLEND(11, 4) do verde sobre o pentágono
-  for (const [y, left, right] of conditionGraph(mon.condition))
-    for (let x = left; x < right; x++) {
-      const at = (y * target.width + x) * 4;
-      for (let c = 0; c < 3; c++) target.data[at + c] = Math.min(31, ((graph[c]! >> 3) * 11 + (target.data[at + c]! >> 3) * 4) >> 4) << 3;
-    }
+  const { condition: colors } = data().colors;
+  paintConditionGraph(target, mon.condition);
   const text = ink(colors, 8, 9);
   if (mon.egg) print(target, kit, "normal", POKENAV_TEXT.egg, 104, 9, text);
   else printMon(context, mon, 104, 9, text, { male: ink(colors, 4, 5), female: ink(colors, 6, 7) });
@@ -407,18 +402,35 @@ async function drawCondition(context: Context, screen: Screen<"condition">): Pro
     printNumber(context, found.rank, 4, 36, 49, text);
   }
   await drawPic(target, mon.pic, 38, 104);
-  if (party) {
-    const ball = await part("ball");
-    for (let i = 0; i < 6; i++) {
-      if (i < party.size) blit(target, frameOf(ball, i === party.index ? 0 : 1, 16), 218, i * 20);
-      else blit(target, await part("ball-empty"), 222, i * 20);
-    }
-  }
-  // no jogo os brilhos acendem um depois do outro; a imagem mostra todos no quadro mais aberto
-  const sparkle = frameOf(await part("sparkle"), 2, 16);
-  for (const [x, y] of SPARKLES.slice(0, conditionSparkles(mon.sheen))) blit(target, sparkle, 38 + x - 8, 104 + y - 8);
+  if (party) await drawPartyBalls(target, party);
+  await drawSparkles(target, mon.sheen);
   await drawHeader(context, "condition", 0, found ? found.by : "party");
   await drawBar(target);
+}
+
+/** A equipe na direita: uma Poké Ball por Pokémon, a do escolhido aberta. */
+export async function drawPartyBalls(target: RgbaImage, party: { size: number; index: number }): Promise<void> {
+  const ball = await part("ball");
+  for (let i = 0; i < 6; i++) {
+    if (i < party.size) blit(target, frameOf(ball, i === party.index ? 0 : 1, 16), 218, i * 20);
+    else blit(target, await part("ball-empty"), 222, i * 20);
+  }
+}
+
+/** No jogo os brilhos acendem um depois do outro; a imagem mostra todos no quadro mais aberto. */
+export async function drawSparkles(target: RgbaImage, sheen: number, centerY = 104): Promise<void> {
+  const sparkle = frameOf(await part("sparkle"), 2, 16);
+  for (const [x, y] of SPARKLES.slice(0, conditionSparkles(sheen))) blit(target, sparkle, 38 + x - 8, centerY + y - 8);
+}
+
+/** BLDALPHA_BLEND(11, 4) do verde sobre o pentágono. */
+export function paintConditionGraph(target: RgbaImage, condition: Record<PokenavCondition, number>): void {
+  const { graph } = data().colors;
+  for (const [y, left, right] of conditionGraph(condition))
+    for (let x = left; x < right; x++) {
+      const at = (y * target.width + x) * 4;
+      for (let c = 0; c < 3; c++) target.data[at + c] = Math.min(31, ((graph[c]! >> 3) * 11 + (target.data[at + c]! >> 3) * 4) >> 4) << 3;
+    }
 }
 
 /** sConditionToLineLength: de 0 a 255 pontos para 4 a 35 pixels a partir do centro. */

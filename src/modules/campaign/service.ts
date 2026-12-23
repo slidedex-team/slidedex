@@ -224,7 +224,7 @@ export async function abilitiesOf(container: Container, userId: string, state: C
   // o ITEM_ITEMFINDER fica na mochila como dowsing-machine (o nome do PokéAPI)
   const hasItem = (key: string) => has(container.gameData.item(key)?.name ?? key);
   const shareHp = hpSharesOf(container, party);
-  return { moves, rods: (["old-rod", "good-rod", "super-rod"] as const).filter(has), items: ["vs-seeker", "itemfinder", "escape-rope", "wailmer-pail"].filter(hasItem), ...(shareHp.length ? { shareHp } : {}) };
+  return { moves, rods: (["old-rod", "good-rod", "super-rod"] as const).filter(has), items: ["vs-seeker", "itemfinder", "escape-rope", "wailmer-pail", "pokeblock-case"].filter(hasItem), ...(shareHp.length ? { shareHp } : {}) };
 }
 
 const SHARE_HP_MOVES = ["soft-boiled", "milk-drink"] as const;
@@ -299,6 +299,7 @@ export const FIELD_BAG_ITEMS = new Map([
   ["escape-rope", "escape-rope"],
   ["dowsing-machine", "itemfinder"],
   ["wailmer-pail", "wailmer-pail"],
+  ["pokeblock-case", "pokeblock-case"],
 ]);
 
 /** A tela do jogo que o uso pela mochila redesenha (a mensagem guardada no save). */

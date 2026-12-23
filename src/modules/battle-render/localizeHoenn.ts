@@ -217,7 +217,7 @@ const REPAINT: [RegExp, (image: RgbaImage, base: string) => void][] = [
   [/assets\/hoenn\/dex\/national-label\.png$/, repaintNational],
   [/assets\/hoenn\/dex\/area-unknown\.png$/, repaintAreaUnknown],
   [/assets\/hoenn\/dex\/\w+-cry\.png$/, eraseCryButton],
-  [/assets\/hoenn\/pokenav\/graph(-search)?\.png$/, repaintConditionGraph],
+  [/assets\/hoenn\/(pokenav\/graph(-search)?|pokeblock\/use)\.png$/, repaintConditionGraph],
   [/assets\/hoenn\/pokenav\/legend\.png$/, repaintCityLegend],
 ];
 
