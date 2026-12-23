@@ -6,6 +6,7 @@ import { SECRET_BASE_PART } from "./secretBase.js";
 import type { MapEntry, Outcome, ScriptHost } from "../script.js";
 import { berryPart } from "./berries.js";
 import { pokeblockPart } from "./pokeblocks.js";
+import { rotatingTilesPart } from "./rotatingTiles.js";
 
 /** O que um comando ou special recebe: quem joga, o save, o script rodando e como trocar de mapa. */
 export interface EmeraldContext {
@@ -27,4 +28,4 @@ export interface EmeraldPart {
   special?(context: EmeraldContext, name: string, result: (value: number) => void): Promise<Outcome | undefined>;
 }
 
-export const EMERALD_PARTS: readonly EmeraldPart[] = [battles, berryPart, pokeblockPart, SECRET_BASE_PART, DECORATION_PART, storyPart];
+export const EMERALD_PARTS: readonly EmeraldPart[] = [battles, berryPart, pokeblockPart, SECRET_BASE_PART, DECORATION_PART, rotatingTilesPart, storyPart];

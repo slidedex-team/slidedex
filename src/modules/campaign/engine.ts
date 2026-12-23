@@ -1908,6 +1908,7 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
     case "encounter":
       return { encounter: { species: arrival.species, level: arrival.level, ...(arrival.roamer ? { roamer: true } : {}), ...(arrival.letter !== undefined ? { letter: arrival.letter } : {}) } };
     case "script":
+      if (arrival.onto) state.player = { ...state.player, ...step(state.player, state.player.facing) };
       await startScript(host, arrival.label, mapEntry);
       break;
     case "linkcard": {
@@ -2079,7 +2080,10 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
       // UpdateEscapeWarp: saindo de fora (menos da Viridian Forest) para dentro, o Escape Rope volta para cá
       if (isOutdoors(map) && !isOutdoors(target) && map.id !== "MAP_VIRIDIAN_FOREST" && map.id !== "MAP_PETALBURG_WOODS") state.escapeWarp = { map: map.id, x: state.player.x, y: state.player.y + (state.player.facing === "down" ? 0 : 1) };
       const fell = cellBehavior(liveCell(map, state.session.tiles, state.player.x, state.player.y) ?? 0) === world.behaviors.MB_FALL_WARP;
+      // DoMossdeepGymWarp (SKIP_OBJECT_EVENT_LOAD): de um teleporte para o outro, quem as setas mexeram fica onde está
+      const kept = state.region && arrival.map === map.id && behaviorName(world, liveCell(map, state.session.tiles, state.player.x, state.player.y) ?? 0) === "MB_MOSSDEEP_GYM_WARP" ? state.session.objects : undefined;
       await mapEntry.enterMap(host, arrival.map, warp.x, warp.y, state.player.facing);
+      if (kept) state.session.objects = { ...kept, ...state.session.objects };
       // FallWarpEffect_7: caindo na água das Seafoam Islands B3F/B4F o jogador já sai surfando e a correnteza o leva
       const landed = liveCell(target, state.session.tiles, state.player.x, state.player.y);
       if (fell && SEAFOAM_CURRENT_MAPS.has(arrival.map) && landed !== undefined && isSurfable(world, landed)) {
