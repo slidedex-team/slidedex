@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { mapEntry, reachable, settle } from "./engine.js";
 import { runSilently } from "./script.js";
 import { loadWorld } from "./world.js";
-import { check, goKey, has, hoennPlayer, loadCheckpoint, saveCheckpoint, talk, talkTo, travel, travelTo, type Player } from "./playthroughKit.js";
+import { check, goKey, has, hoennPlayer, loadCheckpoint, openGates, pressTo, saveCheckpoint, talk, talkTo, travel, travelTo, type Player } from "./playthroughKit.js";
 
 /*
  * A jogada inteira de Hoenn no motor da campanha, sem Discord: do caminhão da mudança ao Hall of Fame. Roda como a de Kanto
@@ -56,7 +56,7 @@ const PHASES: Phase[] = [
   ["Rustboro: o Cut, a Roxanne e a carga da Devon", async (p) => {
     await travel(p, "MAP_RUSTBORO_CITY_CUTTERS_HOUSE");
     await talkTo(p, "RustboroCity_CuttersHouse_EventScript_Cutter");
-    assert.ok(p.bag.has("ITEM_HM_CUT"), "o HM do Cut");
+    assert.ok(p.bag.has("ITEM_HM01"), "o HM do Cut");
     await travel(p, "MAP_RUSTBORO_CITY_GYM");
     await talkTo(p, "RustboroCity_Gym_EventScript_Roxanne");
     assert.ok(has(p, "FLAG_BADGE01_GET"), "a Stone Badge");
@@ -76,7 +76,7 @@ const PHASES: Phase[] = [
     assert.equal(p.state.map, "MAP_DEWFORD_TOWN");
     await travel(p, "MAP_GRANITE_CAVE_1F");
     await talkTo(p, "GraniteCave_1F_EventScript_Hiker");
-    assert.ok(p.bag.has("ITEM_HM_FLASH"), "o HM do Flash");
+    assert.ok(p.bag.has("ITEM_HM05"), "o HM do Flash");
     await travel(p, "MAP_DEWFORD_TOWN_GYM");
     await talkTo(p, "DewfordTown_Gym_EventScript_Brawly");
     assert.ok(has(p, "FLAG_BADGE02_GET"), "a Knuckle Badge");
@@ -94,6 +94,70 @@ const PHASES: Phase[] = [
     await talkTo(p, "SlateportCity_OceanicMuseum_2F_EventScript_CaptStern");
     assert.ok(has(p, "FLAG_DELIVERED_DEVON_GOODS"), "a carga entregue");
     await travel(p, "MAP_ROUTE110");
+  }],
+  ["Mauville: o rival, a bicicleta, o Wally e o Wattson", async (p) => {
+    await travel(p, "MAP_MAUVILLE_CITY");
+    assert.ok(Number(p.state.vars.VAR_ROUTE110_STATE) >= 1, "o rival na Route 110");
+    await travel(p, "MAP_MAUVILLE_CITY_HOUSE1");
+    await talkTo(p, "MauvilleCity_House1_EventScript_RockSmashDude");
+    assert.ok(p.bag.has("ITEM_HM06"), "o HM do Rock Smash");
+    await travel(p, "MAP_MAUVILLE_CITY_BIKE_SHOP");
+    await talkTo(p, "MauvilleCity_BikeShop_EventScript_Rydel");
+    assert.ok(p.state.bike, "a bicicleta do Rydel");
+    await travel(p, "MAP_MAUVILLE_CITY");
+    await talkTo(p, "MauvilleCity_EventScript_Wally");
+    assert.ok(has(p, "FLAG_DEFEATED_WALLY_MAUVILLE"), "o Wally");
+    await travel(p, "MAP_MAUVILLE_CITY_GYM");
+    await pressTo(p, "o:obj1");
+    assert.ok(has(p, "FLAG_BADGE03_GET"), "a Dynamo Badge");
+  }],
+  ["Meteor Falls e a Team Magma no Mt. Chimney", async (p) => {
+    await travel(p, "MAP_ROUTE112");
+    await travel(p, "MAP_FALLARBOR_TOWN");
+    await travelTo(p, "MAP_METEOR_FALLS_1F_1R", 14, 18, () => Number(p.state.vars.VAR_METEOR_FALLS_STATE) >= 1);
+    await travel(p, "MAP_ROUTE112_CABLE_CAR_STATION");
+    await talkTo(p, "Route112_CableCarStation_EventScript_Attendant");
+    assert.equal(p.state.map, "MAP_MT_CHIMNEY_CABLE_CAR_STATION", "o bondinho");
+    await travel(p, "MAP_MT_CHIMNEY");
+    await talkTo(p, "MtChimney_EventScript_Maxie");
+    assert.ok(has(p, "FLAG_DEFEATED_EVIL_TEAM_MT_CHIMNEY"), "o Maxie");
+  }],
+  ["Lavaridge: a Flannery e os óculos", async (p) => {
+    await travel(p, "MAP_JAGGED_PASS");
+    await travel(p, "MAP_LAVARIDGE_TOWN_GYM_1F");
+    await talkTo(p, "LavaridgeTown_Gym_1F_EventScript_Flannery");
+    assert.ok(has(p, "FLAG_BADGE04_GET"), "a Heat Badge");
+    await travel(p, "MAP_LAVARIDGE_TOWN");
+    assert.ok(p.bag.has("ITEM_GO_GOGGLES"), "os óculos do rival");
+  }],
+  ["o Norman e o Surf", async (p) => {
+    await travel(p, "MAP_PETALBURG_CITY_GYM");
+    for (const [door, trainer] of [["Speed", "Randall"], ["Confusion", "Parker"], ["LeftStrength", "Jody"]] as const) {
+      await check(p, "PetalburgCity_Gym_EventScript_" + door + "RoomDoor");
+      await talkTo(p, "PetalburgCity_Gym_EventScript_" + trainer);
+    }
+    await check(p, "PetalburgCity_Gym_EventScript_LeftGymLeadersRoomDoor");
+    await talkTo(p, "PetalburgCity_Gym_EventScript_Norman");
+    assert.ok(has(p, "FLAG_BADGE05_GET"), "a Balance Badge");
+    assert.ok(p.bag.has("ITEM_HM03"), "o HM do Surf");
+  }],
+  ["o Weather Institute e o Fly do rival", async (p) => {
+    await travel(p, "MAP_ROUTE118");
+    await travel(p, "MAP_ROUTE119_WEATHER_INSTITUTE_2F");
+    await talkTo(p, "Route119_WeatherInstitute_2F_EventScript_Shelly");
+    assert.ok(has(p, "FLAG_HIDE_ROUTE_119_TEAM_AQUA"), "a Shelly");
+    await travel(p, "MAP_FORTREE_CITY");
+    assert.ok(p.bag.has("ITEM_HM02"), "o HM do Fly");
+  }],
+  ["o Devon Scope do Steven e a Winona", async (p) => {
+    await travel(p, "MAP_ROUTE120");
+    await talkTo(p, "Route120_EventScript_Steven");
+    assert.ok(p.bag.has("ITEM_DEVON_SCOPE"), "o Devon Scope");
+    await travel(p, "MAP_FORTREE_CITY");
+    await talkTo(p, "FortreeCity_EventScript_Kecleon");
+    await travel(p, "MAP_FORTREE_CITY_GYM");
+    await openGates(p, "o:obj1");
+    assert.ok(has(p, "FLAG_BADGE06_GET"), "a Feather Badge");
   }],
 ];
 

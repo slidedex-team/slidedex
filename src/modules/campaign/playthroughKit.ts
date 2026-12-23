@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { turnGate } from "./emerald/walk.js";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Rng } from "../../domain/pokemon/types.js";
@@ -577,4 +578,65 @@ export async function pushBoulders(p: Player, wanted?: (key: string) => boolean,
   if (!plan) return false;
   for (const key of plan) await goKey(p, (entry) => entry === key, "empurrar " + key);
   return true;
+}
+
+/** Vai até o destino pisando nos interruptores do chão (o menos usado primeiro) quando ele não está ao alcance. */
+export async function pressTo(p: Player, key: string, limit = 60): Promise<void> {
+  const used = new Map<string, number>();
+  for (let turn = 0; turn < limit; turn++) {
+    const open = reachable(p).filter(usable);
+    const next = open.find((entry) => entry.destination.key === key) ?? open.filter((entry) => entry.destination.key.startsWith("t:")).sort((a, b) => (used.get(a.destination.key) ?? 0) - (used.get(b.destination.key) ?? 0) || a.steps - b.steps)[0];
+    assert.ok(next, "nenhum interruptor ao alcance em " + p.state.map + " " + p.state.player.x + "," + p.state.player.y);
+    const walked = walk(p, next, noEncounters);
+    await arrive(p, walked.arrival);
+    await settle(p);
+    await resolve(p);
+    if (JSON.stringify(walked.arrival) !== JSON.stringify(next.goal.arrival)) continue;
+    if (next.destination.key === key) return;
+    used.set(next.destination.key, (used.get(next.destination.key) ?? 0) + 1);
+  }
+  assert.fail(key + " não abriu em " + p.state.map);
+}
+
+/** Vai até o destino empurrando os portões giratórios (Fortree e a Trick House): busca pelos estados deles como o jogador faria. */
+export async function openGates(p: Player, key: string, limit = 4000): Promise<void> {
+  let plan: string[] = [];
+  for (let round = 0; round < 80; round++) {
+    const seen = new Set<string>();
+    const first = structuredClone({ player: p.state.player, session: p.state.session });
+    const queue: { player: typeof first.player; session: typeof first.session; vias?: string[] }[] = [first];
+    let via = plan.shift();
+    while (queue.length && seen.size < limit && !via) {
+      const node = queue.shift()!;
+      const view = { ...p, state: { ...p.state, player: { ...node.player }, session: structuredClone(node.session) } } as Player;
+      const routes = reachable({ world: p.world, state: view.state, rivalName: p.rivalName, abilities: p.abilities } as Player).filter(usable);
+      if (routes.some((entry) => entry.destination.key === key)) {
+        plan = [...(node.vias ?? []), key];
+        via = plan.shift();
+        break;
+      }
+      for (const entry of routes.filter((candidate) => candidate.destination.key.startsWith("gate:"))) {
+        const state = { ...p.state, player: { ...p.state.player, x: entry.goal.x, y: entry.goal.y, facing: entry.goal.facing }, session: structuredClone(node.session) };
+        if (!turnGate({ ...p, state } as Player, currentMap(p))) continue;
+        const id = state.player.x + "," + state.player.y + JSON.stringify(state.session.gates);
+        if (seen.has(id)) continue;
+        seen.add(id);
+        queue.push({ player: state.player, session: state.session, vias: [...(node.vias ?? []), entry.destination.key] });
+      }
+    }
+    assert.ok(via, key + ": os portões não abrem em " + p.state.map + " (" + seen.size + " estados)");
+    const route = reachable(p).filter(usable).find((entry) => entry.destination.key === via);
+    if (!route) {
+      plan = [];
+      continue;
+    }
+    const walked = walk(p, route, noEncounters);
+    await arrive(p, walked.arrival);
+    await settle(p);
+    await resolve(p);
+    // um treinador parou o caminho: planeja de novo de onde ficou
+    if (JSON.stringify(walked.arrival) !== JSON.stringify(route.goal.arrival)) plan = [];
+    else if (via === key) return;
+  }
+  assert.fail(key + ": muitos portões em " + p.state.map);
 }
