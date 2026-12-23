@@ -482,6 +482,8 @@ export const frontierPart: EmeraldPart = {
         }
         return "next";
       case "frontier_results":
+        // o quadro dos Concursos em grupo é do contestPart
+        if (args[0] === "FACILITY_LINK_CONTEST") return undefined;
         if (!collectText) return "next";
         return pauseScript(host, run, { kind: "frontier", screen: "results", facility: Number(scriptValue(host, args[0])), mode: args[1] === undefined ? 0 : Number(scriptValue(host, args[1])) });
 
@@ -514,7 +516,7 @@ export const frontierPart: EmeraldPart = {
         else if (args[0] === "FACTORY_DATA_WIN_STREAK_SWAPS") vars.VAR_RESULT = swapsOf(state);
         else if (args[0] === "PIKE_DATA_TOTAL_STREAKS") vars.VAR_RESULT = frontier.totals?.[currentKey(state)] ?? 0;
         // <prédio>_DATA_PRIZE: o prêmio em item ficou no código, mas no Battle Frontier só há Battle Points
-        else vars.VAR_RESULT = "ITEM_NONE";
+        else vars.VAR_RESULT = 0;
         return "next";
       case "tower_set":
       case "dome_set":
