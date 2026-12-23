@@ -5,6 +5,7 @@ import type { PokemonInstance, Rng } from "../../domain/pokemon/types.js";
 import { cryptoRng, randomCall } from "../../domain/pokemon/rng.js";
 import { initRoamer, ROAMER_LEVEL, roamerSpeciesName } from "./roamer.js";
 import { savedWeather } from "./weather.js";
+import { BERRY_TREE_GFX, berryTreeGfx } from "./emerald/berryTrees.js";
 import { bikeOf } from "./emerald/walk.js";
 import { cellElevation, isOutdoors, liveCell, type TileOverrides, type World, type WorldMap, type WorldObject } from "./world.js";
 import { hasRematches, rematchTrainer, wantsRematch } from "./vsSeeker.js";
@@ -535,6 +536,7 @@ export function objectPosition(state: CampaignState, object: WorldObject): Posit
 }
 
 export function objectGfx(state: CampaignState, object: WorldObject): string {
+  if (object.gfx === BERRY_TREE_GFX) return berryTreeGfx(state, object);
   const dynamic = /^OBJ_EVENT_GFX_VAR_(\w+)$/.exec(object.gfx) ?? /^VAR_(\w+)$/.exec(object.gfx);
   if (dynamic) return String(state.vars["VAR_OBJ_GFX_ID_" + dynamic[1]] || "OBJ_EVENT_GFX_OLD_MAN_1");
   return object.gfx;

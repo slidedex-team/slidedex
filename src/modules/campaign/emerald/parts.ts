@@ -1,10 +1,9 @@
-<<<<<<< HEAD
 import { storyPart } from "./story.js";
-=======
 import { battles } from "./battles.js";
->>>>>>> origin/capy/hoenn-batalha
 import type { CampaignState, ScriptRun } from "../state.js";
 import type { MapEntry, Outcome, ScriptHost } from "../script.js";
+import { berryPart } from "./berries.js";
+import { pokeblockPart } from "./pokeblocks.js";
 
 /** O que um comando ou special recebe: quem joga, o save, o script rodando e como trocar de mapa. */
 export interface EmeraldContext {
@@ -26,8 +25,4 @@ export interface EmeraldPart {
   special?(context: EmeraldContext, name: string, result: (value: number) => void): Promise<Outcome | undefined>;
 }
 
-<<<<<<< HEAD
-export const EMERALD_PARTS: readonly EmeraldPart[] = [storyPart];
-=======
-export const EMERALD_PARTS: readonly EmeraldPart[] = [battles];
->>>>>>> origin/capy/hoenn-batalha
+export const EMERALD_PARTS: readonly EmeraldPart[] = [battles, berryPart, pokeblockPart, storyPart];

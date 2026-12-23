@@ -13,6 +13,7 @@ import { dressedMapSheet } from "../look/overworld.js";
 import { dressedPhoto } from "../look/render.js";
 import { numbered, unnumbered } from "./labels.js";
 import type { Facing, SceneFrame } from "./state.js";
+import { TREE_FRAMES, treeSheet } from "./emerald/berryTrees.js";
 import { darkensMap, drawWeather, overlay, weatherNow } from "./weather.js";
 import { cellBehavior, cellElevation, liveCell, type World, type WorldMap } from "./world.js";
 
@@ -82,7 +83,7 @@ function frameFor(facing: Facing, frames: number, step: 0 | 1 | 2 = 0, running =
 const fishingFrame = (facing: Facing) => ({ index: facing === "up" ? 7 : facing === "down" ? 11 : 3, flip: facing === "right" });
 
 /** O gráfico do Brendan e da May de cada jeito de andar (sAnim_FieldMove para no quadro 4, com a Poké Ball erguida). */
-const HOENN_AVATARS = { surf: "SURFING", bike: "MACH_BIKE", "acro-bike": "ACRO_BIKE", dive: "UNDERWATER", fishing: "FISHING", "field-move": "FIELD_MOVE" } as const;
+const HOENN_AVATARS = { surf: "SURFING", bike: "MACH_BIKE", "acro-bike": "ACRO_BIKE", dive: "UNDERWATER", fishing: "FISHING", "field-move": "FIELD_MOVE", watering: "WATERING" } as const;
 
 /** O boneco do jogador na região do mundo: Red e Leaf em Kanto, Brendan e May em Hoenn. */
 export function playerGraphics(world: Pick<World, "region" | "graphics">, female: boolean, avatar?: SceneFrame["avatar"]): string {
@@ -94,12 +95,14 @@ export function playerGraphics(world: Pick<World, "region" | "graphics">, female
 
 /** O sprite virado para o lado (parado, ou num dos dois passos da caminhada). "OBJ_EVENT_GFX_GREEN_NORMAL@código": a Leaf com o visual. */
 export async function sprite(world: World, gfx: string, facing: Facing, step: 0 | 1 | 2 = 0, running = false): Promise<RgbaImage | undefined> {
-  const [name, code] = gfx.split("@") as [string, string | undefined];
+  const [who, code] = gfx.split("@") as [string, string | undefined];
+  // "BERRY_TREE_ORAN/5": a planta na fase em que está
+  const [name, stage] = who.split("/") as [string, string | undefined];
   const info = world.graphics[name];
   if (!info) return undefined;
-  const sheet = await image(code ? info.file + "@" + code : info.file);
+  const sheet = await image(stage ? treeSheet(name) : code ? info.file + "@" + code : info.file);
   // a Arvorezinha e a pedra rachada não viram: os outros quadros são a animação do Cut e do Rock Smash
-  const { index, flip } = STILL.has(name) ? { index: 0, flip: false } : name.endsWith("_FISHING") ? fishingFrame(facing) : name.endsWith("_FIELD_MOVE") ? { index: 4, flip: false } : frameFor(facing, info.frames, step, running);
+  const { index, flip } = stage ? { index: TREE_FRAMES[Number(stage)] ?? 0, flip: false } : STILL.has(name) ? { index: 0, flip: false } : name.endsWith("_FISHING") ? fishingFrame(facing) : name.endsWith("_FIELD_MOVE") ? { index: 4, flip: false } : frameFor(facing, info.frames, step, running);
   const frame = createImage(info.width, info.height);
   blit(frame, sheet, 0, 0, { sx: index * info.width, sy: 0, width: info.width, height: info.height });
   return flip ? flipHorizontal(frame) : frame;

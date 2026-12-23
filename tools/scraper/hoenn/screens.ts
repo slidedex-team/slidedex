@@ -1,9 +1,11 @@
+import { scrapeHoennBerries } from "./berries.js";
 import { scrapeHoennDex } from "./dex.js";
 import { scrapeHoennEnding } from "./ending.js";
 import { scrapeHoennMail } from "./mail.js";
 import { scrapeHoennMonAnims } from "./monAnims.js";
 import { scrapeHoennNewGame } from "./newGame.js";
 import { scrapeHoennPc } from "./pc.js";
+import { scrapeHoennPokeblock } from "./pokeblock.js";
 import { scrapeHoennPokenav } from "./pokenav.js";
 import { scrapeHoennRegion } from "./region.js";
 import { scrapeHoennShop } from "./shop.js";
@@ -23,6 +25,8 @@ export const HOENN_SCREENS: Record<string, () => Promise<void>> = {
   trade: scrapeHoennTrade,
   ending: scrapeHoennEnding,
   "new-game": scrapeHoennNewGame,
+  berries: scrapeHoennBerries,
+  pokeblock: scrapeHoennPokeblock,
 };
 
 export async function scrapeHoennScreens(area?: string): Promise<void> {

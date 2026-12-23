@@ -3,6 +3,7 @@ import type { CommandContext } from "../../core/commands/types.js";
 import type { Container } from "../../core/container.js";
 import { defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import { askStopLearning, decideEvolution, decideMove, isFieldUsable, machineMove, partyPicker, POKE_FLUTE, resumeMoveFlow, SACRED_ASH, useItemFromBag, usePokeFluteOnField } from "../../modules/items/itemFlow.js";
+import { regionOf } from "../../db/saves.js";
 import { closestName } from "../../shared/text.js";
 import { errorNotice, notice, noticeCard, type Payload, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 import { TEACHY_TV, teachyTvCard } from "./teachyTv.js";
@@ -153,10 +154,12 @@ export async function useItem(container: Container, userId: string, ownerName: s
   if (item.name === POKE_FLUTE) return notice(await usePokeFluteOnField(container, userId));
   if (GLASS_FLUTES.has(item.name)) return notice(await useGlassFlute(container, userId, item.name));
   if (item.name === SACRED_ASH) return useItemFromBag(container, userId, item.name, 0);
-  if (FIELD_BAG_ITEMS.has(item.name)) {
+  const planting = item.pocket === "berries" && regionOf(userId) === "hoenn";
+  if (planting || FIELD_BAG_ITEMS.has(item.name)) {
     const used = await useFieldItemFromBag(container, userId, ownerName, guildId, discord?.guild ?? null, item.name);
     if (used.screen && discord) await redrawGame(discord.client, container, used.screen);
-    return notice(used.notice);
+    // sem terra fofa na frente, a Berry se usa num Pokémon (GetItemFieldFunc)
+    if (!used.refused || !planting) return notice(used.notice);
   }
   const party = await container.game.party(userId);
   if (!machineMove(container, item.name) && !party.some((owned) => isFieldUsable(item.name, owned.data.versionGroup))) return errorNotice(`O Prof. Oak avisa: não é hora de usar **${item.displayName}**!`);

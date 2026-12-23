@@ -22,6 +22,8 @@ import { TITLES as MINIGAME_TITLES } from "../../modules/minigames/info.js";
 import { createLobby, lobbyCard } from "../../modules/multibattle/MultiBattleService.js";
 import type { FieldMove } from "../../modules/campaign/state.js";
 import { towerBattle } from "../../modules/campaign/trainerTower.js";
+import { emeraldAct } from "../../modules/campaign/emerald/screens.js";
+import type { EmeraldAnswer } from "../../modules/campaign/emerald/screen.js";
 import { arrive, battleField, finishCredits, finishHallOfFame, GRASS_SEARCH_MS, grassRoute, mapEntry, resumeScript, safariOutOfBallsMidBattle, settle, stepMs, travelMs, walk, whiteOut, type Route, type WildEncounter } from "../../modules/campaign/engine.js";
 import { answerScript, halfPartyOf, hasFlag, profileOf, SAFARI_FLAG, snapshot, startScript, submitEasyChat, visitingTrainerOf } from "../../modules/campaign/script.js";
 import { useVsSeeker, vsSeekerText } from "../../modules/campaign/vsSeeker.js";
@@ -164,6 +166,20 @@ async function meetAction(session: Session, interaction: ComponentInteraction, a
     return { error: "Não consegui abrir a sala da batalha." };
   });
   return present(session, interaction, { meet, notice: "error" in opened ? "⚠️ " + opened.error : "⚔️ A sala da batalha com **" + other.name + "** está logo abaixo." });
+}
+
+/** A mesa do Berry Blender com os NPCs: a sala do minijogo logo abaixo da tela, já com a Berry escolhida. */
+async function blenderRoom(session: Session, interaction: ComponentInteraction, { berry, npcs }: NonNullable<EmeraldAnswer["blender"]>): Promise<void> {
+  const { container, userId } = session;
+  const send = async (payload: V2Payload) => {
+    await present(session, interaction, { notice: "🌀 O Berry Blender está logo abaixo." });
+    return interaction.followUp(payload).catch((error: unknown) => {
+      container.logger?.warn("Sala do Berry Blender falhou", error);
+      return undefined;
+    });
+  };
+  const error = await openMinigameRoom(container, { kind: "berry-blender", guildId: interaction.guildId ?? "", channelId: interaction.channelId, players: [{ userId, name: session.playerName, berry }], npcs }, send, interaction.client);
+  if (error) await present(session, interaction, { notice: "⚠️ " + error });
 }
 
 /** Union Room: o bate-papo (union_room_chat.c). Entra no que está aberto ou abre um novo logo abaixo da tela. */
@@ -951,6 +967,13 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         else if (["0", "1", "2"].includes(rest[0] ?? "")) pause.pick = Number(rest[0]);
         return present(session, interaction);
       }
+      case "em": {
+        const answer = await kept(session, () => emeraldAct(session, rest, interaction.isStringSelectMenu() ? interaction.values : []));
+        if (answer.blender) return blenderRoom(session, interaction, answer.blender);
+        if (!answer.modal) return present(session, interaction, answer.notice ? { notice: answer.notice } : {});
+        await interaction.showModal(answer.modal);
+        return;
+      }
       case "wclk": {
         const pause = state.script?.pause;
         if (pause?.kind !== "clock") return present(session, interaction);
@@ -1594,6 +1617,17 @@ async function easyChatSubmit(interaction: ModalSubmitInteraction, userId: strin
   });
 }
 
+/** As palavras escritas numa janela dos sistemas de Hoenn. */
+async function emeraldWords(interaction: ModalSubmitInteraction, userId: string, count: number, container: Container): Promise<void> {
+  await withCampaignLock(userId, async () => {
+    const opened = await openSession(container, userId, interaction.user.username, interaction.guildId, interaction.guild);
+    if ("error" in opened) return;
+    const words = Array.from({ length: count }, (_, index) => interaction.fields.getTextInputValue("w" + index));
+    const answer = await kept(opened, () => emeraldAct(opened, ["words"], words));
+    await present(opened, interaction, answer.notice ? { notice: answer.notice } : {});
+  });
+}
+
 async function boxNameSubmit(interaction: ModalSubmitInteraction, userId: string, box: number, container: Container): Promise<void> {
   await withCampaignLock(userId, async () => {
     const opened = await openSession(container, userId, interaction.user.username, interaction.guildId, interaction.guild);
@@ -1614,7 +1648,8 @@ export const playButton = defineButton({
   prefix: PREFIX,
   execute: (interaction, args, container) => handle(interaction, args, container),
   async modal(interaction, [userId, action, item, extra], container) {
-    if (interaction.user.id !== userId || !userId || !["nickset", "ecset", "buyset", "sellset", "pcnameset", "mailset"].includes(action ?? "")) return;
+    if (interaction.user.id !== userId || !userId || !["nickset", "ecset", "buyset", "sellset", "pcnameset", "mailset", "emw"].includes(action ?? "")) return;
+    if (action === "emw") return emeraldWords(interaction, userId, Number(item) || 0, container);
     if (action === "mailset") return mailSubmit(interaction, userId, Number(item) || 0, extra ?? "", container);
     if (action === "ecset") return easyChatSubmit(interaction, userId, container);
     if (action === "pcnameset") return boxNameSubmit(interaction, userId, Number(item) || 0, container);

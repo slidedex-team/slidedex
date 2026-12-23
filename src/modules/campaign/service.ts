@@ -1,6 +1,9 @@
 import { advanceClock, formatClock, gameTime, START_CLOCK } from "../../domain/clock.js";
 import { renderWallClock } from "../clock-render/index.js";
 import { HOENN_STARTERS } from "./emerald.js";
+import { plantFromBag, updateTrees } from "./emerald/berries.js";
+import { berryOf } from "./emerald/berryData.js";
+import { emeraldScreen } from "./emerald/screens.js";
 import { discordId, gameOf, regionOf } from "../../db/saves.js";
 import { withCampaignLock } from "./lock.js";
 import { remember } from "../../core/boundedMap.js";
@@ -221,7 +224,7 @@ export async function abilitiesOf(container: Container, userId: string, state: C
   // o ITEM_ITEMFINDER fica na mochila como dowsing-machine (o nome do PokéAPI)
   const hasItem = (key: string) => has(container.gameData.item(key)?.name ?? key);
   const shareHp = hpSharesOf(container, party);
-  return { moves, rods: (["old-rod", "good-rod", "super-rod"] as const).filter(has), items: ["vs-seeker", "itemfinder", "escape-rope"].filter(hasItem), ...(shareHp.length ? { shareHp } : {}) };
+  return { moves, rods: (["old-rod", "good-rod", "super-rod"] as const).filter(has), items: ["vs-seeker", "itemfinder", "escape-rope", "wailmer-pail"].filter(hasItem), ...(shareHp.length ? { shareHp } : {}) };
 }
 
 const SHARE_HP_MOVES = ["soft-boiled", "milk-drink"] as const;
@@ -295,6 +298,7 @@ export async function useGlassFlute(container: Container, userId: string, item: 
 export const FIELD_BAG_ITEMS = new Map([
   ["escape-rope", "escape-rope"],
   ["dowsing-machine", "itemfinder"],
+  ["wailmer-pail", "wailmer-pail"],
 ]);
 
 /** A tela do jogo que o uso pela mochila redesenha (a mensagem guardada no save). */
@@ -310,8 +314,8 @@ export interface FieldItemScreen {
  * onde o mapa deixa, CanUseEscapeRopeOnCurrMap; fora disso PrintNotTheTimeToUseThat). Devolve o aviso da mochila e a
  * tela do jogo nova, para quem chamou editar a mensagem do jogo.
  */
-export async function useFieldItemFromBag(container: Container, userId: string, playerName: string, guildId: string | null, guild: Guild | null, item: string): Promise<{ notice: string; screen?: FieldItemScreen }> {
-  const notTheTime = { notice: "O Prof. Oak avisa: não é hora de usar isso!" };
+export async function useFieldItemFromBag(container: Container, userId: string, playerName: string, guildId: string | null, guild: Guild | null, item: string): Promise<{ notice: string; screen?: FieldItemScreen; refused?: true }> {
+  const notTheTime = { notice: "O Prof. Oak avisa: não é hora de usar isso!", refused: true as const };
   return withCampaignLock(userId, async () => {
     const row = await container.campaigns.get(userId);
     if (!row || (await container.battles.get(userId))) return notTheTime;
@@ -319,11 +323,15 @@ export async function useFieldItemFromBag(container: Container, userId: string, 
     if ("error" in session) return { notice: session.error };
     const { state } = session;
     if (state.script || state.battle || state.battleResult || state.travel) return notTheTime;
-    session.host.abilities = await fieldAbilities(session);
-    const key = "f:" + (FIELD_BAG_ITEMS.get(item) ?? item);
-    if (!fieldActions(session.host).some((action) => action.key === key)) return notTheTime;
-    const used = await useFieldAction(session.host, key, session.host.rng ?? cryptoRng);
-    if (used.notice) return { notice: used.notice };
+    if (berryOf(item)) {
+      if (!(await plantFromBag(session.host, item))) return notTheTime;
+    } else {
+      session.host.abilities = await fieldAbilities(session);
+      const key = "f:" + (FIELD_BAG_ITEMS.get(item) ?? item);
+      if (!fieldActions(session.host).some((action) => action.key === key)) return notTheTime;
+      const used = await useFieldAction(session.host, key, session.host.rng ?? cryptoRng);
+      if (used.notice) return { notice: used.notice };
+    }
     await saveSession(session);
     const label = container.gameData.item(item)?.displayName ?? item;
     const notice = "Você usou o **" + label + "**. Veja na tela do jogo.";
@@ -673,6 +681,7 @@ export async function openSession(container: Container, userId: string, playerNa
     await mapEntry.enterMap(host, state.map, state.player.x, state.player.y, "up");
     await settle(host);
   }
+  if (state.region) await updateTrees(host);
   return { container, userId, playerName, trainer, state, host, guild };
 }
 
@@ -1323,6 +1332,8 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const pause = state.script?.pause;
   if (pause?.kind === "starter") return starterScreen(session, header, pause.pick);
   if (pause?.kind === "clock") return clockScreen(session, header, pause);
+  const own = await emeraldScreen(session, header, options.notice);
+  if (own) return own;
   if (pause?.kind === "cutscene") return cutsceneScreen(session, header, pause.scene);
   if (pause?.kind === "diploma") return diplomaScreen(session, header, Boolean(pause.national));
   if (pause?.kind === "hall-of-fame") return hallOfFameScreen(session, header);
