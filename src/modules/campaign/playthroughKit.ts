@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { rotateTiles } from "./emerald/rotatingTiles.js";
 import { turnGate } from "./emerald/walk.js";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -260,6 +261,7 @@ export async function clearObstacles(p: Player): Promise<boolean> {
     const obstacle = reachable(p)
       .filter(usable)
       .find((route) => {
+        if (/^t:[A-Z]/.test(route.destination.key)) return true;
         const id = /^o:(.+)$/.exec(route.destination.key)?.[1];
         const object = id && currentMap(p).objects.find((entry) => entry.id === id);
         return object && ((isCutTree(object.gfx) && p.abilities.moves.cut) || (isSmashRock(object.gfx) && p.abilities.moves["rock-smash"]));
@@ -434,7 +436,7 @@ export async function travel(p: Player, target: string, tries = 150): Promise<vo
       if (await clearObstacles(p)) options = exits();
     }
     wander++;
-    assert.ok(wander <= 30, "sem plano para " + target + " depois de " + wander + " saídas a esmo; caminho:\n" + p.trail.slice(-12).join("\n"));
+    assert.ok(wander <= Number(process.env.SLIDEDEX_WANDER ?? 30), "sem plano para " + target + " depois de " + wander + " saídas a esmo; caminho:\n" + p.trail.slice(-12).join("\n"));
     assert.ok(options.length, "preso em " + here + " (" + p.state.player.x + "," + p.state.player.y + ") indo para " + target + ": " + reachable(p).map((entry) => entry.destination.key).join(" "));
     await step(p, options[0]!.route, "saída para " + target);
   }
@@ -585,7 +587,7 @@ export async function pressTo(p: Player, key: string, limit = 60): Promise<void>
   const used = new Map<string, number>();
   for (let turn = 0; turn < limit; turn++) {
     const open = reachable(p).filter(usable);
-    const next = open.find((entry) => entry.destination.key === key) ?? open.filter((entry) => entry.destination.key.startsWith("t:")).sort((a, b) => (used.get(a.destination.key) ?? 0) - (used.get(b.destination.key) ?? 0) || a.steps - b.steps)[0];
+    const next = open.find((entry) => entry.destination.key === key) ?? open.filter((entry) => entry.destination.key.startsWith("t:") || entry.destination.key.startsWith("w:" + p.state.map + "#")).sort((a, b) => (used.get(a.destination.key) ?? 0) - (used.get(b.destination.key) ?? 0) || a.steps - b.steps)[0];
     assert.ok(next, "nenhum interruptor ao alcance em " + p.state.map + " " + p.state.player.x + "," + p.state.player.y);
     const walked = walk(p, next, noEncounters);
     await arrive(p, walked.arrival);
@@ -639,4 +641,65 @@ export async function openGates(p: Player, key: string, limit = 4000): Promise<v
     else if (via === key) return;
   }
   assert.fail(key + ": muitos portões em " + p.state.map);
+}
+
+/** Vai até o destino pisando nos interruptores das setas giratórias e usando os teleportes (Mossdeep e a Trick House): busca pelos estados como o jogador faria. */
+export async function spinTo(p: Player, key: string, limit = 20000): Promise<void> {
+  const map = currentMap(p);
+  type Spot = { player: Player["state"]["player"]; objects: Player["state"]["session"]["objects"]; via: string[] };
+  const idOf = (objects: Spot["objects"]) => map.objects.map(({ id }) => (objects[id] ? objects[id].x + "," + objects[id].y : "")).join(";");
+  for (let round = 0; round < 40; round++) {
+    const areas = new Set<string>();
+    const reached = new Set<string>();
+    const queue: Spot[] = [{ player: p.state.player, objects: p.state.session.objects, via: [] }];
+    const seen = new Set<string>();
+    let plan: string[] | undefined;
+    while (queue.length && seen.size < limit && !plan) {
+      const spot = queue.shift()!;
+      const at = (): Player["state"] => ({ ...p.state, player: { ...spot.player }, session: { ...p.state.session, objects: spot.objects } });
+      const view = { world: p.world, state: at(), rivalName: p.rivalName, abilities: p.abilities };
+      const routes = reachable(view).filter(usable);
+      // dois lugares do mesmo pedaço alcançam as mesmas coisas: basta procurar a partir de um deles
+      const area = routes.map((route) => route.destination.key).sort().join(" ") + idOf(spot.objects);
+      if (areas.has(area)) continue;
+      areas.add(area);
+      for (const route of routes) reached.add(route.destination.key);
+      for (const { destination, goal } of routes) {
+        const via = [...spot.via, destination.key];
+        if (destination.key === key) {
+          plan = via;
+          break;
+        }
+        const state = at();
+        if (goal.arrival.kind === "script" && destination.key.startsWith("t:")) {
+          const [x, y] = destination.key.slice(2).split(",").map(Number) as [number, number];
+          state.player = { ...state.player, x, y };
+          const color = p.world.scripts.scripts[goal.arrival.label]?.find(([command]) => command === "moverotatingtileobjects")?.[1];
+          if (color === undefined) continue;
+          rotateTiles(state, map, Number(color));
+        } else if (goal.arrival.kind === "warp" && goal.arrival.map === map.id) {
+          const warp = map.warps[goal.arrival.warp]!;
+          state.player = { ...state.player, x: warp.x, y: warp.y };
+        } else continue;
+        const id = state.player.x + "," + state.player.y + idOf(state.session.objects);
+        if (seen.has(id)) continue;
+        seen.add(id);
+        queue.push({ player: state.player, objects: state.session.objects, via });
+      }
+    }
+    if (process.env.SLIDEDEX_TRAIL) console.log("  setas em " + p.state.map + ": " + (plan?.join(" ") ?? "nada, só " + [...reached].join(" ")) + " (" + seen.size + " estados, " + areas.size + " pedaços)");
+    assert.ok(plan, key + ": as setas não abrem caminho em " + p.state.map);
+    for (const next of plan) {
+      const route = reachable(p).filter(usable).find((entry) => entry.destination.key === next);
+      if (!route) break;
+      const walked = walk(p, route, noEncounters);
+      await arrive(p, walked.arrival);
+      await settle(p);
+      await resolve(p);
+      // um treinador parou o caminho: planeja de novo de onde ficou
+      if (JSON.stringify(walked.arrival) !== JSON.stringify(route.goal.arrival)) break;
+      if (next === key) return;
+    }
+  }
+  assert.fail(key + ": muitas voltas em " + p.state.map);
 }

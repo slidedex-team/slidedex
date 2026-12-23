@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { mapEntry, reachable, settle } from "./engine.js";
 import { runSilently } from "./script.js";
 import { loadWorld } from "./world.js";
-import { check, goKey, has, hoennPlayer, loadCheckpoint, openGates, pressTo, saveCheckpoint, talk, talkTo, travel, travelTo, type Player } from "./playthroughKit.js";
+import { check, clearObstacles, goKey, has, hoennPlayer, loadCheckpoint, openGates, pressTo, pushBoulders, spinTo, saveCheckpoint, talk, talkTo, travel, travelTo, type Player } from "./playthroughKit.js";
 
 /*
  * A jogada inteira de Hoenn no motor da campanha, sem Discord: do caminhão da mudança ao Hall of Fame. Roda como a de Kanto
@@ -158,6 +158,53 @@ const PHASES: Phase[] = [
     await travel(p, "MAP_FORTREE_CITY_GYM");
     await openGates(p, "o:obj1");
     assert.ok(has(p, "FLAG_BADGE06_GET"), "a Feather Badge");
+  }],
+  ["o Strength no Rusturf Tunnel e os orbes do Mt. Pyre", async (p) => {
+    await travel(p, "MAP_RUSTURF_TUNNEL");
+    await clearObstacles(p);
+    assert.ok(p.bag.has("ITEM_HM04"), "o HM do Strength");
+    await travel(p, "MAP_ROUTE121");
+    await travelTo(p, "MAP_MT_PYRE_SUMMIT", 23, 7, () => Number(p.state.vars.VAR_MT_PYRE_STATE) >= 1);
+    assert.ok(p.bag.has("ITEM_MAGMA_EMBLEM"), "o Magma Emblem");
+  }],
+  ["o esconderijo da Team Magma", async (p) => {
+    await travel(p, "MAP_ROUTE112_CABLE_CAR_STATION");
+    await talkTo(p, "Route112_CableCarStation_EventScript_Attendant");
+    await travel(p, "MAP_JAGGED_PASS");
+    await travelTo(p, "MAP_JAGGED_PASS", 13, 15, () => Number(p.state.vars.VAR_JAGGED_PASS_STATE) >= 2);
+    await goKey(p, (key) => key === "w:MAP_MAGMA_HIDEOUT_1F#0", "a entrada do esconderijo");
+    assert.ok(await pushBoulders(p, (key) => key.startsWith("w:MAP_MAGMA_HIDEOUT_2F")), "as pedras da entrada");
+    await travel(p, "MAP_MAGMA_HIDEOUT_4F");
+    await talkTo(p, "MagmaHideout_4F_EventScript_Maxie");
+    assert.ok(has(p, "FLAG_GROUDON_AWAKENED_MAGMA_HIDEOUT"), "o Groudon acordou");
+  }],
+  ["o submarino roubado e o esconderijo da Team Aqua", async (p) => {
+    await travel(p, "MAP_MAGMA_HIDEOUT_1F");
+    assert.ok(await pushBoulders(p, (key) => key.startsWith("w:MAP_JAGGED_PASS")), "as pedras da saída");
+    await travel(p, "MAP_SLATEPORT_CITY");
+    await talkTo(p, "SlateportCity_EventScript_CaptStern");
+    await travelTo(p, "MAP_SLATEPORT_CITY_HARBOR", 8, 13, () => Number(p.state.vars.VAR_SLATEPORT_HARBOR_STATE) >= 2);
+    await travel(p, "MAP_AQUA_HIDEOUT_B2F");
+    await talkTo(p, "AquaHideout_B2F_EventScript_Matt");
+    assert.ok(has(p, "FLAG_TEAM_AQUA_ESCAPED_IN_SUBMARINE"), "o submarino");
+  }],
+  ["Mossdeep, a Tate e o Liza", async (p) => {
+    await travel(p, "MAP_AQUA_HIDEOUT_1F");
+    await travel(p, "MAP_MOSSDEEP_CITY");
+    await travel(p, "MAP_MOSSDEEP_CITY_GYM");
+    await spinTo(p, "o:obj1");
+    assert.ok(has(p, "FLAG_BADGE07_GET"), "a Mind Badge");
+  }],
+  ["o Space Center com o Steven e o Dive", async (p) => {
+    await travel(p, "MAP_MOSSDEEP_CITY");
+    await travelTo(p, "MAP_MOSSDEEP_CITY", 41, 23, () => Number(p.state.vars.VAR_MOSSDEEP_CITY_STATE) >= 2);
+    await travel(p, "MAP_MOSSDEEP_CITY_SPACE_CENTER_1F");
+    await talkTo(p, "MossdeepCity_SpaceCenter_1F_EventScript_Grunt2");
+    await travel(p, "MAP_MOSSDEEP_CITY_SPACE_CENTER_2F");
+    await talkTo(p, "MossdeepCity_SpaceCenter_2F_EventScript_Steven", { yes: true });
+    assert.equal(Number(p.state.vars.VAR_MOSSDEEP_CITY_STATE), 3, "o Maxie foi embora");
+    await travel(p, "MAP_MOSSDEEP_CITY_STEVENS_HOUSE");
+    assert.ok(p.bag.has("ITEM_HM08"), "o HM do Dive");
   }],
 ];
 

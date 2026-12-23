@@ -9,6 +9,7 @@ import { domePart } from "./dome.js";
 import { frontierPart } from "./frontier.js";
 import { pikePart } from "./pike.js";
 import { pokeblockPart } from "./pokeblocks.js";
+import { rotatingTilesPart } from "./rotatingTiles.js";
 
 /** O que um comando ou special recebe: quem joga, o save, o script rodando e como trocar de mapa. */
 export interface EmeraldContext {
@@ -30,4 +31,4 @@ export interface EmeraldPart {
   special?(context: EmeraldContext, name: string, result: (value: number) => void): Promise<Outcome | undefined>;
 }
 
-export const EMERALD_PARTS: readonly EmeraldPart[] = [domePart, frontierPart, pikePart, battles, berryPart, pokeblockPart, SECRET_BASE_PART, DECORATION_PART, storyPart];
+export const EMERALD_PARTS: readonly EmeraldPart[] = [domePart, frontierPart, pikePart, battles, berryPart, pokeblockPart, SECRET_BASE_PART, DECORATION_PART, rotatingTilesPart, storyPart];

@@ -1,6 +1,6 @@
 import { behaviorName, isWarp, type Destination, type Node, type Walker } from "../engine.js";
 import { isSlippery, PUSHES, sideBlocked } from "../hoennTiles.js";
-import { mapScript, sceneObjects, setFlag, tableScript, type ScriptHost } from "../script.js";
+import { getVar, mapScript, sceneObjects, setFlag, tableScript, type ScriptHost } from "../script.js";
 import type { CampaignState, Facing } from "../state.js";
 import { cellAt, cellCollision, cellElevation, isSurfable, liveCell, type World, type WorldMap } from "../world.js";
 import { BACK_OF, FACINGS_ALL } from "./facing.js";
@@ -319,7 +319,7 @@ export function emeraldDestinations(host: Walker): Destination[] {
   }
   if (dive.length) result.push({ key: "dive", label: under ? "Voltar à superfície" : "Mergulhar", emoji: under ? "🌊" : "🤿", goals: dive, targets: dive.map(({ x, y }) => ({ x, y })) });
   if (GATE_PUZZLES[map.id]) result.push(...gateDestinations(host, map));
-  result.push(...switchDestinations(host, map));
+  result.push(...switchDestinations(host, map), ...sceneDestinations(host, map));
   result.push(...secretBaseDestinations(host), ...pikeDestinations(host));
   return result;
 }
@@ -332,14 +332,36 @@ const looseSwitch = (state: CampaignState, trigger: WorldMap["coords"][number]) 
 /** Um interruptor ainda solto: o caminho para outro lugar não passa por cima dele. */
 export const switchAt = (host: Walker, map: WorldMap, x: number, y: number): boolean => Boolean(host.state.region) && map.coords.some((trigger) => trigger.x === x && trigger.y === y && looseSwitch(host.state, trigger));
 
+/** Quem fecha o caminho e só sai quando o jogador pisa no gatilho (os Aqua da Route 121): o gatilho vira destino, porque atrás deles nada está ao alcance. */
+function sceneDestinations(host: Walker, map: WorldMap): Destination[] {
+  const { world, state } = host;
+  const standing = new Set(sceneObjects(world, state).map((object) => object.id));
+  const scenes = new Map<string, Destination>();
+  for (const { x, y, script, var: name, value } of map.coords) {
+    if (name === "0" || name === RUN_NOW || SWITCH_SCRIPT.test(script) || String(getVar(state, name)) !== String(Number(value))) continue;
+    if (!world.scripts.scripts[script]?.some(([command, target]) => command === "removeobject" && standing.has(String(target)))) continue;
+    const scene = scenes.get(script) ?? { key: "t:" + script, label: "Seguir em frente", emoji: "👣", goals: [], targets: [] };
+    scene.goals.push({ x, y, facing: state.player.facing, arrival: { kind: "script", label: script } });
+    scene.targets.push({ x, y });
+    scenes.set(script, scene);
+  }
+  return [...scenes.values()];
+}
+
 /** Os interruptores do chão (Mauville, Mossdeep, New Mauville e a Trick House): um coord_event que só vale ainda solto. */
 function switchDestinations(host: Walker, map: WorldMap): Destination[] {
   const { state } = host;
   return map.coords.flatMap((trigger): Destination[] => {
     const name = SWITCH_SCRIPT.exec(trigger.script);
-    if (!name || !looseSwitch(state, trigger) || (trigger.x === state.player.x && trigger.y === state.player.y)) return [];
+    if (!name || !looseSwitch(state, trigger)) return [];
     const label = "Pisar no interruptor" + (name[1] ? " " + SWITCH_COLORS[name[1]] : name[2] ? " " + name[2] : "");
-    return [{ key: "t:" + trigger.x + "," + trigger.y, label, emoji: "🔘", goals: [{ x: trigger.x, y: trigger.y, facing: state.player.facing, arrival: { kind: "script", label: trigger.script } }], targets: [{ x: trigger.x, y: trigger.y }] }];
+    const { x, y } = trigger;
+    // já em cima dele: sai para o lado e pisa de novo
+    const goals: Destination["goals"] =
+      x === state.player.x && y === state.player.y
+        ? FACINGS_ALL.map((facing) => ({ ...beyond({ x, y }, BACK_OF[facing]), facing, arrival: { kind: "script" as const, label: trigger.script, onto: true as const } })).filter((goal) => emeraldStepOnce(host, map, { x: goal.x, y: goal.y, z: DEFAULT_ELEVATION }, goal.facing))
+        : [{ x, y, facing: state.player.facing, arrival: { kind: "script", label: trigger.script } }];
+    return goals.length ? [{ key: "t:" + x + "," + y, label, emoji: "🔘", goals, targets: [{ x, y }] }] : [];
   });
 }
 
