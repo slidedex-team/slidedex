@@ -3,6 +3,8 @@ import type { Pokeblock } from "../../../domain/battle/types.js";
 import { pauseScript, type ScriptHost } from "../script.js";
 import type { CampaignState } from "../state.js";
 import type { EmeraldPart } from "./parts.js";
+import { normalSlot, putShow, tvOf } from "./tv.js";
+import type { ContestCategory } from "./tvShows.js";
 
 /** lilycove_lady.c: a Contest Lady do Centro Pokémon de Lilycove, que pede um Pokéblock para o Pokémon dela. */
 
@@ -23,7 +25,8 @@ const ENOUGH = 5;
 /** InitLilycoveLady: qual das três aparece sai do ID do treinador. */
 export const lilycoveLady = (host: Pick<ScriptHost, "trainerId">): number => ((host.trainerId ?? 0) & 0xffff) % 6 >> 1;
 
-const ladyOf = (host: ScriptHost) => (host.state.contestLady ??= { category: random16(host.rng ?? cryptoRng) % MONS.length, good: 0, other: 0 });
+const newLady = (host: Pick<ScriptHost, "rng">): NonNullable<CampaignState["contestLady"]> => ({ category: random16(host.rng ?? cryptoRng) % MONS.length, good: 0, other: 0 });
+const ladyOf = (host: ScriptHost) => (host.state.contestLady ??= newLady(host));
 
 /** GivePokeblockToContestLady: verdadeiro se ele tem o sabor da categoria do Pokémon dela. */
 export function feedContestLady(state: CampaignState, block: Pokeblock): boolean {
@@ -33,6 +36,24 @@ export function feedContestLady(state: CampaignState, block: Pokeblock): boolean
   if (liked) lady.good++;
   else lady.other++;
   return liked;
+}
+
+/** GetContestLadyPokeblockState: CONTEST_LADY_NORMAL, _GOOD ou _BAD. */
+const howItWent = ({ good }: { good: number }): number => (good >= ENOUGH ? 1 : good === 0 ? 2 : 0);
+
+/** PutLilycoveContestLadyShowOnTheAir */
+function televiseLady(host: ScriptHost): void {
+  const lady = ladyOf(host);
+  const slot = normalSlot(tvOf(host.state));
+  if (slot !== undefined) putShow(host, slot, "LILYCOVE_CONTEST_LADY", { nickname: MONS[lady.category]!.name, category: lady.category as ContestCategory, state: howItWent(lady) }, true);
+}
+
+/** ResetContestLadyForRecordMix: depois de misturar registros ela aceita outro Pokéblock, e troca de Pokémon se já foi ao ar. */
+export function resetContestLady(host: Pick<ScriptHost, "state" | "rng">): void {
+  const lady = host.state.contestLady;
+  if (!lady) return;
+  delete lady.given;
+  if (lady.good === ENOUGH || lady.other === ENOUGH) host.state.contestLady = newLady(host);
 }
 
 export const contestLadyPart: EmeraldPart = {
@@ -53,6 +74,9 @@ export const contestLadyPart: EmeraldPart = {
         return "next";
       case "ShouldContestLadyShowGoOnAir":
         result(ladyOf(host).good >= ENOUGH || ladyOf(host).other >= ENOUGH ? 1 : 0);
+        return "next";
+      case "PutLilycoveContestLadyShowOnTheAir":
+        televiseLady(host);
         return "next";
       case "Script_BufferContestLadyCategoryAndMonName": {
         const mon = MONS[ladyOf(host).category]!;

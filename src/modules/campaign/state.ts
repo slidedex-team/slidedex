@@ -551,8 +551,6 @@ export interface CampaignState {
   trainerTower?: TrainerTowerState;
   /** gSaveBlock2Ptr->frontier: o Battle Frontier de Hoenn (emerald/frontier.ts). */
   frontier?: FrontierState;
-  /** As fitas de cada Pokémon (pelo id): "winning" e "victory", da Battle Tower. */
-  ribbons?: Record<number, string[]>;
   /** Resultado da última batalha, gravado pelo fim da batalha. */
   /** gRngValue: o LCG do jogador e o último quadro em que ele foi sincronizado (gameRng.ts). */
   rng?: { value: number; frame: number };

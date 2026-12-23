@@ -559,6 +559,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
         ...(owned.data.form ? { form: owned.data.form } : {}),
         ...(owned.data.condition ? { condition: owned.data.condition } : {}),
         ...(owned.data.ribbons ? { ribbons: owned.data.ribbons } : {}),
+        evTotal: Object.values(owned.data.evs).reduce((sum, value) => sum + value, 0),
         ...(otId !== undefined && owned.data.otId !== otId ? { traded: true } : {}),
       }));
     },

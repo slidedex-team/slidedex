@@ -224,6 +224,8 @@ export interface PartyMember {
   /** MON_DATA_COOL a MON_DATA_SHEEN e as fitas (RIBBONS do PokéNav), dos Contests de Hoenn. */
   condition?: PokemonInstance["condition"];
   ribbons?: string[];
+  /** GetMonEVCount */
+  evTotal?: number;
 }
 
 export interface DaycareHost {
