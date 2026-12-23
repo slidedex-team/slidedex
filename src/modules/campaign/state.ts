@@ -2,6 +2,7 @@ import type { TileOverrides } from './world.js';
 import type { TrainerTowerState } from './trainerTower.js';
 import type { PlayersApprentice, SavedApprentice } from "./emerald/apprentice.js";
 import type { FrontierBattle, FrontierState } from './emerald/frontier.js';
+import type { HillBattle, TrainerHillState } from './emerald/trainerHill.js';
 import type { SlotMachine } from './slots.js';
 import type { RouletteBoard, RouletteResult } from "../hoenn-scenes/roulette.js";
 import type { SlotsMoment, SlotsResult, SlotsRound, SlotsState } from "../hoenn-scenes/slots.js";
@@ -157,6 +158,8 @@ export type ScriptPause =
       secretBase?: true;
       /** DoSpecialTrainerBattle nos prédios do Battle Frontier: a batalha já montada. */
       frontier?: FrontierBattle;
+      /** BATTLE_TYPE_TRAINER_HILL: a batalha do andar, com um treinador ou os dois. */
+      hill?: HillBattle;
       /** gTrainerBattleOpponent_B (Emerald): o segundo treinador que viu o jogador, ou a Tabitha no Centro Espacial. */
       trainer2?: string;
       /** SPECIAL_BATTLE_STEVEN: o Steven luta ao lado do jogador, que leva os Pokémon escolhidos; o script recebe o resultado em VAR_RESULT. */
@@ -220,6 +223,8 @@ export type ScriptPause =
   | { kind: "words"; type: number; at: number }
   /** A frase para a Walda (NAMING_SCREEN_WALDA). */
   | { kind: "walda" }
+  /** ShowTrainerHillRecords */
+  | { kind: "hill-records" }
   /** FavorLadyOpenBagMenu, QuizLadyOpenBagMenu e ApprenticeOpenBagMenu: a mochila aberta para dar um item, escolher o prêmio do quiz ou mostrar um ao aprendiz (VAR_ITEM_ID). */
   | { kind: "give-item"; to: "favor" | "quiz" | "apprentice"; item?: string; pocket?: string }
   /** TraderShowDecorationMenu: a decoração que o jogador dá para o Trader (a posição entre todas as dele). */
@@ -594,6 +599,8 @@ export interface CampaignState {
   trainerTower?: TrainerTowerState;
   /** gSaveBlock2Ptr->frontier: o Battle Frontier de Hoenn (emerald/frontier.ts). */
   frontier?: FrontierState;
+  /** gSaveBlock1Ptr->trainerHill e trainerHillTimes (emerald/trainerHill.ts). */
+  trainerHill?: TrainerHillState;
   /** playerApprentice e apprentices: o aprendiz de agora e os já formados (emerald/apprentice.ts). */
   apprentice?: PlayersApprentice;
   apprentices?: (SavedApprentice | null)[];

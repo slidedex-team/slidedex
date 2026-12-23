@@ -33,7 +33,7 @@ import {
   type DoubleBattleScene,
   type SceneTextbox,
 } from "../battle-render/index.js";
-import { battleRng, reportOf, challengeText, dismissIntro, foeFronts, foeTitle, isNpcState, npcAction, npcMeta, npcBattleView, npcTextContext, npcTrainerEmojis, restoreNpc, WHITE_OUT_TEXT, whiteOutLoss, whiteOutMoneyLine, type NpcCardInfo, type NpcCommand, type NpcDoubleInfo } from "./npcBattle.js";
+import { battleRng, reportOf, challengeText, inFacility, dismissIntro, foeFronts, foeTitle, isNpcState, npcAction, npcMeta, npcBattleView, npcTextContext, npcTrainerEmojis, restoreNpc, WHITE_OUT_TEXT, whiteOutLoss, whiteOutMoneyLine, type NpcCardInfo, type NpcCommand, type NpcDoubleInfo } from "./npcBattle.js";
 import { leveledUp, rememberLevelUps } from "../evolution/afterBattle.js";
 import { scheduleSwap } from "../ui/stillSwaps.js";
 import { gifEnding, playbackStartDelay, renderTrainerIntroAnimation, renderTurnAnimation, type TurnAnimationInput } from "./turnAnimation.js";
@@ -184,7 +184,7 @@ function menuRows(container: Container, userId: string, view: BattleView, menu: 
           button(userId, "Lutar", npc?.meta.frontier === "palace" ? ["move", 0] : ["menu", "fight"], ButtonStyle.Danger).setEmoji("⚔️"),
           button(userId, "Mochila", ["menu", "bag"], ButtonStyle.Primary, (Boolean(npc?.meta.frontier) || view.frontier !== undefined) && !view.battleBag).setEmoji("🎒"),
           button(userId, "Pokémon", ["menu", "party"], ButtonStyle.Success).setEmoji("🔄"),
-          button(userId, npc?.meta.frontier ? "Desistir" : "Fugir", npc?.meta.frontier ? ["menu", "forfeit"] : ["run"], ButtonStyle.Secondary).setEmoji("🏃"),
+          button(userId, npc && inFacility(npc.meta) ? "Desistir" : "Fugir", npc && inFacility(npc.meta) ? ["menu", "forfeit"] : ["run"], ButtonStyle.Secondary).setEmoji("🏃"),
           // o Voltar da dupla ou a AJUDA da batalha (HELPCONTEXT_WILD_BATTLE / TRAINER_BATTLE_SINGLE / _DOUBLE)
           npc?.double?.canUndo ? button(userId, "Voltar", ["undo"]).setEmoji("↩️") : helpOpenButton(userId, npc ? (npc.double ? "TRAINER_BATTLE_DOUBLE" : "TRAINER_BATTLE_SINGLE") : "WILD_BATTLE"),
         ),
@@ -517,8 +517,8 @@ export async function cardOptions(container: Container, userId: string, state: s
   // FLAG_SET_SEEN: o Pokémon do outro lado entrou na Pokédex ao aparecer (o Fantasma sem a Silph Scope não conta, nem o lendário:
   // BattleIntroRecordMonsToDex e Cmd_switchinanim pulam a BATTLE_TYPE_LEGENDARY; ele só entra na Pokédex se for capturado)
   const legendary = !npc && Boolean((JSON.parse(state) as { legendary?: boolean }).legendary);
-  // HandleSetPokedexFlag: no Battle Frontier ninguém entra na Pokédex
-  const frontier = Boolean(npc?.meta.frontier ?? view.frontier);
+  // HandleSetPokedexFlag: no Battle Frontier e no Trainer Hill ninguém entra na Pokédex
+  const frontier = npc ? inFacility(npc.meta) : Boolean(view.frontier);
   const seen = (mon: { species: number; personality?: number } | undefined): DexEntry[] => (!mon || mon.species <= 0 ? [] : [mon.personality === undefined ? mon.species : { species: mon.species, personality: mon.personality }]);
   const shown = [...(view.foe.ghost === "hidden" || npc?.foeAbsent || legendary || frontier ? [] : seen(view.foe)), ...(frontier ? [] : seen(npc?.double?.view.positions.foe2 ?? undefined))];
   // as consultas não dependem uma da outra: vão juntas ao banco

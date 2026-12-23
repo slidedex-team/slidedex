@@ -2827,6 +2827,13 @@ export async function continueScript(host: ScriptHost, entry: MapEntry): Promise
       }
     }
   }
+  if (paused?.kind === "battle" && paused.hill) {
+    // EventScript_EndTrainerBattle: o ON_RESUME do andar vê o resultado, e o script do treinador acaba ali
+    const resume = mapScript(host.world, currentMap(host), "MAP_SCRIPT_ON_RESUME");
+    if (resume) await runSilently(host, resume, entry);
+    host.state.script = undefined;
+    return;
+  }
   if (paused?.kind === "battle" && (paused.tower || paused.partner)) host.state.vars.VAR_RESULT = outcome;
   // PrintEReaderTrainerFarewellMessage: a despedida do visitante (nada no empate) para o ShowFieldMessageStringVar4
   if (paused?.kind === "battle" && paused.ereader) {
