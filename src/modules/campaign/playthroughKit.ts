@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import type { Rng } from "../../domain/pokemon/types.js";
 import { arrive, behaviorName, finishCredits, finishHallOfFame, mapEntry, reachable, resumeScript, search, settle, speakerOf, walk, type Route } from "./engine.js";
 import { fieldMoveBadges } from "./field.js";
 import { doorExit } from "./hoennTiles.js";
 import { journeyMap, planJourney } from "./journey.js";
 import { answerScript, currentMap, isCutTree, isSmashRock, loadTiles, sceneObjects, type PartyMember, type ScriptHost } from "./script.js";
-import { newGame, type FieldAbilities, type FieldMove } from "./state.js";
+import { newGame, newHoennGame, type FieldAbilities, type FieldMove } from "./state.js";
 import { cellAt, cellBehavior, cellElevation, liveCell, type World } from "./world.js";
 
 /** Quem joga a campanha inteira no motor, sem Discord, nos testes (playthrough.test.ts e hoennPlaythrough.test.ts). */
@@ -21,6 +23,7 @@ export const HM_MOVES: Record<string, FieldMove> = {
   ITEM_HM05: "flash",
   ITEM_HM06: "rock-smash",
   ITEM_HM07: "waterfall",
+  ITEM_HM08: "dive",
 };
 
 export interface Player extends ScriptHost {
@@ -31,6 +34,42 @@ export interface Player extends ScriptHost {
   /** Portas da Card Key já abertas (mapa + script). */
   opened: Set<string>;
   readonly abilities: FieldAbilities;
+}
+
+let dexes: Map<string, number> | undefined;
+/** SPECIES_* para o número da Pokédex (data/generated/gen3/species.json), como o speciesDex do serviço. */
+export function speciesDexes(): Map<string, number> {
+  dexes ??= new Map((JSON.parse(readFileSync(join(process.cwd(), "data/generated/gen3/species.json"), "utf8")) as { dex: number; name: string }[]).map((species) => ["SPECIES_" + species.name.toUpperCase().replace(/-/g, "_"), species.dex]));
+  return dexes;
+}
+
+/** SLIDEDEX_SAVE=pasta guarda o jogador ao fim de cada fase; SLIDEDEX_FROM=n recomeça da fase n com o que foi guardado. */
+export function saveCheckpoint(p: Player, phase: number): void {
+  const dir = process.env.SLIDEDEX_SAVE;
+  if (!dir) return;
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, phase + ".json"), JSON.stringify({ state: p.state, bag: [...p.bag], members: p.members, caught: p.caught, opened: [...p.opened] }));
+}
+
+export function loadCheckpoint(p: Player, phase: number): void {
+  const saved = JSON.parse(readFileSync(join(process.env.SLIDEDEX_SAVE!, phase + ".json"), "utf8"));
+  p.state = saved.state;
+  for (const [item, count] of saved.bag) p.bag.set(item, count);
+  p.members.push(...saved.members);
+  p.caught = saved.caught;
+  for (const door of saved.opened) p.opened.add(door);
+}
+
+/** Quem joga Hoenn: o Brendan, com a May de rival. */
+export function hoennPlayer(world: World): Player {
+  const self = player(world);
+  self.state = newHoennGame();
+  self.playerName = "Brendan";
+  self.rivalName = "May";
+  self.speakerOf = (gfx) => speakerOf(gfx, "May");
+  self.speciesDex = (constant) => speciesDexes().get(constant);
+  self.localTime = () => ({ days: 0, hours: 12, minutes: 0 });
+  return self;
 }
 
 export function player(world: World): Player {
@@ -139,6 +178,10 @@ export async function resolve(p: Player, answers: Answers = {}): Promise<void> {
       case "party":
         p.state.vars.VAR_0x8004 = 0;
         await resumeScript(p);
+        break;
+      case "starter":
+        await answerScript(p, 2, mapEntry);
+        await settle(p);
         break;
       case "hall-of-fame":
         await finishHallOfFame(p);
