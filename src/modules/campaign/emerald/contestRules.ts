@@ -50,6 +50,13 @@ export const CONTEST_APPEALS = 5;
 const LAST_APPEAL = CONTEST_APPEALS - 1;
 const REPETITION_NOT_BORING = 3;
 
+/** O que muda o desenho do Pokémon do jogador. */
+export interface ContestLook {
+  shiny: boolean;
+  personality: number;
+  form?: string;
+}
+
 /** struct ContestPokemon */
 export interface ContestMon {
   species: number;
@@ -60,9 +67,9 @@ export interface ContestMon {
   /** cool, beauty, cute, smart e tough. */
   condition: number[];
   sheen: number;
-  /** Só o do jogador: o Pokémon da equipe e o que muda o desenho dele. */
+  /** Só o do jogador: o Pokémon da equipe. */
   pokemonId?: number;
-  look?: { shiny: boolean; personality: number; form?: string };
+  look?: ContestLook;
 }
 
 /** struct ContestantStatus: só o que não é zero. */

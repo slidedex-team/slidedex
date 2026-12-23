@@ -192,7 +192,7 @@ export async function renderOverworld(world: World, scene: Omit<SceneFrame, "tex
   if (options.versionGroup === "emerald") {
     if (scene.monPic) {
       const { left, top } = monPicAt(canvas, scene, camera, scene.monPic);
-      await drawEmeraldMonPic(canvas, scene.monPic.species, { x: left / 8 - 1, y: top / 8 - 1 }, options.frame);
+      await drawEmeraldMonPic(canvas, scene.monPic.species, { x: left / 8 - 1, y: top / 8 - 1 }, options.frame, scene.monPic.look);
     }
     if (scene.boxes?.money !== undefined) await drawEmeraldMoneyBox(canvas, scene.boxes.money, scene.boxes.moneyAt, options.frame);
     if (scene.boxes?.coins !== undefined) await drawEmeraldCoinsBox(canvas, scene.boxes.coins, scene.boxes.coinsAt, options.frame);
@@ -459,7 +459,7 @@ export async function composeOverworld(world: World, scene: Omit<SceneFrame, "te
   const hoenn = world.region === "hoenn";
   const actors = [
     ...scene.objects.map((object) => ({ gfx: object.gfx, x: object.x, y: object.y, facing: object.facing, player: false, elevation: object.elevation ?? map.objects.find((entry) => entry.id === object.id)?.elevation })),
-    ...(options.hidePlayer ? [] : [{ gfx: playerGraphics(world, options.female, scene.avatar) + (options.look && !hoenn ? "@" + options.look : ""), x: scene.player.x, y: scene.player.y, facing: scene.player.facing, player: true, elevation: scene.player.elevation }]),
+    ...(options.hidePlayer || scene.playerHidden ? [] : [{ gfx: playerGraphics(world, options.female, scene.avatar) + (options.look && !hoenn ? "@" + options.look : ""), x: scene.player.x, y: scene.player.y, facing: scene.player.facing, player: true, elevation: scene.player.elevation }]),
   ].sort((a, b) => a.y - b.y);
   // o que cobre os pés de quem está parado no bloco: o mato, e em Hoenn também o mato altíssimo, o baixo e a fonte termal
   const covers = new Map<number, RgbaImage>();
@@ -503,6 +503,11 @@ export async function composeOverworld(world: World, scene: Omit<SceneFrame, "te
   for (const layer of layers) blit(canvas, tone(layer.map === map ? own.above : await image(layer.map.above)), layer.dx * 16 - originX, layer.dy * 16 - originY);
   for (const tile of outside) blit(canvas, borderAbove, tile.x, tile.y, { sx: tile.sx, sy: tile.sy, width: 16, height: 16 });
   for (const actor of actors) if (raised(actor)) await drawActor(actor);
+  // FldEff_HeartIcon: 16 px acima do meio do boneco
+  for (const id of scene.hearts ?? []) {
+    const person = scene.objects.find((object) => object.id === id);
+    if (person) blit(canvas, await image("assets/hoenn/contest/heart.png"), person.x * 16 - originX, person.y * 16 - 24 - originY);
+  }
   await drawWeather(canvas, world, weather, originX, originY, image);
   if (scene.dark) darken(canvas, scene.player.x * 16 + 8 - originX, scene.player.y * 16 + 8 - originY);
   return canvas;

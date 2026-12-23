@@ -3,6 +3,7 @@ import path from "node:path";
 import { paths } from "../../../src/shared/paths.js";
 import { arrayBody, evaluate, parseDefines, parseDesignatedArray, parseList, parseStruct, type Defines } from "../decomp/cparse.js";
 import { writeFileAtomic } from "../lib/fs.js";
+import { scrapeContestArt } from "./contestArt.js";
 import { HoennArea } from "./kit.js";
 
 const CONDITIONS = ["cool", "beauty", "cute", "smart", "tough"] as const;
@@ -127,4 +128,5 @@ async function scrapeContestRules(area: HoennArea): Promise<void> {
 export async function scrapeHoennContests(): Promise<void> {
   const area = await HoennArea.open("contest");
   await scrapeContestRules(area);
+  await scrapeContestArt(area);
 }

@@ -3,6 +3,7 @@ import { attachment, COLORS, gallery, text, v2, type V2Payload } from "../../ui/
 import type { Session } from "../service.js";
 import type { ScriptPause } from "../state.js";
 import { berryScreen, sayingScreen } from "./berryScreens.js";
+import { contestResultsScreen, contestScreen, paintingScreen } from "./contestScreens.js";
 import { blenderScreen, caseScreen } from "./pokeblockScreens.js";
 import type { EmeraldAnswer, EmeraldScreen } from "./screen.js";
 
@@ -11,6 +12,9 @@ const SCREENS: { [K in ScriptPause["kind"]]?: EmeraldScreen<K> } = {
   saying: sayingScreen,
   blender: blenderScreen,
   pokeblocks: caseScreen,
+  contest: contestScreen,
+  "contest-results": contestResultsScreen,
+  painting: paintingScreen,
 };
 
 const screenOf = (pause: ScriptPause | undefined) => (pause ? (SCREENS[pause.kind] as EmeraldScreen<ScriptPause["kind"]> | undefined) : undefined);

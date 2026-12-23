@@ -1232,7 +1232,9 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         if (state.script?.pause?.kind !== "party") return present(session, interaction);
         const picked = interaction.isStringSelectMenu() ? Number(interaction.values[0]) : Number(rest[0]);
         if (state.script.pause.purpose === "daycare" && (await container.game.party(session.userId))[picked]?.data.isEgg) return present(session, interaction, { party: picked, notice: "🥚 Um Ovo não pode ficar na Day-Care." });
-        state.vars.VAR_0x8004 = Number.isInteger(picked) && picked >= 0 && picked < PARTY_SIZE ? picked : PARTY_SIZE;
+        // PARTY_NOTHING_CHOSEN
+        const none = state.script.pause.purpose === "contest" ? 0xff : PARTY_SIZE;
+        state.vars.VAR_0x8004 = Number.isInteger(picked) && picked >= 0 && picked < PARTY_SIZE ? picked : none;
         state.frames = [];
         await kept(session, () => resumeScript(session.host));
         return present(session, interaction);

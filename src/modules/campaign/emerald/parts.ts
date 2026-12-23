@@ -5,6 +5,7 @@ import { DECORATION_PART } from "./decorations.js";
 import { SECRET_BASE_PART } from "./secretBase.js";
 import type { MapEntry, Outcome, ScriptHost } from "../script.js";
 import { berryPart } from "./berries.js";
+import { contestPart } from "./contest.js";
 import { contestLadyPart } from "./contestLady.js";
 import { pokeblockPart } from "./pokeblocks.js";
 
@@ -28,4 +29,4 @@ export interface EmeraldPart {
   special?(context: EmeraldContext, name: string, result: (value: number) => void): Promise<Outcome | undefined>;
 }
 
-export const EMERALD_PARTS: readonly EmeraldPart[] = [battles, berryPart, pokeblockPart, contestLadyPart, SECRET_BASE_PART, DECORATION_PART, storyPart];
+export const EMERALD_PARTS: readonly EmeraldPart[] = [battles, berryPart, pokeblockPart, contestLadyPart, contestPart, SECRET_BASE_PART, DECORATION_PART, storyPart];

@@ -120,6 +120,8 @@ export interface ScriptHost {
   linkBattleWins?(): Promise<number>;
   /** DaisyMassageServices: AdjustFriendship(FRIENDSHIP_EVENT_MASSAGE). */
   massage?(pokemonId: number): Promise<void>;
+  /** SetMonData(MON_DATA_*_RIBBON): a fita que ele ganhou. */
+  giveRibbon?(pokemonId: number, ribbon: string): Promise<void>;
   /** Nome do golpe (MOVE_CUT -> "Cut"). */
   moveName?(constant: string): string;
   /** Troca com NPC: o Pokémon da equipe vira o que o NPC dá (mesmo nível, apelido e treinador original dele). */
@@ -190,6 +192,11 @@ export interface PartyMember {
   heldItem?: string | null;
   /** MON_DATA_PERSONALITY (a letra do Unown). */
   personality?: number;
+  shiny?: boolean;
+  form?: string;
+  /** MON_DATA_COOL a MON_DATA_SHEEN e as fitas (RIBBONS do PokéNav), dos Contests de Hoenn. */
+  condition?: PokemonInstance["condition"];
+  ribbons?: string[];
 }
 
 export interface DaycareHost {
@@ -550,7 +557,10 @@ export interface SceneObject extends Position {
 export function sceneObjects(world: World, state: CampaignState): SceneObject[] {
   const map = world.maps[state.map];
   if (!map) return [];
-  return map.objects.filter((object) => objectVisible(state, object)).map((object) => ({ id: object.id, gfx: objectGfx(state, object), ...objectPosition(state, object) }));
+  return [
+    ...map.objects.filter((object) => objectVisible(state, object)).map((object) => ({ id: object.id, gfx: objectGfx(state, object), ...objectPosition(state, object) })),
+    ...Object.entries(state.session.audience ?? {}).map(([id, person]) => ({ id: "audience-" + id, ...person })),
+  ];
 }
 
 /** \n e \l quebram linha na caixa do jogo, \p troca de caixa. */
@@ -698,7 +708,7 @@ export function avatarAt(map: WorldMap | undefined, state: CampaignState): Scene
 
 export function snapshot(host: { world: World; state: CampaignState; localTime?: ScriptHost["localTime"] }, textValue: string): SceneFrame {
   const { state } = host;
-  const { monPic, tiles, boxes } = state.session;
+  const { monPic, tiles, boxes, playerHidden } = state.session;
   const map = host.world.maps[state.map];
   const avatar = avatarAt(map, state);
   const weather = savedWeather(host.world, state, host.localTime?.().days ?? 0);
@@ -708,6 +718,7 @@ export function snapshot(host: { world: World; state: CampaignState; localTime?:
     player: { x: state.player.x, y: state.player.y, facing: state.player.facing, ...(host.world.region === "hoenn" ? { elevation: state.player.elevation } : {}) },
     objects: sceneObjects(host.world, state),
     ...(monPic ? { monPic } : {}),
+    ...(playerHidden ? { playerHidden } : {}),
     ...(boxes && (boxes.money !== undefined || boxes.coins !== undefined || boxes.powder !== undefined) ? { boxes: { ...boxes } } : {}),
     ...(tiles && Object.keys(tiles).length ? { tiles: { ...tiles } } : {}),
     ...(avatar ? { avatar } : {}),
