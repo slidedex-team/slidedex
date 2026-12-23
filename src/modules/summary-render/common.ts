@@ -40,6 +40,8 @@ export interface SummaryMon {
   species: number;
   /** SpeciesToPokedexNum = 0xFFFF (FireRed sem a National Dex e espécie de fora de Kanto): o número vira "???". */
   dexUnknown?: boolean;
+  /** Emerald: o nº que a tela mostra (o de Hoenn sem a National Dex); null = 0xFFFF, sem número. Padrão = species. */
+  dexNumber?: number | null;
   form?: string;
   shiny?: boolean;
   /** Personalidade: as manchas do Spinda no pic de frente (DrawSpindaSpots). */

@@ -30,6 +30,14 @@ export function trainerBackSheet(set: Pick<BattleAssetSetRef, "trainerBacks">, i
   return set.trainerBacks[id.split("@")[0]!];
 }
 
+/**
+ * Quadro do treinador de costas parado (anim 0 de gTrainerBackAnimsPtrTable): sAnim_GeneralFrame3 nos do Emerald (Brendan,
+ * May, Steven e Wally, com os braços para baixo) e sAnim_GeneralFrame0 no Red e na Leaf.
+ */
+export function trainerBackIdleFrame(versionGroup: BattleRenderVersionGroup, id: string): number {
+  return versionGroup === "emerald" && !/^(red|leaf)(@|$)/.test(id) ? 3 : 0;
+}
+
 export interface FontFaceAsset {
   image: string;
   widths: string;

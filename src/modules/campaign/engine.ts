@@ -26,6 +26,7 @@ import {
   setFlag,
   scriptTrainer,
   isDoubleTrainerScript,
+  joinTrainerBattle,
   snapshot,
   startScript,
   recordMove,
@@ -40,7 +41,7 @@ import {
 } from "./script.js";
 import { battleStartCounters, DIR_VALUES, restartWildEncounterImmunitySteps, type Arrival, type CampaignState, type Facing, type Speaker } from "./state.js";
 import type { FieldMon, FieldParty } from "./script.js";
-import type { BattleEnvironment } from "../../domain/battle/types.js";
+import type { BattleEnvironment, BattleField } from "../../domain/battle/types.js";
 import { vsSeekerStep } from "./vsSeeker.js";
 import { addCoins, MAX_COINS } from "./slots.js";
 import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
@@ -48,13 +49,14 @@ import { roamerOnMapChange, tryRoamerEncounter } from "./roamer.js";
 import { questLogEnterMap } from "./questLog.js";
 import { renewableItemStep, tryRegenerateRenewableHiddenItems } from "./renewableItems.js";
 import { CARD_COLORS, isLinkRoom, seatFacing, seatLabel, seatOfScript } from "./cableClub.js";
-import { doorExit, HOENN_WARP_TILES, hoennTerrain, isSlippery, PUSHES, sideBlocked } from "./hoennTiles.js";
+import { battleWeather, bridgeTerrain, doorExit, HOENN_WARP_TILES, hoennBackground, hoennTerrain, isSlippery, PUSHES, sideBlocked } from "./hoennTiles.js";
 import { diveTarget, emeraldDestinations, emeraldGlide, emeraldStepOnce, emeraldStepScript, emeraldTile, frameScript, RUN_NOW, stepByStep, turnGate } from "./emerald/walk.js";
 import { BERRY_TREE_GFX, berryTreeLabel, seeTrees } from "./emerald/berryTrees.js";
 import { hoennWhiteOut } from "./emerald/moves.js";
 import { stepFeeders } from "./emerald/safari.js";
-import { stepWeather } from "./weather.js";
-import { caveLadder, cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, isOutdoors, isSurfable, liveCell, mapLabel, type EncounterTable, type World, type WorldMap } from "./world.js";
+import { loadSecretBases } from "./emerald/secretBase.js";
+import { savedWeather, stepWeather } from "./weather.js";
+import { caveLadder, cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, isOutdoors, isSurfable, liveCell, mapLabel, type EncounterTable, type World, type WorldMap, type WorldObject } from "./world.js";
 import type { FieldAbilities, Rod } from "./state.js";
 import { numbered } from "./labels.js";
 import { OUTBREAK_PERCENT, type Outbreak } from "../events/rules.js";
@@ -91,9 +93,14 @@ function sightDirections(movement: string, facing: Facing): Facing[] {
 
 /** trainer_see.c: um treinador ainda não derrotado que vê o jogador em linha reta, sem nada no meio. */
 export function spottedBy(host: { world: World; state: CampaignState }, usable = 6): string | undefined {
-  const { state } = host;
-  for (const seen of sightLines(host, usable)) if (seen.x === state.player.x && seen.y === state.player.y) return seen.object;
+  for (const seen of spotters(host, usable)) return seen;
   return undefined;
+}
+
+/** Os treinadores que veem o jogador, na ordem dos objetos do mapa. */
+function* spotters(host: { world: World; state: CampaignState }, usable: number): Generator<string> {
+  const { player } = host.state;
+  for (const seen of sightLines(host, usable)) if (seen.x === player.x && seen.y === player.y) yield seen.object;
 }
 
 /** Os blocos que cada treinador ainda não enfrentado enxerga (até a parede ou alguém no meio), na ordem do CheckTrainer. */
@@ -103,13 +110,15 @@ export function* sightLines(host: { world: World; state: CampaignState }, usable
   const others = sceneObjects(world, state);
   for (const object of map.objects) {
     const range = Number(object.sight ?? 0);
-    if (object.trainerType !== "TRAINER_TYPE_NORMAL" || range <= 0 || !objectVisible(state, object)) continue;
+    // GetTrainerApproachDistance: o enterrado na cinza da Rota 113 vê para os quatro lados
+    const buried = object.trainerType === "TRAINER_TYPE_BURIED";
+    if ((object.trainerType !== "TRAINER_TYPE_NORMAL" && !buried) || range <= 0 || !objectVisible(state, object)) continue;
     const trainer = scriptTrainer(world, object.script);
     if (!trainer || hasFlag(state, trainerFlag(trainer))) continue;
     // CheckTrainer: o treinador de dupla não vem atrás de quem tem menos de dois Pokémon de pé
     if (usable < 2 && isDoubleTrainerScript(world, object.script)) continue;
     const position = objectPosition(state, object);
-    for (const facing of sightDirections(object.movement, position.facing)) {
+    for (const facing of buried ? FACINGS : sightDirections(object.movement, position.facing)) {
       for (let distance = 1; distance <= range; distance++) {
         const tile = step(position, facing, distance);
         yield { object: object.id, x: tile.x, y: tile.y };
@@ -133,7 +142,7 @@ export const mapEntry: MapEntry = {
     }
     state.map = mapId;
     restartWildEncounterImmunitySteps(state);
-    if (map.type !== "MAP_TYPE_INDOOR" && !(state.visited ??= []).includes(mapId)) state.visited.push(mapId);
+    if (map.type !== "MAP_TYPE_INDOOR" && map.type !== "MAP_TYPE_SECRET_BASE" && !(state.visited ??= []).includes(mapId)) state.visited.push(mapId);
     roamerOnMapChange(state, connection === true, host.rng ?? cryptoRng);
     resetMapData(state, mapId, map);
     tryRegenerateRenewableHiddenItems(state, mapId, host.rng ?? cryptoRng);
@@ -182,6 +191,7 @@ export async function runMapLoadScripts(host: ScriptHost, map: WorldMap): Promis
   const { world } = host;
   const transition = mapScript(world, map, "MAP_SCRIPT_ON_TRANSITION");
   if (transition) await runSilently(host, transition, mapEntry);
+  if (host.state.region) loadSecretBases(host, map);
   const load = mapScript(world, map, "MAP_SCRIPT_ON_LOAD");
   if (load) await runSilently(host, load, mapEntry);
   // UnionRoom_OnResume: esconde as 8 vagas de jogador do GBA (os jogadores do bot são desenhados à parte)
@@ -232,11 +242,33 @@ async function trainerWantingBattle(host: ScriptHost): Promise<string | undefine
   return spottedBy(host, (await host.party()).filter((member) => !member.fainted && !member.egg).length);
 }
 
-/** O treinador vê, mostra a exclamação e anda até ficar do lado do jogador. */
+/** O treinador que viu o jogador vem até ele e a batalha começa; no Emerald, um segundo que também viu vem junto. */
 async function trainerApproach(host: ScriptHost, objectId: string): Promise<void> {
-  const { state } = host;
   const object = currentMap(host).objects.find((entry) => entry.id === objectId);
   if (!object) return;
+  const second = await secondTrainer(host, object);
+  const speaker = trainerWalksUp(host, object);
+  const facesFirst = host.state.player.facing;
+  await startScript(host, object.script, mapEntry, speaker);
+  if (second) joinTrainerBattle(host, second.script, facesFirst, trainerWalksUp(host, second));
+}
+
+/**
+ * CheckForTrainersWantingBattle (Emerald): com dois Pokémon de pé, o próximo treinador que também vê o jogador entra na
+ * mesma batalha. Um treinador de dupla nunca é o segundo: no jogo ele tomaria o lugar do primeiro (sDoubleBattleParams).
+ */
+async function secondTrainer(host: ScriptHost, first: WorldObject): Promise<WorldObject | undefined> {
+  if (!host.state.region || isDoubleTrainerScript(host.world, first.script)) return undefined;
+  const usable = (await host.party()).filter((member) => !member.fainted && !member.egg).length;
+  if (usable < 2) return undefined;
+  const id = [...spotters(host, usable)].find((seen) => seen !== first.id);
+  const second = currentMap(host).objects.find((entry) => entry.id === id);
+  return second && !isDoubleTrainerScript(host.world, second.script) ? second : undefined;
+}
+
+/** O treinador mostra a exclamação e anda até ficar do lado do jogador, que vira para ele. */
+function trainerWalksUp(host: ScriptHost, object: WorldObject): Speaker | undefined {
+  const { state } = host;
   const from = objectPosition(state, object);
   const facing = facingBetween(from, state.player);
   const distance = Math.abs(state.player.x - from.x) + Math.abs(state.player.y - from.y);
@@ -248,7 +280,7 @@ async function trainerApproach(host: ScriptHost, objectId: string): Promise<void
   recordMove(state, object.id, Array.from({ length: Math.max(0, distance - 1) + 1 }, (_, index) => step(from, facing, index)), facing);
   state.player.facing = opposite(facing);
   state.vars.VAR_LAST_TALKED = object.id;
-  await startScript(host, object.script, mapEntry, speaker);
+  return speaker;
 }
 
 export async function resumeScript(host: ScriptHost): Promise<void> {
@@ -372,7 +404,7 @@ export function behaviorName(world: Pick<World, "behaviors">, cell: number): str
  * BattleSetup_GetTerrainId (src/battle_setup.c): o terreno da batalha pelo bloco em que o jogador está e pelo tipo do
  * mapa. Ele decide os efeitos (Nature Power, Secret Power, Camouflage) e, sem um fundo próprio do mapa, o fundo da cena.
  */
-export function battleTerrain(world: Pick<World, "maps" | "behaviors">, state: Pick<CampaignState, "map" | "player" | "session" | "surfing">): BattleEnvironment {
+export function battleTerrain(world: Pick<World, "maps" | "behaviors" | "region">, state: Pick<CampaignState, "map" | "player" | "session" | "surfing">): BattleEnvironment {
   const map = world.maps[state.map];
   if (!map) return "grass";
   const cell = liveCell(map, state.session?.tiles, state.player.x, state.player.y);
@@ -380,25 +412,36 @@ export function battleTerrain(world: Pick<World, "maps" | "behaviors">, state: P
   const is = (...names: string[]) => behavior !== undefined && names.some((name) => world.behaviors[name] === behavior);
   const surfable = cell !== undefined && isSurfable(world, cell);
   if (is("MB_TALL_GRASS", "MB_CYCLING_ROAD_PULL_DOWN_GRASS")) return "grass";
-  if (is("MB_SAND", "MB_SHALLOW_WATER")) return "sand";
-  const hoenn = cell === undefined ? undefined : hoennTerrain(behaviorName(world, cell));
+  // IsSandOrShallowFlowingWater: a água rasa só conta como areia no FireRed (no Emerald é IsSandOrDeepSand)
+  if (is("MB_SAND") || (world.region !== "hoenn" && is("MB_SHALLOW_WATER"))) return "sand";
+  const name = cell === undefined ? undefined : behaviorName(world, cell);
+  const hoenn = hoennTerrain(name);
   if (hoenn) return hoenn;
   if (map.type === "MAP_TYPE_UNDERGROUND") return is("MB_INDOOR_ENCOUNTER") ? "building" : surfable ? "pond" : "cave";
   if (map.type === "MAP_TYPE_INDOOR" || map.type === "MAP_TYPE_SECRET_BASE") return "building";
   if (map.type === "MAP_TYPE_UNDERWATER") return "underwater";
   if (map.type === "MAP_TYPE_OCEAN_ROUTE") return surfable ? "water" : "plain";
-  if (is("MB_FAST_WATER", "MB_DEEP_WATER", "MB_OCEAN_WATER")) return "water";
+  if (is("MB_FAST_WATER", "MB_DEEP_WATER", "MB_OCEAN_WATER", "MB_INTERIOR_DEEP_WATER")) return "water";
   if (surfable) return "pond";
   if (is("MB_MOUNTAIN_TOP")) return "mountain";
+  const bridge = state.surfing ? bridgeTerrain(name) : undefined;
+  if (bridge) return bridge;
   // a Rota 113 (a cinza) e a tempestade de areia do deserto
   if (map.id === "MAP_ROUTE113" || state.session?.weather === "sandstorm" || state.session?.weather === "WEATHER_SANDSTORM") return "sand";
   return "plain";
 }
 
-/** O campo da batalha que começa aqui: o terreno (os efeitos) e o fundo da cena (o do mapa, como Ginásio ou Pokémon Mansion, ou o do terreno). */
-export function battleField(world: Pick<World, "maps" | "behaviors">, state: Pick<CampaignState, "map" | "player" | "session" | "surfing">): { environment: BattleEnvironment; background: string } {
+/**
+ * O campo da batalha que começa aqui: o terreno (os efeitos), o fundo da cena (o do mapa, como Ginásio ou Pokémon
+ * Mansion, ou o do terreno) e, em Hoenn, o clima do mapa. days é o dia do relógio (o clima das Rotas 119 e 123) e
+ * legendary o Pokémon do StartLegendaryBattle.
+ */
+export function battleField(world: Pick<World, "maps" | "behaviors" | "region">, state: Pick<CampaignState, "map" | "player" | "session" | "surfing">, { days = 0, legendary }: { days?: number; legendary?: number } = {}): BattleField {
   const environment = battleTerrain(world, state);
-  return { environment, background: world.maps[state.map]?.battleScene ?? environment };
+  const scene = world.maps[state.map]?.battleScene;
+  if (world.region !== "hoenn") return { environment, background: scene ?? environment };
+  const weather = battleWeather(savedWeather(world, state, days));
+  return { environment, background: hoennBackground(scene, environment, legendary), ...(weather ? { weather } : {}) };
 }
 
 function behaviorNameAt(host: Walker, map: WorldMap, x: number, y: number): string | undefined {
@@ -994,6 +1037,16 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
       }
       if (map.id === "MAP_UNION_ROOM") {
         result.push({ key: "w:" + key, label: "Sair da Union Room", emoji: "🚪", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(floor && world.maps[floor] ? {} : { soon: true }) });
+        continue;
+      }
+      if (map.type === "MAP_TYPE_SECRET_BASE") {
+        result.push({ key: "w:" + key, label: "Sair da Secret Base", emoji: "🚪", goals, targets: goals.map(({ x, y }) => ({ x, y })) });
+          continue;
+        }
+      if (state.region && !map.id.endsWith("_ELEVATOR")) {
+        // o caminhão (o destino sai do gatilho na porta) e as cavernas que mudam de lugar (Terra Cave, Marine Cave)
+        const known = map.id === "MAP_INSIDE_OF_TRUCK" || (floor !== undefined && floor in world.maps);
+        result.push({ key: "w:" + key, label: map.id === "MAP_INSIDE_OF_TRUCK" ? "Sair do caminhão" : "Sair", emoji: "🚪", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(known ? {} : { soon: true }) });
         continue;
       }
       result.push({ key: "w:" + key, label: floor ? "Sair do elevador para " + mapLabel(floor) : "Sair do elevador", emoji: "🛗", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(floor && world.maps[floor] ? {} : { soon: true }) });
@@ -1711,7 +1764,7 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
       state.pendingFrameScript = true;
       return { steps, arrival: { kind: "none" }, label: route.destination.label };
     }
-    const trigger = map.coords.find((coord) => coord.x === node.x && coord.y === node.y && coord.var !== "0" && coord.var !== RUN_NOW && (!state.region || coord.elevation === 0 || node.z === 0 || coord.elevation === node.z) && String(getVar(state, coord.var)) === String(Number(coord.value)));
+    const trigger = triggerAt(state, map, node);
     if (trigger && !quietTrigger(host, trigger.script)) return { steps, arrival: { kind: "script", label: trigger.script }, label: route.destination.label };
     const trainer = spottedBy(host, field ? field.mons.filter((mon) => mon.hp > 0).length : 6);
     if (trainer) return { steps, arrival: { kind: "trainer", object: trainer }, label: route.destination.label };
@@ -1833,6 +1886,11 @@ function bootPC(host: ScriptHost): void {
   }
   state.script = { stack: [], pause: { kind: "pc" } };
   state.frames.push(snapshot(host, formatText(host, world.texts.Text_PlayerBootedUpPC ?? "{PLAYER} ligou o PC.")));
+}
+
+/** GetCoordEventScriptAtPosition: o gatilho do bloco, se a variável dele está no valor da cena (em Hoenn, na mesma altura). */
+function triggerAt(state: CampaignState, map: WorldMap, at: Node) {
+  return map.coords.find((coord) => coord.x === at.x && coord.y === at.y && coord.var !== "0" && coord.var !== RUN_NOW && (!state.region || coord.elevation === 0 || at.z === 0 || coord.elevation === at.z) && String(getVar(state, coord.var)) === String(Number(coord.value)));
 }
 
 /** Chegou: fala com quem estava indo, entra na porta, troca de mapa ou começa a cena do gatilho. */
@@ -2017,7 +2075,7 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
         if (index >= 0) state.dynamicWarp = { map: map.id, warp: index };
       }
       // UpdateEscapeWarp: saindo de fora (menos da Viridian Forest) para dentro, o Escape Rope volta para cá
-      if (isOutdoors(map) && !isOutdoors(target) && map.id !== "MAP_VIRIDIAN_FOREST") state.escapeWarp = { map: map.id, x: state.player.x, y: state.player.y + (state.player.facing === "down" ? 0 : 1) };
+      if (isOutdoors(map) && !isOutdoors(target) && map.id !== "MAP_VIRIDIAN_FOREST" && map.id !== "MAP_PETALBURG_WOODS") state.escapeWarp = { map: map.id, x: state.player.x, y: state.player.y + (state.player.facing === "down" ? 0 : 1) };
       const fell = cellBehavior(liveCell(map, state.session.tiles, state.player.x, state.player.y) ?? 0) === world.behaviors.MB_FALL_WARP;
       await mapEntry.enterMap(host, arrival.map, warp.x, warp.y, state.player.facing);
       // FallWarpEffect_7: caindo na água das Seafoam Islands B3F/B4F o jogador já sai surfando e a correnteza o leva
@@ -2035,6 +2093,12 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
     case "connection":
       if (!world.maps[arrival.map]) return { soon: mapLabel(arrival.map) };
       await mapEntry.enterMap(host, arrival.map, arrival.x, arrival.y, arrival.facing, true);
+      if (state.region) {
+        // o passo que atravessa a divisa também é um passo: a cena do primeiro bloco do mapa novo começa ali (Route 101)
+        await settle(host);
+        const trigger = !state.script && state.map === arrival.map && triggerAt(state, world.maps[arrival.map]!, { x: state.player.x, y: state.player.y, z: state.player.elevation });
+        if (trigger && !quietTrigger(host, trigger.script)) await startScript(host, trigger.script, mapEntry);
+      }
       break;
   }
   await settle(host);

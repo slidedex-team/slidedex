@@ -70,7 +70,8 @@ export const BAG_LAYOUT: Record<BattleRenderVersionGroup, BagLayout> = {
     maxShowed: 8,
     list: { x: 112, y: 16, width: 120, height: 128, font: "narrow", itemX: 8, cursorX: 0, upTextY: 1, rowHeight: 16, colors: { fg: 1, shadow: 3 } },
     quantity: { font: "narrow", rightAlign: 119, colors: { fg: 1, shadow: 3 }, digits: 2, berryDigits: 3 },
-    description: { x: 0, y: 104, width: 112, height: 48, font: "normal", textX: 3, textY: 1, colors: { fg: 1, shadow: 3 }, maxLines: 3 },
+    // a janela do jogo tem 112, mas a borda da lista começa em 106 e o texto em português quebra antes dela
+    description: { x: 0, y: 104, width: 106, height: 48, font: "normal", textX: 3, textY: 1, colors: { fg: 1, shadow: 3 }, maxLines: 3 },
     pocketName: { x: 32, y: 8, width: 64, height: 16, font: "normal", centerWidth: 64, textY: 1, colors: { fg: 1, shadow: 4 } },
     itemIcon: { x: 24, y: 88, oam: 32 },
     bag: { x: 68, y: 66, oam: 64 },

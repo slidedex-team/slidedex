@@ -4,13 +4,15 @@ import { customId } from "../../core/interactions/types.js";
 import { DEX_ROWS, dexListTop, renderDexScreen, type DexMenuItem, type DexScreen } from "../pokedex-render/index.js";
 import { renderDexAreaScreen, type DexAreaScreen } from "../pokedex-render/area.js";
 import { loadWorld } from "../campaign/world.js";
+import type { BattleRenderVersionGroup } from "../battle-render/assets.js";
 import { attachment, COLORS, gallery, text, v2, type V2Payload } from "../ui/v2.js";
+import { gameOf } from "../../db/saves.js";
 import { paths } from "../../shared/paths.js";
 import { lookSuffix } from "../look/catalog.js";
 import { spindaPic } from "../sprites/spinda.js";
 import { unownFormFromPersonality } from "../../domain/personality.js";
 import { SPECIES_UNOWN } from "../../domain/pokemon/types.js";
-import { areaMarkers, DEX_ORDERS, dexCategory, dexData, dexLimit, dexName, formatHeight, formatWeight, habitatPages, kantoCount, KANTO_DEX_COUNT, nationalCount, NATIONAL_DEX_COUNT, orderedRows, pokedexFlags, sizeComparison, speciesAreas, unlockedSeviiAreas, type AreaContext, type DexFlags, type DexOrder, type DexRow } from "./dex.js";
+import { areaMarkers, DEX_ORDERS, dexCategory, dexData, dexLimit, dexName, formatHeight, formatWeight, habitatPages, inDex, kantoCount, KANTO_DEX_COUNT, nationalCount, NATIONAL_DEX_COUNT, orderedRows, pokedexFlags, sizeComparison, speciesAreas, unlockedSeviiAreas, type AreaContext, type DexFlags, type DexOrder, type DexRow } from "./dex.js";
 
 export const DEX_PREFIX = "dex";
 
@@ -123,17 +125,17 @@ export function decodeView(raw: string[]): DexView {
   }
 }
 
-function button(userId: string, label: string, view: DexView | (string | number)[], style = ButtonStyle.Secondary, disabled = false, emoji?: string): ButtonBuilder {
+export function button(userId: string, label: string, view: DexView | (string | number)[], style = ButtonStyle.Secondary, disabled = false, emoji?: string): ButtonBuilder {
   const args = Array.isArray(view) ? view : encodeView(view);
   const built = new ButtonBuilder().setCustomId(customId(DEX_PREFIX, userId, ...args)).setLabel(label).setStyle(style).setDisabled(disabled);
   return emoji ? built.setEmoji(emoji) : built;
 }
 
-function row(...items: (ButtonBuilder | StringSelectMenuBuilder)[]): ActionRowBuilder<MessageActionRowComponentBuilder> {
+export function row(...items: (ButtonBuilder | StringSelectMenuBuilder)[]): ActionRowBuilder<MessageActionRowComponentBuilder> {
   return new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(...items);
 }
 
-function select(userId: string, kind: string, placeholder: string, options: { label: string; value: string; description?: string; default?: boolean }[]): StringSelectMenuBuilder {
+export function select(userId: string, kind: string, placeholder: string, options: { label: string; value: string; description?: string; default?: boolean }[]): StringSelectMenuBuilder {
   return new StringSelectMenuBuilder()
     .setCustomId(customId(DEX_PREFIX, userId, "s", kind))
     .setPlaceholder(placeholder)
@@ -146,11 +148,11 @@ function select(userId: string, kind: string, placeholder: string, options: { la
  * ListMenu_DrawMonIconGraphics (3058) e no CreateMonPicSprite_HandleDeoxys (3107); sem ela (os registros de antes), o
  * sprite padrão.
  */
-export function dexSprite(container: Container, flags: DexFlags, dex: number): { pic?: string; icon?: string } {
+export function dexSprite(container: Container, flags: DexFlags, dex: number, versionGroup: BattleRenderVersionGroup = "firered-leafgreen"): { pic?: string; icon?: string } {
   const personality = flags.personalities?.get(dex);
   const ref = (dex === SPECIES_UNOWN && personality !== undefined ? container.sprites.find(String(dex), unownFormFromPersonality(personality)) : undefined) ?? container.sprites.find(String(dex));
   if (!ref) return {};
-  const path = container.sprites.resolve(ref, { facing: "front", shiny: false, gender: "male", animated: false, versionGroup: "firered-leafgreen" })?.path;
+  const path = container.sprites.resolve(ref, { facing: "front", shiny: false, gender: "male", animated: false, versionGroup })?.path;
   const icon = container.sprites.iconPath(ref);
   return { ...(path ? { pic: spindaPic(path, { species: dex, personality }, "front") } : {}), ...(icon ? { icon } : {}) };
 }
@@ -304,16 +306,7 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
       ),
     );
     rowsOf.push(pageRow(userId, view));
-    const mine = (await container.pokemon.page(userId, 0, 1000)).items.filter((entry) => entry.data.species === dex && !entry.data.isEgg);
-    const party = mine.some((entry) => entry.partySlot !== null) ? await container.pokemon.party(userId) : [];
-    const prefix = container.config?.discord?.prefix ?? ".";
-    // a posição na equipe (a que o .equipe info usa) ou PC; o número de captura não aparece mais para o jogador
-    const where = (entry: (typeof mine)[number]) => {
-      const slot = party.findIndex((member) => member.id === entry.id);
-      return slot >= 0 ? "equipe " + (slot + 1) : "PC";
-    };
-    const inParty = mine.some((entry) => party.some((member) => member.id === entry.id));
-    if (mine.length) footer = "-# Seus: " + mine.slice(0, 12).map((entry) => "Nv. " + entry.data.level + " (" + where(entry) + ")").join(" · ") + (mine.length > 12 ? " …" : "") + (inParty ? " · veja com `" + prefix + "equipe info <posição>`" : "");
+    footer = await ownedLine(container, userId, dex);
   }
 
   const image = attachment(await ("mode" in screen ? renderDexScreen(screen) : renderDexAreaScreen(screen)), "pokedex.png");
@@ -322,6 +315,20 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
   uniqueIds(rowsOf);
   for (const actionRow of rowsOf) card.addActionRowComponents(actionRow);
   return v2(card, [image.file]);
+}
+
+/** Os que o jogador tem da espécie, com o nível e onde estão. */
+export async function ownedLine(container: Container, userId: string, dex: number): Promise<string | undefined> {
+  const mine = (await container.pokemon.page(userId, 0, 1000)).items.filter((entry) => entry.data.species === dex && !entry.data.isEgg);
+  const party = mine.some((entry) => entry.partySlot !== null) ? await container.pokemon.party(userId) : [];
+  const prefix = container.config?.discord?.prefix ?? ".";
+  // a posição na equipe (a que o .equipe info usa) ou PC; o número de captura não aparece mais para o jogador
+  const where = (entry: (typeof mine)[number]) => {
+    const slot = party.findIndex((member) => member.id === entry.id);
+    return slot >= 0 ? "equipe " + (slot + 1) : "PC";
+  };
+  const inParty = mine.some((entry) => party.some((member) => member.id === entry.id));
+  return mine.length ? "-# Seus: " + mine.slice(0, 12).map((entry) => "Nv. " + entry.data.level + " (" + where(entry) + ")").join(" · ") + (mine.length > 12 ? " …" : "") + (inParty ? " · veja com `" + prefix + "equipe info <posição>`" : "") : undefined;
 }
 
 /** As páginas da espécie: a ficha, a ÁREA (com o tamanho, como no jogo) e o grito (START). */
@@ -335,7 +342,7 @@ function pageRow(userId: string, view: { screen: "entry" | "area"; dex: number; 
 }
 
 /** "SPECIES_MR_MIME" -> 122 (as tabelas de encontro do overworld.json usam as constantes do decomp). */
-function speciesDex(container: Container): (name: string) => number | undefined {
+export function speciesDex(container: Container): (name: string) => number | undefined {
   const cache = new Map<string, number | undefined>();
   return (name) => {
     if (!cache.has(name)) cache.set(name, container.gameData.species(name.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-"))?.dex);
@@ -370,13 +377,13 @@ async function areaScreen(container: Container, userId: string, flags: DexFlags,
 export async function dexCryPayload(container: Container, userId: string, dex: number): Promise<{ content: string; files: AttachmentBuilder[] }> {
   const flags = await pokedexFlags(container, userId);
   const info = container.gameData.species(dex);
-  if (!info || !flags.seen.has(dex) || dex > dexLimit(flags)) return { content: "Você ainda não viu esse Pokémon.", files: [] };
+  if (!info || !flags.seen.has(dex) || !inDex(flags, info, gameOf(userId))) return { content: "Você ainda não viu esse Pokémon.", files: [] };
   const file = paths.resolve("assets/pokedex/cries/" + String(dex).padStart(3, "0") + ".wav");
   return { content: "🔊 Grito de **" + info.displayName + "**", files: [new AttachmentBuilder(file, { name: "grito-" + info.name + ".wav" })] };
 }
 
 /** O Discord recusa dois componentes com o mesmo customId (▲ e ⏫ no topo, ◀ e ▶ desligados): o repetido ganha ":~n". */
-function uniqueIds(rows: ActionRowBuilder<MessageActionRowComponentBuilder>[]): void {
+export function uniqueIds(rows: ActionRowBuilder<MessageActionRowComponentBuilder>[]): void {
   const used = new Set<string>();
   for (const actionRow of rows) {
     for (const component of actionRow.components) {

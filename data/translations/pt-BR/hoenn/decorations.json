@@ -1,0 +1,558 @@
+{
+  "DecorDesc_SMALL_DESK": {
+    "en": "A small desk built\\nfor one.",
+    "pt": "Uma mesinha feita\\npara uma pessoa."
+  },
+  "DecorDesc_POKEMON_DESK": {
+    "en": "A small desk built in\\nthe shape of a POKé\\nBALL.",
+    "pt": "Uma mesinha em\\nforma de Poké Ball."
+  },
+  "DecorDesc_HEAVY_DESK": {
+    "en": "A large desk made\\nof steel. Put some\\ndecorations on it.",
+    "pt": "Uma mesa grande de\\naço. Dá para pôr\\nenfeites em cima."
+  },
+  "DecorDesc_RAGGED_DESK": {
+    "en": "A large desk made\\nof wood. Put some\\ndecorations on it.",
+    "pt": "Uma mesa grande de\\nmadeira. Dá para pôr\\nenfeites em cima."
+  },
+  "DecorDesc_COMFORT_DESK": {
+    "en": "A large desk made\\nof leaves. Put some\\ndecorations on it.",
+    "pt": "Uma mesa grande de\\nfolhas. Dá para pôr\\nenfeites em cima."
+  },
+  "DecorDesc_PRETTY_DESK": {
+    "en": "A huge desk made\\nof glass. Holds lots\\nof decorations.",
+    "pt": "Uma mesa enorme de\\nvidro. Cabem muitos\\nenfeites."
+  },
+  "DecorDesc_BRICK_DESK": {
+    "en": "A huge desk made\\nof brick. Holds lots\\nof decorations.",
+    "pt": "Uma mesa enorme de\\ntijolo. Cabem muitos\\nenfeites."
+  },
+  "DecorDesc_CAMP_DESK": {
+    "en": "A huge desk made\\nof logs. Put lots of\\ndecorations on it.",
+    "pt": "Uma mesa enorme de\\ntroncos. Ponha muitos\\nenfeites nela."
+  },
+  "DecorDesc_HARD_DESK": {
+    "en": "A huge desk made\\nof rocks. Holds\\nmany decorations.",
+    "pt": "Uma mesa enorme de\\npedra. Cabem muitos\\nenfeites."
+  },
+  "DecorDesc_SMALL_CHAIR": {
+    "en": "A small chair made\\nfor one.",
+    "pt": "Uma cadeirinha feita\\npara uma pessoa."
+  },
+  "DecorDesc_POKEMON_CHAIR": {
+    "en": "A small chair built\\nin the shape of a\\nPOKé BALL.",
+    "pt": "Uma cadeirinha em\\nforma de Poké Ball."
+  },
+  "DecorDesc_HEAVY_CHAIR": {
+    "en": "A small chair made\\nof steel.",
+    "pt": "Uma cadeirinha feita\\nde aço."
+  },
+  "DecorDesc_PRETTY_CHAIR": {
+    "en": "A small chair made\\nof glass.",
+    "pt": "Uma cadeirinha feita\\nde vidro."
+  },
+  "DecorDesc_COMFORT_CHAIR": {
+    "en": "A small chair made\\nof leaves.",
+    "pt": "Uma cadeirinha feita\\nde folhas."
+  },
+  "DecorDesc_RAGGED_CHAIR": {
+    "en": "A small chair made\\nof wood.",
+    "pt": "Uma cadeirinha feita\\nde madeira."
+  },
+  "DecorDesc_BRICK_CHAIR": {
+    "en": "A small chair made\\nof brick.",
+    "pt": "Uma cadeirinha feita\\nde tijolo."
+  },
+  "DecorDesc_CAMP_CHAIR": {
+    "en": "A small chair made\\nof logs.",
+    "pt": "Uma cadeirinha feita\\nde troncos."
+  },
+  "DecorDesc_HARD_CHAIR": {
+    "en": "A small chair made\\nof rock.",
+    "pt": "Uma cadeirinha feita\\nde pedra."
+  },
+  "DecorDesc_RED_PLANT": {
+    "en": "A vivid red potted\\nplant.",
+    "pt": "Uma planta de um\\nvermelho vivo, no\\nvaso."
+  },
+  "DecorDesc_TROPICAL_PLANT": {
+    "en": "A flowering tropical\\nplant in a pot.",
+    "pt": "Uma planta tropical\\nem flor, no vaso."
+  },
+  "DecorDesc_PRETTY_FLOWERS": {
+    "en": "A pot of cute\\nflowers.",
+    "pt": "Um vaso de flores\\ngraciosas."
+  },
+  "DecorDesc_COLORFUL_PLANT": {
+    "en": "A large pot with\\nmany colorful\\nflowers.",
+    "pt": "Um vaso grande com\\nmuitas flores\\ncoloridas."
+  },
+  "DecorDesc_BIG_PLANT": {
+    "en": "A large, umbrella-\\nshaped plant in a\\nbig pot.",
+    "pt": "Uma planta grande em\\nforma de guarda-chuva\\nnum vaso grande."
+  },
+  "DecorDesc_GORGEOUS_PLANT": {
+    "en": "A large, impressive\\nplant in a big pot.",
+    "pt": "Uma planta grande e\\nimponente num vaso\\ngrande."
+  },
+  "DecorDesc_RED_BRICK": {
+    "en": "A red-colored brick.\\nDecorations can be\\nplaced on top.",
+    "pt": "Um tijolo vermelho.\\nDá para pôr enfeites\\nem cima."
+  },
+  "DecorDesc_YELLOW_BRICK": {
+    "en": "A yellow-colored\\nbrick. Put some\\ndecorations on top.",
+    "pt": "Um tijolo amarelo.\\nDá para pôr enfeites\\nem cima."
+  },
+  "DecorDesc_BLUE_BRICK": {
+    "en": "A blue-colored\\nbrick. Put some\\ndecorations on top.",
+    "pt": "Um tijolo azul.\\nDá para pôr enfeites\\nem cima."
+  },
+  "DecorDesc_RED_BALLOON": {
+    "en": "A red balloon filled\\nwith water. Bursts\\nif stepped on.",
+    "pt": "Um balão vermelho\\ncheio de água.\\nEstoura se pisar."
+  },
+  "DecorDesc_BLUE_BALLOON": {
+    "en": "A blue balloon filled\\nwith water. Bursts\\nif stepped on.",
+    "pt": "Um balão azul\\ncheio de água.\\nEstoura se pisar."
+  },
+  "DecorDesc_YELLOW_BALLOON": {
+    "en": "A yellow balloon\\nfilled with water.\\nPops if stepped on.",
+    "pt": "Um balão amarelo\\ncheio de água.\\nEstoura se pisar."
+  },
+  "DecorDesc_RED_TENT": {
+    "en": "A large red tent.\\nYou can hide inside\\nit.",
+    "pt": "Uma barraca grande e\\nvermelha. Dá para se\\nesconder nela."
+  },
+  "DecorDesc_BLUE_TENT": {
+    "en": "A large blue tent.\\nYou can hide inside\\nit.",
+    "pt": "Uma barraca grande e\\nazul. Dá para se\\nesconder nela."
+  },
+  "DecorDesc_SOLID_BOARD": {
+    "en": "Place over a hole to\\ncross to the other\\nside.",
+    "pt": "Ponha em cima de um\\nburaco para passar\\npara o outro lado."
+  },
+  "DecorDesc_SLIDE": {
+    "en": "Use to slide down\\nfrom the platform.",
+    "pt": "Serve para descer\\nda plataforma\\nescorregando."
+  },
+  "DecorDesc_FENCE_LENGTH": {
+    "en": "A small fence that\\nblocks passage.",
+    "pt": "Uma cerquinha que\\nfecha a passagem."
+  },
+  "DecorDesc_FENCE_WIDTH": {
+    "en": "A small fence that\\nblocks passage.",
+    "pt": "Uma cerquinha que\\nfecha a passagem."
+  },
+  "DecorDesc_TIRE": {
+    "en": "An old large tire.\\nDecorations can be\\nplaced on top.",
+    "pt": "Um pneu velho e\\ngrande. Dá para pôr\\nenfeites em cima."
+  },
+  "DecorDesc_STAND": {
+    "en": "A large pedestal\\nwith steps.",
+    "pt": "Um pedestal grande\\ncom degraus."
+  },
+  "DecorDesc_MUD_BALL": {
+    "en": "A large ball of mud.\\nCrumbles if stepped\\non.",
+    "pt": "Uma bola grande de\\nlama. Desmancha se\\npisar."
+  },
+  "DecorDesc_BREAKABLE_DOOR": {
+    "en": "A weird door that\\npeople can walk\\nright through.",
+    "pt": "Uma porta estranha\\nque dá para\\natravessar."
+  },
+  "DecorDesc_SAND_ORNAMENT": {
+    "en": "An ornament made\\nof sand. Crumbles if\\ntouched.",
+    "pt": "Um enfeite de areia.\\nDesmancha se tocar."
+  },
+  "DecorDesc_SILVER_SHIELD": {
+    "en": "Awarded for 50\\nstraight wins at\\nthe BATTLE TOWER.",
+    "pt": "Prêmio por 50\\nvitórias seguidas na\\nBattle Tower."
+  },
+  "DecorDesc_GOLD_SHIELD": {
+    "en": "Awarded for 100\\nstraight wins at\\nthe BATTLE TOWER.",
+    "pt": "Prêmio por 100\\nvitórias seguidas na\\nBattle Tower."
+  },
+  "DecorDesc_GLASS_ORNAMENT": {
+    "en": "A glass replica of\\na famous sculpture\\nat the ART MUSEUM.",
+    "pt": "Cópia em vidro de\\numa escultura famosa\\ndo museu de arte."
+  },
+  "DecorDesc_TV": {
+    "en": "A small, gray-\\ncolored toy TV.",
+    "pt": "Uma TV de brinquedo\\npequena e cinza."
+  },
+  "DecorDesc_ROUND_TV": {
+    "en": "A toy TV modeled\\nin the image of a\\nSEEDOT.",
+    "pt": "Uma TV de brinquedo\\nem forma de Seedot."
+  },
+  "DecorDesc_CUTE_TV": {
+    "en": "A toy TV modeled\\nin the image of a\\nSKITTY.",
+    "pt": "Uma TV de brinquedo\\nem forma de Skitty."
+  },
+  "DecorDesc_GLITTER_MAT": {
+    "en": "An odd mat that\\nglitters if stepped\\non.",
+    "pt": "Um tapete curioso\\nque brilha quando\\npisam nele."
+  },
+  "DecorDesc_JUMP_MAT": {
+    "en": "A trick mat that\\njumps when it is\\nstepped on.",
+    "pt": "Um tapete de truque\\nque pula quando\\npisam nele."
+  },
+  "DecorDesc_SPIN_MAT": {
+    "en": "A trick mat that\\nspins around when\\nstepped on.",
+    "pt": "Um tapete de truque\\nque gira quando\\npisam nele."
+  },
+  "DecorDesc_C_LOW_NOTE_MAT": {
+    "en": "A mat that plays\\na low C note when\\nstepped on.",
+    "pt": "Um tapete que toca\\num dó grave quando\\npisam nele."
+  },
+  "DecorDesc_D_NOTE_MAT": {
+    "en": "A mat that plays\\na D note when\\nstepped on.",
+    "pt": "Um tapete que toca\\num ré quando\\npisam nele."
+  },
+  "DecorDesc_E_NOTE_MAT": {
+    "en": "A mat that plays\\nan E note when\\nstepped on.",
+    "pt": "Um tapete que toca\\num mi quando\\npisam nele."
+  },
+  "DecorDesc_F_NOTE_MAT": {
+    "en": "A mat that plays\\nan F note when\\nstepped on.",
+    "pt": "Um tapete que toca\\num fá quando\\npisam nele."
+  },
+  "DecorDesc_G_NOTE_MAT": {
+    "en": "A mat that plays\\na G note when\\nstepped on.",
+    "pt": "Um tapete que toca\\num sol quando\\npisam nele."
+  },
+  "DecorDesc_A_NOTE_MAT": {
+    "en": "A mat that plays\\nan A note when\\nstepped on.",
+    "pt": "Um tapete que toca\\num lá quando\\npisam nele."
+  },
+  "DecorDesc_B_NOTE_MAT": {
+    "en": "A mat that plays\\na B note when\\nstepped on.",
+    "pt": "Um tapete que toca\\num si quando\\npisam nele."
+  },
+  "DecorDesc_C_HIGH_NOTE_MAT": {
+    "en": "A mat that plays\\na high C note when\\nstepped on.",
+    "pt": "Um tapete que toca\\num dó agudo quando\\npisam nele."
+  },
+  "DecorDesc_SURF_MAT": {
+    "en": "A mat designed with\\na SURF image.\\nPut items on top.",
+    "pt": "Um tapete com a figura\\ndo Surf. Ponha\\ncoisas em cima."
+  },
+  "DecorDesc_THUNDER_MAT": {
+    "en": "A mat designed with\\na THUNDER image.\\nPut items on top.",
+    "pt": "Um tapete com a figura\\ndo Thunder. Ponha\\ncoisas em cima."
+  },
+  "DecorDesc_FIRE_BLAST_MAT": {
+    "en": "A mat designed with\\na FIRE BLAST image.\\nPut items on top.",
+    "pt": "Um tapete com a figura\\ndo Fire Blast. Ponha\\ncoisas em cima."
+  },
+  "DecorDesc_POWDER_SNOW_MAT": {
+    "en": "A mat with a POWDER\\nSNOW image design.\\nPut items on top.",
+    "pt": "Um tapete com a figura\\ndo Powder Snow. Ponha\\ncoisas em cima."
+  },
+  "DecorDesc_ATTRACT_MAT": {
+    "en": "A mat designed with\\nan ATTRACT image.\\nPut items on top.",
+    "pt": "Um tapete com a figura\\ndo Attract. Ponha\\ncoisas em cima."
+  },
+  "DecorDesc_FISSURE_MAT": {
+    "en": "A mat designed with\\na FISSURE image.\\nPut items on top.",
+    "pt": "Um tapete com a figura\\ndo Fissure. Ponha\\ncoisas em cima."
+  },
+  "DecorDesc_SPIKES_MAT": {
+    "en": "A mat designed with\\na SPIKES image.\\nPut items on top.",
+    "pt": "Um tapete com a figura\\ndo Spikes. Ponha\\ncoisas em cima."
+  },
+  "DecorDesc_BALL_POSTER": {
+    "en": "A small poster\\nprinted with POKé\\nBALLS.",
+    "pt": "Um pôster pequeno com\\nPoké Balls."
+  },
+  "DecorDesc_GREEN_POSTER": {
+    "en": "A small poster with\\na TREECKO print.",
+    "pt": "Um pôster pequeno com\\num Treecko."
+  },
+  "DecorDesc_RED_POSTER": {
+    "en": "A small poster with\\na TORCHIC print.",
+    "pt": "Um pôster pequeno com\\num Torchic."
+  },
+  "DecorDesc_BLUE_POSTER": {
+    "en": "A small poster with\\na MUDKIP print.",
+    "pt": "Um pôster pequeno com\\num Mudkip."
+  },
+  "DecorDesc_CUTE_POSTER": {
+    "en": "A small poster with\\nan AZURILL print.",
+    "pt": "Um pôster pequeno com\\num Azurill."
+  },
+  "DecorDesc_PIKA_POSTER": {
+    "en": "A large poster with\\na PIKACHU and\\nPICHU print.",
+    "pt": "Um pôster grande com\\num Pikachu e um Pichu."
+  },
+  "DecorDesc_LONG_POSTER": {
+    "en": "A large poster with\\na SEVIPER print.",
+    "pt": "Um pôster grande com\\num Seviper."
+  },
+  "DecorDesc_SEA_POSTER": {
+    "en": "A large poster with\\na RELICANTH print.",
+    "pt": "Um pôster grande com\\num Relicanth."
+  },
+  "DecorDesc_SKY_POSTER": {
+    "en": "A large poster with\\na WINGULL print.",
+    "pt": "Um pôster grande com\\num Wingull."
+  },
+  "DecorDesc_KISS_POSTER": {
+    "en": "A large poster with\\na SMOOCHUM print.",
+    "pt": "Um pôster grande com\\num Smoochum."
+  },
+  "DecorDesc_PICHU_DOLL": {
+    "en": "A PICHU doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Boneco de Pichu.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_PIKACHU_DOLL": {
+    "en": "A PIKACHU doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Boneco de Pikachu.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_MARILL_DOLL": {
+    "en": "A MARILL doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Boneco de Marill.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_TOGEPI_DOLL": {
+    "en": "A TOGEPI doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Boneco de Togepi.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_CYNDAQUIL_DOLL": {
+    "en": "A CYNDAQUIL doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Boneco de Cyndaquil.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_CHIKORITA_DOLL": {
+    "en": "A CHIKORITA doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Boneco de Chikorita.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_TOTODILE_DOLL": {
+    "en": "A TOTODILE doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Boneco de Totodile.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_JIGGLYPUFF_DOLL": {
+    "en": "A JIGGLYPUFF doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Boneco de Jigglypuff.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_MEOWTH_DOLL": {
+    "en": "A MEOWTH doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Boneco de Meowth.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_CLEFAIRY_DOLL": {
+    "en": "A CLEFAIRY doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Boneco de Clefairy.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_DITTO_DOLL": {
+    "en": "A DITTO doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Boneco de Ditto.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_SMOOCHUM_DOLL": {
+    "en": "A SMOOCHUM doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Boneco de Smoochum.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_TREECKO_DOLL": {
+    "en": "A TREECKO doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Boneco de Treecko.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_TORCHIC_DOLL": {
+    "en": "A TORCHIC doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Boneco de Torchic.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_MUDKIP_DOLL": {
+    "en": "A MUDKIP doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Boneco de Mudkip.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_DUSKULL_DOLL": {
+    "en": "A DUSKULL doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Boneco de Duskull.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_WYNAUT_DOLL": {
+    "en": "A WYNAUT doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Boneco de Wynaut.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_BALTOY_DOLL": {
+    "en": "A BALTOY doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Boneco de Baltoy.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_KECLEON_DOLL": {
+    "en": "A KECLEON doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Boneco de Kecleon.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_AZURILL_DOLL": {
+    "en": "An AZURILL doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Boneco de Azurill.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_SKITTY_DOLL": {
+    "en": "A SKITTY doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Boneco de Skitty.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_SWABLU_DOLL": {
+    "en": "A SWABLU doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Boneco de Swablu.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_GULPIN_DOLL": {
+    "en": "A GULPIN doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Boneco de Gulpin.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_LOTAD_DOLL": {
+    "en": "A LOTAD doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Boneco de Lotad.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_SEEDOT_DOLL": {
+    "en": "A SEEDOT doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Boneco de Seedot.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_PIKA_CUSHION": {
+    "en": "A PIKACHU cushion.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Almofada de Pikachu.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_ROUND_CUSHION": {
+    "en": "A MARILL cushion.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Almofada de Marill.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_KISS_CUSHION": {
+    "en": "A SMOOCHUM\\ncushion. Place it on\\na mat or a desk.",
+    "pt": "Almofada de Smoochum.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_ZIGZAG_CUSHION": {
+    "en": "A ZIGZAGOON\\ncushion. Place it on\\na mat or a desk.",
+    "pt": "Almofada de Zigzagoon.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_SPIN_CUSHION": {
+    "en": "A SPINDA cushion.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Almofada de Spinda.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_DIAMOND_CUSHION": {
+    "en": "A SABLEYE cushion.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Almofada de Sableye.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_BALL_CUSHION": {
+    "en": "A BALL cushion.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Almofada de bola.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_GRASS_CUSHION": {
+    "en": "A grass-mark\\ncushion. Place it on\\na mat or a desk.",
+    "pt": "Almofada de planta.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_FIRE_CUSHION": {
+    "en": "A fire-mark\\ncushion. Place it on\\na mat or a desk.",
+    "pt": "Almofada de fogo.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_WATER_CUSHION": {
+    "en": "A water-mark\\ncushion. Place it on\\na mat or a desk.",
+    "pt": "Almofada de água.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_SNORLAX_DOLL": {
+    "en": "A large doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Um boneco grande.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_RHYDON_DOLL": {
+    "en": "A large doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Um boneco grande.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_LAPRAS_DOLL": {
+    "en": "A large doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Um boneco grande.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_VENUSAUR_DOLL": {
+    "en": "A large doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Um boneco grande.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_CHARIZARD_DOLL": {
+    "en": "A large doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Um boneco grande.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_BLASTOISE_DOLL": {
+    "en": "A large doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Um boneco grande.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_WAILMER_DOLL": {
+    "en": "A large doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Um boneco grande.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_REGIROCK_DOLL": {
+    "en": "A large doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Um boneco grande.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_REGICE_DOLL": {
+    "en": "A large doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Um boneco grande.\\nPonha num tapete\\nou numa mesa."
+  },
+  "DecorDesc_REGISTEEL_DOLL": {
+    "en": "A large doll.\\nPlace it on a mat\\nor a desk.",
+    "pt": "Um boneco grande.\\nPonha num tapete\\nou numa mesa."
+  },
+  "gText_PutOutSelectedDecorItem": {
+    "en": "Put out the selected decoration item.",
+    "pt": "Coloca a decoração escolhida."
+  },
+  "gText_StoreChosenDecorInPC": {
+    "en": "Store the chosen decoration in the PC.",
+    "pt": "Guarda no PC a decoração escolhida."
+  },
+  "gText_ThrowAwayUnwantedDecors": {
+    "en": "Throw away unwanted decorations.",
+    "pt": "Joga fora as decorações que você não\\nquer."
+  },
+  "gText_GoBackPrevMenu": {
+    "en": "Go back to the\\nprevious menu.",
+    "pt": "Volta para o\\nmenu anterior."
+  },
+  "gText_NoDecorations": {
+    "en": "There are no decorations.",
+    "pt": "Não há decorações."
+  },
+  "gText_NoDecorationsInUse": {
+    "en": "There are no decorations in use.",
+    "pt": "Não há decorações em uso."
+  },
+  "gText_PlaceItHere": {
+    "en": "Place it here?",
+    "pt": "Colocar aqui?"
+  },
+  "gText_CantBePlacedHere": {
+    "en": "It can't be placed here.",
+    "pt": "Não dá para colocar aqui."
+  },
+  "gText_CancelDecorating": {
+    "en": "Cancel decorating?",
+    "pt": "Parar de decorar?"
+  },
+  "gText_InUseAlready": {
+    "en": "This is in use already.",
+    "pt": "Esta já está em uso."
+  },
+  "gText_NoMoreDecorations": {
+    "en": "No more decorations can be placed.\\nThe most that can be placed are {STR_VAR_1}.",
+    "pt": "Não dá para colocar mais decorações.\\nO máximo é {STR_VAR_1}."
+  },
+  "gText_CantPlaceInRoom": {
+    "en": "This decoration can't be placed in\\nyour own room.",
+    "pt": "Esta decoração não pode ser colocada\\nno seu quarto."
+  },
+  "gText_CantThrowAwayInUse": {
+    "en": "This decoration is in use.\\nIt can't be thrown away.",
+    "pt": "Esta decoração está em uso.\\nNão dá para jogar fora."
+  },
+  "gText_DecorationWillBeDiscarded": {
+    "en": "This {STR_VAR_1} will be discarded.\\nIs that okay?",
+    "pt": "{STR_VAR_1} vai para o lixo.\\nTudo bem?"
+  },
+  "gText_DecorationThrownAway": {
+    "en": "The decoration item was thrown away.",
+    "pt": "A decoração foi jogada fora."
+  },
+  "gText_StopPuttingAwayDecorations": {
+    "en": "Stop putting away decorations?",
+    "pt": "Parar de guardar decorações?"
+  },
+  "gText_NoDecorationHere": {
+    "en": "There is no decoration item here.",
+    "pt": "Não há nenhuma decoração aqui."
+  },
+  "gText_ReturnDecorationToPC": {
+    "en": "Return this decoration to the PC?",
+    "pt": "Devolver esta decoração ao PC?"
+  },
+  "gText_DecorationReturnedToPC": {
+    "en": "The decoration was returned to the PC.",
+    "pt": "A decoração voltou para o PC."
+  }
+}

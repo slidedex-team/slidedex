@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { DEFAULT_REGION, type RegionId } from "../../domain/games.js";
 import { paths } from "../../shared/paths.js";
+import { addSecretBases } from "./emerald/secretBaseData.js";
 import { HOENN_LABELS } from "./hoennLabels.js";
 
 /** Dados extraídos do pokefirered (Kanto) e do pokeemerald (Hoenn) por tools/scraper/overworld (npm run assets). */
@@ -212,7 +213,7 @@ export function loadWorld(region: RegionId = DEFAULT_REGION): World {
   if (region === "kanto") {
     Object.assign(scripts.scripts, OAKS_PC_SCRIPTS);
     Object.assign(texts, OAKS_PC_TEXTS, RATING_TEXTS);
-  }
+  } else addSecretBases(maps, texts, translated);
   const world: World = { region, maps, scenery: manifest.scenery ?? {}, graphics: manifest.graphics, behaviors: manifest.behaviors, healLocations: manifest.healLocations ?? [], tileAnims: manifest.tileAnims ?? { atlas: "", columns: 1, anims: [], variants: [] }, scripts, texts };
   cached.set(region, world);
   return world;
@@ -244,14 +245,15 @@ export function cellAt(map: WorldMap, x: number, y: number): number | undefined 
 }
 
 /** Bloco trocado por setmetatile neste mapa: posição "x,y" -> metatile e colisão. */
-export type TileOverrides = Record<string, { metatile: string; collision: number }>;
+export type TileOverrides = Record<string, { metatile: string; collision: number; /** MapGridSetMetatileEntryAt: a altura do bloco (as decorações das Secret Bases). */ elevation?: number }>;
 
 /** O bloco como está agora: o do mapa ou o que um script colocou (setmetatile) com a colisão pedida. */
 export function liveCell(map: WorldMap, tiles: TileOverrides | undefined, x: number, y: number): number | undefined {
   const override = tiles?.[x + "," + y];
   const swapped = override ? map.metatiles?.[override.metatile] : undefined;
   if (!override || !swapped) return cellAt(map, x, y);
-  return (swapped.cell & ~(0x3 << 12)) | ((override.collision & 0x3) << 12);
+  const cell = (swapped.cell & ~(0x3 << 12)) | ((override.collision & 0x3) << 12);
+  return override.elevation === undefined ? cell : (cell & ~(0xf << 14)) | (override.elevation << 14);
 }
 
 /** Nomes dos lugares como aparecem na tela (lugares ficam em inglês, como no glossário). */

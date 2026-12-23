@@ -1,6 +1,7 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, ModalBuilder, TextInputBuilder, TextInputStyle } from "discord.js";
 import type { Container } from "../../core/container.js";
 import { customId } from "../../core/interactions/types.js";
+import { gameOf } from "../../db/saves.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
 import { renderMailScreen, type MailScreen } from "../mail-render/index.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
@@ -74,7 +75,7 @@ export async function heldMailCard(container: Container, owned: OwnedPokemon, st
   const name = pokemonName(container, owned.data);
   const paper = container.gameData.item(item)?.displayName ?? item;
   const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text("### " + container.emojis.item(item, "✉️") + " Carta de " + name));
-  const image = await mailImage(container, mailScreen(container, item, gender, mail));
+  const image = await mailImage(container, { ...mailScreen(container, item, gender, mail), versionGroup: gameOf(userId) });
   if (image) card.addMediaGalleryComponents(gallery({ url: image.url, description: paper }));
   card.addTextDisplayComponents(text(mail ? name + " está segurando uma **" + paper + "** escrita por **" + mail.author + "**." : name + " está segurando uma **" + paper + "** sem mensagem."));
   if (notice) card.addTextDisplayComponents(text(notice));
@@ -94,7 +95,7 @@ export async function heldMailCard(container: Container, owned: OwnedPokemon, st
 export async function paperCard(container: Container, userId: string, item: string, gender: "male" | "female"): Promise<V2Payload> {
   const paper = container.gameData.item(item)?.displayName ?? item;
   const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text("### " + container.emojis.item(item, "✉️") + " " + paper));
-  const image = await mailImage(container, mailScreen(container, item, gender));
+  const image = await mailImage(container, { ...mailScreen(container, item, gender), versionGroup: gameOf(userId) });
   if (image) card.addMediaGalleryComponents(gallery({ url: image.url, description: paper }));
   card.addTextDisplayComponents(text("-# Dê a carta a um Pokémon para escrever a mensagem (9 palavras)."));
   card.addActionRowComponents(row(new ButtonBuilder().setCustomId(customId("bag", userId, container.gameData.item(item)?.pocket ?? "items", item)).setLabel("Mochila").setStyle(ButtonStyle.Secondary).setEmoji("🎒")));

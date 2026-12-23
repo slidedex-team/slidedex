@@ -137,7 +137,7 @@ function parseCondition(value: unknown): Condition {
       status: STATUSES.has(mon?.status as string) ? (mon!.status as Condition["party"][number]["status"]) : null,
       ...(mon?.egg !== undefined ? { egg: n(mon.egg, 3) as 0 | 1 | 2 | 3 } : {}),
     })),
-    ...(c.safari ? { safari: { balls: n(c.safari.balls, 99), steps: n(c.safari.steps, 9999) } } : {}),
+    ...(c.safari ? { safari: { balls: n(c.safari.balls, 99), steps: n(c.safari.steps, 9999), ...(c.safari.left !== undefined ? { left: n(c.safari.left, 9999) } : {}) } } : {}),
     ...(typeof c.surf === "string" ? { surf: s(c.surf, 20) } : {}),
     daycare: (Array.isArray(c.daycare) ? c.daycare : []).slice(0, 3).map((mon) => ({ place: mon?.place === "four-island" ? ("four-island" as const) : ("route5" as const), species: n(mon?.species, 500), name: s(mon?.name, 20), level: n(mon?.level, 100), steps: n(mon?.steps, 1e9) })),
     ...(c.eggWaiting ? { eggWaiting: true } : {}),

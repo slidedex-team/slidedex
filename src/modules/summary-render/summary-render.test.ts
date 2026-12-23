@@ -164,6 +164,15 @@ test("Emerald: status pinta a faixa STATUS; sem status ela vira o tile 1", async
   assert.notEqual(region(healthy, 0, 144, 80, 16), region(burned, 0, 144, 80, 16));
 });
 
+test("Emerald: o número é o de Hoenn sem a National Dex, e quem não está nela fica sem número (SpeciesToPokedexNum)", async () => {
+  const number = async (dexNumber?: number | null) => region(await composeSummaryScreen({ versionGroup: "emerald", page: "info", mon: { ...bulbasaur, ...(dexNumber === undefined ? {} : { dexNumber }) } }), 8, 16, 32, 16);
+  const [national, same, hoenn, none] = [await number(), await number(bulbasaur.species), await number(203), await number(null)];
+  assert.equal(national, same);
+  assert.notEqual(national, hoenn);
+  assert.notEqual(none, hoenn);
+  assert.notEqual(none, national);
+});
+
 test("resumo em português: rótulos do fundo e ícones de tipo redesenhados, naturezas com nome oficial", async () => {
   const { NATURES, NATURE_NAMES } = await import("../../domain/stats.js");
   assert.ok(NATURES.every((nature) => NATURE_NAMES[nature]), "todas as 25 naturezas têm nome em português");

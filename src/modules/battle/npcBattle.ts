@@ -2,9 +2,10 @@ import { expMultiplier } from "../events/service.js";
 import type { Container } from "../../core/container.js";
 import { atomic } from "../../db/atomic.js";
 import type { BattleRow } from "../../db/schema.js";
-import { BattleError, NpcBattle, type TrainerBattleView, type TrainerTurnResult } from "../../domain/battle/index.js";
+import { BattleError, NpcBattle, type TrainerBattleView, type TrainerTurnResult, type TrainerView } from "../../domain/battle/index.js";
+import { MULTI_PARTY_SIZE } from "../../domain/battle/state.js";
 import { adjustFriendship, isLeagueTrainerClass } from "../../domain/battle/friendship.js";
-import type { BattleEnvironment, BattleView, BattlerId, BattlerView, FieldEvent } from "../../domain/battle/types.js";
+import type { BattleField, BattleView, BattlerId, BattlerView, FieldEvent } from "../../domain/battle/types.js";
 import type { SpriteVersionGroup } from "../../domain/games.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import { cryptoRng, lcgRng } from "../../domain/pokemon/rng.js";
@@ -47,6 +48,25 @@ export interface NpcMeta {
   early?: boolean;
   /** BATTLE_TYPE_TRAINER_TOWER: sem dinheiro nem Centro Pokémon; as falas de vitória e derrota de cada treinador. */
   tower?: { playerWon: string[]; playerLost: string[] };
+  /** gTrainerBattleOpponent_B (Emerald, BATTLE_TYPE_TWO_OPPONENTS). */
+  trainer2?: { id: string; name: string; pic: string | null };
+  /** gPartnerTrainerId (Emerald): o nome e o treinador de costas. */
+  partner?: { name: string; back: string };
+}
+
+/** "Líder Magma Maxie e Admin. Magma Tabitha" */
+export function foeTitle(meta: Pick<NpcMeta, "name" | "trainer2">): string {
+  return meta.trainer2 ? meta.name + " e " + meta.trainer2.name : meta.name;
+}
+
+/** "X quer batalhar!" / "X e Y querem batalhar!" (Gêmeas "Eli & Anne" são duas no nome). */
+export function challengeText(meta: Pick<NpcMeta, "name" | "trainer2">): string {
+  return foeTitle(meta) + (meta.trainer2 || meta.name.includes("&") ? " querem batalhar!" : " quer batalhar!");
+}
+
+/** Fotos de frente dos treinadores do oponente. */
+export function foeFronts(meta: Pick<NpcMeta, "pic" | "trainer2">): { pic: string }[] {
+  return [meta.pic, meta.trainer2?.pic].filter((pic): pic is string => Boolean(pic)).map((pic) => ({ pic }));
 }
 
 const META_KEY = "slidedex";
@@ -211,6 +231,15 @@ function placeholder(side: BattlerId): BattlerView {
   };
 }
 
+/** Espaço da barra de Poké Balls (null = vazio). */
+type PartyBall = { hp: number; status: BattleView["player"]["status"] } | null;
+
+/** Quando dois treinadores dividem o lado, cada um ocupa três espaços (gPlayerParty/gEnemyParty). */
+function sideBalls(trainers: readonly TrainerView[], ball: (member: TrainerView["party"][number]) => PartyBall): PartyBall[] {
+  if (trainers.length < 2) return trainers.flatMap((trainer) => trainer.party.map(ball));
+  return trainers.flatMap((trainer) => Array.from({ length: MULTI_PARTY_SIZE }, (_, i) => (trainer.party[i] ? ball(trainer.party[i]) : null)));
+}
+
 export interface NpcCardInfo {
   meta: NpcMeta;
   /** Pergunta "vai trocar?" (awaiting shift). */
@@ -219,8 +248,8 @@ export interface NpcCardInfo {
   playerAbsent: boolean;
   victory: boolean | null;
   /** Bolas das duas equipes (abertura). */
-  playerBalls: { hp: number; status: BattleView["player"]["status"] }[];
-  foeBalls: { hp: number; status: BattleView["player"]["status"] }[];
+  playerBalls: PartyBall[];
+  foeBalls: PartyBall[];
   /** Batalha dupla: a visão do motor e a posição do jogador que está escolhendo (view.player é o Pokémon dela). */
   double: NpcDoubleInfo | null;
 }
@@ -242,7 +271,7 @@ export function npcBattleView(battle: NpcBattle, state: string): { view: BattleV
   const tv = battle.view();
   const meta = npcMeta(state);
   const me = tv.trainers.find((trainer) => trainer.side === "player")!;
-  const foe = tv.trainers.find((trainer) => trainer.side === "foe")!;
+  const partner = tv.trainers.find((trainer) => trainer.id === tv.npc?.partner);
   const party = me.party.map((member) => ({
     partyIndex: member.partyIndex,
     species: member.species ?? 0,
@@ -254,7 +283,9 @@ export function npcBattleView(battle: NpcBattle, state: string): { view: BattleV
     active: member.active,
     fainted: member.fainted,
   }));
-  const acting = tv.format === "double" ? actingPosition(tv, me.id) : null;
+  const learning = tv.npc?.pendingMove;
+  const learner = learning && learning.partyIndex >= MULTI_PARTY_SIZE ? partner?.party[learning.partyIndex - MULTI_PARTY_SIZE]?.name : undefined;
+  const acting = tv.format !== "single" ? actingPosition(tv, me.id) : null;
   const shown = acting ?? "player";
   const player = tv.positions[shown] ? ({ ...tv.positions[shown], side: "player" } as BattlerView) : placeholder("player");
   const foeView = tv.positions.foe ? ({ ...tv.positions.foe, side: "foe" } as BattlerView) : placeholder("foe");
@@ -266,7 +297,7 @@ export function npcBattleView(battle: NpcBattle, state: string): { view: BattleV
     weather: tv.weather,
     bag: me.bag ?? {},
     awaiting: tv.awaiting === "shift" ? "switch" : (tv.awaiting as BattleView["awaiting"]),
-    ...(tv.npc?.pendingMove ? { pendingMoveLearn: tv.npc.pendingMove } : {}),
+    ...(learning ? { pendingMoveLearn: { ...learning, ...(learner ? { name: learner } : {}) } } : {}),
   };
   return {
     view,
@@ -276,18 +307,22 @@ export function npcBattleView(battle: NpcBattle, state: string): { view: BattleV
       foeAbsent: !tv.positions.foe || tv.positions.foe.hp <= 0,
       playerAbsent: !tv.positions.player || tv.positions.player.hp <= 0,
       victory: tv.npc?.result ? tv.npc.result.victory : null,
-      playerBalls: me.party.map((member) => ({ hp: member.hp ?? 0, status: member.status })),
-      foeBalls: foe.party.map((member) => ({ hp: member.fainted ? 0 : 1, status: member.status })),
+      playerBalls: sideBalls(tv.trainers.filter((trainer) => trainer.side === "player"), (member) => ({ hp: member.hp ?? 0, status: member.status })),
+      foeBalls: sideBalls(tv.trainers.filter((trainer) => trainer.side === "foe"), (member) => ({ hp: member.fainted ? 0 : 1, status: member.status })),
       double:
-        tv.format === "double"
+        tv.format !== "single"
           ? { view: tv, acting, canUndo: acting === "player2" && tv.awaiting === "action" && (JSON.parse(state) as { choices?: Record<string, unknown> }).choices?.player !== undefined }
           : null,
     },
   };
 }
 
-export function npcTextContext(view: TrainerBattleView, meta: NpcMeta): TextContext {
+/** opening: os eventos são os da abertura (sText_InGamePartnerSentOutZGoN diz o nome do parceiro; depois, só "Vai! X!"). */
+export function npcTextContext(view: TrainerBattleView, meta: NpcMeta, opening = false): TextContext {
   const me = view.trainers.find((trainer) => trainer.side === "player");
+  const partner = view.trainers.find((trainer) => trainer.id === view.npc?.partner);
+  const partyNames = (me?.party ?? []).map((member) => member.name ?? "");
+  if (partner) for (const member of partner.party) partyNames[MULTI_PARTY_SIZE + member.partyIndex] = member.name ?? "";
   const names: Partial<Record<BattlerId, string>> = {};
   const suffix: Partial<Record<BattlerId, string>> = { foe: " inimigo", foe2: " inimigo" };
   for (const position of ["player", "player2", "foe", "foe2"] as const) {
@@ -297,17 +332,27 @@ export function npcTextContext(view: TrainerBattleView, meta: NpcMeta): TextCont
   return {
     playerName: names.player ?? "",
     foeName: names.foe ?? "",
-    partyNames: (me?.party ?? []).map((member) => member.name ?? ""),
-    field: { names, trainers: { foe: meta.name, foe2: meta.name }, trainerNames: {}, suffix },
+    partyNames,
+    field: {
+      names,
+      trainers: { foe: meta.name, foe2: meta.trainer2?.name ?? meta.name, ...(opening && meta.partner ? { player2: meta.partner.name } : {}) },
+      ...(meta.trainer2 ? { foeSpeaker: meta.name } : {}),
+      trainerNames: {},
+      suffix,
+    },
     species: viewSpecies(view),
     trainerEmojis: npcTrainerEmojis(meta),
   };
 }
 
 /** O emoji do treinador (o sprite dele no mapa) pelo nome, para o registro e os textos da batalha. */
-export function npcTrainerEmojis(meta: Pick<NpcMeta, "name" | "pic">): Record<string, string> {
-  const emoji = trainerEmojiName(meta.pic);
-  return emoji ? { [meta.name]: emoji } : {};
+export function npcTrainerEmojis(meta: Pick<NpcMeta, "name" | "pic" | "trainer2">): Record<string, string> {
+  const emojis: Record<string, string> = {};
+  for (const trainer of [meta, meta.trainer2]) {
+    const emoji = trainer && trainerEmojiName(trainer.pic);
+    if (emoji) emojis[trainer.name] = emoji;
+  }
+  return emojis;
 }
 
 export type NpcCommand =
@@ -321,17 +366,58 @@ export type NpcCommand =
   | { kind: "learn"; slot: number | null }
   | { kind: "forfeit" };
 
-/** Começa a batalha contra um treinador do jogo. */
+/** Parceiro do jogo (BATTLE_TYPE_INGAME_PARTNER). */
+export interface NpcPartner {
+  id: string;
+  name: string;
+  /** Treinador de costas (assets/battle/emerald/trainers). */
+  back: string;
+  party: PokemonInstance[];
+}
+
+/** STEVEN_OTID (battle_tower.c:2957) */
+const STEVEN_OT_ID = 61226;
+
+/** sStevenMons (battle_tower.c:772). EVs na ordem HP, Ataque, Defesa, Velocidade, Ataque Especial, Defesa Especial. */
+const STEVEN_MONS = [
+  { species: 375, level: 42, evs: [0, 252, 252, 0, 6, 0], moves: ["light-screen", "psychic", "reflect", "metal-claw"] },
+  { species: 227, level: 43, evs: [252, 0, 0, 0, 6, 252], moves: ["toxic", "aerial-ace", "protect", "steel-wing"] },
+  { species: 306, level: 44, evs: [0, 252, 0, 0, 252, 6], moves: ["thunder", "protect", "solar-beam", "dragon-claw"] },
+] as const;
+
+/**
+ * FillPartnerParty(TRAINER_STEVEN_PARTNER): o parceiro do Centro Espacial de Mossdeep. Sem o BUGFIX, a personalidade é o
+ * índice do Pokémon (0, 1 e 2), então as naturezas saem Hardy, Lonely e Brave, e não as da tabela.
+ */
+export function stevenPartner(container: Container): NpcPartner {
+  const party = STEVEN_MONS.map((entry, index) =>
+    towerPokemon(
+      container,
+      { species: entry.species, heldItem: null, moves: [...entry.moves], evs: [...entry.evs], ivs: [31, 31, 31, 31, 31, 31], abilityNum: index & 1, personality: index, otId: STEVEN_OT_ID, nickname: "", friendship: container.gameData.species(entry.species)!.baseFriendship },
+      entry.level,
+      "emerald",
+    ),
+  );
+  return { id: "TRAINER_STEVEN_PARTNER", name: "Steven", back: "steven", party };
+}
+
+/**
+ * Começa a batalha contra um treinador do jogo. No Emerald, trainer2 é o segundo treinador que viu o jogador
+ * (gTrainerBattleOpponent_B) e partner o Steven; com ele, members são os Pokémon escolhidos (até três), na ordem.
+ */
 export async function startNpcBattle(
   container: Container,
-  input: { userId: string; playerName: string; guildId: string; channelId: string; versionGroup: SpriteVersionGroup; trainer: TrainerData; title?: string; early?: boolean; /** gRngValue do jogador: a equipe e a batalha saem dele */ seed?: number; /** OPTION: "set" não pergunta se quer trocar */ battleStyle?: "shift" | "set"; /** de onde a batalha começou: o terreno (efeitos) e o fundo do mapa */ field?: { environment: BattleEnvironment; background: string }; /** GetCurrentRegionMapSectionId: o lugar da batalha (amizade) */ location?: string },
+  input: { trainer2?: TrainerData; partner?: NpcPartner; members?: number[]; userId: string; playerName: string; guildId: string; channelId: string; versionGroup: SpriteVersionGroup; trainer: TrainerData; title?: string; early?: boolean; /** gRngValue do jogador: a equipe e a batalha saem dele */ seed?: number; /** OPTION: "set" não pergunta se quer trocar */ battleStyle?: "shift" | "set"; /** de onde a batalha começou: o terreno (efeitos) e o fundo do mapa */ field?: BattleField; /** GetCurrentRegionMapSectionId: o lugar da batalha (amizade) */ location?: string },
 ): Promise<{ error: string } | { row: BattleRow }> {
   const vg = trainerVersionGroup(input.versionGroup);
-  const { trainer } = input;
-  const owned = (await container.game.party(input.userId)).filter((member) => !member.data.isEgg);
+  const { trainer, trainer2, partner } = input;
+  const able = (await container.game.party(input.userId)).filter((member) => !member.data.isEgg);
+  const chosen = input.members?.flatMap((id) => able.find((member) => member.id === id) ?? []) ?? able;
+  const owned = partner ? chosen.slice(0, MULTI_PARTY_SIZE) : chosen;
   if (!owned.length) return { error: "Você não tem Pokémon na equipe." };
+  const double = trainer.doubleBattle || Boolean(trainer2);
   // Os scripts de treinador de dupla (trainerbattle_double) recusam quem só tem um Pokémon em condição de lutar.
-  if (trainer.doubleBattle && owned.filter((member) => (member.data.hp ?? 1) > 0).length < 2) {
+  if (double && !partner && owned.filter((member) => (member.data.hp ?? 1) > 0).length < 2) {
     return { error: "Para uma batalha dupla você precisa de pelo menos 2 Pokémon em condição de lutar." };
   }
   const player = (await container.trainers.find(input.userId))!;
@@ -340,27 +426,39 @@ export async function startNpcBattle(
   const title = input.title ?? (await trainerTitle(vg, trainer));
   const rng = input.seed === undefined ? undefined : lcgRng(input.seed);
   const party = createTrainerParty(container.gameData, trainer, vg, {}, rng ?? cryptoRng);
+  const second = trainer2 && { id: trainer2.id, name: await trainerTitle(vg, trainer2), pic: trainer2.picFile, party: createTrainerParty(container.gameData, trainer2, vg, {}, rng ?? cryptoRng) };
+  // GetTrainerMoneyToGive: contra dois treinadores, a soma dos dois, cada um sem o dobro da dupla
+  const prizeOf = (entry: TrainerData) => prizeMoney(entry, trainerLastMonLevel(entry), vg, { doubleBattle: entry.doubleBattle, twoOpponents: Boolean(trainer2) });
   // GetBattleTerrainOverride: Líder e Campeão têm fundo próprio; o resto usa o do mapa (Ginásio, Elite Four) ou o do chão
   const byClass = backgroundFor(vg, trainer);
-  const background = input.field && byClass !== "leader" && byClass !== "champion" ? input.field.background : byClass;
+  const own = trainer.trainerClass === "TRAINER_CLASS_LEADER" || trainer.trainerClass === "TRAINER_CLASS_CHAMPION";
+  const background = input.field && !own ? input.field.background : byClass;
   const playerParty = owned.map((member) => ({ ...member.data }));
   // BattleIntroGetMonsData (battle_main.c:711-713): FRIENDSHIP_EVENT_LEAGUE_BATTLE para a equipe toda ao começar
   if (isLeagueTrainerClass(trainer.trainerClass)) for (const mon of playerParty) adjustFriendship(container.gameData, mon, "league-battle", input.location);
   const { battle, result } = NpcBattle.create(container.gameData, {
-    format: trainer.doubleBattle ? "double" : "single",
+    format: double ? "double" : "single",
+    ...(second && trainer2 ? { trainer2: { id: second.id, name: second.name, party: second.party, aiFlags: trainer2.aiFlags } } : {}),
+    ...(partner ? { partner: { id: partner.id, name: partner.name, party: partner.party } } : {}),
     player: { id: input.userId, name: input.playerName, party: playerParty, bag, otId: container.game.otId(player), ...(container.campaigns ? { badges: await container.campaigns.badges(input.userId) } : {}) },
     trainer: { id: trainer.id, name: title, party, aiFlags: trainer.aiFlags, items: trainer.items },
     versionGroup: vg,
     environment: input.field?.environment ?? environmentFor(background),
-    prizeMoney: prizeMoney(trainer, trainerLastMonLevel(trainer), vg, { doubleBattle: trainer.doubleBattle }),
+    ...(input.field?.weather ? { weather: input.field.weather } : {}),
+    prizeMoney: prizeOf(trainer) + (trainer2 ? prizeOf(trainer2) : 0),
     ...(input.battleStyle ? { battleStyle: input.battleStyle } : {}),
     ...(rng ? { seed: rng.state } : {}),
     expBonus: expMultiplier(),
     ...(input.location ? { location: input.location } : {}),
   });
-  const meta: NpcMeta = { trainerId: trainer.id, versionGroup: vg, name: title, pic: trainer.picFile, background, startBag: bag, intro: true, playerName: input.playerName, introEvents: result.events as FieldEvent[], ...(input.early ? { early: true } : {}) };
-  const intro = trainerSpeech(cat.text(vg, trainer, "intro"), input.playerName);
-  const log = [...(intro ? ["*“" + highlightNames(container, intro) + "”*"] : []), ...battleLines(container, result.events as FieldEvent[], npcTextContext(result.view, meta))];
+  const meta: NpcMeta = { trainerId: trainer.id, versionGroup: vg, name: title, pic: trainer.picFile, background, startBag: bag, intro: true, playerName: input.playerName, introEvents: result.events as FieldEvent[],
+    ...(second ? { trainer2: { id: second.id, name: second.name, pic: second.pic } } : {}),
+    ...(partner ? { partner: { name: partner.name, back: partner.back } } : {}),
+    ...(input.early ? { early: true } : {}),
+  };
+  // cada um diz a sua ao chegar perto (ShowTrainerIntroSpeech); no Centro Espacial a conversa já foi no script
+  const intros = partner ? [] : [trainer, trainer2].map((entry) => entry && trainerSpeech(cat.text(vg, entry, "intro"), input.playerName));
+  const log = [...intros.flatMap((intro) => (intro ? ["*“" + highlightNames(container, intro) + "”*"] : [])), ...battleLines(container, result.events as FieldEvent[], npcTextContext(result.view, meta, true))];
   const row: BattleRow = {
     userId: input.userId,
     guildId: input.guildId,
@@ -376,10 +474,10 @@ export async function startNpcBattle(
 }
 
 /** CreateBattleTowerMon: espécie, nível, golpes, item, amizade, EVs, IVs, habilidade, personalidade e OT do andar. */
-export function towerPokemon(container: Container, mon: TowerMon, level: number): PokemonInstance {
+export function towerPokemon(container: Container, mon: TowerMon, level: number, versionGroup: SpriteVersionGroup = "firered-leafgreen"): PokemonInstance {
   const species = container.gameData.species(mon.species);
   if (!species) throw new Error("Trainer Tower: espécie #" + mon.species + " não existe nos dados da Gen 3.");
-  const created = withPersonality(createPokemon(container.gameData, { species: mon.species, level, versionGroup: "firered-leafgreen", otId: mon.otId, shiny: "personality" }), species, mon.personality >>> 0);
+  const created = withPersonality(createPokemon(container.gameData, { species: mon.species, level, versionGroup, otId: mon.otId, shiny: "personality" }), species, mon.personality >>> 0);
   const [hp = 0, attack = 0, defense = 0, speed = 0, spAttack = 0, spDefense = 0] = mon.evs;
   const [ivHp = 0, ivAttack = 0, ivDefense = 0, ivSpeed = 0, ivSpAttack = 0, ivSpDefense = 0] = mon.ivs;
   const otId = mon.otId >>> 0;
@@ -553,9 +651,11 @@ export async function npcAction(container: Container, row: BattleRow, command: N
   const defeated = lines.findIndex((line) => line.startsWith("Você derrotou"));
   if (defeated >= 0 && (trainer || meta.tower)) {
     // GetTrainerTowerOpponentLoseText: na dupla, as falas dos dois treinadores
-    const speech = meta.tower ? meta.tower.playerWon.filter(Boolean).join(" ") || null : trainerSpeech(cat.text(meta.versionGroup, trainer!, "defeat"), meta.playerName);
+    const trainer2 = meta.trainer2 && cat.trainer(meta.versionGroup, meta.trainer2.id);
+    // STRINGID_TRAINER1LOSETEXT e, contra dois treinadores, STRINGID_TRAINER2LOSETEXT
+    const speeches = meta.tower ? [meta.tower.playerWon.filter(Boolean).join(" ")] : [trainer, trainer2].map((entry) => entry && trainerSpeech(cat.text(meta.versionGroup, entry, "defeat"), meta.playerName));
     lines.splice(defeated + 1, lines.length - defeated - 1, ...lines.slice(defeated + 1).map((line) => "-# 💰 " + line), ...[]);
-    if (speech) lines.splice(defeated + 1, 0, "*“" + highlightNames(container, speech) + "”*");
+    lines.splice(defeated + 1, 0, ...speeches.flatMap((speech) => (speech ? ["*“" + highlightNames(container, speech) + "”*"] : [])));
   }
   // depois da troca obrigatória, da troca do Shift ou do golpe novo, só o que aconteceu agora (o turno anterior já foi mostrado)
   const log = lines.length ? lines : row.log;

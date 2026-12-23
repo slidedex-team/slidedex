@@ -1,7 +1,8 @@
 import type { ApplicationCommandOptionChoiceData, Guild } from "discord.js";
 import type { Container } from "../core/container.js";
 import { matchChoices } from "../core/slash/options.js";
-import { dexLimit, hasPokedex, pokedexFlags } from "../modules/pokedex/dex.js";
+import { gameOf } from "../db/saves.js";
+import { hasPokedex, inDex, pokedexFlags, shownNumber } from "../modules/pokedex/dex.js";
 import { pokemonName } from "../modules/pokemon/presentPokemon.js";
 import { places } from "../modules/moderation/places.js";
 import { guildNames } from "./trainer/ranking.js";
@@ -28,9 +29,10 @@ export async function bagChoices(container: Container, userId: string, typed: st
 export async function seenSpeciesChoices(container: Container, userId: string, typed: string): Promise<Choice[]> {
   if (!(await container.trainers.find(userId)) || !(await hasPokedex(container, userId))) return [];
   const flags = await pokedexFlags(container, userId);
-  const limit = dexLimit(flags);
-  const seen = container.gameData.allSpecies.filter((species) => species.dex <= limit && flags.seen.has(species.dex));
-  return matchChoices(seen, typed, (species) => [String(species.dex), species.displayName, species.name]).map((species) => ({ name: "#" + String(species.dex).padStart(3, "0") + " " + species.displayName, value: String(species.dex) }));
+  const game = gameOf(userId);
+  const seen = container.gameData.allSpecies.filter((species) => inDex(flags, species, game) && flags.seen.has(species.dex));
+  const number = (species: (typeof seen)[number]) => shownNumber(flags, species, game);
+  return matchChoices(seen, typed, (species) => [String(number(species)), species.displayName, species.name]).map((species) => ({ name: "#" + String(number(species)).padStart(3, "0") + " " + species.displayName, value: String(number(species)) }));
 }
 
 /** Todas as espécies (o /adm pokemon): valor o nome da espécie. */

@@ -25,6 +25,8 @@ Cada jogador tem um save por região, como dois cartuchos. O de Kanto não muda.
 - \`loadWorld(region = "kanto")\` devolve o mundo da região, e \`world.region\` diz qual é.
 - Os textos de Hoenn têm o mesmo formato dos de Kanto: \`{ "Rotulo": { "en": "...", "pt": "..." } }\`.
 - As telas escolhem a arte pelo \`versionGroup\`: \`"firered-leafgreen"\` em Kanto e \`"emerald"\` em Hoenn. O \`versionGroup\` vem do save, nunca da configuração do servidor.
+- As telas próprias do Emerald ficam em `src/modules/hoenn-render`, e a arte delas em `assets/hoenn/<área>`, fora do git: `npx tsx tools/scraper/cli.ts hoenn-screens <área>` importa de novo.
+- O `.pokedex` de um save de Hoenn abre a Pokédex do Emerald (`src/modules/pokedex/presentEmerald.ts`): lista com a foto do Pokémon, ficha, área, grito, tamanho e a busca por letra, cor e tipo.
 - Regra que muda entre os jogos recebe o \`versionGroup\` (ou a região) e trata os dois. Kanto tem de continuar idêntico.
 
 ## Etapas
