@@ -268,7 +268,7 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   const nature = safari && session.state.region && !shared ? feederNature(session.state, rng) : undefined;
   const pokemon = shared
     ? { ...shared.pokemon, metLocation }
-    : createWildMon(container.gameData, { species, level: encounter.level, otId, metLocation, ...(encounter.marowak ? { marowak: true, mother: ghost === "unveiled" } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.scripted ? { scripted: true } : {}), ...(roamer ? { roamer: roamer.pokemon } : {}), ...(encounter.letter !== undefined ? { letter: encounter.letter } : {}), ...(nature ? { nature } : {}), ...(encounter.moves ? { moves: encounter.moves } : {}), rolls: shinyRolls() }, rng);
+    : createWildMon(container.gameData, { species, level: encounter.level, versionGroup: gameOf(userId), otId, metLocation, ...(encounter.marowak ? { marowak: true, mother: ghost === "unveiled" } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.scripted ? { scripted: true } : {}), ...(roamer ? { roamer: roamer.pokemon } : {}), ...(encounter.letter !== undefined ? { letter: encounter.letter } : {}), ...(nature ? { nature } : {}), ...(encounter.moves ? { moves: encounter.moves } : {}), rolls: shinyRolls() }, rng);
   const pyramid = team && inBattlePyramid(session.state.map) ? pyramidBattle(session.state) : undefined;
   const wild = team ? (pyramid ? pyramidWildMon : pikeWildMon)(session.state, container.gameData, pokemon, rng) : pokemon;
   const field = fieldOf(session, encounter.legendary ? species.dex : undefined);
@@ -1192,10 +1192,12 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         if (state.script?.pause?.kind !== "pc" || !interaction.isStringSelectMenu()) return present(session, interaction);
         return present(session, interaction, { pc: { screen: rest[0] as PcScreenName, item: interaction.values[0] } });
       case "pcstep": {
-        const step = rest[0] as "menu" | "amount" | "give";
-        if (state.script?.pause?.kind !== "pc" || !["menu", "amount", "give"].includes(step) || !rest[1]) return present(session, interaction);
+        const step = rest[0] as "menu" | "amount" | "give" | "toss";
+        if (state.script?.pause?.kind !== "pc" || !["menu", "amount", "give", ...(state.region ? ["toss"] : [])].includes(step) || !rest[1]) return present(session, interaction);
         return present(session, interaction, { pc: { screen: "withdraw", item: rest[1], step } });
       }
+      case "pctoss":
+        return pcToss(session, interaction, rest[0] ?? "", Number(rest[1]), rest[2] === "yes");
       case "pcgive":
         if (!interaction.isStringSelectMenu()) return present(session, interaction);
         // DAR uma carta: a janela do Easy Chat antes (a carta só sai do PC escrita)
@@ -1609,6 +1611,20 @@ async function pcItemAction(session: Session, interaction: ComponentInteraction,
     await addBagItem(container, userId, item.name, quantity);
   });
   return present(session, interaction, { notice: "📤 Você retirou " + quantity + "× " + label + ".", ...back });
+}
+
+/** ItemStorage_Toss (player_pc.c do Emerald): a pergunta e, com o SIM, o item some do PC. */
+async function pcToss(session: Session, interaction: ComponentInteraction, name: string, quantity: number, sure: boolean): Promise<void> {
+  const { container, state } = session;
+  const stored = pcItems(state);
+  const item = container.gameData.item(name);
+  if (!state.region || state.script?.pause?.kind !== "pc" || !item || !Number.isInteger(quantity) || quantity < 1 || quantity > (stored[name] ?? 0)) return present(session, interaction, { pc: { screen: "withdraw" } });
+  if (!sure) return present(session, interaction, { pc: { screen: "withdraw", item: name, step: "toss", toss: quantity } });
+  await kept(session, async () => {
+    stored[name] = stored[name]! - quantity;
+    if (!stored[name]) delete stored[name];
+  });
+  return present(session, interaction, { notice: "🗑️ Você jogou fora " + quantity + "× " + (container.emojis.item(name, "") + " **" + item.displayName + "**").trim() + ".", pc: { screen: "withdraw" } });
 }
 
 /** DAR no PC de itens: o item sai do PC direto para o Pokémon; o que ele segurava vai para a mochila. */

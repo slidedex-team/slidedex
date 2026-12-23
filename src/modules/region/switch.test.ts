@@ -62,7 +62,7 @@ test("região: entrar em Hoenn pede menino ou menina, cria um treinador novo e n
   assert.match(await run(OWNER, "hoenn"), /menino ou menina/i);
   assert.equal(gameOf(OWNER), "emerald");
   const updates: string[] = [];
-  const click = { user: { id: OWNER, username: "ash" }, update: async (payload: Sent) => void updates.push(textOf(payload)) };
+  const click = { user: { id: OWNER, username: "ash" }, deferUpdate: async () => undefined, editReply: async (payload: Sent) => void updates.push(textOf(payload)) };
   await registerGenderButton.execute(click as never, [OWNER, "female"], container);
   assert.match(updates[0]!, /caminhão da mudança/);
   const hoenn = (await trainers.find(OWNER))!;

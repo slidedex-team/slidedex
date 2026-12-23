@@ -1,3 +1,4 @@
+import { gameOf } from "../../db/saves.js";
 import { defineCommand } from "../../core/commands/types.js";
 import type { Container } from "../../core/container.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
@@ -222,7 +223,7 @@ export default defineCommand({
         const pokemon = createPokemon(container.gameData, {
           species: species.dex,
           level,
-          versionGroup: "firered-leafgreen",
+          versionGroup: gameOf(trainer.userId),
           otId: container.game.otId(trainer),
           shiny: shiny || "roll",
           ball: "poke-ball",
