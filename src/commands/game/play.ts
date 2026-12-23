@@ -29,8 +29,8 @@ import { arrive, battleField, finishCredits, finishHallOfFame, GRASS_SEARCH_MS, 
 import { answerScript, halfPartyOf, hasFlag, profileOf, SAFARI_FLAG, snapshot, startScript, submitEasyChat, visitingTrainerOf } from "../../modules/campaign/script.js";
 import { secretBaseOwner } from "../../modules/campaign/emerald/baseRegistry.js";
 import { decorInput } from "../../modules/campaign/emerald/decorating.js";
-import { countDaily } from "../../modules/campaign/emerald/tv.js";
-import { countGamble, martPrice, recordPurchase, stopGambling, televiseBattle, televiseNickname, televiseRival, televiseShopping } from "../../modules/campaign/emerald/tvEvents.js";
+import { countDaily, countStat } from "../../modules/campaign/emerald/tv.js";
+import { countBattleStats, countGamble, martPrice, recordPurchase, stopGambling, televiseBattle, televiseNickname, televiseRival, televiseShopping } from "../../modules/campaign/emerald/tvEvents.js";
 import { addDecoration, hasDecorationSpace } from "../../modules/campaign/emerald/decorations.js";
 import { decorationOf } from "../../modules/campaign/emerald/secretBaseData.js";
 import { useVsSeeker, vsSeekerText } from "../../modules/campaign/vsSeeker.js";
@@ -683,6 +683,7 @@ async function settleBattle(session: Session): Promise<void> {
   state.battle = undefined;
   state.battleResult = undefined;
   if (result?.outcome !== undefined) state.vars.SLIDEDEX_BATTLE_OUTCOME = result.outcome;
+  if (result) countBattleStats(state, result);
   if (state.region && result?.report) televiseBattle(session.host, result.report, result.outcome ?? 0, result.caught);
   await noteQuestLogBattle(session, battle, result);
   if (battle?.roamer && result?.outcome !== undefined) roamerAfterBattle(state, result.outcome, result.foe, rngOf(session));
@@ -1400,7 +1401,9 @@ async function buyDecoration(session: Session, interaction: ComponentInteraction
   let paid = false;
   await kept(session, async () => {
     paid = await container.trainers.spend(userId, item.price);
-    if (paid) addDecoration(state, item);
+    if (!paid) return;
+    addDecoration(state, item);
+    countStat(state, "SHOPPED");
   });
   return present(session, interaction, { notice: paid ? "🛒 **" + item.name + "**: obrigado! Vou mandar para o PC da sua casa." : "Você não tem dinheiro suficiente.", mart });
 }

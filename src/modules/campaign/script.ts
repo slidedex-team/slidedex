@@ -8,6 +8,8 @@ import { initRoamer, ROAMER_LEVEL, roamerSpeciesName } from "./roamer.js";
 import { savedWeather } from "./weather.js";
 import { BERRY_TREE_GFX, berryTreeGfx } from "./emerald/berryTrees.js";
 import { bikeOf } from "./emerald/walk.js";
+import { pickFromOldMan } from "./emerald/mauvilleMan.js";
+import { countStat } from "./emerald/tv.js";
 import { cellElevation, isOutdoors, liveCell, type TileOverrides, type World, type WorldMap, type WorldObject } from "./world.js";
 import { hasRematches, rematchTrainer, wantsRematch } from "./vsSeeker.js";
 import { afterTrainerWin, readyForRematch, rematchTeam } from "./emerald/rematches.js";
@@ -2789,7 +2791,11 @@ export async function answerScript(host: ScriptHost, answer: number, entry: MapE
   const run = host.state.script;
   if (!run?.pause) return;
   host.state.vars.VAR_RESULT = answer;
-  if (run.pause.kind === "yesno" && run.pause.save && answer === 1) pushText(host, host.playerName + " salvou o jogo.");
+  if (run.pause.kind === "yesno" && run.pause.save && answer === 1) {
+    countStat(host.state, "SAVED_GAME");
+    pushText(host, host.playerName + " salvou o jogo.");
+  }
+  if (run.pause.kind === "choice" && run.pause.pick) pickFromOldMan(host, run.pause.pick, answer);
   await continueScript(host, entry);
 }
 

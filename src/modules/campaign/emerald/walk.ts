@@ -7,6 +7,7 @@ import { BACK_OF, FACINGS_ALL } from "./facing.js";
 import { beyond, GATE_PUZZLES, pushGate } from "./gates.js";
 import { secretBaseStep } from "./decorEffects.js";
 import { secretBaseDestinations } from "./secretBase.js";
+import { countStat } from "./tv.js";
 
 /** Andar em Hoenn: as colisões do field_player_avatar.c e do bike.c do Emerald e o que cada passo faz (field_tasks.c). */
 
@@ -144,8 +145,7 @@ function runNow(host: ScriptHost, label: string, facing: Facing): void {
     else if (op === "setvar") state.vars[args[0]!] = Number(args[1]);
     else if (op === "setflag" || op === "clearflag") setFlag(state, args[0]!, op === "setflag");
     else if (op === "incrementgamestat") {
-      const stat = "SLIDEDEX_STAT_" + args[0]!.replace(/^GAME_STAT_/, "");
-      state.vars[stat] = (Number(state.vars[stat] ?? 0) || 0) + 1;
+      countStat(state, args[0]!.replace(/^GAME_STAT_/, ""));
     } else if (op === "goto_if_eq" && args[1] === "DIR_SOUTH" && facing === "down") return runNow(host, args[2]!, facing);
     else if (op === "end" || op === "return") return;
   }
