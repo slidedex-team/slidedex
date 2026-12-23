@@ -170,7 +170,8 @@ function headerAndPortrait(e: EmeraldContext): Promise<void> {
   }
 
   // PrintNotEggInfo: "{NO}{CLEAR 1}" + nº com 3 dígitos (cor 7 se shiny), apelido, "/" + espécie, nível e gênero.
-  if (mon.species > 0) text(e, "dexNumber", "{NO}{CLEAR 1}" + leadingZeros(mon.species, 3), 0, 1, mon.shiny ? 7 : 1);
+  const dexNumber = mon.dexNumber === undefined ? mon.species : mon.dexNumber;
+  if (dexNumber) text(e, "dexNumber", "{NO}{CLEAR 1}" + leadingZeros(dexNumber, 3), 0, 1, mon.shiny ? 7 : 1);
   text(e, "nickname", mon.nickname ?? mon.speciesName, 0, 1, 1);
   if (!detail) {
     // SwitchToMoveSelection: ClearWindowTilemap(PSS_LABEL_WINDOW_PORTRAIT_SPECIES).

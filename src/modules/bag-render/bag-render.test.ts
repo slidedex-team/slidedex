@@ -87,6 +87,14 @@ test("Mochila FRLG: sem quantidade no bolso de itens-chave, TM Case em azul e cu
   assert.deepEqual(pixel(selling, 8 + 60, 8 + 4), [...set.moneyBox.palette[1]!]);
 });
 
+test("Mochila Emerald: a descrição quebra antes da borda da lista", async () => {
+  const assets = await assetsPromise;
+  const screen: BagScreen = { versionGroup: "emerald", gender: "female", pocket: "key-items", items: [{ name: "mach-bike", displayName: "Mach Bike", quantity: 1 }], cursor: 0, scroll: 0 };
+  const empty = await composeBagScreen(screen, { assets });
+  const filled = await composeBagScreen({ ...screen, description: "Uma bicicleta rápida." }, { assets });
+  for (let y = 104; y < 152; y++) for (let x = 106; x < 112; x++) assert.deepEqual(pixel(filled, x, y), pixel(empty, x, y));
+});
+
 test("Mochila Emerald: indicador do bolso, bolsos inexistentes e PNG ampliado 3x", async () => {
   const assets = await assetsPromise;
   const set = assets.set("emerald");

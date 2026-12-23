@@ -350,3 +350,81 @@ test("Com o Steven: a batalha acaba quando os do jogador caem, e ele troca sozin
   assert.equal(replaced.awaiting, "action");
   assert.throws(() => twoTrainers([mon(258, 5), mon(258, 5), mon(258, 5), mon(258, 5)], [strong(262)], [strong(264)], [strong(376)]), BattleError);
 });
+
+test("Clima do mapa: a batalha começa com ele, antes das habilidades, e ele não passa (ABILITYEFFECT_SWITCH_IN_WEATHER, battle_util.c:2476)", () => {
+  const input = {
+    party: [mon(258, 30, { moves: moves("splash") })],
+    wild: mon(263, 30, { moves: moves("splash") }),
+    bag: {},
+    versionGroup: "emerald" as const,
+    environment: "sand" as const,
+    alreadyCaught: () => false,
+    seed: 7,
+    playerOtId: 1,
+  };
+  const { battle, result } = WildBattle.start(data, { ...input, weather: "sandstorm" });
+  assert.deepEqual(result.events.filter((event) => event.type === "weather"), [{ type: "weather", weather: "sandstorm", state: "field" }]);
+  assert.equal(result.view.weather, "sandstorm");
+  for (let turn = 0; turn < 6; turn++) battle.submit(SPLASH);
+  assert.equal(stateOf(battle).weather?.kind, "sandstorm");
+  assert.equal(stateOf(battle).fieldWeather, undefined);
+  assert.equal(WildBattle.start(data, input).result.view.weather, null);
+  // o Drizzle entra depois e troca a areia pela chuva
+  const kyogre = WildBattle.start(data, { ...input, weather: "sandstorm", wild: mon(382, 30, { moves: moves("splash") }) });
+  assert.deepEqual(kyogre.result.events.flatMap((event) => (event.type === "weather" ? [event.weather] : [])), ["sandstorm", "rain"]);
+  const trainer = NpcBattle.create(data, {
+    format: "single",
+    player: { id: "u1", name: "Ana", party: input.party, otId: 1 },
+    trainer: { id: "t", name: "Dusty", party: [input.wild], aiFlags: [], items: [] },
+    versionGroup: "emerald",
+    environment: "sand",
+    prizeMoney: 100,
+    seed: 3,
+    weather: "sun",
+  });
+  assert.equal(trainer.result.view.weather, "sun");
+});
+
+test("Future Sight: só no Emerald a IA vê que o golpe já está marcado e não repete (battle_script_commands.c:8937)", () => {
+  const repeats = GAMES.map((versionGroup) => {
+    let count = 0;
+    for (let seed = 1; seed <= 30; seed++) {
+      const { battle } = NpcBattle.create(data, {
+        format: "single",
+        player: { id: "u1", name: "Ana", party: [mon(143, 60, { moves: moves("splash") })], otId: 1 },
+        trainer: { id: "t", name: "Rick", party: [mon(178, 30, { moves: moves("future-sight", "splash") })], aiFlags: ["AI_SCRIPT_CHECK_BAD_MOVE"], items: [] },
+        versionGroup,
+        environment: "grass",
+        prizeMoney: 100,
+        seed,
+      });
+      const used = [0, 1].map(() => battle.submit("player", SPLASH).events.some((event) => event.type === "move-used" && event.side === "foe" && event.move === "future-sight"));
+      if (used[0] && used[1]) count++;
+    }
+    return count;
+  });
+  assert.equal(repeats[0], 0);
+  assert.ok(repeats[1]! > 0);
+});
+
+test("Memória da IA: no Emerald o golpe visto some quando o Pokémon sai; no FireRed fica (ClearBattlerMoveHistory, battle_main.c:3260)", () => {
+  const seen = GAMES.map((versionGroup) => {
+    const { battle } = NpcBattle.create(data, {
+      format: "single",
+      player: { id: "u1", name: "Ana", party: [mon(258, 30, { moves: moves("growl") }), mon(263, 30, { moves: moves("splash") })], otId: 1 },
+      trainer: { id: "t", name: "Rick", party: [mon(265, 30, { moves: moves("splash") })], aiFlags: ["AI_SCRIPT_CHECK_BAD_MOVE"], items: [] },
+      versionGroup,
+      environment: "grass",
+      prizeMoney: 100,
+      seed: 3,
+    });
+    const memory = () => (JSON.parse(battle.serialize()) as TrainerBattleState).npc!.history.usedMoves.slice(0, 4).some(Boolean);
+    // a IA anota o golpe ao escolher o dela no turno seguinte
+    battle.submit("player", SPLASH);
+    battle.submit("player", SPLASH);
+    const before = memory();
+    battle.submit("player", { type: "switch", partyIndex: 1 });
+    return [before, memory()];
+  });
+  assert.deepEqual(seen, [[true, false], [true, true]]);
+});

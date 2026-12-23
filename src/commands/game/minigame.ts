@@ -1,8 +1,7 @@
 import { MessageFlags, type Client } from "discord.js";
 import type { Container } from "../../core/container.js";
 import { defineButton } from "../../core/interactions/types.js";
-import type { MinigameKind } from "../../modules/campaign/state.js";
-import { applyResults, closeRoom, choose, createRoom, EDIT_MS, forgetRoom, getRoom, joinMenu, leave, persistRoom, press, restoreRooms, roomCard, roomMessage, startIfReady, tickRoom, type MinigameRoom } from "../../modules/minigames/MinigameService.js";
+import { applyResults, closeRoom, choose, createRoom, EDIT_MS, forgetRoom, getRoom, joinMenu, leave, persistRoom, press, refundBerries, restoreRooms, roomCard, roomMessage, startIfReady, tickRoom, type MinigameRoom, type RoomInput } from "../../modules/minigames/MinigameService.js";
 import { errorNotice, notice, type V2Payload, ephemeral, noticeCard, errorCard } from "../../modules/ui/v2.js";
 
 /** O relógio das salas: anda o jogo e edita a mensagem no canal quando muda. */
@@ -35,6 +34,7 @@ function startLoop(client: Client, container: Container, room: MinigameRoom): vo
         if (room.dirty) await editRoom(client, container, room);
         clearInterval(loop);
         loops.delete(room.id);
+        if (room.status === "closed") await refundBerries(container, room);
         forgetRoom(room, container);
       }
     })()
@@ -49,7 +49,7 @@ function startLoop(client: Client, container: Container, room: MinigameRoom): vo
 /** O líder chamou os outros pelo menu do script: a sala é criada e a mensagem dela fica no canal. */
 export async function openMinigameRoom(
   container: Container,
-  input: { kind: MinigameKind; guildId: string; channelId: string; players: { userId: string; name: string }[] },
+  input: RoomInput,
   send: (payload: V2Payload) => Promise<{ id: string } | undefined>,
   client: Client,
   onCreated?: () => void,
@@ -65,6 +65,7 @@ export async function openMinigameRoom(
   }
   created.room.messageId = sent.id;
   persistRoom(container, created.room);
+  await startIfReady(container, created.room);
   startLoop(client, container, created.room);
   return undefined;
 }

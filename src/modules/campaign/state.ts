@@ -5,6 +5,7 @@ import type { RoamerState } from './roamer.js';
 import type { MailState } from '../mail/mail.js';
 import type { Pokeblock } from '../../domain/battle/types.js';
 import type { PokemonInstance } from '../../domain/pokemon/types.js';
+import type { BlenderNpc } from '../minigames/berryBlender.js';
 import type { QuestLogState } from './questLog.js';
 import type { CableLink } from './cableClub.js';
 import type { LeafLook, RedLook } from '../look/catalog.js';
@@ -41,7 +42,7 @@ export interface SceneFrame {
   /** Blocos trocados por setmetatile no mapa atual. */
   tiles?: TileOverrides;
   /** Como o jogador aparece: surfando na prancha ou de Bicycle ("bike" é a Mach Bike em Hoenn); os outros são só de Hoenn. */
-  avatar?: "surf" | "bike" | "acro-bike" | "dive" | "fishing" | "field-move";
+  avatar?: "surf" | "bike" | "acro-bike" | "dive" | "fishing" | "field-move" | "watering";
   /** O clima de agora (setweather, coord de clima); sem ele, o do mapa. */
   weather?: string;
   /** Caverna escura sem Flash: só o pedacinho em volta do jogador aparece. */
@@ -61,7 +62,7 @@ export interface Boxes {
 }
 
 /** Os minijogos sem fio: Berry Crush (Direct Corner), Pokémon Jump e Dodrio Berry Picking (Joyful Game Corner). */
-export type MinigameKind = "berry-crush" | "pokemon-jump" | "dodrio";
+export type MinigameKind = "berry-crush" | "pokemon-jump" | "dodrio" | "berry-blender";
 
 /** gSaveBlock2Ptr->berryCrush, pokeJump e berryPick: os recordes de cada minijogo. */
 export interface MinigameRecords {
@@ -69,6 +70,8 @@ export interface MinigameRecords {
   berryCrush?: [number, number, number, number];
   pokemonJump?: { jumpsInRow: number; bestScore: number; excellentsInRow: number };
   dodrio?: { berriesPicked: number; bestScore: number; berriesPickedInRow: number };
+  /** gSaveBlock1Ptr->berryBlenderRecords: a maior velocidade (centésimos de RPM) com 2, 3 e 4 jogadores. */
+  berryBlender?: [number, number, number];
 }
 
 export type ScriptPause =
@@ -97,6 +100,12 @@ export type ScriptPause =
       ereader?: boolean;
       /** SPECIAL_BATTLE_SECRET_BASE: o dono da Secret Base em que o jogador está. */
       secretBase?: true;
+      /** gTrainerBattleOpponent_B (Emerald): o segundo treinador que viu o jogador, ou a Tabitha no Centro Espacial. */
+      trainer2?: string;
+      /** SPECIAL_BATTLE_STEVEN: o Steven luta ao lado do jogador, que leva os Pokémon escolhidos; o script recebe o resultado em VAR_RESULT. */
+      partner?: "steven";
+      /** Para onde o jogador olha no PlayerFaceTrainerAfterBattle, quando os dois vieram e quem fala depois é o primeiro. */
+      faces?: Facing;
     }
   | { kind: "mart"; items: string[]; /** pokemartdecoration e pokemartdecoration2: vende decorações (DECOR_*), uma de cada vez. */ decor?: 1 | 2 }
   /** O menu DECORAÇÃO do PC (decoration.c): o da Secret Base ou, com room, o do quarto do jogador. */
@@ -122,6 +131,12 @@ export type ScriptPause =
   | { kind: "starter"; /** A Poké Ball escolhida, esperando o "Você escolhe este POKéMON?". */ pick?: number }
   /** O relógio de parede do quarto: StartWallClock (set) acerta a hora; Special_ViewWallClock só mostra. */
   | { kind: "clock"; set: boolean; /** Os ponteiros (minutos do dia; começam às 10:00) e a pergunta "A hora está certa?". */ minutes?: number; confirm?: boolean }
+  /** Bag_ChooseBerry: o bolso de Berries aberto para plantar uma (VAR_ITEM_ID = 0 se desistiu). */
+  | { kind: "berry"; purpose: "plant"; item?: string }
+  /** DoBerryBlending com os NPCs do saguão: o bolso de Berries aberto para escolher a que vai no Berry Blender. */
+  | { kind: "blender"; npcs: BlenderNpc[]; item?: string }
+  /** EASY_CHAT_TYPE_GOOD_SAYING: as duas palavras que a mulher do Berry Master pede. */
+  | { kind: "saying" }
   /** TryBecomeLinkLeader / TryJoinLinkGroup nos minijogos sem fio: o jogador chama os outros treinadores do servidor. */
   | { kind: "minigame"; game: MinigameKind }
   /** ShowEasyChatScreen (EASY_CHAT_TYPE_PROFILE): o jogador escreve as 4 palavras do perfil ou desiste. */
@@ -176,8 +191,8 @@ export type ScriptPause =
   | { kind: "wild"; species: number; level: number; item?: string; legendary?: boolean; marowak?: boolean; /** setwildbattle: CreateMon sem o sorteio de natureza do encontro aleatório */ scripted?: boolean; /** BATTLE_TYPE_FIRST_BATTLE: o Zigzagoon da Route 101 (não dá para fugir, e perder não faz desmaiar). */ first?: true }
   /** playslotmachine: a slot machine do Game Corner aberta até o jogador sair. */
   | { kind: "slots"; machine: SlotMachine; /** A tabela de combinações (◀▶ COMBOS) aberta. */ help?: boolean }
-  /** Batalha que o jogador só assiste (StartOldManTutorialBattle): o GIF e "Continuar" segue o script. */
-  | { kind: "cutscene"; scene: "old-man-catch" }
+  /** Batalha que o jogador só assiste (StartOldManTutorialBattle e StartWallyTutorialBattle): o GIF e "Continuar" segue o script. */
+  | { kind: "cutscene"; scene: "old-man-catch" | "wally-catch" }
   /** ShowDiploma: o diploma da Pokédex (o da Nacional com HasAllMons) até o jogador apertar A. */
   | { kind: "diploma"; national?: boolean }
   /** EnterHallOfFame: a tela do Hall of Fame com o time que acabou de entrar. */
@@ -192,6 +207,22 @@ export interface HallOfFameTeam {
   /** Tempo de jogo na hora (GAME_STAT_FIRST_HOF_PLAY_TIME vem do primeiro). */
   playMs?: number;
   mons: { species: number; nickname: string; level: number; personality: number; otId: number; gender: "male" | "female" | "genderless"; shiny?: boolean }[];
+}
+
+/** struct BerryTree: o que está plantado num pé de Berry de Hoenn e em que fase está. */
+export interface BerryTree {
+  berry: string;
+  /** BERRY_STAGE_*: 1 plantada, 2 broto, 3 crescendo, 4 em flor, 5 com as Berries. */
+  stage: number;
+  /** minutesUntilNextStage */
+  minutes: number;
+  /** watered1 a watered4, um bit por fase regada. */
+  water?: number;
+  yield?: number;
+  /** regrowthCount: quantas vezes já brotou de novo sozinha. */
+  regrown?: number;
+  /** stopGrowth: a do começo do jogo só cresce depois que o jogador a vê. */
+  unseen?: true;
 }
 
 export interface ScriptRun {
@@ -382,6 +413,8 @@ export interface CampaignState {
   /** Estado só do mapa atual (some ao trocar de mapa). */
   session: { /** Quantos quartos de volta cada portão giratório já deu (GATE_PUZZLES). */ gates?: number[]; /** STEP_CB_CRACKED_FLOOR: os blocos rachados pela Mach Bike e quantos passos faltam para virarem buraco. */ cracks?: { x: number; y: number; left: number }[]; /** setweather: o clima que o script pôs no mapa (WEATHER_*), até sair dele. */ weather?: string; objects: Record<string, Position>; hidden: string[]; shown: string[]; monPic?: { species: number; x: number; y: number; fossil?: "kabutops" | "aerodactyl" }; /** setmetatile: só até sair do mapa, como no jogo. */ tiles?: TileOverrides; /** gSaveBlock1Ptr->trainerRematches: quem levantou a mão para o VS Seeker (fase da revanche). */ rematches?: Record<string, number>; /** Caixas de dinheiro e fichas abertas pelo script. */ boxes?: Boxes; /** FLAG_SYS_VS_SEEKER_CHARGING: passos desde que o VS Seeker achou revanches. */ vsCharge?: number; /** Itens escondidos (índice do bg) que o Itemfinder já mostrou neste mapa. */ revealed?: number[]; /** Quem saiu com removeobject (e tinha flag): volta quando a flag é limpa e a câmera anda perto dele (TrySpawnObjectEvents). */ removed?: string[]; /** A passagem à frente que a seta perguntou se é para atravessar. */ passage?: { key: string; label: string; x: number; y: number }; /** SetUpTrainerMovement (e o trainer_see.c): os treinadores que viraram para o jogador ao começar a batalha ficam olhando para lá (MOVEMENT_TYPE_FACE_<lado>) até sair do mapa. */ facing?: string[]; /** Os últimos caminhos que as pessoas do mapa andaram nas cenas (applymovement, o treinador que vem até você, a pedra empurrada): o site mostra a pessoa andando por eles. n cresce a cada um. Ficam ao trocar de mapa (a cena que termina numa porta). */ moves?: SceneMove[] };
   respawn: string;
+  /** gSaveBlock1Ptr->pokeblocks: a Caixa de Pokéblocks de Hoenn (até 40), usada também na Safari Zone. */
+  pokeblocks?: Pokeblock[];
   /** OPTION do menu do jogo (gSaveBlock2Ptr->optionsBattleStyle): "set" não pergunta se quer trocar quando o treinador manda o próximo. */
   options?: {
     battleStyle?: "shift" | "set";
@@ -469,6 +502,9 @@ export interface CampaignState {
   /** setdivewarp e setholewarp: para onde o Dive e o buraco do chão levam neste mapa. */
   diveWarp?: { map: string; x: number; y: number };
   holeWarp?: { map: string; x: number; y: number };
+  /** gSaveBlock1Ptr->berryTrees (BERRY_TREE_*) e gSaveBlock2Ptr->lastBerryTreeUpdate, em minutos do relógio do jogador. */
+  berryTrees?: Record<string, BerryTree>;
+  berryClock?: number;
   /** Hoenn: gSaveBlock1Ptr->secretBases (a primeira é a do jogador) e os bonecos do quarto (playerRoomDecorations). */
   secretBases?: SecretBase[];
   roomDecorations?: (PlacedDecoration | null)[];

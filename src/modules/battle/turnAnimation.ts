@@ -82,7 +82,7 @@ const MESSAGE_STATUS: Record<string, StatusAnimation> = {
   "nightmare-damage": "nightmare",
 };
 /** Mensagens que não aparecem na caixa de texto do turno (abertura e fim já têm a tela própria). */
-const SILENT_MESSAGES = new Set(["trainer-battle-start", "npc-battle-start", "effect-not-implemented"]);
+const SILENT_MESSAGES = new Set(["trainer-battle-start", "npc-battle-start", "two-trainers-battle-start", "effect-not-implemented"]);
 
 /** battle_controllers.h BALL_3_SHAKES_SUCCESS (BALL_NO_SHAKES..BALL_3_SHAKES_FAIL = número de balançadas) */
 const BALL_3_SHAKES_SUCCESS = 4;
@@ -388,11 +388,14 @@ function sceneSteps({ container, before, after, roster, events, context, intro }
         const next = events[i + 1];
         const partner = pending[team] && next?.type === "send-out" && next.side !== event.side && playerSide(next.side) === playerSide(event.side) ? next : undefined;
         const covered = !!mon.substitute;
+        // sText_TwoTrainersSentPkmn: a frase do segundo treinador é outra página, e os dois mandam juntos depois dela
+        const paged = !!partner && team === "foe" && !!context.field?.foeSpeaker;
+        if (paged) message(text(event));
         scene = withMon(scene, event.side, { ...mon, substitute: false });
         if (partner) {
           const second = arriving(i + 1, partner.side);
           if (second) scene = withMon(scene, partner.side, second);
-          show([text(event), text(partner)].filter(Boolean).join(" "));
+          show(paged ? text(partner) : [text(event), text(partner)].filter(Boolean).join(" "));
           i++;
         }
         if (!isDouble(scene) && scene.healthboxes) scene = { ...scene, healthboxes: { ...scene.healthboxes, [event.side]: true } };
@@ -406,7 +409,9 @@ function sceneSteps({ container, before, after, roster, events, context, intro }
         if (team === "player") scene = isDouble(scene) ? { ...scene, playerTrainer: null, partnerTrainer: null, partyStatus } : { ...scene, playerTrainer: null, partyStatus };
         else scene = isDouble(scene) ? { ...scene, foeTrainers: null, partyStatus } : { ...scene, foeTrainer: null, partyStatus };
         pending[team] = false;
-        steps.push({ kind: "send-out", scene, side: event.side, ...(partner ? { partner: partner.side } : {}), ...(trainer ? { trainer } : {}), ...(summary ? { summary } : {}) });
+        // com o Steven de parceiro, ele é anunciado primeiro (sText_InGamePartnerSentOutZGoN), mas a esquerda continua sendo a do jogador
+        const [first, second] = partner && event.side === "player2" ? [partner.side, event.side] : [event.side, partner?.side];
+        steps.push({ kind: "send-out", scene, side: first, ...(second ? { partner: second } : {}), ...(trainer ? { trainer } : {}), ...(summary ? { summary } : {}) });
         if (covered) {
           behind.add(event.side);
           veil(event.side);
@@ -440,7 +445,9 @@ function sceneSteps({ container, before, after, roster, events, context, intro }
           break;
         }
         // PlayerHandleBallThrowAnim: Special_BallThrow com ballThrowCaseId = balançadas ou BALL_3_SHAKES_SUCCESS
-        general({ animation: { kind: "special", name: "BallThrow", ball: ballItemId(event.ball), ballCase: event.caught ? BALL_3_SHAKES_SUCCESS : event.shakes }, attacker: "player", target: "foe" });
+        // no Safari do Emerald (B_ANIM_BALL_THROW_WITH_TRAINER) quem joga é o treinador, que está em campo
+        const withTrainer = scene.versionGroup === "emerald" && !!scene.playerTrainer;
+        general({ animation: { kind: "special", name: withTrainer ? "BallThrowWithTrainer" : "BallThrow", ball: ballItemId(event.ball), ballCase: event.caught ? BALL_3_SHAKES_SUCCESS : event.shakes }, attacker: "player", target: "foe" });
         if (event.caught) {
           // a bola fica parada no chão no lugar do Pokémon (a healthbox continua) enquanto a mensagem aparece
           const landed = (target: AnyScene): AnyScene => (isDouble(target) ? withMon(target, "foe", null) : { ...target, ball: { item: event.ball, state: "landed" } });
@@ -453,8 +460,8 @@ function sceneSteps({ container, before, after, roster, events, context, intro }
       case "weather": {
         const line = text(event);
         // Chuva/sol/tempestade/granizo continuando no fim do turno ou trazidos por habilidade (Drizzle...): o jogo
-        // toca B_ANIM_*_CONTINUES. Vindo de golpe, a animação já foi a do golpe; no fim do clima só a mensagem.
-        const play = event.weather && (event.state === "continue" || (event.state === "start" && events[i - 1]?.type === "ability"));
+        // toca B_ANIM_*_CONTINUES, e também com o clima do mapa no começo. Vindo de golpe, a animação já foi a do golpe; no fim do clima só a mensagem.
+        const play = event.weather && (event.state === "continue" || event.state === "field" || (event.state === "start" && events[i - 1]?.type === "ability"));
         const at = anyone();
         if (!play || !at) {
           message(line);
@@ -614,12 +621,12 @@ function summariesOf(scene: AnyScene, fronts: SceneTrainer[], multiPlayer = fals
  * Card do desafio de um treinador: a abertura (HandleIntroSlide) traz o treinador e o jogador, e o GIF para na cena
  * com a mensagem e as Poké Balls de cada lado.
  */
-export function renderTrainerIntroAnimation(input: { slide: AnyScene; still: AnyScene; back: string; fronts: SceneTrainer[] }): Promise<Buffer> {
+export function renderTrainerIntroAnimation(input: { slide: AnyScene; still: AnyScene; back: string; partnerBack?: string; fronts: SceneTrainer[] }): Promise<Buffer> {
   return renderSequenceOffThread(
     [
-      { kind: "intro-slide", scene: input.slide, back: input.back, fronts: input.fronts },
+      { kind: "intro-slide", scene: input.slide, back: input.back, ...(input.partnerBack ? { partnerBack: input.partnerBack } : {}), fronts: input.fronts },
       // BattleIntroDrawPartySummaryScreens: as barras entram junto com a mensagem do desafio
-      { kind: "party-summary", scene: { ...input.still, partyStatus: null }, summaries: summariesOf(input.still, input.fronts) },
+      { kind: "party-summary", scene: { ...input.still, partyStatus: null }, summaries: summariesOf(input.still, input.fronts, !!input.partnerBack) },
       { kind: "still", scene: input.still, frames: FINAL_HOLD_FRAMES },
     ],
     { scale: 3, loop: 1 },

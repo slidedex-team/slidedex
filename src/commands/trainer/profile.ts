@@ -65,7 +65,7 @@ export async function trainerCardInput(container: Container, trainer: TrainerRow
       money: trainer.money,
       // GetCaughtMonsCount (FireRed): a contagem nacional só com a National Dex
       // PrintPokedexOnCard: no FireRed a linha da Pokédex só aparece depois do FLAG_SYS_POKEDEX_GET
-      pokedex: versionGroup !== "firered-leafgreen" ? caught.size : !campaign?.flags.includes("FLAG_SYS_POKEDEX_GET") ? null : dexFlags.national ? nationalCount(caught) : kantoCount(caught),
+      pokedex: !campaign?.flags.includes("FLAG_SYS_POKEDEX_GET") ? null : dexFlags.national ? nationalCount(caught) : versionGroup === "emerald" ? regional.size : kantoCount(caught),
       playTime: { hours: Math.floor(minutes / 60), minutes: minutes % 60 },
       stars,
       badges: (await container.campaigns?.badges(trainer.userId)) ?? Array<boolean>(8).fill(false),
@@ -78,7 +78,7 @@ export async function trainerCardInput(container: Container, trainer: TrainerRow
         linkBattles: { wins: trainer.linkWins, losses: trainer.linkLosses },
         // GetCappedGameStat(…, 0xFFFF): trocas por cabo, Union Room e partidas de Berry Crush (o desenho corta em 0xFFFF)
         trades: Number(campaign?.vars.SLIDEDEX_STAT_POKEMON_TRADES ?? 0) || 0,
-        ...(versionGroup === "firered-leafgreen" ? { unionRoom: Number(campaign?.vars.SLIDEDEX_STAT_UNION_ROOM ?? 0) || 0, berryCrush: Number(campaign?.vars.SLIDEDEX_STAT_BERRY_CRUSH ?? 0) || 0 } : {}),
+        ...(versionGroup === "firered-leafgreen" ? { unionRoom: Number(campaign?.vars.SLIDEDEX_STAT_UNION_ROOM ?? 0) || 0, berryCrush: Number(campaign?.vars.SLIDEDEX_STAT_BERRY_CRUSH ?? 0) || 0 } : { pokeblocks: Number(campaign?.vars.SLIDEDEX_STAT_POKEBLOCKS_WITH_FRIENDS ?? 0) || 0, contests: Number(campaign?.vars.SLIDEDEX_STAT_WON_LINK_CONTEST ?? 0) || 0 }),
         ...(versionGroup === "firered-leafgreen" && campaign ? photoAndStickers(container, campaign) : {}),
       },
     },

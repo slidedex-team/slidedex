@@ -72,7 +72,7 @@ async function openBase(...ids: string[]) {
   Object.assign(state.player, { x: goal.x, y: goal.y, facing: goal.facing });
   await arrive(host, goal.arrival);
   for (let guard = 0; guard < 10 && state.script?.pause?.kind !== "choice"; guard++) await resumeScript(host);
-  assert.deepEqual((state.script!.pause as { options: string[] }).options, ["Decoração", "Desmontar", "Sair"]);
+  assert.deepEqual((state.script!.pause as { options: string[] }).options, ["Decoração", "Desmontar a base", "Sair"]);
   state.frames = [];
   await answerScript(host, 0, mapEntry);
   return { host, state, pc: goal };

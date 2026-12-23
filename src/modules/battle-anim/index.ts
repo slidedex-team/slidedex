@@ -7,9 +7,11 @@
  * Fallback: se o golpe não tiver script ou usar algo que o runtime não implementa, a animação vira o piscar de
  * dano do alvo (battle_controller_*.c DoHitAnimBlinkSpriteEffect: alterna invisible a cada 4 quadros por 32).
  */
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
+import { NATURES } from "../../domain/stats.js";
 import { paths } from "../../shared/paths.js";
-import { trainerBackSheet, type BattleRenderVersionGroup } from "../battle-render/assets.js";
+import { trainerBackIdleFrame, trainerBackSheet, type BattleRenderVersionGroup } from "../battle-render/assets.js";
 import type { DoubleBattleScene, DoubleScenePosition } from "../battle-render/double.js";
 import { renderDoublesHealthbox, renderOpponentHealthbox, renderPlayerHealthbox, type RenderContext } from "../battle-render/healthbox.js";
 import { blit, createImage, flipHorizontal, type RgbaImage } from "../battle-render/image.js";
@@ -27,7 +29,7 @@ import {
   type SceneTextbox,
 } from "../battle-render/scene.js";
 import { composeDoubleBattleScene } from "../battle-render/double.js";
-import { PARTY_SUMMARY, TRAINER_BACK_CENTER, TRAINER_BACK_MULTI_X, partySummaryBallCorner, partySummaryBarRect } from "../battle-render/layout.js";
+import { DOUBLE_SPRITE_SUBPRIORITY, PARTY_SUMMARY, TRAINER_BACK_CENTER, TRAINER_BACK_MULTI_X, partySummaryBallCorner, partySummaryBarRect } from "../battle-render/layout.js";
 import { partySummaryTiles, placeFoeTrainers, trainerFrontCorner, trainerFrontFile, type BallStatus, type SceneTrainer } from "../battle-render/trainer.js";
 import { loadBattleAnimPacks, type BattleAnimPacks } from "./assets.js";
 import { encodeGif, encodeGifFrames, gifContainer } from "./gif.js";
@@ -141,6 +143,11 @@ async function buildMachineScene(scene: BattleScene | DoubleBattleScene, packs: 
   const gameCase = scene.gameCase ?? true;
   const toSpecies = (national: number) => packs.data.nationalToSpecies[national] || national;
   const battlers: MachineBattler[] = [];
+  const entrance = async (mon: SceneMon, position: AnimBattlerPosition): Promise<Pick<MachineBattler, "secondPic" | "nature">> => {
+    if (position.startsWith("player")) return mon.nature ? { nature: NATURES.indexOf(mon.nature) } : {};
+    const file = "assets/hoenn/mon-anims/" + String(mon.species).padStart(3, "0") + (mon.shiny ? "-shiny" : "") + ".png";
+    return scene.versionGroup === "emerald" && !mon.ghost && existsSync(paths.resolve(file)) ? { secondPic: await assets.image(file) } : {};
+  };
   const pic = (mon: SceneMon, position: AnimBattlerPosition) => monSprite(ctx, sprites, mon, position.startsWith("player") ? "back" : "front");
   const named = (mon: SceneMon) => ({ ...mon, name: displayName(mon.name, gameCase) });
   const hpPercent = (mon: SceneMon) => (mon.maxHp ? (100 * mon.hp) / mon.maxHp : 100);
@@ -161,6 +168,7 @@ async function buildMachineScene(scene: BattleScene | DoubleBattleScene, packs: 
         hpPercent: hpPercent(mon),
         ball: ballItemId(mon.ball),
         shiny: mon.shiny,
+        ...(await entrance(mon, position)),
         ...(await battlerExtras(mon, (form) => monSprite(ctx, sprites, { ...mon, form }, position.startsWith("player") ? "back" : "front"))),
       });
     }
@@ -172,12 +180,12 @@ async function buildMachineScene(scene: BattleScene | DoubleBattleScene, packs: 
     );
     if (scene.player && !scene.playerTrainer) {
       const box = boxes.player ?? true ? { image: await renderPlayerHealthbox(ctx, named(scene.player), scene.player.exp), ...ctx.set.healthbox.player } : null;
-      battlers.push({ battler: 0, species: toSpecies(scene.player.species), pic: (await pic(scene.player, "player")) ?? null, healthbox: box && { image: box.image, x: box.x, y: box.y }, level: scene.player.level, hpPercent: hpPercent(scene.player), ball: ballItemId(scene.player.ball), shiny: scene.player.shiny, ...(await battlerExtras(scene.player, (form) => monSprite(ctx, sprites, { ...scene.player!, form }, "back"))) });
+      battlers.push({ battler: 0, species: toSpecies(scene.player.species), pic: (await pic(scene.player, "player")) ?? null, healthbox: box && { image: box.image, x: box.x, y: box.y }, level: scene.player.level, hpPercent: hpPercent(scene.player), ball: ballItemId(scene.player.ball), shiny: scene.player.shiny, ...(await entrance(scene.player, "player")), ...(await battlerExtras(scene.player, (form) => monSprite(ctx, sprites, { ...scene.player!, form }, "back"))) });
     }
     if (scene.foe) {
       const caught = (scene.wild ?? true) && !!scene.foeCaught;
       const box = boxes.foe ?? true ? { image: await renderOpponentHealthbox(ctx, named(scene.foe), caught), ...ctx.set.healthbox.opponent } : null;
-      battlers.push({ battler: 1, species: toSpecies(scene.foe.species), ...(scene.foe.ghost ? { ghost: true } : {}), pic: (await pic(scene.foe, "foe")) ?? null, healthbox: box && { image: box.image, x: box.x, y: box.y }, level: scene.foe.level, hpPercent: hpPercent(scene.foe), ball: ballItemId(scene.foe.ball), shiny: scene.foe.shiny, ...(await battlerExtras(scene.foe, (form) => monSprite(ctx, sprites, { ...scene.foe!, form }, "front"))) });
+      battlers.push({ battler: 1, species: toSpecies(scene.foe.species), ...(scene.foe.ghost ? { ghost: true } : {}), pic: (await pic(scene.foe, "foe")) ?? null, healthbox: box && { image: box.image, x: box.x, y: box.y }, level: scene.foe.level, hpPercent: hpPercent(scene.foe), ball: ballItemId(scene.foe.ball), shiny: scene.foe.shiny, ...(await entrance(scene.foe, "foe")), ...(await battlerExtras(scene.foe, (form) => monSprite(ctx, sprites, { ...scene.foe!, form }, "front"))) });
     }
   }
   // Transform carrega a pic do alvo do lado do atacante: cada Pokémon em campo também com a outra face.
@@ -268,7 +276,68 @@ function runFallback(machine: BattleAnimMachine, target: number, frameStep: numb
 }
 
 /** otherSides: o script troca a pic de um Pokémon pela de outro (Transform). */
-type Launch = ((machine: BattleAnimMachine, packs: BattleAnimPacks) => string | null) & { otherSides?: boolean };
+type Launch = ((machine: BattleAnimMachine, packs: BattleAnimPacks) => string | null) & { otherSides?: boolean; standingTrainer?: boolean };
+
+/** AnimSetCenterToCornerVecX (sCenterToCornerVecXs do Emerald): quanto cada comando do arremesso anda para a direita. */
+const STANDING_THROW_X = [0, 16, 16, 0, 0];
+
+interface StandingTrainer {
+  frames: RgbaImage[];
+  idle: number;
+  anim: [number, number][];
+  corner: { x: number; y: number };
+}
+
+/** O treinador que joga do lugar dele (Safari e Wally do Emerald), com os quadros da folha. */
+async function loadStandingTrainer(scene: BattleScene | DoubleBattleScene, options: RenderAnimationOptions): Promise<StandingTrainer | null> {
+  const id = scene.playerTrainer;
+  const ctx = await createRenderContext(options.assets ?? (await loadDefaultBattleAssets()), scene.versionGroup);
+  const sheet = id ? trainerBackSheet(ctx.set, id) : undefined;
+  if (!id || !sheet) return null;
+  const count = Math.max(1, Math.round((await ctx.assets.image(sheet.file)).height / sheet.frameHeight));
+  return {
+    frames: await Promise.all(Array.from({ length: count }, (_, i) => sheetFrame(ctx, sheet.file, sheet.frameWidth, sheet.frameHeight, i))),
+    idle: trainerBackIdleFrame(scene.versionGroup, id),
+    anim: throwAnim(id, scene.versionGroup),
+    corner: { x: TRAINER_BACK_CENTER.x - sheet.frameWidth / 2, y: TRAINER_BACK_CENTER.y - sheet.frameHeight / 2 },
+  };
+}
+
+/** Põe o treinador na posição 0 e liga o SpriteCB_TrainerThrowObject (battle_main.c:3002) nele. */
+function placeStandingTrainer(machine: BattleAnimMachine, trainer: StandingTrainer): void {
+  const { R, G, S } = machine;
+  const id = machine.imageSprite(trainer.frames[trainer.idle] ?? trainer.frames[0]!, trainer.corner.x, trainer.corner.y);
+  const sprite = G.gSprites[id];
+  sprite.oam.priority = 2;
+  sprite.subpriority = DOUBLE_SPRITE_SUBPRIORITY.player;
+  // os quadros vêm da folha, não da VRAM: o AnimateSprite do jogo fica parado
+  sprite.animPaused = 1;
+  R.gBattlerSpriteIds[0] = id;
+  R.SpriteCB_TrainerThrowObject = (self: typeof sprite) => {
+    let command = 0;
+    let left = trainer.anim[0]![1];
+    const show = () => {
+      self.animCmdIndex = command;
+      self.oam.$rgba = trainer.frames[trainer.anim[command]![0]] ?? trainer.frames[0]!;
+      self.x2 = STANDING_THROW_X[command] ?? 0;
+    };
+    self.animEnded = 0;
+    self.callback = () => {
+      if (--left > 0) return;
+      if (command === trainer.anim.length - 1) {
+        self.animEnded = 1;
+        self.oam.$rgba = trainer.frames[trainer.idle] ?? trainer.frames[0]!;
+        self.x2 = 0;
+        self.callback = S.SpriteCallbackDummy;
+        return;
+      }
+      left = trainer.anim[++command]![1];
+      show();
+    };
+    show();
+  };
+  S.BuildOamBuffer();
+}
 
 /** moves.h MOVE_TRANSFORM (igual no FRLG e no Emerald) */
 const MOVE_TRANSFORM = 144;
@@ -294,7 +363,9 @@ async function play(
 ): Promise<{ result: RunResult; fallback: string | null }> {
   const vg = versionGroup ?? scene.versionGroup;
   const packs = await loadBattleAnimPacks(vg);
-  const machineScene = await buildMachineScene({ ...scene, versionGroup: vg }, packs, options, launch.otherSides ?? false);
+  const trainer = launch.standingTrainer && !isDouble(scene) ? await loadStandingTrainer({ ...scene, versionGroup: vg }, options) : null;
+  const staged = trainer && !isDouble(scene) ? { ...scene, player: null, playerTrainer: null, healthboxes: { ...scene.healthboxes, player: false } } : scene;
+  const machineScene = await buildMachineScene({ ...staged, versionGroup: vg }, packs, options, launch.otherSides ?? false);
   const frameStep = Math.max(1, Math.floor(options.frameStep ?? 2));
   const maxFrames = options.maxFrames ?? 1200;
   let result: RunResult | null = null;
@@ -302,6 +373,7 @@ async function play(
   try {
     const machine = new BattleAnimMachine(packs, machineScene);
     machine.versionGroup = vg;
+    if (trainer) placeStandingTrainer(machine, trainer);
     fallback = launch(machine, packs);
     if (!fallback) result = run(machine, frameStep, maxFrames);
   } catch (error) {
@@ -333,9 +405,12 @@ export async function renderGeneralAnimation(input: GeneralAnimationInput, optio
   return render(input.scene, input.versionGroup, options, input.target ?? input.attacker, generalLauncher(input));
 }
 
+/** Animações em que o treinador de costas joga alguma coisa sem sair do lugar (gBattlerSpriteIds[B_POSITION_PLAYER_LEFT] é ele). */
+const STANDING_TRAINER = new Set(["Special_BallThrowWithTrainer", "General_PokeblockThrow"]);
+
 function generalLauncher(input: Omit<GeneralAnimationInput, "scene">): Launch {
   const target = input.target ?? input.attacker;
-  return (machine, packs) => {
+  const launch: Launch = (machine, packs) => {
     const { tableNames, defines } = packs.data;
     const attacker = BATTLER_ID[input.attacker];
     const targetId = BATTLER_ID[target];
@@ -364,7 +439,7 @@ function generalLauncher(input: Omit<GeneralAnimationInput, "scene">): Launch {
     machine.R.gLastUsedItem = anim.ball ?? ITEM_POKE_BALL;
     // PlayerHandleBallThrowAnim: animationData->ballThrowCaseId (BALL_NO_SHAKES..BALL_3_SHAKES_SUCCESS)
     if (anim.ballCase !== undefined) machine.R.gBattleSpritesDataPtr.animationData.ballThrowCaseId = anim.ballCase;
-    if (label === "Special_BallThrow") {
+    if (label.startsWith("Special_BallThrow")) {
       // PlayerHandleBallThrowAnim liga gDoingBattleAnim e CompleteOnSpecialAnimDone segue a batalha quando ele
       // desliga: na captura isso é no começo da música (SpriteCB_BallThrow_CaptureMon, quadro 95), com a bola parada
       machine.R.gDoingBattleAnim = 1;
@@ -376,6 +451,9 @@ function generalLauncher(input: Omit<GeneralAnimationInput, "scene">): Launch {
     machine.launchTable(table, find(table, label), attacker, targetId, arg);
     return null;
   };
+  const anim = input.animation;
+  launch.standingTrainer = (anim.kind === "special" || anim.kind === "general") && STANDING_TRAINER.has((anim.kind === "special" ? "Special_" : "General_") + anim.name);
+  return launch;
 }
 
 /** Um passo de uma sequência: golpe, animação geral, barra de HP, desmaio ou a cena parada por alguns quadros. */
@@ -695,7 +773,7 @@ async function introSlideAnimation(step: IntroSlideAnimationInput, options: Rend
     const sheet = trainerBackSheet(ctx.set, id);
     if (!sheet) continue;
     // PlayerHandleDrawTrainerPic / LinkPartnerHandleDrawTrainerPic: x2 = DISPLAY_WIDTH, data[0] = -2
-    const image = await sheetFrame(ctx, sheet.file, sheet.frameWidth, sheet.frameHeight, 0);
+    const image = await sheetFrame(ctx, sheet.file, sheet.frameWidth, sheet.frameHeight, trainerBackIdleFrame(step.scene.versionGroup, id));
     trainers.push({ image, x: x - sheet.frameWidth / 2, y: TRAINER_BACK_CENTER.y - sheet.frameHeight / 2, speed: -2 });
   }
   for (const placed of placeFoeTrainers(step.fronts ?? [])) {
@@ -1095,6 +1173,9 @@ async function sendOutAnimation(step: SendOutAnimationInput, options: RenderAnim
       };
     }).filter((entry) => entry.sprite);
     if (!battlers.length) return () => false;
+    // Emerald: o Pokémon faz a animação de entrada da espécie e só depois dela o sprite volta a SpriteCallbackDummy
+    const animates = !!S.BattleAnimateFrontSprite;
+    const entered = (entry: (typeof battlers)[number]) => !!entry.slot.finishedShinyMonAnim && (!animates || entry.sprite.callback === S.SpriteCallbackDummy);
     // StartSendOutAnim: o Pokémon começa invisível e a healthbox só aparece depois da bola
     for (const entry of battlers) {
       if (!step.healthboxOnly) entry.sprite.invisible = 1;
@@ -1115,10 +1196,8 @@ async function sendOutAnimation(step: SendOutAnimationInput, options: RenderAnim
     // OpponentHandleIntroTrainerBallThrow / PlayerHandleIntroTrainerBallThrow: Task_HidePartyStatusSummary
     const leaving = summary ? exitSummary(machine, summary) : null;
     const slideIn = (entry: (typeof battlers)[number]) => {
-      if (!entry.box) {
-        entry.state = "done";
-        return;
-      }
+      entry.state = "sliding";
+      if (!entry.box) return;
       // SwitchIn_ShowHealthbox: StartHealthboxSlideIn + SetHealthboxSpriteVisible. A barra (data[5]) já faz parte
       // da imagem da healthbox, então a chamada ao callback dela vai para um sprite inerte.
       const bar = entry.box.data[5];
@@ -1129,7 +1208,6 @@ async function sendOutAnimation(step: SendOutAnimationInput, options: RenderAnim
       if (step.healthboxOnly) S.BeginNormalPaletteFade(WILD_INTRO_PALETTES, 0, 10, 0, WILD_INTRO_FADE);
       entry.box.data[5] = bar;
       entry.box.invisible = 0;
-      entry.state = "sliding";
     };
     return (n) => {
       let busy = false;
@@ -1152,7 +1230,9 @@ async function sendOutAnimation(step: SendOutAnimationInput, options: RenderAnim
           if (n < (entry.battler === BATTLER_ID.player2 ? partnerSendAt : sendAt)) continue;
           if (step.healthboxOnly) {
             S.TryShinyAnimation(entry.battler, entry.mon);
-            entry.state = "shiny";
+            // SpriteCB_WildMonShowHealthbox: a healthbox entra e, no Emerald, com a cor de volta vem a animação
+            slideIn(entry);
+            if (animates) entry.sprite.callback = S.SpriteCB_WildMonAnimate;
             continue;
           }
           R.gActiveBattler = entry.battler;
@@ -1162,16 +1242,22 @@ async function sendOutAnimation(step: SendOutAnimationInput, options: RenderAnim
           busy = true;
           // SwitchIn_TryShinyAnim: com a bola aberta, as estrelinhas do shiny (TryShinyAnimation)
           if (!entry.slot.ballAnimActive) {
-            S.TryShinyAnimation(entry.battler, entry.mon);
-            entry.state = "shiny";
+            if (!entry.slot.triedShinyMonAnim) S.TryShinyAnimation(entry.battler, entry.mon);
+            // a healthbox entra logo (Intro_TryShinyAnimShowHealthbox, com as duas bolas já abertas); só na troca do
+            // oponente ela espera as estrelinhas e, no Emerald, o Pokémon parar (SwitchIn_ShowHealthbox)
+            if (entry.battler & 1 && !step.trainer) entry.state = "shiny";
+            else if (battlers.every((other) => !other.slot.ballAnimActive)) slideIn(entry);
           }
         } else if (entry.state === "shiny") {
           busy = true;
           // SwitchIn_ShowHealthbox espera finishedShinyMonAnim
-          if (entry.slot.finishedShinyMonAnim) slideIn(entry);
+          if (entry.slot.finishedShinyMonAnim && entered(entry)) {
+            if (animates) S.StartSpriteAnim(entry.sprite, 0);
+            slideIn(entry);
+          }
         } else if (entry.state === "sliding") {
           // SwitchIn_WaitAndEnd: espera a healthbox parar
-          if (entry.box!.callback === S.SpriteCallbackDummy) entry.state = "done";
+          if ((!entry.box || entry.box.callback === S.SpriteCallbackDummy) && entered(entry)) entry.state = "done";
           else busy = true;
         }
       }

@@ -29,6 +29,7 @@ const SPECIAL_ALIASES: Record<string, string> = {
   GetPlayerBigGuyGirlString: "BufferBigGuyOrBigGirlString",
   BattleSetup_StartLegendaryBattle: "StartLegendaryBattle",
   StartRegiBattle: "StartLegendaryBattle",
+  BattleSetup_StartLatiBattle: "StartLegendaryBattle",
   ScriptCheckFreePokemonStorageSpace: "IsThereRoomInAnyBoxForMorePokemon",
   Special_ShowDiploma: "ShowDiploma",
 };
@@ -69,6 +70,12 @@ export async function emeraldCommand(host: ScriptHost, run: ScriptRun, op: strin
       return "next";
     case "setdivewarp":
       state.diveWarp = warpTarget(host, args);
+      return "next";
+    case "setdynamicwarp":
+      state.dynamicWarp = warpTarget(host, args);
+      return "next";
+    case "setescapewarp":
+      state.escapeWarp = warpTarget(host, args);
       return "next";
     case "setholewarp":
       state.holeWarp = warpTarget(host, args);

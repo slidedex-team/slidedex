@@ -5,6 +5,7 @@ import type { PokemonInstance, Rng } from "../../domain/pokemon/types.js";
 import { cryptoRng, randomCall } from "../../domain/pokemon/rng.js";
 import { initRoamer, ROAMER_LEVEL, roamerSpeciesName } from "./roamer.js";
 import { savedWeather } from "./weather.js";
+import { BERRY_TREE_GFX, berryTreeGfx } from "./emerald/berryTrees.js";
 import { bikeOf } from "./emerald/walk.js";
 import { cellElevation, isOutdoors, liveCell, type TileOverrides, type World, type WorldMap, type WorldObject } from "./world.js";
 import { hasRematches, rematchTrainer, wantsRematch } from "./vsSeeker.js";
@@ -537,6 +538,7 @@ export function objectPosition(state: CampaignState, object: WorldObject): Posit
 }
 
 export function objectGfx(state: CampaignState, object: WorldObject): string {
+  if (object.gfx === BERRY_TREE_GFX) return berryTreeGfx(state, object);
   const dynamic = /^OBJ_EVENT_GFX_VAR_(\w+)$/.exec(object.gfx) ?? /^VAR_(\w+)$/.exec(object.gfx);
   if (dynamic) return String(state.vars["VAR_OBJ_GFX_ID_" + dynamic[1]] || "OBJ_EVENT_GFX_OLD_MAN_1");
   return object.gfx;
@@ -914,11 +916,34 @@ const MOVE_STEP = /^(?:walk|walk_slow|walk_fast|walk_faster|walk_fastest|run|sli
 const JUMP_2 = /^jump_2_(up|down|left|right)$/;
 const FACE = /^(?:face|walk_in_place|walk_in_place_slow|walk_in_place_fast|walk_in_place_faster)_(up|down|left|right)$/;
 
-function applyMovement(host: ScriptHost, who: string, label: string): void {
+/** A divisa que o jogador atravessa numa cena do Emerald (o barco do Sr. Briney): o mapa vizinho, onde chega nele e o próximo passo. */
+interface Crossing {
+  map: string;
+  x: number;
+  y: number;
+  facing: Facing;
+  next: number;
+}
+
+/** GetPostCameraMoveMapBorderId e SetPositionFromConnection: o passo que sai do mapa por uma conexão dele. */
+function crossing(host: ScriptHost, map: WorldMap, x: number, y: number, facing: Facing): Omit<Crossing, "next"> | undefined {
+  if (x >= 0 && y >= 0 && x < map.width && y < map.height) return undefined;
+  for (const connection of map.connections) {
+    const target = host.world.maps[connection.map];
+    if (!target || connection.direction !== facing) continue;
+    const vertical = facing === "up" || facing === "down";
+    const nx = vertical ? x - connection.offset : facing === "left" ? target.width - 1 : 0;
+    const ny = vertical ? (facing === "up" ? target.height - 1 : 0) : y - connection.offset;
+    if (nx >= 0 && ny >= 0 && nx < target.width && ny < target.height) return { map: connection.map, x: nx, y: ny, facing };
+  }
+  return undefined;
+}
+
+function applyMovement(host: ScriptHost, who: string, label: string, start = 0): Crossing | undefined {
   const steps = host.world.scripts.scripts[label] ?? [];
   const player = who === "LOCALID_PLAYER" || who === "OBJ_EVENT_ID_PLAYER";
   const object = player ? undefined : findObject(host, who);
-  if (!player && !object) return;
+  if (!player && !object) return undefined;
   let position: Position = player ? { ...host.state.player } : objectPosition(host.state, object!);
   const path = [{ x: position.x, y: position.y }];
   const map = currentMap(host);
@@ -927,7 +952,9 @@ function applyMovement(host: ScriptHost, who: string, label: string): void {
     return cell === undefined ? undefined : cellElevation(cell);
   };
   let elevation = host.state.player.elevation;
-  for (const [command] of steps) {
+  let left: Crossing | undefined;
+  for (let index = start; index < steps.length; index++) {
+    const command = steps[index]![0];
     if (!command || command === "step_end") break;
     const move = MOVE_STEP.exec(command);
     const jump = JUMP_2.exec(command);
@@ -936,6 +963,12 @@ function applyMovement(host: ScriptHost, who: string, label: string): void {
       const facing = (move ?? jump)![1] as Facing;
       const from = position;
       position = { ...step(position, facing, jump ? 2 : 1), facing };
+      const border = player && host.state.region ? crossing(host, map, position.x, position.y, facing) : undefined;
+      if (border) {
+        left = { ...border, next: index + 1 };
+        position = from;
+        break;
+      }
       path.push({ x: position.x, y: position.y });
       // ObjectEventUpdateElevation: o jogador fica na altura do bloco onde chegou (o bloco 15, ponte, não muda nada)
       const before = elevationAt(from.x, from.y);
@@ -954,6 +987,7 @@ function applyMovement(host: ScriptHost, who: string, label: string): void {
     recordMove(host.state, object!.id, path, position.facing);
     guessSpeaker(host, object!);
   }
+  return left;
 }
 
 /**
@@ -979,8 +1013,8 @@ function guessSpeaker(host: ScriptHost, object: WorldObject): void {
 
 function pause(host: ScriptHost, run: ScriptRun, value: ScriptPause): "pause" {
   // CreateBattleStartTask (Task_BattleStart): as batalhas do campo zeram os contadores do encontro; a Trainer Tower e o
-  // e-Reader vão direto para o CB2_InitBattle
-  if (value.kind === "wild" || (value.kind === "battle" && !value.tower && !value.ereader)) battleStartCounters(host.state);
+  // e-Reader vão direto para o CB2_InitBattle, e a do Steven também (DoSpecialTrainerBattle)
+  if (value.kind === "wild" || (value.kind === "battle" && !value.tower && !value.ereader && !value.partner)) battleStartCounters(host.state);
   run.pause = value;
   return "pause";
 }
@@ -1182,7 +1216,7 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, name: 
       return pause(host, run, { kind: "choice", options: MULTICHOICES[id] ?? ["Sim", "Não"], x: number(args[0]), y: number(args[1]), ...extra });
     }
     case "applymovement":
-      applyMovement(host, args[0]!, args[1]!);
+      for (let left = applyMovement(host, args[0]!, args[1]!); left; left = applyMovement(host, args[0]!, args[1]!, left.next)) await entry.enterMap(host, left.map, left.x, left.y, left.facing, true);
       return "next";
     case "turnobject": {
       const facing = DIR_NAMES[args[1]!];
@@ -2647,6 +2681,7 @@ async function special(host: ScriptHost, run: ScriptRun, called: string, resultV
       return "next";
     }
     case "Field_AskSaveTheGame":
+    case "SaveGame":
       // Field_AskSaveTheGame (o SAVE do menu antes de ligar o cabo): Sim = 1 e "{PLAYER} salvou o jogo."; Não = 0 e a
       // atendente desiste (o bot já guarda o jogo a cada passo, então salvar é só confirmar)
       if (collectText) pushText(host, "Quer salvar o jogo?");
@@ -2708,17 +2743,21 @@ export async function continueScript(host: ScriptHost, entry: MapEntry): Promise
   }
   // trainerbattle_no_intro (Miguel no Mt. Moon): venceu, o treinador fica derrotado e o script segue
   // CB2_EndTrainerTowerBattle: o script segue com o resultado (vitória, derrota ou empate) em VAR_RESULT
-  if (paused?.kind === "battle" && paused.tower) host.state.vars.VAR_RESULT = Number(getVar(host.state, "SLIDEDEX_BATTLE_OUTCOME")) || 0;
+  if (paused?.kind === "battle" && (paused.tower || paused.partner)) host.state.vars.VAR_RESULT = Number(getVar(host.state, "SLIDEDEX_BATTLE_OUTCOME")) || 0;
   // PrintEReaderTrainerFarewellMessage: a despedida do visitante (nada no empate) para o ShowFieldMessageStringVar4
   if (paused?.kind === "battle" && paused.ereader) {
     const visitor = visitingTrainerOf(host.state);
     const outcome = Number(host.state.vars.VAR_RESULT);
     host.state.strVars.gStringVar4 = outcome === 1 ? (visitor?.won ?? "") : outcome === 2 ? (visitor?.lost ?? "") : "";
   }
-  else if (paused?.kind === "battle" && !paused.single && !paused.early && !paused.secretBase) setFlag(host.state, trainerFlag(paused.trainer));
+  else if (paused?.kind === "battle" && !paused.single && !paused.early && !paused.partner && !paused.secretBase) setFlag(host.state, trainerFlag(paused.trainer));
   if (paused?.kind === "battle" && paused.single) {
     // trainerbattle_single: venceu; segue no script de depois da batalha ou volta para o mapa
     setFlag(host.state, trainerFlag(paused.trainer));
+    // SetBattledTrainersFlags: os dois ficam derrotados
+    if (paused.trainer2) setFlag(host.state, trainerFlag(paused.trainer2));
+    if (paused.faces) host.state.vars.SLIDEDEX_FACE_TRAINER = paused.faces;
+    else delete host.state.vars.SLIDEDEX_FACE_TRAINER;
     // ClearRematchStateOfLastTalked: a revanche foi feita, ele abaixa a mão
     if (host.state.session.rematches) delete host.state.session.rematches[String(host.state.vars.VAR_LAST_TALKED)];
     if (!paused.after) {
@@ -2738,6 +2777,20 @@ export async function answerScript(host: ScriptHost, answer: number, entry: MapE
   host.state.vars.VAR_RESULT = answer;
   if (run.pause.kind === "yesno" && run.pause.save && answer === 1) pushText(host, host.playerName + " salvou o jogo.");
   await continueScript(host, entry);
+}
+
+/**
+ * TryPrepareSecondApproachingTrainer: o segundo treinador que viu o jogador diz a fala dele e entra na batalha do
+ * primeiro. Depois dela roda o script do primeiro e, só se ele não tiver um, o do segundo (EventScript_TryGetTrainerScript).
+ */
+export function joinTrainerBattle(host: ScriptHost, label: string, facesFirst: Facing, speaker?: Speaker): void {
+  const run = host.state.script;
+  const paused = run?.pause;
+  const battle = host.world.scripts.scripts[label]?.find(([op]) => op === "trainerbattle_single");
+  if (!run || paused?.kind !== "battle" || !paused.single || !battle) return;
+  const [, trainer, intro, , after] = battle;
+  if (intro) pushText(host, textOf(host, intro), speaker);
+  run.pause = { ...paused, trainer2: trainer!, ...(paused.after ? { faces: facesFirst } : after && after !== "NO_MUSIC" ? { after } : {}) };
 }
 
 /**

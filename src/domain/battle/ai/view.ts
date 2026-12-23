@@ -333,7 +333,8 @@ export class AiWorld {
     if ((conditions.spikes ?? 0) > 0) value |= this.c("SIDE_STATUS_SPIKES");
     if (conditions.safeguard > 0) value |= this.c("SIDE_STATUS_SAFEGUARD");
     if (conditions.mist > 0) value |= this.c("SIDE_STATUS_MIST");
-    const future = this.state.multiturn?.futureSight ?? {};
+    // Cmd_trysetfutureattack: só o Emerald liga SIDE_STATUS_FUTUREATTACK; no FireRed a IA nunca vê o golpe marcado
+    const future = (this.state.versionGroup === "emerald" && this.state.multiturn?.futureSight) || {};
     for (const battler of BATTLER_IDS) {
       if (sideOf(battler) === side && future[battler]) value |= this.c("SIDE_STATUS_FUTUREATTACK");
     }

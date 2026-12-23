@@ -27,7 +27,7 @@ import {
   type TrainerInput,
   type TrainerTurnResult,
 } from "./trainer.js";
-import type { BattleEnvironment, BattlerId } from "./types.js";
+import type { BattleEnvironment, BattlerId, FieldWeather } from "./types.js";
 import { displayName } from "./view.js";
 
 /** Treinador NPC (gTrainers[]). */
@@ -79,6 +79,8 @@ export interface NpcBattleInput {
   expBonus?: number;
   /** GetCurrentRegionMapSectionId: o lugar da batalha (metLocation igual soma +1 nos ganhos de amizade). */
   location?: string;
+  /** GetCurrentWeather: o clima do mapa, que vale a batalha inteira. */
+  weather?: FieldWeather;
 }
 
 export interface NpcBattleStart {
@@ -165,6 +167,7 @@ export class NpcBattle extends TrainerBattle {
       ...(input.secretBase ? { secretBase: true } : {}),
       result: null,
     };
+    if (input.weather) state.fieldWeather = input.weather;
     const battle = new NpcBattle(data, state);
     return { battle, result: battle.begin() };
   }

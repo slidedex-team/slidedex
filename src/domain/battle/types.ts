@@ -1,6 +1,6 @@
 import type { SpriteVersionGroup } from "../games.js";
 import type { MajorStatus, PokemonInstance } from "../pokemon/types.js";
-import type { StatBlock } from "../stats.js";
+import type { Nature, StatBlock } from "../stats.js";
 import type { PokemonType } from "../types.js";
 import type { RaidState } from "./raid.js";
 
@@ -17,6 +17,16 @@ export type BattlerId = Side | "player2" | "foe2";
 export type BattleStat = "attack" | "defense" | "speed" | "spAttack" | "spDefense" | "accuracy" | "evasion";
 
 export type BattleEnvironment = "grass" | "long-grass" | "sand" | "underwater" | "water" | "pond" | "mountain" | "cave" | "building" | "plain";
+
+/** Os climas do mapa que passam para a batalha (ABILITYEFFECT_SWITCH_IN_WEATHER). */
+export type FieldWeather = "rain" | "sandstorm" | "sun";
+
+/** De onde a batalha começou: o terreno (os efeitos), o fundo da cena e o clima do mapa. */
+export interface BattleField {
+  environment: BattleEnvironment;
+  background: string;
+  weather?: FieldWeather;
+}
 
 export type BattleAction =
   | { type: "move"; moveIndex: number }
@@ -69,6 +79,8 @@ export interface WildBattleInput {
   roamer?: boolean;
   /** BATTLE_TYPE_FIRST_BATTLE (Emerald): a batalha em que o jogador salva o Prof. Birch */
   firstBattle?: boolean;
+  /** GetCurrentWeather: o clima do mapa (chuva, tempestade de areia ou seca), que vale a batalha inteira. */
+  weather?: FieldWeather;
   /** Aparição do servidor (SlideDex): o id; o HP e o status com que ele sai da batalha voltam para ela. */
   sighting?: string;
   /** Raid do servidor (SlideDex): o chefe com várias barras de HP, que não pode ser capturado. */
@@ -88,6 +100,8 @@ export interface BattlerViewOf<B extends string> {
   shiny: boolean;
   /** Só do Spinda (o pic de frente tem as manchas dela, DrawSpindaSpots) e do Unown (a Pokédex guarda a do primeiro visto); depois do Transform, a do alvo (gTransformedPersonalities). */
   personality?: number;
+  /** Só do lado do jogador: a entrada de costas do Emerald varia com ela (LaunchAnimationTaskForBackSprite). */
+  nature?: Nature;
   /** bola em que foi capturado (a saída da bola usa os gráficos dela) */
   ball?: string;
   types: PokemonType[];
@@ -115,7 +129,7 @@ export interface BattleView {
   bag: Record<string, number>;
   awaiting: "action" | "switch" | "move-learn" | "finished";
   /** awaiting "move-learn": o golpe novo e os quatro que o Pokémon da equipe sabe (a tela de resumo do jogo mostra esses). */
-  pendingMoveLearn?: { partyIndex: number; move: string; known: string[] };
+  pendingMoveLearn?: { partyIndex: number; move: string; known: string[]; /** quando não é da equipe do jogador (o Pokémon do parceiro) */ name?: string };
   /** Safari Zone: Safari Balls (e, no Emerald, Pokéblocks) que sobraram */
   safari?: { balls: number; pokeblocks?: Pokeblock[] };
   /** Raid do servidor: o id e as barras que ainda vêm depois da que está na tela */
@@ -147,7 +161,8 @@ export type BattleEventOf<B extends string> =
   | { type: "confusion-ended"; side: B; quiet?: true }
   | { type: "flinch"; side: B }
   | { type: "stat-change"; side: B; stat: BattleStat; stages: number; capped: boolean; quiet?: true }
-  | { type: "weather"; weather: BattleView["weather"]; state: "start" | "continue" | "end"; quiet?: true }
+  /** field: o clima do mapa já estava lá quando a batalha começou (BattleScript_OverworldWeatherStarts). */
+  | { type: "weather"; weather: BattleView["weather"]; state: "start" | "continue" | "end" | "field"; quiet?: true }
   /** `target`, `move`, `status` e `stat`: o que a frase do jogo cita além de quem tem a habilidade ou o item */
   | { type: "ability"; side: B; ability: string; message?: string; target?: B; move?: string; status?: MajorStatus | "confusion" | "love"; stat?: BattleStat }
   | { type: "held-item"; side: B; item: string; message?: string; status?: MajorStatus | "confusion" | "love"; stat?: BattleStat }

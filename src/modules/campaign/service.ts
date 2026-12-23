@@ -1,6 +1,9 @@
 import { advanceClock, formatClock, gameTime, START_CLOCK } from "../../domain/clock.js";
 import { renderWallClock } from "../clock-render/index.js";
 import { HOENN_STARTERS } from "./emerald.js";
+import { plantFromBag, updateTrees } from "./emerald/berries.js";
+import { berryOf } from "./emerald/berryData.js";
+import { emeraldScreen } from "./emerald/screens.js";
 import { discordId, gameOf, regionOf } from "../../db/saves.js";
 import { withCampaignLock } from "./lock.js";
 import { remember } from "../../core/boundedMap.js";
@@ -41,10 +44,9 @@ import { BLACK_FLUTE_FLAG, grassRoute, mapEntry, menuRoutes, reachable, RIVAL_EM
 import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { numbered, unnumbered } from "./labels.js";
 import { NOTIFY_MODES, notifyMode, type NotifyMode } from "../playerThreads/modes.js";
-import { baseName, entranceMapOf, registeredBases, registryText, type RegistryPause } from "./emerald/baseRegistry.js";
 import { updatePerDay } from "./emerald/daily.js";
 import { chosenDecoration, decorText, type DecorPause } from "./emerald/decorating.js";
-import { DECOR_ACTIONS, decorCategories, decorDescription, decorItems, renderDecorating, renderDecorShop, renderRegistry } from "./emerald/decorScreen.js";
+import { DECOR_ACTIONS, decorCategories, decorDescription, decorItems, renderDecorating, renderDecorShop } from "./emerald/decorScreen.js";
 import { decorationOf } from "./emerald/secretBaseData.js";
 import { cameraFor, composeOverworld, onScreen, playerGraphics, renderOverworld, shortLabel, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
@@ -226,7 +228,7 @@ export async function abilitiesOf(container: Container, userId: string, state: C
   // o ITEM_ITEMFINDER fica na mochila como dowsing-machine (o nome do PokéAPI)
   const hasItem = (key: string) => has(container.gameData.item(key)?.name ?? key);
   const shareHp = hpSharesOf(container, party);
-  return { moves, rods: (["old-rod", "good-rod", "super-rod"] as const).filter(has), items: ["vs-seeker", "itemfinder", "escape-rope"].filter(hasItem), ...(shareHp.length ? { shareHp } : {}) };
+  return { moves, rods: (["old-rod", "good-rod", "super-rod"] as const).filter(has), items: ["vs-seeker", "itemfinder", "escape-rope", "wailmer-pail"].filter(hasItem), ...(shareHp.length ? { shareHp } : {}) };
 }
 
 const SHARE_HP_MOVES = ["soft-boiled", "milk-drink"] as const;
@@ -300,6 +302,7 @@ export async function useGlassFlute(container: Container, userId: string, item: 
 export const FIELD_BAG_ITEMS = new Map([
   ["escape-rope", "escape-rope"],
   ["dowsing-machine", "itemfinder"],
+  ["wailmer-pail", "wailmer-pail"],
 ]);
 
 /** A tela do jogo que o uso pela mochila redesenha (a mensagem guardada no save). */
@@ -315,8 +318,8 @@ export interface FieldItemScreen {
  * onde o mapa deixa, CanUseEscapeRopeOnCurrMap; fora disso PrintNotTheTimeToUseThat). Devolve o aviso da mochila e a
  * tela do jogo nova, para quem chamou editar a mensagem do jogo.
  */
-export async function useFieldItemFromBag(container: Container, userId: string, playerName: string, guildId: string | null, guild: Guild | null, item: string): Promise<{ notice: string; screen?: FieldItemScreen }> {
-  const notTheTime = { notice: "O Prof. Oak avisa: não é hora de usar isso!" };
+export async function useFieldItemFromBag(container: Container, userId: string, playerName: string, guildId: string | null, guild: Guild | null, item: string): Promise<{ notice: string; screen?: FieldItemScreen; refused?: true }> {
+  const notTheTime = { notice: "O Prof. Oak avisa: não é hora de usar isso!", refused: true as const };
   return withCampaignLock(userId, async () => {
     const row = await container.campaigns.get(userId);
     if (!row || (await container.battles.get(userId))) return notTheTime;
@@ -324,11 +327,15 @@ export async function useFieldItemFromBag(container: Container, userId: string, 
     if ("error" in session) return { notice: session.error };
     const { state } = session;
     if (state.script || state.battle || state.battleResult || state.travel) return notTheTime;
-    session.host.abilities = await fieldAbilities(session);
-    const key = "f:" + (FIELD_BAG_ITEMS.get(item) ?? item);
-    if (!fieldActions(session.host).some((action) => action.key === key)) return notTheTime;
-    const used = await useFieldAction(session.host, key, session.host.rng ?? cryptoRng);
-    if (used.notice) return { notice: used.notice };
+    if (berryOf(item)) {
+      if (!(await plantFromBag(session.host, item))) return notTheTime;
+    } else {
+      session.host.abilities = await fieldAbilities(session);
+      const key = "f:" + (FIELD_BAG_ITEMS.get(item) ?? item);
+      if (!fieldActions(session.host).some((action) => action.key === key)) return notTheTime;
+      const used = await useFieldAction(session.host, key, session.host.rng ?? cryptoRng);
+      if (used.notice) return { notice: used.notice };
+    }
     await saveSession(session);
     const label = container.gameData.item(item)?.displayName ?? item;
     const notice = "Você usou o **" + label + "**. Veja na tela do jogo.";
@@ -680,6 +687,7 @@ export async function openSession(container: Container, userId: string, playerNa
     await mapEntry.enterMap(host, state.map, state.player.x, state.player.y, "up");
     await settle(host);
   }
+  if (state.region) await updateTrees(host);
   return { container, userId, playerName, trainer, state, host, guild };
 }
 
@@ -1346,8 +1354,9 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const pause = state.script?.pause;
   if (pause?.kind === "starter") return starterScreen(session, header, pause.pick);
   if (pause?.kind === "clock") return clockScreen(session, header, pause);
+  const own = await emeraldScreen(session, header, options.notice);
+  if (own) return own;
   if (pause?.kind === "decor") return decorScreen(session, header, pause);
-  if (pause?.kind === "registry") return registryScreen(session, header, pause);
   if (pause?.kind === "mart" && pause.decor) return decorShopScreen(session, header, pause.items, options.mart?.item, options.notice);
   if (pause?.kind === "cutscene") return cutsceneScreen(session, header, pause.scene);
   if (pause?.kind === "diploma") return diplomaScreen(session, header, Boolean(pause.national));
@@ -2083,28 +2092,6 @@ async function decorScreen(session: Session, header: string, pause: DecorPause):
   return v2(card, files);
 }
 
-/** secret_base.c: o registro das Secret Bases no PC da base. */
-async function registryScreen(session: Session, header: string, pause: RegistryPause): Promise<V2Payload> {
-  const { container, userId, host } = session;
-  const png = await renderRegistry(host, pause).catch((error: unknown) => {
-    container.logger?.warn("Falha ao desenhar o registro de Secret Bases", error);
-    return undefined;
-  });
-  const picture = png ? attachment(png, "registro.png") : undefined;
-  const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(header));
-  if (picture) card.addMediaGalleryComponents(gallery({ url: picture.url, description: "Registro de Secret Bases" }));
-  const line = registryText(host, pause);
-  if (line) card.addTextDisplayComponents(text("💬 " + line));
-  const press = (label: string, op: string, style = ButtonStyle.Secondary) => button(userId, label, ["registry", op], style);
-  const rows = registeredBases(host.state);
-  if (pause.ask) card.addActionRowComponents(row(press("Sim", "yes", ButtonStyle.Success), press("Não", "no", ButtonStyle.Danger)));
-  else {
-    if (rows.length) card.addActionRowComponents(row(selectMenu(customId(PREFIX, userId, "registry", "pick"), "Escolha a Secret Base…", rows.map(({ index, base }) => ({ label: baseName(base), value: String(index), description: mapLabel(entranceMapOf(host.world, base)) })), pause.base === undefined ? undefined : String(pause.base))));
-    card.addActionRowComponents(row(...(pause.base === undefined ? [] : [press("Apagar do registro", "delete", ButtonStyle.Danger)]), press("Cancelar", "back")));
-  }
-  return v2(card, picture ? [picture.file] : []);
-}
-
 /** shop.c com MART_TYPE_DECOR: uma decoração de cada vez, mandada para o PC de casa; nessas lojas não dá para vender. */
 async function decorShopScreen(session: Session, header: string, items: string[], selected: string | undefined, notice: string | undefined): Promise<V2Payload> {
   const { container, userId, host } = session;
@@ -2147,6 +2134,11 @@ async function clockScreen(session: Session, header: string, pause: Extract<Scri
   return v2(card, image ? [image.file] : []);
 }
 
+const CUTSCENE_TEXT: Record<CutsceneId, { title: string; fallback: string }> = {
+  "old-man-catch": { title: "O velhinho mostra como capturar Pokémon", fallback: "O velhinho jogou uma Poké Ball no Weedle selvagem e o capturou." },
+  "wally-catch": { title: "O Wally captura o primeiro Pokémon dele", fallback: "O Wally jogou uma Poké Ball no Ralts selvagem e o capturou." },
+};
+
 async function cutsceneScreen(session: Session, header: string, scene: CutsceneId): Promise<V2Payload> {
   const { container, userId } = session;
   const frame = await cutsceneFrame(container, scene).catch((error: unknown) => {
@@ -2158,9 +2150,9 @@ async function cutsceneScreen(session: Session, header: string, scene: CutsceneI
     const files = [];
     if (data) {
       const image = attachment(data, name);
-      card.addMediaGalleryComponents(gallery({ url: image.url, description: "O velhinho mostra como capturar Pokémon" }));
+      card.addMediaGalleryComponents(gallery({ url: image.url, description: CUTSCENE_TEXT[scene].title }));
       files.push(image.file);
-    } else card.addTextDisplayComponents(text("O velhinho jogou uma Poké Ball no Weedle selvagem e o capturou."));
+    } else card.addTextDisplayComponents(text(CUTSCENE_TEXT[scene].fallback));
     card.addActionRowComponents(row(button(userId, "Continuar", ["cut"], ButtonStyle.Primary, "▶️")));
     return v2(card, files);
   };
@@ -3026,14 +3018,17 @@ async function halfPartyControls(session: Session, card: ContainerBuilder): Prom
   const party = await container.game.party(userId);
   const able = party.filter((owned) => !owned.data.isEgg && owned.data.hp !== 0);
   const count = Math.min(HALF_PARTY_SIZE, able.length);
-  card.addTextDisplayComponents(text("Escolha **" + count + "** Pokémon para a batalha (na ordem em que vão entrar)."));
+  // GetMinBattleEntries (Emerald): com o Steven dá para levar menos de três
+  const least = session.state.region ? Math.min(1, count) : count;
+  const amount = least < count ? "até " + count : String(count);
+  card.addTextDisplayComponents(text("Escolha **" + amount + "** Pokémon para a batalha (na ordem em que vão entrar)."));
   if (count) {
     card.addActionRowComponents(
       row(
         new StringSelectMenuBuilder()
           .setCustomId(customId(PREFIX, userId, "half"))
-          .setPlaceholder("Escolha " + count + " Pokémon da equipe")
-          .setMinValues(count)
+          .setPlaceholder("Escolha " + amount + " Pokémon da equipe")
+          .setMinValues(least)
           .setMaxValues(count)
           .addOptions(
             able.map((owned) => {

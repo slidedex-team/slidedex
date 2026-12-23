@@ -8,6 +8,7 @@
  *    TransferPlttBuffer, ScanlineEffect_InitHBlankDmaTransfer; main.c VBlankIntr: ProcessDma3Requests, Random;
  *    depois a PPU desenha o quadro.
  */
+import { blit, createImage } from "../../battle-render/image.js";
 import { DmaController, lz77Literal } from "./bios.js";
 import { createRuntime, type GraphicsPack, type MonInfo, type ScriptPack } from "./externals.js";
 import { Memory, Ptr, sarr } from "./memory.js";
@@ -27,6 +28,10 @@ export interface MachineBattler {
   species: number;
   /** pic 64x64 (frente para o oponente, costas para o jogador) */
   pic: RgbaImage | null;
+  /** segundo quadro da pic de frente do Emerald (gMonFrontAnimsPtrTable), usado na entrada */
+  secondPic?: RgbaImage;
+  /** índice da natureza (GetNature) */
+  nature?: number;
   healthbox: { image: RgbaImage; x: number; y: number } | null;
   personality?: number;
   level?: number;
@@ -89,7 +94,7 @@ function rgb555(data: Uint8Array, k: number): number {
   return (data[k]! >> 3) | ((data[k + 1]! >> 3) << 5) | ((data[k + 2]! >> 3) << 10);
 }
 
-/** Pic 64x64 RGBA -> 64 tiles 4bpp (ordem 1D) + paleta de 16 cores (índice 0 transparente). */
+/** Pic 64x64 RGBA (ou uma coluna de quadros 64x64) -> tiles 4bpp (ordem 1D) + paleta de 16 cores (índice 0 transparente). */
 export function picToTiles(pic: RgbaImage | null): { tiles: Uint8Array; palette: Uint16Array } {
   const tiles = new Uint8Array(0x2000);
   const palette = new Uint16Array(16);
@@ -112,7 +117,7 @@ export function picToTiles(pic: RgbaImage | null): { tiles: Uint8Array; palette:
     return best;
   };
   const w = Math.min(64, pic.width);
-  const h = Math.min(64, pic.height);
+  const h = Math.min(256, pic.height);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const k = (y * pic.width + x) * 4;
@@ -127,6 +132,13 @@ export function picToTiles(pic: RgbaImage | null): { tiles: Uint8Array; palette:
 }
 
 /** Imagem -> overlay de BG com as cores mapeadas em slots de paleta BG [first, first + count). */
+/** Os quadros de uma pic na mesma coluna, para dividirem a paleta. */
+function picColumn(pics: RgbaImage[]): RgbaImage {
+  const column = createImage(64, 64 * pics.length);
+  pics.forEach((pic, i) => blit(column, pic, 0, i * 64));
+  return column;
+}
+
 /** Castform: uma pic com as 4 formas como quadros (0x800 bytes cada) e a paleta de cada uma. */
 function castformSheet(pics: (RgbaImage | null)[], fallback: RgbaImage | null): { tiles: Uint8Array; palettes: Uint16Array[] } {
   const tiles = new Uint8Array(0x2000);
@@ -369,9 +381,12 @@ export class BattleAnimMachine {
     const personality = (b.personality ?? 0) >>> 0;
     // pokemon.c IsShinyOtIdPersonality: (otId >> 16) ^ (otId & 0xFFFF) ^ (pid >> 16) ^ (pid & 0xFFFF) < 8
     const otId = ((personality >>> 16) ^ (personality & 0xffff) ^ (b.shiny ? 0 : 0xffff)) & 0xffff;
-    const info: MonInfo = { species: b.species, personality, otId, level: b.level ?? 50, hp: Math.max(1, Math.round(((b.hpPercent ?? 100) * maxHp) / 100)), maxHp, ball: b.ball };
+    const info: MonInfo = { species: b.species, personality, otId, level: b.level ?? 50, hp: Math.max(1, Math.round(((b.hpPercent ?? 100) * maxHp) / 100)), maxHp, ball: b.ball, nature: b.nature };
     R.monInfo.set(mon, info);
-    let { tiles, palette } = picToTiles(b.pic);
+    const playerSide = (b.battler & 1) === 0;
+    // SetMultiuseSpriteTemplateToPokemon: no Emerald a pic de frente tem dois quadros e as animações da espécie
+    const frontAnims = S.BattleAnimateFrontSprite && !playerSide && b.pic && !b.ghost && !b.castformPics ? S.gMonFrontAnimsPtrTable[b.species] : undefined;
+    let { tiles, palette } = picToTiles(frontAnims ? picColumn([b.pic!, b.secondPic ?? b.pic!]) : b.pic);
     if (b.castformPics) {
       const sheet = castformSheet(b.castformPics, b.pic);
       tiles = sheet.tiles;
@@ -390,13 +405,12 @@ export class BattleAnimMachine {
       spritesField.byte[b.battler] = new Ptr(tiles, 0);
     }
     // data.c gBattlerSpriteTemplates + pokemon.c SetMultiuseSpriteTemplateToPokemon
-    const playerSide = (b.battler & 1) === 0;
     const images = sarr(Array.from({ length: 4 }, (_, i) => ({ data: new Ptr(tiles, i * 0x800), size: 0x800 })));
     const template = {
       tileTag: TAG_NONE,
       paletteTag: 0,
       oam: this.battlerOam(playerSide),
-      anims: S.gAnims_MonPic,
+      anims: frontAnims ?? S.gAnims_MonPic,
       images: images[0],
       affineAnims: playerSide ? S.gAffineAnims_BattleSpritePlayerSide : S.gAffineAnims_BattleSpriteOpponentSide,
       callback: S.SpriteCallbackDummy,

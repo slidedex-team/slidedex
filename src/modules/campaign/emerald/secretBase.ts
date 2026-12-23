@@ -215,16 +215,8 @@ function placeSprites(host: ScriptHost): void {
   state.vars.VAR_0x8004 = next;
 }
 
-/** MultichoiceList_BasePC* e MultichoiceList_RegisterMenu (script_menu.h). */
-const PC_MENUS: Record<string, string[]> = {
-  MULTI_BASE_PC_NO_REGISTRY: ["Decoração", "Desmontar", "Sair"],
-  MULTI_BASE_PC_WITH_REGISTRY: ["Decoração", "Desmontar", "Registro", "Sair"],
-  MULTI_REGISTER_MENU: ["Registrar", "Registro", "Informações", "Cancelar"],
-};
-
 export const SECRET_BASE_PART: EmeraldPart = {
   async command({ host, state, run, entry }, op, args) {
-    if (op === "multichoice" && PC_MENUS[args[2] ?? ""]) return pauseScript(host, run, { kind: "choice", options: PC_MENUS[args[2]!]!, x: Number(args[0]) || 0, y: Number(args[1]) || 0 });
     if (op === "dofieldeffect" && /^FLDEFF_USE_SECRET_POWER_/.test(args[0] ?? "")) {
       openEntrance(host);
       return "next";

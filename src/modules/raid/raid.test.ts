@@ -197,7 +197,8 @@ test("raid: dois treinadores jogando ao mesmo tempo tiram o HP do mesmo chefe, s
   for (let round = 0; round < 3; round++) await Promise.all([attack(container, "a"), attack(container, "b")]);
   assert.equal(full - raidPool(raid), raid.fighters.a!.damage + raid.fighters.b!.damage);
   assert.ok(raid.fighters.a!.damage > 0 && raid.fighters.b!.damage > 0);
-  // o cartão da batalha mostra a raid e o que o outro fez
+  // o cartão da batalha mostra a raid e o que o outro fez desde o último golpe
+  await attack(container, "b");
   const card = json(await attack(container, "a"));
   assert.match(card, /🔥 Raid: \d+% do HP/);
   assert.match(card, /2 treinadores na batalha/);

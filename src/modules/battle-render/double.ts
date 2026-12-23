@@ -1,5 +1,5 @@
 import type { SpriteRepository } from "../sprites/SpriteRepository.js";
-import { trainerBackSheet, type BattleRenderVersionGroup, type DoublesHealthboxPosition } from "./assets.js";
+import { trainerBackIdleFrame, trainerBackSheet, type BattleRenderVersionGroup, type DoublesHealthboxPosition } from "./assets.js";
 import { renderDoublesHealthbox, type RenderContext } from "./healthbox.js";
 import { blit, createImage, encodePng, type RgbaImage } from "./image.js";
 import { ACTIVE_BOUNCE, DOUBLE_BATTLER_COORDS, DOUBLE_SPRITE_SUBPRIORITY, MON_PIC_SIZE, PARTY_SUMMARY, SCREEN, TRAINER_BACK_CENTER, TRAINER_BACK_MULTI_X } from "./layout.js";
@@ -126,7 +126,7 @@ export async function composeDoubleBattleScene(scene: DoubleBattleScene, options
       subpriority,
       draw: async () => {
         const frame = createImage(sheet.frameWidth, sheet.frameHeight);
-        blit(frame, await assets.image(sheet.file), 0, 0);
+        blit(frame, await assets.image(sheet.file), 0, -trainerBackIdleFrame(scene.versionGroup, id) * sheet.frameHeight);
         blit(screen, frame, x - sheet.frameWidth / 2, TRAINER_BACK_CENTER.y - sheet.frameHeight / 2);
       },
     });
