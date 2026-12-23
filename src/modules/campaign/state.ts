@@ -538,6 +538,8 @@ export interface CampaignState {
     dodgeTrainers?: boolean;
     /** Onde chegam os avisos do jogo (paradas da viagem, lembretes, o cabo ligado): no tópico (padrão), por DM ou nenhum. */
     notify?: "thread" | "dm" | "off";
+    /** gSaveBlock2Ptr->optionsWindowFrameType, de 1 a 20: a moldura das janelas em Hoenn. */
+    windowFrame?: number;
   };
   /**
    * O visual escolhido no site (look/catalog.ts): o da Leaf (peças e cores) ou o do Red (só as cores). Saves antigos

@@ -75,6 +75,7 @@ import { openMysteryGift } from "../../modules/mysteryGift/player.js";
 import { chatLink, chatOpened, startUnionChat } from "../../modules/unionRoomChat/service.js";
 import { profileCard } from "../trainer/profile.js";
 import { claimSighting, releaseSighting } from "../../modules/sighting/service.js";
+import { WINDOW_FRAMES } from "../../modules/hoenn-render/kit.js";
 import type { Sighting } from "../../modules/sighting/rules.js";
 import { enterRaid, raidChanged, raidClaims, raidsReady } from "../../modules/raid/service.js";
 import type { Raid } from "../../modules/raid/rules.js";
@@ -860,7 +861,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
           // OPTION: BATTLE SCENE ON/OFF (vale a partir do próximo turno)
           const off = !state.options?.battleSceneOff;
           state.options = { ...state.options, battleSceneOff: off };
-          return present(session, interaction, { settings: true, notice: off ? "🎬 Cena de batalha **desligada**: os turnos vêm sem as animações dos golpes e dos status, como no jogo." : "🎬 Cena de batalha **ligada**: os golpes voltam a ser animados." });
+          return present(session, interaction, { settings: 0, notice: off ? "🎬 Cena de batalha **desligada**: os turnos vêm sem as animações dos golpes e dos status, como no jogo." : "🎬 Cena de batalha **ligada**: os golpes voltam a ser animados." });
         }
         if (rest[0] === "dodge") {
           const on = !state.options?.dodgeTrainers;
@@ -868,10 +869,16 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
           if (state.journey) await refreshJourney(session);
           return present(session, interaction, { settings: true, notice: on ? "🙈 Evitar treinadores **ligado**: a viagem desvia da visão dos treinadores que você ainda não enfrentou e só passa na frente quando não há outro caminho." : "🙈 Evitar treinadores **desligado**: a viagem vai pelo caminho mais rápido." });
         }
+        if (rest[0] === "frame") {
+          // OPTION: FRAME, a moldura das janelas (só Hoenn tem o select)
+          const picked = Number(interaction.isStringSelectMenu() ? interaction.values[0] : rest[1]);
+          if (picked >= 1 && picked <= WINDOW_FRAMES) state.options = { ...state.options, windowFrame: picked };
+          return present(session, interaction, { settings: 2 });
+        }
         // OPTION: o estilo de batalha (vale nas próximas batalhas contra treinador)
         const style = rest[0] === "set" ? "set" : "shift";
         state.options = { ...state.options, battleStyle: style };
-        return present(session, interaction, { settings: true, notice: style === "set" ? "📌 Estilo de batalha: **FIXO (Set)**. O jogo não pergunta mais se você quer trocar quando o treinador manda o próximo Pokémon." : "🔄 Estilo de batalha: **TROCAR (Shift)**. O jogo pergunta se você quer trocar quando o treinador manda o próximo Pokémon." });
+        return present(session, interaction, { settings: 1, notice: style === "set" ? "📌 Estilo de batalha: **FIXO (Set)**. O jogo não pergunta mais se você quer trocar quando o treinador manda o próximo Pokémon." : "🔄 Estilo de batalha: **TROCAR (Shift)**. O jogo pergunta se você quer trocar quando o treinador manda o próximo Pokémon." });
       }
       case "jgo":
       case "jrepel":
