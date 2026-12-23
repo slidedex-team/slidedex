@@ -16,6 +16,7 @@ import { berryPart } from "./berries.js";
 import { domePart } from "./dome.js";
 import { frontierPart } from "./frontier.js";
 import { pikePart } from "./pike.js";
+import { pyramidPart } from "./pyramid.js";
 import { contestPart } from "./contest.js";
 import { contestLadyPart } from "./contestLady.js";
 import { pokeblockPart } from "./pokeblocks.js";
@@ -56,6 +57,7 @@ export const emeraldParts = (): readonly EmeraldPart[] => [
   domePart,
   frontierPart,
   pikePart,
+  pyramidPart,
   battles,
   berryPart,
   pokeblockPart,

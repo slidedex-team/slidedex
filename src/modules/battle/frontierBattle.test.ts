@@ -16,7 +16,8 @@ import { EmojiRegistry } from "../emojis/EmojiRegistry.js";
 import { GameData } from "../gamedata/GameData.js";
 import { TrainerService } from "../trainers/TrainerService.js";
 import { calculateBaseDamage, type BaseDamageParams } from "../../domain/battle/damage.js";
-import { freshVolatile } from "../../domain/battle/state.js";
+import { NpcBattle, WildBattle } from "../../domain/battle/index.js";
+import { freshVolatile, type PyramidRules } from "../../domain/battle/state.js";
 import { battleAction, battleMenu, continueIntro, currentBattleView, startBattle } from "./BattleService.js";
 import { startFrontierBattle } from "./npcBattle.js";
 
@@ -28,6 +29,8 @@ interface Note {
   blackout: boolean;
   team?: PokemonInstance[];
   lastMoves?: { player?: string; foe?: string };
+  lastSpecies?: { player?: number; foe?: number };
+  used?: Record<string, number>;
 }
 
 async function setup() {
@@ -221,6 +224,71 @@ test("Battle Pike: na dupla são dois treinadores com um Pokémon cada, e quem j
   assert.equal(notes[0]!.team![0]!.hp, 0);
 });
 
+const pyramid = (run = 128): PyramidRules => ({ run, pickup: { items: ["hyper-potion", "fluffy-tail", "cheri-berry", "ether", "lum-berry", "revive", "bright-powder", "shell-bell", "max-revive", "sacred-ash"], chances: [30, 40, 50, 60, 70, 80, 85, 90, 95, 100] }, open: true });
+
+async function pyramidWild(container: Container, team: PokemonInstance[], foe: PokemonInstance, rules: PyramidRules, bag: Record<string, number>) {
+  Object.assign(container, { text: { itemDescription: () => undefined } });
+  const started = await startBattle(container, "u1", { guildId: "g", channelId: "c", region: "hoenn", versionGroup: "emerald", species: data.species(foe.species)!, pokemon: foe, spawnedAt: 0 } as unknown as Parameters<typeof startBattle>[2], "c", { seed: 1, frontier: { facility: "pyramid", team, bag, pyramid: rules } });
+  assert.ok("row" in started);
+  return started;
+}
+
+test("Battle Pyramid: na batalha a mochila é a Battle Bag, e o item gasto sai dela, não da mochila de verdade", async () => {
+  const { container, notes } = await setup();
+  await container.bag.add("u1", "hyper-potion", 5);
+  const team = [{ ...member(150, 50, ["psychic", "thunderbolt", "ice-beam", "flamethrower"]), hp: 1 }];
+  const { payload } = await pyramidWild(container, team, member(336, 5, ["splash"]), pyramid(), { "hyper-potion": 2, "bright-powder": 1 });
+  assert.doesNotMatch(textOf(payload), /"disabled":true[^}]*"label":"Mochila"|"label":"Mochila"[^}]*"disabled":true/);
+  const bag = textOf((await battleMenu(container, "u1", { kind: "bag" }))!);
+  assert.match(bag, /Battle Bag/);
+  assert.match(bag, /Hyper Potion ×2/);
+  assert.match(textOf((await battleMenu(container, "u1", { kind: "bag", cursor: 1 }))!), /"disabled":true[^}]*"label":"Usar Bright ?Powder"|"label":"Usar Bright ?Powder"[^}]*"disabled":true/i);
+  await battleAction(container, "u1", { kind: "item", item: "hyper-potion", partyIndex: 0 });
+  await play(container);
+  assert.deepEqual(notes[0]!.used, { "hyper-potion": 1 });
+  assert.equal((await container.bag.get("u1"))["hyper-potion"], 5);
+});
+
+/** Só o motor, para repetir a batalha com muitas sementes. */
+const wildBattle = (party: PokemonInstance[], wild: PokemonInstance, rules: PyramidRules, seed: number) =>
+  WildBattle.start(data, { party, wild, bag: {}, versionGroup: "emerald", environment: "building", alreadyCaught: () => true, frontier: "pyramid", pyramid: rules, seed }).battle;
+
+test("Battle Pyramid: a fuga depende do andar mesmo para quem é mais rápido ou tem Run Away, menos com a Smoke Ball", () => {
+  const escapes = (mon: PokemonInstance, run: number) =>
+    Array.from({ length: 200 }, (_, seed) => {
+      const battle = wildBattle([mon], member(336, 50, ["splash"]), pyramid(run), (seed + 1) * 7919);
+      battle.submit({ type: "run" });
+      return battle.outcome?.type === "fled";
+    }).filter(Boolean).length;
+  const fast = escapes(member(150, 50, ["splash"]), 40);
+  assert.ok(fast > 20 && fast < 140, String(fast));
+  assert.ok(escapes(member(150, 50, ["splash"]), 80) > fast);
+  const runner = escapes(member(19, 50, ["splash"]), 40);
+  assert.ok(runner > 20 && runner < 140, String(runner));
+  assert.equal(escapes(member(150, 50, ["splash"], "smoke-ball"), 1), 200);
+});
+
+test("Battle Pyramid: o Pickup acha os itens da rodada, contra selvagens e contra treinadores", () => {
+  const picker = { ...member(263, 100, ["splash"]), abilitySlot: 0 as const };
+  const team = () => [member(150, 100, ["psychic"]), picker, picker].map((mon) => ({ ...mon }));
+  const found = { wild: new Set<string>(), trainer: new Set<string>() };
+  const keep = (set: Set<string>, party: PokemonInstance[]) => party.forEach((mon) => mon.heldItem && set.add(mon.heldItem));
+  for (let seed = 1; seed <= 150; seed++) {
+    const wild = wildBattle(team(), member(66, 5, ["splash"]), pyramid(), seed * 104729);
+    wild.submit({ type: "move", moveIndex: 0 });
+    assert.equal(wild.outcome?.type, "foe-fainted");
+    keep(found.wild, (JSON.parse(wild.serialize()) as { party: PokemonInstance[] }).party);
+    const { battle: trainer } = NpcBattle.create(data, { format: "single", player: { id: "u1", party: team() }, trainer: { id: "t", party: [member(66, 5, ["splash"])], aiFlags: [], items: [] }, versionGroup: "emerald", environment: "building", prizeMoney: 0, frontier: "pyramid", pyramid: pyramid(), seed: seed * 104729 });
+    trainer.submit("player", { type: "move", moveIndex: 0 });
+    assert.equal(trainer.npcResult?.victory, true);
+    keep(found.trainer, trainer.parties().u1!);
+  }
+  for (const items of Object.values(found)) {
+    assert.ok(items.size > 3, [...items].join());
+    for (const item of items) assert.ok(pyramid().pickup.items.includes(item), item);
+  }
+});
+
 const latios = { side: "player", species: { dex: 381, types: ["dragon", "psychic"] }, instance: { status: null }, ability: "levitate", stats: { attack: 100, defense: 100, speed: 100, spAttack: 100, spDefense: 100 }, level: 50, hp: 100, maxHp: 100, types: ["dragon", "psychic"], volatile: freshVolatile(), hold: { effect: "SOUL_DEW", param: 0 } };
 const soulDew = { attacker: latios, defender: { ...latios, side: "foe", hold: { effect: null, param: 0 } }, power: 80, type: "psychic", critical: false, defenderSide: null, weather: null, explosion: false, solarBeam: false, plusOnField: false, minusOnField: false } as unknown as BaseDamageParams;
 
@@ -246,4 +314,5 @@ test("Battle Dome: a batalha devolve o último golpe de cada lado, que a chave m
   await startFrontierBattle(container, { ...place, team: [member(150, 50, ["psychic"])], battle: battle(2) });
   await play(container);
   assert.equal(notes[2]!.lastMoves, undefined);
+  assert.deepEqual([notes[1]!.lastSpecies, notes[2]!.lastSpecies], [undefined, { player: 150, foe: battle(2).foes[0]!.party.at(-1)!.species }], "a Tower devolve os últimos Pokémon em campo");
 });

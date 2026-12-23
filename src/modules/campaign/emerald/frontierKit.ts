@@ -8,9 +8,10 @@ import { towerPokemon } from "../../battle/npcBattle.js";
 import { GameData } from "../../gamedata/GameData.js";
 import { mapEntry, resumeScript, settle } from "../engine.js";
 import { answerScript, startScript, type ScriptHost } from "../script.js";
-import { newGame } from "../state.js";
+import { newGame, type CampaignState } from "../state.js";
 import type { TowerMon } from "../trainerTower.js";
 import { loadWorld } from "../world.js";
+import { withPyramid } from "./pyramid.js";
 
 /** O jogador dos testes do Battle Frontier, que anda pelos scripts de verdade dos prédios. */
 export const world = loadWorld("hoenn");
@@ -21,10 +22,11 @@ const ATTENDANT = "BattleFrontier_BattleTowerLobby_EventScript_SinglesAttendant"
 export const mon = (species: number, level: number, heldItem: string | null = null) => ({ species, level, heldItem, hp: 1, status: null, moves: [{ move: "tackle", pp: 1, ppUps: 0 }] }) as unknown as PokemonInstance;
 
 export function host(party = [mon(254, 50, "leftovers"), mon(257, 48), mon(260, 47), mon(150, 40)]): ScriptHost & { heals: number } {
+  const state: CampaignState = { ...newGame(), region: "hoenn" };
   const player = {
     heals: 0,
-    world,
-    state: { ...newGame(), region: "hoenn" as const },
+    world: withPyramid(world, state),
+    state,
     playerName: "Ash",
     rivalName: "May",
     female: false,

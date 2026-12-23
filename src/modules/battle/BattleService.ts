@@ -12,6 +12,7 @@ import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
 import type { DexEntry } from "../../db/repositories/PokedexRepository.js";
 import type { BattleRow } from "../../db/schema.js";
 import { itemKind, WildBattle, BattleError, type BattleState } from "../../domain/battle/index.js";
+import type { PyramidRules } from "../../domain/battle/state.js";
 import { lockedMoveOf } from "../../domain/battle/effects/multiturn-state.js";
 import { itemNeedsMove } from "../../domain/battle/items.js";
 import type { BattleField, BattleOutcome, BattlerId, BattleView, BattlerView, FieldEvent, Ghost, Pokeblock, SafariAction, TurnResult } from "../../domain/battle/types.js";
@@ -37,6 +38,7 @@ import { leveledUp, rememberLevelUps } from "../evolution/afterBattle.js";
 import { scheduleSwap } from "../ui/stillSwaps.js";
 import { gifEnding, playbackStartDelay, renderTrainerIntroAnimation, renderTurnAnimation, type TurnAnimationInput } from "./turnAnimation.js";
 import { bagPicker, bagTextFallback, bagView, type Pocket } from "../trainers/presentBag.js";
+import { pyramidBagEntries, renderPyramidBag } from "../hoenn-render/pyramidBag.js";
 import { row as pickRow, selectMenu } from "../ui/picker.js";
 import { renderPartyScreen } from "../party-render/index.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
@@ -180,7 +182,7 @@ function menuRows(container: Container, userId: string, view: BattleView, menu: 
         row(
           // PlayerChooseMoveInBattlePalace: no Battle Palace o Pokémon escolhe o golpe sozinho
           button(userId, "Lutar", npc?.meta.frontier === "palace" ? ["move", 0] : ["menu", "fight"], ButtonStyle.Danger).setEmoji("⚔️"),
-          button(userId, "Mochila", ["menu", "bag"], ButtonStyle.Primary, Boolean(npc?.meta.frontier) || view.frontier === "pike").setEmoji("🎒"),
+          button(userId, "Mochila", ["menu", "bag"], ButtonStyle.Primary, (Boolean(npc?.meta.frontier) || view.frontier !== undefined) && !view.battleBag).setEmoji("🎒"),
           button(userId, "Pokémon", ["menu", "party"], ButtonStyle.Success).setEmoji("🔄"),
           button(userId, npc?.meta.frontier ? "Desistir" : "Fugir", npc?.meta.frontier ? ["menu", "forfeit"] : ["run"], ButtonStyle.Secondary).setEmoji("🏃"),
           // o Voltar da dupla ou a AJUDA da batalha (HELPCONTEXT_WILD_BATTLE / TRAINER_BATTLE_SINGLE / _DOUBLE)
@@ -249,6 +251,7 @@ function playerBack(versionGroup: SpriteVersionGroup, female: boolean): string {
 
 /** Mochila aberta na batalha: a mesma tela do `.mochila`, com Usar/Voltar (FRLG: Berry Pouch sim, TM Case não). */
 async function battleBagCard(container: Container, userId: string, view: BattleView, log: string[], options: BattleCardOptions, menu: Extract<BattleMenu, { kind: "bag" }>): Promise<V2Payload> {
+  if (view.battleBag) return pyramidBagCard(container, userId, view, log, menu);
   const trainer = await container.trainers.find(userId);
   const bag = await bagView(container, {
     bag: view.bag,
@@ -273,6 +276,23 @@ async function battleBagCard(container: Container, userId: string, view: BattleV
   const use = withEmoji(button(userId, selected ? `Usar ${selected.item?.displayName ?? selected.name}` : "Usar", ["pick", selected?.name ?? "-"], ButtonStyle.Primary, !canUse), selected ? container.emojis.item(selected.name) : "");
   card.addActionRowComponents(row(...picker.pages, use, button(userId, "Voltar", ["menu", "main"])));
   return v2(card, bag.image ? [bag.image.file] : []);
+}
+
+/** PYRAMIDBAG_LOC_BATTLE: a Battle Bag, com um item só para escolher e usar. */
+async function pyramidBagCard(container: Container, userId: string, view: BattleView, log: string[], menu: Extract<BattleMenu, { kind: "bag" }>): Promise<V2Payload> {
+  const items = pyramidBagEntries(container, view.bag);
+  const cursor = Math.min(menu.cursor ?? 0, Math.max(0, items.length - 1));
+  const selected = items[cursor];
+  const png = await renderPyramidBag({ level: view.battleBag!, items, cursor, info: selected?.description ?? "" });
+  const image = attachment(png, "battle-bag.png");
+  const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(`### 🎒 Battle Bag · batalha de <@${userId}>`));
+  card.addMediaGalleryComponents(gallery({ url: image.url, description: "A Battle Bag" }));
+  card.addSeparatorComponents(separator()).addTextDisplayComponents(text(log.slice(-1).join(""), items.length ? `\nQual item ${monMention(container, view.player.species, view.player.name)} vai usar?` : "\nA Battle Bag está vazia."));
+  if (items.length) card.addActionRowComponents(pickRow(selectMenu(customId("bt", userId, "bagpick", "items"), "Escolha um item", items.map((item, index) => ({ label: `${item.label} ×${item.quantity}`, value: String(index), description: item.description, emoji: componentEmoji(container.emojis.item(item.name, "")) })), String(cursor))));
+  const canUse = Boolean(selected && itemKind(selected.name) !== "unusable");
+  const use = withEmoji(button(userId, selected ? `Usar ${selected.label}` : "Usar", ["pick", selected?.name ?? "-"], ButtonStyle.Primary, !canUse), selected ? container.emojis.item(selected.name, "") : "");
+  card.addActionRowComponents(row(use, button(userId, "Voltar", ["menu", "main"])));
+  return v2(card, [image.file]);
 }
 
 export type PartyMenuMode = "switch" | "send" | "use";
@@ -590,7 +610,10 @@ async function settleWild(container: Container, row: BattleRow, outcome: BattleO
     const data = party[index];
     if (data) await container.pokemon.update(id, data);
   }
-  await container.bag.consume(row.userId, consumed);
+  // CB2_EndFirstBattle (pokeemerald battle_setup.c:950): perder a batalha do Prof. Birch não tira dinheiro nem leva ao Centro Pokémon; o script segue
+  // na Battle Pike e na Battle Pyramid quem perde sai do desafio, sem perder dinheiro, e os itens saem da Battle Bag
+  const { firstBattle, frontier } = JSON.parse(row.state) as Pick<BattleState, "firstBattle" | "frontier">;
+  if (!frontier) await container.bag.consume(row.userId, consumed);
   if (outcome.type === "caught") {
     // trysetcaughtmondexflags: a primeira captura da espécie mostra que os dados entraram na Pokédex (STRINGID_PKMNDATAADDEDTODEX)
     const newEntry = !(await caughtSpecies(container, row.userId)).has(outcome.pokemon.species);
@@ -604,9 +627,6 @@ async function settleWild(container: Container, row: BattleRow, outcome: BattleO
     else extra.push(`${monMention(container, outcome.pokemon.species, name)} foi transferido para o PC de alguém.`, `-# 📥 #${owned.index} no PC.`);
   }
   if (outcome.type === "foe-fainted" && outcome.money) await container.trainers.earn(row.userId, outcome.money);
-  // CB2_EndFirstBattle (pokeemerald battle_setup.c:950): perder a batalha do Prof. Birch não tira dinheiro nem leva ao Centro Pokémon; o script segue
-  // na Battle Pike quem perde sai do desafio, sem perder dinheiro
-  const { firstBattle, frontier } = JSON.parse(row.state) as Pick<BattleState, "firstBattle" | "frontier">;
   const stays = firstBattle === true || frontier !== undefined;
   if (outcome.type === "blackout" && stays) extra.push(WHITE_OUT_TEXT);
   else if (outcome.type === "blackout") {
@@ -626,7 +646,7 @@ async function settleWild(container: Container, row: BattleRow, outcome: BattleO
     );
   }
   await container.battles.delete(row.userId);
-  await container.campaigns?.noteBattle(row.userId, { victory: outcome.type !== "blackout", blackout: outcome.type === "blackout" && !stays, ...(frontier ? { team: party } : {}), outcome: outcomeCode(outcome, finalState), ...(caught !== undefined ? { caught } : {}), ...(safari ? { safariBalls: safari.balls } : {}), ...(safari?.pokeblocks ? { pokeblocks: safari.pokeblocks } : {}), ...battleRng(finalState), ...roamerFoe(finalState), ...(frontier ? {} : reportOf(finalState)) });
+  await container.campaigns?.noteBattle(row.userId, { victory: outcome.type !== "blackout", blackout: outcome.type === "blackout" && !stays, ...(frontier ? { team: party, used: consumed } : {}), outcome: outcomeCode(outcome, finalState), ...(caught !== undefined ? { caught } : {}), ...(safari ? { safariBalls: safari.balls } : {}), ...(safari?.pokeblocks ? { pokeblocks: safari.pokeblocks } : {}), ...battleRng(finalState), ...roamerFoe(finalState), ...(frontier ? {} : reportOf(finalState)) });
   return extra;
 }
 
@@ -749,13 +769,13 @@ export async function inBattle(container: Container, userId: string): Promise<bo
 
 export const IN_BATTLE_MESSAGE = "Você está numa batalha agora. Termine ela primeiro (`batalha` mostra de novo).";
 
-export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string, options: { ghost?: Ghost; safari?: { balls: number; pokeblocks?: Pokeblock[] }; /** BATTLE_TYPE_FIRST_BATTLE: o Zigzagoon atrás do Prof. Birch */ firstBattle?: boolean; seed?: number; roamer?: boolean; /** o selvagem do Battle Frontier, contra a equipe do desafio */ frontier?: { facility: "pike" | "pyramid"; team: PokemonInstance[] }; /** BATTLE_TYPE_LEGENDARY (StartLegendaryBattle) */ legendary?: boolean; sighting?: string; /** a raid do servidor, com as barras de agora e o HP que ele já tirou */ raid?: { id: string; bars: number; dealt: number }; /** o terreno (efeitos) e o fundo da cena de onde a batalha começou; sem ele, mato */ field?: BattleField; /** GetCurrentRegionMapSectionId: o lugar da batalha (amizade) */ location?: string } = {}): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
+export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string, options: { ghost?: Ghost; safari?: { balls: number; pokeblocks?: Pokeblock[] }; /** BATTLE_TYPE_FIRST_BATTLE: o Zigzagoon atrás do Prof. Birch */ firstBattle?: boolean; seed?: number; roamer?: boolean; /** o selvagem do Battle Frontier, contra a equipe do desafio */ frontier?: { facility: "pike" | "pyramid"; team: PokemonInstance[]; /** a Battle Bag */ bag?: Record<string, number>; pyramid?: PyramidRules }; /** BATTLE_TYPE_LEGENDARY (StartLegendaryBattle) */ legendary?: boolean; sighting?: string; /** a raid do servidor, com as barras de agora e o HP que ele já tirou */ raid?: { id: string; bars: number; dealt: number }; /** o terreno (efeitos) e o fundo da cena de onde a batalha começou; sem ele, mato */ field?: BattleField; /** GetCurrentRegionMapSectionId: o lugar da batalha (amizade) */ location?: string } = {}): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
   const { frontier } = options;
   // ovos não entram na batalha
   const members = frontier ? [] : (await container.game.party(userId)).filter((member) => !member.data.isEgg);
   const party = frontier?.team ?? members.map((member) => member.data);
   if (!party.length) return { error: "Você não tem Pokémon na equipe." };
-  const bag = frontier ? {} : await container.bag.get(userId);
+  const bag = frontier ? (frontier.bag ?? {}) : await container.bag.get(userId);
   const owned = await caughtSpecies(container, userId);
   const trainer = (await container.trainers.find(userId))!;
   const { battle, result } = WildBattle.start(container.gameData, {
@@ -770,6 +790,7 @@ export async function startBattle(container: Container, userId: string, spawn: A
     expBonus: expMultiplier(),
     ...(container.campaigns && !frontier ? { playerBadges: await container.campaigns.badges(userId) } : {}),
     ...(frontier ? { frontier: frontier.facility } : {}),
+    ...(frontier?.pyramid ? { pyramid: frontier.pyramid } : {}),
     ...(options.ghost ? { ghost: options.ghost } : {}),
     ...(options.safari ? { safari: options.safari } : {}),
     ...((await container.game.partyAndStorageFull(userId)) ? { boxFull: true } : {}),
