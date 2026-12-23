@@ -12,8 +12,9 @@ import { TeamBattleRepository } from "../../db/repositories/TeamBattleRepository
 import { TrainerRepository } from "../../db/repositories/TrainerRepository.js";
 import { gameOf, regionOf, SaveRepository } from "../../db/saves.js";
 import { newGame, type CampaignState } from "../campaign/state.js";
+import { formatClock, gameTime } from "../../domain/clock.js";
 import { GameData } from "../gamedata/GameData.js";
-import { registerGenderButton } from "../registration/flow.js";
+import { clockButton, registerGenderButton } from "../registration/flow.js";
 import { TrainerService } from "../trainers/TrainerService.js";
 import { switchRegion } from "./switch.js";
 
@@ -56,17 +57,31 @@ test("região: enquanto Hoenn está fechado só o dono do bot troca, e para os o
   assert.match(await run(OWNER), /jogando em \*\*Kanto\*\*/);
 });
 
-test("região: entrar em Hoenn pede menino ou menina, cria um treinador novo e não encosta no de Kanto", async () => {
+test("região: entrar em Hoenn pede menino ou menina e o relógio, como em Kanto, cria um treinador novo e não encosta no de Kanto", async () => {
   const { container, trainers, run } = await setup();
   await trainers.setMoney(OWNER, 77);
-  assert.match(await run(OWNER, "hoenn"), /menino ou menina/i);
+  const first = await run(OWNER, "hoenn");
+  assert.match(first, /menino ou menina/i);
+  assert.match(first, /cadastro\.png/, "a tela é parada");
   assert.equal(gameOf(OWNER), "emerald");
   const updates: string[] = [];
-  const click = { user: { id: OWNER, username: "ash" }, deferUpdate: async () => undefined, editReply: async (payload: Sent) => void updates.push(textOf(payload)) };
+  const show = async (payload: Sent) => void updates.push(textOf(payload));
+  const click = { user: { id: OWNER, username: "ash" }, deferUpdate: async () => undefined, editReply: show, update: show };
+  const before = gameTime(90);
   await registerGenderButton.execute(click as never, [OWNER, "female"], container);
-  assert.match(updates[0]!, /caminhão da mudança/);
+  assert.match(updates[0]!, /Acerte o relógio/);
+  assert.equal(await trainers.find(OWNER), undefined, "só começa depois do relógio");
+  const now = gameTime(90);
+  assert.ok(updates[0]!.includes(formatClock(before)) || updates[0]!.includes(formatClock(now)), "os ponteiros começam na hora do save de Kanto");
+  const minutes = String(now.hours * 60 + now.minutes);
+  await clockButton.execute(click as never, [OWNER, "reg", "female", minutes, "ok"], container);
+  assert.match(updates[1]!, /essa é a hora certa\?/);
+  await clockButton.execute(click as never, [OWNER, "reg", "female", minutes, "yes"], container);
+  assert.match(updates[2]!, /caminhão da mudança/);
+  assert.doesNotMatch(updates.join(), /\.gif/);
   const hoenn = (await trainers.find(OWNER))!;
-  assert.deepEqual([hoenn.gender, hoenn.money, hoenn.clockOffset], ["female", 3000, 90], "os 3000 do começo e a hora do save de Kanto");
+  assert.deepEqual([hoenn.gender, hoenn.money], ["female", 3000], "os 3000 do começo");
+  assert.ok(Math.abs(hoenn.clockOffset! - 90) <= 1, "a hora do save de Kanto");
   assert.match(await run(OWNER, "kanto"), /Agora você está em \*\*Kanto\*\*/);
   const kanto = (await trainers.find(OWNER))!;
   assert.deepEqual([kanto.gender, kanto.money], ["male", 77]);

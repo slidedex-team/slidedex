@@ -195,7 +195,7 @@ export type ScriptPause =
   /** ChooseStarter: a mala do Prof. Birch com as três Poké Balls (VAR_RESULT = 0 Treecko, 1 Torchic, 2 Mudkip). */
   | { kind: "starter"; /** A Poké Ball escolhida, esperando o "Você escolhe este POKéMON?". */ pick?: number }
   /** O relógio de parede do quarto: StartWallClock (set) acerta a hora; Special_ViewWallClock só mostra. */
-  | { kind: "clock"; set: boolean; /** Os ponteiros (minutos do dia; começam às 10:00) e a pergunta "A hora está certa?". */ minutes?: number; confirm?: boolean }
+  | { kind: "clock"; set: boolean; /** Os ponteiros (minutos do dia; começam na hora do save) e a pergunta "A hora está certa?". */ minutes?: number; confirm?: boolean }
   /** Bag_ChooseBerry: o bolso de Berries aberto para plantar uma (VAR_ITEM_ID = 0 se desistiu). */
   | { kind: "berry"; purpose: "plant"; item?: string }
   /** DoBerryBlending com os NPCs do saguão: o bolso de Berries aberto para escolher a que vai no Berry Blender. */

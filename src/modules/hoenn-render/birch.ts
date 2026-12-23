@@ -291,17 +291,6 @@ export async function renderEmeraldBirchIntro(options: NewGameClipOptions = {}):
   return play.clip(options.scale ?? 2, 1);
 }
 
-let intro: Promise<NewGameClip> | undefined;
-
-/** A abertura é a mesma para todos: desenhada uma vez. */
-export function birchIntro(): Promise<NewGameClip> {
-  intro ??= renderEmeraldBirchIntro().catch((error: unknown) => {
-    intro = undefined;
-    throw error;
-  });
-  return intro;
-}
-
 /** O menu MENINO/MENINA com o cursor indo e voltando: quem estava sai para a direita e o outro entra (repete). */
 export async function renderEmeraldGenderClip(options: NewGameClipOptions = {}): Promise<NewGameClip> {
   const loaded = await loadStage(options.sprites);

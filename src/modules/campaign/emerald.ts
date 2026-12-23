@@ -154,7 +154,8 @@ export async function emeraldSpecial(host: ScriptHost, run: ScriptRun, name: str
       // starter_choose.c: a mala do Birch com as três Poké Balls; não dá para sair sem escolher (CB2_GiveStarter segue)
       return pauseScript(host, run, { kind: "starter" });
     case "StartWallClock":
-      return pauseScript(host, run, { kind: "clock", set: true });
+      // a hora já foi escolhida no cadastro: o relógio do quarto abre nela e só pergunta se está certa
+      return pauseScript(host, run, { kind: "clock", set: true, confirm: true });
     case "Special_ViewWallClock":
       return pauseScript(host, run, { kind: "clock", set: false });
     case "GetRivalSonDaughterString":

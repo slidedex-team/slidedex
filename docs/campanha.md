@@ -157,5 +157,5 @@ Como na versão de Switch:
 
 ## Cadastro e relógio
 
-- O `.cadastro` cria o treinador como no jogo: menino ou menina.
-- O relógio de parede do Emerald acerta a hora, que conta como o RTC do cartucho.
+- O `.cadastro` cria o treinador como no jogo: menino ou menina. Em Hoenn (`.regiao hoenn` pela primeira vez) os passos são os mesmos, com o Brendan e a May.
+- O relógio de parede do Emerald acerta a hora, que conta como o RTC do cartucho. Em Hoenn, o relógio do quarto abre na hora escolhida no cadastro e só pergunta se está certa.

@@ -1,4 +1,4 @@
-import { advanceClock, formatClock, gameTime, START_CLOCK } from "../../domain/clock.js";
+import { advanceClock, formatClock, gameTime, type ClockTime } from "../../domain/clock.js";
 import { renderWallClock } from "../clock-render/index.js";
 import { HOENN_STARTERS } from "./emerald.js";
 import { plantFromBag, updateTrees } from "./emerald/berries.js";
@@ -1380,8 +1380,10 @@ export interface ScreenOptions {
   settings?: true | number;
 }
 
-/** CB2_StartWallClock: tHours = 10, tMinutes = 0. */
-export const START_CLOCK_MINUTES = START_CLOCK.hours * 60 + START_CLOCK.minutes;
+/** Onde os ponteiros do quarto estão: onde o jogador deixou, ou na hora do save. */
+export function wallClockTime(session: Session, minutes?: number): ClockTime {
+  return minutes == null ? gameTime(session.trainer.clockOffset ?? 0) : advanceClock({ hours: 0, minutes: 0 }, minutes);
+}
 
 type ChoicePause = Extract<ScriptPause, { kind: "choice" }>;
 
@@ -2283,7 +2285,7 @@ async function decorShopScreen(session: Session, header: string, items: string[]
 /** wallclock.c: acertar os ponteiros (StartWallClock) ou só ver a hora (ViewWallClock). */
 async function clockScreen(session: Session, header: string, pause: Extract<ScriptPause, { kind: "clock" }>): Promise<V2Payload> {
   const { container, userId, host } = session;
-  const time = pause.set ? advanceClock({ hours: 0, minutes: 0 }, pause.minutes ?? START_CLOCK_MINUTES) : gameTime(session.trainer.clockOffset ?? 0);
+  const time = wallClockTime(session, pause.set ? pause.minutes : undefined);
   const png = await renderWallClock({ ...time, gender: host.female ? "female" : "male", mode: pause.set ? "start" : "view" }).catch((error: unknown) => {
     container.logger?.warn("Falha ao desenhar o relógio", error);
     return undefined;

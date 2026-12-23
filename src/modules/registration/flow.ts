@@ -18,7 +18,6 @@ import { battleRenderVersionGroup } from "../battle-render/index.js";
 import { renderWallClock, type ClockMode } from "../clock-render/index.js";
 import { cryptoRng } from "../../domain/pokemon/rng.js";
 import { attachment, COLORS, errorNotice, gallery, notice, text, v2, type V2Payload, ephemeral, noticeCard, errorCard } from "../ui/v2.js";
-import { birchIntro, renderEmeraldBirchFarewell } from "../hoenn-render/birch.js";
 import { renderGenderChoice, type TrainerGender } from "./render.js";
 
 export const GENDER_LABELS: Record<TrainerGender, string> = { male: "Menino", female: "Menina" };
@@ -53,14 +52,11 @@ const timeOf = (value: string | undefined): ClockTime => advanceClock({ hours: 0
 /** Passo 1: igual ao Prof. Oak/Birch, "você é menino ou menina?". */
 export async function genderStep(container: Container, userId: string, name: string, region: RegionId): Promise<V2Payload> {
   const versionGroup = battleRenderVersionGroup(REGIONS[region].spritePriority[0]);
-  const failed = (error: unknown) => {
+  const png = await renderGenderChoice(versionGroup, "Agora me diga: você é\nmenino ou menina?").catch((error: unknown) => {
     container.logger?.warn("Falha ao desenhar o cadastro", error);
     return undefined;
-  };
-  // Hoenn: a fala inteira do Birch, que toca uma vez e para na pergunta
-  const opening = region === "hoenn" ? await birchIntro().catch(failed) : undefined;
-  const png = opening ? undefined : await renderGenderChoice(versionGroup, "Agora me diga: você é\nmenino ou menina?").catch(failed);
-  const image = opening ? attachment(opening.gif, "abertura.gif") : png ? attachment(png, "cadastro.png") : undefined;
+  });
+  const image = png ? attachment(png, "cadastro.png") : undefined;
   const card = new ContainerBuilder()
     .setAccentColor(COLORS.brand)
     .addTextDisplayComponents(text(`## Cadastro de treinador`, `Olá, **${name}**! Bem-vindo(a) ao mundo dos Pokémon. Seu nome de treinador é o seu nome aqui no Discord.`));
@@ -122,21 +118,11 @@ export function adjustClockRow(userId: string, gender: TrainerGender, offset: nu
   );
 }
 
-/** No Emerald o relógio se acerta no quarto (StartWallClock): até lá ele anda com a hora do save de Kanto. */
-async function startHoenn(interaction: ComponentInteraction, container: Container, userId: string, gender: TrainerGender): Promise<void> {
-  const clockOffset = (await inRegion("kanto", () => container.trainers.find(userId)))?.clockOffset ?? 0;
-  await container.game.register(userId, { trainerId: cryptoRng.next32() & 0xffff, secretId: cryptoRng.next32() & 0xffff }, { gender, clockOffset });
-  await interaction.deferUpdate();
-  const farewell = await renderEmeraldBirchFarewell({ gender, name: interaction.user.username }, { sprites: container.sprites }).catch((error: unknown) => {
-    container.logger?.warn("Falha ao desenhar a despedida do Birch", error);
-    return undefined;
-  });
-  const image = farewell ? attachment(farewell.gif, "abertura.gif") : undefined;
-  const card = new ContainerBuilder()
-    .setAccentColor(COLORS.success)
-    .addTextDisplayComponents(text("Cadastro completo! **" + interaction.user.username + "** · " + GENDER_LABELS[gender] + ".\nUse `" + container.config.discord.prefix + "jogar` para começar: você está no caminhão da mudança, a caminho de Littleroot Town."));
-  if (image) card.addMediaGalleryComponents(gallery({ url: image.url, description: "O Prof. Birch se despede" }));
-  await interaction.editReply({ ...v2(card, image ? [image.file] : []), attachments: [] });
+/** Em Hoenn os ponteiros já começam na hora do save de Kanto. */
+async function firstClock(container: Container, userId: string): Promise<ClockTime> {
+  if (regionOf(userId) !== "hoenn") return START_CLOCK;
+  const known = (await inRegion("kanto", () => container.trainers.find(userId)))?.clockOffset;
+  return known == null ? START_CLOCK : gameTime(known);
 }
 
 export const registerGenderButton = defineButton({
@@ -149,14 +135,14 @@ export const registerGenderButton = defineButton({
       await interaction.reply(ephemeral(errorNotice("Você já está cadastrado(a).")));
       return;
     }
-    if (regionOf(userId!) === "hoenn") return startHoenn(interaction, container, userId!, gender);
     await interaction.deferUpdate();
-    await interaction.editReply({ ...(await clockCard(container, userId!, "reg", gender, START_CLOCK, "adjust")), attachments: [] });
+    await interaction.editReply({ ...(await clockCard(container, userId!, "reg", gender, await firstClock(container, userId!), "adjust")), attachments: [] });
   },
 });
 
 async function finishClock(interaction: ComponentInteraction, container: Container, userId: string, purpose: ClockPurpose, gender: TrainerGender, time: ClockTime): Promise<void> {
   const clockOffset = clockOffsetFor(time);
+  const hoenn = regionOf(userId) === "hoenn";
   const trainer = await container.trainers.find(userId);
   if (purpose === "set") {
     await interaction.update({ ...errorCard("O relógio só pode ser acertado uma vez, no cadastro."), attachments: [] });
@@ -165,12 +151,12 @@ async function finishClock(interaction: ComponentInteraction, container: Contain
   if (trainer) await container.trainers.setProfile(userId, { gender, clockOffset });
   else {
     await container.game.register(userId, { trainerId: cryptoRng.next32() & 0xffff, secretId: cryptoRng.next32() & 0xffff }, { gender, clockOffset });
-    container.activity?.({ kind: "registered", userId, female: gender === "female" });
+    if (!hoenn) container.activity?.({ kind: "registered", userId, female: gender === "female" });
   }
   const prefix = container.config.discord.prefix;
   await interaction.update({
     ...noticeCard(
-      `Cadastro completo! **${interaction.user.username}** · ${GENDER_LABELS[gender]} · relógio em **${formatClock(time)}**.\nUse \`${prefix}jogar\` para começar: você acorda no seu quarto em Pallet Town.`,
+      `Cadastro completo! **${interaction.user.username}** · ${GENDER_LABELS[gender]} · relógio em **${formatClock(time)}**.\nUse \`${prefix}jogar\` para começar: ${hoenn ? "você está no caminhão da mudança, a caminho de Littleroot Town" : "você acorda no seu quarto em Pallet Town"}.`,
       COLORS.success,
     ),
     attachments: [],

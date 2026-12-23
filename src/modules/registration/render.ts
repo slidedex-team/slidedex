@@ -2,7 +2,6 @@ import { encodeText, drawText, encodePng, type BattleRenderVersionGroup } from "
 import { blit, createImage, fillRect, type Rgb } from "../battle-render/image.js";
 import { SCREEN, TEXT_WINDOWS } from "../battle-render/layout.js";
 import { loadDefaultBattleAssets } from "../battle-render/scene.js";
-import { composeEmeraldBirchScreen } from "../hoenn-render/birch.js";
 
 export type TrainerGender = "male" | "female";
 
@@ -15,12 +14,8 @@ const PIC_Y = 28;
 const PIC_X: Record<TrainerGender, number> = { male: 40, female: 136 };
 const CENTER_X = 88;
 
-/**
- * Tela do "você é menino ou menina?": os dois treinadores do jogo, ou só o escolhido, e a caixa de mensagem da batalha.
- * No Emerald é a do Prof. Birch, com a pergunta e o menu do jogo.
- */
+/** Tela do "você é menino ou menina?": os dois treinadores do jogo, ou só o escolhido, e a caixa de mensagem da batalha. */
 export async function renderGenderChoice(versionGroup: BattleRenderVersionGroup, message: string, selected?: TrainerGender): Promise<Buffer> {
-  if (versionGroup === "emerald") return encodePng(await composeEmeraldBirchScreen({ step: "gender", gender: selected ?? "male" }), 3);
   const assets = await loadDefaultBattleAssets();
   const set = assets.set(versionGroup);
   const fonts = await assets.fontSet(versionGroup);

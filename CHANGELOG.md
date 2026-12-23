@@ -3,6 +3,7 @@
 ## 23 de dezembro de 2026
 
 - **Hoenn (Pokémon Emerald), em teste fechado:** a região inteira, de Littleroot Town ao Hall da Fama e à Battle Frontier, com as telas do Emerald e os sistemas dela (Pokéblocks, Concursos, PokéNav, Secret Bases, TV, Trainer Hill e mais). O save de Hoenn é separado do de Kanto: `.regiao hoenn` e `.regiao kanto` trocam entre os dois. Por enquanto só entram o dono e os autorizados do bot.
+- **Começo de Hoenn igual ao de Kanto:** menino ou menina, o relógio e pronto, sem animação para esperar.
 - **Site com as duas regiões:** quem joga em Hoenn vê o mapa de lá, e a Pokémon Box mostra os dois PCs e leva Pokémon de um save para o outro.
 - **Site gastando menos memória.**
 
