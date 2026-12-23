@@ -48,9 +48,9 @@ function sectionOf(mapsec: string): Section | undefined {
   return sections.get(mapsec);
 }
 
-let hoennSections: Map<string, Pick<Section, "id" | "name">> | undefined;
+let hoennSections: Map<string, Section> | undefined;
 /** As seções do Emerald, que tem o nome das duas regiões. */
-function hoennSectionOf(mapsec: string): Pick<Section, "id" | "name"> | undefined {
+function hoennSectionOf(mapsec: string): Section | undefined {
   hoennSections ??= readSections("hoenn/screens/region.json");
   return hoennSections.get(mapsec);
 }
