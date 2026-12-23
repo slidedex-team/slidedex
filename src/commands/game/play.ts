@@ -18,6 +18,7 @@ import { cableSelect, cableTick, seatLeave } from "./cableClub.js";
 import { challengeBlocker, openChallenge } from "../battle/challenge.js";
 import { meetTarget } from "../../modules/campaign/meet.js";
 import { openMinigameRoom } from "./minigame.js";
+import { activeRoomOf, type RoomInput } from "../../modules/minigames/MinigameService.js";
 import { TITLES as MINIGAME_TITLES } from "../../modules/minigames/info.js";
 import { createLobby, lobbyCard } from "../../modules/multibattle/MultiBattleService.js";
 import type { FieldMove } from "../../modules/campaign/state.js";
@@ -890,7 +891,8 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         if (pause?.kind !== "minigame" || !interaction.isUserSelectMenu()) return present(session, interaction);
         const picked = [...interaction.users.values()];
         if (picked.some((user) => user.bot || user.id === userId)) return present(session, interaction, { notice: "⚠️ Escolha outros treinadores (nem você, nem bots)." });
-        const players = [{ userId, name: session.playerName }];
+        const contest = pause.game === "contest" ? { category: pause.category, ...(pause.full ? { full: true as const } : {}) } : {};
+        const players: RoomInput["players"] = [{ userId, name: session.playerName, ...(pause.game === "contest" && pause.pokemonId !== undefined ? { pokemonId: pause.pokemonId } : {}) }];
         for (const user of picked) {
           const member = interaction.guild?.members.cache.get(user.id) ?? (await interaction.guild?.members.fetch(user.id).catch(() => undefined));
           players.push({ userId: user.id, name: member?.displayName ?? user.displayName });
@@ -899,7 +901,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         await bringToThread(interaction.channel, picked.map((user) => user.id));
         const error = await openMinigameRoom(
           container,
-          { kind: pause.game, guildId: interaction.guildId ?? "", channelId: interaction.channelId, players },
+          { kind: pause.game, guildId: interaction.guildId ?? "", channelId: interaction.channelId, players, ...contest },
           async (payload) => {
             await present(session, interaction);
             const sent = await interaction.followUp({ ...payload, allowedMentions: { users: picked.map((user) => user.id) } }).catch((failure: unknown) => {
@@ -1232,6 +1234,8 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         if (state.script?.pause?.kind !== "party") return present(session, interaction);
         const picked = interaction.isStringSelectMenu() ? Number(interaction.values[0]) : Number(rest[0]);
         if (state.script.pause.purpose === "daycare" && (await container.game.party(session.userId))[picked]?.data.isEgg) return present(session, interaction, { party: picked, notice: "🥚 Um Ovo não pode ficar na Day-Care." });
+        // o outro Concurso tomaria o lugar deste no save
+        if (state.script.pause.purpose === "contest" && activeRoomOf(userId)?.kind === "contest" && picked >= 0 && picked < PARTY_SIZE) return present(session, interaction, { party: picked, notice: "⚠️ Você já está num Concurso em grupo. Termine ou saia dele primeiro." });
         // PARTY_NOTHING_CHOSEN
         const none = state.script.pause.purpose === "contest" ? 0xff : PARTY_SIZE;
         state.vars.VAR_0x8004 = Number.isInteger(picked) && picked >= 0 && picked < PARTY_SIZE ? picked : none;

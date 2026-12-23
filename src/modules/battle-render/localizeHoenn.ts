@@ -276,8 +276,11 @@ function repaintContestTitle(image: RgbaImage, base: string): void {
   const shadow = [...Array(70).keys()].map((x) => at(image, 40 + x, 21)).find((color) => color.some((value, i) => value !== back[i]))!;
   const text = "CONCURSO DE " + word;
   const width = wordWidth(LETTERS_6X11, text);
-  fillRect(image, 112, 7, 128, 17, back);
-  let left = 118;
+  // LINK é mais curto que os Ranks
+  const link = category!.includes("-link");
+  const from = link ? 80 : 112;
+  fillRect(image, from, 7, 240 - from, 17, back);
+  let left = link ? 88 : 118;
   if (left + width > 236) {
     // INTELIGÊNCIA não cabe: o laço e o Rank andam para a esquerda
     left = 236 - width;

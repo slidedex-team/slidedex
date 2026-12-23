@@ -2,7 +2,7 @@ import { encodeGifFrames } from "../battle-anim/gif.js";
 import { blit, cloneImage, createImage, cropImage, fillRect, type Rgb, type RgbaImage } from "../battle-render/image.js";
 import { random16, seededRng } from "../../domain/pokemon/rng.js";
 import type { Rng } from "../../domain/pokemon/types.js";
-import { CONTEST_CATEGORIES, PLAYER, totalPoints, type Contest } from "../campaign/emerald/contestRules.js";
+import { CONTEST_CATEGORIES, playerOf, totalPoints, type Contest } from "../campaign/emerald/contestRules.js";
 import { contestPic, FINAL_HOLD } from "./contest.js";
 import { emeraldKit, fitFont, frameOf, hoennImage, hoennManifest, print, rightX, sine, textWidth, type EmeraldKit } from "./kit.js";
 import { blendImage, PaletteFade } from "./palette.js";
@@ -10,7 +10,7 @@ import { blendImage, PaletteFade } from "./palette.js";
 /** A tela de resultado dos Contests (contest_util.c, de CB2_StartShowContestResults em diante). */
 
 export interface ContestResultsScene {
-  contest: Pick<Contest, "category" | "rank" | "mons" | "round1" | "status" | "standings">;
+  contest: Pick<Contest, "category" | "rank" | "mons" | "round1" | "status" | "standings" | "players" | "me">;
   /** As falas da caixa que desliza: o anúncio, a primeira avaliação, a segunda e quem venceu. */
   texts: { announcing: string; preliminary: string; round2: string; winner: string };
   /** O sorteio dos confetes: cada pedaço do GIF refaz a animação do começo, e todos precisam ser iguais. */
@@ -60,7 +60,7 @@ export function contestResultData(contest: ContestResultsScene["contest"]): MonR
 const loadArt = async (contest: ContestResultsScene["contest"]) => {
   const category = CONTEST_CATEGORIES[contest.category]!;
   const [bg, board, title, lit, marks, marksLit, bar, barLit, places, placesLit, banner, window, confetti] = await Promise.all(
-    ["bg", category, "title-" + category + "-" + RANKS[contest.rank], "lit", "marks", "marks-lit", "bar", "bar-lit", "places", "places-lit", "banner", "window"]
+    ["bg", category, "title-" + category + "-" + (contest.players ? "link" : RANKS[contest.rank]), "lit", "marks", "marks-lit", "bar", "bar-lit", "places", "places-lit", "banner", "window"]
       .map((name) => "results-" + name)
       .concat("confetti")
       .map((name) => hoennImage("contest/" + name + ".png")),
@@ -376,7 +376,7 @@ class ResultsPlayer {
       this.scene.contest.mons.forEach((mon, who) => {
         const top = who * 24 + 32;
         blit(target, this.icons[who]![who === this.winner ? (this.bounce?.icon ?? 0) : 0]!, 24, top);
-        const colors = { fg: results[who === PLAYER ? 2 : 1]!, shadow: results[8]! };
+        const colors = { fg: results[who === playerOf(this.scene.contest) ? 2 : 1]!, shadow: results[8]! };
         const trainer = "/" + mon.trainer;
         const font = fitFont(kit, trainer, 96, ["narrow", "small"]);
         const left = Math.min(50, rightX(kit, font, trainer, 96));
