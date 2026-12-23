@@ -1099,7 +1099,7 @@ export async function serverRecords(container: Container, userId: string, guild:
   for (const row of [...rows.slice(start), ...rows.slice(0, start)]) {
     const name = await memberName(guild, row.userId);
     const fresh = now - row.updatedAt.getTime() < FRESH_SAVE_MS;
-    if (name) records.push({ userId: row.userId, name, shows: row.shows, news: fresh ? row.news : [], trends: fresh ? row.trends : [], frontier: row.frontier, ...(row.lady ? { lady: row.lady } : {}), ...(row.oldMan ? { oldMan: row.oldMan } : {}) });
+    if (name) records.push({ userId: row.userId, name, shows: row.shows, news: fresh ? row.news : [], trends: fresh ? row.trends : [], frontier: row.frontier, ...(row.lady ? { lady: row.lady } : {}), ...(row.oldMan ? { oldMan: row.oldMan } : {}), ...(row.tower ? { tower: row.tower } : {}), ...(row.apprentices ? { apprentices: row.apprentices } : {}) });
   }
   return records;
 }

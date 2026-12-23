@@ -7,6 +7,8 @@ import { random16 } from "./random.js";
 import { mixTrends, trendsOf } from "./trend.js";
 import { compactShows, hideUnseen, LAST_SLOT, NEWS_COUNT, NORMAL_SLOTS, recordMixSlot, tvOf, type PokeNews } from "./tv.js";
 import type { TvShow } from "./tvShows.js";
+import type { SavedApprentice } from "./apprentice.js";
+import { mixTower, type TowerRecord } from "./towerFriends.js";
 
 /** A mistura de registros (record_mixing.c), que no bot é com os outros treinadores do servidor: programas de TV, notícias e frases da moda. */
 
@@ -21,6 +23,10 @@ export interface TrainerRecords {
   frontier?: Record<string, number>;
   lady?: Lady;
   oldMan?: OldMan;
+  /** towerPlayer: a equipe do último desafio na Battle Tower. */
+  tower?: TowerRecord;
+  /** apprentices e playerApprentice.saveId */
+  apprentices?: { saved: (SavedApprentice | null)[]; slot: number };
 }
 
 const MIX_EVERY_MS = 3_600_000;
@@ -53,6 +59,7 @@ export async function mixRecords(host: ScriptHost, atCorner = false): Promise<vo
     mixTrends(state, trends);
   }
   mixPeople(host, friends);
+  mixTower(host, friends);
 }
 
 /** O velhinho de Mauville e a lady de Lilycove de outro treinador vêm no lugar dos do jogador. */

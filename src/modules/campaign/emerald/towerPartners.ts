@@ -4,17 +4,18 @@ import { getVar, pushScriptText, scriptText, scriptValue, setFlag, type ScriptHo
 import type { CampaignState } from "../state.js";
 import type { TowerMon } from "../trainerTower.js";
 import { apprenticeMons, apprenticeName, savedApprentice, savedApprentices } from "./apprentice.js";
-import { classGfx, facilityTrainer, frontierState, winStreak, type FrontierBattle } from "./frontier.js";
+import { challengeLevel, classGfx, facilityTrainer, frontierState, winStreak, type FrontierBattle } from "./frontier.js";
 import { frontierData, titleName } from "./frontierData.js";
 import { facilityMon, FRONTIER_LVL, FRONTIER_STAGES_PER_CHALLENGE, randomSetMon, scaledTrainerId, trainerIvs } from "./frontierParty.js";
 import type { EmeraldPart } from "./parts.js";
+import { towerFriend, towerFriends } from "./towerFriends.js";
 
 /**
  * battle_tower.c: a sala dos parceiros do modo Multi. Seis treinadores da faixa do desafio e, quando há, um aprendiz já
- * formado; cada um conta os dois Pokémon que traz, e o escolhido vai até o fim do desafio.
+ * formado e outro jogador; cada um conta os dois Pokémon que traz, e o escolhido vai até o fim do desafio.
  */
 
-/** Um candidato: o treinador (trainerIds[0..7]) e os dois Pokémon dele, pela tabela ou, no aprendiz, pelo lugar na equipe dele. */
+/** Um candidato: o treinador (trainerIds[0..7]) e os dois Pokémon dele, pela tabela ou, no aprendiz e no outro jogador, pelo lugar na equipe dele. */
 export interface TowerPartner {
   trainer: number;
   mons: [number, number];
@@ -22,6 +23,7 @@ export interface TowerPartner {
 
 const CANDIDATES = 6;
 const APPRENTICE_SPOT = 6;
+const FRIEND_SPOT = 7;
 /** PARTNER_MSGID_* */
 const MESSAGES = ["Intro", "Mon1", "Mon2Ask", "Accept", "Reject"] as const;
 const [INTRO, MON1, MON2, ACCEPT] = [0, 1, 2, 3];
@@ -62,12 +64,26 @@ function drawApprentice(rng: Rng, state: CampaignState, own: readonly number[]):
   const ready = savedApprentices(state, frontierState(state).lvl).filter(({ apprentice, threshold }) => Math.floor(threshold / FRONTIER_STAGES_PER_CHALLENGE) <= challengeOf(state) && !apprentice.party.some(({ species }) => own.includes(species)));
   if (!ready.length) return undefined;
   const { trainer, apprentice } = ready[randomCall(rng) % ready.length]!;
-  // GetApprenticeMultiPartnerParty
-  const first = randomCall(rng) % apprentice.party.length;
+  return { trainer, mons: drawPair(rng, [...apprentice.party.keys()]) };
+}
+
+/** GetApprenticeMultiPartnerParty e GetRecordMixFriendMultiPartnerParty */
+function drawPair(rng: Rng, members: readonly number[]): [number, number] {
+  const first = members[randomCall(rng) % members.length]!;
   let second: number;
-  do second = randomCall(rng) % apprentice.party.length;
+  do second = members[randomCall(rng) % members.length]!;
   while (second === first);
-  return { trainer, mons: [first, second] };
+  return [first, second];
+}
+
+/** Outro jogador que já parou nesta altura, com dois Pokémon que o jogador não leva. */
+function drawFriend(rng: Rng, state: CampaignState, own: readonly number[]): TowerPartner | undefined {
+  const ready = towerFriends(state, frontierState(state).lvl, challengeLevel(state))
+    .map(({ trainer, friend, members }) => ({ trainer, friend, members: members.filter((member) => !own.includes(friend.party[member]!.species)) }))
+    .filter(({ friend, members }) => Math.floor(friend.streak / FRONTIER_STAGES_PER_CHALLENGE) <= challengeOf(state) && members.length > 1);
+  if (!ready.length) return undefined;
+  const { trainer, members } = ready[randomCall(rng) % ready.length]!;
+  return { trainer, mons: drawPair(rng, members) };
 }
 
 function loadPartners(host: ScriptHost): void {
@@ -75,13 +91,19 @@ function loadPartners(host: ScriptHost): void {
   const rng = rngOf(host);
   const frontier = frontierState(state);
   const own = (frontier.team ?? []).slice(0, 2).map((mon) => mon.species);
-  const partners = drawCandidates(rng, state, own);
+  const partners: (TowerPartner | null)[] = drawCandidates(rng, state, own);
   const apprentice = drawApprentice(rng, state, own);
   if (apprentice) {
     partners[APPRENTICE_SPOT] = apprentice;
     setFlag(state, "FLAG_HIDE_BATTLE_TOWER_MULTI_BATTLE_PARTNER_ALT_1", false);
   }
-  partners.forEach(({ trainer }, spot) => (state.vars["VAR_OBJ_GFX_ID_" + spot] = partnerGfx(state, trainer)));
+  const friend = drawFriend(rng, state, own);
+  if (friend) {
+    partners[APPRENTICE_SPOT] ??= null;
+    partners[FRIEND_SPOT] = friend;
+    setFlag(state, "FLAG_HIDE_BATTLE_TOWER_MULTI_BATTLE_PARTNER_ALT_2", false);
+  }
+  for (const [spot, partner] of partners.entries()) if (partner) state.vars["VAR_OBJ_GFX_ID_" + spot] = partnerGfx(state, partner.trainer);
   frontier.partners = partners;
 }
 
@@ -91,7 +113,7 @@ const partnerGfx = (state: CampaignState, trainer: number): string => classGfx(f
 function nameMon(host: ScriptHost, { trainer, mons }: TowerPartner, member: 0 | 1): void {
   const { state } = host;
   const saved = savedApprentice(state, trainer);
-  const { species, moves } = saved ? saved.party[mons[member]]! : frontierData().mons[mons[member]]!;
+  const { species, moves } = (saved ?? towerFriend(state, trainer))?.party[mons[member]] ?? frontierData().mons[mons[member]]!;
   state.strVars.STR_VAR_1 = host.gameData?.move(moves[0]!)?.displayName ?? "";
   state.strVars.STR_VAR_2 = host.speciesName(species);
   if (saved) state.strVars.STR_VAR_3 = saved.master;
@@ -136,8 +158,11 @@ export function partnerFor(host: ScriptHost): FrontierBattle["partner"] {
   const { name, facilityClass } = facilityTrainer(state, partner.trainer)!;
   const { trainerClass, pic } = frontierData().classes[facilityClass]!;
   const saved = savedApprentice(state, partner.trainer);
+  const friend = towerFriend(state, partner.trainer);
   let party: TowerMon[];
   if (saved) party = apprenticeMons(host, saved, partner.mons);
+  // CreateBattleTowerMon_HandleLevel com lvl50: o parceiro luta no nível do desafio
+  else if (friend) party = partner.mons.map((member) => ({ ...friend.party[member]!, level: undefined }));
   else {
     const otId = rng.next32() >>> 0;
     party = partner.mons.map((id) => facilityMon(rng, id, trainerIvs(partner.trainer), otId));

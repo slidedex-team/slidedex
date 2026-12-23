@@ -122,8 +122,9 @@ export function frontierData(): FrontierData {
   return data;
 }
 
-/** "ALBERTO" -> "Alberto" */
+/** "ALBERTO" -> "Alberto"; o nome de outro jogador fica como ele escreveu. */
 export function titleName(name: string): string {
+  if (name !== name.toUpperCase()) return name;
   return name.toLowerCase().replace(/(^|[\s&.-])(\p{L})/gu, (_, before: string, letter: string) => before + letter.toUpperCase());
 }
 

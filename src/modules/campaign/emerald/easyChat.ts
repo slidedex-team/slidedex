@@ -1,6 +1,7 @@
 import { getVar, pauseScript, pushScriptText, type ScriptHost } from "../script.js";
 import type { CampaignState, ScriptPause } from "../state.js";
 import { apprenticeOf, winSpeechOf } from "./apprentice.js";
+import { battleWords, type BattleWords } from "./towerFriends.js";
 import type { EmeraldPart } from "./parts.js";
 import { random16 } from "./random.js";
 import { setTrendyPhrase, trendIsBoring, trendsOf } from "./trend.js";
@@ -52,8 +53,29 @@ const FEELINGS = "Encontre palavras que descrevam o que você sente agora.";
 
 const bardLines = (state: CampaignState): readonly string[] => bardSong(state);
 
+/** Seis palavras em três linhas de duas. */
+const THREE_LINES: readonly WordField[] = [
+  { label: "1ª linha", length: 25 },
+  { label: "2ª linha", length: 25 },
+  { label: "3ª linha", length: 25 },
+];
+
+const battleFeeling = (title: string, moment: keyof BattleWords): EasyChatType => ({
+  title,
+  prompt: "Combine seis palavras ou frases e crie uma mensagem.",
+  count: 3,
+  fields: THREE_LINES,
+  read: (state) => battleWords(state)[moment],
+  write: ({ state }, lines) => {
+    state.battleWords = { ...state.battleWords, [moment]: lines };
+  },
+});
+
 /** sEasyChatScreenTemplates, pelo EASY_CHAT_TYPE_* */
 const TYPES: Record<number, EasyChatType> = {
+  1: battleFeeling("No começo da batalha", "start"),
+  2: battleFeeling("Ao vencer uma batalha", "won"),
+  3: battleFeeling("Ao perder uma batalha", "lost"),
   6: {
     title: "A música do Bardo",
     prompt: "Escreva a letra: duas estrofes de duas linhas.",
@@ -114,13 +136,8 @@ const TYPES: Record<number, EasyChatType> = {
   19: {
     title: "A frase do aprendiz",
     prompt: "Encontre palavras que combinem com a imagem do treinador.",
-    // seis palavras em três linhas de duas
     count: 3,
-    fields: [
-      { label: "1ª linha", length: 25 },
-      { label: "2ª linha", length: 25 },
-      { label: "3ª linha", length: 25 },
-    ],
+    fields: THREE_LINES,
     required: true,
     read: winSpeechOf,
     write: (host, lines) => {

@@ -7,6 +7,7 @@ import { frontierState, winStreak } from "./frontier.js";
 import { frontierData } from "./frontierData.js";
 import { spreadEvs, trainerIvs } from "./frontierParty.js";
 import type { SavedApprentice } from "./apprentice.js";
+import type { TowerPartner } from "./towerPartners.js";
 
 const LOBBY = "MAP_BATTLE_FRONTIER_BATTLE_TOWER_LOBBY";
 const PARTNER_ROOM = "MAP_BATTLE_FRONTIER_BATTLE_TOWER_MULTI_PARTNER_ROOM";
@@ -40,7 +41,7 @@ test("Multi: seis candidatos de classes diferentes, sem espécie repetida entre 
   const player = host([mon(143, 50), mon(130, 50)]);
   await toPartnerRoom(player);
   const { mons, trainers } = frontierData();
-  const partners = frontierState(player.state).partners!;
+  const partners = frontierState(player.state).partners! as TowerPartner[];
   assert.equal(partners.length, 6);
   assert.equal(new Set(partners.map(({ trainer }) => trainers[trainer]!.facilityClass)).size, 6);
   const species = partners.flatMap(({ mons: pair }) => pair.map((id) => mons[id]!.species));
