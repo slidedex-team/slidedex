@@ -113,6 +113,8 @@ export interface ScriptHost {
   towerPokemon?(mon: tower.TowerMon, level: number): PokemonInstance;
   /** HealPlayerParty num Pokémon que não está guardado (o da cópia). */
   healedPokemon?(pokemon: PokemonInstance): PokemonInstance;
+  /** O HP, o HP máximo e a habilidade de um Pokémon da cópia (CalculateMonStats e GetMonAbility). */
+  fieldMon?(pokemon: PokemonInstance): { hp: number; maxHp: number; ability?: string };
   /** SetSeenMon: marca a espécie como vista na Pokédex. */
   markSeen?(dex: number): Promise<void>;
   /** MoveDeleterForgetMove: o Pokémon esquece o golpe dessa posição. */

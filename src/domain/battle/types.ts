@@ -81,6 +81,8 @@ export interface WildBattleInput {
   firstBattle?: boolean;
   /** GetCurrentWeather: o clima do mapa (chuva, tempestade de areia ou seca), que vale a batalha inteira. */
   weather?: FieldWeather;
+  /** O selvagem da Battle Pike ou da Battle Pyramid. */
+  frontier?: "pike" | "pyramid";
   /** Aparição do servidor (SlideDex): o id; o HP e o status com que ele sai da batalha voltam para ela. */
   sighting?: string;
   /** Raid do servidor (SlideDex): o chefe com várias barras de HP, que não pode ser capturado. */
@@ -132,6 +134,8 @@ export interface BattleView {
   pendingMoveLearn?: { partyIndex: number; move: string; known: string[]; /** quando não é da equipe do jogador (o Pokémon do parceiro) */ name?: string };
   /** Safari Zone: Safari Balls (e, no Emerald, Pokéblocks) que sobraram */
   safari?: { balls: number; pokeblocks?: Pokeblock[] };
+  /** o selvagem do Battle Frontier; na Pike a mochila não abre */
+  frontier?: "pike" | "pyramid";
   /** Raid do servidor: o id e as barras que ainda vêm depois da que está na tela */
   raid?: { id: string; bars: number };
 }

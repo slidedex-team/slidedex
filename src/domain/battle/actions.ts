@@ -23,7 +23,7 @@ import {
   skipsPpDeduction,
   suppressAttackString,
 } from "./effects/multiturn.js";
-import { absentBattler, BATTLER_IDS, opposite, partnerOf, sideOf, type QueuedAction } from "./state.js";
+import { absentBattler, BATTLER_IDS, frontierOf, opposite, partnerOf, sideOf, type QueuedAction } from "./state.js";
 import { damageBadgesOf, disobedience, playerBadgesOf } from "./obedience.js";
 import type { BattlerId } from "./types.js";
 import type { MoveContext as MoveContextType } from "./move.js";
@@ -279,6 +279,7 @@ function confusionSelfHit(core: BattleCore, side: BattlerId, move: MoveData, cau
   const battlers = core.battlers();
   const playerBadges = damageBadgesOf(core);
   let damage = calculateBaseDamage({
+    frontier: frontierOf(core.state) !== undefined,
     ...(playerBadges ? { playerBadges } : {}),
     mudSport: battlers.some((battler) => core.state.volatile[battler].mudSport),
     waterSport: battlers.some((battler) => core.state.volatile[battler].waterSport),

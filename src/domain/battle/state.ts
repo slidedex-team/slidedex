@@ -195,6 +195,8 @@ export interface BattleState extends FieldState {
   firstBattle?: true;
   /** BATTLE_HISTORY->abilities[0] na batalha do cão lendário: a habilidade do jogador que a IA conhece (o Emerald a esquece quando o jogador troca). */
   aiAbility?: string;
+  /** BATTLE_TYPE_PIKE e BATTLE_TYPE_PYRAMID: o selvagem do Battle Frontier, que não dá EXP. */
+  frontier?: FrontierFacility;
   /** Aparição do servidor (SlideDex): o id; o HP e o status com que ele sai da batalha voltam para ela. */
   sighting?: string;
   /** Raid do servidor (SlideDex): o chefe tem várias barras de HP, divididas com as batalhas dos outros, e não pode ser capturado. */
@@ -376,7 +378,7 @@ export type FrontierFacility = "tower" | "dome" | "palace" | "arena" | "factory"
 
 /** BATTLE_TYPE_FRONTIER na batalha atual, com o prédio. */
 export function frontierOf(state: AnyBattleState): FrontierFacility | undefined {
-  return isTrainerState(state) ? state.npc?.frontier : undefined;
+  return isTrainerState(state) ? state.npc?.frontier : state.frontier;
 }
 
 /** MULTI_PARTY_SIZE: quantos Pokémon cada treinador leva quando dois dividem um lado. */

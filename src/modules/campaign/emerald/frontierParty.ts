@@ -11,7 +11,7 @@ export const FRONTIER_STAGES_PER_CHALLENGE = 7;
 export const TRAINER_FRONTIER_BRAIN = 1022;
 export const FRONTIER_MAX_LEVEL_50 = 50;
 export const FRONTIER_MAX_LEVEL_OPEN = 100;
-const FRONTIER_MIN_LEVEL_OPEN = 60;
+export const FRONTIER_MIN_LEVEL_OPEN = 60;
 /** Acima dele, só no nível livre. */
 export const FRONTIER_MONS_HIGH_TIER = 849;
 const FRONTIER_BRAIN_OTID = 61226;

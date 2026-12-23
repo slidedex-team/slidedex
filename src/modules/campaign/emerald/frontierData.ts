@@ -41,6 +41,15 @@ export interface FrontierBrain {
   mons: [BrainMon[], BrainMon[]];
 }
 
+export interface PikeData {
+  /** sWildMons: [nível][faixa da sequência], os três de cada faixa. */
+  wild: { species: number; levelDelta: number; moves: string[] }[][][];
+  /** gBattlePikeWildMonHeaders: qual dos três está em cada espaço do mato. */
+  slots: number[][];
+  /** sNPCTable: quem está na sala e o que diz no começo, no meio e no fim do desafio. */
+  npcs: { gfx: string; speech: string[] }[];
+}
+
 interface FrontierData {
   mons: FacilityMon[];
   monSets: number[][];
@@ -51,6 +60,7 @@ interface FrontierData {
   brains: FrontierBrain[];
   battlePoints: number[][][];
   banned: number[];
+  pike: PikeData;
 }
 
 let data: FrontierData | undefined;

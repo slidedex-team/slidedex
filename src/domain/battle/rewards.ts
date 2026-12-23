@@ -115,7 +115,8 @@ export function battleWonRewards(core: BattleCore): BattleWonRewards {
     money = state.paydayMoney * (state.moneyMultiplier ?? 1);
     core.message("payday-money", { amount: money });
   }
-  pickup(core);
+  // Cmd_pickup: na Battle Pike ninguém acha nada
+  if (state.frontier !== "pike") pickup(core);
   return { money };
 }
 

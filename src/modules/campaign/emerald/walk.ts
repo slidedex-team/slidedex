@@ -5,6 +5,7 @@ import type { CampaignState, Facing } from "../state.js";
 import { cellAt, cellCollision, cellElevation, isSurfable, liveCell, type World, type WorldMap } from "../world.js";
 import { BACK_OF, FACINGS_ALL } from "./facing.js";
 import { beyond, GATE_PUZZLES, pushGate } from "./gates.js";
+import { pikeDestinations } from "./pike.js";
 import { secretBaseDestinations } from "./secretBase.js";
 
 /** Andar em Hoenn: as colisões do field_player_avatar.c e do bike.c do Emerald e o que cada passo faz (field_tasks.c). */
@@ -319,7 +320,7 @@ export function emeraldDestinations(host: Walker): Destination[] {
   if (dive.length) result.push({ key: "dive", label: under ? "Voltar à superfície" : "Mergulhar", emoji: under ? "🌊" : "🤿", goals: dive, targets: dive.map(({ x, y }) => ({ x, y })) });
   if (GATE_PUZZLES[map.id]) result.push(...gateDestinations(host, map));
   result.push(...switchDestinations(host, map));
-  result.push(...secretBaseDestinations(host));
+  result.push(...secretBaseDestinations(host), ...pikeDestinations(host));
   return result;
 }
 

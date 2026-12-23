@@ -122,9 +122,11 @@ export async function scrapeHoennFrontier(): Promise<void> {
   const source = await DecompSource.open("pokeemerald", path.join(paths.cache, "decomp"), DECOMP_COMMITS.pokeemerald);
   const frontier = (file: string) => source.read("src/data/battle_frontier/" + file + ".h");
   const load = async <T>(file: string) => JSON.parse(await readFile(path.join(paths.gen3Data, file), "utf8")) as T;
-  const [tower, util, rawMons, rawTrainers, rawSets, rawTents, exchange, pyramid50, pyramidOpen, rawApprentices, rawHill, hillCode, lookups, frontPics, graphics] = await Promise.all([
+  const [tower, util, pike, rawWild, rawMons, rawTrainers, rawSets, rawTents, exchange, pyramid50, pyramidOpen, rawApprentices, rawHill, hillCode, lookups, frontPics, graphics] = await Promise.all([
     source.read("src/battle_tower.c"),
     source.read("src/frontier_util.c"),
+    source.read("src/battle_pike.c"),
+    source.read("src/data/wild_encounters.json"),
     frontier("battle_frontier_mons"),
     frontier("battle_frontier_trainers"),
     frontier("battle_frontier_trainer_mons"),
@@ -253,6 +255,26 @@ export async function scrapeHoennFrontier(): Promise<void> {
       }),
     );
 
+  const pikeWild = ["sLvl50Mons", "sLvlOpenMons"].map((name) =>
+    splitTopLevel(arrayBody(pike, name)).map((table) =>
+      splitTopLevel(arrayBody(pike, table)).map((raw) => {
+        const mon = parseStruct(raw);
+        return { species: reader.species(mon.species!).dex, levelDelta: Number(mon.levelDelta), moves: reader.moves(mon.moves!) };
+      }),
+    ),
+  );
+  const { wild_encounter_groups: groups } = JSON.parse(rawWild) as { wild_encounter_groups: { label: string; encounters: { land_mons: { mons: { species: string }[] } }[] }[] };
+  // SpeciesToPikeMonId: qual dos três da tabela está em cada um dos 12 espaços do mato
+  const pikeSlots = groups.find((group) => group.label === "gBattlePikeWildMonHeaders")!.encounters.map((header, table) =>
+    header.land_mons.mons.map(({ species }) => pikeWild[0]![table]!.findIndex((mon) => mon.species === reader.species(species).dex)),
+  );
+  if (pikeSlots.flat().includes(-1)) throw new Error("Selvagem da Battle Pike fora da tabela");
+  const pikeSpeeches = splitTopLevel(arrayBody(pike, "sNPCSpeeches")).map((raw) => reader.speech(raw));
+  const pikeNpcs = splitTopLevel(arrayBody(pike, "sNPCTable")).map((raw) => {
+    const npc = parseStruct(raw);
+    return { gfx: npc.graphicsId!, speech: [npc.speechId1, npc.speechId2, npc.speechId3].map((id) => pikeSpeeches[Number(id)]!) };
+  });
+
   const apprentices = splitTopLevel(arrayBody(rawApprentices, "gApprentices")).map((raw) => {
     const fields = parseStruct(raw);
     return { name: parseCString(parseList(fields.name!)[1]!), otId: Number(fields.otId), facilityClass: fields.facilityClass!, species: parseList(fields.species!).map((entry) => reader.species(entry).dex), speechLost: reader.speech(fields.speechLost) };
@@ -277,6 +299,7 @@ export async function scrapeHoennFrontier(): Promise<void> {
       vitamins: corner("Vitamins", reader.items(exchange, "sFrontierExchangeCorner_Vitamins")),
       holdItems: corner("HoldItems", reader.items(exchange, "sFrontierExchangeCorner_HoldItems")),
     },
+    pike: { wild: pikeWild, slots: pikeSlots, npcs: pikeNpcs },
     pyramid: { level50: wildMons(pyramid50, "sLevel50WildMons"), open: wildMons(pyramidOpen, "sOpenLevelWildMons") },
     apprentices,
     apprenticeMoves: validMoves,
@@ -334,7 +357,7 @@ export async function scrapeHoennFrontier(): Promise<void> {
   };
   await writeFileAtomic(path.join(out, "trainer-hill.json"), JSON.stringify(hill) + "\n");
 
-  const phrases = new Set([...trainers, ...TENTS.flatMap((tent) => tents[tent.toLowerCase()]!.trainers), ...hill.modes.flat().flatMap((floor) => floor.trainers)].flatMap((trainer) => trainer.speech).concat(apprentices.map((entry) => entry.speechLost)));
+  const phrases = new Set([...trainers, ...TENTS.flatMap((tent) => tents[tent.toLowerCase()]!.trainers), ...hill.modes.flat().flatMap((floor) => floor.trainers)].flatMap((trainer) => trainer.speech).concat(apprentices.map((entry) => entry.speechLost), pikeNpcs.flatMap((npc) => npc.speech)));
   phrases.delete("");
   const file = path.join(paths.translations, "pt-BR", "hoenn-easy-chat.json");
   const translated = JSON.parse(await readFile(file, "utf8").catch(() => "{}")) as Record<string, string>;

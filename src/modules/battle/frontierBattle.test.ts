@@ -15,7 +15,9 @@ import { brainParty, fillTrainerParty } from "../campaign/emerald/frontierParty.
 import { EmojiRegistry } from "../emojis/EmojiRegistry.js";
 import { GameData } from "../gamedata/GameData.js";
 import { TrainerService } from "../trainers/TrainerService.js";
-import { battleAction, battleMenu, continueIntro, currentBattleView } from "./BattleService.js";
+import { calculateBaseDamage, type BaseDamageParams } from "../../domain/battle/damage.js";
+import { freshVolatile } from "../../domain/battle/state.js";
+import { battleAction, battleMenu, continueIntro, currentBattleView, startBattle } from "./BattleService.js";
 import { startFrontierBattle } from "./npcBattle.js";
 
 const data = await GameData.load();
@@ -65,7 +67,13 @@ async function play(container: Container): Promise<string[]> {
     let payload;
     if (npc?.meta.intro) payload = await continueIntro(container, "u1");
     else if (view.awaiting === "switch") payload = await battleAction(container, "u1", { kind: "send", partyIndex: view.party.find((entry) => !entry.fainted && !entry.active)!.partyIndex });
-    else payload = await battleAction(container, "u1", { kind: "move", index: Math.max(0, view.player.moves.findIndex((slot) => slot.pp > 0 && !slot.disabled)) });
+    else {
+      const index = Math.max(0, view.player.moves.findIndex((slot) => slot.pp > 0 && !slot.disabled));
+      payload = await battleAction(container, "u1", { kind: "move", index });
+      const double = npc?.double;
+      const targets = double?.view.requests.find((entry) => entry.position === double.acting)?.moves.find((entry) => entry.moveIndex === index)?.targets ?? [];
+      if (targets.length > 1 && npc?.meta.frontier !== "palace") payload = await battleAction(container, "u1", { kind: "target", index, target: targets.find((target) => target.startsWith("foe"))! });
+    }
     assert.ok(payload);
     screens.push(textOf(payload));
   }
@@ -158,4 +166,65 @@ test("Battle Arena: ninguém troca nem escolhe o próximo, e o árbitro aparece 
   const screens = await play(container);
   assert.match(screens.join("\n"), /Árbitro/);
   assert.equal(notes[0]!.outcome, 2);
+});
+
+/** O selvagem da Battle Pike contra a equipe do desafio. */
+async function pikeWild(container: Container, team: PokemonInstance[], foe: PokemonInstance) {
+  const species = data.species(foe.species)!;
+  const started = await startBattle(container, "u1", { guildId: "g", channelId: "c", region: "hoenn", versionGroup: "emerald", species, pokemon: foe, spawnedAt: 0 } as unknown as Parameters<typeof startBattle>[2], "c", { frontier: { facility: "pike", team }, seed: 0x5eed });
+  assert.ok("row" in started);
+  return started;
+}
+
+test("Battle Pike: vencer um selvagem não dá EXP nem registra na Pokédex, a mochila não abre e a cópia volta machucada", async () => {
+  const { container, notes } = await setup();
+  const seen: unknown[] = [];
+  Object.assign(container, { pokedex: { markSeen: async (_: string, mons: unknown[]) => void seen.push(...mons), get: async () => undefined } });
+  const team = [member(150, 50, ["psychic", "thunderbolt", "ice-beam", "flamethrower"])];
+  const { payload } = await pikeWild(container, team, member(336, 46, ["toxic", "glare", "body-slam", "sludge-bomb"]));
+  const buttons = textOf(payload);
+  assert.match(buttons, /"disabled":true[^}]*"label":"Mochila"|"label":"Mochila"[^}]*"disabled":true/);
+  assert.match(buttons, /Fugir/);
+  const final = (await play(container)).at(-1)!;
+  assert.doesNotMatch(final, /EXP/);
+  assert.equal(notes[0]!.outcome, 1);
+  assert.equal(notes[0]!.team![0]!.experience, team[0]!.experience);
+  assert.ok(notes[0]!.team![0]!.moves.some((slot) => slot.pp < 10));
+  assert.deepEqual(seen, []);
+});
+
+test("Battle Pike: perder para um selvagem não tira dinheiro, não manda ao Centro Pokémon e não muda a amizade", async () => {
+  const { container, notes, trainers } = await setup();
+  const before = (await trainers.find("u1"))!.money;
+  const team = [member(129, 5, ["splash"])];
+  await pikeWild(container, team, member(336, 46, ["body-slam", "body-slam", "body-slam", "body-slam"]));
+  await play(container);
+  assert.equal(notes[0]!.outcome, 2);
+  assert.equal(notes[0]!.blackout, false);
+  assert.equal(notes[0]!.team![0]!.hp, 0);
+  assert.equal(notes[0]!.team![0]!.friendship, team[0]!.friendship);
+  assert.equal((await trainers.find("u1"))!.money, before);
+});
+
+test("Battle Pike: na dupla são dois treinadores com um Pokémon cada, e quem já desmaiou fica no banco", async () => {
+  const { container, notes } = await setup();
+  const fainted = { ...member(129, 50, ["splash"]), hp: 0 };
+  const team = [fainted, member(150, 100, ["psychic", "thunderbolt", "ice-beam", "flamethrower"]), member(249, 100, ["surf", "ice-beam", "psychic", "thunderbolt"])];
+  const [foe] = battle(1).foes;
+  const started = await startFrontierBattle(container, { ...place, team, battle: battle(1, { facility: "pike", foes: [foe!, { ...foe!, name: "OUTRO" }], playerWon: ["Boa luta!", "Também gostei!"] }) });
+  assert.ok("row" in started);
+  assert.deepEqual(currentBattleView(container, started.row).npc!.double!.view.positions.player?.species, 150);
+  const final = (await play(container)).at(-1)!;
+  assert.match(final, /Boa luta! Também gostei!/);
+  assert.equal(notes[0]!.outcome, 1);
+  assert.equal(notes[0]!.team![0]!.hp, 0);
+});
+
+const latios = { side: "player", species: { dex: 381, types: ["dragon", "psychic"] }, instance: { status: null }, ability: "levitate", stats: { attack: 100, defense: 100, speed: 100, spAttack: 100, spDefense: 100 }, level: 50, hp: 100, maxHp: 100, types: ["dragon", "psychic"], volatile: freshVolatile(), hold: { effect: "SOUL_DEW", param: 0 } };
+const soulDew = { attacker: latios, defender: { ...latios, side: "foe", hold: { effect: null, param: 0 } }, power: 80, type: "psychic", critical: false, defenderSide: null, weather: null, explosion: false, solarBeam: false, plusOnField: false, minusOnField: false } as unknown as BaseDamageParams;
+
+test("Soul Dew não faz nada no Battle Frontier", () => {
+  const plain = calculateBaseDamage({ ...soulDew, frontier: true });
+  assert.ok(calculateBaseDamage(soulDew) > plain);
+  assert.equal(plain, calculateBaseDamage({ ...soulDew, attacker: { ...soulDew.attacker, hold: { effect: null, param: 0 } } as typeof soulDew.attacker }));
 });

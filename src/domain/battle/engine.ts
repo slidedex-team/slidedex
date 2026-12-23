@@ -604,7 +604,8 @@ export class WildBattle {
     const state = this.state;
     if (core.isFainted("foe")) {
       core.checkFaint("foe");
-      awardExperience(core);
+      // Cmd_getexp: no Battle Frontier ninguém ganha EXP
+      if (!state.frontier) awardExperience(core);
       this.finishDecidedTurn(core);
       if (!this.anyAlive()) {
         this.finish({ type: "blackout" });
@@ -873,6 +874,7 @@ function createState(data: BattleDataSource, input: WildBattleInput): BattleStat
     ...(input.boxFull ? { boxFull: true as const } : {}),
     ...(input.roamer ? { roamer: true as const } : {}),
     ...(input.firstBattle ? { firstBattle: true as const } : {}),
+    ...(input.frontier ? { frontier: input.frontier } : {}),
     ...(input.sighting ? { sighting: input.sighting } : {}),
     ...(input.raid ? { raid: { ...input.raid } } : {}),
     party,

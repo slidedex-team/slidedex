@@ -7,7 +7,7 @@ import type { BattleCore } from "../core.js";
 import { calculateBaseDamage, applyTypeCalc } from "../damage.js";
 import { chargeMultiplier, typeChartFor } from "../effects/multiturn-state.js";
 import { damageBadgesOf } from "../obedience.js";
-import { BATTLER_IDS, partySlot, sharesSide, sideOf, type NpcState, type TrainerBattleState } from "../state.js";
+import { BATTLER_IDS, frontierOf, partySlot, sharesSide, sideOf, type NpcState, type TrainerBattleState } from "../state.js";
 import type { BattlerId } from "../types.js";
 import {
   abilityId,
@@ -460,6 +460,7 @@ export class AiWorld {
     const defenderId = this.battlerId(defender);
     const playerBadges = damageBadgesOf(core);
     let damage = calculateBaseDamage({
+      frontier: frontierOf(core.state) !== undefined,
       ...(playerBadges ? { playerBadges } : {}),
       attacker: atk.combatant,
       defender: def.combatant,

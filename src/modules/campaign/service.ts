@@ -4,6 +4,7 @@ import { HOENN_STARTERS } from "./emerald.js";
 import { plantFromBag, updateTrees } from "./emerald/berries.js";
 import { berryOf } from "./emerald/berryData.js";
 import { canEnter } from "./emerald/frontier.js";
+import { inBattlePike } from "./emerald/pike.js";
 import { emeraldScreen } from "./emerald/screens.js";
 import { discordId, gameOf, regionOf } from "../../db/saves.js";
 import { withCampaignLock } from "./lock.js";
@@ -74,7 +75,7 @@ import { gifEnding } from "../battle/turnAnimation.js";
 import { Icon, ICON_NAMES, LINES, MAX_BET, Payout, PAYOUTS, visibleIcons, type SlotMachine } from "./slots.js";
 import { layoutPc, pcVersion } from "../trainers/pcSlots.js";
 import { pcDefaultWallpaper, PC_BOX_COUNT, PC_BOX_NAME_LENGTH, PC_BOX_SIZE, PC_TEXT, PC_WALLPAPERS, renderPcScreen, type PcCursor, type PcMon } from "../pc-render/index.js";
-import { EGG_FRONT, EGG_ICON, hpOf, partyScreenMon } from "../trainers/presentParty.js";
+import { EGG_FRONT, EGG_ICON, hpOf, partyScreenMon, STATUS_LABELS } from "../trainers/presentParty.js";
 import { PARTY_DESCRIPTIONS, renderPartyScreen } from "../party-render/index.js";
 import { renderSummaryScreen } from "../summary-render/index.js";
 import { summaryMon } from "../pokemon/summary.js";
@@ -122,11 +123,24 @@ export interface Session {
   still?: { payload: V2Payload; delayMs: number };
 }
 
+/**
+ * gPlayerParty: durante um desafio do Battle Frontier é a cópia dos escolhidos, com ids negativos; fora dele, a equipe.
+ */
+async function activeParty(container: Container, userId: string, state: CampaignState): Promise<{ id: number; data: PokemonInstance }[]> {
+  const team = state.frontier?.team;
+  return team ? team.map((data, index) => ({ id: -1 - index, data })) : container.pokemon.party(userId);
+}
+
+async function updateActive(container: Container, state: CampaignState, id: number, patch: Partial<PokemonInstance>): Promise<void> {
+  if (id < 0) Object.assign(state.frontier!.team![-1 - id]!, patch);
+  else await container.pokemon.update(id, patch);
+}
+
 /** A equipe como o campo vê enquanto o jogador anda (HP atual e quem está envenenado). */
 export async function fieldParty(session: Session): Promise<FieldParty> {
-  const { container, userId } = session;
+  const { container, userId, state } = session;
   // ovos não andam envenenados nem contam para desmaiar (e a amizade deles é o contador de chocar)
-  const [all, bag] = await Promise.all([container.pokemon.party(userId), container.bag.get(userId)]);
+  const [all, bag] = await Promise.all([activeParty(container, userId, state), container.bag.get(userId)]);
   const party = all.filter((owned) => !owned.data.isEgg);
   const eggs = all.flatMap((owned, index) => (owned.data.isEgg ? [{ id: owned.id, index, cycles: owned.data.friendship }] : []));
   // o primeiro da equipe ser um ovo desliga a habilidade dele nos encontros
@@ -149,7 +163,9 @@ export async function fieldParty(session: Session): Promise<FieldParty> {
 export async function saveFieldParty(session: Session, field: FieldParty, rng: Rng): Promise<void> {
   const { container, userId } = session;
   const data = container.gameData;
-  const party = await container.pokemon.party(userId);
+  const party = await activeParty(container, userId, session.state);
+  // ShouldSkipFriendshipChange: no Battle Frontier a amizade não muda
+  const friendly = !session.state.frontier?.team;
   const here = currentMapsec(session.host.world, session.state.map);
   const poisonLog: { id: number; lost: number }[] = [];
   for (const owned of party) {
@@ -165,14 +181,14 @@ export async function saveFieldParty(session: Session, field: FieldParty, rng: R
     if (mon?.poisoned && mon.hp < before.hp) poisonLog.push({ id: owned.id, lost: before.hp - mon.hp });
     if (mon?.fainted) {
       instance.status = null;
-      adjustFriendship(data, instance, "faint-large");
+      if (friendly) adjustFriendship(data, instance, "faint-large");
     }
-    for (let tick = 0; tick < field.friendshipTicks; tick++) {
+    for (let tick = 0; friendly && tick < field.friendshipTicks; tick++) {
       if (randomCall(rng) & 1) continue;
       adjustFriendship(data, instance, "walking", here);
     }
     if (instance.hp !== owned.data.hp || instance.status !== before.status || instance.friendship !== before.friendship) {
-      await container.pokemon.update(owned.id, { hp: instance.hp, status: instance.status, friendship: instance.friendship });
+      await updateActive(container, session.state, owned.id, { hp: instance.hp, status: instance.status, friendship: instance.friendship });
     }
   }
   if (poisonLog.length) session.state.poisonLog = poisonLog;
@@ -189,7 +205,9 @@ const POISON_STEPS = 5;
 async function fieldNotes(session: Session): Promise<string[]> {
   const { container, userId, state } = session;
   const notes: string[] = [];
-  const party = await container.pokemon.party(userId);
+  const party = await activeParty(container, userId, state);
+  // o menu POKéMON é o único jeito de ver a equipe dentro da Battle Pike
+  if (inBattlePike(state.map)) notes.push(...party.map((owned) => challengeNote(container, owned.data)));
   const next = POISON_STEPS - (state.stepCounters?.poison ?? 0);
   for (const owned of party) {
     if (owned.data.isEgg || (owned.data.status !== "poison" && owned.data.status !== "toxic")) continue;
@@ -209,6 +227,12 @@ async function fieldNotes(session: Session): Promise<string[]> {
   return notes;
 }
 
+function challengeNote(container: Container, pokemon: PokemonInstance): string {
+  const { hp, maxHp } = hpOf(container, pokemon);
+  const status = hp <= 0 ? "desmaiado" : pokemon.status ? STATUS_LABELS[pokemon.status] : undefined;
+  return "⚔️ " + monMention(container, pokemon.species, pokemonName(container, pokemon)) + " · " + hp + "/" + maxHp + " HP" + (status ? " · " + status : "");
+}
+
 /** Golpes de campo que a equipe sabe (com a insígnia que libera), as varas e os itens de campo da mochila. */
 export async function fieldAbilities(session: Session): Promise<FieldAbilities> {
   return abilitiesOf(session.container, session.userId, session.state);
@@ -216,7 +240,7 @@ export async function fieldAbilities(session: Session): Promise<FieldAbilities> 
 
 /** O mesmo, sem a sessão aberta (o site recebe isso para montar a viagem). */
 export async function abilitiesOf(container: Container, userId: string, state: CampaignState): Promise<FieldAbilities> {
-  const [party, bag] = await Promise.all([container.pokemon.party(userId), container.bag.get(userId)]);
+  const [party, bag] = await Promise.all([activeParty(container, userId, state), container.bag.get(userId)]);
   const moves: FieldAbilities["moves"] = {};
   for (const [move, badge] of Object.entries(fieldMoveBadges(state)) as [FieldMove, string | null][]) {
     if (badge && !state.flags.includes(badge)) continue;
@@ -236,7 +260,7 @@ const SHARE_HP_MOVES = ["soft-boiled", "milk-drink"] as const;
  * Softboiled e Milk Drink (fldeff_softboiled.c): quem dá sabe o golpe e tem mais de 1/5 do HP máximo
  * (SetUpFieldMove_SoftBoiled); quem recebe é outro, está de pé e não tem o HP cheio (Task_TryUseSoftboiledOnPartyMon).
  */
-function hpSharesOf(container: Container, party: Awaited<ReturnType<Container["pokemon"]["party"]>>): HpShare[] {
+function hpSharesOf(container: Container, party: readonly { id: number; data: PokemonInstance }[]): HpShare[] {
   const mons = party.filter((owned) => !owned.data.isEgg);
   return mons.flatMap((owned) => {
     const move = SHARE_HP_MOVES.find((name) => owned.data.moves.some((slot) => slot.move === name));
@@ -421,7 +445,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     },
     async shareHp(userMon, targetMon) {
       // PartyMenuModifyHP: quem dá perde maxHP/5 e quem recebe ganha o mesmo, até o HP máximo
-      const party = await container.pokemon.party(userId);
+      const party = await activeParty(container, userId, state);
       if (!hpSharesOf(container, party).some((share) => share.user.id === userMon && share.targets.some((target) => target.id === targetMon))) return undefined;
       const user = party.find((owned) => owned.id === userMon)!;
       const target = party.find((owned) => owned.id === targetMon)!;
@@ -429,8 +453,8 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       const to = hpOf(container, target.data);
       const amount = Math.floor(from.maxHp / 5);
       const healed = Math.min(to.maxHp, to.hp + amount);
-      await container.pokemon.update(user.id, { hp: from.hp - amount });
-      await container.pokemon.update(target.id, { hp: healed });
+      await updateActive(container, state, user.id, { hp: from.hp - amount });
+      await updateActive(container, state, target.id, { hp: healed });
       return { name: pokemonName(container, target.data), amount: healed - to.hp };
     },
     async fieldWhiteOut() {
@@ -463,6 +487,10 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     otId: container.game.otId(trainer),
     towerPokemon: (mon, level) => towerPokemon(container, mon, level, versionGroup),
     healedPokemon: (pokemon) => healed(data, pokemon),
+    fieldMon(pokemon) {
+      const species = data.species(pokemon.species);
+      return { ...hpOf(container, pokemon), ...(species ? { ability: abilityOf(pokemon, species) } : {}) };
+    },
     async seenSpecies() {
       return (await pokedexFlags(container, userId)).seen;
     },

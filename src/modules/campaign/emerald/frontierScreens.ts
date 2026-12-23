@@ -13,10 +13,11 @@ const TITLES: Partial<Record<FrontierFacility, string[]>> = {
   palace: ["Salão de Batalha Simples", "Salão de Batalha Dupla"],
   arena: ["Set KO Tourney"],
   factory: ["Battle Swap Simples", "Battle Swap Dupla"],
+  pike: ["Battle Choice"],
 };
 
 /** gText_WinStreak, gText_KOsInARow... */
-const COUNTS: Partial<Record<FrontierFacility, string>> = { arena: "nocautes seguidos" };
+const COUNTS: Partial<Record<FrontierFacility, string>> = { arena: "nocautes seguidos", pike: "salas concluídas" };
 
 /** Show*ResultsWindow: a sequência atual (ou a anterior, se já acabou) e o recorde de cada nível. */
 export function resultsText(playerName: string, frontier: ReturnType<typeof frontierState>, facility: number, mode: number): string {
@@ -26,7 +27,7 @@ export function resultsText(playerName: string, frontier: ReturnType<typeof fron
     const label = frontier.active.includes(key) ? "Atual" : "Anterior";
     // gText_RentalSwap: quantas vezes alugou ou trocou
     const swaps = (from: Record<string, number> | undefined) => (FACILITIES[facility] === "factory" ? " · aluguéis e trocas: **" + (from?.[key] ?? 0) + "**" : "");
-    return "**" + level + "**\n" + label + " · " + count + ": **" + (frontier.streaks[key] ?? 0) + "**" + swaps(frontier.swaps) + "\nRecorde · " + count + ": **" + (frontier.records[key] ?? 0) + "**" + swaps(frontier.recordSwaps);
+    return "**" + level + "**\n" + label + " · " + count + ": **" + (frontier.streaks[key] ?? 0) + "**" + swaps(frontier.swaps) + "\nRecorde · " + count + ": **" + (frontier.records[key] ?? 0) + "**" + swaps(frontier.recordSwaps) + (FACILITIES[facility] === "pike" ? "\nTotal · desafios concluídos: **" + (frontier.totals?.[key] ?? 0) + "**" : "");
   });
   const titles = TITLES[FACILITIES[facility]!];
   return "### Resultados de " + playerName + (titles ? ": " + (titles[mode] ?? titles[0]) : "") + "\n" + lines.join("\n\n");

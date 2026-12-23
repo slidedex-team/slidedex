@@ -53,6 +53,7 @@ import { battleWeather, bridgeTerrain, doorExit, HOENN_WARP_TILES, hoennBackgrou
 import { diveTarget, emeraldDestinations, emeraldGlide, emeraldStepOnce, emeraldStepScript, emeraldTile, frameScript, RUN_NOW, stepByStep, switchAt, turnGate } from "./emerald/walk.js";
 import { BERRY_TREE_GFX, berryTreeLabel, seeTrees } from "./emerald/berryTrees.js";
 import { hoennWhiteOut } from "./emerald/moves.js";
+import { inBattlePike, PIKE_WILD_ROOM, pikeEncounter } from "./emerald/pike.js";
 import { loadSecretBases } from "./emerald/secretBase.js";
 import { savedWeather, stepWeather } from "./weather.js";
 import { caveLadder, cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, isOutdoors, isSurfable, liveCell, mapLabel, type EncounterTable, type World, type WorldMap, type WorldObject } from "./world.js";
@@ -282,6 +283,13 @@ function trainerWalksUp(host: ScriptHost, object: WorldObject): Speaker | undefi
   state.player.facing = opposite(facing);
   state.vars.VAR_LAST_TALKED = object.id;
   return speaker;
+}
+
+/** CB2_ReturnToField depois de um selvagem no Battle Frontier: o ON_RESUME do mapa vê como a batalha acabou. */
+export async function returnToField(host: ScriptHost): Promise<void> {
+  const resume = mapScript(host.world, currentMap(host), "MAP_SCRIPT_ON_RESUME");
+  if (resume) await runSilently(host, resume, mapEntry);
+  await settle(host);
 }
 
 export async function resumeScript(host: ScriptHost): Promise<void> {
@@ -1809,7 +1817,10 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
     if (safariStep(state, delta)) return { steps, arrival: { kind: "script", label: "SafariZone_EventScript_TimesUp" }, label: route.destination.label };
     if (repelStep(state, delta)) return { steps, arrival: { kind: "repel" }, label: route.destination.label };
     const cell = liveCell(map, state.session.tiles, node.x, node.y);
-    if (cell !== undefined && index < route.path.length) {
+    if (cell !== undefined && map.id === PIKE_WILD_ROOM) {
+      const wild = pikeEncounter(host, rng, cellBehavior(cell));
+      if (wild) return { steps, arrival: { kind: "encounter", ...wild }, label: route.destination.label };
+    } else if (cell !== undefined && index < route.path.length) {
       const repelLevel = field?.mons.find((mon) => mon.hp > 0)?.level;
       const wild = encounterStep(map, cell, state, rng, { ...(field?.lead ? { lead: field.lead } : {}), ...(repelLevel !== undefined ? { repelLevel } : {}), biking: biking(map, state), ...(host.outbreak ? { outbreak: host.outbreak } : {}) });
       if (wild) {
@@ -2057,6 +2068,12 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
     case "poison": {
       for (const name of arrival.fainted) state.frames.push(snapshot(host, name + " desmaiou!"));
       if (!arrival.blackout) return {};
+      // EventScript_FrontierFieldWhiteOut: na Battle Pike o desafio acaba, sem perder dinheiro
+      if (inBattlePike(map.id)) {
+        state.frames.push(snapshot(host, formatText(host, world.texts.gText_PlayerWhitedOut ?? "{PLAYER} apagou!")));
+        await startScript(host, "BattleFrontier_BattlePike_EventScript_Retire", mapEntry);
+        break;
+      }
       // EventScript_FieldWhiteOut: perde o dinheiro e volta para o último Centro Pokémon
       const loss = (await host.fieldWhiteOut?.()) ?? 0;
       state.frames.push(snapshot(host, host.playerName + " não tem mais Pokémon em condição de lutar!" + (loss > 0 ? " " + host.playerName + " entrou em pânico e perdeu ₽" + loss.toLocaleString("pt-BR") + "…" : "") + " … … … " + host.playerName + " apagou!"));

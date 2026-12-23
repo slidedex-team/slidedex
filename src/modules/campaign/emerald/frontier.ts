@@ -8,6 +8,7 @@ import { frontierData, frontierSpeech } from "./frontierData.js";
 import { brainParty, fillTrainerParty, FRONTIER_LVL, FRONTIER_MAX_LEVEL_50, FRONTIER_MAX_LEVEL_OPEN, FRONTIER_MODE, FRONTIER_STAGES_PER_CHALLENGE, frontierLevel, scaledTrainerId, TRAINER_FRONTIER_BRAIN } from "./frontierParty.js";
 import { battleStyle, commonType, FACTORY_PARTY_SIZE, factoryAi, initialRentals, nolandRentals, opponentMons, opponentRentals, rentalMon, rentalsFor, type Rental } from "./factory.js";
 import type { EmeraldContext, EmeraldPart } from "./parts.js";
+import { inBattlePike, type PikeState } from "./pike.js";
 
 /**
  * O que os sete prédios do Battle Frontier têm em comum (frontier_util.c, battle_tower.c): o desafio em andamento, as
@@ -27,7 +28,8 @@ const MAX_BATTLE_POINTS = 9999;
 const BRAIN_POINTS = 10;
 const LINK_OPPONENTS_LOADED = 6;
 /** SPECIAL_BATTLE_* */
-const SPECIAL_BATTLES: Record<number, FrontierFacility> = { 0: "tower", 4: "palace", 5: "arena", 6: "factory" };
+const SPECIAL_BATTLES: Record<number, FrontierFacility> = { 0: "tower", 4: "palace", 5: "arena", 6: "factory", 7: "pike", 9: "pike" };
+const SPECIAL_BATTLE_PIKE_DOUBLE = 9;
 
 /** gSaveBlock2Ptr->frontier. */
 export interface FrontierState {
@@ -60,6 +62,11 @@ export interface FrontierState {
   /** battledBrainFlags: "prédio-símbolo" de cada fala de Frontier Brain já ouvida. */
   heard: string[];
   battlesCount: number;
+  /** SaveSelectedParty: a equipe como estava ao pausar no meio da Battle Pike. */
+  resting?: PokemonInstance[];
+  /** pikeTotalStreaks: quantos desafios já foram até o fim. */
+  totals?: Record<string, number>;
+  pike?: PikeState;
   /** rentalMons: os seis oferecidos e, depois da escolha, os três do jogador e os três do último adversário. */
   rentals?: Rental[];
   /** gFrontierTempParty: a equipe do próximo adversário da Factory. */
@@ -110,12 +117,12 @@ const symbolFlag = (facility: number, symbol: "SILVER" | "GOLD") => "FLAG_SYS_" 
 export const symbolCount = (state: CampaignState, facility = facilityOf(state)): number =>
   Number(hasFlag(state, symbolFlag(facility, "SILVER"))) + Number(hasFlag(state, symbolFlag(facility, "GOLD")));
 
-/** GetFrontierBrainStatus: 0 ninguém, 1 prata, 2 ouro, 3 e 4 as revanches de quem já tem os dois símbolos. */
-export function brainStatus(state: CampaignState): number {
+/** GetFrontierBrainStatus: 0 ninguém, 1 prata, 2 ouro, 3 e 4 as revanches de quem já tem os dois símbolos; na Pike, `ahead` olha a próxima sala. */
+export function brainStatus(state: CampaignState, ahead = 0): number {
   if (modeOf(state) !== FRONTIER_MODE.SINGLES) return BRAIN_STATUS.NOT_READY;
   const facility = facilityOf(state);
   const [silver, gold, every, extra] = frontierData().brains[facility]!.streaks;
-  const streak = winStreak(state) + extra;
+  const streak = winStreak(state) + ahead + extra;
   const symbols = symbolCount(state, facility);
   if (symbols < 2) return streak === (symbols ? gold : silver) ? symbols + 1 : BRAIN_STATUS.NOT_READY;
   if (streak === silver) return BRAIN_STATUS.STREAK;
@@ -190,6 +197,11 @@ async function checkIneligible({ host, state }: EmeraldContext): Promise<void> {
 /** SetSelectedPartyOrder + ReducePlayerPartyToSelectedMons. */
 async function reduceParty({ host, state }: EmeraldContext, size: number): Promise<void> {
   const frontier = frontierState(state);
+  if (frontier.resting) {
+    frontier.team = frontier.resting;
+    delete frontier.resting;
+    return;
+  }
   const party = (await host.partyPokemon?.()) ?? [];
   frontier.team = frontier.selected.slice(0, size).flatMap((id) => party.find((owned) => owned.id === id)?.data ?? []);
 }
@@ -200,7 +212,7 @@ async function originals({ host, state }: EmeraldContext): Promise<(PokemonInsta
   return frontierState(state).selected.map((id) => party.find((owned) => owned.id === id)?.data);
 }
 
-const trainerGfx = (trainerId: number): string => {
+export const trainerGfx = (trainerId: number): string => {
   const { trainers, classes } = frontierData();
   return classes[trainers[trainerId]?.facilityClass ?? ""]?.gfx ?? "OBJ_EVENT_GFX_BOY_1";
 };
@@ -265,7 +277,7 @@ function opponentName(state: CampaignState): string {
 }
 
 /** DoSpecialTrainerBattle: a equipe do adversário no nível do desafio. */
-export function frontierBattle(host: ScriptHost, facility: FrontierFacility, count: number): FrontierBattle {
+export function frontierBattle(host: ScriptHost, facility: FrontierFacility, count: number, two = false): FrontierBattle {
   const { state } = host;
   const frontier = frontierState(state);
   const rng = host.rng ?? cryptoRng;
@@ -280,16 +292,19 @@ export function frontierBattle(host: ScriptHost, facility: FrontierFacility, cou
     const text = (result: "Defeat" | "Won") => host.world.texts["gText_" + name + result + (symbol ? "Gold" : "Silver")] ?? "";
     return { facility, ...double, ...ai, level, foes: [{ brain: brain.trainer, name, trainerClass: "", pic: null, party: rented ?? brainParty(rng, brain.mons[symbol]!) }], playerWon: [text("Defeat")], playerLost: [text("Won")] };
   }
-  const trainer = trainers[frontier.opponent]!;
-  const { trainerClass, pic } = classes[trainer.facilityClass]!;
+  const foes = [frontier.opponent, ...(two ? [frontier.opponentB!] : [])].map((trainerId) => {
+    const trainer = trainers[trainerId]!;
+    const { trainerClass, pic } = classes[trainer.facilityClass]!;
+    return { speech: trainer.speech, foe: { name: trainer.name, trainerClass, pic, party: rented ?? fillTrainerParty(rng, { trainerId, count, level }) } };
+  });
   return {
     facility,
     ...double,
     ...ai,
     level,
-    foes: [{ name: trainer.name, trainerClass, pic, party: rented ?? fillTrainerParty(rng, { trainerId: frontier.opponent, count, level }) }],
-    playerWon: [frontierSpeech(trainer.speech[2])],
-    playerLost: [frontierSpeech(trainer.speech[1])],
+    foes: foes.map(({ foe }) => foe),
+    playerWon: foes.map(({ speech }) => frontierSpeech(speech[2])),
+    playerLost: foes.map(({ speech }) => frontierSpeech(speech[1])),
   };
 }
 
@@ -377,7 +392,7 @@ const ELEVATOR_STREAKS = [7, 14, 21, 28, 35, 49, 63, 77, 91];
 
 export const frontierPart: EmeraldPart = {
   async command(context, op, args) {
-    if (!/^(frontier|tower|palace|arena|factory)_/.test(op)) return undefined;
+    if (!/^(frontier|tower|palace|arena|factory|pike)_/.test(op)) return undefined;
     const { host, state, run, collectText } = context;
     const { vars } = state;
     const frontier = frontierState(state);
@@ -396,10 +411,15 @@ export const frontierPart: EmeraldPart = {
       case "frontier_setpartyorder":
         await reduceParty(context, Number(scriptValue(host, args[0])));
         return "next";
+      case "frontier_saveparty":
+        if (!frontier.team) return undefined;
+        frontier.resting = frontier.team;
+        return "next";
       case "frontier_reset":
         // SoftReset: o jogo volta para a tela de título com o desafio salvo no saguão (SetContinueGameWarpToDynamicWarp)
         delete frontier.team;
-        if (state.dynamicWarp) await context.entry.enterMap(host, state.dynamicWarp.map, state.dynamicWarp.x ?? 0, state.dynamicWarp.y ?? 0, "up");
+        // na Battle Pike ele continua na própria sala dos três caminhos
+        if (state.dynamicWarp && !inBattlePike(state.map)) await context.entry.enterMap(host, state.dynamicWarp.map, state.dynamicWarp.x ?? 0, state.dynamicWarp.y ?? 0, "up");
         return pauseScript(host, run, { kind: "frontier", screen: "rest" });
       case "frontier_checkineligible":
         await checkIneligible(context);
@@ -460,7 +480,9 @@ export const frontierPart: EmeraldPart = {
       case "palace_init":
       case "arena_init":
       case "factory_init":
+      case "pike_init":
         Object.assign(frontier, { status: CHALLENGE_STATUS.SAVING, battle: 0, paused: false, trainers: [], opponent: 0 });
+        delete frontier.resting;
         if (!frontier.active.includes(currentKey(state))) {
           frontier.streaks[currentKey(state)] = 0;
           delete frontier.swaps?.[currentKey(state)];
@@ -469,15 +491,17 @@ export const frontierPart: EmeraldPart = {
           frontier.swapped = false;
           delete frontier.rentals;
         }
-        state.dynamicWarp = { map: state.map, x: state.player.x, y: state.player.y };
+        if (op !== "pike_init") state.dynamicWarp = { map: state.map, x: state.player.x, y: state.player.y };
         return "next";
       case "tower_get":
       case "palace_get":
       case "arena_get":
       case "factory_get":
+      case "pike_get":
         if (args[0]!.endsWith("_DATA_WIN_STREAK")) vars.VAR_RESULT = winStreak(state);
         else if (args[0]!.endsWith("_DATA_WIN_STREAK_ACTIVE")) vars.VAR_RESULT = Number(frontier.active.includes(currentKey(state)));
         else if (args[0] === "FACTORY_DATA_WIN_STREAK_SWAPS") vars.VAR_RESULT = swapsOf(state);
+        else if (args[0] === "PIKE_DATA_TOTAL_STREAKS") vars.VAR_RESULT = frontier.totals?.[currentKey(state)] ?? 0;
         // <prédio>_DATA_PRIZE: o prêmio em item ficou no código, mas no Battle Frontier só há Battle Points
         else vars.VAR_RESULT = "ITEM_NONE";
         return "next";
@@ -485,8 +509,10 @@ export const frontierPart: EmeraldPart = {
       case "palace_set":
       case "arena_set":
       case "factory_set":
+      case "pike_set":
         if (args[0]!.endsWith("_DATA_WIN_STREAK")) frontier.streaks[currentKey(state)] = variable(state, "VAR_0x8006");
         else if (args[0]!.endsWith("_DATA_WIN_STREAK_ACTIVE")) setActive(state, variable(state, "VAR_0x8006") !== 0);
+        else if (args[0] === "PIKE_DATA_TOTAL_STREAKS") (frontier.totals ??= {})[currentKey(state)] = Math.min(MAX_STREAK, variable(state, "VAR_0x8006"));
         else if (args[0] === "FACTORY_DATA_WIN_STREAK_SWAPS" && frontier.swapped) {
           (frontier.swaps ??= {})[currentKey(state)] = variable(state, "VAR_0x8006");
           frontier.swapped = false;
@@ -510,12 +536,14 @@ export const frontierPart: EmeraldPart = {
       case "palace_save":
       case "arena_save":
       case "factory_save":
+      case "pike_save":
         frontier.status = Number(scriptValue(host, args[0]));
         frontier.paused = true;
         vars.VAR_TEMP_CHALLENGE_STATUS = 0;
         return "next";
       case "tower_getopponentintro":
-      case "palace_getopponentintro": {
+      case "palace_getopponentintro":
+      case "pike_gettrainerintro": {
         const id = Number(scriptValue(host, args[0])) ? frontier.opponentB : frontier.opponent;
         state.strVars.gStringVar4 = frontierSpeech(frontierData().trainers[id ?? 0]?.speech[0] ?? "");
         return "next";
@@ -610,9 +638,11 @@ export const frontierPart: EmeraldPart = {
         if (collectText) pushScriptText(host, scriptText(host, "gText_ConfirmSave") || "Quer salvar o jogo?");
         return pauseScript(host, run, { kind: "yesno", multichoice: false, save: true });
       case "DoSpecialTrainerBattle": {
-        const facility = SPECIAL_BATTLES[variable(state, "VAR_0x8004")];
+        const type = variable(state, "VAR_0x8004");
+        const facility = SPECIAL_BATTLES[type];
+        const two = type === SPECIAL_BATTLE_PIKE_DOUBLE;
         if (!facility || !state.frontier?.team) return undefined;
-        const battle = frontierBattle(host, facility, partySize(state));
+        const battle = frontierBattle(host, facility, two ? 1 : partySize(state), two);
         return pauseScript(host, run, { kind: "battle", trainer: "FRONTIER", early: false, tower: true, frontier: battle });
       }
       default:

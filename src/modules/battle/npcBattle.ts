@@ -594,11 +594,11 @@ export async function startFrontierBattle(
   const versionGroup = "emerald";
   const player = (await container.trainers.find(input.userId))!;
   const cat = await trainerCatalog();
-  const foes = frontier.foes.map((foe) => {
+  const foes = frontier.foes.map((foe, index) => {
     const brain = foe.brain ? cat.trainer(versionGroup, foe.brain) : undefined;
     const data = brain ?? ({ trainerClass: foe.trainerClass, className: "" } as TrainerData);
     return {
-      id: foe.brain ?? "FRONTIER",
+      id: foe.brain ?? (index ? "FRONTIER_2" : "FRONTIER"),
       name: (cat.className(versionGroup, data) + " " + towerName(foe.name)).trim(),
       pic: brain?.picFile ?? foe.pic,
       party: foe.party.map((mon) => towerPokemon(container, mon, frontier.level, versionGroup)),

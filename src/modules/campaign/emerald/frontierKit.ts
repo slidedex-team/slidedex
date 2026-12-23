@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import type { Container } from "../../../core/container.js";
 import { lcgRng } from "../../../domain/pokemon/rng.js";
 import type { PokemonInstance } from "../../../domain/pokemon/types.js";
+import { currentHpOf, maxHpOf } from "../../../domain/evolution/stats.js";
+import { abilityOf } from "../../../domain/pokemon/stats.js";
 import { towerPokemon } from "../../battle/npcBattle.js";
 import { GameData } from "../../gamedata/GameData.js";
 import { mapEntry, resumeScript, settle } from "../engine.js";
@@ -40,7 +42,8 @@ export function host(party = [mon(254, 50, "leftovers"), mon(257, 48), mon(260, 
     otId: 0x12345678,
     speciesTypes: (dex: number) => data.species(dex)?.types ?? [],
     towerPokemon: (tower: TowerMon, level: number) => towerPokemon({ gameData: data } as unknown as Container, tower, level, "emerald"),
-    healedPokemon: (data: PokemonInstance) => ({ ...data, hp: null, status: null }),
+    healedPokemon: (pokemon: PokemonInstance) => ({ ...pokemon, hp: null, status: null, sleepTurns: null, moves: pokemon.moves.map((slot) => ({ ...slot, pp: data.move(slot.move)?.pp ?? slot.pp })) }),
+    fieldMon: (pokemon: PokemonInstance) => ({ hp: currentHpOf(data, pokemon), maxHp: maxHpOf(data, pokemon), ability: abilityOf(pokemon, data.species(pokemon.species)!) }),
     caughtSpecies: async () => new Set([150]),
     async tradeMon() {},
     giveMon: async () => 1,
