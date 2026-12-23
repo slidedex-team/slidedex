@@ -3,7 +3,7 @@ import type { Container } from "../../core/container.js";
 import { atomic } from "../../db/atomic.js";
 import type { BattleRow } from "../../db/schema.js";
 import { BattleError, NpcBattle, type TrainerBattleView, type TrainerTurnResult, type TrainerView } from "../../domain/battle/index.js";
-import { MULTI_PARTY_SIZE } from "../../domain/battle/state.js";
+import { MULTI_PARTY_SIZE, type FrontierFacility } from "../../domain/battle/state.js";
 import { adjustFriendship, isLeagueTrainerClass } from "../../domain/battle/friendship.js";
 import type { BattleField, BattleView, BattlerId, BattlerView, FieldEvent } from "../../domain/battle/types.js";
 import type { SpriteVersionGroup } from "../../domain/games.js";
@@ -49,8 +49,8 @@ export interface NpcMeta {
   early?: boolean;
   /** BATTLE_TYPE_TRAINER_TOWER: sem dinheiro nem Centro Pokémon; as falas de vitória e derrota de cada treinador. */
   tower?: { playerWon: string[]; playerLost: string[] };
-  /** BATTLE_TYPE_FRONTIER: luta a equipe do desafio, que volta para o save da campanha, e dá para desistir. */
-  frontier?: true;
+  /** BATTLE_TYPE_FRONTIER: luta a equipe do desafio, que volta para o save da campanha, e dá para desistir. O prédio diz as regras. */
+  frontier?: FrontierFacility;
   /** gTrainerBattleOpponent_B (Emerald, BATTLE_TYPE_TWO_OPPONENTS). */
   trainer2?: { id: string; name: string; pic: string | null };
   /** gPartnerTrainerId (Emerald): o nome e o treinador de costas. */
@@ -632,7 +632,7 @@ export async function startFrontierBattle(
     playerName: input.playerName,
     introEvents: result.events as FieldEvent[],
     tower: { playerWon: frontier.playerWon, playerLost: frontier.playerLost },
-    frontier: true,
+    frontier: frontier.facility,
     ...(second ? { trainer2: { id: second.id, name: second.name, pic: second.pic } } : {}),
   };
   const log = battleLines(container, result.events as FieldEvent[], npcTextContext(result.view, meta));

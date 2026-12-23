@@ -1,21 +1,26 @@
 import { ButtonStyle } from "discord.js";
+import type { FrontierFacility } from "../../../domain/battle/state.js";
 import { row } from "../../ui/picker.js";
 import { resumeScript } from "../engine.js";
 import { FACILITIES, frontierState, streakKey } from "./frontier.js";
 import { press, type EmeraldScreen } from "./screen.js";
 
 const LEVELS = ["Nível 50", "Nível Livre"];
-const TOWER_ROOMS = ["Batalha Simples", "Batalha Dupla", "Batalha Multi", "Batalha Multi por Link"];
+/** gText_*Results: o título de cada quadro, pelo modo. */
+const TITLES: Partial<Record<FrontierFacility, string[]>> = {
+  tower: ["Batalha Simples", "Batalha Dupla", "Batalha Multi", "Batalha Multi por Link"],
+  palace: ["Salão de Batalha Simples", "Salão de Batalha Dupla"],
+};
 
-/** ShowTowerResultsWindow: a sequência atual (ou a anterior, se já acabou) e o recorde de cada nível. */
+/** Show*ResultsWindow: a sequência atual (ou a anterior, se já acabou) e o recorde de cada nível. */
 export function resultsText(playerName: string, frontier: ReturnType<typeof frontierState>, facility: number, mode: number): string {
   const lines = LEVELS.map((level, lvl) => {
     const key = streakKey(facility, mode, lvl);
     const label = frontier.active.includes(key) ? "Atual" : "Anterior";
     return "**" + level + "**\n" + label + " · vitórias seguidas: **" + (frontier.streaks[key] ?? 0) + "**\nRecorde · vitórias seguidas: **" + (frontier.records[key] ?? 0) + "**";
   });
-  const title = FACILITIES[facility] === "tower" ? "Resultados de " + playerName + ": " + (TOWER_ROOMS[mode] ?? TOWER_ROOMS[0]) : "Resultados de " + playerName;
-  return "### " + title + "\n" + lines.join("\n\n");
+  const titles = TITLES[FACILITIES[facility]!];
+  return "### Resultados de " + playerName + (titles ? ": " + (titles[mode] ?? titles[0]) : "") + "\n" + lines.join("\n\n");
 }
 
 export const frontierScreen: EmeraldScreen<"frontier"> = {

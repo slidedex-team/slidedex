@@ -129,10 +129,11 @@ export class AiScriptRunner {
    * BattleAI_SetupAIData: score 100 nos golpes (Emerald só nos bits de defaultScoreMoves), zera os que
    * CheckMoveLimitations proíbe, sorteia simulatedRNG (100 - Random() % 16) e o alvo.
    */
-  setup(aiFlags: number): void {
+  /** defaultScoreMoves: os golpes que podem ser escolhidos (o Battle Palace só passa os do grupo sorteado). */
+  setup(aiFlags: number, defaultScoreMoves = 0b1111): void {
     const world = this.world;
     const battler = world.battlerId(this.ai);
-    const score = [100, 100, 100, 100];
+    const score = [0, 1, 2, 3].map((slot) => (defaultScoreMoves & (1 << slot) ? 100 : 0));
     const slots = battleMoves(world.core.data, world.core.state, battler);
     const simulatedRNG = [0, 0, 0, 0];
     for (let i = 0; i < 4; i++) {

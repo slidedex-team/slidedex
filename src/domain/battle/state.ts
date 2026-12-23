@@ -110,7 +110,7 @@ export interface PendingMoveLearn {
 
 /** Ação escolhida por um batalhador. "run" é fuga na selvagem e desistência entre treinadores. */
 export type QueuedAction =
-  | { side: BattlerId; kind: "move"; slot: number | null; move: string; target?: BattlerId | null; skipped?: boolean }
+  | { side: BattlerId; kind: "move"; slot: number | null; move: string; target?: BattlerId | null; /** palaceUnableToUseMove: no Battle Palace, o Pokémon não consegue usar o golpe. */ unable?: { key: string; params: Record<string, string | number> }; skipped?: boolean }
   | { side: BattlerId; kind: "switch"; partyIndex: number; skipped?: boolean }
   | { side: BattlerId; kind: "item"; item: string; partyIndex: number | null; moveIndex: number | null; skipped?: boolean }
   | { side: BattlerId; kind: "run"; skipped?: boolean };
@@ -351,6 +351,8 @@ export interface NpcState {
   eReader?: boolean;
   /** BATTLE_TYPE_FRONTIER (Emerald): o prédio do Battle Frontier em que a batalha acontece. */
   frontier?: FrontierFacility;
+  /** palaceFlags (os 4 bits de baixo): quem já caiu para metade do HP no Battle Palace. */
+  palaceLow?: BattlerId[];
   result: NpcBattleResult | null;
 }
 

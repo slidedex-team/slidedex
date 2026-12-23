@@ -177,7 +177,8 @@ function menuRows(container: Container, userId: string, view: BattleView, menu: 
       // no Battle Frontier os itens da mochila não podem ser usados, e Fugir pergunta se quer desistir
       return [
         row(
-          button(userId, "Lutar", ["menu", "fight"], ButtonStyle.Danger).setEmoji("⚔️"),
+          // PlayerChooseMoveInBattlePalace: no Battle Palace o Pokémon escolhe o golpe sozinho
+          button(userId, "Lutar", npc?.meta.frontier === "palace" ? ["move", 0] : ["menu", "fight"], ButtonStyle.Danger).setEmoji("⚔️"),
           button(userId, "Mochila", ["menu", "bag"], ButtonStyle.Primary, Boolean(npc?.meta.frontier)).setEmoji("🎒"),
           button(userId, "Pokémon", ["menu", "party"], ButtonStyle.Success).setEmoji("🔄"),
           button(userId, npc?.meta.frontier ? "Desistir" : "Fugir", npc?.meta.frontier ? ["menu", "forfeit"] : ["run"], ButtonStyle.Secondary).setEmoji("🏃"),
@@ -846,7 +847,7 @@ async function npcBattleAction(container: Container, row: BattleRow, command: Ba
     const { view, npc } = currentBattleView(container, row);
     const double = npc?.double;
     const option = double?.view.requests.find((entry) => entry.position === double.acting)?.moves.find((entry) => entry.moveIndex === command.index);
-    if (option?.usable && option.targets.length > 1) {
+    if (option?.usable && option.targets.length > 1 && npc?.meta.frontier !== "palace") {
       return battleCard(container, userId, view, row.log, { ...(await cardOptions(container, userId, row.state, view, npc)), menu: { kind: "target", moveIndex: command.index } });
     }
   }

@@ -59,16 +59,16 @@ async function choose(player: ScriptHost, option: string): Promise<void> {
   await settle(player);
 }
 
-async function enterLobby(player: ScriptHost): Promise<void> {
-  await mapEntry.enterMap(player, LOBBY, 6, 6, "up");
+async function enterLobby(player: ScriptHost, lobby = LOBBY): Promise<void> {
+  await mapEntry.enterMap(player, lobby, 6, 6, "up");
   await settle(player);
   player.state.frames = [];
 }
 
 /** Da atendente até a sala de batalha. */
-async function startChallenge(player: ScriptHost, level = "Nível 50"): Promise<void> {
-  await enterLobby(player);
-  await startScript(player, ATTENDANT, mapEntry);
+async function startChallenge(player: ScriptHost, level = "Nível 50", lobby = LOBBY, attendant = ATTENDANT): Promise<void> {
+  await enterLobby(player, lobby);
+  await startScript(player, attendant, mapEntry);
   await choose(player, "Desafiar");
   await choose(player, level);
   const pause = pauseOf(player);
@@ -247,4 +247,68 @@ test("Battle Tower: na 35ª batalha vem a Anabel, com a equipe de prata e o sím
   assert.equal(symbolCount(player.state), 1);
   assert.equal(frontier.points, frontierData().battlePoints[4]![0]![0]! + 10);
   assert.equal(player.state.map, LOBBY);
+});
+
+const PALACE = "MAP_BATTLE_FRONTIER_BATTLE_PALACE_LOBBY";
+const PALACE_SINGLES = "BattleFrontier_BattlePalaceLobby_EventScript_SinglesAttendant";
+
+test("Battle Palace: da atendente à sala, sete vitórias e os Battle Points do prédio", async () => {
+  const player = host();
+  await startChallenge(player, "Nível 50", PALACE, PALACE_SINGLES);
+  const frontier = frontierState(player.state);
+  assert.equal(player.state.map, "MAP_BATTLE_FRONTIER_BATTLE_PALACE_BATTLE_ROOM");
+  assert.match(texts(player), /natureza|coração|Pokémon/i, "a fala do corredor");
+  for (let battle = 0; battle < 7; battle++) {
+    const current = foe(player);
+    assert.equal(current.facility, "palace");
+    assert.equal(current.foes[0]!.party.length, 3);
+    await finish(player, 1);
+    if (battle < 6) await choose(player, "Continuar");
+  }
+  assert.equal(player.state.map, PALACE);
+  assert.equal(player.state.script, undefined);
+  assert.equal(frontier.points, frontierData().battlePoints[0]![2]![0]);
+  assert.equal(frontier.records["palace-0-0"], 7);
+  assert.equal(frontier.team, undefined);
+  assert.equal(frontier.status, 0);
+});
+
+test("Battle Palace em dupla: três Pokémon de cada lado, e perder encerra a sequência", async () => {
+  const player = host();
+  await startChallenge(player, "Nível Livre", PALACE, "BattleFrontier_BattlePalaceLobby_EventScript_DoublesAttendant");
+  const battle = foe(player);
+  assert.deepEqual([battle.facility, battle.double, battle.level, battle.foes[0]!.party.length], ["palace", true, 60, 3]);
+  await finish(player, 1);
+  assert.equal(frontierState(player.state).streaks["palace-1-1"], 1);
+  await choose(player, "Continuar");
+  await finish(player, 2);
+  assert.equal(player.state.map, PALACE);
+  assert.deepEqual(frontierState(player.state).active, []);
+});
+
+test("Battle Palace: descansar e continuar, e na 21ª batalha vem o Spenser com o símbolo de prata", async () => {
+  const player = host();
+  const frontier = frontierState(player.state);
+  frontier.streaks["palace-0-0"] = 14;
+  frontier.active = ["palace-0-0"];
+  await startChallenge(player, "Nível 50", PALACE, PALACE_SINGLES);
+  for (let battle = 0; battle < 6; battle++) {
+    await finish(player, 1);
+    if (battle === 2) {
+      await choose(player, "Descansar");
+      await choose(player, "Sim");
+      assert.deepEqual([pauseOf(player), player.state.map], [{ kind: "frontier", screen: "rest" }, PALACE]);
+      await resumeScript(player);
+    }
+    if (battle < 5) await choose(player, "Continuar");
+  }
+  assert.equal(brainStatus(player.state), 1);
+  await choose(player, "Continuar");
+  const spenser = foe(player);
+  assert.equal(spenser.foes[0]!.brain, "TRAINER_SPENSER");
+  assert.equal(spenser.playerWon[0], world.texts.gText_SpenserDefeatSilver);
+  await finish(player, 1);
+  assert.equal(symbolCount(player.state), 1);
+  assert.equal(frontier.records["palace-0-0"], 21);
+  assert.equal(player.state.map, PALACE);
 });

@@ -1,4 +1,4 @@
-import { cryptoRng } from "../../../domain/pokemon/rng.js";
+import { cryptoRng, randomCall } from "../../../domain/pokemon/rng.js";
 import type { PokemonInstance } from "../../../domain/pokemon/types.js";
 import type { FrontierFacility } from "../../../domain/battle/state.js";
 import { getVar, halfPartyOf, hasFlag, pauseScript, pushScriptText, scriptText, scriptValue, setFlag, type PartyMember, type ScriptHost } from "../script.js";
@@ -24,6 +24,8 @@ const MAX_STREAK = 9999;
 const MAX_BATTLE_POINTS = 9999;
 const BRAIN_POINTS = 10;
 const LINK_OPPONENTS_LOADED = 6;
+/** SPECIAL_BATTLE_* */
+const SPECIAL_BATTLES: Record<number, FrontierFacility> = { 0: "tower", 4: "palace" };
 
 /** gSaveBlock2Ptr->frontier. */
 export interface FrontierState {
@@ -313,11 +315,11 @@ const ELEVATOR_STREAKS = [7, 14, 21, 28, 35, 49, 63, 77, 91];
 
 export const frontierPart: EmeraldPart = {
   async command(context, op, args) {
-    if (!/^(frontier|tower)_/.test(op)) return undefined;
+    if (!/^(frontier|tower|palace)_/.test(op)) return undefined;
     const { host, state, run, collectText } = context;
     const { vars } = state;
     const frontier = frontierState(state);
-    const setsValue = /^(frontier|tower)_set$/.test(op) && args[1] !== undefined;
+    const setsValue = op.endsWith("_set") && args[1] !== undefined;
     if (setsValue) vars.VAR_0x8006 = scriptValue(host, args[1]);
     switch (op) {
       case "frontier_getstatus":
@@ -387,17 +389,22 @@ export const frontierPart: EmeraldPart = {
         return pauseScript(host, run, { kind: "frontier", screen: "results", facility: Number(scriptValue(host, args[0])), mode: args[1] === undefined ? 0 : Number(scriptValue(host, args[1])) });
 
       case "tower_init":
+      case "palace_init":
         Object.assign(frontier, { status: CHALLENGE_STATUS.SAVING, battle: 0, paused: false, trainers: [], opponent: 0 });
         if (!frontier.active.includes(currentKey(state))) frontier.streaks[currentKey(state)] = 0;
         state.dynamicWarp = { map: state.map, x: state.player.x, y: state.player.y };
         return "next";
       case "tower_get":
-        if (args[0] === "TOWER_DATA_WIN_STREAK") vars.VAR_RESULT = winStreak(state);
-        else if (args[0] === "TOWER_DATA_WIN_STREAK_ACTIVE") vars.VAR_RESULT = Number(frontier.active.includes(currentKey(state)));
+      case "palace_get":
+        if (args[0]!.endsWith("_DATA_WIN_STREAK")) vars.VAR_RESULT = winStreak(state);
+        else if (args[0]!.endsWith("_DATA_WIN_STREAK_ACTIVE")) vars.VAR_RESULT = Number(frontier.active.includes(currentKey(state)));
+        // <prédio>_DATA_PRIZE: o prêmio em item ficou no código, mas no Battle Frontier só há Battle Points
+        else vars.VAR_RESULT = "ITEM_NONE";
         return "next";
       case "tower_set":
-        if (args[0] === "TOWER_DATA_WIN_STREAK") frontier.streaks[currentKey(state)] = variable(state, "VAR_0x8006");
-        else if (args[0] === "TOWER_DATA_WIN_STREAK_ACTIVE") setActive(state, variable(state, "VAR_0x8006") !== 0);
+      case "palace_set":
+        if (args[0]!.endsWith("_DATA_WIN_STREAK")) frontier.streaks[currentKey(state)] = variable(state, "VAR_0x8006");
+        else if (args[0]!.endsWith("_DATA_WIN_STREAK_ACTIVE")) setActive(state, variable(state, "VAR_0x8006") !== 0);
         return "next";
       case "tower_setopponent":
         nextOpponent(context);
@@ -414,13 +421,26 @@ export const frontierPart: EmeraldPart = {
         return "next";
       }
       case "tower_save":
+      case "palace_save":
         frontier.status = Number(scriptValue(host, args[0]));
         frontier.paused = true;
         vars.VAR_TEMP_CHALLENGE_STATUS = 0;
         return "next";
-      case "tower_getopponentintro": {
+      case "tower_getopponentintro":
+      case "palace_getopponentintro": {
         const id = Number(scriptValue(host, args[0])) ? frontier.opponentB : frontier.opponent;
         state.strVars.gStringVar4 = frontierSpeech(frontierData().trainers[id ?? 0]?.speech[0] ?? "");
+        return "next";
+      }
+      case "palace_getcomment":
+        // GetPalaceCommentId
+        vars.VAR_RESULT = winStreak(state) < 50 ? randomCall(host.rng ?? cryptoRng) % 3 : winStreak(state) < 99 ? 3 : 4;
+        return "next";
+      case "palace_incrementstreak": {
+        // IncrementPalaceStreak (só na vitória sobre o Spenser): por um erro do jogo o recorde vira a sequência atual, mesmo menor
+        const key = currentKey(state);
+        frontier.streaks[key] = Math.min(MAX_STREAK, winStreak(state) + 1);
+        if (frontier.streaks[streakKey(facilityOf(state), modeOf(state), frontier.lvl > (frontier.records[key] ?? 0) ? 1 : 0)]) frontier.records[key] = frontier.streaks[key]!;
         return "next";
       }
       case "tower_loadlinkopponents":
@@ -465,7 +485,7 @@ export const frontierPart: EmeraldPart = {
         if (collectText) pushScriptText(host, scriptText(host, "gText_ConfirmSave") || "Quer salvar o jogo?");
         return pauseScript(host, run, { kind: "yesno", multichoice: false, save: true });
       case "DoSpecialTrainerBattle": {
-        const facility = { 0: "tower" }[variable(state, "VAR_0x8004")] as FrontierFacility | undefined;
+        const facility = SPECIAL_BATTLES[variable(state, "VAR_0x8004")];
         if (!facility || !state.frontier?.team) return undefined;
         const battle = frontierBattle(host, facility, partySize(state));
         return pauseScript(host, run, { kind: "battle", trainer: "FRONTIER", early: false, tower: true, frontier: battle });

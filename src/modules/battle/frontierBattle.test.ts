@@ -131,3 +131,17 @@ test("Battle Tower: a Anabel luta com o nome, a foto e os Pokémon de prata dela
   assert.match(npc!.meta.name, /Anabel$/);
   assert.equal(npc!.meta.pic, "salon-maiden-anabel");
 });
+
+test("Battle Palace: Lutar não abre os golpes nem pergunta o alvo, e a batalha roda sozinha até o fim", async () => {
+  const { container, notes } = await setup();
+  const team = [member(143, 60, ["body-slam", "earthquake"]), member(94, 60, ["shadow-ball", "psychic"]), member(130, 60, ["surf", "strength"])];
+  const started = await startFrontierBattle(container, { ...place, team, battle: battle(3, { facility: "palace", double: true }) });
+  assert.ok("row" in started);
+  await continueIntro(container, "u1");
+  const menu = textOf((await battleMenu(container, "u1", { kind: "main" }))!);
+  assert.doesNotMatch(menu, /menu:fight/);
+  assert.match(menu, /move:0/);
+  const screens = await play(container);
+  assert.doesNotMatch(screens.join("\n"), /target:/);
+  assert.ok([1, 2, 3].includes(notes[0]!.outcome!));
+});

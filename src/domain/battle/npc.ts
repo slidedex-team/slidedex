@@ -14,6 +14,7 @@ import { clearFuryCutterDestinyBondGrudge, encoredSlotOf, isRooted, lockedAction
 import { BattleError } from "./engine.js";
 import { distributeExperience, expMember } from "./experience.js";
 import { itemKind, useItemEffect } from "./items.js";
+import { choosePalaceMove, palaceTurnStart, palaceUnable } from "./palace.js";
 import { opponentResetSentPokes, recordAiHistory, resetSentPokes, sentPokesFor } from "./npc-state.js";
 import { pickup } from "./rewards.js";
 import { BATTLER_IDS, MULTI_PARTY_SIZE, partySlot, sideOf, type FrontierFacility, type NpcState, type QueuedAction, type TrainerBattleOutcome, type TrainerBattleState } from "./state.js";
@@ -373,6 +374,10 @@ export class NpcBattle extends TrainerBattle {
       core.message("no-running-from-trainer", { side });
       return null;
     }
+    // PlayerHandleChooseMove no Battle Palace: não há menu de golpes, o Pokémon escolhe quando o turno roda
+    if (this.npc.frontier === "palace" && action.type === "move" && hasUsableMove(core, side) && encoredSlotOf(this.data, this.state, side) === null) {
+      return { side, kind: "move", slot: 0, move: battleMoves(this.data, this.state, side)[0]!.move, target: null };
+    }
     return super.validate(core, side, action);
   }
 
@@ -408,7 +413,13 @@ export class NpcBattle extends TrainerBattle {
       if (sideOf(battler) === "player" && choice.kind === "switch") npc.monToSwitchInto[battler] = choice.partyIndex;
     }
     let currentMove = npc.currentMove;
+    const palace = npc.frontier === "palace";
     for (const battler of BATTLER_AT) {
+      const choice = state.choices[battler];
+      if (palace && !this.isNpcBattler(battler) && choice?.kind === "move" && !lockedAction(core, battler) && choice.slot !== null && encoredSlotOf(this.data, state, battler) === null) {
+        state.choices[battler] = choosePalaceMove(core, npc, battler, currentMove);
+        continue;
+      }
       if (!this.isNpcBattler(battler) || !core.isPresent(battler) || core.hp(battler) === 0) continue;
       if (lockedAction(core, battler)) continue;
       const index = BATTLER_INDEX[battler];
@@ -433,11 +444,15 @@ export class NpcBattle extends TrainerBattle {
         state.choices[battler] = { side: battler, kind: "move", slot: encored, move: battleMoves(this.data, state, battler)[encored]?.move ?? STRUGGLE, target: null };
         continue;
       }
+      if (palace) {
+        state.choices[battler] = choosePalaceMove(core, npc, battler, currentMove);
+        continue;
+      }
       const chosen = aiChooseMove(new AiWorld(core, npc), battler, currentMove);
       currentMove = chosen.currentMove;
-      const choice = chosen.choice;
-      if (choice.kind === "move") state.choices[battler] = { side: battler, kind: "move", slot: choice.slot, move: choice.move, target: choice.target };
-      else if (choice.kind === "flee") state.choices[battler] = { side: battler, kind: "run" };
+      const { choice: decided } = chosen;
+      if (decided.kind === "move") state.choices[battler] = { side: battler, kind: "move", slot: decided.slot, move: decided.move, target: decided.target };
+      else if (decided.kind === "flee") state.choices[battler] = { side: battler, kind: "run" };
       // AI_CHOICE_WATCH (B_ACTION_SAFARI_WATCH_CAREFULLY) só imprime "está observando": o batalhador não age.
       else core.message("watching-carefully", { side: battler });
     }
@@ -469,12 +484,17 @@ export class NpcBattle extends TrainerBattle {
     npc.monToSwitchInto = {};
     npc.lastActor = null;
     npc.currentMove = 0;
+    if (npc.frontier === "palace") palaceTurnStart(core, npc);
     this.syncHistory(core);
   }
 
   protected override runAction(core: BattleCore, action: QueuedAction): void {
     if (action.kind === "run" && sideOf(action.side) === "foe") {
       this.npcFlee(core, action.side);
+      return;
+    }
+    if (action.kind === "move" && action.unable) {
+      palaceUnable(core, action.side, action.unable);
       return;
     }
     super.runAction(core, action);
