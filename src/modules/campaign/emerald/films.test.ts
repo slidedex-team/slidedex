@@ -14,7 +14,7 @@ import type { Session } from "../service.js";
 import { newHoennGame, type Facing } from "../state.js";
 import { liveCell, loadWorld } from "../world.js";
 import type { FilmPause } from "./films.js";
-import { filmScene } from "./filmScreen.js";
+import { filmClip, filmScene } from "./filmScreen.js";
 import { emeraldAct } from "./screens.js";
 
 const world = loadWorld("hoenn");
@@ -54,6 +54,16 @@ test("cenas: a luta em Sootopolis vira um GIF que para numa imagem acesa", { ski
   assert.ok(gif.length > 100_000);
   const { data } = await decodeRgba((await gifEnding(gif)).png);
   assert.ok(data.some((value, index) => index % 4 < 3 && value > 0));
+});
+
+test("cenas: as de Sootopolis já vêm prontas do importador, iguais às desenhadas na hora", { skip: scenes || drawn || (existsSync(paths.resolve("assets/hoenn/films/rayquaza.gif")) ? false : "rode npx tsx tools/scraper/cli.ts hoenn-screens films") }, async () => {
+  const p = visitor("MAP_SOOTOPOLIS_CITY", 29, 53, "down");
+  for (const name of ["groudon-kyogre", "rayquaza"] as const) {
+    const { gif, png, durationMs } = await filmClip(p, { kind: "film", film: name });
+    const fresh = gifContainer([await renderFilmBody({ film: name }, 2)], 2, 1);
+    assert.ok(gif.equals(fresh), name + ": rode hoenn-screens films de novo");
+    assert.deepEqual({ png, durationMs }, await gifEnding(fresh));
+  }
 });
 
 test("cenas: a orbe azul acorda o Groudon e a vermelha o Kyogre, uma vez cada", { skip: drawn }, async () => {

@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { RgbaImage } from "../battle-render/image.js";
 import { composeEmeraldDexScreen, cryWave, emeraldDexData, type EmeraldDexMon, type EmeraldDexRow, type EmeraldDexScreen } from "./dex.js";
-import { composeHoennFlyMap, hoennPlaceNames, hoennPlayerCell, hoennSectionAt, hoennSectionType, visibleSection, type HoennMapWorld } from "./region.js";
+import { composeHoennMap } from "../region-map-render/hoenn.js";
+import type { RegionMapWorld } from "../region-map-render/index.js";
+import { hoennPlaceNames, hoennPlayerPosition, hoennSectionAt, hoennSectionType, isOffHoennMap, visibleSection } from "./region.js";
 
 const bytes = (image: RgbaImage) => Buffer.from(image.data).toString("base64");
 const pixel = (image: RgbaImage, x: number, y: number) => [...image.data.subarray((y * image.width + x) * 4, (y * image.width + x) * 4 + 3)];
@@ -64,29 +66,29 @@ test("a onda do grito ocupa a tela e o ponteiro não passa do fim do medidor", (
 });
 
 test("o mapa de Hoenn: a casa do jogador, as seções e o Fly", async () => {
-  const world: HoennMapWorld = {
+  const world: RegionMapWorld = {
     MAP_ROUTE110: { type: "MAP_TYPE_ROUTE", width: 40, height: 100, mapsec: "MAPSEC_ROUTE_110" },
     MAP_LITTLEROOT_TOWN: { type: "MAP_TYPE_TOWN", width: 20, height: 20, mapsec: "MAPSEC_LITTLEROOT_TOWN" },
     MAP_HOUSE: { type: "MAP_TYPE_INDOOR", width: 10, height: 10, mapsec: "MAPSEC_LITTLEROOT_TOWN" },
-    MAP_CAVE: { type: "MAP_TYPE_UNDERGROUND", width: 30, height: 30, mapsec: "MAPSEC_GRANITE_CAVE" },
+    MAP_CAVE: { type: "MAP_TYPE_UNDERGROUND", width: 30, height: 30, mapsec: "MAPSEC_GRANITE_CAVE", allowEscaping: true },
     MAP_BIRTH: { type: "MAP_TYPE_OCEAN_ROUTE", width: 30, height: 30, mapsec: "MAPSEC_BIRTH_ISLAND" },
   };
-  const at = (map: string, x: number, y: number, extra: object = {}) => hoennPlayerCell(world, { flags: [], map, x, y, ...extra });
-  const top = at("MAP_ROUTE110", 5, 5)!;
-  const bottom = at("MAP_ROUTE110", 5, 99)!;
+  const at = (map: string, x: number, y: number, extra: object = {}) => hoennPlayerPosition(world, { flags: [], vars: {}, map, x, y, ...extra });
+  const top = at("MAP_ROUTE110", 5, 5);
+  const bottom = at("MAP_ROUTE110", 5, 99);
   assert.equal(hoennSectionAt(top.x, top.y), "MAPSEC_ROUTE_110");
   assert.ok(bottom.y > top.y);
   const town = at("MAP_LITTLEROOT_TOWN", 5, 5);
   assert.deepEqual(town, { mapsec: "MAPSEC_LITTLEROOT_TOWN", x: 4, y: 11 });
   assert.deepEqual(at("MAP_HOUSE", 3, 3, { escapeWarp: { map: "MAP_LITTLEROOT_TOWN", x: 5, y: 8 } }), town);
   assert.deepEqual(at("MAP_CAVE", 3, 3, { escapeWarp: { map: "MAP_LITTLEROOT_TOWN", x: 5, y: 8 } }), town);
-  assert.equal(at("MAP_BIRTH", 3, 3), undefined);
+  assert.ok(isOffHoennMap(world.MAP_BIRTH!.mapsec) && !isOffHoennMap(world.MAP_CAVE!.mapsec));
   assert.equal(visibleSection("MAPSEC_UNDERWATER_124"), "MAPSEC_ROUTE_124");
   assert.equal(visibleSection("MAPSEC_MARINE_CAVE", 9), "MAPSEC_ROUTE_105");
   assert.deepEqual(["MAPSEC_OLDALE_TOWN", "MAPSEC_BATTLE_FRONTIER", "MAPSEC_ROUTE_101"].map((id) => hoennSectionType(id, [])), ["not-visited", "none", "route"]);
   assert.equal(hoennSectionType("MAPSEC_OLDALE_TOWN", ["FLAG_VISITED_OLDALE_TOWN"]), "visited");
   const league = ["FLAG_LANDMARK_POKEMON_LEAGUE"];
   assert.deepEqual([hoennPlaceNames(27, 8, []), hoennPlaceNames(27, 8, league)[1], hoennPlaceNames(27, 9, league)[1]], [["EVER GRANDE CITY"], "LIGA POKéMON", "CENTRO POKéMON"]);
-  const fly = (flags: string[]) => composeHoennFlyMap({ cursor: { x: 4, y: 9 }, player: { x: 4, y: 11 }, gender: "male", flags });
+  const fly = (flags: string[]) => composeHoennMap({ mode: "fly", cursor: { x: 4, y: 9 }, player: { x: 4, y: 11 }, gender: "male", flags });
   assert.notEqual(bytes(await fly([])), bytes(await fly(["FLAG_VISITED_SLATEPORT_CITY"])));
 });

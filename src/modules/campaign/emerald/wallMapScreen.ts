@@ -1,7 +1,8 @@
 import { StringSelectMenuBuilder } from "discord.js";
 import { row } from "../../ui/picker.js";
 import { hoennMapScreen } from "../../region-map-render/campaignMap.js";
-import { hoennMapsecAt, hoennPlaces, hoennSection, renderHoennMap } from "../../region-map-render/hoenn.js";
+import { hoennSectionAt, hoennSectionName } from "../../hoenn-render/region.js";
+import { hoennPlaces, renderHoennMap } from "../../region-map-render/hoenn.js";
 import { placeLabel, placeOptions, type RegionPlace } from "../../region-map-render/index.js";
 import { resumeScript } from "../engine.js";
 import { press, screenId, type EmeraldScreen } from "./screen.js";
@@ -25,7 +26,7 @@ export const wallMapScreen: EmeraldScreen<"wall-map"> = {
   async view(session, pause) {
     const { state, host } = session;
     const screen = hoennMapScreen(state, host.female ? "female" : "male", "wall", pause.at);
-    const name = placeLabel(hoennSection(screen.mapsec ?? hoennMapsecAt(screen.cursor.x, screen.cursor.y))?.name ?? "");
+    const name = placeLabel(hoennSectionName(screen.mapsec ?? hoennSectionAt(screen.cursor.x, screen.cursor.y)));
     const groups = placeSelects(hoennPlaces(state.flags));
     return {
       text: "🗺️ " + (pause.at ? "**" + name + "**" : "Você está em **" + name + "**."),

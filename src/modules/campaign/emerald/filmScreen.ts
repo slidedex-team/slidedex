@@ -1,8 +1,11 @@
+import { readFile } from "node:fs/promises";
 import { ButtonStyle } from "discord.js";
+import { paths } from "../../../shared/paths.js";
 import { renderFilmOffThread } from "../../battle-anim/pool.js";
 import { gifEnding, playbackStartDelay } from "../../battle/turnAnimation.js";
 import type { RgbaImage } from "../../battle-render/image.js";
-import { MARGIN, type FilmScene } from "../../hoenn-render/films.js";
+import { FILM_SCALE, MARGIN, READY_FILMS, type FilmScene, type ReadyFilm } from "../../hoenn-render/films.js";
+import { hoennManifest } from "../../hoenn-render/kit.js";
 import { row } from "../../ui/picker.js";
 import { resumeScript } from "../engine.js";
 import { composeOverworld, image, playerGraphics, sprite } from "../render.js";
@@ -69,15 +72,38 @@ export async function filmScene(host: Player, pause: FilmPause): Promise<FilmSce
   }
 }
 
+interface Clip {
+  gif: Buffer;
+  png: Buffer;
+  durationMs: number;
+}
+
+/** O GIF que o importador já fez; sem o arquivo (hoenn-screens films ainda não rodou), a cena é desenhada na hora. */
+async function readyClip(film: ReadyFilm): Promise<Clip | undefined> {
+  const made = hoennManifest<{ ready?: Partial<Record<ReadyFilm, { durationMs: number }>> }>("films").ready?.[film];
+  if (!made) return undefined;
+  const file = paths.resolve("assets/hoenn/films/" + film);
+  const [gif, png] = await Promise.all([readFile(file + ".gif"), readFile(file + ".png")]).catch(() => []);
+  return gif && png ? { gif, png, ...made } : undefined;
+}
+
+const isReady = (film: FilmPause["film"]): film is ReadyFilm => (READY_FILMS as readonly string[]).includes(film);
+
+export async function filmClip(host: Player, pause: FilmPause): Promise<Clip> {
+  const ready = isReady(pause.film) ? await readyClip(pause.film) : undefined;
+  if (ready) return ready;
+  const scene = await filmScene(host, pause);
+  const large = await renderFilmOffThread(scene, FILM_SCALE);
+  const gif = large.length > MAX_GIF_BYTES ? await renderFilmOffThread(scene, 1) : large;
+  return { gif, ...(await gifEnding(gif)) };
+}
+
 export const filmScreen: EmeraldScreen<"film"> = {
   async view(session, pause): Promise<EmeraldView> {
     const text = FILMS[pause.film];
     const rows = [row(press(session, "Continuar", ["next"], ButtonStyle.Primary))];
     try {
-      const scene = await filmScene(session.host, pause);
-      const large = await renderFilmOffThread(scene, 2);
-      const gif = large.length > MAX_GIF_BYTES ? await renderFilmOffThread(scene, 1) : large;
-      const { png, durationMs } = await gifEnding(gif);
+      const { gif, png, durationMs } = await filmClip(session.host, pause);
       return { image: { png: gif, name: "cena.gif", description: text }, still: { png, text: "", delayMs: durationMs + playbackStartDelay(gif.length) }, rows };
     } catch (error) {
       session.container.logger?.warn("Falha ao animar a cena " + pause.film, error);

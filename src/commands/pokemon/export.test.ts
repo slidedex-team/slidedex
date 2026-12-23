@@ -91,4 +91,8 @@ test(".pk3: o lugar de encontro em número, com os especiais do jogo", () => {
   assert.equal(metLocationNumber("Ovo especial"), 0xfd);
   assert.equal(metLocationNumber("Kanto"), 0xff);
   assert.equal(metLocationNumber("MAPSEC_LITTLEROOT_TOWN"), 0);
+  assert.equal(metLocationNumber("MAPSEC_MIRAGE_TOWER", "emerald"), 0xc7);
+  assert.equal(metLocationNumber("MAPSEC_UNDERWATER_128", "emerald"), 0x35);
+  assert.equal(metLocationNumber("MAPSEC_UNDERWATER_128"), 0x45);
+  assert.equal(metLocationNumber("MAPSEC_PALLET_TOWN", "emerald"), 0x58);
 });
