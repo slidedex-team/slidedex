@@ -3,7 +3,7 @@ import { loadDefaultBattleAssets } from "../battle-render/scene.js";
 import { composeOverworld } from "../campaign/render.js";
 import { SHOP_TEXT, type ShopScreen } from "../shop-render/index.js";
 import { drawEmeraldMoneyBox } from "./field.js";
-import { drawArrows, drawItemIcon, emeraldKit, hoennImage, ink, listTop, print, rightX, windowBox, wrap } from "./kit.js";
+import { drawArrows, drawItemIcon, emeraldKit, hoennImage, ink, listTop, print, printDescription, rightX, windowBox } from "./kit.js";
 
 // sShopBuyMenuWindowTemplates: a lista em 14,2 (15x16) e a descrição em 0,13 (14x6)
 const LIST = { left: 14, top: 2, width: 15, height: 16 };
@@ -43,6 +43,6 @@ export async function composeEmeraldShopScreen(screen: ShopScreen): Promise<Rgba
     blit(target, picture, screen.icon.x, screen.icon.y, { sx: 0, sy: 0, width: screen.icon.frame?.width ?? picture.width, height: screen.icon.frame?.height ?? picture.height });
   } else await drawItemIcon(target, selected?.name, 8, 72);
   const box = windowBox(DESCRIPTION);
-  print(target, kit, "normal", wrap(kit, "normal", selected ? selected.description : screen.cancel ? SHOP_TEXT.quit : "", box.width - 3, 3), box.x + 3, box.y + 1, colors);
+  printDescription(target, kit, selected ? selected.description : screen.cancel ? SHOP_TEXT.quit : "", { ...box, x: box.x + 3, width: box.width - 3 }, colors);
   return target;
 }

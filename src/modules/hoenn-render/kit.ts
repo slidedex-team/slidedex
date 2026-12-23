@@ -7,6 +7,7 @@ import { drawText, encodeText, measureText, type FontFace } from "../battle-rend
 import { blit, createImage, cropImage, decodeIndexed, fillRect, type Rgb, type RgbaImage } from "../battle-render/image.js";
 import { localizeFontFace } from "../battle-render/localize.js";
 import { loadDefaultBattleAssets, wrapBattleText } from "../battle-render/scene.js";
+import { describe } from "./describe.js";
 
 export const HOENN = "assets/hoenn/";
 /** WINDOW_FRAMES_COUNT: as molduras de janela do OPTION, de 1 a 20. */
@@ -111,6 +112,12 @@ export function fitFont(kit: EmeraldKit, text: string, width: number, fonts: Eme
 
 export function wrap(kit: EmeraldKit, font: EmeraldFont, text: string, width: number, lines: number): string {
   return wrapBattleText(text.replace(/[ \t]+/g, " ").trim(), (line) => textWidth(kit, font, line) <= width, lines);
+}
+
+/** A descrição de um item, escrita com a fonte e o corte de describe(). */
+export function printDescription(target: RgbaImage, kit: EmeraldKit, text: string, box: Box, colors: Ink, options: PrintOptions = {}): void {
+  const shown = describe<EmeraldFont>(text, ["normal", "narrow"], (font, line) => textWidth(kit, font, line) <= box.width, Math.floor(box.height / 16));
+  print(target, kit, shown.font, shown.text, box.x, box.y + 1, colors, options);
 }
 
 /** Cores {fg, sombra} pelos índices de uma paleta. */

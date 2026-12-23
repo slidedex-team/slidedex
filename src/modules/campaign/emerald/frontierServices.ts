@@ -106,7 +106,7 @@ export const FRONTIER_SERVICES_PART: EmeraldPart = {
         const tutor = TUTOR_MENUS[value];
         if (!shop && tutor === undefined) return undefined;
         const about = shop ? shop.map((item) => scriptText(host, SHOP + item + "Desc")) : TUTORS[tutor!]!.map((move) => host.moveText?.("MOVE_" + move) ?? "");
-        return pauseScript(host, run, { kind: "choice", options: hoennScrollMenu(value), about: about.map((line) => line.replace(/\\[nlp]/g, " ")) });
+        return pauseScript(host, run, { kind: "choice", ...hoennScrollMenu(value), about: about.map((line) => line.replace(/\\[nlp]/g, " ")) });
       }
       case "ShowBattlePointsWindow":
         state.session.boxes = { ...state.session.boxes, battlePoints: frontierState(state).points };
