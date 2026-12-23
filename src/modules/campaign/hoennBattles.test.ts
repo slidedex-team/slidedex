@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { Container } from "../../core/container.js";
+import { EmojiRegistry } from "../emojis/EmojiRegistry.js";
+import { GameData } from "../gamedata/GameData.js";
+import { wallyCatchSteps } from "./cutscenes.js";
 import { battleField, mapEntry, resumeScript, settle } from "./engine.js";
 import { hasFlag, startScript, trainerFlag, type ScriptHost } from "./script.js";
 import { newHoennGame } from "./state.js";
@@ -119,4 +123,20 @@ test("Hoenn: o clima do mapa vai para a batalha; a névoa e a cinza não", () =>
     state.session.weather = weather;
     assert.equal(battleField(world, state).weather, expected, weather);
   }
+});
+
+test("Hoenn: a demonstração do Wally para o script, e a cena vai do Zigzagoon ao Ralts capturado (battle_controller_wally.c)", async () => {
+  const host = hostAt("MAP_PETALBURG_CITY", 15, 8);
+  await startScript(host, "PetalburgCity_EventScript_WallyTutorial", mapEntry);
+  assert.deepEqual(pauseOf(host), { kind: "cutscene", scene: "wally-catch" });
+  await resumeScript(host);
+  assert.equal(host.state.vars.VAR_PETALBURG_CITY_STATE, 3);
+  assert.equal(host.state.map, "MAP_PETALBURG_CITY_GYM");
+
+  const steps = wallyCatchSteps({ gameData: await GameData.load(), emojis: new EmojiRegistry() } as unknown as Container);
+  assert.deepEqual(steps.flatMap((step) => (step.kind === "move" ? [step.move] : [])), ["tackle", "growl", "tackle", "growl"]);
+  assert.deepEqual(steps.flatMap((step) => (step.kind === "general" && step.animation.kind === "special" ? [step.animation.name] : [])), ["SwitchOutPlayerMon", "BallThrowWithTrainer"]);
+  const said = steps.flatMap((step) => ("scene" in step && step.scene.textbox?.mode === "message" ? [step.scene.textbox.text] : []));
+  for (const line of ["Um Ralts selvagem apareceu!", "Vai! Zigzagoon!", "Zigzagoon, volte!", "O Wally usou Poké Ball!"]) assert.ok(said.includes(line), line);
+  assert.equal(said.at(-1), "Peguei! Ralts foi capturado!");
 });
