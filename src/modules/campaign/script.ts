@@ -977,8 +977,8 @@ function guessSpeaker(host: ScriptHost, object: WorldObject): void {
 
 function pause(host: ScriptHost, run: ScriptRun, value: ScriptPause): "pause" {
   // CreateBattleStartTask (Task_BattleStart): as batalhas do campo zeram os contadores do encontro; a Trainer Tower e o
-  // e-Reader vão direto para o CB2_InitBattle
-  if (value.kind === "wild" || (value.kind === "battle" && !value.tower && !value.ereader)) battleStartCounters(host.state);
+  // e-Reader vão direto para o CB2_InitBattle, e a do Steven também (DoSpecialTrainerBattle)
+  if (value.kind === "wild" || (value.kind === "battle" && !value.tower && !value.ereader && !value.partner)) battleStartCounters(host.state);
   run.pause = value;
   return "pause";
 }
@@ -2706,17 +2706,21 @@ export async function continueScript(host: ScriptHost, entry: MapEntry): Promise
   }
   // trainerbattle_no_intro (Miguel no Mt. Moon): venceu, o treinador fica derrotado e o script segue
   // CB2_EndTrainerTowerBattle: o script segue com o resultado (vitória, derrota ou empate) em VAR_RESULT
-  if (paused?.kind === "battle" && paused.tower) host.state.vars.VAR_RESULT = Number(getVar(host.state, "SLIDEDEX_BATTLE_OUTCOME")) || 0;
+  if (paused?.kind === "battle" && (paused.tower || paused.partner)) host.state.vars.VAR_RESULT = Number(getVar(host.state, "SLIDEDEX_BATTLE_OUTCOME")) || 0;
   // PrintEReaderTrainerFarewellMessage: a despedida do visitante (nada no empate) para o ShowFieldMessageStringVar4
   if (paused?.kind === "battle" && paused.ereader) {
     const visitor = visitingTrainerOf(host.state);
     const outcome = Number(host.state.vars.VAR_RESULT);
     host.state.strVars.gStringVar4 = outcome === 1 ? (visitor?.won ?? "") : outcome === 2 ? (visitor?.lost ?? "") : "";
   }
-  else if (paused?.kind === "battle" && !paused.single && !paused.early) setFlag(host.state, trainerFlag(paused.trainer));
+  else if (paused?.kind === "battle" && !paused.single && !paused.early && !paused.partner) setFlag(host.state, trainerFlag(paused.trainer));
   if (paused?.kind === "battle" && paused.single) {
     // trainerbattle_single: venceu; segue no script de depois da batalha ou volta para o mapa
     setFlag(host.state, trainerFlag(paused.trainer));
+    // SetBattledTrainersFlags: os dois ficam derrotados
+    if (paused.trainer2) setFlag(host.state, trainerFlag(paused.trainer2));
+    if (paused.faces) host.state.vars.SLIDEDEX_FACE_TRAINER = paused.faces;
+    else delete host.state.vars.SLIDEDEX_FACE_TRAINER;
     // ClearRematchStateOfLastTalked: a revanche foi feita, ele abaixa a mão
     if (host.state.session.rematches) delete host.state.session.rematches[String(host.state.vars.VAR_LAST_TALKED)];
     if (!paused.after) {
@@ -2736,6 +2740,20 @@ export async function answerScript(host: ScriptHost, answer: number, entry: MapE
   host.state.vars.VAR_RESULT = answer;
   if (run.pause.kind === "yesno" && run.pause.save && answer === 1) pushText(host, host.playerName + " salvou o jogo.");
   await continueScript(host, entry);
+}
+
+/**
+ * TryPrepareSecondApproachingTrainer: o segundo treinador que viu o jogador diz a fala dele e entra na batalha do
+ * primeiro. Depois dela roda o script do primeiro e, só se ele não tiver um, o do segundo (EventScript_TryGetTrainerScript).
+ */
+export function joinTrainerBattle(host: ScriptHost, label: string, facesFirst: Facing, speaker?: Speaker): void {
+  const run = host.state.script;
+  const paused = run?.pause;
+  const battle = host.world.scripts.scripts[label]?.find(([op]) => op === "trainerbattle_single");
+  if (!run || paused?.kind !== "battle" || !paused.single || !battle) return;
+  const [, trainer, intro, , after] = battle;
+  if (intro) pushText(host, textOf(host, intro), speaker);
+  run.pause = { ...paused, trainer2: trainer!, ...(paused.after ? { faces: facesFirst } : after && after !== "NO_MUSIC" ? { after } : {}) };
 }
 
 /**

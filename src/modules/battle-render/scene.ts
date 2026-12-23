@@ -1,6 +1,7 @@
+import type { Nature } from "../../domain/stats.js";
 import type { PokemonType } from "../../domain/types.js";
 import { SpriteRepository } from "../sprites/SpriteRepository.js";
-import { BattleAssets, trainerBackSheet, type BattleRenderVersionGroup } from "./assets.js";
+import { BattleAssets, trainerBackIdleFrame, trainerBackSheet, type BattleRenderVersionGroup } from "./assets.js";
 import { drawMessageWindow, fadeToBlack } from "./dialogue.js";
 import { drawText, encodeText, measureText, type FontFace } from "./font.js";
 import { renderOpponentHealthbox, renderPlayerHealthbox, rightAlign, type ExpProgress, type HealthboxMon, type RenderContext } from "./healthbox.js";
@@ -27,6 +28,8 @@ export interface SceneMon extends HealthboxMon {
   shiny: boolean;
   /** Personalidade do Spinda: as manchas do pic de frente (DrawSpindaSpots). */
   personality?: number;
+  /** A natureza escolhe a variação da entrada de costas no Emerald (sBackAnimNatureModTable). */
+  nature?: Nature;
   /** bola (item) em que veio, para a animação de saída */
   ball?: string;
   /** posição na equipe do treinador (EXP, troca) */
@@ -76,6 +79,8 @@ export interface BattleScene {
   foe?: SceneMon | null;
   // abertura: treinador de costas no lugar do Pokémon do jogador (id de trainerBacks: red, leaf, brendan, may...)
   playerTrainer?: string | null;
+  /** Quanto o treinador de costas está fora do lugar, em pixels (Cmd_trainerslidein: ele entra pela esquerda). */
+  playerTrainerX?: number;
   // batalha contra treinador: pic de frente no lugar do oponente (abertura, antes de mandar o Pokémon, ou derrotado)
   foeTrainer?: SceneTrainer | null;
   // bolas da equipe de cada lado (abertura "X quer batalhar!" e quando o treinador vai mandar o próximo)
@@ -331,8 +336,8 @@ export async function composeBattleScene(scene: BattleScene, options: RenderBatt
   if (scene.playerTrainer) {
     const sheet = trainerBackSheet(set, scene.playerTrainer);
     if (!sheet) throw new Error("Treinador de costas desconhecido: " + scene.playerTrainer);
-    const frame = await sheetFrame(ctx, sheet.file, sheet.frameWidth, sheet.frameHeight, 0);
-    blit(screen, frame, TRAINER_BACK_CENTER.x - sheet.frameWidth / 2, TRAINER_BACK_CENTER.y - sheet.frameHeight / 2);
+    const frame = await sheetFrame(ctx, sheet.file, sheet.frameWidth, sheet.frameHeight, trainerBackIdleFrame(scene.versionGroup, scene.playerTrainer));
+    blit(screen, frame, TRAINER_BACK_CENTER.x + (scene.playerTrainerX ?? 0) - sheet.frameWidth / 2, TRAINER_BACK_CENTER.y - sheet.frameHeight / 2);
   } else if (scene.player?.substitute && ctx.set.substitute) {
     const doll = (await substituteDoll(ctx, "back"))!;
     blit(screen, doll.image, BATTLER_COORDS.player.x - MON_PIC_SIZE / 2, BATTLER_COORDS.player.y + doll.dy - MON_PIC_SIZE / 2);

@@ -11,7 +11,8 @@ import { createWildMon } from "../../modules/campaign/wildMon.js";
 import { roamerAfterBattle } from "../../modules/campaign/roamer.js";
 import { battleAction, battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStillSwap, startBattle, startRaidReward, withBattleLock } from "../../modules/battle/BattleService.js";
 import { monMention } from "../../modules/pokemon/monEmoji.js";
-import { startEReaderBattle, startNpcBattle, startTowerBattle, trainerCatalog } from "../../modules/battle/npcBattle.js";
+import { startEReaderBattle, startNpcBattle, startTowerBattle, stevenPartner, trainerCatalog } from "../../modules/battle/npcBattle.js";
+import type { BattleField } from "../../domain/battle/types.js";
 import { openTradeInvite } from "../trade/trade.js";
 import { cableSelect, cableTick, seatLeave } from "./cableClub.js";
 import { challengeBlocker, openChallenge } from "../battle/challenge.js";
@@ -206,14 +207,19 @@ function seedOf(session: Session): { seed?: number } {
   return seed === undefined ? {} : { seed };
 }
 
+/** O terreno, o fundo e o clima da batalha que começa onde o jogador está. */
+function fieldOf(session: Session, legendary?: number): BattleField {
+  return battleField(session.host.world, session.state, { days: session.host.localTime?.().days ?? 0, ...(legendary ? { legendary } : {}) });
+}
+
 /** Começa a batalha selvagem na própria mensagem do jogo. */
-async function startWild(session: Session, interaction: { channelId: string; guildId: string | null }, encounter: { species: number; level: number; marowak?: boolean; legendary?: boolean; scripted?: boolean; roamer?: boolean; letter?: number; sighting?: Sighting; raid?: Raid }, respond: Respond): Promise<boolean> {
+async function startWild(session: Session, interaction: { channelId: string; guildId: string | null }, encounter: { species: number; level: number; marowak?: boolean; legendary?: boolean; scripted?: boolean; roamer?: boolean; first?: boolean; letter?: number; sighting?: Sighting; raid?: Raid }, respond: Respond): Promise<boolean> {
   const { container, userId } = session;
   // StartWildBattle/StartMarowakBattle: na Pokémon Tower sem a Silph Scope o selvagem é um Fantasma
   const scope = await session.host.hasItem("ITEM_SILPH_SCOPE", 1);
   const ghost = encounter.marowak ? (scope ? "unveiled" : "hidden") : /^MAP_POKEMON_TOWER_[1-7]F$/.test(session.state.map) && !scope ? "hidden" : undefined;
   // StartWildBattle: no jogo Safari é a batalha da Safari Zone (DoSafariBattle)
-  const safari = hasFlag(session.state, SAFARI_FLAG) ? { balls: Number(session.state.vars.SLIDEDEX_SAFARI_BALLS ?? 0) } : undefined;
+  const safari = hasFlag(session.state, SAFARI_FLAG) ? { balls: Number(session.state.vars.SLIDEDEX_SAFARI_BALLS ?? 0), ...(session.state.pokeblocks ? { pokeblocks: session.state.pokeblocks } : {}) } : undefined;
   const species = container.gameData.species(encounter.species);
   const party = await container.game.party(userId);
   if (!species || !party.some((owned) => (owned.data.hp ?? 1) > 0)) return false;
@@ -232,7 +238,7 @@ async function startWild(session: Session, interaction: { channelId: string; gui
     : createWildMon(container.gameData, { species, level: encounter.level, otId, metLocation, ...(encounter.marowak ? { marowak: true, mother: ghost === "unveiled" } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.scripted ? { scripted: true } : {}), ...(roamer ? { roamer: roamer.pokemon } : {}), ...(encounter.letter !== undefined ? { letter: encounter.letter } : {}), rolls: shinyRolls() }, rng);
   // a batalha continua do gRngValue do jogador (o jogo não troca de gerador ao entrar na batalha)
   const seed = gameRngState(session.host.rng);
-  const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: regionOf(userId), versionGroup: gameOf(userId), species, pokemon, spawnedAt: Date.now() }, interaction.channelId, { ...(ghost ? { ghost } : {}), ...(safari ? { safari } : {}), ...(seed !== undefined ? { seed } : {}), ...(roamer ? { roamer: true } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.sighting ? { sighting: encounter.sighting.id } : {}), ...(raid ? { raid: { id: raid.id, bars: raid.bars, dealt: raid.fighters[userId]?.damage ?? 0 } } : {}), field: battleField(session.host.world, session.state), location: currentMapsec(session.host.world, session.state.map) });
+  const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: regionOf(userId), versionGroup: gameOf(userId), species, pokemon, spawnedAt: Date.now() }, interaction.channelId, { ...(ghost ? { ghost } : {}), ...(safari ? { safari } : {}), ...(seed !== undefined ? { seed } : {}), ...(roamer ? { roamer: true } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.first ? { firstBattle: true } : {}), ...(encounter.sighting ? { sighting: encounter.sighting.id } : {}), ...(raid ? { raid: { id: raid.id, bars: raid.bars, dealt: raid.fighters[userId]?.damage ?? 0 } } : {}), field: fieldOf(session, encounter.legendary ? species.dex : undefined), location: currentMapsec(session.host.world, session.state.map) });
   if ("error" in started) return false;
   session.state.battle = { kind: "wild", early: false, species: species.dex, ...(roamer ? { roamer: true } : {}) };
   session.state.battleResult = undefined;
@@ -255,7 +261,7 @@ async function raidReward(session: Session, interaction: ComponentInteraction, r
   state.battle = { kind: "wild", early: false, species: claim.pokemon.species };
   state.battleResult = undefined;
   await saveSession(session);
-  const given = await startRaidReward(container, userId, claim, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, field: battleField(session.host.world, state), location: currentMapsec(session.host.world, state.map) });
+  const given = await startRaidReward(container, userId, claim, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, field: fieldOf(session), location: currentMapsec(session.host.world, state.map) });
   if ("error" in given) {
     state.battle = undefined;
     return present(session, interaction, { notice: "🔥 " + given.error });
@@ -278,7 +284,10 @@ async function startTrainer(session: Session, interaction: { channelId: string; 
     await kept(session, () => resumeScript(session.host));
     return undefined;
   }
-  const started = await startNpcBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, versionGroup: gameOf(userId), trainer, early: pause.early, battleStyle: state.options?.battleStyle ?? "shift", field: battleField(session.host.world, state), location: currentMapsec(session.host.world, state.map), ...seedOf(session) });
+  // no Emerald, o segundo treinador que viu o jogador e o Steven do Centro Espacial, com os Pokémon escolhidos
+  const trainer2 = pause.trainer2 ? cat.trainer(gameOf(userId), pause.trainer2) : undefined;
+  const partner = pause.partner ? { partner: stevenPartner(container), members: halfPartyOf(state) } : {};
+  const started = await startNpcBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, versionGroup: gameOf(userId), trainer, ...(trainer2 ? { trainer2 } : {}), ...partner, early: pause.early, battleStyle: state.options?.battleStyle ?? "shift", field: fieldOf(session), location: currentMapsec(session.host.world, state.map), ...seedOf(session) });
   if ("error" in started) return started.error;
   state.battle = { kind: "trainer", early: pause.early };
   state.battleResult = undefined;
@@ -645,6 +654,7 @@ async function settleBattle(session: Session): Promise<void> {
   await noteQuestLogBattle(session, battle, result);
   if (battle?.roamer && result?.outcome !== undefined) roamerAfterBattle(state, result.outcome, result.foe, rngOf(session));
   if (result?.safariBalls !== undefined) state.vars.SLIDEDEX_SAFARI_BALLS = result.safariBalls;
+  if (result?.pokeblocks) state.pokeblocks = result.pokeblocks;
   // B_OUTCOME_NO_SAFARI_BALLS: a última Safari Ball errou e o jogo Safari acaba na hora
   if (result?.outcome === 8) await safariOutOfBallsMidBattle(session.host);
   else if (result?.blackout) {

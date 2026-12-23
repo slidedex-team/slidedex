@@ -140,8 +140,18 @@ function trace(core: BattleCore, side: BattlerId): void {
   core.message("traced", { side, target: target.side, ability: target.ability });
 }
 
-/** TryDoEventsBeforeFirstTurn: habilidades de entrada por velocidade, Intimidate e Trace por índice, itens por velocidade. */
+/** ABILITYEFFECT_SWITCH_IN_WEATHER: a chuva, a tempestade de areia ou a seca do mapa começa junto com a batalha e não passa. */
+function fieldWeatherStarts(core: BattleCore): void {
+  const weather = core.state.fieldWeather;
+  if (!weather) return;
+  delete core.state.fieldWeather;
+  core.state.weather = { kind: weather, turns: 0, permanent: true };
+  core.emit({ type: "weather", weather, state: "field" });
+}
+
+/** TryDoEventsBeforeFirstTurn: o clima do mapa, habilidades de entrada por velocidade, Intimidate e Trace por índice, itens por velocidade. */
 export function battleStartEffects(core: BattleCore, order: readonly BattlerId[]): void {
+  fieldWeatherStarts(core);
   for (const side of order) switchInAbilityEffect(core, side);
   for (const side of core.battlers()) intimidate(core, side);
   for (const side of core.battlers()) trace(core, side);

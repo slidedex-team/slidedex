@@ -43,6 +43,7 @@ function sceneMon(battler: BattlerViewOf<string>): SceneMon {
     gender: battler.gender,
     shiny: battler.shiny,
     ...(battler.personality !== undefined ? { personality: battler.personality } : {}),
+    ...(battler.nature ? { nature: battler.nature } : {}),
     hp: battler.hp,
     maxHp: battler.maxHp,
     status: battler.status,

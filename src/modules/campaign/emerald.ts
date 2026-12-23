@@ -28,6 +28,7 @@ const SPECIAL_ALIASES: Record<string, string> = {
   GetPlayerBigGuyGirlString: "BufferBigGuyOrBigGirlString",
   BattleSetup_StartLegendaryBattle: "StartLegendaryBattle",
   StartRegiBattle: "StartLegendaryBattle",
+  BattleSetup_StartLatiBattle: "StartLegendaryBattle",
   ScriptCheckFreePokemonStorageSpace: "IsThereRoomInAnyBoxForMorePokemon",
   Special_ShowDiploma: "ShowDiploma",
   BattleSetup_StartLatiBattle: "StartLegendaryBattle",

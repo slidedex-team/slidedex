@@ -34,6 +34,7 @@ export function battlerView(data: BattleDataSource, state: AnyBattleState, side:
     gender: instance.gender,
     shiny: transform?.shiny ?? instance.shiny,
     ...picPersonality(transform?.species ?? instance.species, transform ? transform.personality : instance.personality),
+    ...(side === "player" || side === "player2" ? { nature: instance.nature } : {}),
     ball: instance.ball,
     types: types[0] === types[1] ? [types[0]] : [...types],
     hp: currentHp(data, instance),

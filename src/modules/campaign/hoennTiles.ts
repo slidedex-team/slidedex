@@ -1,4 +1,4 @@
-import type { BattleEnvironment } from "../../domain/battle/types.js";
+import type { BattleEnvironment, FieldWeather } from "../../domain/battle/types.js";
 import type { Facing } from "./state.js";
 
 /** Os blocos que só o Emerald usa (metatile_behavior.c): o motor pergunta pelo nome MB_*, e em Kanto nenhum mapa tem estes. */
@@ -52,3 +52,25 @@ export const isSlippery = (name: string | undefined) => name === "MB_ICE" || nam
 export function hoennTerrain(name: string | undefined): BattleEnvironment | undefined {
   return name === "MB_LONG_GRASS" ? "long-grass" : name === "MB_DEEP_SAND" ? "sand" : undefined;
 }
+
+/** MetatileBehavior_GetBridgeType e IsBridgeOverWater: surfando embaixo da ponte, o lago (Rota 120) ou o mar (Rotas 110 e 119). */
+export function bridgeTerrain(name: string | undefined): BattleEnvironment | undefined {
+  if (name?.startsWith("MB_BRIDGE_OVER_POND_")) return "pond";
+  return name === "MB_BRIDGE_OVER_OCEAN" || name === "MB_UNUSED_BRIDGE" || name === "MB_BIKE_BRIDGE_OVER_BARRIER" ? "water" : undefined;
+}
+
+/** BattleSetup_StartLegendaryBattle: quem tem fundo só seu (BATTLE_TYPE_KYOGRE, GROUDON e RAYQUAZA), pelo número na Pokédex. */
+const LEGENDARY_BACKGROUND: Record<number, string> = { 382: "kyogre", 383: "groudon", 384: "rayquaza" };
+
+/** DrawMainBattleBackground: o lendário, depois o fundo do mapa (MAP_BATTLE_SCENE_*) e, sem ele, o do terreno. */
+export function hoennBackground(scene: string | undefined, environment: BattleEnvironment, legendary?: number): string {
+  const own = legendary === undefined ? undefined : LEGENDARY_BACKGROUND[legendary];
+  if (own) return own;
+  if (!scene) return environment;
+  return scene === "gym" ? "gym" : scene === "frontier" ? "link" : "stadium-" + scene;
+}
+
+const FIELD_WEATHER: Record<string, FieldWeather> = { rain: "rain", "rain-thunderstorm": "rain", downpour: "rain", sandstorm: "sandstorm", drought: "sun" };
+
+/** ABILITYEFFECT_SWITCH_IN_WEATHER: o clima do mapa que continua dentro da batalha. */
+export const battleWeather = (weather: string | undefined): FieldWeather | undefined => (weather ? FIELD_WEATHER[weather] : undefined);
