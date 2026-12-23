@@ -483,6 +483,7 @@ export const frontierPart: EmeraldPart = {
         }
         return "next";
       case "frontier_results":
+        // o quadro dos Concursos em grupo é do contestPart
         if (args[0] === "FACILITY_LINK_CONTEST") return undefined;
         if (!collectText) return "next";
         return pauseScript(host, run, { kind: "frontier", screen: "results", facility: Number(scriptValue(host, args[0])), mode: args[1] === undefined ? 0 : Number(scriptValue(host, args[1])) });

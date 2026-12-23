@@ -59,7 +59,7 @@ import { hoennWhiteOut } from "./emerald/moves.js";
 import { inBattlePike, PIKE_WILD_ROOM, pikeEncounter } from "./emerald/pike.js";
 import { stepFeeders } from "./emerald/safari.js";
 import { loadSecretBases } from "./emerald/secretBase.js";
-import { loadTelevisions } from "./emerald/tv.js";
+import { countStat, loadTelevisions } from "./emerald/tv.js";
 import { televiseFishing } from "./emerald/tvEvents.js";
 import { mixRecords } from "./emerald/tvMix.js";
 import { savedWeather, stepWeather } from "./weather.js";
@@ -194,12 +194,23 @@ export function resetMapData(state: CampaignState, mapId: string, map?: Pick<Wor
   delete state.objectPerm[mapId];
 }
 
+/** UpdateRainCounter: a chuva que começa conta uma vez; a tempestade do Kyogre (downpour), não. */
+function countRain(host: ScriptHost): void {
+  const { state } = host;
+  const weather = savedWeather(host.world, state, host.localTime?.().days ?? 0) ?? "";
+  if (weather !== (state.vars.SLIDEDEX_WEATHER ?? "") && (weather === "rain" || weather === "rain-thunderstorm")) countStat(state, "GOT_RAINED_ON");
+  state.vars.SLIDEDEX_WEATHER = weather;
+}
+
 /** Os scripts de entrada do mapa, na ordem do jogo: ON_TRANSITION, ON_LOAD (os setmetatile), ON_RESUME e ON_WARP_INTO_MAP. */
 export async function runMapLoadScripts(host: ScriptHost, map: WorldMap): Promise<void> {
   const { world } = host;
   const transition = mapScript(world, map, "MAP_SCRIPT_ON_TRANSITION");
   if (transition) await runSilently(host, transition, mapEntry);
-  if (host.state.region) await loadSecretBases(host, map);
+  if (host.state.region) {
+    countRain(host);
+    await loadSecretBases(host, map);
+  }
   const load = mapScript(world, map, "MAP_SCRIPT_ON_LOAD");
   if (load) await runSilently(host, load, mapEntry);
   if (host.state.region) {
@@ -770,6 +781,8 @@ const GFX_LABELS: Record<string, [string, string]> = {
   OBJ_EVENT_GFX_TUBER_F: ["Menina de boia", "🛟"],
   OBJ_EVENT_GFX_CABLE_CLUB_RECEPTIONIST: ["Atendente", "🧑‍💼"],
   OBJ_EVENT_GFX_UNION_ROOM_RECEPTIONIST: ["Atendente", "🧑‍💼"],
+  OBJ_EVENT_GFX_LINK_RECEPTIONIST: ["Atendente", "🧑‍💼"],
+  OBJ_EVENT_GFX_TEALA: ["Atendente", "🧑‍💼"],
   OBJ_EVENT_GFX_TRAINER_TOWER_DUDE: ["Atendente", "🧑‍💼"],
   OBJ_EVENT_GFX_MG_DELIVERYMAN: ["Entregador", "📦"],
   OBJ_EVENT_GFX_CELIO: ["Celio", "🧑‍💻"],
@@ -1773,6 +1786,9 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
     state.player = { x: node.x, y: node.y, facing, elevation: node.z };
     if (state.region) {
       stepWeather(map, state);
+      countRain(host);
+      // um degrau é o único passo de dois blocos
+      if (delta === 2) countStat(state, "JUMPED_DOWN_LEDGES");
       seeTrees(host);
       countRematchStep(state, delta);
       cyclingStep(host, map, route.path, index);
@@ -2057,6 +2073,7 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
         return {};
       }
       state.frames.push(snapshot(host, host.playerName + " usou a " + rod + "! … … … Opa! Fisgou um Pokémon!"));
+      countStat(state, "FISHING_ENCOUNTERS");
       battleStartCounters(state);
       return { encounter: { species, level: bite.level } };
     }

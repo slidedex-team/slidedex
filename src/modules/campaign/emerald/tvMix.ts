@@ -1,6 +1,9 @@
 import { hasFlag, setFlag, type ScriptHost } from "../script.js";
 import { resetContestLady } from "./contestLady.js";
 import type { Trend } from "./trend.js";
+import { resetLady, type Lady } from "./lilycoveLady.js";
+import { resetOldMan, type OldMan } from "./mauvilleMan.js";
+import { random16 } from "./random.js";
 import { mixTrends, trendsOf } from "./trend.js";
 import { compactShows, hideUnseen, LAST_SLOT, NEWS_COUNT, NORMAL_SLOTS, recordMixSlot, tvOf, type PokeNews } from "./tv.js";
 import type { TvShow } from "./tvShows.js";
@@ -16,6 +19,8 @@ export interface TrainerRecords {
   trends: Trend[];
   /** hallRecords: as maiores sequências no Battle Frontier. */
   frontier?: Record<string, number>;
+  lady?: Lady;
+  oldMan?: OldMan;
 }
 
 const MIX_EVERY_MS = 3_600_000;
@@ -25,12 +30,12 @@ const RECEIVED_MAX = 300;
 /** Um programa que o próprio treinador fez (os recebidos têm "<jogador>:<número>"). */
 const isOwn = (show: TvShow) => !show.id.includes(":");
 
-/** ReceiveTvShowsData, ReceivePokeNewsData e ReceiveDewfordTrendData. */
-export async function mixRecords(host: ScriptHost): Promise<void> {
+/** ReceiveTvShowsData, ReceivePokeNewsData, ReceiveDewfordTrendData, ReceiveOldManData e ReceiveLilycoveLadyData. Fora do Record Corner (atCorner), no máximo uma vez por hora. */
+export async function mixRecords(host: ScriptHost, atCorner = false): Promise<void> {
   const { state } = host;
   const tv = tvOf(state);
   const now = host.clock?.() ?? Date.now();
-  if (tv.mixedAt !== undefined && now - tv.mixedAt < MIX_EVERY_MS) return;
+  if (!atCorner && tv.mixedAt !== undefined && now - tv.mixedAt < MIX_EVERY_MS) return;
   const friends = await host.serverRecords?.();
   if (!friends) return;
   tv.mixedAt = now;
@@ -47,6 +52,17 @@ export async function mixRecords(host: ScriptHost): Promise<void> {
     trendsOf(host);
     mixTrends(state, trends);
   }
+  mixPeople(host, friends);
+}
+
+/** O velhinho de Mauville e a lady de Lilycove de outro treinador vêm no lugar dos do jogador. */
+function mixPeople(host: ScriptHost, friends: readonly TrainerRecords[]): void {
+  const pick = <T>(list: readonly T[]): T | undefined => (list.length ? list[random16(host) % list.length] : undefined);
+  const oldMan = pick(friends.flatMap((friend) => friend.oldMan ?? []));
+  if (oldMan) host.state.oldMan = resetOldMan(structuredClone(oldMan));
+  // a Contest Lady ainda não é deste save
+  const lady = pick(friends.flatMap((friend) => (friend.lady && friend.lady.id !== 2 ? friend.lady : [])));
+  if (lady) host.state.lady = resetLady(structuredClone(lady));
 }
 
 function mixShows(host: ScriptHost, friends: readonly TrainerRecords[]): void {

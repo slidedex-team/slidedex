@@ -2,7 +2,7 @@ import type { BattleReport } from "../../../domain/battle/results.js";
 import { getVar, hasFlag, type ScriptHost } from "../script.js";
 import type { CampaignState } from "../state.js";
 import { random16, chance } from "./random.js";
-import { countDaily, gameStat, normalSlot, pokeNewsActive, putRecordMixShow, putShow, recordMixSlot, replaceOldShow, tryRandomNews, tryRandomOutbreak, tvOf } from "./tv.js";
+import { countDaily, countStat, gameStat, normalSlot, pokeNewsActive, putRecordMixShow, putShow, recordMixSlot, replaceOldShow, tryRandomNews, tryRandomOutbreak, tvOf } from "./tv.js";
 import { POKENEWS_SLATEPORT } from "./tvData.js";
 
 /** O que o treinador faz e vira programa de TV (os TryPut*OnAir de tv.c que o jogo chama fora dos scripts). */
@@ -81,8 +81,16 @@ export function televiseFishing(host: ScriptHost, species: number | undefined): 
 /** SMARTSHOPPER_NUM_ITEMS */
 const PURCHASES = 3;
 
-/** RecordItemPurchase */
+/** Os incrementgamestat dos scripts de batalha; a captura com a Safari Ball não conta (BattleScript_SuccessBallThrow). */
+export function countBattleStats(state: CampaignState, { report, caught, safariBalls }: Pick<NonNullable<CampaignState["battleResult"]>, "report" | "caught" | "safariBalls">): void {
+  countStat(state, "USED_SPLASH", report?.splashes ?? 0);
+  countStat(state, "USED_STRUGGLE", report?.struggles ?? 0);
+  if (caught !== undefined && safariBalls === undefined) countStat(state, "POKEMON_CAPTURES");
+}
+
+/** RecordItemPurchase e o GAME_STAT_SHOPPED do BuyMenuSubtractMoney */
 export function recordPurchase(state: CampaignState, item: string, quantity: number, price: number): void {
+  countStat(state, "SHOPPED");
   const tv = tvOf(state);
   const purchases = (tv.purchases ??= []);
   const same = purchases.find((entry) => entry.item === itemConstant(item));
@@ -109,6 +117,7 @@ export const martPrice = (host: Pick<ScriptHost, "state">, price: number): numbe
 /** EnterSafariMode e ExitSafariMode (TryPutSafariFanClubOnAir) */
 export function enterSafari(state: CampaignState): void {
   tvOf(state).safari = { caught: 0, pokeblocks: 0 };
+  countStat(state, "ENTERED_SAFARI_ZONE");
 }
 export function leaveSafari(host: Player): void {
   const tv = tvOf(host.state);

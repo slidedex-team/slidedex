@@ -22,7 +22,7 @@ import { nationalDexEnabled } from "../pokedex/dex.js";
 import { notTheTimeText } from "../campaign/itemAdvice.js";
 import { loadWorld } from "../campaign/world.js";
 import { noteBagItem } from "../campaign/emerald/decorEffects.js";
-import { lockedCampaign } from "../campaign/gameStats.js";
+import { countInTurn, lockedCampaign } from "../campaign/gameStats.js";
 import { currentMapsec } from "../pokemon/metLocation.js";
 import { adjustFriendship } from "../../domain/battle/friendship.js";
 
@@ -361,6 +361,8 @@ async function applyEvolution(container: Container, owned: OwnedPokemon, evoluti
   await container.pokemon.update(owned.id, result.pokemon);
   // EVOSTATE_SET_MON_EVOLVED: GetSetPokedexFlag(FLAG_SET_SEEN) e (FLAG_SET_CAUGHT) da espécie nova
   await container.pokedex?.markCaught(owned.ownerId, [result.to]);
+  // só o Storyteller de Mauville conta as evoluções
+  if (gameOf(owned.ownerId) === "emerald") await countInTurn(container, owned.ownerId, "SLIDEDEX_STAT_EVOLVED_POKEMON");
   flow.evolved = { before: owned.data, after: result.pokemon };
   afterCommit(() => container.activity?.({ kind: "evolved", userId: owned.ownerId, from: owned.data, to: result.pokemon }));
   const target = container.gameData.species(result.to)!;

@@ -1,5 +1,7 @@
 import { eq, or, sql } from "drizzle-orm";
 import type { Trend } from "../../modules/campaign/emerald/trend.js";
+import type { Lady } from "../../modules/campaign/emerald/lilycoveLady.js";
+import type { OldMan } from "../../modules/campaign/emerald/mauvilleMan.js";
 import type { PokeNews } from "../../modules/campaign/emerald/tv.js";
 import type { TvShow } from "../../modules/campaign/emerald/tvShows.js";
 import type { CampaignState, SecretBase } from "../../modules/campaign/state.js";
@@ -69,8 +71,8 @@ export class CampaignRepository {
     return rows.map((row) => ({ userId: discordId(row.userId), base: JSON.parse(row.base) as SecretBase }));
   }
 
-  /** O que cada treinador de Hoenn tem para misturar com os outros: os programas de TV, as notícias e as frases da moda. */
-  async records(): Promise<{ userId: string; updatedAt: Date; shows: TvShow[]; news: PokeNews[]; trends: Trend[]; frontier: Record<string, number> }[]> {
+  /** O que cada treinador de Hoenn tem para misturar com os outros: os programas de TV, as notícias, as frases da moda, a lady de Lilycove e o velhinho de Mauville. */
+  async records(): Promise<{ userId: string; updatedAt: Date; shows: TvShow[]; news: PokeNews[]; trends: Trend[]; frontier: Record<string, number>; lady?: Lady; oldMan?: OldMan }[]> {
     const rows = await this.db
       .select({
         userId: campaigns.userId,
@@ -79,11 +81,13 @@ export class CampaignRepository {
         news: sql<string | null>`(${campaigns.state} #> '{tv,news}')::text`,
         trends: sql<string | null>`(${campaigns.state} #> '{trends}')::text`,
         frontier: sql<string | null>`(${campaigns.state} #> '{frontier,records}')::text`,
+        lady: sql<string | null>`(${campaigns.state} #> '{lady}')::text`,
+        oldMan: sql<string | null>`(${campaigns.state} #> '{oldMan}')::text`,
       })
       .from(campaigns)
-      .where(sql`${campaigns.state} ->> 'region' = 'hoenn' AND (${campaigns.state} -> 'tv' IS NOT NULL OR ${campaigns.state} -> 'trends' IS NOT NULL OR ${campaigns.state} -> 'frontier' IS NOT NULL)`);
+      .where(sql`${campaigns.state} ->> 'region' = 'hoenn' AND (${campaigns.state} -> 'tv' IS NOT NULL OR ${campaigns.state} -> 'trends' IS NOT NULL OR ${campaigns.state} -> 'lady' IS NOT NULL OR ${campaigns.state} -> 'oldMan' IS NOT NULL OR ${campaigns.state} -> 'frontier' IS NOT NULL)`);
     const list = <T>(raw: string | null) => ((raw ? (JSON.parse(raw) as (T | null)[] | null) : undefined) ?? []).filter((entry): entry is NonNullable<typeof entry> => entry !== null);
-    return rows.map((row) => ({ userId: discordId(row.userId), updatedAt: row.updatedAt, shows: list<TvShow>(row.shows), news: list<PokeNews>(row.news), trends: list<Trend>(row.trends), frontier: row.frontier ? (JSON.parse(row.frontier) as Record<string, number> | null) ?? {} : {} }));
+    return rows.map((row) => ({ userId: discordId(row.userId), updatedAt: row.updatedAt, shows: list<TvShow>(row.shows), news: list<PokeNews>(row.news), trends: list<Trend>(row.trends), frontier: row.frontier ? (JSON.parse(row.frontier) as Record<string, number> | null) ?? {} : {}, ...(row.lady ? { lady: JSON.parse(row.lady) as Lady } : {}), ...(row.oldMan ? { oldMan: JSON.parse(row.oldMan) as OldMan } : {}) }));
   }
 
   /** Os saves que ainda não passaram pela estimativa do tempo de jogo (playTime.ts). */

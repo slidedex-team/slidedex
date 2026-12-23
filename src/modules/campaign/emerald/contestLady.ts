@@ -2,6 +2,7 @@ import { cryptoRng, random16 } from "../../../domain/pokemon/rng.js";
 import type { Pokeblock } from "../../../domain/battle/types.js";
 import { pauseScript, type ScriptHost } from "../script.js";
 import type { CampaignState } from "../state.js";
+import { ladyOf as lilycoveLadyOf } from "./lilycoveLady.js";
 import type { EmeraldPart } from "./parts.js";
 import { normalSlot, putShow, tvOf } from "./tv.js";
 import type { ContestCategory } from "./tvShows.js";
@@ -22,8 +23,8 @@ const CONTEST_LADY = 2;
 /** LILYCOVE_LADY_GIFT_THRESHOLD */
 const ENOUGH = 5;
 
-/** InitLilycoveLady: qual das três aparece sai do ID do treinador. */
-export const lilycoveLady = (host: Pick<ScriptHost, "trainerId">): number => ((host.trainerId ?? 0) & 0xffff) % 6 >> 1;
+/** Qual das três está no Centro Pokémon (lilycoveLady.ts). */
+const lilycoveLady = (host: ScriptHost): number => lilycoveLadyOf(host).id;
 
 const newLady = (host: Pick<ScriptHost, "rng">): NonNullable<CampaignState["contestLady"]> => ({ category: random16(host.rng ?? cryptoRng) % MONS.length, good: 0, other: 0 });
 const ladyOf = (host: ScriptHost) => (host.state.contestLady ??= newLady(host));

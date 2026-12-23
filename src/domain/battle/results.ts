@@ -1,7 +1,7 @@
 import { battleMoves } from "./battlemon.js";
 import type { BattleCore } from "./core.js";
 import { applyTypeCalc, calculateBaseDamage } from "./damage.js";
-import { requireMove } from "./data.js";
+import { requireMove, STRUGGLE } from "./data.js";
 import { chargeMultiplier, typeChartFor } from "./effects/multiturn-state.js";
 import { damageBadgesOf } from "./obedience.js";
 import { isTrainerState, sideOf, type AnyBattleState } from "./state.js";
@@ -21,6 +21,9 @@ export interface BattleResults {
   master?: true;
   /** gLastUsedItem quando ele foi uma Poké Ball. */
   ball?: string;
+  /** GAME_STAT_USED_SPLASH e GAME_STAT_USED_STRUGGLE */
+  splashes?: number;
+  struggles?: number;
   /** pokeblockThrows */
   pokeblocks?: number;
   /** TryPutBattleSeminarOnAir: o primeiro golpe mal escolhido da batalha e o que teria tirado mais. */
@@ -79,6 +82,11 @@ export function noteEvent(core: BattleCore, event: FieldEvent): void {
   const results = resultsOf(core.state);
   if (!results) return;
   switch (event.type) {
+    case "move-used":
+      if (sideOf(event.side) !== "player") return;
+      if (event.move === "splash") results.splashes = (results.splashes ?? 0) + 1;
+      else if (event.move === STRUGGLE) results.struggles = (results.struggles ?? 0) + 1;
+      return;
     case "damage":
       // Cmd_healthbarupdate: o dano que o Substitute segura não conta
       if (sideOf(event.side) === "player" && event.amount > 0) results.damaged = true;

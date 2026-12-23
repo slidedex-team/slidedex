@@ -47,6 +47,9 @@ export function saveOwner(key: string): string {
 /** O ID do Discord de qualquer um dos dois. */
 export const discordId = (id: string): string => split(id).user;
 
+/** O nome inteiro do save de uma pessoa numa região, seja qual for o ativo, para pedir aquele save aos repositórios. */
+export const saveIn = (userId: string, region: RegionId): string => discordId(userId) + "." + region;
+
 /** As linhas dos saves que valem agora, com o ID do Discord. */
 export function activeRows<T extends { userId: string }>(rows: readonly T[]): T[] {
   return rows.flatMap((row) => {

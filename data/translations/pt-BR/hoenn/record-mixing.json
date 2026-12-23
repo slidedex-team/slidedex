@@ -1,0 +1,10 @@
+{
+  "gText_MixingRecords": {
+    "en": "Mixing records…",
+    "pt": "Misturando os registros…"
+  },
+  "gText_RecordMixingComplete": {
+    "en": "Record mixing completed.\\nThank you for waiting.",
+    "pt": "Os registros foram misturados.\\nObrigado por esperar."
+  }
+}

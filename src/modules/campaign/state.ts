@@ -5,8 +5,8 @@ import type { SlotMachine } from './slots.js';
 import type { RoamerState } from './roamer.js';
 import type { MailState } from '../mail/mail.js';
 import type { Pokeblock, PokeblockColor } from '../../domain/battle/types.js';
-import type { PokemonCondition } from '../../domain/pokemon/condition.js';
 import type { BattleReport } from '../../domain/battle/results.js';
+import type { PokemonCondition } from '../../domain/pokemon/condition.js';
 import type { PokemonInstance } from '../../domain/pokemon/types.js';
 import type { SummaryPage } from '../summary-render/index.js';
 import type { BlenderNpc } from '../minigames/berryBlender.js';
@@ -16,6 +16,9 @@ import type { CableLink } from './cableClub.js';
 import type { LinkRecord } from './emerald/fanClub.js';
 import type { Trend } from './emerald/trend.js';
 import type { TvState } from './emerald/tv.js';
+import type { Lady } from './emerald/lilycoveLady.js';
+import type { OldMan } from './emerald/mauvilleMan.js';
+import type { Walda } from "./emerald/walda.js";
 import type { MatchCallState } from "./emerald/rematches.js";
 import type { PokenavView } from "./emerald/pokenav.js";
 import type { LeafLook, RedLook } from '../look/catalog.js';
@@ -131,6 +134,8 @@ export type ScriptPause =
       columns?: number;
       /** O que o jogo escreve sobre a opção em que o cursor está. */
       about?: string[];
+      /** As listas dos velhinhos de Mauville: a história do Storyteller e a decoração do Trader. */
+      pick?: "tale" | "offer";
     }
   | {
       kind: "battle";
@@ -208,6 +213,12 @@ export type ScriptPause =
   | { kind: "easychat" }
   /** Hoenn: as outras telas do Easy Chat (EASY_CHAT_TYPE_*); at é a primeira palavra da frase guardada que esta tela escreve. */
   | { kind: "words"; type: number; at: number }
+  /** A frase para a Walda (NAMING_SCREEN_WALDA). */
+  | { kind: "walda" }
+  /** FavorLadyOpenBagMenu e QuizLadyOpenBagMenu: a mochila aberta para dar um item ou escolher o prêmio do quiz (VAR_ITEM_ID). */
+  | { kind: "give-item"; to: "favor" | "quiz"; item?: string; pocket?: string }
+  /** TraderShowDecorationMenu: a decoração que o jogador dá para o Trader (a posição entre todas as dele). */
+  | { kind: "offer-decor"; index: number }
   /**
    * TryTradeLinkup / TryBattleLinkup: o cabo do Cable Club. O jogador escolhe com quem ligar (no Colosseum, o adversário;
    * na multi, o parceiro e os 2 adversários) e espera (waiting) que eles falem com a atendente e escolham o mesmo; quem
@@ -610,6 +621,13 @@ export interface CampaignState {
   tv?: TvState;
   /** Hoenn: dewfordTrends, da frase mais na moda para a menos. */
   trends?: Trend[];
+  /** Hoenn: gSaveBlock1Ptr->lilycoveLady e oldMan, quem está nos Centros Pokémon de Lilycove e de Mauville. */
+  lady?: Lady;
+  oldMan?: OldMan;
+  /** Hoenn: unlockedTrendySayings, o que o Hipster já ensinou (gEasyChatWord_*). */
+  sayings?: string[];
+  /** Hoenn: gSaveBlock1Ptr->waldaPhrase, a frase da Walda e o papel de parede que ela liberou. */
+  walda?: Walda;
   /** Hoenn: trainerRematches e os contadores do Match Call (emerald/rematches.ts). */
   matchCall?: MatchCallState;
   /** regionMapZoom: o mapa do PokéNav abre com zoom. */

@@ -3,6 +3,7 @@ import { formatText, getVar, hasFlag, pauseScript, pushScriptText, scriptText, s
 import { emeraldParts } from "./emerald/parts.js";
 import { pushCall } from "./emerald/matchCall.js";
 import { registeredFlag } from "./emerald/rematches.js";
+import { countStat } from "./emerald/tv.js";
 import { cryptoRng, randomCall } from "../../domain/pokemon/rng.js";
 import { isOutdoors } from "./world.js";
 
@@ -95,11 +96,14 @@ export async function emeraldCommand(host: ScriptHost, run: ScriptRun, op: strin
       // SetSavedWeather: vale até sair do mapa (o cabeçalho do próximo mapa traz o dele)
       state.session.weather = args[0]!;
       return "next";
-    case "incrementgamestat": {
-      const stat = "SLIDEDEX_STAT_" + args[0]!.replace(/^GAME_STAT_/, "");
-      state.vars[stat] = Math.min(0xffffff, (Number(state.vars[stat] ?? 0) || 0) + 1);
+    case "incrementgamestat":
+      countStat(state, args[0]!.replace(/^GAME_STAT_/, ""));
       return "next";
-    }
+    case "dofieldeffect":
+      // FldEff_UseCutOnTree e FldEff_UseRockSmash, falando com a árvore ou com a pedra
+      if (args[0] === "FLDEFF_USE_CUT_ON_TREE") countStat(state, "USED_CUT");
+      if (args[0] === "FLDEFF_USE_ROCK_SMASH") countStat(state, "USED_ROCK_SMASH");
+      return undefined;
     case "bufferstring":
       state.strVars[args[0]!] = scriptText(host, args[1]!);
       return "next";
