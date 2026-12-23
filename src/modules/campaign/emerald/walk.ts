@@ -9,6 +9,7 @@ import { beyond, GATE_PUZZLES, pushGate } from "./gates.js";
 import { furnitureDestinations, secretBaseStep } from "./decorEffects.js";
 import { pikeDestinations } from "./pike.js";
 import { recordCornerDestinations } from "./recordCorner.js";
+import { pyramidDestinations } from "./pyramid.js";
 import { secretBaseDestinations } from "./secretBase.js";
 import { countStat } from "./tv.js";
 
@@ -324,7 +325,7 @@ export function emeraldDestinations(host: Walker): Destination[] {
   if (dive.length) result.push({ key: "dive", label: under ? "Voltar à superfície" : "Mergulhar", emoji: under ? "🌊" : "🤿", goals: dive, targets: dive.map(({ x, y }) => ({ x, y })) });
   if (GATE_PUZZLES[map.id]) result.push(...gateDestinations(host, map));
   result.push(...switchDestinations(host, map), ...sceneDestinations(host, map), ...fallDestinations(host, map));
-  result.push(...secretBaseDestinations(host), ...furnitureDestinations(host), ...recordCornerDestinations(host), ...pikeDestinations(host));
+  result.push(...secretBaseDestinations(host), ...furnitureDestinations(host), ...recordCornerDestinations(host), ...pikeDestinations(host), ...pyramidDestinations(host));
   return result;
 }
 

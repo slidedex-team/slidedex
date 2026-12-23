@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { lcgRng } from "../../../domain/pokemon/rng.js";
-import { mapEntry, resumeScript } from "../engine.js";
+import { mapEntry, resumeScript, settle } from "../engine.js";
 import { answerScript, startScript } from "../script.js";
 import { brainStatus, entryProblem, frontierState, symbolCount, winStreak } from "./frontier.js";
+import { finishWords } from "./easyChat.js";
 import { frontierData } from "./frontierData.js";
 import { choose, enterLobby, finish, foe, host, mon, pauseOf, startChallenge, texts, world } from "./frontierKit.js";
 import { fillTrainerParty, scaledTrainerId, spreadEvs, trainerIvs } from "./frontierParty.js";
+import { tvOf } from "./tv.js";
 
 const LOBBY = "MAP_BATTLE_FRONTIER_BATTLE_TOWER_LOBBY";
 const ATTENDANT = "BattleFrontier_BattleTowerLobby_EventScript_SinglesAttendant";
@@ -112,6 +114,56 @@ test("Battle Tower em dupla: quatro Pokémon de cada lado, com a sequência sepa
   await finish(player, 1);
   assert.equal(frontierState(player.state).streaks["tower-1-0"], 1);
   assert.equal(frontierState(player.state).streaks["tower-0-0"], undefined);
+});
+
+const REPORTER = "BattleFrontier_BattleTowerLobby_EventScript_Reporter";
+const reporterHidden = (player: ReturnType<typeof host>) => player.state.flags.includes("FLAG_HIDE_BATTLE_TOWER_REPORTER");
+
+test("Battle Tower: a repórter espera no saguão depois do desafio, e a entrevista vira programa de TV", async () => {
+  const player = host();
+  await enterLobby(player);
+  assert.ok(reporterHidden(player), "sem desafio ela não aparece");
+  Object.assign(player.state.vars, { VAR_LILYCOVE_FAN_CLUB_STATE: 2, VAR_FANCLUB_FAN_COUNTER: 0 });
+  await startChallenge(player);
+  for (let battle = 0; battle < 2; battle++) {
+    if (battle) await choose(player, "Continuar");
+    frontierState(player.state).lastSpecies = { player: 257, foe: 143 };
+    await finish(player, battle ? 2 : 1);
+  }
+  const name = tvOf(player.state).tower!.opponent;
+  assert.ok(name);
+  assert.deepEqual(tvOf(player.state).tower, { species: 257, opponent: name, defeatedSpecies: 143, won: false, openLevel: false });
+  assert.equal(player.state.map, LOBBY);
+  assert.equal(reporterHidden(player), false);
+  assert.equal(player.state.vars.VAR_FANCLUB_FAN_COUNTER, 1, "um ponto no fã-clube por desafio");
+
+  await startScript(player, REPORTER, mapEntry);
+  await choose(player, "Sim");
+  await answerScript(player, 1, mapEntry);
+  await settle(player);
+  const pause = pauseOf(player);
+  assert.ok(pause?.kind === "words", JSON.stringify(pause));
+  assert.equal(finishWords(player, pause, ["AZAR"]), undefined);
+  await resumeScript(player);
+  await settle(player);
+  const show = tvOf(player.state).shows.find((entry) => entry?.kind === "BRAVO_TRAINER_BATTLE_TOWER_PROFILE");
+  assert.ok(show?.kind === "BRAVO_TRAINER_BATTLE_TOWER_PROFILE" && show.active);
+  assert.deepEqual([show.species, show.opponent, show.defeatedSpecies, show.fights, show.won, show.openLevel, show.response], [257, name, 143, 1, false, false, 1]);
+  assert.deepEqual(show.words, ["AZAR"]);
+  player.state.frames = [];
+  await startScript(player, REPORTER, mapEntry);
+  await settle(player);
+  assert.equal(player.state.script, undefined, "ela não pergunta de novo");
+  await enterLobby(player);
+  assert.ok(reporterHidden(player), "com o programa na fila ela vai embora");
+});
+
+test("Battle Tower em dupla: a repórter não anota a batalha", async () => {
+  const player = host([mon(254, 50), mon(257, 48), mon(260, 47), mon(143, 40)]);
+  await startChallenge(player);
+  player.state.vars.VAR_FRONTIER_BATTLE_MODE = 1;
+  await finish(player, 1);
+  assert.equal(tvOf(player.state).tower, undefined);
 });
 
 test("Battle Tower: perder zera a sequência no próximo desafio, e o recorde fica", async () => {

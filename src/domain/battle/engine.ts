@@ -19,6 +19,7 @@ import {
   type QueuedAction,
 } from "./state.js";
 import { resultsOf } from "./results.js";
+import type { PyramidRules } from "./state.js";
 import type { BattleAction, BattleEvent, BattleOutcome, Pokeblock, SafariAction, Side, TurnResult, WildBattleInput } from "./types.js";
 import { battlerView, buildView, displayName } from "./view.js";
 import { adoptSleepTurns, battleMoves, hasSubstitute } from "./battlemon.js";
@@ -722,10 +723,19 @@ export class WildBattle {
   private tryRun(core: BattleCore): void {
     const state = this.state;
     const check = core.escapeCheck("player");
+    // TryRunFromBattle na Battle Pyramid: nem quem é mais rápido, nem o Run Away, foge sempre
+    const pyramidRun = ({ run }: PyramidRules) => ((Math.trunc((core.combatant("player").stats.speed * run) / core.combatant("foe").stats.speed) + state.runTries * 30) & 0xff) > (core.random() & 0xff);
     let success = false;
     if (check.item) {
       core.emit({ type: "held-item", side: "player", item: check.item, message: "fled-using-item" });
       success = true;
+    } else if (check.ability === "run-away" && state.pyramid) {
+      state.runTries++;
+      success = pyramidRun(state.pyramid);
+      if (success) core.emit({ type: "ability", side: "player", ability: "run-away", message: "fled-using" });
+    } else if (state.pyramid) {
+      success = pyramidRun(state.pyramid);
+      state.runTries++;
     } else if (check.ability === "run-away") {
       core.emit({ type: "ability", side: "player", ability: "run-away", message: "fled-using" });
       success = true;
@@ -745,7 +755,7 @@ export class WildBattle {
     }
     if (!success) clearFuryCutterDestinyBondGrudge(core, "player");
     // BattleScript_SmokeBallEscape / BattleScript_RanAwayUsingMonAbility imprimem a própria frase, sem o "Got away safely!"
-    core.emit({ type: "run", success, ...(check.item || check.ability === "run-away" ? { quiet: true as const } : {}) });
+    core.emit({ type: "run", success, ...(check.item || (success && check.ability === "run-away") ? { quiet: true as const } : {}) });
     if (success) state.outcome = { type: "fled" };
   }
 
@@ -878,6 +888,7 @@ function createState(data: BattleDataSource, input: WildBattleInput): BattleStat
     ...(input.roamer ? { roamer: true as const } : {}),
     ...(input.firstBattle ? { firstBattle: true as const } : {}),
     ...(input.frontier ? { frontier: input.frontier } : {}),
+    ...(input.pyramid ? { pyramid: input.pyramid } : {}),
     ...(input.sighting ? { sighting: input.sighting } : {}),
     ...(input.raid ? { raid: { ...input.raid } } : {}),
     party,

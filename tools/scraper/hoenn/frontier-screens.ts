@@ -1,4 +1,5 @@
 import { composite, crop, fillBackdrop, HoennArea, layer, rectMap, renderSprite, sheet, type RgbaImage } from "./kit.js";
+import { pyramidScreens } from "./pyramid.js";
 
 /** ScanlineEffect e HblankCb_TourneyTree: até que linha cada faixa vai, as colunas e qual dos dois brilhos não aparece nelas. */
 const GLOW_HOLES = [
@@ -79,5 +80,6 @@ export async function scrapeHoennFrontierScreens(): Promise<void> {
     await area.write("factory-" + piece.replaceAll("_", "-") + ".png", renderSprite(await area.png(factory + piece + ".png"), pieces));
   }
   await domeScreens(area);
+  await pyramidScreens(area);
   await area.manifest({ factoryText: (await area.pal(factory + "text.pal"))[0]!, domeText: (await area.pal("graphics/battle_interface/text.pal"))[0]!, domeOut: (await area.pal("graphics/battle_frontier/tourney_buttons.pal"))[3]![1]! });
 }

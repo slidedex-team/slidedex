@@ -9,8 +9,11 @@ import { brainParty, fillTrainerParty, FRONTIER_LVL, FRONTIER_MAX_LEVEL_50, FRON
 import { battleStyle, commonType, FACTORY_PARTY_SIZE, factoryAi, initialRentals, nolandRentals, opponentMons, opponentRentals, rentalMon, rentalsFor, type Rental } from "./factory.js";
 import type { EmeraldContext, EmeraldPart } from "./parts.js";
 import { domeFoes, type DomeState } from "./dome.js";
+import { noteTowerInterview } from "./interviews.js";
 import { inBattlePike, type PikeState } from "./pike.js";
 import { awardRibbon, countRibbon } from "./ribbons.js";
+import { pyramidState, type PyramidState } from "./pyramid.js";
+import { resetPyramidBag } from "./pyramidBag.js";
 
 /**
  * O que os sete prédios do Battle Frontier têm em comum (frontier_util.c, battle_tower.c): o desafio em andamento, as
@@ -31,7 +34,7 @@ const MAX_BATTLE_POINTS = 9999;
 const BRAIN_POINTS = 10;
 const LINK_OPPONENTS_LOADED = 6;
 /** SPECIAL_BATTLE_* */
-const SPECIAL_BATTLES: Record<number, FrontierFacility> = { 0: "tower", 3: "dome", 4: "palace", 5: "arena", 6: "factory", 7: "pike", 9: "pike" };
+const SPECIAL_BATTLES: Record<number, FrontierFacility> = { 0: "tower", 3: "dome", 4: "palace", 5: "arena", 6: "factory", 7: "pike", 9: "pike", 10: "pyramid" };
 const SPECIAL_BATTLE_PIKE_DOUBLE = 9;
 
 /** gSaveBlock2Ptr->frontier. */
@@ -71,6 +74,9 @@ export interface FrontierState {
   totals?: Record<string, number>;
   pike?: PikeState;
   dome?: DomeState;
+  pyramid?: PyramidState;
+  /** Os últimos Pokémon em campo na batalha da Tower, até o SetTowerInterviewData. */
+  lastSpecies?: { player?: number; foe?: number };
   /** domeAttempted* e domeHasWon*, pela chave das sequências. */
   domeAttempted?: string[];
   domeWon?: string[];
@@ -114,6 +120,9 @@ export function streakKey(facility: number, mode: number, lvl: number): string {
 }
 
 export const currentKey = (state: CampaignState): string => streakKey(facilityOf(state), modeOf(state), frontierState(state).lvl);
+
+/** GetCurrentBattleTowerWinStreak(lvlMode, FRONTIER_MODE_SINGLES), que o repórter lê na hora da entrevista. */
+export const towerStreak = (state: CampaignState, openLevel: boolean): number => frontierState(state).streaks[streakKey(0, 0, openLevel ? FRONTIER_LVL.OPEN : FRONTIER_LVL.LEVEL_50)] ?? 0;
 
 /** GetCurrentFacilityWinStreak. */
 export const winStreak = (state: CampaignState): number => frontierState(state).streaks[currentKey(state)] ?? 0;
@@ -217,6 +226,15 @@ async function reduceParty({ host, state }: EmeraldContext, size: number): Promi
 export async function originals({ host, state }: EmeraldContext): Promise<(PokemonInstance | undefined)[]> {
   const party = (await host.partyPokemon?.()) ?? [];
   return frontierState(state).selected.map((id) => party.find((owned) => owned.id === id)?.data);
+}
+
+/** O golpe copiado com Sketch durante o desafio volta a ser Sketch. */
+export async function resetSketch(context: EmeraldContext): Promise<void> {
+  const before = await originals(context);
+  frontierState(context.state).team?.forEach((mon, index) => {
+    const known = before[index]?.moves.map((slot) => slot.move);
+    if (known) mon.moves = mon.moves.map((slot) => (known.includes(slot.move) ? slot : { move: "sketch", pp: 1, ppUps: 0 }));
+  });
 }
 
 export const trainerGfx = (trainerId: number): string => {
@@ -396,12 +414,12 @@ function setActive(state: CampaignState, active: boolean): void {
 }
 
 /** O que só anima a tela. */
-const QUIET_SPECIALS = new Set(["MoveElevator", "RemoveRecordsWindow", "TryHideBattleTowerReporter"]);
+const QUIET_SPECIALS = new Set(["MoveElevator", "RemoveRecordsWindow"]);
 const ELEVATOR_STREAKS = [7, 14, 21, 28, 35, 49, 63, 77, 91];
 
 export const frontierPart: EmeraldPart = {
   async command(context, op, args) {
-    if (!/^(frontier|tower|dome|palace|arena|factory|pike)_/.test(op)) return undefined;
+    if (!/^(frontier|tower|dome|palace|arena|factory|pike|pyramid)_/.test(op)) return undefined;
     const { host, state, run, collectText } = context;
     const { vars } = state;
     const frontier = frontierState(state);
@@ -468,12 +486,7 @@ export const frontierPart: EmeraldPart = {
         return "next";
       }
       case "frontier_resetsketch": {
-        // o golpe copiado com Sketch durante o desafio volta a ser Sketch
-        const before = await originals(context);
-        frontier.team?.forEach((mon, index) => {
-          const known = before[index]?.moves.map((slot) => slot.move);
-          if (known) mon.moves = mon.moves.map((slot) => (known.includes(slot.move) ? slot : { move: "sketch", pp: 1, ppUps: 0 }));
-        });
+        await resetSketch(context);
         return "next";
       }
       case "frontier_checkairshow":
@@ -494,17 +507,19 @@ export const frontierPart: EmeraldPart = {
       case "arena_init":
       case "factory_init":
       case "pike_init":
+      case "pyramid_init":
         Object.assign(frontier, { status: CHALLENGE_STATUS.SAVING, battle: 0, paused: false, trainers: [], opponent: 0 });
         delete frontier.resting;
         if (!frontier.active.includes(currentKey(state))) {
           frontier.streaks[currentKey(state)] = 0;
           delete frontier.swaps?.[currentKey(state)];
+          if (op === "pyramid_init") resetPyramidBag(state);
         }
         if (op === "factory_init") {
           frontier.swapped = false;
           delete frontier.rentals;
         }
-        if (op !== "pike_init") state.dynamicWarp = { map: state.map, x: state.player.x, y: state.player.y };
+        if (op !== "pike_init" && op !== "pyramid_init") state.dynamicWarp = { map: state.map, x: state.player.x, y: state.player.y };
         return "next";
       case "tower_get":
       case "dome_get":
@@ -512,21 +527,29 @@ export const frontierPart: EmeraldPart = {
       case "arena_get":
       case "factory_get":
       case "pike_get":
-        if (args[0]!.endsWith("_DATA_WIN_STREAK")) vars.VAR_RESULT = winStreak(state);
+      case "pyramid_get": {
+        // PYRAMID_DATA_WIN_STREAK*_50 e *_OPEN: a moça do saguão pergunta por um nível, e não pelo do desafio
+        const level = /_DATA_WIN_STREAK(_ACTIVE)?_(50|OPEN)$/.exec(args[0]!);
+        const asked = streakKey(facilityOf(state), modeOf(state), level?.[2] === "OPEN" ? FRONTIER_LVL.OPEN : FRONTIER_LVL.LEVEL_50);
+        if (level) vars.VAR_RESULT = level[1] ? Number(frontier.active.includes(asked)) : (frontier.streaks[asked] ?? 0);
+        else if (args[0]!.endsWith("_DATA_WIN_STREAK")) vars.VAR_RESULT = winStreak(state);
         else if (args[0]!.endsWith("_DATA_WIN_STREAK_ACTIVE")) vars.VAR_RESULT = Number(frontier.active.includes(currentKey(state)));
         else if (args[0] === "FACTORY_DATA_WIN_STREAK_SWAPS") vars.VAR_RESULT = swapsOf(state);
         else if (args[0] === "PIKE_DATA_TOTAL_STREAKS") vars.VAR_RESULT = frontier.totals?.[currentKey(state)] ?? 0;
         // <prédio>_DATA_PRIZE: o prêmio em item ficou no código, mas no Battle Frontier só há Battle Points
         else vars.VAR_RESULT = 0;
         return "next";
+      }
       case "tower_set":
       case "dome_set":
       case "palace_set":
       case "arena_set":
       case "factory_set":
       case "pike_set":
+      case "pyramid_set":
         if (args[0]!.endsWith("_DATA_WIN_STREAK")) frontier.streaks[currentKey(state)] = variable(state, "VAR_0x8006");
         else if (args[0]!.endsWith("_DATA_WIN_STREAK_ACTIVE")) setActive(state, variable(state, "VAR_0x8006") !== 0);
+        else if (args[0] === "PYRAMID_DATA_TRAINER_FLAGS") pyramidState(state).beaten = Array.from({ length: 8 }, (_, slot) => slot).filter((slot) => (variable(state, "VAR_0x8006") >> slot) & 1);
         else if (args[0] === "PIKE_DATA_TOTAL_STREAKS") (frontier.totals ??= {})[currentKey(state)] = Math.min(MAX_STREAK, variable(state, "VAR_0x8006"));
         else if (args[0] === "FACTORY_DATA_WIN_STREAK_SWAPS" && frontier.swapped) {
           (frontier.swaps ??= {})[currentKey(state)] = variable(state, "VAR_0x8006");
@@ -538,6 +561,11 @@ export const frontierPart: EmeraldPart = {
         return "next";
       case "tower_setbattlewon":
         vars.VAR_RESULT = ++frontier.battle;
+        return "next";
+      case "tower_setinterviewdata":
+        // SetTowerInterviewData: só na batalha simples; as batalhas ganhas saem da sequência quando a entrevista acontece
+        if (modeOf(state) === 0) noteTowerInterview(host, { species: frontier.lastSpecies?.player ?? 0, opponent: opponentName(state), defeatedSpecies: frontier.lastSpecies?.foe ?? 0, won: variable(state, "SLIDEDEX_BATTLE_OUTCOME") === 1, openLevel: frontier.lvl === FRONTIER_LVL.OPEN });
+        delete frontier.lastSpecies;
         return "next";
       case "tower_giveribbons": {
         const ribbon = frontier.lvl === FRONTIER_LVL.LEVEL_50 ? "winning" : "victory";
@@ -556,6 +584,7 @@ export const frontierPart: EmeraldPart = {
       case "arena_save":
       case "factory_save":
       case "pike_save":
+      case "pyramid_save":
         frontier.status = Number(scriptValue(host, args[0]));
         frontier.paused = true;
         vars.VAR_TEMP_CHALLENGE_STATUS = 0;
@@ -628,6 +657,13 @@ export const frontierPart: EmeraldPart = {
     const { vars } = state;
     if (QUIET_SPECIALS.has(name)) return "next";
     switch (name) {
+      case "TryHideBattleTowerReporter":
+        if (frontierState(state).status === CHALLENGE_STATUS.SAVING || hasFlag(state, "FLAG_CANCEL_BATTLE_ROOM_CHALLENGE")) {
+          vars.VAR_BRAVO_TRAINER_BATTLE_TOWER_ON = 0;
+          setFlag(state, "FLAG_HIDE_BATTLE_TOWER_REPORTER");
+          setFlag(state, "FLAG_CANCEL_BATTLE_ROOM_CHALLENGE", false);
+        }
+        return "next";
       case "CallFrontierUtilFunc":
         // o saguão da Tower chama o SET_PARTY_ORDER com o tamanho da equipe já em VAR_0x8005
         if (variable(state, "VAR_0x8004") !== 3) return undefined;

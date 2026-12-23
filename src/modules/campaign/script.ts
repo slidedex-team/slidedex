@@ -12,6 +12,7 @@ import { bikeOf } from "./emerald/walk.js";
 import { pickFromOldMan } from "./emerald/mauvilleMan.js";
 import { countStat } from "./emerald/tv.js";
 import { frontierBattleEnd } from "./emerald/frontier.js";
+import { inBattlePyramid, PYRAMID_FLOOR, pyramidLight } from "./emerald/pyramid.js";
 import { cellElevation, isOutdoors, liveCell, type TileOverrides, type World, type WorldMap, type WorldObject } from "./world.js";
 import { hasRematches, rematchTrainer, wantsRematch } from "./vsSeeker.js";
 import { afterTrainerWin, readyForRematch, rematchTeam } from "./emerald/rematches.js";
@@ -744,6 +745,15 @@ export function isDark(map: WorldMap, state: CampaignState): boolean {
   return Boolean(map.requiresFlash) && !hasFlag(state, flashFlag(state));
 }
 
+/** Até onde se enxerga no escuro, em pixels a partir do meio do bloco do jogador; undefined onde não é escuro. */
+export function lightReach(map: WorldMap, state: CampaignState): number | undefined {
+  const light = pyramidLight(state);
+  if (light !== undefined) return light + 4;
+  return isDark(map, state) ? DARK_SIGHT * 16 : undefined;
+}
+
+export const inLight = (reach: number, a: { x: number; y: number }, b: { x: number; y: number }): boolean => Math.hypot(a.x - b.x, a.y - b.y) * 16 <= reach;
+
 /** Como o jogador aparece: debaixo d'água (PLAYER_AVATAR_FLAG_UNDERWATER), surfando, de Bicycle ou a pé. */
 export function avatarAt(map: WorldMap | undefined, state: CampaignState): SceneFrame["avatar"] {
   if (map?.type === "MAP_TYPE_UNDERWATER") return "dive";
@@ -756,6 +766,7 @@ export function snapshot(host: { world: World; state: CampaignState; localTime?:
   const map = host.world.maps[state.map];
   const avatar = avatarAt(map, state);
   const weather = savedWeather(host.world, state, host.localTime?.().days ?? 0);
+  const light = pyramidLight(state);
   return {
     text: textValue,
     map: state.map,
@@ -768,6 +779,7 @@ export function snapshot(host: { world: World; state: CampaignState; localTime?:
     ...(avatar ? { avatar } : {}),
     ...(weather ? { weather } : {}),
     ...(map && isDark(map, state) ? { dark: true } : {}),
+    ...(light !== undefined ? { light } : {}),
   };
 }
 
@@ -2798,8 +2810,21 @@ export async function continueScript(host: ScriptHost, entry: MapEntry): Promise
   }
   // trainerbattle_no_intro (Miguel no Mt. Moon): venceu, o treinador fica derrotado e o script segue
   // CB2_EndTrainerTowerBattle: o script segue com o resultado (vitória, derrota ou empate) em VAR_RESULT
-  if (paused?.kind === "battle" && paused.frontier) frontierBattleEnd(host.state);
-  if (paused?.kind === "battle" && (paused.tower || paused.partner)) host.state.vars.VAR_RESULT = Number(getVar(host.state, "SLIDEDEX_BATTLE_OUTCOME")) || 0;
+  const outcome = Number(getVar(host.state, "SLIDEDEX_BATTLE_OUTCOME")) || 0;
+  if (paused?.kind === "battle" && paused.frontier) {
+    const { map } = host.state;
+    if (map !== PYRAMID_FLOOR) frontierBattleEnd(host.state);
+    if (inBattlePyramid(map)) {
+      // o ON_RESUME da Pyramid leva quem perdeu ao saguão; vencendo no andar, a luz cresce e a batalha acaba ali
+      const resume = mapScript(host.world, currentMap(host), "MAP_SCRIPT_ON_RESUME");
+      if (resume) await runSilently(host, resume, entry);
+      if (map === PYRAMID_FLOOR || host.state.map !== map) {
+        host.state.script = undefined;
+        return;
+      }
+    }
+  }
+  if (paused?.kind === "battle" && (paused.tower || paused.partner)) host.state.vars.VAR_RESULT = outcome;
   // PrintEReaderTrainerFarewellMessage: a despedida do visitante (nada no empate) para o ShowFieldMessageStringVar4
   if (paused?.kind === "battle" && paused.ereader) {
     const visitor = visitingTrainerOf(host.state);

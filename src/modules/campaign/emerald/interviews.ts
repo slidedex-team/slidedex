@@ -1,3 +1,4 @@
+import { towerStreak } from "./frontier.js";
 import { getVar, profileOf, setFlag, type PartyMember, type ScriptHost } from "../script.js";
 import type { EmeraldPart } from "./parts.js";
 import { random16 } from "./random.js";
@@ -63,13 +64,13 @@ async function interviewAfter(host: ScriptHost): Promise<void> {
       delete tv.draft;
       return;
     case "BRAVO_TRAINER_BATTLE_TOWER_PROFILE":
-      if (tv.tower) putShow(host, tv.slot, kind, { ...tv.tower, response: Number(getVar(state, "VAR_0x8004")) || 0, words }, true);
+      if (tv.tower) putShow(host, tv.slot, kind, { ...tv.tower, fights: towerStreak(state, tv.tower.openLevel), response: Number(getVar(state, "VAR_0x8004")) || 0, words }, true);
       return;
   }
 }
 
 /** O que a Battle Tower guarda para o repórter (towerInterview), quando o desafio acaba. */
-export type TowerInterview = Pick<ShowOf<"BRAVO_TRAINER_BATTLE_TOWER_PROFILE">, "species" | "opponent" | "defeatedSpecies" | "fights" | "won" | "openLevel">;
+export type TowerInterview = Pick<ShowOf<"BRAVO_TRAINER_BATTLE_TOWER_PROFILE">, "species" | "opponent" | "defeatedSpecies" | "won" | "openLevel">;
 
 export function noteTowerInterview(host: Pick<ScriptHost, "state">, interview: TowerInterview): void {
   tvOf(host.state).tower = interview;
