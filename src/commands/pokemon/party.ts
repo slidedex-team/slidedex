@@ -230,7 +230,7 @@ const USAGE: Record<Exclude<PartyAction, "pc">, [string, string]> = {
 };
 
 /** A posição na equipe digitada (1 a 6) como índice, "usage" se não é uma posição, ou o aviso se ela está vazia. */
-function partySlot(container: Container, raw: string | undefined, party: OwnedPokemon[]): number | string {
+export function partySlot(container: Container, raw: string | undefined, party: OwnedPokemon[]): number | string {
   const size = party.length;
   if (!raw) return "usage";
   // pelo nome também (.equipe info charizard): o apelido ou a espécie de quem está na equipe

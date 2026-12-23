@@ -14,6 +14,7 @@ import play, { playButton } from "./game/play.js";
 import journey from "./game/journey.js";
 import pokedex, { pokedexButton } from "./pokemon/pokedex.js";
 import party, { heldItemButton, partyActionButton, partyButton, summaryButton } from "./pokemon/party.js";
+import exportPokemon, { exportButton } from "./pokemon/export.js";
 import { bagSelectMenu, evolutionReplayButton, evolveButton, learnButton, learnOpenButton, useButton, useCancelButton, useCursorButton, useSelectMenu } from "./bag/use.js";
 import profile, { trainerCardButton } from "./trainer/profile.js";
 import register from "./trainer/register.js";
@@ -60,7 +61,7 @@ function ownerSections(): CommandSection[] {
 export function buildCommandSections(): CommandSection[] {
   const sections: CommandSection[] = [
     { title: "Jogo", emoji: "🎮", summary: "Jogar, acompanhar a viagem e voltar para a batalha.", commands: [play, journey, battle] },
-    { title: "Pokémon e mochila", emoji: "🐾", summary: "A sua equipe, os efeitos valendo (Repel, veneno, ovos), a Pokédex e os itens.", commands: [party, status, pokedex, bag] },
+    { title: "Pokémon e mochila", emoji: "🐾", summary: "A sua equipe, os efeitos valendo (Repel, veneno, ovos), a Pokédex, os itens e o arquivo .pk3 dos seus Pokémon.", commands: [party, status, pokedex, bag, exportPokemon] },
     { title: "Treinador", emoji: "🧢", summary: "O cartão, o que fazer agora, as missões e as conquistas, em abas na mesma mensagem. E o cadastro e o relógio.", commands: [register, guide, profile, clock, missions, achievements] },
   ];
   sections.push({ title: "Servidor", emoji: "🏆", summary: "O ranking, a temporada, o torneio, os eventos e a conversa, em abas na mesma mensagem. E o site, o Prof. Oak e esta ajuda.", commands: [ranking, season, tournament, events, chat, site, oak, createHelpCommand(() => sections, ownerSections)] });
@@ -73,5 +74,5 @@ export function buildCommands(): Command[] {
 }
 
 export function buildButtons(): ButtonHandler[] {
-  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, partyActionButton, heldItemButton, pokedexButton, bagButton, bagCloseButton, bagGiveButton, bagPickSelect, bagItemSelect, bagUseButton, bagTossButton, playButton, battleButton, battleItemSelect, bagSelectMenu, useButton, useCursorButton, useCancelButton, useSelectMenu, learnButton, learnOpenButton, evolveButton, evolutionReplayButton, tradeButton, teachyTvButton, fameCheckerButton, townMapButton, mailButton, rankingButton, multiBattleButton, challengeButton, minigameButton, unionChatButton, chatWildButton, achievementsButton, hubButton, infoButton, helpButton, eventButton, mysteryGiftButton, createHelpButton(buildCommandSections, ownerSections)];
+  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, partyActionButton, heldItemButton, exportButton, pokedexButton, bagButton, bagCloseButton, bagGiveButton, bagPickSelect, bagItemSelect, bagUseButton, bagTossButton, playButton, battleButton, battleItemSelect, bagSelectMenu, useButton, useCursorButton, useCancelButton, useSelectMenu, learnButton, learnOpenButton, evolveButton, evolutionReplayButton, tradeButton, teachyTvButton, fameCheckerButton, townMapButton, mailButton, rankingButton, multiBattleButton, challengeButton, minigameButton, unionChatButton, chatWildButton, achievementsButton, hubButton, infoButton, helpButton, eventButton, mysteryGiftButton, createHelpButton(buildCommandSections, ownerSections)];
 }

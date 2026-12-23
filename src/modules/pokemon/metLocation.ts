@@ -61,6 +61,21 @@ export function summaryMetPlace(value: string): string | null {
   return section && section.value >= start && section.name ? section.name : null;
 }
 
+/** O byte do metLocation no jogo (region_map_sections.h): a MAPSEC, ou um dos METLOC_* para o que não é um lugar. */
+const METLOC_SPECIAL_EGG = 0xfd;
+const METLOC_IN_GAME_TRADE = 0xfe;
+const METLOC_FATEFUL_ENCOUNTER = 0xff;
+
+/**
+ * O lugar de encontro em número, para o .pk3. O ovo da Day-Care nasce na de Four Island, a única de Kanto e Sevii que dá
+ * ovo; o encontro do chat, que não tem lugar no jogo, sai como encontro do destino.
+ */
+export function metLocationNumber(value: string): number {
+  if (value === IN_GAME_TRADE) return METLOC_IN_GAME_TRADE;
+  if (value === "Ovo especial") return METLOC_SPECIAL_EGG;
+  return sectionOf(value === "Day-Care" ? "MAPSEC_FOUR_ISLAND" : metLocationOf(value))?.value ?? METLOC_FATEFUL_ENCOUNTER;
+}
+
 /** "PALLET TOWN" -> "Pallet Town", "POKéMON TOWER" -> "Pokémon Tower", "S.S. ANNE" -> "S.S. Anne". */
 function properCase(name: string): string {
   return name
