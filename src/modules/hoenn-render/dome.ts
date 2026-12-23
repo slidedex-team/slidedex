@@ -15,6 +15,7 @@ export interface DomeTree {
 export interface DomeSide {
   name: string;
   /** O arquivo da foto em assets/battle/emerald/trainers/front. */
+  /** O nome do desenho; o de quem joga vem com o visual ("leaf@código"). */
   pic: string;
   species: number[];
 }
@@ -89,7 +90,7 @@ function flipped(source: RgbaImage, vertical: boolean): RgbaImage {
 }
 
 async function picture(target: RgbaImage, kit: EmeraldKit, pic: string, x: number, y: number, out?: Rgb): Promise<void> {
-  const image = cropImage(await kit.battle.image("assets/battle/emerald/trainers/front/" + pic + ".png"), 0, 0, PICTURE, PICTURE);
+  const image = cropImage(await kit.battle.image("assets/battle/emerald/trainers/front/" + pic.replace(/@|$/, ".png$&")), 0, 0, PICTURE, PICTURE);
   blit(target, out ? silhouette(image, out) : image, x - PICTURE / 2, y - PICTURE / 2);
 }
 

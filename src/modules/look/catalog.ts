@@ -274,6 +274,15 @@ export function lookCode(female: boolean, saved: unknown): string | undefined {
   return look && !isDefaultLook(look) ? encodeLook(look) : undefined;
 }
 
+/** De quem é o personagem nas fotos e nas batalhas, nas duas regiões. */
+export const heroOf = (female: boolean): "leaf" | "red" => (female ? "leaf" : "red");
+
+/** O personagem de quem joga, para os desenhos do mapa. */
+export function playerArt(host: { female: boolean; state: { look?: unknown } }): { female: boolean; look?: string } {
+  const look = lookCode(host.female, host.state.look);
+  return { female: host.female, ...(look ? { look } : {}) };
+}
+
 /** "@código" para pedir a foto de frente ou o boneco do mapa com o visual ("leaf.png@código", "red.png@código"), ou "" no visual do jogo. */
 export const lookSuffix = (female: boolean, saved: unknown) => {
   const code = lookCode(female, saved);

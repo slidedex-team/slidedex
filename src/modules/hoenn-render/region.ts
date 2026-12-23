@@ -1,5 +1,6 @@
 import { blit, cropImage, type RgbaImage } from "../battle-render/image.js";
 import type { MapsecType, RegionMapPlayer, RegionMapWorld } from "../region-map-render/index.js";
+import { loadDefaultBattleAssets } from "../battle-render/scene.js";
 import { hoennImage, hoennManifest } from "./kit.js";
 
 /**
@@ -157,9 +158,12 @@ export async function drawHoennMap(target: RgbaImage, offsetX = 0, offsetY = 0):
   blit(target, await hoennImage("region/map.png"), offsetX, offsetY, { sx: 0, sy: 0, width: 256, height: 256 });
 }
 
-/** CreateRegionMapPlayerIcon: o rosto do Brendan ou da May no meio da casa. */
+/** O rosto do Red ou da Leaf (o personagem é o mesmo nas duas regiões). */
+export const playerIcon = async (gender: "male" | "female"): Promise<RgbaImage> => (await loadDefaultBattleAssets()).image("assets/region-map/player-" + gender + ".png");
+
+/** CreateRegionMapPlayerIcon: o rosto de quem joga no meio da casa. */
 export async function drawHoennPlayer(target: RgbaImage, player: { x: number; y: number }, gender: "male" | "female", offsetY = 0): Promise<void> {
-  blit(target, await hoennImage("region/player-" + gender + ".png"), 8 * (player.x + MAP_LEFT) - 4, 8 * (player.y + MAP_TOP) - 4 + offsetY);
+  blit(target, await playerIcon(gender), 8 * (player.x + MAP_LEFT) - 4, 8 * (player.y + MAP_TOP) - 4 + offsetY);
 }
 
 /** CreateRegionMapCursor sem zoom: o quadro 0 do cursor de 16x16. */

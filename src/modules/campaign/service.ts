@@ -62,7 +62,7 @@ import { friendsOf, isWaldaUnlocked } from "./emerald/walda.js";
 import { chosenDecoration, decorText, type DecorPause } from "./emerald/decorating.js";
 import { DECOR_ACTIONS, decorCategories, decorDescription, decorItems, renderDecorating, renderDecorShop } from "./emerald/decorScreen.js";
 import { decorationOf } from "./emerald/secretBaseData.js";
-import { cameraFor, composeOverworld, onScreen, playerGraphics, renderOverworld, shortLabel, type MapLabel } from "./render.js";
+import { cameraFor, composeOverworld, onScreen, playerGraphics, renderOverworld, shortLabel, type MapLabel, sprite } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
 import { inLight, lightReach, enteredHallOfFame, formatText, giveEventTickets, hasFlag, type VisitingTrainer, moveId, profileOf, runSilently, SAFARI_FLAG, sceneObjects, setFlag, snapshot, type FieldParty, type ScriptHost } from "./script.js";
 import { closedText } from "../moderation/moderation.js";
@@ -73,7 +73,7 @@ import { pyramidPlace, withPyramid } from "./emerald/pyramid.js";
 import { withTrainerHill } from "./emerald/trainerHill.js";
 import { fieldActions, fieldMoveBadges, flyMapDestinations, useFieldAction } from "./field.js";
 import { needsForget, relearnableMoves, tutorCheck } from "./tutor.js";
-import { lookCode } from "../look/catalog.js";
+import { lookCode, lookSuffix, playerArt } from "../look/catalog.js";
 import { LIMITS as MINIGAME_LIMITS, TITLES as MINIGAME_TITLES } from "../minigames/info.js";
 import { TYPE_LABELS } from "../presentation/labels.js";
 import { isOutdoors, loadWorld, mapLabel, type WorldMap } from "./world.js";
@@ -750,6 +750,11 @@ export async function openSession(container: Container, userId: string, playerNa
   if (!trainer || trainer.clockOffset == null) return { error: "Você ainda não começou! Use `" + prefix + "cadastro`." };
   const row = await container.campaigns.get(userId);
   const state = row?.state ?? (regionOf(userId) === "hoenn" ? newHoennGame() : newGame());
+  // o personagem de Hoenn é o de Kanto, com o visual que a pessoa escolheu (siteLook muda os dois saves juntos)
+  if (!row && state.region) {
+    const look = (await inRegion("kanto", () => container.campaigns.get(userId)))?.state.look;
+    if (look) state.look = look;
+  }
   state.strVars ??= {};
   state.frames ??= [];
   upgradeState(state);
@@ -1206,9 +1211,7 @@ export async function otherPlayers(session: Session, scene: Omit<SceneFrame, "te
     if (taken) continue;
     const turned = row.userId === facing ? faceToward(player, scene.player) : player.facing;
     // o mesmo boneco que a tela dele mostra: OBJ_EVENT_GFX_RED/GREEN_NORMAL, _BIKE ou _SURF (com a prancha embaixo)
-    const { world } = session.host;
-    const code = world.region === "hoenn" ? undefined : lookCode(female, row.state.look);
-    const gfx = playerGraphics(world, female, avatar) + (code ? "@" + code : "");
+    const gfx = playerGraphics(female, avatar) + lookSuffix(female, row.state.look);
     found.objects.push({ id: PLAYER_OBJECT + row.userId, gfx, x, y, facing: turned });
     const name = await memberName(session.guild, row.userId);
     if (name) found.labels.push({ text: name, x, y, tall: true });
@@ -2435,7 +2438,9 @@ async function creditsScreen(session: Session, header: string): Promise<V2Payloa
   const { container, state, host } = session;
   const hoenn = async () => {
     const { caught } = await pokedexFlags(container, session.userId);
-    return renderEmeraldCredits({ female: host.female, caught: [...caught].sort((a, b) => a - b), starter: host.speciesDex(HOENN_STARTERS[Number(state.vars.VAR_STARTER_MON ?? 0)] ?? HOENN_STARTERS[0])! });
+    const bike = playerGraphics(host.female, "bike") + lookSuffix(host.female, state.look);
+    const rider = (await Promise.all(([1, 0, 2, 0] as const).map((step) => sprite(host.world, bike, "left", step)))).filter((picture) => picture !== undefined);
+    return renderEmeraldCredits({ female: host.female, rider, caught: [...caught].sort((a, b) => a - b), starter: host.speciesDex(HOENN_STARTERS[Number(state.vars.VAR_STARTER_MON ?? 0)] ?? HOENN_STARTERS[0])! });
   };
   const rendered = await (state.region ? hoenn() : renderCredits(host.world, host.female)).catch((error: unknown) => {
     container.logger?.warn("Falha ao desenhar os créditos", error);

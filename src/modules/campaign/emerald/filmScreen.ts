@@ -9,6 +9,7 @@ import { hoennManifest } from "../../hoenn-render/kit.js";
 import { row } from "../../ui/picker.js";
 import { resumeScript } from "../engine.js";
 import { composeOverworld, image, playerGraphics, sprite } from "../render.js";
+import { lookSuffix, playerArt } from "../../look/catalog.js";
 import { sceneObjects, snapshot, type ScriptHost } from "../script.js";
 import type { SceneFrame } from "../state.js";
 import { leavePorthole, tidalPosition, type FilmPause } from "./films.js";
@@ -37,7 +38,7 @@ type Player = Pick<ScriptHost, "world" | "state" | "female" | "localTime">;
 /** A foto do mapa com a sobra em volta para a câmera tremer. */
 function photo(host: Player, scene: Omit<SceneFrame, "text">, hidePlayer = false): Promise<RgbaImage> {
   const { x, y } = corner(scene.player);
-  return composeOverworld(host.world, scene, { originX: x - MARGIN, originY: y - MARGIN, viewW: WIDTH + 2 * MARGIN, viewH: HEIGHT + 2 * MARGIN }, { female: host.female, hidePlayer });
+  return composeOverworld(host.world, scene, { originX: x - MARGIN, originY: y - MARGIN, viewW: WIDTH + 2 * MARGIN, viewH: HEIGHT + 2 * MARGIN }, { ...playerArt(host), hidePlayer });
 }
 
 /** gSpecialVar_Result do DoOrbEffect: a orbe vermelha em 0 e 2, a azul em 1 e 3, e onde a luz nasce. */
@@ -58,7 +59,7 @@ export async function filmScene(host: Player, pause: FilmPause): Promise<FilmSce
     case "ceiling":
       return { film: "ceiling", room: await photo(host, scene), crumbles: await image("assets/hoenn/films/crumbles-" + (host.female ? "may" : "brendan") + ".png") };
     case "tower": {
-      const who = playerGraphics(world, host.female);
+      const who = playerGraphics(host.female) + lookSuffix(host.female, state.look);
       const [falling, turned] = [await sprite(world, who, "down"), await sprite(world, who, "up")];
       return { film: "tower", ground: await photo(host, scene, true), origin: corner(state.player), tower: await image("assets/hoenn/films/tower.png"), fossil: (await sprite(world, "OBJ_EVENT_GFX_FOSSIL", "down"))!, falling: falling!, turned: turned!, player: { x: state.player.x, y: state.player.y } };
     }

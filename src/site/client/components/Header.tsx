@@ -154,7 +154,7 @@ export function AccountMenu() {
               </span>
             </Link>
           ) : null}
-          {me.jogo && !me.jogo.regiao ? (
+          {me.jogo ? (
             <Link role="menuitem" to="/personagem" className={item}>
               <Icon name="shirt" />
               <span>

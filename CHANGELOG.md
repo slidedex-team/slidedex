@@ -3,7 +3,7 @@
 ## 23 de dezembro de 2026
 
 - **Hoenn (Pokémon Emerald), em teste fechado:** a região inteira, de Littleroot Town ao Hall da Fama e à Battle Frontier, com as telas do Emerald e os sistemas dela (Pokéblocks, Concursos, PokéNav, Secret Bases, TV, Trainer Hill e mais). O save de Hoenn é separado do de Kanto: `.regiao hoenn` e `.regiao kanto` trocam entre os dois. Por enquanto só entram o dono e os autorizados do bot.
-- **Começo de Hoenn igual ao de Kanto:** menino ou menina, o relógio e pronto, sem animação para esperar.
+- **O seu personagem de Kanto vai com você para Hoenn:** o mesmo menino ou menina, com o mesmo visual que você montou no site, no mapa, nas batalhas, no Cartão de Treinador, no Hall da Fama e no site. Não se cria outro personagem: o começo de Hoenn é só acertar o relógio, sem animação para esperar. Mudar o visual no site vale nas duas regiões.
 - **Trick House (Route 110) até o fim:** do segundo ao oitavo desafio, a porta dizia que tinha aberto e continuava fechada. Agora ela abre e a escada leva ao Trick Master.
 - **Mais acertos em Hoenn:** os pisos giratórios da Trainer Hill e das Secret Bases giram e devolvem você, como no Emerald; o mapa do PokéNav voltou a ter a lista de cidades; a sua casa em Littleroot aparece como "Sua casa"; e o PC do quarto mostra a opção Decoração na imagem.
 - **Site com as duas regiões:** quem joga em Hoenn vê o mapa de lá, e a Pokémon Box mostra os dois PCs e leva Pokémon de um save para o outro.

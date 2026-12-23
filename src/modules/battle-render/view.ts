@@ -87,7 +87,7 @@ export function battleSceneFromView(view: BattleView, options: BattleViewSceneOp
     foe: sceneMon(view.foe),
     wild: options.wild ?? true,
     foeCaught: options.foeCaught,
-    playerTrainer: options.playerTrainer ?? (safari ? (options.versionGroup === "firered-leafgreen" ? "red" : "brendan") : undefined),
+    playerTrainer: options.playerTrainer ?? (safari ? "red" : undefined),
     ...(safari ? { healthboxes: { player: false } } : {}),
     ...(options.foeTrainer !== undefined && { foeTrainer: options.foeTrainer }),
     ...(options.partyStatus !== undefined && { partyStatus: options.partyStatus }),

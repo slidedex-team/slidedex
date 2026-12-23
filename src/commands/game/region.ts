@@ -2,7 +2,7 @@ import { defineCommand } from "../../core/commands/types.js";
 import { regionOf } from "../../db/saves.js";
 import { REGIONS, type RegionId } from "../../domain/games.js";
 import { canPlay, switchRegion } from "../../modules/region/switch.js";
-import { genderStep } from "../../modules/registration/flow.js";
+import { registrationStep } from "../../modules/registration/flow.js";
 import { COLORS, errorNotice, notice } from "../../modules/ui/v2.js";
 
 const isRegion = (value: string): value is RegionId => Object.hasOwn(REGIONS, value);
@@ -27,7 +27,7 @@ export default defineCommand({
       return;
     }
     if (!result.started) {
-      await message.reply(await genderStep(container, userId, message.author.username, result.region));
+      await message.reply(await registrationStep(container, userId, message.author.username));
       return;
     }
     await message.reply(notice("🗺️ Agora você está em **" + REGIONS[result.region].label + "**. Use `" + prefix + "jogar` para continuar de onde parou.", COLORS.success));

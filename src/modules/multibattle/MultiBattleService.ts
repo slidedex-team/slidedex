@@ -20,7 +20,7 @@ import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type 
 import { recordLinkBattle } from "./records.js";
 import { incrementGameStat } from "../campaign/gameStats.js";
 import { renderTeamScene, teamScene } from "./scene.js";
-import { lookSuffix } from "../look/catalog.js";
+import { heroOf, lookSuffix } from "../look/catalog.js";
 
 export const LOBBY_IDLE_MS = 10 * 60_000;
 export const TEAM_BATTLE_IDLE_MS = 30 * 60_000;
@@ -410,12 +410,12 @@ export async function teamIntro(container: Container, battle: TeamBattleRow, vie
   const kanto = battle.versionGroup === "firered-leafgreen";
   const female = async (id: string | undefined) => !!id && (await container.trainers.find(id))?.gender === "female";
   const at = (position: BattlerId) => view.trainers.find((trainer) => trainer.positions.includes(position));
-  const back = async (position: BattlerId) => ((await female(at(position)?.id)) ? (kanto ? "leaf" : "may") : kanto ? "red" : "brendan");
+  const back = async (position: BattlerId) => heroOf(await female(at(position)?.id));
   // de frente, a foto vem com o visual escolhido no site ("leaf@código", "red@código"); de costas fica o desenho do jogo
   const front = async (position: BattlerId) => {
     const id = at(position)?.id;
     const girl = await female(id);
-    const look = kanto && id ? lookSuffix(girl, (await container.campaigns?.get(id).catch(() => undefined))?.state.look) : "";
+    const look = id ? lookSuffix(girl, (await container.campaigns?.get(id).catch(() => undefined))?.state.look) : "";
     return (await back(position)) + look;
   };
   const balls = (position: BattlerId): BallStatus[] => {

@@ -97,7 +97,7 @@ function Card({ p, now }: { p: Profile; now: number }) {
             ) : (
               <Tag icon="clock">{"Visto " + ago(p.atualizado, now)}</Tag>
             )}
-            {p.voce && !boot.config.regiao ? (
+            {p.voce ? (
               <ButtonLink href="/personagem" size="xs" icon="shirt">
                 Mudar visual
               </ButtonLink>

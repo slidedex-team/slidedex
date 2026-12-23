@@ -168,5 +168,5 @@ O Belial vem da ROM hack *Satanic Lavender Town*, de 7G06 (2012), e não existe 
 
 ## Cadastro e relógio
 
-- O `.cadastro` cria o treinador como no jogo: menino ou menina. Em Hoenn (`.regiao hoenn` pela primeira vez) os passos são os mesmos, com o Brendan e a May.
+- O `.cadastro` cria o treinador como no jogo: menino ou menina. Em Hoenn (`.regiao hoenn` pela primeira vez) o personagem é o de Kanto e só se acerta o relógio.
 - O relógio de parede do Emerald acerta a hora, que conta como o RTC do cartucho. Em Hoenn, o relógio do quarto abre na hora escolhida no cadastro e só pergunta se está certa.

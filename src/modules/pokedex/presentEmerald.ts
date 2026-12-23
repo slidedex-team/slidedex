@@ -1,4 +1,5 @@
 import { ActionRowBuilder, ButtonStyle, ContainerBuilder, type MessageActionRowComponentBuilder } from "discord.js";
+import { heroOf, lookSuffix } from "../look/catalog.js";
 import type { Container } from "../../core/container.js";
 import { SPECIES_UNOWN } from "../../domain/pokemon/types.js";
 import type { CampaignState } from "../campaign/state.js";
@@ -173,7 +174,7 @@ export async function emeraldDexCard(container: Container, userId: string, owner
     const gender = trainer?.gender === "female" ? "female" : "male";
     if (view.screen === "area") screen = { ...skin, ...areaOf(container, campaign?.state, gender, dex) };
     else if (view.screen === "cry") screen = { ...skin, mode: "cry", mon: mon(dex, filter) };
-    else if (view.screen === "size" && caught) screen = { ...skin, mode: "size", mon: mon(dex, filter), player: { name: ownerName.toLocaleUpperCase("pt-BR"), pic: "assets/battle/emerald/trainers/front/" + (gender === "female" ? "may" : "brendan") + ".png" } };
+    else if (view.screen === "size" && caught) screen = { ...skin, mode: "size", mon: mon(dex, filter), player: { name: ownerName.toLocaleUpperCase("pt-BR"), pic: "assets/battle/emerald/trainers/front/" + heroOf(gender === "female") + ".png" + lookSuffix(gender === "female", campaign?.state.look) } };
     else screen = { ...skin, mode: "entry", mon: { ...mon(dex, filter), category: dexCategory(info ? container.text.genus(info) : "", caught), height: formatHeight(info?.heightDm, caught), weight: formatWeight(info?.weightHg, caught), ...(info && caught ? { flavor: container.text.speciesFlavor(info, "hoenn") ?? "" } : {}) } };
 
     if (view.screen === "entry") {

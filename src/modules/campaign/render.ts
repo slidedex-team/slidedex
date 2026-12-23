@@ -103,15 +103,21 @@ function frameFor(facing: Facing, frames: number, step: 0 | 1 | 2 = 0, running =
 /** sAnimTable_Fishing com a vara já na água (o último quadro de cada lado): 0-3 de lado, 4-7 de costas, 8-11 de frente. */
 const fishingFrame = (facing: Facing) => ({ index: facing === "up" ? 7 : facing === "down" ? 11 : 3, flip: facing === "right" });
 
-/** O gráfico do Brendan e da May de cada jeito de andar (sAnim_FieldMove para no quadro 4, com a Poké Ball erguida). */
-const HOENN_AVATARS = { surf: "SURFING", bike: "MACH_BIKE", "acro-bike": "ACRO_BIKE", dive: "UNDERWATER", fishing: "FISHING", "field-move": "FIELD_MOVE", watering: "WATERING" } as const;
+/** O boneco do jogador: o Red ou a Leaf, os mesmos nas duas regiões. Sem desenho próprio (pescando, regando), ele fica de pé. */
+export function playerGraphics(female: boolean, avatar?: SceneFrame["avatar"]): string {
+  const pose = avatar === "surf" || avatar === "dive" ? "_SURF" : avatar === "bike" || avatar === "acro-bike" ? "_BIKE" : "_NORMAL";
+  return "OBJ_EVENT_GFX_" + (female ? "GREEN" : "RED") + pose;
+}
 
-/** O boneco do jogador na região do mundo: Red e Leaf em Kanto, Brendan e May em Hoenn. */
-export function playerGraphics(world: Pick<World, "region" | "graphics">, female: boolean, avatar?: SceneFrame["avatar"]): string {
-  if (world.region === "hoenn") return "OBJ_EVENT_GFX_" + (female ? "MAY_" : "BRENDAN_") + (avatar ? HOENN_AVATARS[avatar] : "NORMAL");
-  const who = "OBJ_EVENT_GFX_" + (female ? "GREEN" : "RED");
-  const gfx = who + (avatar === "surf" ? "_SURF" : avatar === "bike" ? "_BIKE" : "_NORMAL");
-  return world.graphics[gfx] ? gfx : who + "_NORMAL";
+/** Debaixo d'água, quem mergulha e o Pokémon que o leva ficam na cor do fundo do mar, como no Emerald. */
+export function sunk(picture: RgbaImage): RgbaImage {
+  const data = Uint8Array.from(picture.data);
+  for (let i = 0; i < data.length; i += 4) {
+    data[i] = data[i]! * 0.62;
+    data[i + 1] = data[i + 1]! * 0.72;
+    data[i + 2] = data[i + 2]! * 0.95;
+  }
+  return { ...picture, data };
 }
 
 /** O sprite virado para o lado (parado, ou num dos dois passos da caminhada). "OBJ_EVENT_GFX_GREEN_NORMAL@código": a Leaf com o visual. */
@@ -484,7 +490,7 @@ export async function composeOverworld(world: World, scene: Omit<SceneFrame, "te
   const hoenn = world.region === "hoenn";
   const actors = [
     ...scene.objects.map((object) => ({ gfx: object.gfx, x: object.x, y: object.y, facing: object.facing, player: false, elevation: object.elevation ?? map.objects.find((entry) => entry.id === object.id)?.elevation })),
-    ...(options.hidePlayer || scene.playerHidden ? [] : [{ gfx: playerGraphics(world, options.female, scene.avatar) + (options.look && !hoenn ? "@" + options.look : ""), x: scene.player.x, y: scene.player.y, facing: scene.player.facing, player: true, elevation: scene.player.elevation }]),
+    ...(options.hidePlayer || scene.playerHidden ? [] : [{ gfx: playerGraphics(options.female, scene.avatar) + (options.look ? "@" + options.look : ""), x: scene.player.x, y: scene.player.y, facing: scene.player.facing, player: true, elevation: scene.player.elevation }]),
   ].sort((a, b) => a.y - b.y);
   // o que cobre os pés de quem está parado no bloco: o mato, e em Hoenn também o mato altíssimo, o baixo e a fonte termal
   const covers = new Map<number, RgbaImage>();
@@ -497,12 +503,13 @@ export async function composeOverworld(world: World, scene: Omit<SceneFrame, "te
   }
   const drawActor = async (actor: (typeof actors)[number]) => {
     // outro jogador (service.ts otherPlayers): o boneco do jogador dele, de Bicycle ou surfando como na tela dele (com "@código", o visual da Leaf dele)
-    const rider = /^OBJ_EVENT_GFX_(RED|GREEN|BRENDAN|MAY)_(BIKE|SURF)(?:ING)?(@.*)?$/.exec(actor.gfx);
+    const rider = /^OBJ_EVENT_GFX_(RED|GREEN)_(BIKE|SURF)(@.*)?$/.exec(actor.gfx);
     // surfando: a prancha azul embaixo (sSurfBlobAnim: 0 de frente, 2 de costas, 4 de lado) e o jogador sentado nela
     const surfing = rider?.[2] === "SURF";
+    const wet = (picture: RgbaImage) => (surfing && map.type === "MAP_TYPE_UNDERWATER" ? sunk(picture) : picture);
     if (surfing) {
       const blob = await surfBlob(world, rider![1]!, actor.facing);
-      if (blob) blit(canvas, blob, actor.x * 16 + 8 - blob.width / 2 - originX, actor.y * 16 + 16 - blob.height + 4 - originY);
+      if (blob) blit(canvas, wet(blob), actor.x * 16 + 8 - blob.width / 2 - originX, actor.y * 16 + 16 - blob.height + 4 - originY);
     }
     const picture = await sprite(world, actor.gfx, actor.facing);
     if (!picture) return;
@@ -511,7 +518,7 @@ export async function composeOverworld(world: World, scene: Omit<SceneFrame, "te
     // o velhinho deitado ocupa dois blocos a partir do dele; a Bicycle (32 px) fica centrada no bloco, como tudo em Hoenn
     const x = actor.x * 16 + (picture.width > 16 && !actor.player && !rider && !hoenn ? 0 : 8 - picture.width / 2) - originX + (!rod ? 0 : actor.facing === "left" ? -8 : actor.facing === "right" ? 8 : 0);
     const y = actor.y * 16 + 16 - picture.height - originY - (surfing ? 4 : 0) + (rod && actor.facing === "down" ? 8 : 0);
-    blit(canvas, picture, x, y);
+    blit(canvas, wet(picture), x, y);
     // no mato alto, a folhagem (FLDEFF_TALL_GRASS parado: o quadro 0) cobre as pernas
     const cell = liveCell(map, scene.tiles, actor.x, actor.y);
     const cover = cell === undefined || surfing ? undefined : covers.get(cellBehavior(cell));

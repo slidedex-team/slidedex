@@ -2,6 +2,8 @@ import { bannedText } from "../moderation/moderation.js";
 import type { Client } from "discord.js";
 import type { Container } from "../../core/container.js";
 import { cryptoRng } from "../../domain/pokemon/rng.js";
+import { inRegion } from "../../db/saves.js";
+import { REGIONS, type RegionId } from "../../domain/games.js";
 import { monMention } from "../pokemon/monEmoji.js";
 import { COLORS } from "../ui/v2.js";
 import { arrive, gfxLabel, settle } from "./engine.js";
@@ -620,13 +622,18 @@ async function siteLook(container: Container, request: SiteRequest): Promise<{ e
   const leaf = female ? decodeLook(request.item) : undefined;
   const red = female ? undefined : decodeRedLook(request.item);
   if (!leaf && !red) return { erro: female ? "Visual inválido." : "Esse visual é da Leaf: quem joga com o Red monta o visual dele." };
+  const original = leaf ? isDefaultLook(leaf) : isDefaultRedLook(red!);
   return withCampaignLock(request.userId, async () => {
-    const row = await container.campaigns.get(request.userId);
-    if (!row) return { erro: "Você ainda não começou o jogo. Use " + container.config.discord.prefix + "jogar no Discord." };
-    const original = leaf ? isDefaultLook(leaf) : isDefaultRedLook(red!);
-    if (original) delete row.state.look;
-    else row.state.look = leaf ?? red!;
-    await container.campaigns.save(request.userId, row.state);
+    if (!(await container.campaigns.get(request.userId))) return { erro: "Você ainda não começou o jogo. Use " + container.config.discord.prefix + "jogar no Discord." };
+    // o personagem é um só: o visual vale nos saves das duas regiões
+    for (const region of Object.keys(REGIONS) as RegionId[])
+      await inRegion(region, async () => {
+        const row = await container.campaigns.get(request.userId);
+        if (!row) return;
+        if (original) delete row.state.look;
+        else row.state.look = leaf ?? red!;
+        await container.campaigns.save(request.userId, row.state);
+      });
     if (original) return { aviso: female ? "Visual da Leaf de volta ao padrão." : "Visual do Red de volta ao do jogo." };
     return { aviso: female ? "Visual salvo: a sua foto de treinadora já aparece assim no cartão, nas batalhas e no site." : "Visual salvo: a sua foto de treinador já aparece assim no cartão, nas batalhas e no site." };
   });

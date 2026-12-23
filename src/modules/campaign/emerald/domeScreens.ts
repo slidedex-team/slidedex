@@ -2,6 +2,7 @@ import { ButtonStyle } from "discord.js";
 import { battleStyleOf, DOME_FINAL, domeMatch, domeName, matchOf, ROUND_MATCHES, speciesIn, statsTextOf, TRAINER_PLAYER, TREE_ORDER, TREE_ROW, tuckerMons, type DomeState } from "./dome.js";
 import { renderDomeScreen, type DomeArrows, type DomeMatchCard, type DomeSide, type DomeTrainerCard, type DomeTree } from "../../hoenn-render/dome.js";
 import { trainerCatalog } from "../../battle/npcBattle.js";
+import { heroOf, lookSuffix } from "../../look/catalog.js";
 import type { TrainerData } from "../../../domain/trainers/types.js";
 import { row, selectMenu } from "../../ui/picker.js";
 import { resumeScript } from "../engine.js";
@@ -50,7 +51,7 @@ function partyOf(session: Session, dome: DomeState, id: number): { moves: string
 function sideOf(session: Session, dome: DomeState, id: number): DomeSide {
   const { trainers, classes } = frontierData();
   const trainer = dome.trainers[id]!.id;
-  const pic = trainer === TRAINER_PLAYER ? (session.host.female ? "may" : "brendan") : trainer === TRAINER_FRONTIER_BRAIN ? "dome-ace-tucker" : classes[trainers[trainer]!.facilityClass]!.pic!;
+  const pic = trainer === TRAINER_PLAYER ? heroOf(session.host.female) + lookSuffix(session.host.female, session.state.look) : trainer === TRAINER_FRONTIER_BRAIN ? "dome-ace-tucker" : classes[trainers[trainer]!.facilityClass]!.pic!;
   return { name: domeName(session.host, dome, id).toUpperCase(), pic, species: speciesIn(dome, id) };
 }
 

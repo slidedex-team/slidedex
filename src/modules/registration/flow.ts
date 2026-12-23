@@ -13,7 +13,7 @@ import type { Container } from "../../core/container.js";
 import { customId, defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import { advanceClock, clockOffsetFor, formatClock, gameTime, parseClock, START_CLOCK, type ClockTime } from "../../domain/clock.js";
 import { inRegion, regionOf } from "../../db/saves.js";
-import { REGIONS, type RegionId } from "../../domain/games.js";
+import { REGIONS } from "../../domain/games.js";
 import { battleRenderVersionGroup } from "../battle-render/index.js";
 import { renderWallClock, type ClockMode } from "../clock-render/index.js";
 import { cryptoRng } from "../../domain/pokemon/rng.js";
@@ -49,9 +49,23 @@ export function trainerGender(value: string | null | undefined): TrainerGender {
 const minuteOf = (time: ClockTime) => time.hours * 60 + time.minutes;
 const timeOf = (value: string | undefined): ClockTime => advanceClock({ hours: 0, minutes: 0 }, Number(value) || 0);
 
-/** Passo 1: igual ao Prof. Oak/Birch, "você é menino ou menina?". */
-export async function genderStep(container: Container, userId: string, name: string, region: RegionId): Promise<V2Payload> {
-  const versionGroup = battleRenderVersionGroup(REGIONS[region].spritePriority[0]);
+/** O personagem é um só: em Hoenn vale o que a pessoa criou em Kanto. */
+const kantoTrainer = (container: Container, userId: string) => inRegion("kanto", () => container.trainers.find(userId));
+
+/** O cadastro no save que vale agora: em Kanto, menino ou menina e depois o relógio; nas outras regiões, só o relógio. */
+export async function registrationStep(container: Container, userId: string, name: string): Promise<V2Payload> {
+  if (regionOf(userId) === "kanto") return genderStep(container, userId, name);
+  const hero = await kantoTrainer(container, userId);
+  if (hero?.clockOffset == null) return errorCard(needsKanto(container.config.discord.prefix));
+  return clockCard(container, userId, "reg", trainerGender(hero.gender), gameTime(hero.clockOffset), "adjust");
+}
+
+/** Quem ainda não criou o personagem em Kanto não começa em outra região. */
+export const needsKanto = (prefix: string): string => "O seu personagem é o mesmo em todas as regiões. Crie o seu em Kanto primeiro: `" + prefix + "regiao kanto` e depois `" + prefix + "cadastro`.";
+
+/** Passo 1: igual ao Prof. Oak, "você é menino ou menina?". */
+async function genderStep(container: Container, userId: string, name: string): Promise<V2Payload> {
+  const versionGroup = battleRenderVersionGroup(REGIONS.kanto.spritePriority[0]);
   const png = await renderGenderChoice(versionGroup, "Agora me diga: você é\nmenino ou menina?").catch((error: unknown) => {
     container.logger?.warn("Falha ao desenhar o cadastro", error);
     return undefined;
@@ -82,10 +96,10 @@ async function clockImage(container: Container, time: ClockTime, gender: Trainer
 export async function clockCard(container: Container, userId: string, purpose: ClockPurpose, gender: TrainerGender, time: ClockTime, phase: ClockPhase): Promise<V2Payload> {
   const id = (action: string) => customId("clk", userId, purpose, gender, minuteOf(time), action);
   const image = await clockImage(container, time, gender, "start");
-  const title = purpose === "reg" ? "## Cadastro de treinador" : "## Relógio";
+  const title = regionOf(userId) !== "kanto" ? "## Começo em " + REGIONS[regionOf(userId)].label : purpose === "reg" ? "## Cadastro de treinador" : "## Relógio";
   const body =
     phase === "adjust"
-      ? `Acerte o relógio para a hora de agora: **${formatClock(time)}**\n-# Ajuste com os botões de hora e minuto, ou digite a hora.`
+      ? (regionOf(userId) !== "kanto" ? "O seu personagem é o mesmo de Kanto, com o mesmo visual. Só falta o relógio.\n" : "") + `Acerte o relógio para a hora de agora: **${formatClock(time)}**\n-# Ajuste com os botões de hora e minuto, ou digite a hora.`
       : `**${formatClock(time)}**: essa é a hora certa?`;
   const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(title, body));
   if (image) card.addMediaGalleryComponents(gallery({ url: image.url, description: formatClock(time) }));
@@ -118,13 +132,6 @@ export function adjustClockRow(userId: string, gender: TrainerGender, offset: nu
   );
 }
 
-/** Em Hoenn os ponteiros já começam na hora do save de Kanto. */
-async function firstClock(container: Container, userId: string): Promise<ClockTime> {
-  if (regionOf(userId) !== "hoenn") return START_CLOCK;
-  const known = (await inRegion("kanto", () => container.trainers.find(userId)))?.clockOffset;
-  return known == null ? START_CLOCK : gameTime(known);
-}
-
 export const registerGenderButton = defineButton({
   prefix: "reg",
   async execute(interaction, [userId, genderText], container) {
@@ -136,11 +143,12 @@ export const registerGenderButton = defineButton({
       return;
     }
     await interaction.deferUpdate();
-    await interaction.editReply({ ...(await clockCard(container, userId!, "reg", gender, await firstClock(container, userId!), "adjust")), attachments: [] });
+    const kanto = regionOf(userId!) === "kanto";
+    await interaction.editReply({ ...(kanto ? await clockCard(container, userId!, "reg", gender, START_CLOCK, "adjust") : await registrationStep(container, userId!, interaction.user.username)), attachments: [] });
   },
 });
 
-async function finishClock(interaction: ComponentInteraction, container: Container, userId: string, purpose: ClockPurpose, gender: TrainerGender, time: ClockTime): Promise<void> {
+async function finishClock(interaction: ComponentInteraction, container: Container, userId: string, purpose: ClockPurpose, picked: TrainerGender, time: ClockTime): Promise<void> {
   const clockOffset = clockOffsetFor(time);
   const hoenn = regionOf(userId) === "hoenn";
   const trainer = await container.trainers.find(userId);
@@ -148,6 +156,12 @@ async function finishClock(interaction: ComponentInteraction, container: Contain
     await interaction.update({ ...errorCard("O relógio só pode ser acertado uma vez, no cadastro."), attachments: [] });
     return;
   }
+  const hero = hoenn ? await kantoTrainer(container, userId) : undefined;
+  if (hoenn && hero?.clockOffset == null) {
+    await interaction.update({ ...errorCard(needsKanto(container.config.discord.prefix)), attachments: [] });
+    return;
+  }
+  const gender = hero ? trainerGender(hero.gender) : picked;
   if (trainer) await container.trainers.setProfile(userId, { gender, clockOffset });
   else {
     await container.game.register(userId, { trainerId: cryptoRng.next32() & 0xffff, secretId: cryptoRng.next32() & 0xffff }, { gender, clockOffset });
@@ -156,7 +170,9 @@ async function finishClock(interaction: ComponentInteraction, container: Contain
   const prefix = container.config.discord.prefix;
   await interaction.update({
     ...noticeCard(
-      `Cadastro completo! **${interaction.user.username}** · ${GENDER_LABELS[gender]} · relógio em **${formatClock(time)}**.\nUse \`${prefix}jogar\` para começar: ${hoenn ? "você está no caminhão da mudança, a caminho de Littleroot Town" : "você acorda no seu quarto em Pallet Town"}.`,
+      hoenn
+        ? "**" + interaction.user.username + "** chegou a Hoenn! O seu personagem é o mesmo de Kanto, com o mesmo visual · relógio em **" + formatClock(time) + "**.\nUse `" + prefix + "jogar` para começar: você está no caminhão da mudança, a caminho de Littleroot Town."
+        : `Cadastro completo! **${interaction.user.username}** · ${GENDER_LABELS[gender]} · relógio em **${formatClock(time)}**.\nUse \`${prefix}jogar\` para começar: você acorda no seu quarto em Pallet Town.`,
       COLORS.success,
     ),
     attachments: [],

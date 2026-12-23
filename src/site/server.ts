@@ -153,7 +153,7 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
     if (request.pathname === "/api/eu/visual") return "kanto";
     if (parts[0] === "img" && parts[1] === "viagem") return ctx.regionOf(parts[2]?.replace(/\.png$/, ""));
     // o mapa é o de quem vê; as outras imagens têm o mesmo endereço para todo mundo, e só as de Hoenn saem do mundo de lá
-    if (parts[0] === "img" && parts[1] !== "mapa" && !/^(hoenn$|brendan-|may-)/.test(parts[2] ?? "")) return "kanto";
+    if (parts[0] === "img" && parts[1] !== "mapa" && parts[2] !== "hoenn") return "kanto";
     return ctx.regionOf(ctx.user(request)?.id);
   };
 

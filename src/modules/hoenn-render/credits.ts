@@ -1,5 +1,5 @@
 import { encodeGifFrames } from "../battle-anim/gif.js";
-import { blit, cloneImage, createImage, cropImage, fillRect, type Rgb, type RgbaImage } from "../battle-render/image.js";
+import { blit, cloneImage, createImage, cropImage, fillRect, upscale, type Rgb, type RgbaImage } from "../battle-render/image.js";
 import { loadDefaultSprites } from "../battle-render/scene.js";
 import { emeraldKit, frameOf, hoennImage, hoennManifest, centerX, print, sine } from "./kit.js";
 import { drawAffineSprite, frontPictures } from "./monAnim.js";
@@ -12,6 +12,8 @@ import { BLACK5, blendImage, PaletteFade, type Rgb5 } from "./palette.js";
  */
 export interface EmeraldCredits {
   female: boolean;
+  /** Quem joga na bicicleta, de lado, nos quatro passos da pedalada (o boneco do mapa, com o visual escolhido no site). */
+  rider: RgbaImage[];
   /** Os capturados, pelo número nacional (DeterminePokemonToShow). */
   caught: number[];
   /** O inicial, sempre o último a aparecer. */
@@ -197,8 +199,10 @@ export async function playEmeraldCredits(credits: EmeraldCredits, emit: (image: 
   let seed = (credits.seed ?? 1) >>> 0;
   const random = () => ((seed = (Math.imul(seed, 1103515245) + 24691) >>> 0) >>> 16);
 
-  const who = credits.female ? (["may", "brendan"] as const) : (["brendan", "may"] as const);
-  const [playerSheet, playerBike, rivalSheet, rivalBike, field, theEnd] = await Promise.all([art(who[0]), art(who[0] + "-bicycle"), art(who[1]), art(who[1] + "-bicycle"), art("mons"), art("the-end")]);
+  const rivalName = credits.female ? "brendan" : "may";
+  const [rivalSheet, rivalBike, field, theEnd] = await Promise.all([art(rivalName), art(rivalName + "-bicycle"), art("mons"), art("the-end")]);
+  // o boneco do mapa tem a metade do tamanho dos ciclistas dos créditos
+  const riders = credits.rider.map((picture) => upscale(picture, 2));
   const scenery = new Map<string, { far: RgbaImage[]; near: RgbaImage[]; grass: RgbaImage; passing: RgbaImage[] }>();
   for (const { art: name, passing } of Object.values(SCENES)) {
     if (scenery.has(name)) continue;
@@ -481,9 +485,9 @@ export async function playEmeraldCredits(credits: EmeraldCredits, emit: (image: 
     wrap(target, grass, hofs.grass >> 16, sway);
     const wheel = (bicycle >> 3) & 3;
     blit(target, frameOf(rivalBike!, wheel, 64, 32), rival.x - 32, 46 + 8 + rival.y2 - 16);
-    blit(target, frameOf(playerBike!, wheel, 64, 32), player.x - 32, 46 + 8 - 16);
     blit(target, frameOf(rivalSheet!, rival.picture, 64), rival.x - 32, 46 + rival.y2 - 32);
-    blit(target, frameOf(playerSheet!, player.picture, 64), player.x - 32, 46 - 32);
+    const rider = riders[player.picture & 3]!;
+    blit(target, rider, player.x - rider.width / 2, 70 - rider.height);
     return target;
   };
 

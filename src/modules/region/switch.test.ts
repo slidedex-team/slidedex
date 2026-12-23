@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import region from "../../commands/game/region.js";
+import register from "../../commands/trainer/register.js";
 import type { Container } from "../../core/container.js";
 import { openDatabase } from "../../db/client.js";
 import { BagRepository } from "../../db/repositories/BagRepository.js";
@@ -57,22 +58,25 @@ test("região: enquanto Hoenn está fechado só o dono do bot troca, e para os o
   assert.match(await run(OWNER), /jogando em \*\*Kanto\*\*/);
 });
 
-test("região: entrar em Hoenn pede menino ou menina e o relógio, como em Kanto, cria um treinador novo e não encosta no de Kanto", async () => {
+test("região: entrar em Hoenn só pede o relógio: o personagem é o de Kanto, o treinador é novo e o de Kanto não muda", async () => {
   const { container, trainers, run } = await setup();
   await trainers.setMoney(OWNER, 77);
+  const before = gameTime(90);
   const first = await run(OWNER, "hoenn");
-  assert.match(first, /menino ou menina/i);
-  assert.match(first, /cadastro\.png/, "a tela é parada");
+  const now = gameTime(90);
+  assert.doesNotMatch(first, /menino|menina/i, "ninguém cria outro personagem");
+  assert.match(first, /mesmo de Kanto/);
+  assert.match(first, /Acerte o relógio/);
+  assert.ok(first.includes(formatClock(before)) || first.includes(formatClock(now)), "os ponteiros começam na hora do save de Kanto");
   assert.equal(gameOf(OWNER), "emerald");
   const updates: string[] = [];
   const show = async (payload: Sent) => void updates.push(textOf(payload));
   const click = { user: { id: OWNER, username: "ash" }, deferUpdate: async () => undefined, editReply: show, update: show };
-  const before = gameTime(90);
+  // a tela antiga, com os botões de menino e menina, ainda pode estar numa conversa: o personagem continua o de Kanto
   await registerGenderButton.execute(click as never, [OWNER, "female"], container);
   assert.match(updates[0]!, /Acerte o relógio/);
+  assert.match(updates[0]!, /:male:/);
   assert.equal(await trainers.find(OWNER), undefined, "só começa depois do relógio");
-  const now = gameTime(90);
-  assert.ok(updates[0]!.includes(formatClock(before)) || updates[0]!.includes(formatClock(now)), "os ponteiros começam na hora do save de Kanto");
   const minutes = String(now.hours * 60 + now.minutes);
   await clockButton.execute(click as never, [OWNER, "reg", "female", minutes, "ok"], container);
   assert.match(updates[1]!, /essa é a hora certa\?/);
@@ -80,13 +84,33 @@ test("região: entrar em Hoenn pede menino ou menina e o relógio, como em Kanto
   assert.match(updates[2]!, /caminhão da mudança/);
   assert.doesNotMatch(updates.join(), /\.gif/);
   const hoenn = (await trainers.find(OWNER))!;
-  assert.deepEqual([hoenn.gender, hoenn.money], ["female", 3000], "os 3000 do começo");
+  assert.deepEqual([hoenn.gender, hoenn.money], ["male", 3000], "o personagem de Kanto, com os 3000 do começo");
   assert.ok(Math.abs(hoenn.clockOffset! - 90) <= 1, "a hora do save de Kanto");
   assert.match(await run(OWNER, "kanto"), /Agora você está em \*\*Kanto\*\*/);
   const kanto = (await trainers.find(OWNER))!;
   assert.deepEqual([kanto.gender, kanto.money], ["male", 77]);
   assert.equal(gameOf(OWNER), "firered-leafgreen");
   assert.match(await run(OWNER, "hoenn"), /Agora você está em \*\*Hoenn\*\*/, "o treinador de Hoenn já existe");
+});
+
+test("região: quem ainda não criou o personagem em Kanto não entra em Hoenn", async () => {
+  const { container, trainers, run } = await setup();
+  const NEW = "323456789012345678";
+  Object.assign(container, { permissions: { isOwner: () => true } });
+  assert.match(await run(NEW, "hoenn"), /Crie o seu em Kanto primeiro/);
+  assert.equal(regionOf(NEW), "kanto");
+  // quem já estava em Hoenn sem personagem não cria um por lá
+  await container.saves!.activate(NEW, "hoenn");
+  const replies: string[] = [];
+  await register.execute({ message: { author: { id: NEW, username: "novato" }, reply: async (payload: Sent) => void replies.push(textOf(payload)) }, container } as never);
+  assert.match(replies[0]!, /Crie o seu em Kanto primeiro/);
+  const updates: string[] = [];
+  const show = async (payload: Sent) => void updates.push(textOf(payload));
+  await clockButton.execute({ user: { id: NEW, username: "novato" }, deferUpdate: async () => undefined, editReply: show, update: show } as never, [NEW, "reg", "male", "600", "yes"], container);
+  assert.match(updates[0]!, /Crie o seu em Kanto primeiro/);
+  assert.equal(await trainers.find(NEW), undefined);
+  await run(NEW, "kanto");
+  assert.equal(regionOf(NEW), "kanto");
 });
 
 test("região: não troca no meio de uma batalha, viagem, cena, sala ou troca", async () => {

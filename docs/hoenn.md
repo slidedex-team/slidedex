@@ -10,6 +10,8 @@ Cada jogador tem um save por região, como dois cartuchos. O de Kanto não muda.
 - **Só os repositórios sabem disso.** Eles trocam o ID do Discord pela chave do save ativo, e a volta também: uma linha do save ativo volta com o ID do Discord. Uma linha de outro save volta com a chave inteira, então um botão antigo da outra região é recusado como "não é seu".
 - Fora dos repositórios, \`userId\` é sempre o ID do Discord.
 - Dinheiro, OT ID, mochila, equipe, PC, Pokédex e insígnias são de cada save. Missões, temporada, conversa e conquistas são da pessoa.
+- **O personagem é o mesmo.** Quem entra em Hoenn joga com o menino ou a menina que criou em Kanto, com o visual do site: não há Brendan nem May como jogador (eles são o rival). O primeiro .regiao hoenn só pede o relógio, e quem não tem personagem em Kanto cria lá primeiro. Mudar o visual no site muda os dois saves (siteLook), e um save novo de Hoenn copia o de Kanto (openSession).
+- Os bonecos do mapa vêm de Kanto (playerSprites em world.ts). A Mach Bike e a Acro Bike usam a Bicycle, o mergulho usa o do surf na cor do fundo do mar, os créditos usam o da Bicycle com o dobro do tamanho, e pescando ou regando o personagem fica de pé.
 - Trocar de região só com o jogador livre: sem batalha, troca, minijogo, script ou viagem.
 
 ## Onde fica cada coisa
@@ -38,6 +40,10 @@ Cada jogador tem um save por região, como dois cartuchos. O de Kanto não muda.
 4. **Sistemas de Hoenn:** relógio e marés, Berries, clima, Dive, Mach e Acro Bike, Secret Bases, Contests e Pokéblocks, TV, Match Call, Safari Zone, Game Corner, Trainer Hill e lendários.
 5. **Battle Frontier.**
 6. **Site:** mapa de Hoenn e a transferência da Pokémon Box.
+
+## Para depois
+
+- **Roupas novas por região (ideia do dono, 23/12/2026):** quando ele fizer as roupas dos personagens de Hoenn (as da May e do Brendan), elas entram na tela Personagem do site, liberadas assim que o jogador chega à região. Falta a arte dele; não fazer antes.
 
 ## Abrir
 

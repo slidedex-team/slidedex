@@ -1,7 +1,7 @@
 import { blit, createImage, encodePng, fillRect, setPixel, type Rgb, type RgbaImage } from "../battle-render/image.js";
 import { loadDefaultBattleAssets } from "../battle-render/scene.js";
 import { centerX, drawWindow, emeraldKit, fitFont, frameOf, hoennImage, hoennManifest, ink, print, rightX, sine, textWidth, windowBox, wrap, type EmeraldFont, type EmeraldKit, type Ink } from "./kit.js";
-import { cellInSection, drawHoennCursor, drawHoennMap, drawHoennPlayer, hoennSectionAt, hoennSectionName, hoennSectionType, MAP_LEFT, MAP_TOP } from "./region.js";
+import { cellInSection, drawHoennCursor, drawHoennMap, drawHoennPlayer, hoennSectionAt, hoennSectionName, hoennSectionType, MAP_LEFT, MAP_TOP, playerIcon } from "./region.js";
 
 /**
  * O PokéNav do Emerald (pokenav*.c): o menu, o mapa de Hoenn com zoom, a condição, a busca, o Match Call e as fitas.
@@ -313,7 +313,7 @@ async function drawMapScreen(context: Context, screen: Screen<"map">): Promise<v
     else await drawHoennMap(target);
     if (player && !screen.zoom) await drawHoennPlayer(target, player, screen.gender);
     // SpriteCB_PlayerIconMapZoomed: o rosto anda de 16 em 16 em volta do cursor, que fica parado
-    if (player && screen.zoom) blit(target, await hoennImage("region/player-" + screen.gender + ".png"), 48 + (player.x - cursor.x) * 16, 62 + (player.y - cursor.y) * 16);
+    if (player && screen.zoom) blit(target, await playerIcon(screen.gender), 48 + (player.x - cursor.x) * 16, 62 + (player.y - cursor.y) * 16);
     if (screen.zoom) blit(target, frameOf(await hoennImage("region/cursor-large.png"), 0, 32), 40, 56);
     else await drawHoennCursor(target, cursor);
     await drawPlaceInfo(context, screen, { section: hoennSectionAt(cursor.x, cursor.y), cell: cellInSection(cursor.x, cursor.y) }, screen.zoom ? 0 : 96);

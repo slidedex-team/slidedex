@@ -2,6 +2,7 @@ import { blit, cloneImage, cropImage, fillRect, type Rgb, type RgbaImage } from 
 import { loadDefaultSprites } from "../battle-render/scene.js";
 import { HOF_TEXT, type HofMon, type HofPcScreen, type HofScreen } from "../hall-of-fame-render/index.js";
 import type { SpriteRepository } from "../sprites/SpriteRepository.js";
+import { heroOf } from "../look/catalog.js";
 import { centerX, drawDialogue, drawWindow, emeraldKit, frameOf, hoennImage, hoennManifest, ink, print, rightX, sine, type EmeraldKit, type Ink } from "./kit.js";
 import { drawAffineSprite, frontPictures, monEntrance, STILL, type MonPose } from "./monAnim.js";
 import { blendImage, PaletteFade, type Rgb5 } from "./palette.js";
@@ -147,7 +148,7 @@ export async function composeEmeraldHofFrames(screen: HofScreen, sprites?: Sprit
     if (frame % STEP === 0) emit(team(fade.obj), STEP, plain!);
     fade.update();
   }
-  const trainer = cropImage(await kit.battle.image("assets/battle/emerald/trainers/front/" + (screen.player.female ? "may" : "brendan") + ".png"), 0, 0, 64, 64);
+  const trainer = cropImage(await kit.battle.image("assets/battle/emerald/trainers/front/" + heroOf(screen.player.female) + ".png" + (screen.player.look ? "@" + screen.player.look : "")), 0, 0, 64, 64);
   for (let x = PLAYER.x; x < PLAYER.end; x += STEP) emit(team(DIM_LEVEL), x === PLAYER.x ? 120 : STEP, plain!, (target) => blit(target, trainer, x - 32, PLAYER.y - 32));
 
   const last = cloneImage(plain!);

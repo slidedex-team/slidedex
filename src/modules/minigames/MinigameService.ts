@@ -29,6 +29,8 @@ import { CONTEST_NAMES, contestMon, contestRibbons, saveLinkContest } from "../c
 import { moveChoice } from "../campaign/emerald/contestScreens.js";
 import { canAppeal } from "../campaign/emerald/contestRules.js";
 import { loadWorld } from "../campaign/world.js";
+import { playerGraphics } from "../campaign/render.js";
+import { lookSuffix } from "../look/catalog.js";
 import { cryptoRng } from "../../domain/pokemon/rng.js";
 import * as link from "./linkContest.js";
 import { televiseBlend } from "../campaign/emerald/tvEvents.js";
@@ -412,9 +414,10 @@ async function startLinkContest(container: Container, room: MinigameRoom, now: n
       }
       const { data } = owned;
       const female = (await container.trainers.find(player.userId))?.gender === "female";
-      const flags = (await container.campaigns.get(player.userId))?.state.flags ?? [];
+      const state = (await container.campaigns.get(player.userId))?.state;
+      const flags = state?.flags ?? [];
       const member = { id: owned.id, dex: data.species, name: pokemonName(container, data), moves: data.moves.map((slot) => slot.move), heldItem: data.heldItem ?? null, personality: data.personality, shiny: data.shiny, ...(data.form ? { form: data.form } : {}), ...(data.condition ? { condition: data.condition } : {}) };
-      players.push({ mon: contestMon(member, player.name, female ? "OBJ_EVENT_GFX_LINK_MAY" : "OBJ_EVENT_GFX_LINK_BRENDAN"), ribbons: contestRibbons(data, category), champion: flags.includes("FLAG_SYS_GAME_CLEAR") });
+      players.push({ mon: contestMon(member, player.name, playerGraphics(female) + lookSuffix(female, state?.look)), ribbons: contestRibbons(data, category), champion: flags.includes("FLAG_SYS_GAME_CLEAR") });
     }
     const game = await link.newLinkContest(category, players, cryptoRng);
     // alguém saiu enquanto o palco era montado

@@ -235,7 +235,6 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
         if (!user) return json({ erro: "Entre com o Discord para mudar o visual." }, 401);
         const record = players.get(user.id);
         if (!record) return json({ erro: "Você ainda não começou o jogo no Discord." }, 404);
-        if (ctx.regionOf(user.id) === "hoenn") return json({ erro: "O visual é do seu save de Kanto. Para mudar, volte para lá com .regiao kanto no Discord." }, 409);
         const code = (request.body as { visual?: unknown } | undefined)?.visual;
         if (!isLookCode(code, record.female)) return json({ erro: "Visual inválido." }, 400);
         const added = requests.add(user.id, { acao: "visual", item: code });

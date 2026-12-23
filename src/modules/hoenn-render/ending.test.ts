@@ -3,6 +3,8 @@ import { test } from "node:test";
 import type { RgbaImage } from "../battle-render/image.js";
 import { composeDiplomaScreen } from "../diploma-render/index.js";
 import { composeHofFrames, composeHofPcScreen, type HofMon } from "../hall-of-fame-render/index.js";
+import { playerGraphics, sprite } from "../campaign/render.js";
+import { loadWorld } from "../campaign/world.js";
 import { creditsMons, playEmeraldCredits } from "./credits.js";
 import { hoennManifest } from "./kit.js";
 
@@ -49,7 +51,8 @@ test("créditos do Emerald: 57 páginas, os capturados com o inicial por último
 
   let clock = 0;
   let last: RgbaImage | undefined;
-  await playEmeraldCredits({ female: false, caught: [252, 263], starter: 252 }, (image, duration) => {
+  const rider = await Promise.all(([1, 0, 2, 0] as const).map(async (step) => (await sprite(loadWorld("hoenn"), playerGraphics(false, "bike"), "left", step))!));
+  await playEmeraldCredits({ female: false, rider, caught: [252, 263], starter: 252 }, (image, duration) => {
     clock += duration;
     last = image;
   }, { bike: 60, mons: 60 });

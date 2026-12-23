@@ -32,14 +32,13 @@ export interface PlayerRecord {
 }
 
 /** A foto de frente de quem joga (a do cartão de treinador): a da Leaf vem com o visual escolhido no site. */
-export function photoOf(record: Pick<PlayerRecord, "female" | "state" | "region">): string {
-  if (record.region) return "/img/foto/" + (record.female ? "may" : "brendan") + "-frente.png";
+export function photoOf(record: Pick<PlayerRecord, "female" | "state">): string {
   const code = lookCode(record.female, record.state.look);
   return "/img/foto/" + (record.female ? "leaf" : "red") + "-frente" + (code ? "-" + code : "") + ".png";
 }
 
 /** O código do visual da Leaf (o boneco do mapa e a foto montados com ele), ou undefined no visual padrão e no Red. */
-export const visualOf = (record: Pick<PlayerRecord, "female" | "state" | "region">): string | undefined => (record.region ? undefined : lookCode(record.female, record.state.look));
+export const visualOf = (record: Pick<PlayerRecord, "female" | "state">): string | undefined => lookCode(record.female, record.state.look);
 
 /** O visual da Leaf ou as cores do Red (só o que confere com as listas). */
 function savedLook(female: boolean, value: unknown): { look?: LeafLook | RedLook } {

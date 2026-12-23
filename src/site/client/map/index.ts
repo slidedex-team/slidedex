@@ -2013,7 +2013,7 @@ export function startMap(data: any): () => void {
       return;
     }
     const form = FORMS[spot.forma] || FORMS[""];
-    const src = spriteUrl({ menina: own() && own().menina, visual: own() && own().visual, regiao: own() && own().regiao }, spot.lado, spot.forma, true);
+    const src = spriteUrl({ menina: own() && own().menina, visual: own() && own().visual }, spot.lado, spot.forma, true);
     if (!walker || !walker.isConnected) {
       if (walker) walker.remove();
       walker = el("div", { class: "walker", "data-tip": "Você, viajando", role: "img", "aria-label": "Você" }, el("span", { class: "walker-sprite" }));

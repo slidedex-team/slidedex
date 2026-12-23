@@ -206,6 +206,11 @@ function translations(region: RegionId): Translations {
 /** Solta o mundo de uma região (o site, quando ninguém de lá está usando): o próximo loadWorld lê os arquivos de novo. */
 export const forgetWorld = (region: RegionId): boolean => cached.delete(region);
 
+/** O personagem é o mesmo em todas as regiões: os bonecos dele (e a prancha) vêm de Kanto. */
+function playerSprites(): World["graphics"] {
+  return Object.fromEntries(Object.entries(loadWorld("kanto").graphics).filter(([gfx]) => /^(OBJ_EVENT_GFX_(RED|GREEN)_(NORMAL|BIKE|SURF)|SURF_BLOB_(RED|GREEN))$/.test(gfx)));
+}
+
 /** O mundo de uma região: os mapas, os scripts e os textos em português. */
 export function loadWorld(region: RegionId = DEFAULT_REGION): World {
   const loaded = cached.get(region);
@@ -235,6 +240,7 @@ export function loadWorld(region: RegionId = DEFAULT_REGION): World {
     addMatchCallTexts(texts, translated);
     addVocabulary(texts, translated);
   }
+  if (region !== "kanto") Object.assign(manifest.graphics, playerSprites());
   const world: World = { region, maps, scenery: manifest.scenery ?? {}, graphics: manifest.graphics, behaviors: manifest.behaviors, healLocations: manifest.healLocations ?? [], tileAnims: manifest.tileAnims ?? { atlas: "", columns: 1, anims: [], variants: [] }, scripts, texts };
   cached.set(region, world);
   return world;

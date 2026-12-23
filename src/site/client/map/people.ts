@@ -12,9 +12,9 @@ export const FORMS: Record<string, { w: number; h: number; dx: number; dy: numbe
   "": { w: 16, h: 32, dx: 0, dy: -16, n: 4 },
   bike: { w: 32, h: 32, dx: -8, dy: -16, n: 4 },
   surf: { w: 32, h: 40, dx: -8, dy: -20, n: 2 },
-  // só em Hoenn: a Acro Bike e debaixo d'água
+  // só em Hoenn: a Acro Bike (o desenho é o da Bicycle) e debaixo d'água (o do surf, na cor do fundo do mar)
   acro: { w: 32, h: 32, dx: -8, dy: -16, n: 4 },
-  dive: { w: 32, h: 32, dx: -8, dy: -16, n: 4 },
+  dive: { w: 32, h: 40, dx: -8, dy: -20, n: 2 },
 };
 export const FORM_ICON: Record<string, string> = { bike: "bike", surf: "waves", acro: "bike", dive: "waves" };
 // o balão em cima do boneco: o que o jogador está fazendo agora (as batalhas em vermelho)
@@ -34,11 +34,14 @@ export const BALLOONS: Record<string, string> = {
 };
 export const FIGHTS = new Set(["selvagem", "treinador", "jogador"]);
 
+/** Na prancha, ela balança mesmo com a pessoa parada. */
+export const floats = (forma: string) => forma === "surf" || forma === "dive";
+
 /** Com visual: leaf-<código>-… ou red-<código>-… (o endereço muda com o visual) e ?v= da versão do desenho (data-look). */
-export function spriteUrl(player: { menina?: boolean; visual?: string; regiao?: string }, lado: string, forma: string, moving: boolean): string {
-  const who = player.regiao ? (player.menina ? "may" : "brendan") : player.menina ? (player.visual ? "leaf-" + player.visual : "green") : player.visual ? "red-" + player.visual : "red";
+export function spriteUrl(player: { menina?: boolean; visual?: string }, lado: string, forma: string, moving: boolean): string {
+  const who = player.menina ? (player.visual ? "leaf-" + player.visual : "green") : player.visual ? "red-" + player.visual : "red";
   const version = player.visual && document.body.dataset.look ? "?v=" + document.body.dataset.look : "";
-  return "/img/personagem/" + who + "-" + lado + (forma ? "-" + forma : "") + (moving || forma === "surf" ? "-andando" : "") + ".png" + version;
+  return "/img/personagem/" + who + "-" + lado + (forma ? "-" + (forma === "acro" ? "bike" : forma) : "") + (moving || floats(forma) ? "-andando" : "") + ".png" + version;
 }
 
 /** Os passos até cada ponto do caminho (um por bloco; trocar de mapa também é um passo). */

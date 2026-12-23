@@ -5,6 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { WebSocket } from "ws";
 import "../modules/campaign/emerald/parts.js";
+import { DEFAULT_LOOK, encodeLook, withPiece } from "../modules/look/catalog.js";
 import { newGame, newHoennGame, type CampaignState } from "../modules/campaign/state.js";
 import { loadWorld } from "../modules/campaign/world.js";
 import { paths } from "../shared/paths.js";
@@ -73,7 +74,7 @@ test("o próprio perfil e as insígnias são os do save em que a pessoa joga", {
     const { regiao, lugar, foto, insignias, erro } = await json(viewer, "/api/perfil/" + name);
     return erro ?? [regiao, lugar, foto, insignias.filter(Boolean).length];
   };
-  assert.deepEqual(await seen(ASH, "ash"), ["hoenn", "Route 102", "/img/foto/may-frente.png", 1]);
+  assert.deepEqual(await seen(ASH, "ash"), ["hoenn", "Route 102", "/img/foto/leaf-frente.png", 1]);
   assert.deepEqual(await seen(GARY, "ash"), [undefined, "Celadon City", "/img/foto/red-frente.png", 2]);
   assert.equal(await (async () => (await seen(ASH, "gary"))[1])(), "Celadon City");
   await site.handle({ method: "POST", pathname: "/api/bot/eventos", search: new URLSearchParams(), cookies: {}, authorization: "Bearer token-de-teste", body: { eventos: [{ at: Date.now(), tipo: "insignia", userId: ASH, insignia: 1, regiao: "hoenn" }, { at: Date.now(), tipo: "insignia", userId: GARY, insignia: 1 }] } } as SiteRequest);
@@ -88,8 +89,9 @@ test("o próprio perfil e as insígnias são os do save em que a pessoa joga", {
 test("as imagens de Hoenn: os bonecos nas formas do Emerald, as fotos, os cômodos, as árvores de Berry e os blocos", { skip }, async () => {
   const { ask, json, sync } = await open();
   await sync(save(ASH, KANTO, "hoenn"), save(ASH, { ...HOENN, berryTrees: { BERRY_TREE_ROUTE_102_ORAN: { berry: "oran-berry", stage: 5 } } as never }, "hoenn"), save(GARY, KANTO));
-  const forms = ["brendan", "may"].flatMap((who) => ["", "-bike", "-acro", "-surf", "-dive"].flatMap((form) => ["down", "up", "left", "right"].map((side) => "/img/personagem/" + who + "-" + side + form + "-andando.png")));
-  for (const url of [...forms, "/img/foto/brendan-frente.png", "/img/foto/may-frente.png", "/img/mapa/hoenn/t/3/0_0.png", "/img/mapa/MAP_RUSTBORO_CITY_GYM.png", "/img/folha/hoenn/nurse.png", "/img/folha/hoenn/berry-tree-oran-5.png"]) {
+  const code = encodeLook(withPiece(DEFAULT_LOOK, "roupa", "misty"));
+  const forms = ["red", "green", "leaf-" + code].flatMap((who) => ["", "-bike", "-surf", "-dive"].flatMap((form) => ["down", "up", "left", "right"].map((side) => "/img/personagem/" + who + "-" + side + form + "-andando.png")));
+  for (const url of [...forms, "/img/foto/red-frente.png", "/img/foto/leaf-frente-" + code + ".png", "/img/mapa/hoenn/t/3/0_0.png", "/img/mapa/MAP_RUSTBORO_CITY_GYM.png", "/img/folha/hoenn/nurse.png", "/img/folha/hoenn/berry-tree-oran-5.png"]) {
     const reply = await ask(ASH, url);
     assert.equal(reply.status, 200, url);
     assert.equal(reply.type, "image/png", url);
@@ -98,6 +100,23 @@ test("as imagens de Hoenn: os bonecos nas formas do Emerald, as fotos, os cômod
   assert.ok(atores.some((actor: { g: string }) => actor.g === "hoenn/berry-tree-oran-5"), "a árvore com a Oran Berry aparece no mapa");
   for (const actor of atores as { g: string }[]) assert.match(actor.g, /^hoenn\//);
   assert.equal((await ask(GARY, "/img/personagem/red-down-acro.png")).status, 404, "a Acro Bike não existe em Kanto");
+});
+
+test("em Hoenn a pessoa aparece com o visual dela e pode mudar", { skip }, async () => {
+  const { json, sync, site } = await open();
+  const look = withPiece(DEFAULT_LOOK, "roupa", "misty");
+  const code = encodeLook(look);
+  const [kanto, hoenn] = [save(ASH, { ...KANTO, look }, "hoenn"), save(ASH, { ...HOENN, look }, "hoenn")];
+  await sync({ ...kanto, female: true }, hoenn);
+  const { jogo } = await json(ASH, "/api/eu/mapa");
+  assert.deepEqual([jogo.regiao, jogo.visual], ["hoenn", code]);
+  assert.equal((await json(ASH, "/api/perfil/ash")).foto, "/img/foto/leaf-frente-" + code + ".png");
+  assert.equal((await json(ASH, "/api/eu/visual")).visual, code);
+  // o bot está no ar (acabou de perguntar pelos pedidos)
+  await site.handle({ method: "GET", pathname: "/api/bot/pedidos", search: new URLSearchParams(), cookies: {}, authorization: "Bearer token-de-teste" } as SiteRequest);
+  const reply = await site.handle({ method: "POST", pathname: "/api/eu/visual", search: new URLSearchParams(), cookies: parseCookies(cookieOf(ASH)), body: { visual: encodeLook(DEFAULT_LOOK) } } as SiteRequest);
+  assert.equal(reply.status ?? 200, 200, String(reply.body));
+  await sync(save(ASH, KANTO, "hoenn"), save(ASH, HOENN, "hoenn"));
 });
 
 test("o ao vivo avisa quem troca de região e não mistura os jogadores de uma com os da outra", { skip }, async () => {

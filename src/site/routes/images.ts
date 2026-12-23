@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
-import { image, sprite } from "../../modules/campaign/render.js";
+import { image, sprite, sunk } from "../../modules/campaign/render.js";
 import type { Facing } from "../../modules/campaign/state.js";
 import { blit, createImage, encodePng, flipHorizontal, type RgbaImage } from "../../modules/battle-render/image.js";
 import { decodeLook, decodeRedLook, RED_CODE } from "../../modules/look/catalog.js";
@@ -130,28 +130,27 @@ export function imageRoutes(ctx: SiteContext, views: Pick<SiteViews, "groundOf">
    */
   const surfer = async (who: string, facing: Facing, frame: 0 | 1, suffix = "") => {
     const info = catalog.world.graphics["SURF_BLOB_" + who.toUpperCase()];
-    const rider = await sprite(catalog.world, "OBJ_EVENT_GFX_" + who.toUpperCase() + (hoenn ? "_SURFING" : "_SURF") + suffix, facing);
+    const rider = await sprite(catalog.world, "OBJ_EVENT_GFX_" + who.toUpperCase() + "_SURF" + suffix, facing);
     if (!info || !rider) return undefined;
     const sheet = await image(info.file);
-    // no Emerald a prancha tem um quadro por lado
-    const index = hoenn ? (facing === "up" ? 1 : facing === "down" ? 0 : 2) : (facing === "up" ? 2 : facing === "left" || facing === "right" ? 4 : 0) + frame;
+    const index = (facing === "up" ? 2 : facing === "left" || facing === "right" ? 4 : 0) + frame;
     let blob = createImage(info.width, info.height);
     blit(blob, sheet, 0, 0, { sx: index * info.width, sy: 0, width: info.width, height: info.height });
     if (facing === "right") blob = flipHorizontal(blob);
     const canvas = createImage(32, 40);
-    // UpdateBobbingEffect: no Emerald a prancha sobe e desce junto com quem está nela
-    blit(canvas, blob, 16 - blob.width / 2, 40 - blob.height - (hoenn ? frame : 0));
-    blit(canvas, rider, 16 - rider.width / 2, 36 - 4 - rider.height + (hoenn ? -frame : frame));
+    blit(canvas, blob, 16 - blob.width / 2, 40 - blob.height);
+    blit(canvas, rider, 16 - rider.width / 2, 36 - 4 - rider.height + frame);
     return canvas;
   };
   const hoenn = catalog.world.region === "hoenn";
-  const heroes = hoenn ? ["brendan", "may"] : ["red", "green"];
+  const heroes = ["red", "green"];
   const characters = memo<Buffer | undefined>(2000);
   const waldaPapers = memo<Buffer>(20);
   /**
    * red-left.png (o boneco do mapa do jogo) ou, com o visual da Leaf, leaf-<código>-left.png (o código no nome: o
    * endereço muda junto com o visual). De Bicycle, red-left-bike.png (32×32, o bloco no meio embaixo); surfando,
-   * red-left-surf.png (32×40, a prancha junto). Com -andando no fim, a tira da caminhada na ordem do jogo (passo,
+   * red-left-surf.png (32×40, a prancha junto); debaixo d'água (só em Hoenn), red-left-dive.png, o do surf na cor do
+   * fundo do mar. Com -andando no fim, a tira da caminhada na ordem do jogo (passo,
    * parado, outro passo, parado) ou, surfando, os dois quadros da prancha.
    */
   const character = (key: string) => {
@@ -162,12 +161,12 @@ export function imageRoutes(ctx: SiteContext, views: Pick<SiteViews, "groundOf">
     if (code !== undefined && !(parts[0] === "green" ? decodeLook(code) : decodeRedLook(code))) return undefined;
     const suffix = code ? "@" + code : "";
     const [who = "", facing = "down" as Facing] = parts as [string, Facing];
-    const form = parts[2] === "bike" || parts[2] === "surf" || (hoenn && (parts[2] === "acro" || parts[2] === "dive")) ? parts[2] : undefined;
+    const form = parts[2] === "bike" || parts[2] === "surf" || parts[2] === "dive" ? parts[2] : undefined;
     if (parts.length !== (form ? 3 : 2) || !heroes.includes(who) || !FACINGS.includes(facing)) return undefined;
-    const gfx = "OBJ_EVENT_GFX_" + who.toUpperCase() + (form === "bike" ? (hoenn ? "_MACH_BIKE" : "_BIKE") : form === "acro" ? "_ACRO_BIKE" : form === "dive" ? "_UNDERWATER" : "_NORMAL") + suffix;
+    const gfx = "OBJ_EVENT_GFX_" + who.toUpperCase() + (form === "bike" ? "_BIKE" : "_NORMAL") + suffix;
     return characters(key, () =>
-      form === "surf"
-        ? Promise.all(walking ? [surfer(who, facing, 0, suffix), surfer(who, facing, 1, suffix)] : [surfer(who, facing, 0, suffix)]).then(strip)
+      form === "surf" || form === "dive"
+        ? Promise.all((walking ? ([0, 1] as const) : ([0] as const)).map((frame) => surfer(who, facing, frame, suffix))).then((frames) => strip(form === "dive" ? frames.map((frame) => frame && sunk(frame)) : frames))
         : walking
           ? Promise.all(([1, 0, 2, 0] as const).map((step) => sprite(catalog.world, gfx, facing, step))).then(strip)
           : sprite(catalog.world, gfx, facing).then((picture) => (picture ? encodePng(picture) : undefined)),
@@ -181,7 +180,7 @@ export function imageRoutes(ctx: SiteContext, views: Pick<SiteViews, "groundOf">
    */
   const photo = (key: string) => {
     const [who, side, code, ...rest] = key.split("-");
-    if (!(hoenn ? heroes : ["red", "leaf"]).includes(who!) || !["frente", "costas"].includes(side!) || rest.length) return undefined;
+    if (!["red", "leaf"].includes(who!) || !["frente", "costas"].includes(side!) || rest.length) return undefined;
     if (code !== undefined) {
       const look = who === "leaf" && side === "frente" ? decodeLook(code) : undefined;
       const red = who === "red" && side === "frente" ? decodeRedLook(code) : undefined;
@@ -285,7 +284,7 @@ export function imageRoutes(ctx: SiteContext, views: Pick<SiteViews, "groundOf">
       const record = players.get(extra.slice(0, -4));
       if (!record) return undefined;
       const code = visualOf(record);
-      const playerSprite = await character((code ? "leaf-" + code : heroes[record.female ? 1 : 0]) + "-down");
+      const playerSprite = await character((code ? (record.female ? "leaf-" : "red-") + code : heroes[record.female ? 1 : 0]) + "-down");
       const body = await routeImage(catalog.world, maps, players, record, playerSprite).catch(() => undefined);
       return body ? png(body, "no-store") : undefined;
     }

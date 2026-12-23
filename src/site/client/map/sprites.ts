@@ -1,6 +1,6 @@
 import { el, icon } from "../dom.js";
 import type { Player } from "../types.js";
-import { BALLOONS, FIGHTS, FORM_ICON, FORMS, nameOf, spriteUrl, type Shown, type Walk } from "./people.js";
+import { BALLOONS, FIGHTS, floats, FORM_ICON, FORMS, nameOf, spriteUrl, type Shown, type Walk } from "./people.js";
 
 /** O boneco de cada jogador no mapa (o grande e os pequenos do início, do perfil e da tela de entrar). */
 export interface Person {
@@ -46,12 +46,12 @@ export function placePerson(person: Person, spot: Shown): void {
     node.style.width = form.w + "px";
     node.style.height = form.h + "px";
   }
-  const animated = spot.moving || spot.forma === "surf";
+  const animated = spot.moving || floats(spot.forma);
   node.classList.toggle("moving", animated);
   node.classList.toggle("bike", spot.forma === "bike");
-  node.classList.toggle("surf", spot.forma === "surf");
+  node.classList.toggle("surf", floats(spot.forma));
   if (animated) {
-    const cycle = spot.forma === "surf" ? 1600 : Math.round(Math.min(1600, Math.max(240, (spot.passo || 267) * 2)));
+    const cycle = floats(spot.forma) ? 1600 : Math.round(Math.min(1600, Math.max(240, (spot.passo || 267) * 2)));
     if (sprite.style.animationDuration !== cycle + "ms") sprite.style.animationDuration = cycle + "ms";
   }
   node.style.display = "";

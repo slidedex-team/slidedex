@@ -1,9 +1,10 @@
 import type { Container } from "../../core/container.js";
-import { regionOf } from "../../db/saves.js";
+import { inRegion, regionOf } from "../../db/saves.js";
 import { REGIONS, type RegionId } from "../../domain/games.js";
 import { withCampaignLock } from "../campaign/lock.js";
 import { activeRoomOf } from "../minigames/MinigameService.js";
 import { activeTeamBattle } from "../multibattle/MultiBattleService.js";
+import { needsKanto } from "../registration/flow.js";
 
 /** Hoenn é para o dono e os autorizados do teste fechado (.adm autorizados); com o bot aberto para todos, só o dono entra. */
 export async function canPlay(container: Container, userId: string, region: RegionId): Promise<boolean> {
@@ -33,6 +34,7 @@ export async function switchRegion(container: Container, userId: string, region:
     const { saves } = container;
     if (!saves || !(await canPlay(container, userId, region))) return { error: "**" + REGIONS[region].label + "** ainda não abriu." };
     const current = regionOf(userId);
+    if (region !== "kanto" && (await inRegion("kanto", () => container.trainers.find(userId)))?.clockOffset == null) return { error: needsKanto(container.config.discord.prefix) };
     if (current !== region) {
       const held = await holding(container, userId);
       if (held) return { error: "Você está no meio de " + held + " em " + REGIONS[current].label + ". Termine antes de trocar de região." };

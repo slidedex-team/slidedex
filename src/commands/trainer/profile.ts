@@ -54,7 +54,7 @@ export async function trainerCardInput(container: Container, trainer: TrainerRow
       : trainerCardStars({ versionGroup, hallOfFame, pokedexComplete: hasAllHoennMons(regional), ...(campaign ? emeraldStars(campaign) : {}) });
   // Tempo de jogo: só o tempo jogando (pausas longas não contam); o limite do jogo é 999:59
   const minutes = Math.min(999 * 60 + 59, Math.max(0, Math.floor(trainer.playMs / 60_000)));
-  const look = versionGroup === "firered-leafgreen" ? lookSuffix(gender === "female", campaign?.look) : "";
+  const look = lookSuffix(gender === "female", campaign?.look);
   return {
     caughtCount: caught.size,
     input: {
@@ -70,8 +70,8 @@ export async function trainerCardInput(container: Container, trainer: TrainerRow
       playTime: { hours: Math.floor(minutes / 60), minutes: minutes % 60 },
       stars,
       badges: (await container.campaigns?.badges(trainer.userId)) ?? Array<boolean>(8).fill(false),
-      // o visual escolhido no site (a foto do cartão do FRLG): o da Leaf ou o do Red
-      ...(look ? { trainerPic: "assets/trainer-card/firered-leafgreen/trainer-" + (gender === "female" ? "female" : "male") + ".png" + look } : {}),
+      // o mesmo personagem nas duas regiões, com o visual escolhido no site
+      ...(look || versionGroup === "emerald" ? { trainerPic: "assets/trainer-card/firered-leafgreen/trainer-" + (gender === "female" ? "female" : "male") + ".png" + look } : {}),
       ...(link && campaign ? { link: { profile: profileOf(campaign) } } : {}),
       back: {
         ...(debutSeconds !== undefined ? { hallOfFameDebut: { hours: Math.floor(debutSeconds / 3600), minutes: Math.floor(debutSeconds / 60) % 60, seconds: debutSeconds % 60 } } : {}),

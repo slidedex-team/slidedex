@@ -15,15 +15,16 @@ const changed = (a: { data: Uint8Array }, b: { data: Uint8Array }) => {
   return count;
 };
 
-test("Hoenn: o Brendan e a May têm o desenho de cada jeito de andar", () => {
+test("Hoenn: o personagem de Kanto tem o desenho de cada jeito de andar", () => {
   for (const female of [false, true]) {
     for (const avatar of [undefined, "surf", "bike", "acro-bike", "dive", "fishing", "field-move"] as const) {
-      const gfx = playerGraphics(world, female, avatar);
+      const gfx = playerGraphics(female, avatar);
       assert.ok(world.graphics[gfx], gfx);
+      assert.deepEqual(world.graphics[gfx], loadWorld().graphics[gfx], "o mesmo desenho de Kanto");
     }
   }
-  assert.equal(playerGraphics(world, true, "bike"), "OBJ_EVENT_GFX_MAY_MACH_BIKE");
-  assert.equal(playerGraphics(loadWorld(), true, "bike"), "OBJ_EVENT_GFX_GREEN_BIKE");
+  assert.equal(playerGraphics(true, "acro-bike"), "OBJ_EVENT_GFX_GREEN_BIKE");
+  assert.equal(playerGraphics(false, "dive"), "OBJ_EVENT_GFX_RED_SURF");
 });
 
 test("Hoenn: o clima da Rota 119 e da 123 muda a cada dia (TranslateWeatherNum) e a chuva escurece o mapa", () => {

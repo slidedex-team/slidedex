@@ -1,4 +1,6 @@
 import { conditionOf, type PokemonCondition } from "../../../domain/pokemon/condition.js";
+import { lookSuffix } from "../../look/catalog.js";
+import { playerGraphics } from "../render.js";
 import { cryptoRng, random16 } from "../../../domain/pokemon/rng.js";
 import { pauseScript, pushScriptText, scriptValue, type PartyMember, type ScriptHost } from "../script.js";
 import type { CampaignState, ContestWinner, ScriptPause } from "../state.js";
@@ -232,7 +234,7 @@ export const contestPart: EmeraldPart = {
           const rng = rngOf(host);
           const category = number(state, "VAR_CONTEST_CATEGORY");
           const rank = number(state, "VAR_CONTEST_RANK");
-          state.contest = startContest(category, rank, [...pickOpponents(category, rank, state.flags.includes("FLAG_SYS_GAME_CLEAR"), rng), contestMon({ ...owned, name: owned.name ?? host.speciesName(owned.dex) }, host.playerName, host.female ? "OBJ_EVENT_GFX_RIVAL_MAY_NORMAL" : "OBJ_EVENT_GFX_RIVAL_BRENDAN_NORMAL")], rng);
+          state.contest = startContest(category, rank, [...pickOpponents(category, rank, state.flags.includes("FLAG_SYS_GAME_CLEAR"), rng), contestMon({ ...owned, name: owned.name ?? host.speciesName(owned.dex) }, host.playerName, playerGraphics(host.female) + lookSuffix(host.female, state.look))], rng);
         }
         state.vars.VAR_RESULT = answer;
         return "next";

@@ -103,7 +103,7 @@ export function pageRoutes(ctx: SiteContext, data: SiteData, api: SiteApi, stati
       if (section === "npcs") return cached("/npcs", request, { title: "NPCs", description: DESCRIPTIONS.npcs, reads: ["/api/npcs"] });
       if (section === "comandos") return cached("/comandos", request, { title: "Como jogar", description: DESCRIPTIONS.comandos });
       if (section === "mapa") return cached("/mapa", request, { title: "Mapa", description: hoenn ? DESCRIPTIONS.mapaHoenn : DESCRIPTIONS.mapa, preload: [mapFileUrl(hoenn?.mapa)] });
-      if (section === "personagem") return render(request, { title: "Personagem", description: DESCRIPTIONS.personagem, ...(hoenn ? {} : { reads: ["/api/eu/visual"] }) });
+      if (section === "personagem") return render(request, { title: "Personagem", description: DESCRIPTIONS.personagem, reads: ["/api/eu/visual"] });
       // o PC vem do bot na hora: a casca não espera por ele (a tela pede e mostra o carregando)
       if (section === "pokemon-box") return render(request, { title: "Pokémon Box", description: DESCRIPTIONS.box });
       if (section === "ranking") {
