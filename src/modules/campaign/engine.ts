@@ -45,7 +45,7 @@ import type { FieldMon, FieldParty } from "./script.js";
 import type { BattleEnvironment, BattleField } from "../../domain/battle/types.js";
 import { vsSeekerStep } from "./vsSeeker.js";
 import { addCoins, MAX_COINS } from "./slots.js";
-import { hoennGfxLabel, HOENN_LOOK, HOENN_SIGNS } from "./hoennPeople.js";
+import { hoennGfxLabel, HOENN_LOOK, HOENN_SIGNS, hoennNamed } from "./hoennPeople.js";
 import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { roamerOnMapChange, tryRoamerEncounter } from "./roamer.js";
 import { questLogEnterMap } from "./questLog.js";
@@ -843,7 +843,7 @@ const OBJECT_LABELS: Record<string, [string, string]> = {
 function bgLabel(script: string, region?: string): [RegExp | null, string, string] {
   for (const [pattern, label, emoji] of region === "hoenn" ? [...HOENN_SIGNS, ...BG_LABELS] : BG_LABELS) {
     const match = pattern.exec(script);
-    if (match) return [pattern, label.replace("$1", match[1] ?? ""), emoji];
+    if (match) return [pattern, label.replace("$1+1", String(Number(match[1]) + 1)).replace("$1", match[1] ?? ""), emoji];
   }
   return [null, "Examinar", "🔍"];
 }
@@ -996,12 +996,12 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
       same.targets.push({ x: object.x, y: object.y });
       continue;
     }
-    const [label, emoji] = object.gfx === "OBJ_EVENT_GFX_BLUE" ? [host.rivalName, RIVAL_EMOJI] : /_BALL$/.test(object.id) && map.id === "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB" ? ["Poké Ball na mesa", "item:poke-ball"] : (OBJECT_LABELS[object.id] ?? gfxLabel(object.gfx, state.region));
+    const [label, emoji] = object.gfx === "OBJ_EVENT_GFX_BLUE" ? [host.rivalName, RIVAL_EMOJI] : /_BALL$/.test(object.id) && map.id === "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB" ? ["Poké Ball na mesa", "item:poke-ball"] : (OBJECT_LABELS[object.id] ?? (state.region && hoennNamed(object.gfx, template.script)) ?? gfxLabel(object.gfx, state.region));
     if (tree) {
       result.push({ key: "o:" + object.id, label: "Ver: " + tree[0], emoji: tree[1], goals, x: object.x, targets: [{ x: object.x, y: object.y }] });
       continue;
     }
-    const verb = (state.region ? HOENN_LOOK : /ITEM_BALL|POKEDEX|TOWN_MAP|CUT_TREE|FOSSIL|CLIPBOARD|BOULDER|ROCK_SMASH/).test(object.gfx) ? "Ver: " : "Falar com ";
+    const verb = (state.region ? HOENN_LOOK : /ITEM_BALL|POKEDEX|TOWN_MAP|CUT_TREE|FOSSIL|CLIPBOARD|BOULDER|ROCK_SMASH/).test(object.gfx) || emoji === "✉️" ? "Ver: " : "Falar com ";
     const rematch = state.session.rematches?.[object.id] ? " ‼️" : "";
     const destination: Destination = { key: "o:" + object.id, label: verb + label + rematch, emoji, goals, x: object.x, targets: [{ x: object.x, y: object.y }] };
     scripted.set(template.script, destination);
@@ -1155,7 +1155,7 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
     };
     if (facing === "up" || facing === "down") for (let x = 0; x < map.width; x++) edge(x, facing === "up" ? 0 : map.height - 1);
     else for (let y = 0; y < map.height; y++) edge(facing === "left" ? 0 : map.width - 1, y);
-    result.push({ key: "c:" + connection.map, label: "Ir para " + mapLabel(connection.map) + " (" + DIRECTION_LABELS[facing] + ")", emoji: "🧭", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(target ? {} : { soon: true }) });
+    result.push({ key: "c:" + connection.map, label: "Ir para " + mapLabel(connection.map).replace(" (" + DIRECTION_LABELS[facing] + ")", "") + " (" + DIRECTION_LABELS[facing] + ")", emoji: "🧭", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(target ? {} : { soon: true }) });
   }
   return result;
 }
@@ -1989,7 +1989,8 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
       if (!object) break;
       state.vars.VAR_LAST_TALKED = object.id;
       const gfx = sceneObjects(world, state).find((entry) => entry.id === object.id)?.gfx ?? object.gfx;
-      await startScript(host, object.script, mapEntry, speakerOf(gfx, host.rivalName, state.region));
+      const named = state.region && hoennNamed(gfx, object.script);
+      await startScript(host, object.script, mapEntry, named ? { name: named[0], emoji: named[1] } : speakerOf(gfx, host.rivalName, state.region));
       break;
     }
     case "trainer":

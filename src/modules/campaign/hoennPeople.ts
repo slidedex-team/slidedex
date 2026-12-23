@@ -68,7 +68,7 @@ export const HOENN_PEOPLE: Record<string, string> = {
   MAN_4: "Homem",
   MAN_5: "Homem",
   MYSTERY_GIFT_MAN: "Entregador",
-  NINJA_BOY: "Menino Ninja",
+  NINJA_BOY: "Menino",
   NURSE: "Enfermeira",
   OLD_MAN: "Velhinho",
   OLD_WOMAN: "Senhora",
@@ -174,6 +174,31 @@ export function hoennGfxLabel(gfx: string): [string, string] {
   return person ? [person, "npc:hoenn_" + name.toLowerCase() + ":🧑"] : (HOENN_THINGS[name] ?? (/_DOLL$/.test(name) ? ["Boneco", "🧸"] : /_CUSHION$/.test(name) ? ["Almofada", "🧸"] : ["Pessoa", "🧑"]));
 }
 
+/** Quem tem nome no jogo, pelo script da pessoa, e os dois papéis que no mapa são um boneco invisível. */
+const NAMED: [RegExp, string][] = [
+  [/BikeShop_EventScript_Rydel$/, "Rydel"],
+  [/_CaptStern$/, "Capt. Stern"],
+  [/_(?:Mr)?Briney$/, "Mr. Briney"],
+  [/_MrStone$/, "Mr. Stone"],
+  [/_ProfCozmo$/, "Prof. Cozmo"],
+  [/_Dock$/, "Dock"],
+  [/_Lanette$/, "Lanette"],
+  [/_Wanda$/, "Wanda"],
+  [/_Kiri$/, "Kiri"],
+  [/_Peeko$/, "Peeko"],
+  [/_Gabby(?:Battle\d)?$/, "Gabby"],
+  [/_Ty(?:Battle\d)?$/, "Ty"],
+  [/CuttersHouse_EventScript_Cutter$/, "Cortador"],
+];
+
+export function hoennNamed(gfx: string, script: string | null | undefined): [string, string] | undefined {
+  if (!script) return undefined;
+  if (/StevensHouse_EventScript_Letter$/.test(script)) return ["Carta", "✉️"];
+  if (/SpaceCenter_1F_EventScript_MagmaNote$/.test(script)) return ["Bilhete", "✉️"];
+  const name = NAMED.find(([pattern]) => pattern.test(script))?.[1];
+  return name ? [name, hoennGfxLabel(gfx)[1]] : undefined;
+}
+
 /** O nome do emoji do app de cada pessoa e o desenho dela. */
 export const hoennNpcEmojis = (): { name: string; gfx: string }[] => Object.keys(HOENN_PEOPLE).map((name) => ({ name: "npc_hoenn_" + name.toLowerCase(), gfx: "OBJ_EVENT_GFX_" + name }));
 
@@ -226,6 +251,7 @@ export function hoennTrainerEmojiName(pic: string | null | undefined): string | 
 
 /** Placas e coisas do cenário de Hoenn que Kanto não tem, pelo script. */
 export const HOENN_SIGNS: [RegExp, string, string][] = [
+  [/GameCorner_EventScript_SlotMachine(\d+)/, "Caça-níquel $1+1", "🎰"],
   [/WallClock/, "Relógio da parede", "⏱️"],
   [/GameCube/, "GameCube", "🎮"],
   [/BirchsLab_EventScript_Machine|MeteoriteMachine/, "Máquina", "⚙️"],

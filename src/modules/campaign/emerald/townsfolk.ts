@@ -161,5 +161,5 @@ function linkRecordPages(host: ScriptHost): string[] {
   const records = host.state.linkRecords ?? [];
   const sum = (key: "wins" | "losses" | "draws") => records.reduce((all, record) => all + record[key], 0);
   const line = (record: { wins: number; losses: number; draws: number }) => "V " + record.wins + "  D " + record.losses + "  E " + record.draws;
-  return ["Resultados das batalhas de " + host.playerName + "\\nTotal: " + line({ wins: sum("wins"), losses: sum("losses"), draws: sum("draws") }), ...records.map((record) => record.name + "\\n" + line(record))];
+  return ["Resultados das batalhas de " + host.playerName + "\\pTotal: " + line({ wins: sum("wins"), losses: sum("losses"), draws: sum("draws") }), ...records.map((record) => record.name + "\\p" + line(record))];
 }

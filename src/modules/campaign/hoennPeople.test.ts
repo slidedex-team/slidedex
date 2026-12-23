@@ -3,8 +3,10 @@ import { readdirSync } from "node:fs";
 import { test } from "node:test";
 import type { Container } from "../../core/container.js";
 import { gfxLabel, signOf, speakerOf } from "./engine.js";
-import { hoennNpcEmojis, hoennTag, hoennTrainerEmojiName } from "./hoennPeople.js";
+import { hoennNamed, hoennNpcEmojis, hoennTag, hoennTrainerEmojiName } from "./hoennPeople.js";
+import { formatText } from "./script.js";
 import { renderDialogue } from "./service.js";
+import { newHoennGame } from "./state.js";
 import { loadWorld } from "./world.js";
 import { paths } from "../../shared/paths.js";
 import { npcTrainerEmojis } from "../battle/npcBattle.js";
@@ -53,4 +55,19 @@ test("Hoenn: cada treinador do registro da batalha usa o desenho dele do Emerald
   assert.deepEqual(without.sort(), ["brendan-rs", "leaf", "may-rs", "red"]);
   assert.deepEqual(npcTrainerEmojis({ name: "Líder Roxanne", pic: "leader-roxanne", versionGroup: "emerald" }), { "Líder Roxanne": "npc_hoenn_roxanne" });
   assert.deepEqual(npcTrainerEmojis({ name: "Líder Brock", pic: "leader-brock" }), { "Líder Brock": "npc_brock" });
+});
+
+test("pessoas de Hoenn: quem tem nome no jogo aparece com ele, e a carta do Steven não é uma pessoa", () => {
+  assert.deepEqual(hoennNamed("OBJ_EVENT_GFX_MAN_2", "MauvilleCity_BikeShop_EventScript_Rydel"), ["Rydel", "npc:hoenn_man_2:🧑"]);
+  assert.equal(hoennNamed("OBJ_EVENT_GFX_EXPERT_M", "Route104_MrBrineysHouse_EventScript_Briney")?.[0], "Mr. Briney");
+  assert.equal(hoennNamed("OBJ_EVENT_GFX_WOMAN_2", "FallarborTown_CozmosHouse_EventScript_CozmosWife"), undefined);
+  assert.equal(hoennNamed("OBJ_EVENT_GFX_BLACK_BELT", "Route116_EventScript_WandasBoyfriend"), undefined);
+  assert.equal(hoennNamed("OBJ_EVENT_GFX_NINJA_BOY", "MossdeepCity_StevensHouse_EventScript_Letter")?.[0], "Carta");
+});
+
+test("placas de Hoenn: os caça-níqueis de Mauville começam no 1, e as falas têm o Pokéblock e as setas", () => {
+  assert.equal(signOf("MauvilleCity_GameCorner_EventScript_SlotMachine0", "hoenn").name, "Caça-níquel 1");
+  assert.equal(signOf("CeladonCity_GameCorner_EventScript_SlotMachine1").name, "Caça-níquel 1");
+  const host = { playerName: "Brendan", rivalName: "May", state: newHoennGame() };
+  assert.equal(formatText(host, "Rota 110\\n{LEFT_ARROW} Rota 103\\p{POKEBLOCK}s"), "Rota 110 ← Rota 103\nPokéblocks");
 });

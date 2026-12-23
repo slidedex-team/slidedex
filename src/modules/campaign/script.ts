@@ -618,6 +618,8 @@ export function formatText(host: Pick<ScriptHost, "playerName" | "rivalName" | "
     .replace(/\{RIVAL\}/g, host.rivalName)
     .replace(/\{(STR_VAR_\d)\}/g, (_, name: string) => host.state.strVars[name] ?? "")
     .replace(/\{PKMN\}/g, "Pokémon")
+    .replace(/\{POKEBLOCK\}/g, "Pokéblock")
+    .replace(/\{(LEFT|UP|RIGHT|DOWN)_ARROW\}/g, (_, side: "LEFT" | "UP" | "RIGHT" | "DOWN") => ({ LEFT: "←", UP: "↑", RIGHT: "→", DOWN: "↓" })[side])
     // os códigos de controle do charmap, também os com argumento em hexadecimal ({PAUSE 0x60} da Route 23)
     .replace(/\{[A-Z_][A-Z_0-9]*(?: [A-Za-z0-9_ ]*)?\}/g, "")
     .replace(/\\p/g, "\n")
