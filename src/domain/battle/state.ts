@@ -356,6 +356,8 @@ export interface NpcState {
   /** palaceFlags (os 4 bits de baixo): quem já caiu para metade do HP no Battle Palace. */
   palaceLow?: BattlerId[];
   arena?: ArenaState;
+  /** gBattleResults.lastUsedMovePlayer e lastUsedMoveOpponent, que o Battle Dome mostra na chave. */
+  lastUsed?: { player?: string; foe?: string };
   result: NpcBattleResult | null;
 }
 

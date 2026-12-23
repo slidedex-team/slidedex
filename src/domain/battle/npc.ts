@@ -190,6 +190,11 @@ export class NpcBattle extends TrainerBattle {
     return this.npc.result ? { ...this.npc.result } : null;
   }
 
+  /** O último golpe de cada lado, que o Battle Dome mostra na chave. */
+  get lastUsedMoves(): { player?: string; foe?: string } {
+    return { ...this.npc.lastUsed };
+  }
+
   /** Golpe que o jogador decide aprender agora (awaiting "move-learn"). */
   get pendingMoveLearn(): { partyIndex: number; move: string } | null {
     const pending = this.npc.pendingMoves[0];

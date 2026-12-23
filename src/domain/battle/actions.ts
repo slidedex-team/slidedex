@@ -23,7 +23,7 @@ import {
   skipsPpDeduction,
   suppressAttackString,
 } from "./effects/multiturn.js";
-import { absentBattler, BATTLER_IDS, frontierOf, opposite, partnerOf, sideOf, type QueuedAction } from "./state.js";
+import { absentBattler, BATTLER_IDS, frontierOf, isTrainerState, opposite, partnerOf, sideOf, type QueuedAction } from "./state.js";
 import { damageBadgesOf, disobedience, playerBadgesOf } from "./obedience.js";
 import type { BattlerId } from "./types.js";
 import type { MoveContext as MoveContextType } from "./move.js";
@@ -314,6 +314,7 @@ export function executeMove(core: BattleCore, side: BattlerId, chosen: ChosenMov
   const volatile = core.state.volatile[side];
   core.currentAttacker = side;
   arenaMoveStarts(core, side, move);
+  if (isTrainerState(core.state) && core.state.npc?.frontier === "dome") (core.state.npc.lastUsed ??= {})[sideOf(side)] = move.name;
   const redirect = core.isDouble
     ? chooseTarget(core, side, move, changed.move.name === chosen.move.name ? chosenTarget : null)
     : { target: opposite(side), lightningRod: false };

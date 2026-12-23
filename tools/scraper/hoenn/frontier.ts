@@ -14,7 +14,7 @@ import { loadDefines, parseTrainerPicFiles, tmHmAliases } from "../trainers/pars
  */
 
 const EASY_CHAT_FILES = ["trainer", "status", "battle", "greetings", "people", "voices", "speech", "endings", "feelings", "conditions", "actions", "lifestyle", "hobbies", "time", "misc", "adjectives", "events", "trendy_saying"];
-const HEADERS = ["battle_frontier", "battle_frontier_mons", "battle_frontier_trainers", "battle_tent", "battle_tent_mons", "battle_tent_trainers", "battle_pyramid", "trainer_hill", "pokemon"];
+const HEADERS = ["battle_dome", "battle_frontier", "battle_frontier_mons", "battle_frontier_trainers", "battle_tent", "battle_tent_mons", "battle_tent_trainers", "battle_pyramid", "trainer_hill", "pokemon"];
 const TENTS = ["Slateport", "Verdanturf", "Fallarbor"];
 const HILL_MODES = ["Normal", "Variety", "Unique", "Expert"];
 const EV_FIELDS = ["hpEV", "attackEV", "defenseEV", "speedEV", "spAttackEV", "spDefenseEV"];
@@ -118,13 +118,41 @@ function monSetExpander(source: string): (list: string) => string[] {
   return (list) => splitTopLevel(expand(list));
 }
 
+/** src/battle_dome.c: as características de cada golpe e os limites de cada estilo (a ficha do treinador) e as linhas da chave. */
+function domeTables(source: string, reader: Reader) {
+  const points = (raw: string) => [...parseDesignatedArray("x[] = " + raw + ";", "x")].map(([key, value]) => [reader.num(key), reader.num(value)] as const);
+  const styles = [...parseDesignatedArray(source, "sBattleStyleMovePoints")].filter(([move]) => move !== "MOVE_NONE").map(([move, raw]) => [reader.move(move).name, points(raw).map(([point]) => point)] as const);
+  const thresholds: (readonly (readonly [number, number])[])[] = [];
+  for (const [style, raw] of parseDesignatedArray(source, "sBattleStyleThresholds")) thresholds[reader.num(style)] = points(raw);
+
+  const macros = new Map<string, { param?: string; body: string }>();
+  for (const [, name, param, body] of source.matchAll(/^#define (LINESECTION_\w+)(?:\((\w+)\))?[ \t]*\\\r?\n((?:.*\\\r?\n)*.*)$/gm)) macros.set(name!, { ...(param ? { param } : {}), body: body!.replace(/\\\r?\n/g, " ") });
+  const expand = (body: string): string =>
+    body.replace(/(LINESECTION_\w+)(?:\((\w+)\))?/g, (_all, name: string, arg: string | undefined) => {
+      const macro = macros.get(name);
+      if (!macro) throw new Error("Macro desconhecida: " + name);
+      return expand(macro.param ? macro.body.replace(new RegExp("\\b" + macro.param + "\\b", "g"), arg!) : macro.body);
+    });
+  /** O avanço de cada treinador em cada rodada: coluna, linha e o tile de tourney_tree.png. */
+  const lines = splitTopLevel(arrayBody(source, "sTourneyTreeLineSections")).map((rounds) =>
+    parseList(rounds).map((name) =>
+      splitTopLevel(expand(arrayBody(source, name))).map((raw) => {
+        const section = parseStruct(raw);
+        return [reader.num(section.x!), reader.num(section.y!), reader.num(section.tile!) & 0x3ff];
+      }),
+    ),
+  );
+  return { styles: Object.fromEntries(styles), thresholds, lines };
+}
+
 export async function scrapeHoennFrontier(): Promise<void> {
   const source = await DecompSource.open("pokeemerald", path.join(paths.cache, "decomp"), DECOMP_COMMITS.pokeemerald);
   const frontier = (file: string) => source.read("src/data/battle_frontier/" + file + ".h");
   const load = async <T>(file: string) => JSON.parse(await readFile(path.join(paths.gen3Data, file), "utf8")) as T;
-  const [tower, util, pike, rawWild, rawMons, rawTrainers, rawSets, rawTents, exchange, pyramid50, pyramidOpen, rawApprentices, rawHill, hillCode, lookups, frontPics, graphics] = await Promise.all([
+  const [tower, util, dome, pike, rawWild, rawMons, rawTrainers, rawSets, rawTents, exchange, pyramid50, pyramidOpen, rawApprentices, rawHill, hillCode, lookups, frontPics, graphics] = await Promise.all([
     source.read("src/battle_tower.c"),
     source.read("src/frontier_util.c"),
+    source.read("src/battle_dome.c"),
     source.read("src/battle_pike.c"),
     source.read("src/data/wild_encounters.json"),
     frontier("battle_frontier_mons"),
@@ -153,7 +181,7 @@ export async function scrapeHoennFrontier(): Promise<void> {
     for (const [, word, symbol] of text.matchAll(/\[EC_INDEX\((EC_WORD_\w+)\)\]\s*=\s*\{\s*\.text\s*=\s*(\w+)/g)) words.set(word!, strings.get(symbol!) ?? "");
   }
   const reader = new Reader(
-    loadDefines(headers),
+    loadDefines([...headers, dome]),
     new Map(species.map((entry) => [entry.name, entry])),
     new Map(moves.map((move) => [move.id, move])),
     new Map(items.map((item) => [item.constant, item.name])),
@@ -299,6 +327,7 @@ export async function scrapeHoennFrontier(): Promise<void> {
       vitamins: corner("Vitamins", reader.items(exchange, "sFrontierExchangeCorner_Vitamins")),
       holdItems: corner("HoldItems", reader.items(exchange, "sFrontierExchangeCorner_HoldItems")),
     },
+    dome: domeTables(dome, reader),
     pike: { wild: pikeWild, slots: pikeSlots, npcs: pikeNpcs },
     pyramid: { level50: wildMons(pyramid50, "sLevel50WildMons"), open: wildMons(pyramidOpen, "sOpenLevelWildMons") },
     apprentices,

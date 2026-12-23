@@ -787,6 +787,6 @@ async function settleNpc(container: Container, row: BattleRow, battle: NpcBattle
   await container.battles.delete(row.userId);
   // B_OUTCOME_WON (1), B_OUTCOME_LOST (2), B_OUTCOME_DREW (3) ou B_OUTCOME_FORFEITED (9): o script decide pelo resultado
   const outcome = result?.victory ? 1 : result?.drew ? 3 : forfeited ? 9 : 2;
-  await container.campaigns?.noteBattle(row.userId, { victory: Boolean(result?.victory), blackout: !result?.victory && !meta.early && !meta.tower, outcome, ...(meta.frontier ? { team: party } : {}), ...battleRng(row.state) });
+  await container.campaigns?.noteBattle(row.userId, { victory: Boolean(result?.victory), blackout: !result?.victory && !meta.early && !meta.tower, outcome, ...(meta.frontier ? { team: party } : {}), ...(meta.frontier === "dome" ? { lastMoves: battle.lastUsedMoves } : {}), ...battleRng(row.state) });
   return extra;
 }

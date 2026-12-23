@@ -679,6 +679,7 @@ async function settleBattle(session: Session): Promise<void> {
   state.battleResult = undefined;
   if (result?.outcome !== undefined) state.vars.SLIDEDEX_BATTLE_OUTCOME = result.outcome;
   if (result?.team && state.frontier) state.frontier.team = result.team;
+  if (result?.lastMoves && state.frontier?.dome) state.frontier.dome.lastMoves = result.lastMoves;
   await noteQuestLogBattle(session, battle, result);
   if (battle?.roamer && result?.outcome !== undefined) roamerAfterBattle(state, result.outcome, result.foe, rngOf(session));
   if (result?.safariBalls !== undefined) state.vars.SLIDEDEX_SAFARI_BALLS = result.safariBalls;
@@ -1231,7 +1232,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         const pause = state.script?.pause;
         if (pause?.kind !== "party" || pause.purpose !== "half") return present(session, interaction);
         const party = await container.game.party(session.userId);
-        const ids = interaction.isStringSelectMenu() ? interaction.values.map(Number).filter((id) => party.some((owned) => owned.id === id && !owned.data.isEgg)) : [];
+        const ids = interaction.isStringSelectMenu() ? interaction.values.map(Number).filter((id) => party.some((owned) => owned.id === id && !owned.data.isEgg) && (pause.frontier?.only?.includes(id) ?? true)) : [];
         const { frontier } = pause;
         if (frontier && ids.length) {
           const chosen = ids.map((id) => party.find((owned) => owned.id === id)!.data).map((mon) => ({ species: mon.species, level: mon.level, heldItem: mon.heldItem }));

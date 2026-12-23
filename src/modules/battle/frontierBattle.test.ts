@@ -27,6 +27,7 @@ interface Note {
   outcome?: number;
   blackout: boolean;
   team?: PokemonInstance[];
+  lastMoves?: { player?: string; foe?: string };
 }
 
 async function setup() {
@@ -227,4 +228,22 @@ test("Soul Dew não faz nada no Battle Frontier", () => {
   const plain = calculateBaseDamage({ ...soulDew, frontier: true });
   assert.ok(calculateBaseDamage(soulDew) > plain);
   assert.equal(plain, calculateBaseDamage({ ...soulDew, attacker: { ...soulDew.attacker, hold: { effect: null, param: 0 } } as typeof soulDew.attacker }));
+});
+
+test("Battle Dome: a batalha devolve o último golpe de cada lado, que a chave mostra", async () => {
+  const { container, notes } = await setup();
+  const [foe] = battle(2).foes;
+  const party = foe!.party.map((mon) => ({ ...mon, moves: ["quick-attack"] }));
+  await startFrontierBattle(container, { ...place, team: [member(150, 50, ["psychic"])], battle: battle(2, { facility: "dome", foes: [{ ...foe!, party }] }) });
+  const final = (await play(container)).at(-1)!;
+  assert.match(final, /Boa luta!/);
+  assert.deepEqual([notes[0]!.outcome, notes[0]!.lastMoves], [1, { player: "psychic", foe: "quick-attack" }]);
+
+  await startFrontierBattle(container, { ...place, team: [member(129, 5, ["splash"])], battle: battle(2, { facility: "dome", foes: [{ ...foe!, party }] }) });
+  await play(container);
+  assert.deepEqual([notes[1]!.outcome, notes[1]!.lastMoves?.foe], [2, "quick-attack"]);
+
+  await startFrontierBattle(container, { ...place, team: [member(150, 50, ["psychic"])], battle: battle(2) });
+  await play(container);
+  assert.equal(notes[2]!.lastMoves, undefined);
 });

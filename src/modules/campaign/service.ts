@@ -390,6 +390,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     rivalName,
     speakerOf: (gfx) => speakerOf(gfx, rivalName),
     female,
+    gameData: data,
     itemName: (constant) => data.item(itemNameOf(constant))?.displayName ?? itemNameOf(constant),
     speciesDex: (constant) => data.species(constant.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-"))?.dex,
     speciesName: (dex) => data.species(dex)?.displayName ?? "???",
@@ -1138,9 +1139,9 @@ async function sceneImage(session: Session, base: Omit<SceneFrame, "text">, rout
  * ChoosePartyMon / ChooseSendDaycareMon: a tela de equipe do jogo com o cursor no Pokémon escolhido. Na escolha dos 3
  * para a batalha (DisplayPartyPokemonDataForChooseMultiple), APTO ou NÃO APTO no lugar do HP.
  */
-async function partyPickImage(session: Session, cursor: number, half?: (pokemon: PokemonInstance) => boolean) {
+async function partyPickImage(session: Session, cursor: number, half?: (pokemon: PokemonInstance) => boolean, only?: readonly number[]) {
   const { container, userId } = session;
-  const party = await container.game.party(userId);
+  const party = entered(await container.game.party(userId), only);
   const at = party.length ? ((cursor % party.length) + party.length) % party.length : 0;
   const mons = party.map((owned) => {
     const mon = partyScreenMon(container, owned.data);
@@ -1390,7 +1391,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const buying = pause?.kind === "mart" && options.mart?.mode !== "sell";
   const selling = pause?.kind === "mart" && options.mart?.mode === "sell";
   const idleRoutes = pause ? undefined : await visibleRoutes(session);
-  const image = buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : selling ? await sellImage(session, trainer.money, options.mart) : pause?.kind === "party" ? await partyPickImage(session, options.party ?? 0, pause.purpose === "half" ? (pokemon) => canFight(session, pokemon, pause.frontier) : undefined) : pause?.kind === "tutor" ? (pause.pokemonId === undefined ? await tutorPartyImage(session, pause.move, options.party ?? 0) : await forgetMoveImage(session, pause.pokemonId, options.move ?? 0)) : pause?.kind === "forget-move" ? await forgetMoveImage(session, pause.pokemonId, options.move ?? 0) : pause?.kind === "pc" ? await pcScreenImage(session, options.pc ?? {}) : pause?.kind === "slots" ? await slotImage(session, pause) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes), false, pause?.kind === "choice" ? choiceWindow(pause, options.choice) : undefined);
+  const image = buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : selling ? await sellImage(session, trainer.money, options.mart) : pause?.kind === "party" ? await partyPickImage(session, options.party ?? 0, pause.purpose === "half" ? (pokemon) => canFight(session, pokemon, pause.frontier) : undefined, pause.frontier?.only) : pause?.kind === "tutor" ? (pause.pokemonId === undefined ? await tutorPartyImage(session, pause.move, options.party ?? 0) : await forgetMoveImage(session, pause.pokemonId, options.move ?? 0)) : pause?.kind === "forget-move" ? await forgetMoveImage(session, pause.pokemonId, options.move ?? 0) : pause?.kind === "pc" ? await pcScreenImage(session, options.pc ?? {}) : pause?.kind === "slots" ? await slotImage(session, pause) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes), false, pause?.kind === "choice" ? choiceWindow(pause, options.choice) : undefined);
   const event = currentEvent();
   const sighting = sightingIn(session.guild?.id);
   const raid = raidIn(session.guild?.id);
@@ -3003,6 +3004,9 @@ async function tutorControls(session: Session, card: ContainerBuilder, move: str
   );
 }
 
+/** Na sala do Battle Dome a equipe são só os três inscritos, na ordem da inscrição. */
+const entered = <T extends { id: number }>(party: T[], only?: readonly number[]): T[] => (only ? only.flatMap((id) => party.find((owned) => owned.id === id) ?? []) : party);
+
 /** Quantos Pokémon lutam com o treinador do e-Reader ("batalhas de três Pokémon de cada lado"). */
 export const HALF_PARTY_SIZE = 3;
 
@@ -3013,9 +3017,9 @@ function canFight(session: Session, pokemon: PokemonInstance, frontier?: { lvl: 
 }
 
 /** ChooseHalfPartyForBattle: os 3 da equipe que descem para a sala escondida. */
-async function halfPartyControls(session: Session, card: ContainerBuilder, frontier?: { size: number; lvl: number }): Promise<void> {
+async function halfPartyControls(session: Session, card: ContainerBuilder, frontier?: { size: number; lvl: number; only?: number[] }): Promise<void> {
   const { container, userId } = session;
-  const party = await container.game.party(userId);
+  const party = entered(await container.game.party(userId), frontier?.only);
   const able = party.filter((owned) => canFight(session, owned.data, frontier));
   const count = Math.min(frontier?.size ?? HALF_PARTY_SIZE, able.length);
   // GetMinBattleEntries (Emerald): com o Steven dá para levar menos de três; no Battle Frontier o número é certo

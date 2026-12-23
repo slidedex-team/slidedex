@@ -125,7 +125,7 @@ export class CampaignRepository {
   }
 
   /** Fim de batalha (BattleService/npcBattle): o script da campanha continua a partir disso. */
-  async noteBattle(userId: string, result: { victory: boolean; blackout: boolean; caught?: number; outcome?: number; safariBalls?: number; pokeblocks?: Pokeblock[]; rng?: number; foe?: { hp: number; status: PokemonInstance["status"] }; team?: PokemonInstance[] }): Promise<void> {
+  async noteBattle(userId: string, result: { victory: boolean; blackout: boolean; caught?: number; outcome?: number; safariBalls?: number; pokeblocks?: Pokeblock[]; rng?: number; foe?: { hp: number; status: PokemonInstance["status"] }; team?: PokemonInstance[]; lastMoves?: { player?: string; foe?: string } }): Promise<void> {
     this.wrote(userId);
     // ler e gravar numa transação, com a linha travada: nada grava o save no meio
     const saved = await this.db.transaction(async (tx) => {

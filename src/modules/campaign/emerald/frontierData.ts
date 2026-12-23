@@ -50,6 +50,15 @@ export interface PikeData {
   npcs: { gfx: string; speech: string[] }[];
 }
 
+export interface DomeData {
+  /** sBattleStyleMovePoints: as características (MOVE_POINTS_*) de cada golpe. */
+  styles: Record<string, number[]>;
+  /** sBattleStyleThresholds: o mínimo de cada característica, por estilo. */
+  thresholds: [number, number][][];
+  /** sTourneyTreeLineSections: [treinador][rodada], a coluna, a linha e o tile. */
+  lines: [number, number, number][][][];
+}
+
 interface FrontierData {
   mons: FacilityMon[];
   monSets: number[][];
@@ -61,6 +70,7 @@ interface FrontierData {
   battlePoints: number[][][];
   banned: number[];
   pike: PikeData;
+  dome: DomeData;
 }
 
 let data: FrontierData | undefined;

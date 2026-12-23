@@ -53,7 +53,7 @@ export function personalityFor(rng: Rng, accepts: (personality: number) => boole
 
 const isShiny = (otId: number, personality: number) => ((otId >>> 16) ^ (otId & 0xffff) ^ (personality >>> 16) ^ (personality & 0xffff)) < 8;
 
-const friendshipFor = (moves: readonly string[]) => (moves.includes("frustration") ? 0 : MAX_FRIENDSHIP);
+export const friendshipFor = (moves: readonly string[]) => (moves.includes("frustration") ? 0 : MAX_FRIENDSHIP);
 
 /**
  * FillTrainerParty: sorteia do conjunto do treinador sem repetir espécie nem item com quem já está em gEnemyParty (before).
