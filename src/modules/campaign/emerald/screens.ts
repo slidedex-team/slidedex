@@ -9,11 +9,13 @@ import { pokenavScreen } from "./pokenavScreen.js";
 import { giveItemScreen, offerDecorScreen } from "./giveScreens.js";
 import { contestResultsScreen, contestScreen, paintingScreen } from "./contestScreens.js";
 import { blenderScreen, caseScreen } from "./pokeblockScreens.js";
+import { frontierScreen } from "./frontierScreens.js";
 import type { EmeraldAnswer, EmeraldScreen } from "./screen.js";
 
 const SCREENS: { [K in ScriptPause["kind"]]?: EmeraldScreen<K> } = {
   berry: berryScreen,
   saying: sayingScreen,
+  frontier: frontierScreen,
   blender: blenderScreen,
   registry: registryScreen,
   words: wordsScreen,

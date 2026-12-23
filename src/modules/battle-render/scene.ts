@@ -21,6 +21,7 @@ import {
   type TextWindow,
 } from "./layout.js";
 import { drawPartySummary, drawTrainerFront, placeFoeTrainers, type BallStatus, type SceneTrainer } from "./trainer.js";
+import type { JudgmentPanel } from "../hoenn-render/referee.js";
 import { spindaPic } from "../sprites/spinda.js";
 
 export interface SceneMon extends HealthboxMon {
@@ -98,6 +99,8 @@ export interface BattleScene {
    * (PokedudeAction_PrintMessageWithHealthboxPals).
    */
   voiceover?: { text: string; highlightPlayer?: boolean } | null;
+  /** O árbitro da Battle Arena: a fala dele na caixa do campo e, no julgamento, o quadro das notas com a cena escurecida. */
+  referee?: { text: string; judgment?: JudgmentPanel } | null;
 }
 
 export interface RenderBattleOptions {
@@ -373,6 +376,15 @@ export async function composeBattleScene(scene: BattleScene, options: RenderBatt
   }
 
   await drawTextbox(screen, ctx, scene.textbox ?? { mode: "empty" }, scene.player?.name ?? "", gameCase);
+  if (scene.referee) {
+    const { drawJudgment, drawReferee } = await import("../hoenn-render/referee.js");
+    if (scene.referee.judgment) {
+      fadeToBlack(screen, 8);
+      const { names, ...judgment } = scene.referee.judgment;
+      await drawJudgment(screen, { ...judgment, names: [displayName(names[0], gameCase), displayName(names[1], gameCase)] });
+    }
+    await drawReferee(screen, plainBattleText(scene.referee.text));
+  }
   if (scene.voiceover) {
     fadeToBlack(screen, 8);
     if (scene.voiceover.highlightPlayer && playerBox) blit(screen, playerBox, set.healthbox.player.x, set.healthbox.player.y);

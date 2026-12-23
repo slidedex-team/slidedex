@@ -55,6 +55,7 @@ import { incomingCall, receiveCall } from "./emerald/matchCall.js";
 import { countRematchStep, updateRematchesOnMap } from "./emerald/rematches.js";
 import { BERRY_TREE_GFX, berryTreeLabel, seeTrees } from "./emerald/berryTrees.js";
 import { hoennWhiteOut } from "./emerald/moves.js";
+import { inBattlePike, PIKE_WILD_ROOM, pikeEncounter } from "./emerald/pike.js";
 import { stepFeeders } from "./emerald/safari.js";
 import { loadSecretBases } from "./emerald/secretBase.js";
 import { countStat, loadTelevisions } from "./emerald/tv.js";
@@ -234,7 +235,9 @@ const SEAFOAM_CURRENT_MAPS = new Set(["MAP_SEAFOAM_ISLANDS_B3F", "MAP_SEAFOAM_IS
 
 /** Scripts ON_FRAME do mapa (cenas que começam sozinhas ao entrar), depois que nada mais está rodando. */
 export async function settle(host: ScriptHost): Promise<void> {
-  for (let guard = 0; guard < 4 && !host.state.script; guard++) {
+  // a volta a um desafio da Battle Tower atravessa cinco cenas seguidas: a recepção, a atendente, o elevador, o corredor e a sala
+  const scenes = host.state.region ? 16 : 4;
+  for (let guard = 0; guard < scenes && !host.state.script; guard++) {
     // ProcessPlayerFieldInput: o CheckForTrainersWantingBattle vem antes do ON_FRAME a cada quadro, sem precisar de passo.
     // Um script que vira o treinador para o jogador (o Admin2Trigger do Rocket Warehouse) já começa a batalha ali
     const trainer = await trainerWantingBattle(host);
@@ -302,6 +305,13 @@ function trainerWalksUp(host: ScriptHost, object: WorldObject): Speaker | undefi
   state.player.facing = opposite(facing);
   state.vars.VAR_LAST_TALKED = object.id;
   return speaker;
+}
+
+/** CB2_ReturnToField depois de um selvagem no Battle Frontier: o ON_RESUME do mapa vê como a batalha acabou. */
+export async function returnToField(host: ScriptHost): Promise<void> {
+  const resume = mapScript(host.world, currentMap(host), "MAP_SCRIPT_ON_RESUME");
+  if (resume) await runSilently(host, resume, mapEntry);
+  await settle(host);
 }
 
 export async function resumeScript(host: ScriptHost): Promise<void> {
@@ -1840,7 +1850,10 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
     if (caller) return { steps, arrival: { kind: "call", trainer: caller }, label: route.destination.label };
     if (repelStep(state, delta)) return { steps, arrival: { kind: "repel" }, label: route.destination.label };
     const cell = liveCell(map, state.session.tiles, node.x, node.y);
-    if (cell !== undefined && index < route.path.length) {
+    if (cell !== undefined && map.id === PIKE_WILD_ROOM) {
+      const wild = pikeEncounter(host, rng, cellBehavior(cell));
+      if (wild) return { steps, arrival: { kind: "encounter", ...wild }, label: route.destination.label };
+    } else if (cell !== undefined && index < route.path.length) {
       const repelLevel = field?.mons.find((mon) => mon.hp > 0)?.level;
       const wild = encounterStep(map, cell, state, rng, { ...(field?.lead ? { lead: field.lead } : {}), ...(repelLevel !== undefined ? { repelLevel } : {}), biking: biking(map, state), ...(host.outbreak ? { outbreak: host.outbreak } : {}) });
       if (wild) {
@@ -2094,6 +2107,12 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
     case "poison": {
       for (const name of arrival.fainted) state.frames.push(snapshot(host, name + " desmaiou!"));
       if (!arrival.blackout) return {};
+      // EventScript_FrontierFieldWhiteOut: na Battle Pike o desafio acaba, sem perder dinheiro
+      if (inBattlePike(map.id)) {
+        state.frames.push(snapshot(host, formatText(host, world.texts.gText_PlayerWhitedOut ?? "{PLAYER} apagou!")));
+        await startScript(host, "BattleFrontier_BattlePike_EventScript_Retire", mapEntry);
+        break;
+      }
       // EventScript_FieldWhiteOut: perde o dinheiro e volta para o último Centro Pokémon
       const loss = (await host.fieldWhiteOut?.()) ?? 0;
       state.frames.push(snapshot(host, host.playerName + " não tem mais Pokémon em condição de lutar!" + (loss > 0 ? " " + host.playerName + " entrou em pânico e perdeu ₽" + loss.toLocaleString("pt-BR") + "…" : "") + " … … … " + host.playerName + " apagou!"));

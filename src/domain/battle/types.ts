@@ -81,6 +81,8 @@ export interface WildBattleInput {
   firstBattle?: boolean;
   /** GetCurrentWeather: o clima do mapa (chuva, tempestade de areia ou seca), que vale a batalha inteira. */
   weather?: FieldWeather;
+  /** O selvagem da Battle Pike ou da Battle Pyramid. */
+  frontier?: "pike" | "pyramid";
   /** Aparição do servidor (SlideDex): o id; o HP e o status com que ele sai da batalha voltam para ela. */
   sighting?: string;
   /** Raid do servidor (SlideDex): o chefe com várias barras de HP, que não pode ser capturado. */
@@ -132,6 +134,8 @@ export interface BattleView {
   pendingMoveLearn?: { partyIndex: number; move: string; known: string[]; /** quando não é da equipe do jogador (o Pokémon do parceiro) */ name?: string };
   /** Safari Zone: Safari Balls (e, no Emerald, Pokéblocks) que sobraram */
   safari?: { balls: number; pokeblocks?: Pokeblock[] };
+  /** o selvagem do Battle Frontier; na Pike a mochila não abre */
+  frontier?: "pike" | "pyramid";
   /** Raid do servidor: o id e as barras que ainda vêm depois da que está na tela */
   raid?: { id: string; bars: number };
 }
@@ -166,7 +170,7 @@ export type BattleEventOf<B extends string> =
   /** `target`, `move`, `status` e `stat`: o que a frase do jogo cita além de quem tem a habilidade ou o item */
   | { type: "ability"; side: B; ability: string; message?: string; target?: B; move?: string; status?: MajorStatus | "confusion" | "love"; stat?: BattleStat }
   | { type: "held-item"; side: B; item: string; message?: string; status?: MajorStatus | "confusion" | "love"; stat?: BattleStat }
-  | { type: "faint"; side: B; partyIndex: number }
+  | { type: "faint"; side: B; partyIndex: number; /** perdeu no julgamento da Battle Arena, que já deu a notícia */ quiet?: true }
   | { type: "item-used"; item: string; partyIndex: number | null; side?: B }
   | { type: "ball-thrown"; ball: string; shakes: 0 | 1 | 2 | 3; caught: boolean }
   | { type: "run"; success: boolean; quiet?: true }

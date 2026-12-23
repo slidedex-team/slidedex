@@ -111,7 +111,7 @@ export interface PendingMoveLearn {
 
 /** Ação escolhida por um batalhador. "run" é fuga na selvagem e desistência entre treinadores. */
 export type QueuedAction =
-  | { side: BattlerId; kind: "move"; slot: number | null; move: string; target?: BattlerId | null; skipped?: boolean }
+  | { side: BattlerId; kind: "move"; slot: number | null; move: string; target?: BattlerId | null; /** palaceUnableToUseMove: no Battle Palace, o Pokémon não consegue usar o golpe. */ unable?: { key: string; params: Record<string, string | number> }; skipped?: boolean }
   | { side: BattlerId; kind: "switch"; partyIndex: number; skipped?: boolean }
   | { side: BattlerId; kind: "item"; item: string; partyIndex: number | null; moveIndex: number | null; skipped?: boolean }
   | { side: BattlerId; kind: "run"; skipped?: boolean };
@@ -198,6 +198,8 @@ export interface BattleState extends FieldState {
   firstBattle?: true;
   /** BATTLE_HISTORY->abilities[0] na batalha do cão lendário: a habilidade do jogador que a IA conhece (o Emerald a esquece quando o jogador troca). */
   aiAbility?: string;
+  /** BATTLE_TYPE_PIKE e BATTLE_TYPE_PYRAMID: o selvagem do Battle Frontier, que não dá EXP. */
+  frontier?: FrontierFacility;
   /** Aparição do servidor (SlideDex): o id; o HP e o status com que ele sai da batalha voltam para ela. */
   sighting?: string;
   /** Raid do servidor (SlideDex): o chefe tem várias barras de HP, divididas com as batalhas dos outros, e não pode ser capturado. */
@@ -354,7 +356,36 @@ export interface NpcState {
   eReader?: boolean;
   /** BATTLE_TYPE_SECRET_BASE (Emerald): as insígnias não aumentam o dano, e o oponente também rouba e troca itens. */
   secretBase?: boolean;
+  /** BATTLE_TYPE_FRONTIER (Emerald): o prédio do Battle Frontier em que a batalha acontece. */
+  frontier?: FrontierFacility;
+  /** palaceFlags (os 4 bits de baixo): quem já caiu para metade do HP no Battle Palace. */
+  palaceLow?: BattlerId[];
+  arena?: ArenaState;
+  /** gBattleResults.lastUsedMovePlayer e lastUsedMoveOpponent, que o Battle Dome mostra na chave. */
+  lastUsed?: { player?: string; foe?: string };
   result: NpcBattleResult | null;
+}
+
+/** O placar da Battle Arena, com o jogador no índice 0 e o oponente no 1. */
+export interface ArenaState {
+  /** arenaTurnCounter (-1 = 0xFF, alguém acabou de entrar). */
+  turn: number;
+  /** arenaMindPoints, arenaSkillPoints e arenaStartHp */
+  mind: [number, number];
+  skill: [number, number];
+  startHp: [number, number];
+  /** arenaLostPlayerMons e arenaLostOpponentMons; healthy = sem status quando perdeu. */
+  lost: { side: Side; partyIndex: number; healthy: boolean }[];
+  /** Os lados que perderam no julgamento deste turno. */
+  judged: Side[];
+}
+
+/** VAR_FRONTIER_FACILITY: os sete prédios do Battle Frontier (as Battle Tents usam as regras do Palace, da Arena e da Factory). */
+export type FrontierFacility = "tower" | "dome" | "palace" | "arena" | "factory" | "pike" | "pyramid";
+
+/** BATTLE_TYPE_FRONTIER na batalha atual, com o prédio. */
+export function frontierOf(state: AnyBattleState): FrontierFacility | undefined {
+  return isTrainerState(state) ? state.npc?.frontier : state.frontier;
 }
 
 /** MULTI_PARTY_SIZE: quantos Pokémon cada treinador leva quando dois dividem um lado. */

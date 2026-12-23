@@ -7,6 +7,7 @@ import { waterableTree } from "./emerald/berryTrees.js";
 import { openPokenav } from "./emerald/pokenav.js";
 import { countStat } from "./emerald/tv.js";
 import { safariSteps } from "./emerald/safari.js";
+import { PIKE_WILD_ROOM, pikeEncounter } from "./emerald/pike.js";
 import { aimSecretPower, secretPowerScript } from "./emerald/secretBase.js";
 import { vsSeekerUsable } from "./vsSeeker.js";
 import { isOutdoors, mapLabel, type HealLocation, type World } from "./world.js";
@@ -256,6 +257,7 @@ export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): P
       return {};
     case "sweet-scent": {
       used("sweet-scent");
+      if (state.map === PIKE_WILD_ROOM) return { encounter: pikeEncounter(host, rng)! };
       const wild = sweetScentEncounter(currentMap(host), state, rng, host.outbreak);
       const species = wild?.roamer ? state.roamer?.pokemon.species : wild ? host.speciesDex(wild.species) : undefined;
       if (!wild || !species) {

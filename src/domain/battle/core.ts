@@ -10,6 +10,7 @@ import { BattleRng } from "./rng.js";
 import { noteEvent, resultsOf } from "./results.js";
 import {
   battlersOf,
+  frontierOf,
   isTrainerState,
   MAX_STAT_STAGE,
   MIN_STAT_STAGE,
@@ -295,7 +296,9 @@ export class BattleCore {
     const instance = this.instance(side);
     instance.status = null;
     this.setSleepTurns(side, 0);
-    if (side === "player" && !isTrainerState(this.state)) {
+    // ShouldSkipFriendshipChange: no Battle Frontier a amizade não muda
+    const friendly = !frontierOf(this.state);
+    if (friendly && side === "player" && !isTrainerState(this.state)) {
       const foeLevel = this.state.wild.level;
       adjustFriendship(this.data, instance, foeLevel > instance.level && foeLevel - instance.level > 29 ? "faint-large" : "faint-small");
     }
@@ -305,7 +308,7 @@ export class BattleCore {
       state.npc.playerFainted = true;
       const foes = (this.isDouble ? (["foe", "foe2"] as const) : (["foe"] as const)).filter((foe) => this.isPresent(foe));
       const foeLevel = Math.max(0, ...foes.map((foe) => this.instance(foe).level));
-      adjustFriendship(this.data, instance, foeLevel > instance.level && foeLevel - instance.level > 29 ? "faint-large" : "faint-small");
+      if (friendly) adjustFriendship(this.data, instance, foeLevel > instance.level && foeLevel - instance.level > 29 ? "faint-large" : "faint-small");
     }
     this.emit({ type: "faint", side, partyIndex: this.partyIndex(side) });
     return true;
@@ -500,8 +503,10 @@ export class BattleCore {
         return { applied, doesntAffect: false };
       }
       case "all-stats-up": {
+        // BattleScript_AllStatsUp: com os cinco no máximo não faz nada; senão cada um tem a sua frase, até "não pode aumentar mais"
+        if ((["attack", "defense", "speed", "spAttack", "spDefense"] as const).every((stat) => mon.volatile.stages[stat] === MAX_STAT_STAGE)) return none;
         for (const stat of ["attack", "defense", "speed", "spAttack", "spDefense"] as const) {
-          this.changeStat(effectSide, stat, 1, { certain: true, allowMessages: false, notProtectAffected: true });
+          this.changeStat(effectSide, stat, 1, { certain: true, allowMessages: true, notProtectAffected: true });
         }
         return { applied: true, doesntAffect: false };
       }

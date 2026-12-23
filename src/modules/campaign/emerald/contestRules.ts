@@ -44,7 +44,7 @@ export const contestData = (): ContestData => (loaded ??= JSON.parse(readFileSyn
 /** CONTEST_CATEGORY_* */
 export const CONTEST_CATEGORIES = ["cool", "beauty", "cute", "smart", "tough"] as const;
 export const CONTESTANTS = 4;
-/** O jogador é sempre o último dos quatro (TryPutPlayerLast). */
+/** Contra os NPCs o jogador é sempre o último dos quatro (TryPutPlayerLast). */
 export const PLAYER = CONTESTANTS - 1;
 export const CONTEST_APPEALS = 5;
 const LAST_APPEAL = CONTEST_APPEALS - 1;
@@ -126,7 +126,15 @@ export interface Contest {
   history: (string | undefined)[][];
   /** gContestFinalStandings: a colocação de cada um. */
   standings?: number[];
+  /** gNumLinkContestPlayers: no Concurso em grupo os jogadores são os primeiros, e os NPCs completam os quatro. */
+  players?: number;
+  /** gContestPlayerMonIndex no Concurso em grupo: quem está vendo a tela (sem isto, a tela é de todos). */
+  me?: number;
 }
+
+/** gContestPlayerMonIndex: o competidor de quem vê a tela. */
+export const playerOf = (contest: Pick<Contest, "players" | "me">): number | undefined => (contest.players ? contest.me : PLAYER);
+export const isPlayer = (contest: Pick<Contest, "players">, who: number): boolean => (contest.players ? who < contest.players : who === PLAYER);
 
 /** O que aparece na tela durante uma rodada, na ordem do jogo (Task_DoAppeals). */
 export type ContestStep =
@@ -184,10 +192,10 @@ export function conditionPoints(mon: Pick<ContestMon, "condition" | "sheen">, ca
   return at(category) + div(at(category - 1) + at(category + 1) + mon.sheen, 2);
 }
 
-/** SetContestants: três oponentes sorteados entre os da categoria e do rank. */
-export function pickOpponents(category: number, rank: number, champion: boolean, rng: Rng): ContestMon[] {
+/** SetContestants e SetLinkAIContestants: os oponentes (três, ou os que faltam) sorteados entre os da categoria e do rank. */
+export function pickOpponents(category: number, rank: number, champion: boolean, rng: Rng, count = CONTESTANTS - 1): ContestMon[] {
   const pool = contestData().opponents.filter((entry) => entry.rank === rank && entry.pools.includes(category) && (entry.postgame === undefined || entry.postgame === champion));
-  return Array.from({ length: CONTESTANTS - 1 }, () => {
+  return Array.from({ length: count }, () => {
     const { species, name, trainer, gfx, moves, condition, sheen } = pool.splice(random16(rng) % pool.length, 1)[0]!;
     return { species, name, trainer, gfx, moves, condition, sheen };
   });
@@ -872,21 +880,22 @@ function finalStandings(contest: Contest, rng: Rng): number[] {
 }
 
 /** Uma rodada de apresentações: todos escolhem o golpe, se apresentam na ordem e a próxima ordem é definida. */
-export function playRound(contest: Contest, choice: number | undefined, rng: Rng): ContestStep[] {
+export function playRound(contest: Contest, choice: number | undefined | readonly (number | undefined)[], rng: Rng): ContestStep[] {
   const steps: ContestStep[] = [];
   const picks = contest.mons.map((mon, who) => {
     if (!canAppeal(contest, who)) return undefined;
-    return mon.moves[who === PLAYER ? (choice ?? 0) : aiChoice(contest, who, rng)];
+    return mon.moves[isPlayer(contest, who) ? ((typeof choice === "object" ? choice[who] : choice) ?? 0) : aiChoice(contest, who, rng)];
   });
   contest.status.forEach((status, who) => (status.move = picks[who]));
   const crowd: { freezer?: number } = {};
   for (let turn = 0; turn < CONTESTANTS; turn++) appealTurn(contest, contest.order.indexOf(turn), crowd, rng, steps);
 
   // SetAttentionLevels, antes de a rodada ser limpa
-  const mine = contest.status[PLAYER]!;
-  const attention = !mine.move ? 5 : mine.appeal <= 0 ? 0 : mine.appeal < 30 ? 1 : mine.appeal < 60 ? 2 : mine.appeal < 80 ? 3 : 4;
+  const attention = contest.status.map(({ move, appeal }) => (!move ? 5 : appeal <= 0 ? 0 : appeal < 30 ? 1 : appeal < 60 ? 2 : appeal < 80 ? 3 : 4));
   rankContestants(contest, rng);
-  steps.push({ kind: "totals", points: contest.status.map((status) => status.total) }, { kind: "text", label: contestData().rounds[attention]!, who: PLAYER, press: true });
+  steps.push({ kind: "totals", points: contest.status.map((status) => status.total) });
+  // cada jogador lê a do próprio Pokémon; na tela de todos, uma depois da outra
+  attention.forEach((level, who) => isPlayer(contest, who) && steps.push({ kind: "text", label: contestData().rounds[level]!, who, press: true }));
   resetStatuses(contest);
   contest.appeal++;
   steps.push({ kind: "curtain", order: [...contest.order], symbols: contest.status.map(statusSymbol) });
@@ -899,7 +908,7 @@ export function playRound(contest: Contest, choice: number | undefined, rng: Rng
 
 /** Task_ShowMoveSelectScreen: o golpe que fecha a combinação brilha e o repetido fica azul. */
 export function moveHint(contest: Contest, move: string): "combo" | "repeated" | undefined {
-  const me = contest.status[PLAYER]!;
+  const me = contest.status[playerOf(contest) ?? PLAYER]!;
   if (me.attention && movesCombo(me.prev, move)) return "combo";
   return me.prev === move && contestMove(move).effect !== REPETITION_NOT_BORING ? "repeated" : undefined;
 }

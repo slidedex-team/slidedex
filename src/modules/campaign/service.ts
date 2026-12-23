@@ -3,6 +3,8 @@ import { renderWallClock } from "../clock-render/index.js";
 import { HOENN_STARTERS } from "./emerald.js";
 import { plantFromBag, updateTrees } from "./emerald/berries.js";
 import { berryOf } from "./emerald/berryData.js";
+import { canEnter } from "./emerald/frontier.js";
+import { inBattlePike } from "./emerald/pike.js";
 import { CONTEST_NAMES, contestEligibility } from "./emerald/contest.js";
 import { safariSteps } from "./emerald/safari.js";
 import { emeraldScreen } from "./emerald/screens.js";
@@ -34,13 +36,13 @@ import { genderFromPersonality, isShiny } from "../../domain/personality.js";
 import { natureFromPersonality } from "../../domain/stats.js";
 import { busyImage } from "../../core/interactions/busy.js";
 import { gainExperience } from "../../domain/pokemon/experience.js";
-import { boxMonToMon, maxPp, PARTY_SIZE } from "../trainers/TrainerService.js";
-import { RIVAL_NAME, trainerCatalog, whiteOutLoss } from "../battle/npcBattle.js";
+import { boxMonToMon, healed, maxPp, PARTY_SIZE } from "../trainers/TrainerService.js";
+import { RIVAL_NAME, towerPokemon, trainerCatalog, whiteOutLoss } from "../battle/npcBattle.js";
 import { adjustFriendship } from "../../domain/battle/friendship.js";
 import { monSizeHash } from "./sizeRecord.js";
 import { currentHpOf } from "../../domain/evolution/stats.js";
 import { abilityOf } from "../../domain/pokemon/stats.js";
-import type { Rng } from "../../domain/pokemon/types.js";
+import type { PokemonInstance, Rng } from "../../domain/pokemon/types.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { pageButtons, pagedSelect, selectMenu, type PickOption } from "../ui/picker.js";
 import { BLACK_FLUTE_FLAG, grassRoute, mapEntry, menuRoutes, reachable, RIVAL_EMOJI, routeTo, search, settle, speakerOf, travelMs, WHITE_FLUTE_FLAG, wildEncounters, type Route } from "./engine.js";
@@ -82,7 +84,7 @@ import { gifEnding } from "../battle/turnAnimation.js";
 import { Icon, ICON_NAMES, LINES, MAX_BET, Payout, PAYOUTS, visibleIcons, type SlotMachine } from "./slots.js";
 import { layoutPc, pcVersion } from "../trainers/pcSlots.js";
 import { pcDefaultWallpaper, PC_BOX_COUNT, PC_BOX_NAME_LENGTH, PC_BOX_SIZE, PC_TEXT, PC_WALLPAPERS, renderPcScreen, type PcCursor, type PcMon } from "../pc-render/index.js";
-import { EGG_FRONT, EGG_ICON, hpOf, partyScreenMon } from "../trainers/presentParty.js";
+import { EGG_FRONT, EGG_ICON, hpOf, partyScreenMon, STATUS_LABELS } from "../trainers/presentParty.js";
 import { PARTY_DESCRIPTIONS, renderPartyScreen } from "../party-render/index.js";
 import { renderSummaryScreen } from "../summary-render/index.js";
 import { summaryMon } from "../pokemon/summary.js";
@@ -130,11 +132,24 @@ export interface Session {
   still?: { payload: V2Payload; delayMs: number };
 }
 
+/**
+ * gPlayerParty: durante um desafio do Battle Frontier é a cópia dos escolhidos, com ids negativos; fora dele, a equipe.
+ */
+async function activeParty(container: Container, userId: string, state: CampaignState): Promise<{ id: number; data: PokemonInstance }[]> {
+  const team = state.frontier?.team;
+  return team ? team.map((data, index) => ({ id: -1 - index, data })) : container.pokemon.party(userId);
+}
+
+async function updateActive(container: Container, state: CampaignState, id: number, patch: Partial<PokemonInstance>): Promise<void> {
+  if (id < 0) Object.assign(state.frontier!.team![-1 - id]!, patch);
+  else await container.pokemon.update(id, patch);
+}
+
 /** A equipe como o campo vê enquanto o jogador anda (HP atual e quem está envenenado). */
 export async function fieldParty(session: Session): Promise<FieldParty> {
-  const { container, userId } = session;
+  const { container, userId, state } = session;
   // ovos não andam envenenados nem contam para desmaiar (e a amizade deles é o contador de chocar)
-  const [all, bag] = await Promise.all([container.pokemon.party(userId), container.bag.get(userId)]);
+  const [all, bag] = await Promise.all([activeParty(container, userId, state), container.bag.get(userId)]);
   const party = all.filter((owned) => !owned.data.isEgg);
   const eggs = all.flatMap((owned, index) => (owned.data.isEgg ? [{ id: owned.id, index, cycles: owned.data.friendship }] : []));
   // o primeiro da equipe ser um ovo desliga a habilidade dele nos encontros
@@ -157,7 +172,9 @@ export async function fieldParty(session: Session): Promise<FieldParty> {
 export async function saveFieldParty(session: Session, field: FieldParty, rng: Rng): Promise<void> {
   const { container, userId } = session;
   const data = container.gameData;
-  const party = await container.pokemon.party(userId);
+  const party = await activeParty(container, userId, session.state);
+  // ShouldSkipFriendshipChange: no Battle Frontier a amizade não muda
+  const friendly = !session.state.frontier?.team;
   const here = currentMapsec(session.host.world, session.state.map);
   const poisonLog: { id: number; lost: number }[] = [];
   for (const owned of party) {
@@ -173,14 +190,14 @@ export async function saveFieldParty(session: Session, field: FieldParty, rng: R
     if (mon?.poisoned && mon.hp < before.hp) poisonLog.push({ id: owned.id, lost: before.hp - mon.hp });
     if (mon?.fainted) {
       instance.status = null;
-      adjustFriendship(data, instance, "faint-large");
+      if (friendly) adjustFriendship(data, instance, "faint-large");
     }
-    for (let tick = 0; tick < field.friendshipTicks; tick++) {
+    for (let tick = 0; friendly && tick < field.friendshipTicks; tick++) {
       if (randomCall(rng) & 1) continue;
       adjustFriendship(data, instance, "walking", here);
     }
     if (instance.hp !== owned.data.hp || instance.status !== before.status || instance.friendship !== before.friendship) {
-      await container.pokemon.update(owned.id, { hp: instance.hp, status: instance.status, friendship: instance.friendship });
+      await updateActive(container, session.state, owned.id, { hp: instance.hp, status: instance.status, friendship: instance.friendship });
     }
   }
   if (poisonLog.length) session.state.poisonLog = poisonLog;
@@ -197,7 +214,9 @@ const POISON_STEPS = 5;
 async function fieldNotes(session: Session): Promise<string[]> {
   const { container, userId, state } = session;
   const notes: string[] = [];
-  const party = await container.pokemon.party(userId);
+  const party = await activeParty(container, userId, state);
+  // o menu POKéMON é o único jeito de ver a equipe dentro da Battle Pike
+  if (inBattlePike(state.map)) notes.push(...party.map((owned) => challengeNote(container, owned.data)));
   const next = POISON_STEPS - (state.stepCounters?.poison ?? 0);
   for (const owned of party) {
     if (owned.data.isEgg || (owned.data.status !== "poison" && owned.data.status !== "toxic")) continue;
@@ -217,6 +236,12 @@ async function fieldNotes(session: Session): Promise<string[]> {
   return notes;
 }
 
+function challengeNote(container: Container, pokemon: PokemonInstance): string {
+  const { hp, maxHp } = hpOf(container, pokemon);
+  const status = hp <= 0 ? "desmaiado" : pokemon.status ? STATUS_LABELS[pokemon.status] : undefined;
+  return "⚔️ " + monMention(container, pokemon.species, pokemonName(container, pokemon)) + " · " + hp + "/" + maxHp + " HP" + (status ? " · " + status : "");
+}
+
 /** Golpes de campo que a equipe sabe (com a insígnia que libera), as varas e os itens de campo da mochila. */
 export async function fieldAbilities(session: Session): Promise<FieldAbilities> {
   return abilitiesOf(session.container, session.userId, session.state);
@@ -224,7 +249,7 @@ export async function fieldAbilities(session: Session): Promise<FieldAbilities> 
 
 /** O mesmo, sem a sessão aberta (o site recebe isso para montar a viagem). */
 export async function abilitiesOf(container: Container, userId: string, state: CampaignState): Promise<FieldAbilities> {
-  const [party, bag] = await Promise.all([container.pokemon.party(userId), container.bag.get(userId)]);
+  const [party, bag] = await Promise.all([activeParty(container, userId, state), container.bag.get(userId)]);
   const moves: FieldAbilities["moves"] = {};
   for (const [move, badge] of Object.entries(fieldMoveBadges(state)) as [FieldMove, string | null][]) {
     if (badge && !state.flags.includes(badge)) continue;
@@ -244,7 +269,7 @@ const SHARE_HP_MOVES = ["soft-boiled", "milk-drink"] as const;
  * Softboiled e Milk Drink (fldeff_softboiled.c): quem dá sabe o golpe e tem mais de 1/5 do HP máximo
  * (SetUpFieldMove_SoftBoiled); quem recebe é outro, está de pé e não tem o HP cheio (Task_TryUseSoftboiledOnPartyMon).
  */
-function hpSharesOf(container: Container, party: Awaited<ReturnType<Container["pokemon"]["party"]>>): HpShare[] {
+function hpSharesOf(container: Container, party: readonly { id: number; data: PokemonInstance }[]): HpShare[] {
   const mons = party.filter((owned) => !owned.data.isEgg);
   return mons.flatMap((owned) => {
     const move = SHARE_HP_MOVES.find((name) => owned.data.moves.some((slot) => slot.move === name));
@@ -376,6 +401,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     rivalName,
     speakerOf: (gfx) => speakerOf(gfx, rivalName),
     female,
+    gameData: data,
     itemName: (constant) => data.item(itemNameOf(constant))?.displayName ?? itemNameOf(constant),
     speciesDex: (constant) => data.species(constant.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-"))?.dex,
     speciesName: (dex) => data.species(dex)?.displayName ?? "???",
@@ -431,7 +457,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     },
     async shareHp(userMon, targetMon) {
       // PartyMenuModifyHP: quem dá perde maxHP/5 e quem recebe ganha o mesmo, até o HP máximo
-      const party = await container.pokemon.party(userId);
+      const party = await activeParty(container, userId, state);
       if (!hpSharesOf(container, party).some((share) => share.user.id === userMon && share.targets.some((target) => target.id === targetMon))) return undefined;
       const user = party.find((owned) => owned.id === userMon)!;
       const target = party.find((owned) => owned.id === targetMon)!;
@@ -439,8 +465,8 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       const to = hpOf(container, target.data);
       const amount = Math.floor(from.maxHp / 5);
       const healed = Math.min(to.maxHp, to.hp + amount);
-      await container.pokemon.update(user.id, { hp: from.hp - amount });
-      await container.pokemon.update(target.id, { hp: healed });
+      await updateActive(container, state, user.id, { hp: from.hp - amount });
+      await updateActive(container, state, target.id, { hp: healed });
       return { name: pokemonName(container, target.data), amount: healed - to.hp };
     },
     async fieldWhiteOut() {
@@ -470,6 +496,19 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     async lotteryEntries() {
       const entry = (owned: OwnedPokemon, boxed: boolean) => (owned.data.isEgg ? [] : [{ name: pokemonName(container, owned.data), otId: owned.data.otId, boxed }]);
       return [...(await container.pokemon.party(userId)).flatMap((owned) => entry(owned, false)), ...(await container.pokemon.boxed(userId)).flatMap((owned) => entry(owned, true))];
+    },
+    async caughtSpecies() {
+      return (await pokedexFlags(container, userId)).caught;
+    },
+    async partyPokemon() {
+      return (await container.pokemon.party(userId)).map(({ id, data: pokemon }) => ({ id, data: pokemon }));
+    },
+    otId: container.game.otId(trainer),
+    towerPokemon: (mon, level) => towerPokemon(container, mon, level, versionGroup),
+    healedPokemon: (pokemon) => healed(data, pokemon),
+    fieldMon(pokemon) {
+      const species = data.species(pokemon.species);
+      return { ...hpOf(container, pokemon), ...(species ? { ability: abilityOf(pokemon, species) } : {}) };
     },
     async seenSpecies() {
       return (await pokedexFlags(container, userId)).seen;
@@ -1149,7 +1188,7 @@ async function sceneImage(session: Session, base: Omit<SceneFrame, "text">, rout
   const scene = others.objects.length ? { ...base, objects: [...base.objects, ...others.objects] } : base;
   const labels = [...(routeTags ?? []), ...others.labels];
   const look = lookCode(session.host.female, session.state.look);
-  const png = await renderOverworld(session.host.world, scene, { female: session.host.female, ...(look ? { look } : {}), ...(labels.length ? { labels } : {}), ...(menu ? { menu } : {}) }).catch((error: unknown) => {
+  const png = await renderOverworld(session.host.world, scene, { female: session.host.female, versionGroup: gameOf(session.userId), ...(look ? { look } : {}), ...(labels.length ? { labels } : {}), ...(menu ? { menu } : {}) }).catch((error: unknown) => {
     session.container.logger?.warn("Falha ao desenhar o mapa", error);
     return undefined;
   });
@@ -1162,15 +1201,15 @@ async function sceneImage(session: Session, base: Omit<SceneFrame, "text">, rout
  * ChoosePartyMon / ChooseSendDaycareMon: a tela de equipe do jogo com o cursor no Pokémon escolhido. Na escolha dos 3
  * para a batalha (DisplayPartyPokemonDataForChooseMultiple), APTO ou NÃO APTO no lugar do HP.
  */
-async function partyPickImage(session: Session, cursor: number, purpose: Extract<ScriptPause, { kind: "party" }>["purpose"]) {
+async function partyPickImage(session: Session, cursor: number, pause: Extract<ScriptPause, { kind: "party" }>) {
   const { container, userId } = session;
-  const party = await container.game.party(userId);
+  const party = entered(await container.game.party(userId), pause.frontier?.only);
   const at = party.length ? ((cursor % party.length) + party.length) % party.length : 0;
   const mons = party.map((owned) => {
     const mon = partyScreenMon(container, owned.data);
-    if (purpose === "half") return { ...mon, description: !owned.data.isEgg && owned.data.hp !== 0 ? PARTY_DESCRIPTIONS.ableToBattle : PARTY_DESCRIPTIONS.notAbleToBattle };
+    if (pause.purpose === "half") return { ...mon, description: canFight(session, owned.data, pause.frontier) ? PARTY_DESCRIPTIONS.ableToBattle : PARTY_DESCRIPTIONS.notAbleToBattle };
     // DisplayPartyPokemonDataForContest
-    if (purpose === "contest") return { ...mon, description: canEnterContest(session.state, owned) ? PARTY_DESCRIPTIONS.able : PARTY_DESCRIPTIONS.notAble };
+    if (pause.purpose === "contest") return { ...mon, description: canEnterContest(session.state, owned) ? PARTY_DESCRIPTIONS.able : PARTY_DESCRIPTIONS.notAble };
     return mon;
   });
   const png = await renderPartyScreen({ versionGroup: gameOf(userId), party: mons, cursor: at, message: "Escolha um POKéMON." }, { scale: 3 }).catch((error: unknown) => {
@@ -1421,7 +1460,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const buying = pause?.kind === "mart" && options.mart?.mode !== "sell";
   const selling = pause?.kind === "mart" && options.mart?.mode === "sell";
   const idleRoutes = pause ? undefined : await visibleRoutes(session);
-  const image = buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : selling ? await sellImage(session, trainer.money, options.mart) : pause?.kind === "party" ? await partyPickImage(session, options.party ?? 0, pause.purpose) : pause?.kind === "tutor" ? (pause.pokemonId === undefined ? await tutorPartyImage(session, pause.move, options.party ?? 0) : await forgetMoveImage(session, pause.pokemonId, options.move ?? 0)) : pause?.kind === "forget-move" ? await forgetMoveImage(session, pause.pokemonId, options.move ?? 0) : pause?.kind === "pc" ? await pcScreenImage(session, options.pc ?? {}) : pause?.kind === "slots" ? await slotImage(session, pause) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes), false, pause?.kind === "choice" ? choiceWindow(pause, options.choice) : undefined);
+  const image = buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : selling ? await sellImage(session, trainer.money, options.mart) : pause?.kind === "party" ? await partyPickImage(session, options.party ?? 0, pause) : pause?.kind === "tutor" ? (pause.pokemonId === undefined ? await tutorPartyImage(session, pause.move, options.party ?? 0) : await forgetMoveImage(session, pause.pokemonId, options.move ?? 0)) : pause?.kind === "forget-move" ? await forgetMoveImage(session, pause.pokemonId, options.move ?? 0) : pause?.kind === "pc" ? await pcScreenImage(session, options.pc ?? {}) : pause?.kind === "slots" ? await slotImage(session, pause) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes), false, pause?.kind === "choice" ? choiceWindow(pause, options.choice) : undefined);
   const event = currentEvent();
   const sighting = sightingIn(session.guild?.id);
   const raid = raidIn(session.guild?.id);
@@ -1455,8 +1494,10 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
         break;
       case "minigame": {
         // TryBecomeLinkLeader: em vez de procurar o grupo pelo adaptador sem fio, os outros treinadores do servidor
-        const limits = MINIGAME_LIMITS[pause.game];
-        card.addTextDisplayComponents(text("📡 **" + MINIGAME_TITLES[pause.game] + "** é de " + limits.min + " a " + limits.max + " treinadores. Escolha quem você vai chamar: a sala abre no canal e cada um entra por lá."));
+        const { min, max } = MINIGAME_LIMITS[pause.game];
+        // o Modo G dos Concursos é só para quatro
+        const limits = { min: pause.game === "contest" && pause.full ? max : min, max };
+        card.addTextDisplayComponents(text("📡 **" + MINIGAME_TITLES[pause.game] + "** é " + (limits.min === max ? "para " + max : "de " + min + " a " + max) + " treinadores. Escolha quem você vai chamar: a sala abre no canal e cada um entra por lá."));
         card.addActionRowComponents(row(new UserSelectMenuBuilder().setCustomId(customId(PREFIX, userId, "mgsel")).setPlaceholder("Chamar treinadores…").setMinValues(limits.min - 1).setMaxValues(limits.max - 1)));
         card.addActionRowComponents(row(button(userId, "Não chamar ninguém", ["linkcancel"], ButtonStyle.Danger)));
         break;
@@ -1492,7 +1533,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
         await tutorControls(session, card, pause.move, pause.pokemonId, options.party ?? 0, pause.stopping);
         break;
       case "party":
-        if (pause.purpose === "half") await halfPartyControls(session, card);
+        if (pause.purpose === "half") await halfPartyControls(session, card, pause.frontier);
         else await partyPickControls(session, card, pause.purpose, options.party ?? 0);
         break;
       case "forget-move":
@@ -3058,17 +3099,26 @@ async function tutorControls(session: Session, card: ContainerBuilder, move: str
   );
 }
 
+/** Na sala do Battle Dome a equipe são só os três inscritos, na ordem da inscrição. */
+const entered = <T extends { id: number }>(party: T[], only?: readonly number[]): T[] => (only ? only.flatMap((id) => party.find((owned) => owned.id === id) ?? []) : party);
+
 /** Quantos Pokémon lutam com o treinador do e-Reader ("batalhas de três Pokémon de cada lado"). */
 export const HALF_PARTY_SIZE = 3;
 
-/** ChooseHalfPartyForBattle: os 3 da equipe que descem para a sala escondida (ovos e desmaiados não lutam). */
-async function halfPartyControls(session: Session, card: ContainerBuilder): Promise<void> {
+/** GetBattleEntryEligibility: ovos e desmaiados não lutam; no Battle Frontier valem o nível e as espécies proibidas. */
+function canFight(session: Session, pokemon: PokemonInstance, frontier?: { lvl: number }): boolean {
+  if (frontier) return canEnter(session.state, { species: pokemon.species, level: pokemon.level, egg: pokemon.isEgg ?? false, heldItem: pokemon.heldItem }, frontier.lvl);
+  return !pokemon.isEgg && pokemon.hp !== 0;
+}
+
+/** ChooseHalfPartyForBattle: os 3 da equipe que descem para a sala escondida. */
+async function halfPartyControls(session: Session, card: ContainerBuilder, frontier?: { size: number; lvl: number; only?: number[] }): Promise<void> {
   const { container, userId } = session;
-  const party = await container.game.party(userId);
-  const able = party.filter((owned) => !owned.data.isEgg && owned.data.hp !== 0);
-  const count = Math.min(HALF_PARTY_SIZE, able.length);
-  // GetMinBattleEntries (Emerald): com o Steven dá para levar menos de três
-  const least = session.state.region ? Math.min(1, count) : count;
+  const party = entered(await container.game.party(userId), frontier?.only);
+  const able = party.filter((owned) => canFight(session, owned.data, frontier));
+  const count = Math.min(frontier?.size ?? HALF_PARTY_SIZE, able.length);
+  // GetMinBattleEntries (Emerald): com o Steven dá para levar menos de três; no Battle Frontier o número é certo
+  const least = session.state.region && !frontier ? Math.min(1, count) : count;
   const amount = least < count ? "até " + count : String(count);
   card.addTextDisplayComponents(text("Escolha **" + amount + "** Pokémon para a batalha (na ordem em que vão entrar)."));
   if (count) {

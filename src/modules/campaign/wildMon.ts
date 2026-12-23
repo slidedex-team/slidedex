@@ -23,10 +23,10 @@ export interface WildMonSource {
   roamer?: PokemonInstance;
   /** A letra do Unown nas câmaras de Tanoby (sUnownLetterSlots). */
   letter?: number;
-  /** SetUpMassOutbreakEncounter: os golpes do surto da TV, no lugar dos do nível. */
-  moves?: readonly string[];
   /** PickWildMonNature: a natureza que o comedouro de Pokéblock da Safari Zone atraiu. */
   nature?: Nature;
+  /** SetUpMassOutbreakEncounter: os golpes do surto da TV, no lugar dos do nível. */
+  moves?: readonly string[];
   /** Chuva de Brilho (evento): quantas vezes a personalidade pode ser sorteada até dar shiny. */
   rolls?: number;
 }

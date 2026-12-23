@@ -1,5 +1,6 @@
 import type { MoveData } from "../../gamedata.js";
 import type { PokemonType } from "../../types.js";
+import { isArena, judgedOut } from "../arena.js";
 import {
   battleItem,
   battleMovePp,
@@ -14,7 +15,7 @@ import { hasType, speciesOf } from "../combatant.js";
 import type { BattleCore } from "../core.js";
 import { requireMove } from "../data.js";
 import { MoveContext } from "../move.js";
-import { BATTLER_IDS, isSecretBaseBattle, isTrainerTowerBattle, opposite, sideOf, type VolatileState } from "../state.js";
+import { BATTLER_IDS, isSecretBaseBattle, frontierOf, isTrainerTowerBattle, opposite, sideOf, type VolatileState } from "../state.js";
 import type { BattleEnvironment, BattlerId, FieldEvent } from "../types.js";
 import { getMoveTarget, moveTargets, pressureCount } from "../actions.js";
 import { SPECIES_SPINDA } from "../../pokemon/types.js";
@@ -75,7 +76,7 @@ const unavailable = new WeakSet<MoveContext>();
 const noAttackString = new WeakSet<MoveContext>();
 const called = new WeakMap<MoveContext, MoveContext>();
 
-function currentContext(ctx: MoveContext): MoveContext {
+export function currentContext(ctx: MoveContext): MoveContext {
   let current = ctx;
   for (let next = called.get(current); next; next = called.get(current)) current = next;
   return current;
@@ -593,10 +594,11 @@ const stealItem = (ctx: MoveContext): void => {
   if (hasSubstitute(state, target)) return;
   // MOVE_EFFECT_STEAL_ITEM: na Trainer Tower ninguém rouba
   if (isTrainerTowerBattle(state)) return;
-  // MOVE_EFFECT_STEAL_ITEM: o lado oponente não rouba fora de link battle (selvagem ou treinador NPC), menos o dono de uma Secret Base.
-  const secretBase = isSecretBaseBattle(state);
-  if (sideOf(attacker) === "foe" && !ctx.core.isLink && !secretBase) return;
-  if (!secretBase && knockedOffList(ctx, attacker).includes(knockKey(state, attacker))) return;
+  // MOVE_EFFECT_STEAL_ITEM: o lado oponente não rouba fora de link battle (selvagem ou treinador NPC), menos o dono de uma
+  // Secret Base e o Battle Frontier, onde quem perdeu o item no Knock Off também rouba
+  const free = isSecretBaseBattle(state) || frontierOf(state) !== undefined;
+  if (!free && sideOf(attacker) === "foe" && !ctx.core.isLink) return;
+  if (!free && knockedOffList(ctx, attacker).includes(knockKey(state, attacker))) return;
   const targetItem = battleItem(state, target);
   if (targetItem && ctx.core.combatant(target).ability === "sticky-hold") {
     stickyHold(ctx, target);
@@ -645,11 +647,12 @@ const trick: EffectHandler = (ctx) => {
   const target = ctx.defender;
   if (hasSubstitute(state, target)) return ctx.fail();
   if (!ctx.accuracyCheck()) return ctx.failMissed();
-  // Cmd_tryswapitems: falha na Trainer Tower e, para o lado oponente, fora de link battle e da batalha com o dono de uma Secret Base.
-  const secretBase = isSecretBaseBattle(state);
-  if (isTrainerTowerBattle(state) || (sideOf(attacker) === "foe" && !ctx.core.isLink && !secretBase)) return ctx.fail();
+  // Cmd_tryswapitems: falha na Trainer Tower e, para o lado oponente, fora de link battle, da batalha com o dono de uma
+  // Secret Base e do Battle Frontier (onde o Knock Off também não impede).
+  const free = isSecretBaseBattle(state) || frontierOf(state) !== undefined;
+  if (isTrainerTowerBattle(state) || (!free && sideOf(attacker) === "foe" && !ctx.core.isLink)) return ctx.fail();
   if (
-    !secretBase &&
+    !free &&
     (knockedOffList(ctx, attacker).includes(knockKey(state, attacker)) || knockedOffList(ctx, target).includes(knockKey(state, target)))
   ) {
     return ctx.fail();
@@ -710,7 +713,7 @@ const batonPass: EffectHandler = (ctx) => {
   const state = core.state;
   if (core.isTrainer) {
     const canSwitch = core.party(ctx.attacker).some((member, index) => !core.battlerHolding(ctx.attacker, index) && (member.hp ?? 1) > 0);
-    if (!canSwitch) return ctx.fail();
+    if (!canSwitch || isArena(state)) return ctx.fail();
     state.batonPass = { foeTrappedBy: null, battler: ctx.attacker };
     return;
   }
@@ -725,10 +728,10 @@ const beatUp: EffectHandler = (ctx) => {
   if (!ctx.accuracyCheck()) return ctx.reportMiss();
   const core = ctx.core;
   let hits = 0;
-  for (const { instance: member, battler } of core.sideParty(ctx.attacker)) {
+  for (const { instance: member, battler, partyIndex } of core.sideParty(ctx.attacker)) {
     if (ctx.foe.hp === 0) break;
     const hp = battler === ctx.attacker ? core.hp(ctx.attacker) : (member.hp ?? 1);
-    if (hp === 0 || member.status) continue;
+    if ((hp === 0 && !judgedOut(core.state, ctx.attacker, partyIndex)?.healthy) || member.status) continue;
     ctx.flags = { ...ctx.flags, missed: false, doesntAffect: false, failed: false, superEffective: false, notVeryEffective: false, endured: false, hungOn: false };
     ctx.critical = false;
     ctx.focusBanded = false;

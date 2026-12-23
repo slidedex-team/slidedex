@@ -84,6 +84,11 @@ async function scrapeResults(area: HoennArea): Promise<{ results: Palette; windo
       rectMap(await area.bin(RESULTS + "title.bin"), 6, 2, 20, 1, title);
       await area.write("results-title-" + name + "-" + rank + ".png", layer(tiles, tint(title), banks, { view: { height: 32 } }));
     }
+    const link = new Uint8Array(board);
+    rectMap(await words("link"), 5, 2, 5, 1, link);
+    rectMap(await words(name), 5, 2, 10, 1, link);
+    rectMap(await area.bin(RESULTS + "title.bin"), 6, 2, 15, 1, link);
+    await area.write("results-title-" + name + "-link.png", layer(tiles, tint(link), banks, { view: { height: 32 } }));
   }
   // Task_StartHighlightWinnersBox: as três linhas do vencedor na paleta 9, com a cor 1 no fim do brilho
   const glow = banks[9]!.map((color, i) => (i === 1 ? rgb(13, 28, 27) : color));

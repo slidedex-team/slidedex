@@ -4,7 +4,8 @@ import type { BattleCore } from "./core.js";
 import { applyRandomFactor, calculateBaseDamage, STAT_STAGE_RATIOS } from "./damage.js";
 import { NO_HOLD_EFFECT, requireMove, STRUGGLE } from "./data.js";
 import { effectHandler } from "./effects/index.js";
-import { afterMove, interceptMove } from "./effects/copy.js";
+import { afterMove, currentContext, interceptMove } from "./effects/copy.js";
+import { arenaMoveEnds, arenaMoveStarts } from "./arena.js";
 import { battleMoves, consumeHeldItem, deductPp, hasSubstitute } from "./battlemon.js";
 import { hitFromAnimation, hitScript } from "./effects/common.js";
 import { displayName } from "./view.js";
@@ -22,7 +23,7 @@ import {
   skipsPpDeduction,
   suppressAttackString,
 } from "./effects/multiturn.js";
-import { absentBattler, BATTLER_IDS, opposite, partnerOf, sideOf, type QueuedAction } from "./state.js";
+import { absentBattler, BATTLER_IDS, frontierOf, isTrainerState, opposite, partnerOf, sideOf, type QueuedAction } from "./state.js";
 import { damageBadgesOf, disobedience, playerBadgesOf } from "./obedience.js";
 import { resultsOf } from "./results.js";
 import type { BattlerId } from "./types.js";
@@ -279,6 +280,7 @@ function confusionSelfHit(core: BattleCore, side: BattlerId, move: MoveData, cau
   const battlers = core.battlers();
   const playerBadges = damageBadgesOf(core);
   let damage = calculateBaseDamage({
+    frontier: frontierOf(core.state) !== undefined,
     ...(playerBadges ? { playerBadges } : {}),
     mudSport: battlers.some((battler) => core.state.volatile[battler].mudSport),
     waterSport: battlers.some((battler) => core.state.volatile[battler].waterSport),
@@ -314,6 +316,8 @@ export function executeMove(core: BattleCore, side: BattlerId, chosen: ChosenMov
   if (results) results.move = move.name;
   const volatile = core.state.volatile[side];
   core.currentAttacker = side;
+  arenaMoveStarts(core, side, move);
+  if (isTrainerState(core.state) && core.state.npc?.frontier === "dome") (core.state.npc.lastUsed ??= {})[sideOf(side)] = move.name;
   const redirect = core.isDouble
     ? chooseTarget(core, side, move, changed.move.name === chosen.move.name ? chosenTarget : null)
     : { target: opposite(side), lightningRod: false };
@@ -352,6 +356,7 @@ export function executeMove(core: BattleCore, side: BattlerId, chosen: ChosenMov
 
   const entry = slot === null ? null : battleMoves(core.data, core.state, side)[slot];
   const locked = skipsPpDeduction(core, side);
+  const from = core.events.length;
   if (!suppressAttackString(core, side, move)) core.emit({ type: "move-used", side, move: move.name });
   if (redirect.lightningRod) core.emit({ type: "ability", side: defender, ability: "lightning-rod", message: "took-attack" });
   if (entry && entry.pp === 0 && !locked) {
@@ -361,9 +366,10 @@ export function executeMove(core: BattleCore, side: BattlerId, chosen: ChosenMov
   }
   if (entry && !locked) deductPp(core.state, side, slot!, 1 + pressureCount(core, side, move, defender));
 
-  runMoveOnTargets(core, side, move, slot, defender, () => {
+  const done = runMoveOnTargets(core, side, move, slot, defender, () => {
     volatile.lastMove = move.name;
   });
+  arenaMoveEnds(core, side, from, done && currentContext(done));
 }
 
 /** Roda o script do golpe em cada alvo (MOVEEND_NEXT_TARGET / jumpifnexttargetvalid), com moveend por alvo. */
