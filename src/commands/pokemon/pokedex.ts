@@ -5,7 +5,9 @@ import { argsOf } from "../../core/slash/options.js";
 import { defineSlash } from "../../core/slash/types.js";
 import { seenSpeciesChoices } from "../slashChoices.js";
 import { defineButton } from "../../core/interactions/types.js";
-import { dexLimit, hasPokedex, NO_POKEDEX, pokedexFlags } from "../../modules/pokedex/dex.js";
+import { gameOf } from "../../db/saves.js";
+import { hasPokedex, inDex, noPokedex, pokedexFlags, shownNumber } from "../../modules/pokedex/dex.js";
+import { decodeEmeraldView, emeraldDexCard, emeraldDexSelection, emeraldFilter } from "../../modules/pokedex/presentEmerald.js";
 import { decodeView, DEX_PREFIX, dexCryPayload, dexSelection, pokedexCard, type DexView } from "../../modules/pokedex/present.js";
 import { errorNotice, ephemeral } from "../../modules/ui/v2.js";
 import { closestName } from "../../shared/text.js";
@@ -23,7 +25,7 @@ export const pokedexButton = defineButton({
       return;
     }
     if (!(await hasPokedex(container, userId!))) {
-      await interaction.reply(ephemeral(errorNotice(NO_POKEDEX)));
+      await interaction.reply(ephemeral(errorNotice(noPokedex(userId!))));
       return;
     }
     // o grito (START na página da espécie) vem num áudio só para quem clicou
@@ -32,7 +34,14 @@ export const pokedexButton = defineButton({
       return;
     }
     await interaction.deferUpdate();
-    const view: DexView = args[0] === "s" && interaction.isStringSelectMenu() ? await dexSelection(container, userId!, args[1] ?? "", interaction.values[0] ?? "") : decodeView(args);
+    // o tipo do select também leva dois-pontos ("mon:3:1")
+    const picked = args[0] === "s" && interaction.isStringSelectMenu() ? { kind: args.slice(1).join(":"), value: interaction.values[0] ?? "" } : undefined;
+    if (gameOf(userId!) === "emerald") {
+      const flags = await pokedexFlags(container, userId!);
+      await interaction.editReply(await emeraldDexCard(container, userId!, interaction.user.username, picked ? emeraldDexSelection(picked.kind, picked.value, flags) : decodeEmeraldView(args, flags)));
+      return;
+    }
+    const view: DexView = picked ? await dexSelection(container, userId!, picked.kind, picked.value) : decodeView(args);
     await interaction.editReply(await pokedexCard(container, userId!, interaction.user.username, view));
   },
 });
@@ -56,26 +65,35 @@ export default defineCommand({
       return;
     }
     if (!(await hasPokedex(container, message.author.id))) {
-      await message.reply(errorNotice(NO_POKEDEX));
+      await message.reply(errorNotice(noPokedex(message.author.id)));
       return;
     }
     const query = args.join(" ").trim();
-    let view: DexView = { screen: "menu", cursor: 1 };
+    const game = gameOf(message.author.id);
+    let found: number | undefined;
     if (query) {
-      const species = container.gameData.species(/^\d+$/.test(query) ? Number(query) : query.toLowerCase().replace(/\s+/g, "-").replace(/[.’']/g, ""));
       const flags = await pokedexFlags(container, message.author.id);
-      if (!species || species.dex > dexLimit(flags)) {
+      const shown = container.gameData.allSpecies.filter((entry) => inDex(flags, entry, game));
+      const byNumber = /^\d+$/.test(query);
+      const species = byNumber ? shown.find((entry) => shownNumber(flags, entry, game) === Number(query)) : container.gameData.species(query.toLowerCase().replace(/\s+/g, "-").replace(/[.’']/g, ""));
+      if (!species || !inDex(flags, species, game)) {
         // o mais parecido entre os que a Pokédex mostra ("pikachy" vira Pikachu)
-        const guess = /^\d+$/.test(query) ? undefined : closestName(query, container.gameData.allSpecies.filter((entry) => entry.dex <= dexLimit(flags)), (entry) => [entry.name, entry.displayName]);
-        await message.reply(errorNotice(`Não achei o Pokémon "${query}" na Pokédex ${flags.national ? "Nacional" : "de Kanto"}.` + (guess ? ` Você quis dizer \`${prefix}dex ${guess.displayName.toLowerCase()}\`?` : /^\d+$/.test(query) ? ` Ela vai do 1 ao ${dexLimit(flags)}.` : "")));
+        const guess = byNumber ? undefined : closestName(query, shown, (entry) => [entry.name, entry.displayName]);
+        await message.reply(errorNotice(`Não achei o Pokémon "${query}" na Pokédex ${flags.national ? "Nacional" : game === "emerald" ? "de Hoenn" : "de Kanto"}.` + (guess ? ` Você quis dizer \`${prefix}dex ${guess.displayName.toLowerCase()}\`?` : byNumber ? ` Ela vai do 1 ao ${shown.length}.` : "")));
         return;
       }
       if (!flags.seen.has(species.dex)) {
         await message.reply(errorNotice(`Você ainda não viu nenhum ${species.displayName}.`));
         return;
       }
-      view = { screen: "entry", dex: species.dex, from: { screen: "list", order: "numerical", cursor: species.dex - 1 } };
+      found = species.dex;
     }
+    if (game === "emerald") {
+      const filter = emeraldFilter(await pokedexFlags(container, message.author.id));
+      await message.reply(await emeraldDexCard(container, message.author.id, message.author.username, found ? { screen: "entry", dex: found, filter } : { screen: "list", filter, cursor: 0 }));
+      return;
+    }
+    const view: DexView = found ? { screen: "entry", dex: found, from: { screen: "list", order: "numerical", cursor: found - 1 } } : { screen: "menu", cursor: 1 };
     await message.reply(await pokedexCard(container, message.author.id, message.author.username, view));
   },
 });
