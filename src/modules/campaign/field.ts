@@ -4,6 +4,7 @@ import { currentMap, flashFlag, formatText, hasFlag, isCutTree, isDark, isSmashR
 import { battleStartCounters, type CampaignState, type FieldMove } from "./state.js";
 import { HOENN_FIELD_MOVE_BADGES, openTomb, tombHere } from "./emerald/moves.js";
 import { waterableTree } from "./emerald/berryTrees.js";
+import { aimSecretPower, secretPowerScript } from "./emerald/secretBase.js";
 import { vsSeekerUsable } from "./vsSeeker.js";
 import { isOutdoors, mapLabel, type HealLocation, type World } from "./world.js";
 import { hoennFlyHealLocations } from "../region-map-render/hoenn.js";
@@ -131,6 +132,7 @@ export function fieldActions(host: ScriptHost): FieldAction[] {
   else if (moves["rock-smash"] && objectInFront(host, isSmashRock)) move("rock-smash", "Quebra a pedra rachada da frente");
   if (tomb("dig")) move("dig", "Cava a parede da câmara");
   else if (moves.dig && escape) move("dig", "Cava um túnel até a entrada: " + mapLabel(state.escapeWarp!.map));
+  if (moves["secret-power"] && secretPowerScript(host)) move("secret-power", "Abre um lugar para a sua Secret Base");
   if (moves["sweet-scent"]) move("sweet-scent", "Atrai um Pokémon selvagem na hora");
   // SetUpFieldMove_SoftBoiled: quem dá tem mais de 1/5 do HP; Task_TryUseSoftboiledOnPartyMon: quem recebe está de pé e sem o HP cheio
   if (!unionRoom) {
@@ -248,6 +250,13 @@ export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): P
       }
       battleStartCounters(state);
       return { encounter: { species, level: wild.level, ...(wild.roamer ? { roamer: true } : {}), ...(wild.letter !== undefined ? { letter: wild.letter } : {}) } };
+    }
+    case "secret-power": {
+      used("secret-power");
+      const script = secretPowerScript(host)!;
+      aimSecretPower(host);
+      await startScript(host, script, mapEntry);
+      return {};
     }
     case "teleport": {
       const home = world.healLocations.find((location) => location.id === state.respawn)!;

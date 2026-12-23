@@ -17,6 +17,7 @@ const COMMAND_ALIASES: Record<string, string> = {
   warpwhitefade: "warp",
   warpmossdeepgym: "warp",
   setorcopyvar: "setvar",
+  applywaitmovement: "applymovement",
   messageinstant: "message",
   braillemsgbox: "braillemessage",
 };
@@ -31,7 +32,6 @@ const SPECIAL_ALIASES: Record<string, string> = {
   BattleSetup_StartLatiBattle: "StartLegendaryBattle",
   ScriptCheckFreePokemonStorageSpace: "IsThereRoomInAnyBoxForMorePokemon",
   Special_ShowDiploma: "ShowDiploma",
-  BattleSetup_StartLatiBattle: "StartLegendaryBattle",
 };
 
 export const emeraldCommandName = (op: string): string => COMMAND_ALIASES[op] ?? op;

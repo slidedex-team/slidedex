@@ -26,6 +26,7 @@ import { emeraldAct } from "../../modules/campaign/emerald/screens.js";
 import type { EmeraldAnswer } from "../../modules/campaign/emerald/screen.js";
 import { arrive, battleField, finishCredits, finishHallOfFame, GRASS_SEARCH_MS, grassRoute, mapEntry, resumeScript, safariOutOfBallsMidBattle, settle, stepMs, travelMs, walk, whiteOut, type Route, type WildEncounter } from "../../modules/campaign/engine.js";
 import { answerScript, halfPartyOf, hasFlag, profileOf, SAFARI_FLAG, snapshot, startScript, submitEasyChat, visitingTrainerOf } from "../../modules/campaign/script.js";
+import { decorInput } from "../../modules/campaign/emerald/decorating.js";
 import { useVsSeeker, vsSeekerText } from "../../modules/campaign/vsSeeker.js";
 import { flyTo, useFieldAction } from "../../modules/campaign/field.js";
 import { questLogDue, questLogLeaveShop, questLogOf, questLogShop, noteQuestLogActivity } from "../../modules/campaign/questLog.js";
@@ -973,6 +974,21 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         if (!answer.modal) return present(session, interaction, answer.notice ? { notice: answer.notice } : {});
         await interaction.showModal(answer.modal);
         return;
+      }
+      case "pcdecor":
+        if (state.script?.pause?.kind === "pc" && state.script.pause.where === "bedroom" && state.region === "hoenn") {
+          await kept(session, async () => void (state.script!.pause = { kind: "decor", room: true, at: "menu" }));
+        }
+        return present(session, interaction);
+      case "decor": {
+        const pause = state.script?.pause;
+        if (pause?.kind !== "decor") return present(session, interaction);
+        const arg = interaction.isStringSelectMenu() ? interaction.values[0] : rest[1];
+        await kept(session, async () => {
+          await decorInput(session.host, pause, rest[0] ?? "", arg, mapEntry);
+          await settle(session.host);
+        });
+        return present(session, interaction);
       }
       case "wclk": {
         const pause = state.script?.pause;

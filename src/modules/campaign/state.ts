@@ -106,6 +106,23 @@ export type ScriptPause =
       faces?: Facing;
     }
   | { kind: "mart"; items: string[] }
+  /** O menu DECORAÇÃO do PC (decoration.c): o da Secret Base ou, com room, o do quarto do jogador. */
+  | {
+      kind: "decor";
+      room?: true;
+      at: "menu" | "categories" | "items" | "place" | "putaway";
+      /** Na lista: colocar ou jogar fora. */
+      toss?: true;
+      category?: number;
+      /** A decoração escolhida na lista da categoria. */
+      index?: number;
+      /** O cursor no mapa (o canto de baixo à esquerda da decoração). */
+      x?: number;
+      y?: number;
+      /** Rótulo da fala, e a pergunta Sim/Não que ela faz. */
+      text?: string;
+      ask?: "place" | "cancel" | "return" | "stop" | "toss";
+    }
   /** ChooseStarter: a mala do Prof. Birch com as três Poké Balls (VAR_RESULT = 0 Treecko, 1 Torchic, 2 Mudkip). */
   | { kind: "starter"; /** A Poké Ball escolhida, esperando o "Você escolhe este POKéMON?". */ pick?: number }
   /** O relógio de parede do quarto: StartWallClock (set) acerta a hora; Special_ViewWallClock só mostra. */
@@ -214,6 +231,30 @@ export interface ScriptRun {
   pause?: ScriptPause;
   /** Valor do último switch (os case seguintes comparam com ele). */
   switchValue?: number | string;
+  /** EnterSecretBase: o warp para a base fica para o waitstate. */
+  secretBase?: true;
+}
+
+/** struct SecretBase: a do jogador (a primeira) e as dos outros treinadores que ele conhece. */
+export interface SecretBase {
+  /** SECRET_BASE_<mapa>_<n>, ou vazio. */
+  id: string;
+  /** Os 16 bits de baixo do OT ID do dono. */
+  trainerId: number;
+  name: string;
+  female: boolean;
+  /** numTimesEntered e numSecretBasesReceived. */
+  entered: number;
+  received?: number;
+  /** decorations e decorationPositions: até 16 lugares, na ordem em que entraram; x, y é o canto de baixo à esquerda. */
+  decorations: (PlacedDecoration | null)[];
+}
+
+export interface PlacedDecoration {
+  /** DECOR_* */
+  id: string;
+  x: number;
+  y: number;
 }
 
 export interface Travel {
@@ -454,8 +495,11 @@ export interface CampaignState {
   /** gSaveBlock1Ptr->berryTrees (BERRY_TREE_*) e gSaveBlock2Ptr->lastBerryTreeUpdate, em minutos do relógio do jogador. */
   berryTrees?: Record<string, BerryTree>;
   berryClock?: number;
-  /** gSaveBlock1Ptr->pokeblocks: o POKéBLOCK CASE, sem os espaços vazios (CompactPokeblockSlots). */
-  pokeblocks?: Pokeblock[];
+  /** Hoenn: gSaveBlock1Ptr->secretBases (a primeira é a do jogador) e os bonecos do quarto (playerRoomDecorations). */
+  secretBases?: SecretBase[];
+  roomDecorations?: (PlacedDecoration | null)[];
+  /** gDecorationInventories: as decorações guardadas no PC, inclusive as que estão em uso (DECOR_*). */
+  decorations?: string[];
   /** Hoenn: a bicicleta do Rydel que está na mochila, e se o jogador desceu dela. */
   bike?: "mach" | "acro";
   bikeOff?: true;

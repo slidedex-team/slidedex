@@ -644,7 +644,9 @@ export async function scrapeOverworld(region: RegionId = "kanto"): Promise<Overw
   const HEADERS = hoenn ? EMERALD_HEADERS : ["battle.h", "battle_setup.h", "cable_club.h", "coins.h", "daycare.h", "fame_checker.h", "field_effects.h", "field_specials.h", "game_stat.h", "global.h", "help_system.h", "menu.h", "mystery_gift.h", "party_menu.h", "pokemon.h", "quest_log.h", "seagallop.h", "trainer_card.h", "trainer_fan_club.h", "trainer_tower.h", "union_room.h", "event_object_movement.h"];
   const raw = new Map<string, string>();
   for (const header of HEADERS) {
-    const text = await source.read("include/constants/" + header).catch(() => "");
+    // sem a guarda do arquivo: a linha dela emendava no primeiro #define, que se perdia (SECRET_BASE_RED_CAVE, WEATHER_NONE)
+    const file = await source.read("include/constants/" + header).catch(() => "");
+    const text = hoenn ? file.replace(/^#define GUARD_\w+\s*$/m, "") : file;
     for (const match of text.matchAll(/^#define\s+([A-Z][A-Z0-9_]+)\s+([^\n/]+?)\s*(?:\/\/.*|\/\*.*)?$/gm)) if (!raw.has(match[1]!)) raw.set(match[1]!, match[2]!.trim());
     if (hoenn) for (const [name, value] of Object.entries(enumValues(text))) if (!raw.has(name)) raw.set(name, String(value));
   }
