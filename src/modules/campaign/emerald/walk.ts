@@ -331,7 +331,6 @@ const looseSwitch = (state: CampaignState, trigger: WorldMap["coords"][number]) 
 /** Um interruptor ainda solto: o caminho para outro lugar não passa por cima dele. */
 export const switchAt = (host: Walker, map: WorldMap, x: number, y: number): boolean => Boolean(host.state.region) && map.coords.some((trigger) => trigger.x === x && trigger.y === y && looseSwitch(host.state, trigger));
 
-/** Os interruptores do chão (Mauville, Mossdeep, New Mauville e a Trick House): um coord_event que só vale ainda solto. */
 /** Quem fecha o caminho e só sai quando o jogador pisa no gatilho (os Aqua da Route 121): o gatilho vira destino, porque atrás deles nada está ao alcance. */
 function sceneDestinations(host: Walker, map: WorldMap): Destination[] {
   const { world, state } = host;
@@ -348,13 +347,20 @@ function sceneDestinations(host: Walker, map: WorldMap): Destination[] {
   return [...scenes.values()];
 }
 
+/** Os interruptores do chão (Mauville, Mossdeep, New Mauville e a Trick House): um coord_event que só vale ainda solto. */
 function switchDestinations(host: Walker, map: WorldMap): Destination[] {
   const { state } = host;
   return map.coords.flatMap((trigger): Destination[] => {
     const name = SWITCH_SCRIPT.exec(trigger.script);
-    if (!name || !looseSwitch(state, trigger) || (trigger.x === state.player.x && trigger.y === state.player.y)) return [];
+    if (!name || !looseSwitch(state, trigger)) return [];
     const label = "Pisar no interruptor" + (name[1] ? " " + SWITCH_COLORS[name[1]] : name[2] ? " " + name[2] : "");
-    return [{ key: "t:" + trigger.x + "," + trigger.y, label, emoji: "🔘", goals: [{ x: trigger.x, y: trigger.y, facing: state.player.facing, arrival: { kind: "script", label: trigger.script } }], targets: [{ x: trigger.x, y: trigger.y }] }];
+    const { x, y } = trigger;
+    // já em cima dele: sai para o lado e pisa de novo
+    const goals: Destination["goals"] =
+      x === state.player.x && y === state.player.y
+        ? FACINGS_ALL.map((facing) => ({ ...beyond({ x, y }, BACK_OF[facing]), facing, arrival: { kind: "script" as const, label: trigger.script, onto: true as const } })).filter((goal) => emeraldStepOnce(host, map, { x: goal.x, y: goal.y, z: DEFAULT_ELEVATION }, goal.facing))
+        : [{ x, y, facing: state.player.facing, arrival: { kind: "script", label: trigger.script } }];
+    return goals.length ? [{ key: "t:" + x + "," + y, label, emoji: "🔘", goals, targets: [{ x, y }] }] : [];
   });
 }
 
