@@ -16,7 +16,12 @@ export type TradeCheck = "ok" | "party-too-small" | "not-in-party" | "last-healt
 export interface TradeDex {
   nationalDex?: boolean;
   partnerNationalDex?: boolean;
+  /** As espécies da Pokédex da região de cada um (undefined = os 151 de Kanto). */
+  inDex?: (species: number) => boolean;
+  partnerInDex?: (species: number) => boolean;
 }
+
+const inKanto = (species: number): boolean => species <= KANTO_SPECIES_END;
 
 /**
  * CanTradeSelectedMon (trade.c): o Pokémon tem que estar na equipe; sem a National Dex não sai Ovo nem Pokémon de fora
@@ -28,10 +33,10 @@ export function canOffer(party: { id: number; data: PokemonInstance }[], id: num
   if (party.length < MIN_PARTY_TO_TRADE) return "party-too-small";
   const offered = party.find((member) => member.id === id);
   if (!offered) return "not-in-party";
-  const outsideKanto = offered.data.isEgg || offered.data.species > KANTO_SPECIES_END;
-  if (dex.nationalDex === false && outsideKanto) return "cant-trade";
+  const outside = (inDex = inKanto) => offered.data.isEgg || !inDex(offered.data.species);
+  if (dex.nationalDex === false && outside(dex.inDex)) return "cant-trade";
   if (dex.partnerNationalDex === false && offered.data.isEgg) return "egg-cant-trade";
-  if (dex.partnerNationalDex === false && outsideKanto) return "cant-trade";
+  if (dex.partnerNationalDex === false && outside(dex.partnerInDex)) return "cant-trade";
   return party.some((member) => member.id !== id && !member.data.isEgg && (member.data.hp ?? 1) > 0) ? "ok" : "last-healthy";
 }
 

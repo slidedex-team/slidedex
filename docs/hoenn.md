@@ -41,4 +41,7 @@ Cada jogador tem um save por região, como dois cartuchos. O de Kanto não muda.
 
 ## Abrir
 
-A região fica fechada até a história rodar inteira nos testes. Enquanto isso, só o dono do bot entra.
+Hoenn é do dono do bot e dos autorizados do teste fechado (.adm autorizados, canPlay em src/modules/region/switch.ts). O .regiao troca de save. Com o bot aberto para todo mundo (SLIDEDEX_ABERTO=1), só o dono entra até essa regra mudar.
+
+- **Trocas:** quem está em Hoenn sem a National Dex troca os da Pokédex de Hoenn. Entre as regiões, o jogador de Kanto precisa ter ligado a máquina do Celio e o de Hoenn precisa ter vencido a Liga, como no jogo.
+- **No mapa:** quem está em Kanto e quem está em Hoenn só se veem na Union Room e nas salas do Cable Club. Raids e aparições continuam só em Kanto.

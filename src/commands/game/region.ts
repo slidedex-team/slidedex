@@ -1,7 +1,7 @@
 import { defineCommand } from "../../core/commands/types.js";
 import { regionOf } from "../../db/saves.js";
 import { REGIONS, type RegionId } from "../../domain/games.js";
-import { switchRegion } from "../../modules/region/switch.js";
+import { canPlay, switchRegion } from "../../modules/region/switch.js";
 import { genderStep } from "../../modules/registration/flow.js";
 import { COLORS, errorNotice, notice } from "../../modules/ui/v2.js";
 
@@ -14,8 +14,8 @@ export default defineCommand({
   usage: "[kanto|hoenn]",
   async execute({ message, args, prefix, container }) {
     const userId = message.author.id;
-    // Hoenn em construção: para os outros o comando ainda não existe
-    if (!container.permissions.isOwner(userId)) return;
+    // quem não pode entrar em Hoenn não vê o comando
+    if (!(await canPlay(container, userId, "hoenn"))) return;
     const wanted = args[0]?.trim().toLowerCase() ?? "";
     if (!isRegion(wanted)) {
       await message.reply(notice("🗺️ Você está jogando em **" + REGIONS[regionOf(userId)].label + "**. Para trocar, use `" + prefix + "regiao kanto` ou `" + prefix + "regiao hoenn`.", COLORS.brand));

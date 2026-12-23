@@ -3,7 +3,7 @@ import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
 import { evolutionTarget } from "../../domain/evolution/index.js";
 import type { PendingEvolution } from "../../domain/items/index.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
-import { nationalDexEnabled } from "../pokedex/dex.js";
+import { evolvesFreely } from "../pokedex/dex.js";
 
 /**
  * TryEvolvePokemon (pokefirered src/battle_main.c): só quando a batalha termina em vitória
@@ -38,7 +38,7 @@ export async function nextBattleEvolution(container: Container, userId: string, 
     return undefined;
   }
   // a cena de evolução cancela sozinha o que passa do Mew sem a National Dex (Golbat -> Crobat, Chansey -> Blissey…)
-  const nationalDex = await nationalDexEnabled(container, userId);
+  const nationalDex = await evolvesFreely(container, userId);
   while (entry.ids.length) {
     const id = entry.ids.shift()!;
     const owned = await container.pokemon.findById(id);

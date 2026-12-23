@@ -522,7 +522,11 @@ export function towerPokemon(container: Container, mon: TowerMon, level: number,
     ivs: { hp: ivHp, attack: ivAttack, defense: ivDefense, speed: ivSpeed, spAttack: ivSpAttack, spDefense: ivSpDefense },
     evs: { hp, attack, defense, speed, spAttack, spDefense },
     abilitySlot: species.abilities.length > 1 && mon.abilityNum ? 1 : 0,
-    moves: mon.moves.slice(0, 4).map((move) => ({ move, pp: movePp(container.gameData, move), ppUps: 0 })),
+    moves: mon.moves.slice(0, 4).map((move, index) => {
+      const pp = movePp(container.gameData, move);
+      const ppUps = mon.ppUps?.[index] ?? 0;
+      return { move, pp: pp + Math.floor((pp * ppUps) / 5), ppUps };
+    }),
     heldItem: mon.heldItem,
     friendship: mon.friendship,
   };
@@ -667,6 +671,9 @@ export async function startSecretBaseBattle(
   return { row };
 }
 
+/** CreateBattleTowerMon_HandleLevel: o Pokémon de outro jogador vem com o apelido e, no nível 50, com o nível que tem. */
+const facilityPokemon = (container: Container, mon: TowerMon, level: number): PokemonInstance => ({ ...towerPokemon(container, mon, mon.level ?? level, "emerald"), nickname: mon.nickname || null });
+
 /** Os adversários do Battle Frontier e do Trainer Hill, com o nome da classe e a equipe no nível do desafio. */
 async function facilityFoes(container: Container, battle: HillBattle, id: string) {
   const versionGroup = "emerald";
@@ -678,7 +685,7 @@ async function facilityFoes(container: Container, battle: HillBattle, id: string
       id: foe.brain ?? (index ? id + "_2" : id),
       name: (cat.className(versionGroup, data) + " " + titleName(foe.name)).trim(),
       pic: brain?.picFile ?? foe.pic,
-      party: foe.party.map((mon) => towerPokemon(container, mon, battle.level, versionGroup)),
+      party: foe.party.map((mon) => facilityPokemon(container, mon, battle.level)),
       // BattleAI_SetupFlags: aqui a IA é sempre esta (menos na Factory), e ninguém tem itens
       aiFlags: battle.aiFlags ?? ["AI_SCRIPT_CHECK_BAD_MOVE", "AI_SCRIPT_TRY_TO_FAINT", "AI_SCRIPT_CHECK_VIABILITY"],
     };
@@ -744,7 +751,7 @@ export async function startFrontierBattle(
   const partner = frontier.partner && {
     id: "FRONTIER_PARTNER",
     name: (cat.className(versionGroup, { trainerClass: frontier.partner.trainerClass, className: "" } as TrainerData) + " " + titleName(frontier.partner.name)).trim(),
-    party: frontier.partner.party.map((mon) => towerPokemon(container, mon, frontier.level, versionGroup)),
+    party: frontier.partner.party.map((mon) => facilityPokemon(container, mon, frontier.level)),
   };
   // DrawMainBattleBackground: BATTLE_TYPE_FRONTIER é o prédio com a paleta do Battle Frontier, sem olhar o mapa
   const background = "link";

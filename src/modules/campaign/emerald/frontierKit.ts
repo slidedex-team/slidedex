@@ -20,7 +20,8 @@ export const data = await GameData.load();
 const LOBBY = "MAP_BATTLE_FRONTIER_BATTLE_TOWER_LOBBY";
 const ATTENDANT = "BattleFrontier_BattleTowerLobby_EventScript_SinglesAttendant";
 
-export const mon = (species: number, level: number, heldItem: string | null = null) => ({ species, level, heldItem, hp: 1, status: null, moves: [{ move: "tackle", pp: 1, ppUps: 0 }] }) as unknown as PokemonInstance;
+const noStats = { hp: 0, attack: 0, defense: 0, speed: 0, spAttack: 0, spDefense: 0 };
+export const mon = (species: number, level: number, heldItem: string | null = null) => ({ species, level, heldItem, hp: 1, status: null, moves: [{ move: "tackle", pp: 1, ppUps: 0 }], ivs: noStats, evs: noStats }) as unknown as PokemonInstance;
 
 export function host(party = [mon(254, 50, "leftovers"), mon(257, 48), mon(260, 47), mon(150, 40)]): ScriptHost & { heals: number } {
   const state: CampaignState = { ...newGame(), region: "hoenn" };

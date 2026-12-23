@@ -154,7 +154,7 @@ export async function sitePcs(container: Container, userId: string, ownerName: s
       const row = await container.campaigns.get(userId);
       return row && { region, state: row.state, full: pcFull((await pcStorage(container, userId, row.state)).layout) };
     });
-  if (container.saves && canPlay(container, userId, "hoenn")) {
+  if (container.saves && (await canPlay(container, userId, "hoenn"))) {
     const saves = { kanto: await target("kanto"), hoenn: await target("hoenn") };
     if (saves.kanto && saves.hoenn) {
       const read = (region: RegionId) => inRegion(region, () => sitePc(container, userId, ownerName, saves[otherRegion(region)]));

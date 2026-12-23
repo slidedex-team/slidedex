@@ -3,6 +3,7 @@ import { ContainerBuilder, MessageFlags, type Client, type Guild } from "discord
 import { guildNames } from "../../commands/trainer/ranking.js";
 import type { Container } from "../../core/container.js";
 import { atomic } from "../../db/atomic.js";
+import { regionOf } from "../../db/saves.js";
 import { maxHpOf } from "../../domain/evolution/stats.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import type { MajorStatus } from "../../domain/pokemon/types.js";
@@ -62,7 +63,7 @@ export function sightingLine(container: Container, sighting: Sighting): string {
 /** Pega a vez de batalhar. Ocupada por outro (ainda no tempo dele), devolve o erro com quem está nela. */
 export function claimSighting(guildId: string | null | undefined, userId: string, map: string, now = Date.now()): { sighting: Sighting } | { error: string } {
   const sighting = sightingIn(guildId, now);
-  if (!sighting || sighting.map !== map) return { error: "O Pokémon do servidor não está mais aqui." };
+  if (!sighting || sighting.map !== map || regionOf(userId) !== "kanto") return { error: "O Pokémon do servidor não está mais aqui." };
   const busy = sightingBusy(sighting, userId, now);
   if (busy) return { error: "Outro treinador está batalhando com ele agora. Espere a batalha acabar (no máximo " + Math.ceil((sighting.battler!.until - now) / 60_000) + " min)." };
   const claimed = { ...sighting, battler: { userId, until: now + SIGHTING_TURN_MS } };
@@ -256,7 +257,7 @@ export class SightingHerald {
     const { container } = this;
     const rows = await container.campaigns.places();
     const members = await guildNames(guild, rows.map((row) => row.userId));
-    const players = rows.filter((row) => members.has(row.userId));
+    const players = rows.filter((row) => members.has(row.userId) && regionOf(row.userId) === "kanto");
     const world = loadWorld();
     const visits = new Map<string, number>();
     const visitors = new Map<string, string[]>();

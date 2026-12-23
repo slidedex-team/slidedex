@@ -2,6 +2,7 @@ import { ContainerBuilder, MessageFlags, type Client, type Guild } from "discord
 import { guildNames } from "../../commands/trainer/ranking.js";
 import { clockTurn } from "../../core/clockLease.js";
 import type { Container } from "../../core/container.js";
+import { regionOf } from "../../db/saves.js";
 import { maxHpOf } from "../../domain/evolution/stats.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { closeIfRaidOver, withBattleLock } from "../battle/BattleService.js";
@@ -114,7 +115,7 @@ export class RaidHerald {
     const members = await guildNames(guild, rows.map((row) => row.userId));
     const visitors = new Map<string, string[]>();
     for (const row of rows) {
-      if (!members.has(row.userId)) continue;
+      if (!members.has(row.userId) || regionOf(row.userId) !== "kanto") continue;
       for (const map of new Set([...row.visited, row.map])) if (raidMap(map)) visitors.set(map, [...(visitors.get(map) ?? []), row.userId]);
     }
     // a aparição tem o botão dela: a raid fica em outro lugar

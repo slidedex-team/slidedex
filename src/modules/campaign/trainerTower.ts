@@ -82,6 +82,9 @@ export interface TowerMon {
   otId: number;
   nickname: string;
   friendship: number;
+  /** Só os de outro jogador: o nível próprio (no nível 50) e os PP Up (ppBonuses). */
+  level?: number;
+  ppUps?: number[];
 }
 
 export interface TowerTrainer {

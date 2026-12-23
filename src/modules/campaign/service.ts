@@ -1099,7 +1099,7 @@ export async function serverRecords(container: Container, userId: string, guild:
   for (const row of [...rows.slice(start), ...rows.slice(0, start)]) {
     const name = await memberName(guild, row.userId);
     const fresh = now - row.updatedAt.getTime() < FRESH_SAVE_MS;
-    if (name) records.push({ userId: row.userId, name, shows: row.shows, news: fresh ? row.news : [], trends: fresh ? row.trends : [], frontier: row.frontier, ...(row.lady ? { lady: row.lady } : {}), ...(row.oldMan ? { oldMan: row.oldMan } : {}) });
+    if (name) records.push({ userId: row.userId, name, shows: row.shows, news: fresh ? row.news : [], trends: fresh ? row.trends : [], frontier: row.frontier, ...(row.lady ? { lady: row.lady } : {}), ...(row.oldMan ? { oldMan: row.oldMan } : {}), ...(row.tower ? { tower: row.tower } : {}), ...(row.apprentices ? { apprentices: row.apprentices } : {}) });
   }
   return records;
 }
@@ -1158,6 +1158,8 @@ async function playersHere(session: Session, map: string): Promise<{ row: Campai
   const found: { row: CampaignRow; player: Position; avatar?: PlayerSpot["avatar"]; female: boolean }[] = [];
   for (const row of [...rows.values()].sort((a, b) => (a.userId < b.userId ? -1 : 1))) {
     if (row.userId === session.userId) continue;
+    // os dois mundos têm mapas com o mesmo nome (Victory Road, Birth Island): só as salas de link juntam as regiões
+    if (row.state.region !== session.state.region && ((map !== UNION_ROOM && !isLinkRoom(map)) || row.state.journey?.until !== undefined)) continue;
     const moving = row.state.journey?.until !== undefined;
     if (!moving && playerSpot(row.state, now).map !== map) continue;
     const trainer = await container.trainers.find(row.userId);
@@ -1511,8 +1513,8 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const optionScreen = !pause && options.settings !== undefined ? await optionImage(session, Number(options.settings === true ? 0 : options.settings)) : undefined;
   const image = optionScreen ?? (buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : selling ? await sellImage(session, trainer.money, options.mart) : pause?.kind === "party" ? await partyPickImage(session, options.party ?? 0, pause) : pause?.kind === "tutor" ? (pause.pokemonId === undefined ? await tutorPartyImage(session, pause.move, options.party ?? 0) : await forgetMoveImage(session, pause.pokemonId, options.move ?? 0)) : pause?.kind === "forget-move" ? await forgetMoveImage(session, pause.pokemonId, options.move ?? 0) : pause?.kind === "pc" ? await pcScreenImage(session, options.pc ?? {}) : pause?.kind === "slots" ? await slotImage(session, pause) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes), false, pause?.kind === "choice" ? choiceWindow(pause, options.choice) : undefined));
   const event = currentEvent();
-  const sighting = sightingIn(session.guild?.id);
-  const raid = raidIn(session.guild?.id);
+  const sighting = state.region ? undefined : sightingIn(session.guild?.id);
+  const raid = state.region ? undefined : raidIn(session.guild?.id);
   card.addTextDisplayComponents(text(header, event ? "-# " + eventTitle(container, event) + " até <t:" + Math.floor(event.end / 1000) + ":t>: " + describeEvent(container, event) : null, sighting && sighting.map !== state.map ? "-# " + sightingLine(container, sighting) + "." : null, raid && raid.map !== state.map ? "-# " + raidLine(container, raid) + "." : null));
   if (image) {
     card.addMediaGalleryComponents(gallery({ url: image.url, description: optionScreen ? "Opções" : buying ? "Poké Mart" : pause?.kind === "party" || (pause?.kind === "tutor" && pause.pokemonId === undefined) ? "Equipe" : pause?.kind === "tutor" ? "Golpes" : pause?.kind === "forget-move" ? "Golpes" : pause?.kind === "pc" ? "PC" : pause?.kind === "slots" ? "Slot machine" : mapLabel(state.map) }));

@@ -1,6 +1,7 @@
 import type { TileOverrides } from './world.js';
 import type { TrainerTowerState } from './trainerTower.js';
 import type { PlayersApprentice, SavedApprentice } from "./emerald/apprentice.js";
+import type { BattleWords } from "./emerald/towerFriends.js";
 import type { FrontierBattle, FrontierState } from './emerald/frontier.js';
 import type { HillBattle, TrainerHillState } from './emerald/trainerHill.js';
 import type { SlotMachine } from './slots.js';
@@ -606,6 +607,10 @@ export interface CampaignState {
   /** playerApprentice e apprentices: o aprendiz de agora e os já formados (emerald/apprentice.ts). */
   apprentice?: PlayersApprentice;
   apprentices?: (SavedApprentice | null)[];
+  /** Hoenn: playerApprentice.saveId, onde entra o próximo aprendiz recebido. */
+  apprenticeSlot?: number;
+  /** Hoenn: easyChatBattleStart, easyChatBattleWon e easyChatBattleLost, em três linhas. */
+  battleWords?: Partial<BattleWords>;
   /** Resultado da última batalha, gravado pelo fim da batalha. */
   /** gRngValue: o LCG do jogador e o último quadro em que ele foi sincronizado (gameRng.ts). */
   rng?: { value: number; frame: number };
