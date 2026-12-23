@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { boot } from "../boot.js";
 import { fetchJson } from "../hooks/useQuery.js";
 import { useMe } from "../hooks/useMe.js";
 import { navigate, useLocation } from "../router.js";
@@ -32,7 +33,7 @@ const GROUP_ICONS: Record<string, string> = { jogadores: "users", pokemon: "book
 const SHORTCUTS: Hit[] = [
   { titulo: "Jogadores do servidor", sub: "Todos os treinadores, com insígnias e Pokédex", href: "/jogadores" },
   { titulo: "Pokédex", sub: "Os 386 Pokémon da Gen 3", href: "/pokedex" },
-  { titulo: "Mapa ao vivo", sub: "Kanto e as Sevii Islands", href: "/mapa" },
+  { titulo: "Mapa ao vivo", sub: boot.config.regiao ? "Hoenn" : "Kanto e as Sevii Islands", href: "/mapa" },
   { titulo: "NPCs", sub: "Treinadores, líderes e lojas", href: "/npcs" },
   { titulo: "Como jogar", sub: "Do cadastro ao primeiro Pokémon", href: "/comandos" },
 ];

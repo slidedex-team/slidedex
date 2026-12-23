@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from "react";
+import { boot } from "../boot.js";
 import { BadgeIcon, Tag } from "../components/Badge.js";
 import { ButtonLink, JoinServer } from "../components/Button.js";
 import { EmptyState } from "../components/EmptyState.js";
@@ -35,6 +36,7 @@ export interface Profile {
   menina: boolean;
   foto?: string;
   visual?: string;
+  regiao?: "hoenn";
   online: boolean;
   atualizado: number;
   lugar: string;
@@ -48,6 +50,7 @@ export interface Profile {
 }
 
 const BADGE_NAMES = ["Boulder", "Cascade", "Thunder", "Rainbow", "Soul", "Marsh", "Volcano", "Earth"];
+const HOENN_BADGE_NAMES = ["Stone", "Knuckle", "Dynamo", "Heat", "Balance", "Feather", "Mind", "Rain"];
 
 function Section({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
   return (
@@ -94,7 +97,7 @@ function Card({ p, now }: { p: Profile; now: number }) {
             ) : (
               <Tag icon="clock">{"Visto " + ago(p.atualizado, now)}</Tag>
             )}
-            {p.voce ? (
+            {p.voce && !boot.config.regiao ? (
               <ButtonLink href="/personagem" size="xs" icon="shirt">
                 Mudar visual
               </ButtonLink>
@@ -126,11 +129,11 @@ function Card({ p, now }: { p: Profile; now: number }) {
         ) : null}
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-t-2 border-line pt-3.5">
-        <span className="text-read font-semibold text-ink-2">{"Insígnias de Kanto: " + got + " de 8"}</span>
+        <span className="text-read font-semibold text-ink-2">{"Insígnias de " + (p.regiao ? "Hoenn" : "Kanto") + ": " + got + " de 8"}</span>
         <span className="grid w-full grid-cols-8 gap-1 sm:flex sm:w-auto sm:gap-1.5">
           {p.insignias.map((owned, index) => (
-            <span key={index} data-tip={BADGE_NAMES[index] + (owned ? "" : " (ainda não)")} className={"grid aspect-square place-items-center rounded-md sm:size-9 " + (owned ? "bg-bg-2" : "bg-bg-2/60")}>
-              <BadgeIcon index={index + 1} size={26} owned={owned} />
+            <span key={index} data-tip={(p.regiao ? HOENN_BADGE_NAMES : BADGE_NAMES)[index] + (owned ? "" : " (ainda não)")} className={"grid aspect-square place-items-center rounded-md sm:size-9 " + (owned ? "bg-bg-2" : "bg-bg-2/60")}>
+              <BadgeIcon index={index + 1} size={26} owned={owned} hoenn={Boolean(p.regiao)} />
             </span>
           ))}
         </span>
@@ -148,7 +151,7 @@ function Now({ p, meta, now }: { p: Profile; meta: MapMeta | undefined; now: num
   return (
     <section aria-label="Onde está agora" className="win flex min-h-72 flex-col overflow-hidden p-1.5">
       <div className="relative min-h-52 flex-1 overflow-hidden rounded border-2 border-frame bg-grass">
-        <MiniMap meta={meta} focus={live ? { view: live.view, x: live.x + 8, y: live.y + 8 } : null} follow={live?.id ?? null} />
+        {live || !boot.config.regiao ? <MiniMap meta={meta} focus={live ? { view: live.view, x: live.x + 8, y: live.y + 8 } : null} follow={live?.id ?? null} /> : null}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-3">
         <div className="min-w-0">

@@ -1,7 +1,7 @@
 import type { Player } from "../types.js";
 
 // um bloco a pé (16 quadros a 60 por segundo); de Bicycle e surfando, o dobro da velocidade
-export const STEP_MS: Record<string, number> = { "": 267, bike: 133, surf: 133 };
+export const STEP_MS: Record<string, number> = { "": 267, bike: 133, surf: 133, acro: 133, dive: 133 };
 
 export interface Walk {
   points: { x: number; y: number }[];

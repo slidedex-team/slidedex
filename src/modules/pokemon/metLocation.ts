@@ -48,10 +48,10 @@ function sectionOf(mapsec: string): Section | undefined {
   return sections.get(mapsec);
 }
 
-let hoennSections: Map<string, Section> | undefined;
+let hoennSections: Map<string, Pick<Section, "id" | "name">> | undefined;
 /** As seções do Emerald, que tem o nome das duas regiões. */
-function hoennSectionOf(mapsec: string): Section | undefined {
-  hoennSections ??= readSections("hoenn/region-map.json");
+function hoennSectionOf(mapsec: string): Pick<Section, "id" | "name"> | undefined {
+  hoennSections ??= readSections("hoenn/screens/region.json");
   return hoennSections.get(mapsec);
 }
 
@@ -68,6 +68,22 @@ export function summaryMetPlace(value: string): string | null {
   const section = sectionOf(metLocationOf(value));
   const start = sectionOf(KANTO_MAPSEC_START)!.value;
   return section && section.value >= start && section.name ? section.name : null;
+}
+
+/** O byte do metLocation no jogo (region_map_sections.h): a MAPSEC, ou um dos METLOC_* para o que não é um lugar. */
+const METLOC_SPECIAL_EGG = 0xfd;
+const METLOC_IN_GAME_TRADE = 0xfe;
+const METLOC_FATEFUL_ENCOUNTER = 0xff;
+
+/**
+ * O lugar de encontro em número, para o .pk3. O ovo da Day-Care nasce na de Four Island, a única de Kanto e Sevii que dá
+ * ovo; o encontro do chat, que não tem lugar no jogo, sai como encontro do destino.
+ */
+export function metLocationNumber(value: string): number {
+  if (value === IN_GAME_TRADE) return METLOC_IN_GAME_TRADE;
+  if (value === "Ovo especial") return METLOC_SPECIAL_EGG;
+  const mapsec = value === "Day-Care" ? "MAPSEC_FOUR_ISLAND" : metLocationOf(value);
+  return (sectionOf(mapsec) ?? hoennSectionOf(mapsec))?.value ?? METLOC_FATEFUL_ENCOUNTER;
 }
 
 /** BufferMonTrainerMemo do Emerald: o nome de qualquer seção antes de MAPSEC_NONE, das duas regiões. */

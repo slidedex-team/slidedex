@@ -6,6 +6,8 @@ type Loose = Record<string, unknown>;
 const text = (value: unknown, max: number, fallback = ""): string => (typeof value === "string" ? value.slice(0, max) : fallback);
 const int = (value: unknown, min: number, max: number, fallback = min): number => (typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, Math.trunc(value))) : fallback);
 const slug = (value: unknown): string | undefined => (typeof value === "string" && /^[a-z0-9-]{1,40}$/.test(value) ? value : undefined);
+/** O papel de parede da Walda no endereço da imagem: o desenho, o ícone e as duas cores (0-12-a8c8f0-306090). */
+export const WALDA = /^(\d|1[0-5])-(\d|[12]\d)-([0-9a-f]{6})-([0-9a-f]{6})$/;
 const object = (value: unknown): Loose | undefined => (value && typeof value === "object" && !Array.isArray(value) ? (value as Loose) : undefined);
 
 /**
@@ -16,7 +18,8 @@ export function parsePcEntry(value: unknown): SitePcEntry | null {
   const mon = object(value);
   if (!mon) return null;
   const ref = typeof mon.ref === "string" && /^[a-z0-9]{1,8}$/.test(mon.ref) ? mon.ref : "";
-  if (mon.ovo === true) return { ovo: true, ref, nome: text(mon.nome, 12, "Ovo") || "Ovo", frase: text(mon.frase, 200), memo: text(mon.memo, 200) };
+  const preso = text(mon.preso, 160);
+  if (mon.ovo === true) return { ovo: true, ...(preso ? { preso } : {}), ref, nome: text(mon.nome, 12, "Ovo") || "Ovo", frase: text(mon.frase, 200), memo: text(mon.memo, 200) };
   const especie = slug(mon.especie);
   if (!especie) return null;
   const ability = object(mon.habilidade);
@@ -29,6 +32,7 @@ export function parsePcEntry(value: unknown): SitePcEntry | null {
   const itemSlug = item && slug(item.slug);
   return {
     ref,
+    ...(preso ? { preso } : {}),
     nome: text(mon.nome, 20) || especie,
     especie,
     numero: int(mon.numero, 0, 9999),
@@ -61,16 +65,17 @@ export function parsePc(value: unknown): SitePc | undefined {
   const pc = object(value);
   if (!pc || !Array.isArray(pc.caixas) || !Array.isArray(pc.equipe)) return undefined;
   const boxes = pc.caixas as unknown[];
+  const amigos = typeof pc.amigos === "string" && WALDA.test(pc.amigos) ? pc.amigos : undefined;
   const caixas = Array.from({ length: PC_BOX_COUNT }, (_, index): SitePcBox => {
     const box = object(boxes[index]);
     const list = Array.isArray(box?.pokemon) ? box.pokemon : [];
     return {
       nome: text(box?.nome, 16) || "CAIXA " + (index + 1),
-      papel: int(box?.papel, 0, 15, index % 4),
+      papel: int(box?.papel, 0, amigos ? 16 : 15, index % 4),
       pokemon: Array.from({ length: PC_BOX_SIZE }, (_, slot) => parsePcEntry(list[slot])),
     };
   });
   const versao = typeof pc.versao === "string" && /^[a-z0-9]{1,16}$/.test(pc.versao) ? pc.versao : undefined;
   const semVaga = Array.isArray(pc.semVaga) ? pc.semVaga.slice(0, 100).flatMap((entry) => parsePcEntry(entry) ?? []) : [];
-  return { caixas, equipe: pc.equipe.slice(0, 6).flatMap((entry) => parsePcEntry(entry) ?? []), ...(versao ? { versao } : {}), ...(semVaga.length ? { semVaga } : {}) };
+  return { caixas, equipe: pc.equipe.slice(0, 6).flatMap((entry) => parsePcEntry(entry) ?? []), ...(versao ? { versao } : {}), ...(amigos ? { amigos } : {}), ...(semVaga.length ? { semVaga } : {}) };
 }

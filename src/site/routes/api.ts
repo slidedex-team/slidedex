@@ -8,13 +8,12 @@ import type { SiteData } from "../data.js";
 import { feedEntry, feedVisible, parseFeedEvents, parseSightings, parseTournaments, sightingView } from "../feed.js";
 import { tournamentView } from "../tournament.js";
 import { canEncounter, missionAreasOf, missionsView, regionPoints } from "../missions.js";
-import { REGION } from "../map.js";
-import { json, type Route, type SiteRequest } from "../http.js";
+import { IMMUTABLE, json, PRIVATE, type Route, type SiteRequest } from "../http.js";
 import { npcDetail } from "../npcData.js";
 import { parsePlayers, visualOf, type PlayerRecord } from "../players.js";
 import { createSearch } from "../search.js";
 import { playerStatus, START_VERSION, stateVersion } from "../status.js";
-import { travelInfo } from "../travel.js";
+import { travelInfo, type PcReply } from "../travel.js";
 import type { SiteViews } from "../views.js";
 
 /** A resposta de uma leitura da API: o código e o JSON (as páginas põem o mesmo JSON na casca). */
@@ -41,6 +40,11 @@ const fail = (erro: string, status: number): ApiResult => ({ status, body: { err
 export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCommunity, data: SiteData): SiteApi {
   const { catalog, maps, players, requests, feed } = ctx;
   const find = createSearch(ctx, data, community);
+  const pcBody = (reply: PcReply) => {
+    if ("erro" in reply) return { jogo: true, erro: reply.erro, bot: requests.online() };
+    const { at, ...pcs } = reply;
+    return { jogo: true, ...pcs, atualizado: at };
+  };
 
   const colorItems = (list: LookColor[]) => list.map((color) => ({ id: color.id, nome: color.nome, cor: "#" + color.cor.toString(16).padStart(6, "0") }));
   /**
@@ -87,7 +91,7 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
     Object.values(catalog.world.maps).filter((map) => shown.has(map.id)).map((map) => ({ id: map.id, label: mapLabel(map.id), encounters: map.encounters })),
     (constant) => catalog.data.species(constant.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-"))?.dex,
   );
-  const missionPoints = regionPoints(maps.views, REGION);
+  const missionPoints = regionPoints(maps.views, maps.region);
   const missionSpecies = (dex: number) => {
     const entry = catalog.data.species(dex);
     return entry ? { slug: entry.name, nome: entry.displayName, types: entry.types } : undefined;
@@ -114,7 +118,7 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
       if (!user) return ok({ configurado: true, logado: false });
       const record = players.get(user.id);
       const convite = record ? undefined : ctx.list?.inviteFor(user.id);
-      return ok({ configurado: true, logado: true, ...(convite ? { convite } : {}), nome: user.name, avatar: avatarUrl(user), perfil: record?.name || null, mapa: record ? stateVersion(record) : START_VERSION, jogo: record ? { lugar: mapLabel(record.state.map), atualizado: record.updatedAt, menina: record.female, ...(visualOf(record) ? { visual: visualOf(record) } : {}), ...playerStatus(catalog.world, record) } : null });
+      return ok({ configurado: true, logado: true, ...(convite ? { convite } : {}), nome: user.name, avatar: avatarUrl(user), perfil: record?.name || null, mapa: await views.groundOf(record), versao: record ? stateVersion(record) : START_VERSION, jogo: record ? { lugar: mapLabel(record.state.map), atualizado: record.updatedAt, menina: record.female, ...(record.region ? { regiao: record.region } : {}), ...(visualOf(record) ? { visual: visualOf(record) } : {}), ...playerStatus(catalog.world, record) } : null });
     }
     if (slug === "eu" && extra === "missoes" && two) {
       if (!user) return fail("Entre com o Discord.", 401);
@@ -163,7 +167,7 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
       if (!players.get(user.id)) return ok({ jogo: false });
       const reply = await requests.pcOf(user.id, { waitMs: PC_WAIT_MS, novo: search.get("novo") === "1", ...(request.signal ? { signal: request.signal } : {}) });
       if (!reply) return ok({ jogo: true, carregando: true });
-      return ok("pc" in reply ? { jogo: true, pc: reply.pc, atualizado: reply.at } : { jogo: true, erro: reply.erro, bot: requests.online() });
+      return ok(pcBody(reply));
     }
     if (slug === "jogadores" && one) return ok({ jogadores: views.playersFor(user?.id), agora: Date.now() });
     if (slug === "perfil" && two) {
@@ -231,10 +235,19 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
         if (!user) return json({ erro: "Entre com o Discord para mudar o visual." }, 401);
         const record = players.get(user.id);
         if (!record) return json({ erro: "Você ainda não começou o jogo no Discord." }, 404);
+        if (ctx.regionOf(user.id) === "hoenn") return json({ erro: "O visual é do seu save de Kanto. Para mudar, volte para lá com .regiao kanto no Discord." }, 409);
         const code = (request.body as { visual?: unknown } | undefined)?.visual;
         if (!isLookCode(code, record.female)) return json({ erro: "Visual inválido." }, 400);
         const added = requests.add(user.id, { acao: "visual", item: code });
         return "erro" in added ? json(added, 400) : json({ ok: true, pedido: added.pedido });
+      }
+      // a Pokémon Box: leva um Pokémon do PC de um save para o do outro (o bot confere tudo e faz)
+      if (request.pathname === "/api/eu/pc/transferir") {
+        if (!user) return json({ erro: "Entre com o Discord para levar um Pokémon." }, 401);
+        const refused = requests.transfer(user.id, request.body);
+        if (refused) return json(refused, 400);
+        const reply = await requests.pcOf(user.id, { waitMs: PC_WAIT_MS, ...(request.signal ? { signal: request.signal } : {}) });
+        return json(reply ? pcBody(reply) : { jogo: true, carregando: true });
       }
       if (request.pathname === "/api/bot/resultados") {
         if (!ctx.fromBot(request)) return json({ erro: "sem permissão" }, 401);
@@ -267,7 +280,7 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
       if (request.pathname !== "/api/sincronizar") return json({ erro: "não encontrado" }, 404);
       if (!ctx.fromBot(request)) return json({ erro: "sem permissão" }, 401);
       try {
-        return json({ ok: true, recebidos: players.put(parsePlayers(request.body)) });
+        return json({ ok: true, recebidos: ctx.receive(parsePlayers(request.body)) });
       } catch (error) {
         return json({ erro: String((error as Error).message) }, 400);
       }
@@ -279,6 +292,11 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
       // long-poll: com ?espera=ms, a resposta sai assim que entra um pedido (o bot recebe o clique na hora)
       const wait = Math.min(30_000, Math.max(0, Number(request.search.get("espera")) || 0));
       return json({ pedidos: await requests.next(wait, request.signal) });
+    }
+    // o mapa inteiro (3,5 MB de texto) é igual para todo mundo: sai pronto e, com a versão no endereço, fica no navegador
+    if (request.pathname === "/api/mapa") {
+      const { reply, version } = data.mapFile();
+      return { ...reply, cache: request.search.get("v") === version ? IMMUTABLE : PRIVATE };
     }
     const query = request.search.toString();
     const result = await read(request.pathname + (query ? "?" + query : ""), request);

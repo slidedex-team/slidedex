@@ -67,12 +67,14 @@ export function parseClientMessage(raw: string): ClientMessage | undefined {
   return undefined;
 }
 
+type Hello = Omit<Extract<ServerMessage, { type: "hello" }>, "type">;
+
 /** O que o site fornece para o ao vivo (quem é, a foto inicial, o que cada evento vira para cada um e as ações). */
 export interface LiveHandlers<Player, Result> {
   user(request: IncomingMessage): string | undefined;
   /** Quem pode conectar (sem isso, todo mundo); os recusados recebem 401 antes do WebSocket abrir. */
   accept?(request: IncomingMessage): boolean;
-  hello(userId: string | undefined): Omit<Extract<ServerMessage, { type: "hello" }>, "type">;
+  hello(userId: string | undefined): Hello | Promise<Hello>;
   /** As mensagens que um evento do barramento vira para quem está vendo (cada um vê os nomes que pode ver). */
   project(event: BusEvent<Player, Result>, userId: string | undefined): ServerMessage[];
   action(userId: string | undefined, action: string, body: unknown): Promise<{ status: number; body: unknown }>;
@@ -147,7 +149,9 @@ export class LiveServer<Player = unknown, Result = unknown> {
     socket.on("close", () => this.sessions.delete(session));
     socket.on("error", () => this.sessions.delete(session));
     socket.on("message", (data: RawData) => void this.receive(session, data));
-    this.send(session, { type: "hello", ...this.handlers.hello(userId) });
+    const hello = this.handlers.hello(userId);
+    if (hello instanceof Promise) hello.then((ready) => this.send(session, { type: "hello", ...ready }), () => socket.terminate());
+    else this.send(session, { type: "hello", ...hello });
   }
 
   private async receive(session: Session, data: RawData): Promise<void> {

@@ -13,6 +13,8 @@ interface Entry {
 }
 
 const STALE_MS = 30_000;
+/** Com a versão no endereço (?v=), a resposta não muda: vem do cache do navegador e não é conferida de novo. */
+const fixed = (url: string) => /[?&]v=/.test(url);
 const cache = new Map<string, Entry>();
 const listeners = new Set<() => void>();
 const notify = () => {
@@ -56,10 +58,10 @@ export async function fetchJson(url: string, init?: RequestInit): Promise<{ stat
 export function load(url: string, force = false): Promise<void> {
   const known = cache.get(url);
   if (known?.loading) return Promise.resolve();
-  if (known && !force && Date.now() - known.at < STALE_MS) return Promise.resolve();
+  if (known && !force && (Date.now() - known.at < STALE_MS || (fixed(url) && known.status === 200))) return Promise.resolve();
   cache.set(url, { status: known?.status ?? 0, body: known?.body, at: known?.at ?? 0, loading: true });
   notify();
-  return fetchJson(url).then((reply) => {
+  return fetchJson(url, fixed(url) ? { cache: "default" } : undefined).then((reply) => {
     cache.set(url, { ...reply, at: Date.now(), loading: false });
     notify();
   });

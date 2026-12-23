@@ -18,7 +18,7 @@ Cada jogador tem um save por região, como dois cartuchos. O de Kanto não muda.
 |---|---|---|
 | Mapas, objetos e encontros | \`data/generated/overworld.json\` | \`data/generated/hoenn/overworld.json\` |
 | Scripts e textos em inglês | \`data/generated/campaign-scripts.json\` | \`data/generated/hoenn/campaign-scripts.json\` |
-| Mapa da região | \`data/generated/region-map.json\` | \`data/generated/hoenn/region-map.json\` |
+| Mapa da região | \`data/generated/region-map.json\` | \`data/generated/hoenn/screens/region.json\` |
 | Textos em português | \`data/translations/pt-BR/campaign.json\` | \`data/translations/pt-BR/hoenn/*.json\` (o carregador junta todos) |
 | Imagens dos mapas e NPCs | \`assets/overworld\` | \`assets/hoenn/overworld\` |
 
@@ -26,6 +26,7 @@ Cada jogador tem um save por região, como dois cartuchos. O de Kanto não muda.
 - Os textos de Hoenn têm o mesmo formato dos de Kanto: \`{ "Rotulo": { "en": "...", "pt": "..." } }\`.
 - As telas escolhem a arte pelo \`versionGroup\`: \`"firered-leafgreen"\` em Kanto e \`"emerald"\` em Hoenn. O \`versionGroup\` vem do save, nunca da configuração do servidor.
 - As telas próprias do Emerald ficam em `src/modules/hoenn-render`, e a arte delas em `assets/hoenn/<área>`, fora do git: `npx tsx tools/scraper/cli.ts hoenn-screens <área>` importa de novo.
+- O mapa de Hoenn tem um lugar só: os dados, a casa do jogador e as peças do desenho em `src/modules/hoenn-render/region.ts` (importados com `hoenn-screens region`), e as telas da parede e do Fly em `src/modules/region-map-render/hoenn.ts`.
 - O `.pokedex` de um save de Hoenn abre a Pokédex do Emerald (`src/modules/pokedex/presentEmerald.ts`): lista com a foto do Pokémon, ficha, área, grito, tamanho e a busca por letra, cor e tipo.
 - Regra que muda entre os jogos recebe o \`versionGroup\` (ou a região) e trata os dois. Kanto tem de continuar idêntico.
 

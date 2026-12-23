@@ -20,10 +20,11 @@ export interface MiniMap {
  * O mapa pequeno (início, perfil e tela de entrar): os mesmos blocos e bonecos do mapa grande, sem arrastar nem zoom.
  * Quem está jogando aparece e anda ao vivo; quem viaja anda pelo caminho no relógio do servidor.
  */
-export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: number; names?: boolean; version?: string } = {}): MiniMap {
+export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: number; names?: boolean; version?: string; story?: string } = {}): MiniMap {
   // o mapa é sempre o do jogo de quem está vendo (a versão dele no endereço; sem jogo, o começo do jogo). A versão
-  // acompanha o jogo ao vivo: mudou de mapa, usou Flash ou a história andou, as imagens vêm de novo
-  let version = live.selfNow()?.versao || options.version || meta.versao || "";
+  // acompanha o jogo ao vivo: a história andou, as pessoas vêm de novo; as imagens, só se o desenho mudou (ground)
+  let version = live.selfNow()?.versao || options.story || "";
+  let ground = options.version || meta.versao || "";
   let trip: string = live.selfNow()?.viagem || "";
   const dpr = window.devicePixelRatio || 1;
   const zoom = Math.max(1, Math.round((options.zoom ?? 2) * dpr)) / dpr;
@@ -67,7 +68,7 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
     const { tx, ty } = camera();
     stage.style.transform = "translate(" + Math.round(tx * dpr) / dpr + "px," + Math.round(ty * dpr) / dpr + "px) scale(" + zoom + ")";
     const current = view;
-    updateTiles(tiles, nodes, current, { tx, ty, zoom, vw, vh }, (level, x, y) => "/img/mapa/" + current.id + "/t/" + level + "/" + x + "_" + y + ".png?v=" + version + "-" + (current.v ?? ""));
+    updateTiles(tiles, nodes, current, { tx, ty, zoom, vw, vh }, (level, x, y) => "/img/mapa/" + current.id + "/t/" + level + "/" + x + "_" + y + ".png?v=" + ground + "-" + (current.v ?? ""));
   }
 
   function setView(id: string): void {
@@ -80,7 +81,7 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
     tiles.replaceChildren();
     nodes.clear();
     room.hidden = Boolean(next.tiles);
-    if (!next.tiles) room.src = "/img/mapa/" + id + ".png?v=" + version + "-" + (next.v ?? "");
+    if (!next.tiles) room.src = "/img/mapa/" + id + ".png?v=" + ground + "-" + (next.v ?? "");
     for (const person of people.values()) person.node?.remove(), (person.node = null);
     placeLights();
     scene.setView(id, meta.views[id]?.anim ?? 0, next.v ?? "");
@@ -182,10 +183,12 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
     if (!eu.versao || eu.versao === version) return;
     version = eu.versao;
     trip = eu.viagem || "";
-    tiles.replaceChildren();
-    nodes.clear();
-    if (view && !view.tiles) room.src = "/img/mapa/" + view.id + ".png?v=" + version + "-" + (view.v ?? "");
     scene.loadActors(version + "/" + trip);
+  });
+  scene.onGround((next) => {
+    if (next === ground) return;
+    ground = next;
+    if (view && !view.tiles) room.src = "/img/mapa/" + view.id + ".png?v=" + ground + "-" + (view.v ?? "");
     paint();
   });
   setPlayers([...live.players.values()], true);

@@ -16,8 +16,8 @@ export interface TrailPoint {
   x: number;
   y: number;
   t: number;
-  /** Como o boneco passa por ali: de Bicycle (b) ou surfando (s); sem ele, a pé. */
-  a?: "b" | "s";
+  /** Como o boneco passa por ali: de Bicycle (b), de Acro Bike (a) ou surfando (s); sem ele, a pé. */
+  a?: "a" | "b" | "s";
   /** Logo depois de um trecho escondido (caverna escura): a linha e o boneco não ligam este ponto ao anterior. */
   g?: 1;
 }
@@ -51,7 +51,7 @@ export function trail(host: Walker, plan: JourneyPlan, maps: MapSet): TrailPoint
     if (!where) return;
     const map = host.world.maps[point.map];
     if (!bike.has(point.map)) bike.set(point.map, Boolean(map && biking(map, { ...host.state, map: point.map, surfing: false })));
-    const avatar = nodes[index]?.water ? "s" : bike.get(point.map) ? "b" : undefined;
+    const avatar = nodes[index]?.water ? "s" : bike.get(point.map) ? (host.state.region && host.state.bike === "acro" ? "a" : "b") : undefined;
     points.push({ v: where.view, x: where.ox + point.x * 16 + 8, y: where.oy + point.y * 16 + 8, t: point.t, ...(avatar ? { a: avatar } : {}) });
   });
   return hideTrail(points, (point) => hidden(point.v));
@@ -210,8 +210,8 @@ const BOT_SILENT = "O bot não respondeu. Ele pode estar reiniciando: tente de n
 const PC_FRESH_MS = 15_000;
 const PC_KEEP_MS = 120_000;
 
-/** A resposta do PC de um jogador: o PC (só para ele) ou o erro, e quando chegou. */
-export type PcReply = ({ pc: SitePc } | { erro: string }) & { at: number };
+/** A resposta do PC de um jogador: o PC (só para ele; com os dois saves, os dois) e como foi a transferência, ou o erro, e quando chegou. */
+export type PcReply = ({ pc: SitePc; hoenn?: SitePc; aviso?: string; recusa?: string } | { erro: string }) & { at: number };
 
 /** Os pedidos do site esperando o bot buscar (um por jogador: o último vale) e a última resposta de cada um. */
 export class TravelRequests {
@@ -339,10 +339,7 @@ export class TravelRequests {
     if (!asked && known && !options.novo && now - known.at <= PC_FRESH_MS) return known;
     if (!asked) {
       if (!this.online(now)) return { erro: BOT_OFFLINE, at: now };
-      asked = { id: randomUUID().slice(0, 8), userId, acao: "pc", at: now };
-      this.pcAsked.set(userId, asked);
-      this.pcQueue.add(userId);
-      for (const wake of [...this.waiters]) wake();
+      asked = this.askPc({ id: randomUUID().slice(0, 8), userId, acao: "pc", at: now });
     }
     const request = asked;
     const answered = () => {
@@ -377,6 +374,29 @@ export class TravelRequests {
     return undefined;
   }
 
+  private askPc(request: SiteRequest): SiteRequest {
+    this.pcAsked.set(request.userId, request);
+    this.pcQueue.add(request.userId);
+    for (const wake of [...this.waiters]) wake();
+    return request;
+  }
+
+  /**
+   * Leva um Pokémon para o outro save: um pedido por vez de cada jogador, na mesma fila do PC. A resposta é a do pcOf (os
+   * dois PCs de depois, com o aviso ou o motivo de não ter ido); aqui só volta o erro de um pedido que nem saiu.
+   */
+  transfer(userId: string, body: unknown): { erro: string } | undefined {
+    const { ref, de, versao } = (body ?? {}) as Record<string, unknown>;
+    if (typeof ref !== "string" || !/^[a-z0-9]{1,8}$/.test(ref) || (de !== "kanto" && de !== "hoenn") || typeof versao !== "string" || !/^[a-z0-9]{1,16}$/.test(versao)) return { erro: "Escolha o Pokémon de novo." };
+    const now = Date.now();
+    const asked = this.pcAsked.get(userId);
+    if (asked && now - asked.at <= REQUEST_TTL_MS) return { erro: "O bot ainda está cuidando do seu PC. Tente de novo em instantes." };
+    if (!this.online(now)) return { erro: BOT_OFFLINE };
+    this.pcs.delete(userId);
+    this.askPc({ id: randomUUID().slice(0, 8), userId, acao: "transferir", ref, de, versao, at: now });
+    return undefined;
+  }
+
   /**
    * A resposta de um pedido do PC: vale só se o id é o do pedido em andamento daquele mesmo jogador (uma resposta com o
    * id de um e o userId de outro não entra). undefined: não é resposta de PC; false: era de PC, mas não vale.
@@ -390,7 +410,10 @@ export class TravelRequests {
     const erro = typeof result.erro === "string" ? result.erro.slice(0, 300) : "O bot não conseguiu abrir o PC agora. Tente de novo.";
     this.pcAsked.delete(asked.userId);
     this.pcQueue.delete(asked.userId);
-    this.pcs.set(asked.userId, pc ? { pc, at: now } : { erro, at: now });
+    const hoenn = pc && result.hoenn !== undefined ? parsePc(result.hoenn) : undefined;
+    const line = (value: unknown) => (typeof value === "string" && asked.acao === "transferir" ? value.slice(0, 300) : undefined);
+    const [aviso, recusa] = [line(result.aviso), line(result.recusa)];
+    this.pcs.set(asked.userId, pc ? { pc, ...(hoenn ? { hoenn } : {}), ...(aviso ? { aviso } : {}), ...(recusa ? { recusa } : {}), at: now } : { erro, at: now });
     for (const wake of [...(this.pcWaiters.get(asked.userId) ?? [])]) wake();
     this.forgetPcs(now);
     return true;

@@ -1,4 +1,5 @@
 import type { Logger } from "../../core/logger.js";
+import type { RegionId } from "../../domain/games.js";
 import type { SitePc } from "./pc.js";
 
 /** Um pedido feito no site por quem entrou com o Discord (a viagem roda no bot, então o bot busca e faz). */
@@ -6,10 +7,15 @@ export interface SiteRequest {
   id: string;
   userId: string;
   /**
-   * "pc": a página Pokémon Box pede o PC de quem entrou (só leitura: quem mexe no PC é o jogo no Discord).
+   * "pc": a página Pokémon Box pede o PC de quem entrou (quem arruma o PC é o jogo no Discord).
+   * "transferir": leva um Pokémon do PC de um save para o do outro (modules/site/transfer.ts).
    * "acesso": alguém entrou na waitlist (o bot busca na hora, sem esperar os 5 minutos).
    */
-  acao: "partir" | "cancelar" | "continuar" | "repel" | "fila" | "limparfila" | "visual" | "pc" | "acesso";
+  acao: "partir" | "cancelar" | "continuar" | "repel" | "fila" | "limparfila" | "visual" | "pc" | "transferir" | "acesso";
+  /** O Pokémon da transferência, o save de onde ele sai e a versão do PC que a pessoa viu. */
+  ref?: string;
+  de?: RegionId;
+  versao?: string;
   lugar?: string;
   item?: string;
   /** O trajeto escolhido (menos mato, sem treinadores ou enfrentando todos); sem ele, o mais rápido. */
@@ -22,8 +28,11 @@ export interface SiteResult {
   userId: string;
   erro?: string;
   aviso?: string;
-  /** A resposta do pedido "pc": o PC de quem pediu. */
+  /** A resposta do pedido "pc" e da transferência: o PC de quem pediu (com os dois saves, o de Kanto e o de Hoenn). */
   pc?: SitePc;
+  hoenn?: SitePc;
+  /** A transferência não saiu: o motivo. */
+  recusa?: string;
 }
 
 /** Espera ms (ou até o stop). */
@@ -39,7 +48,7 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-const ACTIONS = new Set(["partir", "cancelar", "continuar", "repel", "fila", "limparfila", "visual", "pc", "acesso"]);
+const ACTIONS = new Set(["partir", "cancelar", "continuar", "repel", "fila", "limparfila", "visual", "pc", "transferir", "acesso"]);
 const VIAS = new Set(["mato", "treinadores", "desafiar"]);
 
 /** Confere o que veio do site (o bot não confia em nada além do formato). */
@@ -57,6 +66,9 @@ export function parseRequests(body: unknown): SiteRequest[] {
         ...(typeof request.lugar === "string" ? { lugar: request.lugar.slice(0, 60) } : {}),
         ...(typeof request.item === "string" ? { item: request.item.slice(0, 40) } : {}),
         ...(request.via && VIAS.has(request.via) ? { via: request.via } : {}),
+        ...(typeof request.ref === "string" ? { ref: request.ref.slice(0, 8) } : {}),
+        ...(request.de === "kanto" || request.de === "hoenn" ? { de: request.de } : {}),
+        ...(typeof request.versao === "string" ? { versao: request.versao.slice(0, 16) } : {}),
         at: Number(request.at) || Date.now(),
       },
     ];

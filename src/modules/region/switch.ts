@@ -11,7 +11,7 @@ export function canPlay(container: Container, userId: string, region: RegionId):
 }
 
 /** O que prende a pessoa no save de agora: nada pode ficar pela metade num save enquanto ela joga o outro. */
-async function holding(container: Container, userId: string): Promise<string | undefined> {
+export async function holding(container: Container, userId: string): Promise<string | undefined> {
   if (await container.battles.get(userId)) return "uma batalha";
   if (await activeTeamBattle(container, userId)) return "uma batalha com outro jogador";
   if (activeRoomOf(userId)) return "um minijogo";

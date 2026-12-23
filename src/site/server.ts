@@ -10,8 +10,8 @@ import { loadStatic } from "./bundle.js";
 import { canonicalRedirect } from "./canonical.js";
 import { loadCatalog, type Catalog } from "./catalog.js";
 import { createCommunity } from "./community.js";
-import { createContext } from "./context.js";
-import { createSiteData } from "./data.js";
+import { createContext, inWorld } from "./context.js";
+import { createSiteData, type SiteData } from "./data.js";
 import { FeedStore } from "./feed.js";
 import { BadRequest, readBody, send, type Reply, type Route, type SiteRequest } from "./http.js";
 import { attachLive, type EventBus, type LiveServer } from "./live.js";
@@ -22,9 +22,9 @@ import { authRoutes } from "./routes/auth.js";
 import { imageRoutes } from "./routes/images.js";
 import { createLive } from "./routes/live.js";
 import { pageRoutes } from "./routes/pages.js";
-import { LOOK_RENDER } from "./shell.js";
+import { LOOK_RENDER, MAP_FILE } from "./shell.js";
 import { TravelRequests } from "./travel.js";
-import { createViews } from "./views.js";
+import { createViews, type SiteViews } from "./views.js";
 import { AccessStore } from "./access.js";
 import { closed, denied, isOpen, privatize } from "./gate.js";
 import { accessRoutes } from "./routes/access.js";
@@ -60,6 +60,9 @@ export interface SiteOptions {
   accessFile?: string;
 }
 
+/** Os jogadores de Hoenn ficam num arquivo ao lado do de Kanto. */
+const hoennFile = (file: string | undefined) => file?.replace(/\.json$/, "-hoenn.json");
+
 /** Muda quando muda a foto ou o boneco do mapa da Leaf com visual: as folhas de data/look e o código que recorta e monta os dois. */
 function lookRenderVersion(): string {
   const hash = createHash("sha1");
@@ -85,16 +88,57 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
   const [catalog, statics] = await Promise.all([loadCatalog(), loadStatic()]);
   const maps = await buildMapViews(catalog);
   const players = new PlayerStore(options.playersFile);
+  const hoennPlayers = new PlayerStore(hoennFile(options.playersFile), "hoenn");
   const feed = new FeedStore(options.feedFile);
-  const ctx = createContext({ env, catalog, maps, players, requests: new TravelRequests(), feed, list: options.accessFile ? new AccessStore(options.accessFile === "memoria" ? undefined : options.accessFile, memberGuilds(env)) : undefined });
+  const ctx = createContext({ env, catalog, maps, players, hoenn: hoennPlayers, requests: new TravelRequests(), feed, list: options.accessFile ? new AccessStore(options.accessFile === "memoria" ? undefined : options.accessFile, memberGuilds(env)) : undefined });
   if (ctx.list) ctx.list.onJoin = (userId) => ctx.requests.wakeAccess(userId);
   const views = createViews(ctx);
   const community = createCommunity(ctx, views);
   const data = createSiteData(ctx);
-  const live = createLive(ctx, views, data.placeOf);
+  MAP_FILE.version = data.mapFile().version;
+  /** O mundo de Hoenn: só é montado quando alguém que joga lá abre o site (a memória do site é pouca para os dois sempre). */
+  let hoenn: { views: SiteViews; place: SiteData["placeOf"]; routes: Route[] } | undefined;
+  let opening: Promise<NonNullable<typeof hoenn>> | undefined;
+  const openHoenn = () => {
+    opening ??= (async () => {
+      const there = await loadCatalog("hoenn", catalog);
+      const world = inWorld(ctx, { catalog: there, maps: await buildMapViews(there), players: hoennPlayers });
+      const hoennViews = createViews(world);
+      const hoennData = createSiteData(world, { npcIndex: data.npcIndex });
+      const own = createCommunity(world, hoennViews);
+      // o ranking e os outros treinadores são os de Kanto; o próprio perfil é o do save em que a pessoa joga
+      const hoennCommunity: typeof community = {
+        ...community,
+        profile(record, viewer, now) {
+          const mine = record.userId === viewer ? hoennPlayers.get(viewer) : undefined;
+          const shown = community.profile(record, viewer, now);
+          // quem joga em Kanto não está no mapa de Hoenn
+          if (!mine) return { ...shown, jogador: null };
+          const profile = own.profile(mine, viewer, now);
+          return { ...profile, nome: record.name, ...("placar" in profile && profile.placar ? { placar: { ...profile.placar, posicoes: { passos: null, pokedex: null, semana: "placar" in shown ? (shown.placar?.posicoes.semana ?? null) : null } } } : {}) };
+        },
+      };
+      const hoennApi = apiRoutes(world, hoennViews, hoennCommunity, hoennData);
+      const hoennPages = pageRoutes(world, hoennData, hoennApi, statics);
+      hoenn = { views: hoennViews, place: hoennData.placeOf, routes: [accessRoutes(world, hoennPages.render), hoennApi.route, authRoutes(world, hoennPages.render), imageRoutes(world, hoennViews), hoennPages.route] };
+      return hoenn;
+    })();
+    opening.catch(() => (opening = undefined));
+    return opening;
+  };
+  const live = createLive(ctx, { kanto: { views, place: data.placeOf }, hoenn: () => hoenn, openHoenn, hoennPlayers });
   const api = apiRoutes(ctx, views, community, data);
   const pages = pageRoutes(ctx, data, api, statics);
-  const routes: Route[] = [accessRoutes(ctx, pages.render), api.route, authRoutes(ctx, pages.render), imageRoutes(ctx), pages.route];
+  const kantoRoutes: Route[] = [accessRoutes(ctx, pages.render), api.route, authRoutes(ctx, pages.render), imageRoutes(ctx, views), pages.route];
+  /** De quem é o pedido: o de quem entrou ou, no mapa da viagem que o bot busca, o do jogador do endereço. */
+  const regionOf = (request: SiteRequest, parts: string[]) => {
+    if (request.method === "POST" && !request.pathname.startsWith("/api/eu/")) return "kanto";
+    if (request.pathname === "/api/eu/visual") return "kanto";
+    if (parts[0] === "img" && parts[1] === "viagem") return ctx.regionOf(parts[2]?.replace(/\.png$/, ""));
+    // o mapa é o de quem vê; as outras imagens têm o mesmo endereço para todo mundo, e só as de Hoenn saem do mundo de lá
+    if (parts[0] === "img" && parts[1] !== "mapa" && !/^(hoenn$|brendan-|may-)/.test(parts[2] ?? "")) return "kanto";
+    return ctx.regionOf(ctx.user(request)?.id);
+  };
 
   async function handle(request: SiteRequest): Promise<Reply> {
     let parts: string[];
@@ -117,7 +161,7 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
   }
 
   async function answer(request: SiteRequest, parts: string[]): Promise<Reply> {
-    for (const route of routes) {
+    for (const route of regionOf(request, parts) === "hoenn" ? (await openHoenn()).routes : kantoRoutes) {
       const reply = await route(request, parts);
       if (reply) return reply;
     }
@@ -187,6 +231,7 @@ async function main(): Promise<void> {
   server.listen(port, () =>
     console.log("[site] SlideDex no ar na porta " + port + " (" + site.maps.views.length + " mapas, " + site.players.size + " jogadores, login " + (authConfig() ? "ligado" : "desligado") + ", pronto em " + (Date.now() - started) + " ms)."),
   );
+  void site.maps.warm().catch((error: unknown) => console.error("[site] erro ao adiantar os blocos do mapa", error));
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

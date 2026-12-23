@@ -177,6 +177,19 @@ export class PokemonRepository {
     });
   }
 
+  /**
+   * A Pokémon Box: o Pokémon passa de um save para o outro da mesma pessoa, para o PC de lá. Os dois saves vão com o nome
+   * inteiro (123.kanto, 123.hoenn). Com a linha travada, confere que ele ainda está no save e no lugar em que foi visto.
+   */
+  async changeSave(owned: Pick<OwnedPokemon, "id" | "partySlot">, from: string, to: string, newIndex: number, data: PokemonInstance): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      const [row] = await tx.select().from(pokemon).where(eq(pokemon.id, owned.id)).for("update");
+      if (!row || row.ownerId !== saveKey(from) || row.partySlot !== owned.partySlot) return false;
+      await tx.update(pokemon).set({ ...columnsOf(data), ownerId: saveKey(to), index: newIndex, partySlot: null }).where(eq(pokemon.id, owned.id));
+      return true;
+    });
+  }
+
   async ownedSpecies(ownerId: string): Promise<Set<number>> {
     const rows = await this.db.selectDistinct({ species: pokemon.species }).from(pokemon).where(and(eq(pokemon.ownerId, saveKey(ownerId)), eq(pokemon.isEgg, false)));
     return new Set(rows.map((row) => row.species));

@@ -34,7 +34,7 @@ export async function scrapeHoennRegion(): Promise<void> {
   const groups = JSON.parse(await area.text("data/maps/map_groups.json")) as Record<string, string[]>;
   const ids = async (group: string) => Promise.all(groups[group]!.map(async (name) => (JSON.parse(await area.text("data/maps/" + name + "/map.json")) as { id: string }).id));
   await area.manifest({
-    sections: sections.map(({ id, name = "", x = 0, y = 0, width = 1, height = 1 }) => ({ id, name, x, y, width, height })),
+    sections: sections.map(({ id, name = "", x = 0, y = 0, width = 1, height = 1 }) => ({ id, name: name.replace(/[{}]/g, ""), x, y, width, height })),
     layout: Array.from({ length: cells.length / MAP_WIDTH }, (_, y) => cells.slice(y * MAP_WIDTH, (y + 1) * MAP_WIDTH)),
     // sRegionMap_SpecialPlaceLocations: a seção que o mapa mostra no lugar de um subsolo ou caverna
     places: Object.fromEntries([...block("sRegionMap_SpecialPlaceLocations[][2] =").replace(/#ifdef BUGFIX[\s\S]*?#else/g, "").matchAll(/\{(MAPSEC_\w+),\s*(MAPSEC_\w+)\}/g)].filter((match) => match[1] !== "MAPSEC_NONE").map((match) => [match[1], match[2]])),
