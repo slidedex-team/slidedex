@@ -1,6 +1,7 @@
 import type { MoveData } from "../gamedata.js";
 import type { MajorStatus } from "../pokemon/types.js";
 import type { PokemonType } from "../types.js";
+import { lostByJudgment } from "./arena.js";
 import { hasSubstitute } from "./battlemon.js";
 import { hasType, type Combatant } from "./combatant.js";
 import type { BattleCore } from "./core.js";
@@ -161,7 +162,7 @@ export function battleStartEffects(core: BattleCore, order: readonly BattlerId[]
 /** Cmd_switchineffects + HandleFaintedMonActions: entrada no meio da batalha. */
 export function switchInEffects(core: BattleCore, side: BattlerId, midBattle: boolean): void {
   const mon = core.combatant(side);
-  if (midBattle && mon.ability === "truant") mon.volatile.truant = true;
+  if (midBattle && mon.ability === "truant") mon.volatile.truant = !lostByJudgment(core, side);
   if (mon.hp === 0) return;
   switchInAbilityEffect(core, side);
   switchInItemEffects(core, side);

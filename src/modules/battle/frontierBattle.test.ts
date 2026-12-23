@@ -35,7 +35,7 @@ async function setup() {
   const game = new TrainerService(data, trainers, pokemon, bag);
   const notes: Note[] = [];
   const campaigns = { get: async () => undefined, badges: async () => [], noteBattle: async (_: string, note: Note) => void notes.push(note) };
-  const container = { gameData: data, trainers, pokemon, bag, game, campaigns, battles: new BattleRepository(db), emojis: new EmojiRegistry(), config: { discord: { prefix: "." } } } as unknown as Container;
+  const container = { gameData: data, trainers, pokemon, bag, game, campaigns, battles: new BattleRepository(db), emojis: new EmojiRegistry(), sprites: { find: () => undefined }, config: { discord: { prefix: "." } } } as unknown as Container;
   await game.register("u1", { trainerId: 1, secretId: 2 }, { gender: "male", clockOffset: 0 });
   return { container, notes, trainers };
 }
@@ -144,4 +144,18 @@ test("Battle Palace: Lutar não abre os golpes nem pergunta o alvo, e a batalha 
   const screens = await play(container);
   assert.doesNotMatch(screens.join("\n"), /target:/);
   assert.ok([1, 2, 3].includes(notes[0]!.outcome!));
+});
+
+test("Battle Arena: ninguém troca nem escolhe o próximo, e o árbitro aparece no registro", async () => {
+  const { container, notes } = await setup();
+  const team = [member(143, 50, ["splash", "rest"]), member(94, 50, ["splash"]), member(130, 50, ["splash"])];
+  const started = await startFrontierBattle(container, { ...place, team, battle: battle(3, { facility: "arena" }) });
+  assert.ok("row" in started);
+  await continueIntro(container, "u1");
+  const party = textOf((await battleMenu(container, "u1", { kind: "party" }))!);
+  assert.match(party, /o Pokémon só sai quando a luta dele é decidida/);
+  assert.match(party, /"custom_id":"[^"]*switch:0"[^}]*"disabled":true|"disabled":true[^}]*"custom_id":"[^"]*switch:0"/);
+  const screens = await play(container);
+  assert.match(screens.join("\n"), /Árbitro/);
+  assert.equal(notes[0]!.outcome, 2);
 });

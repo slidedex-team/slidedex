@@ -1,5 +1,6 @@
 import { abilityOf } from "../../pokemon/stats.js";
 import { POKEMON_TYPES, type PokemonType } from "../../types.js";
+import { isArena } from "../arena.js";
 import { battleMoves, setBattlePp } from "../battlemon.js";
 import { hasType, speciesOf } from "../combatant.js";
 import type { MoveEffect } from "../core.js";
@@ -232,6 +233,7 @@ const roar: EffectHandler = (ctx) => {
   }
   if (!noAccuracyCalc(ctx, true)) return;
   if (!ctx.accuracyCheck()) return ctx.reportMiss();
+  if (isArena(ctx.core.state)) return ctx.fail();
   if (user.level < foe.level) {
     const roll = ctx.random() & 0xff;
     if (((roll * (user.level + foe.level)) >> 8) + 1 <= Math.trunc(foe.level / 4)) return ctx.fail();

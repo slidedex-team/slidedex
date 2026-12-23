@@ -497,8 +497,10 @@ export class BattleCore {
         return { applied, doesntAffect: false };
       }
       case "all-stats-up": {
+        // BattleScript_AllStatsUp: com os cinco no máximo não faz nada; senão cada um tem a sua frase, até "não pode aumentar mais"
+        if ((["attack", "defense", "speed", "spAttack", "spDefense"] as const).every((stat) => mon.volatile.stages[stat] === MAX_STAT_STAGE)) return none;
         for (const stat of ["attack", "defense", "speed", "spAttack", "spDefense"] as const) {
-          this.changeStat(effectSide, stat, 1, { certain: true, allowMessages: false, notProtectAffected: true });
+          this.changeStat(effectSide, stat, 1, { certain: true, allowMessages: true, notProtectAffected: true });
         }
         return { applied: true, doesntAffect: false };
       }

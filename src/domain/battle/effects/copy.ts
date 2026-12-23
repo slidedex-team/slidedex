@@ -1,5 +1,6 @@
 import type { MoveData } from "../../gamedata.js";
 import type { PokemonType } from "../../types.js";
+import { isArena, judgedOut } from "../arena.js";
 import {
   battleItem,
   battleMovePp,
@@ -75,7 +76,7 @@ const unavailable = new WeakSet<MoveContext>();
 const noAttackString = new WeakSet<MoveContext>();
 const called = new WeakMap<MoveContext, MoveContext>();
 
-function currentContext(ctx: MoveContext): MoveContext {
+export function currentContext(ctx: MoveContext): MoveContext {
   let current = ctx;
   for (let next = called.get(current); next; next = called.get(current)) current = next;
   return current;
@@ -713,7 +714,7 @@ const batonPass: EffectHandler = (ctx) => {
   const state = core.state;
   if (core.isTrainer) {
     const canSwitch = core.party(ctx.attacker).some((member, index) => !core.battlerHolding(ctx.attacker, index) && (member.hp ?? 1) > 0);
-    if (!canSwitch) return ctx.fail();
+    if (!canSwitch || isArena(state)) return ctx.fail();
     state.batonPass = { foeTrappedBy: null, battler: ctx.attacker };
     return;
   }
@@ -728,10 +729,10 @@ const beatUp: EffectHandler = (ctx) => {
   if (!ctx.accuracyCheck()) return ctx.reportMiss();
   const core = ctx.core;
   let hits = 0;
-  for (const { instance: member, battler } of core.sideParty(ctx.attacker)) {
+  for (const { instance: member, battler, partyIndex } of core.sideParty(ctx.attacker)) {
     if (ctx.foe.hp === 0) break;
     const hp = battler === ctx.attacker ? core.hp(ctx.attacker) : (member.hp ?? 1);
-    if (hp === 0 || member.status) continue;
+    if ((hp === 0 && !judgedOut(core.state, ctx.attacker, partyIndex)?.healthy) || member.status) continue;
     ctx.flags = { ...ctx.flags, missed: false, doesntAffect: false, failed: false, superEffective: false, notVeryEffective: false, endured: false, hungOn: false };
     ctx.critical = false;
     ctx.focusBanded = false;

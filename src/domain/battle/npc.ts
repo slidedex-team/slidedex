@@ -14,6 +14,7 @@ import { clearFuryCutterDestinyBondGrudge, encoredSlotOf, isRooted, lockedAction
 import { BattleError } from "./engine.js";
 import { distributeExperience, expMember } from "./experience.js";
 import { itemKind, useItemEffect } from "./items.js";
+import { arenaJudgment, arenaStart, arenaTurnPassed } from "./arena.js";
 import { choosePalaceMove, palaceTurnStart, palaceUnable } from "./palace.js";
 import { opponentResetSentPokes, recordAiHistory, resetSentPokes, sentPokesFor } from "./npc-state.js";
 import { pickup } from "./rewards.js";
@@ -326,6 +327,16 @@ export class NpcBattle extends TrainerBattle {
   protected override beforeFirstTurn(core: BattleCore): void {
     // TryDoEventsBeforeFirstTurn: ResetSentPokesToOpponentValue
     resetSentPokes(core);
+    if (this.npc.frontier === "arena") arenaStart(core, this.npc);
+  }
+
+  /** Na Battle Arena ninguém sai até a luta ser decidida. */
+  protected override switchTrap(core: BattleCore, side: BattlerId): { ability?: string; by: BattlerId } | null {
+    return this.npc.frontier === "arena" ? { by: side } : super.switchTrap(core, side);
+  }
+
+  protected override lateEndTurnPassed(core: BattleCore): boolean {
+    return arenaJudgment(core, this.npc) && this.handleFaints(core);
   }
 
   protected override result(core: BattleCore): TrainerTurnResult {
@@ -485,6 +496,7 @@ export class NpcBattle extends TrainerBattle {
     npc.lastActor = null;
     npc.currentMove = 0;
     if (npc.frontier === "palace") palaceTurnStart(core, npc);
+    if (npc.arena) arenaTurnPassed(core, npc.arena);
     this.syncHistory(core);
   }
 
@@ -626,6 +638,12 @@ export class NpcBattle extends TrainerBattle {
         // openpartyscreen sem reserva (HasNoMonsToSwitch): a posição fica vazia.
         state.positions[battler] = null;
         core.fainted.delete(battler);
+        progress.index++;
+        continue;
+      }
+      // PlayerHandleChoosePokemon e GetMostSuitableMonToSwitchInto na Battle Arena: entra sempre o próximo da equipe
+      if (npc.frontier === "arena") {
+        this.sendOutReplacement(core, battler, candidates[0]!);
         progress.index++;
         continue;
       }

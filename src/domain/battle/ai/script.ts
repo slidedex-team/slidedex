@@ -1,5 +1,6 @@
 import { aiScript, itemHoldEffectById, type AiDialect } from "./constants.js";
-import type { AiWorld } from "./view.js";
+import { BATTLER_AT, type AiWorld } from "./view.js";
+import { judgedOut } from "../arena.js";
 import { compareBattlers } from "../actions.js";
 import { choiceLockedMove } from "../held-items.js";
 import { isMoveUsable } from "../effects/multiturn.js";
@@ -632,7 +633,7 @@ export class AiScriptRunner {
     const onField2 = world.isDouble ? world.fieldSlot(battler ^ 2) : onField1;
     let count = 0;
     world.sideParty(battler).forEach(({ slot, mon }) => {
-      if (slot !== onField1 && slot !== onField2 && mon.hp !== 0) count++;
+      if (slot !== onField1 && slot !== onField2 && (mon.hp !== 0 || judgedOut(world.core.state, BATTLER_AT[battler]!, slot))) count++;
     });
     this.thinking.funcResult = count;
   }

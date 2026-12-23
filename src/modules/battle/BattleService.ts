@@ -282,6 +282,8 @@ async function battlePartyCard(container: Container, userId: string, view: Battl
   const item = menu.kind === "item-target" ? menu.item : "";
   const members = view.party;
   const blocked = (member: BattleView["party"][number]) => mode !== "use" && (member.fainted || member.active);
+  // ACTIONS_SUMMARY_ONLY: na Battle Arena a tela só mostra a equipe
+  const stuck = mode === "switch" && options.npc?.meta.frontier === "arena";
   const firstValid = members.find((member) => !blocked(member))?.partyIndex ?? 0;
   const requested = "cursor" in menu && menu.cursor !== undefined ? menu.cursor : mode === "send" ? firstValid : view.player.partyIndex;
   const cursor = Math.min(Math.max(0, requested), members.length - 1);
@@ -297,7 +299,9 @@ async function battlePartyCard(container: Container, userId: string, view: Battl
   });
   const image = png ? attachment(png, "equipe.png") : undefined;
   const shift = options.npc?.shift;
-  const title = shift
+  const title = stuck
+    ? "Na Battle Arena, o Pokémon só sai quando a luta dele é decidida."
+    : shift
     ? withMonEmojis(container, withTrainerEmojis(container, `${options.npc!.meta.name} vai mandar **${shift.name}**. Você vai trocar de Pokémon?`, npcTrainerEmojis(options.npc!.meta)))
     : mode === "send"
       ? "Escolha o próximo Pokémon."
@@ -329,7 +333,7 @@ async function battlePartyCard(container: Container, userId: string, view: Battl
   );
   const actionArgs = mode === "use" ? ["use", item, cursor] : [mode, cursor];
   const actionLabel = mode === "use" ? "Usar em" : mode === "send" ? "Enviar" : "Trocar por";
-  const action = withEmoji(button(userId, `${actionLabel} ${selected?.name ?? ""}`.trim(), actionArgs, ButtonStyle.Primary, !selected || blocked(selected)), selected ? container.emojis.pokemon(selected.species) : "");
+  const action = withEmoji(button(userId, `${actionLabel} ${selected?.name ?? ""}`.trim(), actionArgs, ButtonStyle.Primary, stuck || !selected || blocked(selected)), selected ? container.emojis.pokemon(selected.species) : "");
   const controls = [action];
   // de volta ao menu da batalha (na troca obrigatória não tem volta, como no jogo) ou à mochila
   if (mode === "switch" && !shift) controls.push(button(userId, "Voltar", ["menu", "main"]));

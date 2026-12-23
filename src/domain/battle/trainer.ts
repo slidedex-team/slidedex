@@ -327,6 +327,11 @@ export class TrainerBattle {
     });
   }
 
+  /** Última etapa do HandleWishPerishSongOnTurnEnd; true = a batalha parou para uma troca ou acabou. */
+  protected lateEndTurnPassed(_core: BattleCore): boolean {
+    return false;
+  }
+
   /** Fim de TryDoEventsBeforeFirstTurn (depois das habilidades de entrada). */
   protected beforeFirstTurn(_core: BattleCore): void {}
 
@@ -625,6 +630,7 @@ export class TrainerBattle {
 
     if (this.handleFaints(core)) return;
     if (runLateEndTurn(core, () => this.handleFaints(core))) return;
+    if (this.lateEndTurnPassed(core)) return;
     for (const battler of BATTLER_IDS) {
       const volatile = state.volatile[battler];
       volatile.flinched = false;

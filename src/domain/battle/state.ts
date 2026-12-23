@@ -353,7 +353,22 @@ export interface NpcState {
   frontier?: FrontierFacility;
   /** palaceFlags (os 4 bits de baixo): quem já caiu para metade do HP no Battle Palace. */
   palaceLow?: BattlerId[];
+  arena?: ArenaState;
   result: NpcBattleResult | null;
+}
+
+/** O placar da Battle Arena, com o jogador no índice 0 e o oponente no 1. */
+export interface ArenaState {
+  /** arenaTurnCounter (-1 = 0xFF, alguém acabou de entrar). */
+  turn: number;
+  /** arenaMindPoints, arenaSkillPoints e arenaStartHp */
+  mind: [number, number];
+  skill: [number, number];
+  startHp: [number, number];
+  /** arenaLostPlayerMons e arenaLostOpponentMons; healthy = sem status quando perdeu. */
+  lost: { side: Side; partyIndex: number; healthy: boolean }[];
+  /** Os lados que perderam no julgamento deste turno. */
+  judged: Side[];
 }
 
 /** VAR_FRONTIER_FACILITY: os sete prédios do Battle Frontier (as Battle Tents usam as regras do Palace, da Arena e da Factory). */

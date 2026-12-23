@@ -166,7 +166,7 @@ export type BattleEventOf<B extends string> =
   /** `target`, `move`, `status` e `stat`: o que a frase do jogo cita além de quem tem a habilidade ou o item */
   | { type: "ability"; side: B; ability: string; message?: string; target?: B; move?: string; status?: MajorStatus | "confusion" | "love"; stat?: BattleStat }
   | { type: "held-item"; side: B; item: string; message?: string; status?: MajorStatus | "confusion" | "love"; stat?: BattleStat }
-  | { type: "faint"; side: B; partyIndex: number }
+  | { type: "faint"; side: B; partyIndex: number; /** perdeu no julgamento da Battle Arena, que já deu a notícia */ quiet?: true }
   | { type: "item-used"; item: string; partyIndex: number | null; side?: B }
   | { type: "ball-thrown"; ball: string; shakes: 0 | 1 | 2 | 3; caught: boolean }
   | { type: "run"; success: boolean; quiet?: true }

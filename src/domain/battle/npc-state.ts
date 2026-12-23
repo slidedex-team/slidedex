@@ -1,6 +1,7 @@
 import { abilityId, holdEffectId } from "./ai/constants.js";
 import type { BattleCore } from "./core.js";
 import { holdEffectOf, type BattleDataSource } from "./data.js";
+import { arenaSwitchIn } from "./arena.js";
 import { palaceSwitchIn } from "./palace.js";
 import { BATTLER_IDS, isTrainerState, partySlot, sideOf, type NpcState, type TrainerBattleState } from "./state.js";
 import type { BattlerId, FieldEvent } from "./types.js";
@@ -46,6 +47,7 @@ export function npcOnSwitchIn(core: BattleCore, battler: BattlerId): void {
   const found = npcStateOf(core);
   if (!found) return;
   if (found.npc.frontier === "palace") palaceSwitchIn(core, found.npc, battler);
+  if (found.npc.arena) arenaSwitchIn(core, found.npc.arena);
   if (sideOf(battler) === "foe") {
     opponentResetSentPokes(core, battler);
     return;

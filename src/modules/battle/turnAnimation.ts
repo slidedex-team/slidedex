@@ -84,6 +84,9 @@ const MESSAGE_STATUS: Record<string, StatusAnimation> = {
 /** Mensagens que não aparecem na caixa de texto do turno (abertura e fim já têm a tela própria). */
 const SILENT_MESSAGES = new Set(["trainer-battle-start", "npc-battle-start", "two-trainers-battle-start", "effect-not-implemented"]);
 
+/** As falas do árbitro da Battle Arena, na caixa dele. */
+const REFEREE_LINE = /^arena-(commence|thats-it|mind|skill|body|judged)/;
+
 /** battle_controllers.h BALL_3_SHAKES_SUCCESS (BALL_NO_SHAKES..BALL_3_SHAKES_FAIL = número de balançadas) */
 const BALL_3_SHAKES_SUCCESS = 4;
 
@@ -206,6 +209,23 @@ function sceneSteps({ container, before, after, roster, events, context, intro }
     if (!line) return;
     show(line);
     steps.push({ kind: "still", scene, frames: MESSAGE_FRAMES });
+  };
+  // BattleScript_ArenaTurnBeginning e ArenaDoJudgment: cada categoria é anunciada e só depois as notas dela aparecem
+  const marks: number[] = [];
+  let score: [number, number] = [0, 0];
+  const referee = (line: string, key: string, params: Record<string, string | number>) => {
+    if (isDouble(scene)) return;
+    const { player, foe } = scene;
+    const speak = (judging: boolean, frames = MESSAGE_FRAMES) => {
+      const judgment = judging && player && foe ? { names: [player.name, foe.name] as [string, string], marks: [...marks], score } : undefined;
+      steps.push({ kind: "still", scene: { ...scene, textbox: { mode: "empty" }, referee: { text: line, ...(judgment ? { judgment } : {}) } } as BattleScene, frames });
+    };
+    if (key === "arena-commence" || key === "arena-thats-it") return speak(false);
+    speak(true);
+    if (key.startsWith("arena-judged")) return;
+    marks.push(Number(params.mark));
+    score = [Number(params.ours), Number(params.theirs)];
+    speak(true);
   };
   const general = (step: Omit<Extract<AnimationStep, { kind: "general" }>, "kind" | "scene">) => {
     steps.push({ kind: "general", scene, ...step });
@@ -510,6 +530,10 @@ function sceneSteps({ container, before, after, roster, events, context, intro }
         if (SILENT_MESSAGES.has(event.key)) break;
         const line = text(event);
         const params = event.params ?? {};
+        if (REFEREE_LINE.test(event.key) && line) {
+          referee(line, event.key, params);
+          break;
+        }
         const side = typeof params.side === "string" && POSITIONS.includes(params.side as BattlerId) ? (params.side as BattlerId) : undefined;
         // Move_SUBSTITUTE já terminou com o boneco no lugar (AnimTask_MonToSubstitute)
         if (event.key === "made-substitute" && side) {

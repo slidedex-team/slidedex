@@ -312,3 +312,60 @@ test("Battle Palace: descansar e continuar, e na 21ª batalha vem o Spenser com 
   assert.equal(frontier.records["palace-0-0"], 21);
   assert.equal(player.state.map, PALACE);
 });
+
+const ARENA = "MAP_BATTLE_FRONTIER_BATTLE_ARENA_LOBBY";
+const ARENA_ATTENDANT = "BattleFrontier_BattleArenaLobby_EventScript_Attendant";
+
+test("Battle Arena: da atendente à sala, o árbitro anuncia cada vitória e sete dão os Battle Points do prédio", async () => {
+  const player = host();
+  await startChallenge(player, "Nível 50", ARENA, ARENA_ATTENDANT);
+  const frontier = frontierState(player.state);
+  assert.equal(player.state.map, "MAP_BATTLE_FRONTIER_BATTLE_ARENA_BATTLE_ROOM");
+  for (let battle = 0; battle < 7; battle++) {
+    const current = foe(player);
+    assert.deepEqual([current.facility, current.double, current.foes[0]!.party.length], ["arena", undefined, 3]);
+    await finish(player, 1);
+    assert.match(texts(player), /A vitória é de/);
+    if (battle < 6) await choose(player, "Continuar");
+  }
+  assert.equal(player.state.map, ARENA);
+  assert.equal(player.state.script, undefined);
+  assert.equal(frontier.points, frontierData().battlePoints[0]![3]![0]);
+  assert.equal(frontier.records["arena-0-0"], 7);
+  assert.equal(frontier.team, undefined);
+});
+
+test("Battle Arena: o empate conta como derrota, e o árbitro diz o nome de quem venceu", async () => {
+  const player = host();
+  await startChallenge(player, "Nível Livre", ARENA, ARENA_ATTENDANT);
+  const { name } = foe(player).foes[0]!;
+  await finish(player, 3);
+  assert.match(texts(player), new RegExp("A vitória é de " + name));
+  assert.equal(player.state.map, ARENA);
+  assert.deepEqual(frontierState(player.state).active, []);
+});
+
+test("Battle Arena: na 28ª batalha vem a Greta, com o símbolo de prata", async () => {
+  const player = host();
+  const frontier = frontierState(player.state);
+  frontier.streaks["arena-0-0"] = 21;
+  frontier.active = ["arena-0-0"];
+  await startChallenge(player, "Nível 50", ARENA, ARENA_ATTENDANT);
+  for (let battle = 0; battle < 6; battle++) {
+    await finish(player, 1);
+    if (battle === 1) {
+      await choose(player, "Descansar");
+      await choose(player, "Sim");
+      assert.deepEqual([pauseOf(player), player.state.map], [{ kind: "frontier", screen: "rest" }, ARENA]);
+      await resumeScript(player);
+    }
+    if (battle < 5) await choose(player, "Continuar");
+  }
+  assert.equal(brainStatus(player.state), 1);
+  await choose(player, "Continuar");
+  assert.equal(foe(player).foes[0]!.brain, "TRAINER_GRETA");
+  await finish(player, 1);
+  assert.equal(symbolCount(player.state), 1);
+  assert.equal(frontier.records["arena-0-0"], 28);
+  assert.equal(player.state.map, ARENA);
+});
