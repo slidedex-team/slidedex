@@ -86,6 +86,8 @@ export interface BaseDamageParams {
   solarBeam: boolean;
   plusOnField: boolean;
   minusOnField: boolean;
+  /** BATTLE_TYPE_FRONTIER: o Soul Dew não faz nada. */
+  frontier?: boolean;
   /** BATTLE_TYPE_DOUBLE */
   doubleBattle?: boolean;
   /** CountAliveMonsInBattle(BATTLE_ALIVE_DEF_SIDE) */
@@ -119,8 +121,8 @@ export function calculateBaseDamage(p: BaseDamageParams): number {
   }
 
   if (atkHold.effect === "CHOICE_BAND") attack = Math.trunc((150 * attack) / 100);
-  if (atkHold.effect === "SOUL_DEW" && isLati(attacker.species.dex)) spAttack = Math.trunc((150 * spAttack) / 100);
-  if (defHold.effect === "SOUL_DEW" && isLati(defender.species.dex)) spDefense = Math.trunc((150 * spDefense) / 100);
+  if (!p.frontier && atkHold.effect === "SOUL_DEW" && isLati(attacker.species.dex)) spAttack = Math.trunc((150 * spAttack) / 100);
+  if (!p.frontier && defHold.effect === "SOUL_DEW" && isLati(defender.species.dex)) spDefense = Math.trunc((150 * spDefense) / 100);
   if (atkHold.effect === "DEEP_SEA_TOOTH" && attacker.species.dex === SPECIES.clamperl) spAttack *= 2;
   if (defHold.effect === "DEEP_SEA_SCALE" && defender.species.dex === SPECIES.clamperl) spDefense *= 2;
   if (atkHold.effect === "LIGHT_BALL" && attacker.species.dex === SPECIES.pikachu) spAttack *= 2;

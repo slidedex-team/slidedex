@@ -60,6 +60,8 @@ export type BattleMenu =
   | { kind: "item-move"; item: string; partyIndex: number }
   /** Cmd_yesnoboxstoplearningmove: "Parar de aprender X?" antes de desistir do golpe novo. */
   | { kind: "stop-learn" }
+  /** BattleScript_AskIfWantsToForfeitMatch: "Quer desistir da partida?" (Battle Frontier). */
+  | { kind: "forfeit" }
   /** O estojo de Pokéblocks aberto na Safari Zone de Hoenn. */
   | { kind: "pokeblock" };
 
@@ -147,6 +149,8 @@ function menuRows(container: Container, userId: string, view: BattleView, menu: 
       return [row(...view.player.moves.map((slot, index) => withEmoji(button(userId, `${moveName(slot.move)} ${slot.pp}/${slot.maxPp}`, ["use", menu.item, menu.partyIndex, index]), moveEmoji(slot.move)))), row(back)];
     case "pokeblock":
       return [...pokeblockRows(userId, view.safari?.pokeblocks ?? []), row(back)];
+    case "forfeit":
+      return [row(button(userId, "Sim", ["run"], ButtonStyle.Danger), button(userId, "Não", ["menu", "main"]))];
     case "stop-learn":
     case "main":
       // Safari Zone do Emerald (gText_SafariZoneMenu): BALL, POKéBLOCK, GO NEAR e RUN
@@ -170,12 +174,14 @@ function menuRows(container: Container, userId: string, view: BattleView, menu: 
             helpOpenButton(userId, "SAFARI_BATTLE"),
           ),
         ];
+      // no Battle Frontier os itens da mochila não podem ser usados, e Fugir pergunta se quer desistir
       return [
         row(
-          button(userId, "Lutar", ["menu", "fight"], ButtonStyle.Danger).setEmoji("⚔️"),
-          button(userId, "Mochila", ["menu", "bag"], ButtonStyle.Primary).setEmoji("🎒"),
+          // PlayerChooseMoveInBattlePalace: no Battle Palace o Pokémon escolhe o golpe sozinho
+          button(userId, "Lutar", npc?.meta.frontier === "palace" ? ["move", 0] : ["menu", "fight"], ButtonStyle.Danger).setEmoji("⚔️"),
+          button(userId, "Mochila", ["menu", "bag"], ButtonStyle.Primary, Boolean(npc?.meta.frontier) || view.frontier === "pike").setEmoji("🎒"),
           button(userId, "Pokémon", ["menu", "party"], ButtonStyle.Success).setEmoji("🔄"),
-          button(userId, "Fugir", ["run"], ButtonStyle.Secondary).setEmoji("🏃"),
+          button(userId, npc?.meta.frontier ? "Desistir" : "Fugir", npc?.meta.frontier ? ["menu", "forfeit"] : ["run"], ButtonStyle.Secondary).setEmoji("🏃"),
           // o Voltar da dupla ou a AJUDA da batalha (HELPCONTEXT_WILD_BATTLE / TRAINER_BATTLE_SINGLE / _DOUBLE)
           npc?.double?.canUndo ? button(userId, "Voltar", ["undo"]).setEmoji("↩️") : helpOpenButton(userId, npc ? (npc.double ? "TRAINER_BATTLE_DOUBLE" : "TRAINER_BATTLE_SINGLE") : "WILD_BATTLE"),
         ),
@@ -276,6 +282,8 @@ async function battlePartyCard(container: Container, userId: string, view: Battl
   const item = menu.kind === "item-target" ? menu.item : "";
   const members = view.party;
   const blocked = (member: BattleView["party"][number]) => mode !== "use" && (member.fainted || member.active);
+  // ACTIONS_SUMMARY_ONLY: na Battle Arena a tela só mostra a equipe
+  const stuck = mode === "switch" && options.npc?.meta.frontier === "arena";
   const firstValid = members.find((member) => !blocked(member))?.partyIndex ?? 0;
   const requested = "cursor" in menu && menu.cursor !== undefined ? menu.cursor : mode === "send" ? firstValid : view.player.partyIndex;
   const cursor = Math.min(Math.max(0, requested), members.length - 1);
@@ -291,7 +299,9 @@ async function battlePartyCard(container: Container, userId: string, view: Battl
   });
   const image = png ? attachment(png, "equipe.png") : undefined;
   const shift = options.npc?.shift;
-  const title = shift
+  const title = stuck
+    ? "Na Battle Arena, o Pokémon só sai quando a luta dele é decidida."
+    : shift
     ? withMonEmojis(container, withTrainerEmojis(container, `${options.npc!.meta.name} vai mandar **${shift.name}**. Você vai trocar de Pokémon?`, npcTrainerEmojis(options.npc!.meta)))
     : mode === "send"
       ? "Escolha o próximo Pokémon."
@@ -323,7 +333,7 @@ async function battlePartyCard(container: Container, userId: string, view: Battl
   );
   const actionArgs = mode === "use" ? ["use", item, cursor] : [mode, cursor];
   const actionLabel = mode === "use" ? "Usar em" : mode === "send" ? "Enviar" : "Trocar por";
-  const action = withEmoji(button(userId, `${actionLabel} ${selected?.name ?? ""}`.trim(), actionArgs, ButtonStyle.Primary, !selected || blocked(selected)), selected ? container.emojis.pokemon(selected.species) : "");
+  const action = withEmoji(button(userId, `${actionLabel} ${selected?.name ?? ""}`.trim(), actionArgs, ButtonStyle.Primary, stuck || !selected || blocked(selected)), selected ? container.emojis.pokemon(selected.species) : "");
   const controls = [action];
   // de volta ao menu da batalha (na troca obrigatória não tem volta, como no jogo) ou à mochila
   if (mode === "switch" && !shift) controls.push(button(userId, "Voltar", ["menu", "main"]));
@@ -466,7 +476,9 @@ function assembleBattleCard(
       ? null
       : menu.kind === "main"
         ? `O que ${monMention(container, view.player.species, view.player.name)} vai fazer?`
-        : targetMove
+        : menu.kind === "forfeit"
+          ? "Quer desistir da partida e sair agora?"
+          : targetMove
           ? `Em quem ${monMention(container, view.player.species, view.player.name)} vai usar **${container.gameData.move(targetMove)?.displayName ?? targetMove}**?`
           : null;
   const turnLog = formatBattleLog(log, LOG_LIMIT);
@@ -484,8 +496,10 @@ export async function cardOptions(container: Container, userId: string, state: s
   // FLAG_SET_SEEN: o Pokémon do outro lado entrou na Pokédex ao aparecer (o Fantasma sem a Silph Scope não conta, nem o lendário:
   // BattleIntroRecordMonsToDex e Cmd_switchinanim pulam a BATTLE_TYPE_LEGENDARY; ele só entra na Pokédex se for capturado)
   const legendary = !npc && Boolean((JSON.parse(state) as { legendary?: boolean }).legendary);
+  // HandleSetPokedexFlag: no Battle Frontier ninguém entra na Pokédex
+  const frontier = Boolean(npc?.meta.frontier ?? view.frontier);
   const seen = (mon: { species: number; personality?: number } | undefined): DexEntry[] => (!mon || mon.species <= 0 ? [] : [mon.personality === undefined ? mon.species : { species: mon.species, personality: mon.personality }]);
-  const shown = [...(view.foe.ghost === "hidden" || npc?.foeAbsent || legendary ? [] : seen(view.foe)), ...seen(npc?.double?.view.positions.foe2 ?? undefined)];
+  const shown = [...(view.foe.ghost === "hidden" || npc?.foeAbsent || legendary || frontier ? [] : seen(view.foe)), ...(frontier ? [] : seen(npc?.double?.view.positions.foe2 ?? undefined))];
   // as consultas não dependem uma da outra: vão juntas ao banco
   const [, off, female, owned] = await Promise.all([
     container.pokedex?.markSeen(userId, shown),
@@ -590,8 +604,10 @@ async function settleWild(container: Container, row: BattleRow, outcome: BattleO
   }
   if (outcome.type === "foe-fainted" && outcome.money) await container.trainers.earn(row.userId, outcome.money);
   // CB2_EndFirstBattle (pokeemerald battle_setup.c:950): perder a batalha do Prof. Birch não tira dinheiro nem leva ao Centro Pokémon; o script segue
-  const firstBattle = (JSON.parse(row.state) as Pick<BattleState, "firstBattle">).firstBattle === true;
-  if (outcome.type === "blackout" && firstBattle) extra.push(WHITE_OUT_TEXT);
+  // na Battle Pike quem perde sai do desafio, sem perder dinheiro
+  const { firstBattle, frontier } = JSON.parse(row.state) as Pick<BattleState, "firstBattle" | "frontier">;
+  const stays = firstBattle === true || frontier !== undefined;
+  if (outcome.type === "blackout" && stays) extra.push(WHITE_OUT_TEXT);
   else if (outcome.type === "blackout") {
     const trainer = await container.trainers.find(row.userId);
     const money = trainer?.money ?? 0;
@@ -609,7 +625,7 @@ async function settleWild(container: Container, row: BattleRow, outcome: BattleO
     );
   }
   await container.battles.delete(row.userId);
-  await container.campaigns?.noteBattle(row.userId, { victory: outcome.type !== "blackout", blackout: outcome.type === "blackout" && !firstBattle, outcome: outcomeCode(outcome, finalState), ...(caught !== undefined ? { caught } : {}), ...(safari ? { safariBalls: safari.balls } : {}), ...(safari?.pokeblocks ? { pokeblocks: safari.pokeblocks } : {}), ...battleRng(finalState), ...roamerFoe(finalState), ...reportOf(finalState) });
+  await container.campaigns?.noteBattle(row.userId, { victory: outcome.type !== "blackout", blackout: outcome.type === "blackout" && !stays, ...(frontier ? { team: party } : {}), outcome: outcomeCode(outcome, finalState), ...(caught !== undefined ? { caught } : {}), ...(safari ? { safariBalls: safari.balls } : {}), ...(safari?.pokeblocks ? { pokeblocks: safari.pokeblocks } : {}), ...battleRng(finalState), ...roamerFoe(finalState), ...(frontier ? {} : reportOf(finalState)) });
   return extra;
 }
 
@@ -732,16 +748,18 @@ export async function inBattle(container: Container, userId: string): Promise<bo
 
 export const IN_BATTLE_MESSAGE = "Você está numa batalha agora. Termine ela primeiro (`batalha` mostra de novo).";
 
-export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string, options: { ghost?: Ghost; safari?: { balls: number; pokeblocks?: Pokeblock[] }; /** BATTLE_TYPE_FIRST_BATTLE: o Zigzagoon atrás do Prof. Birch */ firstBattle?: boolean; seed?: number; roamer?: boolean; /** BATTLE_TYPE_LEGENDARY (StartLegendaryBattle) */ legendary?: boolean; sighting?: string; /** a raid do servidor, com as barras de agora e o HP que ele já tirou */ raid?: { id: string; bars: number; dealt: number }; /** o terreno (efeitos) e o fundo da cena de onde a batalha começou; sem ele, mato */ field?: BattleField; /** GetCurrentRegionMapSectionId: o lugar da batalha (amizade) */ location?: string } = {}): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
+export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string, options: { ghost?: Ghost; safari?: { balls: number; pokeblocks?: Pokeblock[] }; /** BATTLE_TYPE_FIRST_BATTLE: o Zigzagoon atrás do Prof. Birch */ firstBattle?: boolean; seed?: number; roamer?: boolean; /** o selvagem do Battle Frontier, contra a equipe do desafio */ frontier?: { facility: "pike" | "pyramid"; team: PokemonInstance[] }; /** BATTLE_TYPE_LEGENDARY (StartLegendaryBattle) */ legendary?: boolean; sighting?: string; /** a raid do servidor, com as barras de agora e o HP que ele já tirou */ raid?: { id: string; bars: number; dealt: number }; /** o terreno (efeitos) e o fundo da cena de onde a batalha começou; sem ele, mato */ field?: BattleField; /** GetCurrentRegionMapSectionId: o lugar da batalha (amizade) */ location?: string } = {}): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
+  const { frontier } = options;
   // ovos não entram na batalha
-  const party = (await container.game.party(userId)).filter((member) => !member.data.isEgg);
+  const members = frontier ? [] : (await container.game.party(userId)).filter((member) => !member.data.isEgg);
+  const party = frontier?.team ?? members.map((member) => member.data);
   if (!party.length) return { error: "Você não tem Pokémon na equipe." };
-  const bag = await container.bag.get(userId);
+  const bag = frontier ? {} : await container.bag.get(userId);
   const owned = await caughtSpecies(container, userId);
   const trainer = (await container.trainers.find(userId))!;
   const { battle, result } = WildBattle.start(container.gameData, {
-    party: party.map((member: OwnedPokemon) => member.data),
-    wild: applyLeadEncounterAbility(container.gameData, spawn.pokemon, party[0]?.data, spawn.versionGroup, cryptoRng),
+    party,
+    wild: applyLeadEncounterAbility(container.gameData, spawn.pokemon, party[0], spawn.versionGroup, cryptoRng),
     bag,
     versionGroup: spawn.versionGroup,
     environment: options.field?.environment ?? "grass",
@@ -749,7 +767,8 @@ export async function startBattle(container: Container, userId: string, spawn: A
     alreadyCaught: (species) => owned.has(species),
     playerOtId: container.game.otId(trainer),
     expBonus: expMultiplier(),
-    ...(container.campaigns ? { playerBadges: await container.campaigns.badges(userId) } : {}),
+    ...(container.campaigns && !frontier ? { playerBadges: await container.campaigns.badges(userId) } : {}),
+    ...(frontier ? { frontier: frontier.facility } : {}),
     ...(options.ghost ? { ghost: options.ghost } : {}),
     ...(options.safari ? { safari: options.safari } : {}),
     ...((await container.game.partyAndStorageFull(userId)) ? { boxFull: true } : {}),
@@ -766,7 +785,7 @@ export async function startBattle(container: Container, userId: string, spawn: A
     guildId: spawn.guildId,
     channelId: messageChannelId,
     messageId: null,
-    partyIds: party.map((member) => member.id),
+    partyIds: members.map((member) => member.id),
     // o fundo da cena e o tipo de batalha ficam junto do estado do motor (ele guarda os campos a mais de uma rodada para a outra)
     state: options.field || options.legendary ? JSON.stringify({ ...JSON.parse(battle.serialize()), ...(options.field ? { background: options.field.background } : {}), ...(options.legendary ? { legendary: true } : {}) }) : battle.serialize(),
     log,
@@ -839,7 +858,7 @@ async function npcBattleAction(container: Container, row: BattleRow, command: Ba
     const { view, npc } = currentBattleView(container, row);
     const double = npc?.double;
     const option = double?.view.requests.find((entry) => entry.position === double.acting)?.moves.find((entry) => entry.moveIndex === command.index);
-    if (option?.usable && option.targets.length > 1) {
+    if (option?.usable && option.targets.length > 1 && npc?.meta.frontier !== "palace") {
       return battleCard(container, userId, view, row.log, { ...(await cardOptions(container, userId, row.state, view, npc)), menu: { kind: "target", moveIndex: command.index } });
     }
   }

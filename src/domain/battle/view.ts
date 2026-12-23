@@ -96,6 +96,7 @@ export function buildView(data: BattleDataSource, state: BattleState): BattleVie
   const pending = state.pendingMoves[0];
   if (pending) view.pendingMoveLearn = { partyIndex: pending.partyIndex, move: pending.move, known: state.party[pending.partyIndex]!.moves.map((slot) => slot.move) };
   if (state.safari) view.safari = { balls: state.safari.balls, ...(state.safari.pokeblocks ? { pokeblocks: structuredClone(state.safari.pokeblocks) } : {}) };
+  if (state.frontier === "pike" || state.frontier === "pyramid") view.frontier = state.frontier;
   if (state.raid) view.raid = { id: state.raid.id, bars: state.raid.bars };
   return view;
 }

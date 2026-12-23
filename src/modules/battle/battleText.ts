@@ -141,6 +141,11 @@ const MESSAGES: Record<string, string> = {
   "attacker-cant-escape": "{who} não consegue fugir!",
   "items-not-allowed": "Não dá para usar itens agora.",
   "picked-up": "{target} encontrou {item} com Pickup!",
+  "incapable-of-power": "{who} parece incapaz de usar o próprio poder!",
+  "palace-glint": "Um brilho surgiu nos olhos de {who}!",
+  "palace-position": "{who} está se posicionando!",
+  "palace-growl": "{who} começou a rosnar bem baixo!",
+  "palace-eager": "{who} quer mais!",
   "loafing-around": "{who} está enrolando!",
   "ignored-orders-asleep": "{who} ignorou as ordens enquanto dormia!",
   "ignored-orders": "{who} ignorou as ordens!",
@@ -180,6 +185,17 @@ const MESSAGES: Record<string, string> = {
   "found-item": "{who} encontrou uma {item}!",
   "has-substitute": "{who} já tem um Substitute!",
   "substitute-too-weak": "Está fraco demais para criar um Substitute!",
+  "arena-commence": "Árbitro: {who} contra {foe}! Que comece a batalha!",
+  "arena-thats-it": "Árbitro: Tempo esgotado! Agora vamos ao julgamento para definir quem venceu!",
+  "arena-mind": "Árbitro: Primeira categoria, Mente! O Pokémon que mostrou mais garra!",
+  "arena-skill": "Árbitro: Segunda categoria, Técnica! O Pokémon que melhor usou os golpes!",
+  "arena-body": "Árbitro: Terceira categoria, Corpo! O Pokémon com mais vitalidade!",
+  "arena-judged-won": "Árbitro: Julgamento: {ours} a {theirs}! A vitória é de {who}, de {trainer}!",
+  "arena-judged-lost": "Árbitro: Julgamento: {ours} a {theirs}! A vitória é de {who}, de {trainer}!",
+  "arena-judged-tied": "Árbitro: Julgamento: 3 a 3! Temos um empate!",
+  "arena-decision-won": "**{who}** derrotou **{foe}** por decisão do árbitro!",
+  "arena-decision-lost": "**{who}** perdeu para **{foe}** por decisão do árbitro!",
+  "arena-decision-tied": "**{who}** empatou com **{foe}** por decisão do árbitro!",
   "made-substitute": "{who} criou um Substitute!",
   "substitute-damaged": "{critical}O Substitute recebeu o dano no lugar de {who}!",
   "substitute-faded": "O Substitute de {who} sumiu!",
@@ -373,6 +389,12 @@ const MOVE_FAILED: Record<string, string> = {
   damp: "{ability} de {who} impede {user} de usar {move}!",
   "made-ineffective": "{ability} de {who} tornou o golpe ineficaz!",
 };
+
+/** O resultado de uma categoria no julgamento da Battle Arena: 2 o jogador ganhou, 1 empatou, 0 perdeu. */
+function judgmentLine(player: string, foe: string, mark: number): string {
+  const symbols = ["❌", "🔺", "⭕"];
+  return symbols[mark] + " " + player + " · " + symbols[2 - mark] + " " + foe;
+}
 
 export interface TextContext {
   playerName: string;
@@ -657,6 +679,7 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
         break;
       }
       case "faint":
+        if (event.quiet) break;
         lines.push(`**${field ? who(event.side) : event.side === "foe" ? context.foeName : (context.partyNames[event.partyIndex] ?? context.playerName)}** desmaiou!`);
         break;
       case "item-used":
@@ -705,6 +728,7 @@ export function battleLines(container: Container, events: BattleEvent[] | FieldE
         // "Gêmeas Eli & Anne querem batalhar!" (dois treinadores no nome)
         const template = event.key === "npc-battle-start" && String(event.params?.trainer ?? "").includes(" & ") ? "**{trainer}** querem batalhar!" : MESSAGES[event.key];
         if (template) lines.push(fill(container, template, context, isBattlerId(event.params?.side) ? event.params.side : undefined, event.params));
+        if (event.key === "arena-mind" || event.key === "arena-skill" || event.key === "arena-body") lines.push("-# " + judgmentLine(who("player"), who("foe"), Number(event.params?.mark)));
         break;
       }
       case "forfeit":

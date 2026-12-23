@@ -32,6 +32,7 @@ import { scrapePokedexAssets } from "./pokedex/scrapePokedex.js";
 import { scrapeHoennRegionMap } from "./regionMap/scrapeHoennRegionMap.js";
 import { scrapeRegionMapAssets } from "./regionMap/scrapeRegionMap.js";
 import { scrapeTrainerTower } from "./trainerTower/scrapeTrainerTower.js";
+import { scrapeHoennFrontier } from "./hoenn/frontier.js";
 import { scrapeHoennScreens } from "./hoenn/screens.js";
 import { syncTrainerTranslations } from "./trainers/translations.js";
 
@@ -181,6 +182,9 @@ async function main() {
     case "union-room":
       await scrapeUnionRoomAssets();
       break;
+    case "hoenn-frontier":
+      await scrapeHoennFrontier();
+      break;
     case "hoenn-screens":
       await scrapeHoennScreens(area);
       break;
@@ -225,7 +229,7 @@ async function main() {
       break;
     default:
       console.error(
-        "Uso: tsx tools/scraper/cli.ts <assets|sprites|data|battle|battle-anim|battle-scene|bag|party|clock|trainer-card|summary|evolution|trade|shop|pc|slots|teachy-tv|diploma|mystery-gift|mail|egg|hall-of-fame|pokedex|region-map|trainer-tower|trainers|fame-checker|help|pokemon-jump|berry-crush|dodrio|union-room|hoenn-screens [área]|all> [--range 1-151] [--force] [--concurrency 16] [--no-animated] [--decomp-ref master] [--merge traducoes.json]",
+        "Uso: tsx tools/scraper/cli.ts <assets|sprites|data|battle|battle-anim|battle-scene|bag|party|clock|trainer-card|summary|evolution|trade|shop|pc|slots|teachy-tv|diploma|mystery-gift|mail|egg|hall-of-fame|pokedex|region-map|trainer-tower|trainers|fame-checker|help|pokemon-jump|berry-crush|dodrio|union-room|hoenn-frontier|hoenn-screens [área]|all> [--range 1-151] [--force] [--concurrency 16] [--no-animated] [--decomp-ref master] [--merge traducoes.json]",
       );
       process.exitCode = 1;
   }

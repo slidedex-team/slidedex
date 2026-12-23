@@ -23,17 +23,17 @@ export function turnAiFlags(dialect: AiDialect, aiFlags: number, double: boolean
  * OpponentHandleChooseMove (battle_controller_opponent.c) com BattleAI_SetupAIData + BattleAI_ChooseMoveOrAction
  * (battle_ai_script_commands.c). Devolve também o gCurrentMove que sobra: o Emerald o restaura, o FRLG não.
  */
-export function aiChooseMove(world: AiWorld, battler: BattlerId, currentMove: number): { choice: AiMoveChoice; currentMove: number } {
+export function aiChooseMove(world: AiWorld, battler: BattlerId, currentMove: number, defaultScoreMoves = 0b1111): { choice: AiMoveChoice; currentMove: number } {
   const ai = BATTLER_INDEX[battler];
   const dialect = world.dialect;
   const flags = turnAiFlags(dialect, world.npc.aiFlags, world.isDouble);
   const runner = new AiScriptRunner(world, ai);
   runner.currentMove = currentMove;
-  runner.setup(flags);
+  runner.setup(flags, defaultScoreMoves);
 
   let index: number;
   if (dialect === "emerald" && world.isDouble) {
-    const result = chooseMoveOrActionDoubles(world, runner, flags);
+    const result = chooseMoveOrActionDoubles(world, runner, flags, defaultScoreMoves);
     if (result === AI_CHOICE_FLEE) return { choice: { kind: "flee" }, currentMove };
     if (result === AI_CHOICE_WATCH) return { choice: { kind: "watch" }, currentMove };
     index = result;
@@ -69,13 +69,13 @@ function leftover(dialect: AiDialect, runner: AiScriptRunner, saved: number): nu
 }
 
 /** ChooseMoveOrAction_Doubles (Emerald): roda os scripts contra cada batalhador e escolhe o alvo com o maior score. */
-function chooseMoveOrActionDoubles(world: AiWorld, runner: AiScriptRunner, flags: number): number {
+function chooseMoveOrActionDoubles(world: AiWorld, runner: AiScriptRunner, flags: number, defaultScoreMoves: number): number {
   const ai = runner.ai;
   const bestMovePointsForTarget = [-1, -1, -1, -1];
   const actionOrMoveIndex = [0xff, 0xff, 0xff, 0xff];
   for (let i = 0; i < 4; i++) {
     if (i === ai || world.mon(i).hp === 0) continue;
-    runner.setup(flags);
+    runner.setup(flags, defaultScoreMoves);
     runner.target = i;
     if ((i & 1) !== (ai & 1)) runner.recordLastUsedMoveByTarget();
     runner.runFlags();

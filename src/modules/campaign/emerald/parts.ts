@@ -13,6 +13,9 @@ import { SECRET_BASE_PART } from "./secretBase.js";
 import { TV_PART } from "./tvPart.js";
 import type { MapEntry, Outcome, ScriptHost } from "../script.js";
 import { berryPart } from "./berries.js";
+import { domePart } from "./dome.js";
+import { frontierPart } from "./frontier.js";
+import { pikePart } from "./pike.js";
 import { contestPart } from "./contest.js";
 import { contestLadyPart } from "./contestLady.js";
 import { pokeblockPart } from "./pokeblocks.js";
@@ -40,6 +43,9 @@ export interface EmeraldPart {
 
 /** Montada no uso: os sistemas e o script.ts se importam, e um deles pode ainda não ter carregado aqui. */
 export const emeraldParts = (): readonly EmeraldPart[] => [
+  domePart,
+  frontierPart,
+  pikePart,
   battles,
   berryPart,
   pokeblockPart,

@@ -14,9 +14,11 @@ import { clearFuryCutterDestinyBondGrudge, encoredSlotOf, isRooted, lockedAction
 import { BattleError } from "./engine.js";
 import { distributeExperience, expMember } from "./experience.js";
 import { itemKind, useItemEffect } from "./items.js";
+import { arenaJudgment, arenaStart, arenaTurnPassed } from "./arena.js";
+import { choosePalaceMove, palaceTurnStart, palaceUnable } from "./palace.js";
 import { opponentResetSentPokes, recordAiHistory, resetSentPokes, sentPokesFor } from "./npc-state.js";
 import { pickup } from "./rewards.js";
-import { BATTLER_IDS, MULTI_PARTY_SIZE, partySlot, sideOf, type NpcState, type QueuedAction, type TrainerBattleOutcome, type TrainerBattleState } from "./state.js";
+import { BATTLER_IDS, MULTI_PARTY_SIZE, partySlot, sideOf, type FrontierFacility, type NpcState, type QueuedAction, type TrainerBattleOutcome, type TrainerBattleState } from "./state.js";
 import { clearFaintedReferences, switchBattler } from "./switching.js";
 import {
   createTrainerState,
@@ -75,6 +77,11 @@ export interface NpcBattleInput {
   eReader?: boolean;
   /** BATTLE_TYPE_SECRET_BASE: o dono de uma Secret Base do Emerald. */
   secretBase?: boolean;
+  /**
+   * BATTLE_TYPE_FRONTIER (Emerald): sem EXP, prêmio, itens da mochila nem a pergunta de troca do estilo SHIFT; os dois lados
+   * roubam itens. As insígnias não valem, e quem monta a batalha não as passa.
+   */
+  frontier?: FrontierFacility;
   /** EXP em Dobro (evento do SlideDex): toda EXP da batalha vale isto vezes (ausente = 1). */
   expBonus?: number;
   /** GetCurrentRegionMapSectionId: o lugar da batalha (metLocation igual soma +1 nos ganhos de amizade). */
@@ -123,7 +130,7 @@ export class NpcBattle extends TrainerBattle {
       versionGroup: input.versionGroup,
       environment: input.environment,
       ...(input.seed !== undefined ? { seed: input.seed } : {}),
-      rules: { bagItems: true },
+      rules: { bagItems: !input.frontier || input.frontier === "pyramid" },
     }, !!trainer2);
     // BattleAI_HandleItemUseBeforeAISetup: só os itens de gTrainerBattleOpponent_A, e nenhum com BATTLE_TYPE_INGAME_PARTNER
     const items = partner ? [] : (input.trainer.items ?? []).slice(0, 4).filter((item): item is string => !!item);
@@ -165,6 +172,7 @@ export class NpcBattle extends TrainerBattle {
       ...(input.trainerTower ? { trainerTower: true } : {}),
       ...(input.eReader ? { eReader: true } : {}),
       ...(input.secretBase ? { secretBase: true } : {}),
+      ...(input.frontier ? { frontier: input.frontier } : {}),
       result: null,
     };
     if (input.weather) state.fieldWeather = input.weather;
@@ -183,6 +191,11 @@ export class NpcBattle extends TrainerBattle {
   /** Resultado (vitória, prêmio, Pay Day) depois de "finished". */
   get npcResult(): NpcState["result"] {
     return this.npc.result ? { ...this.npc.result } : null;
+  }
+
+  /** O último golpe de cada lado, que o Battle Dome mostra na chave. */
+  get lastUsedMoves(): { player?: string; foe?: string } {
+    return { ...this.npc.lastUsed };
   }
 
   /** Golpe que o jogador decide aprender agora (awaiting "move-learn"). */
@@ -322,6 +335,16 @@ export class NpcBattle extends TrainerBattle {
   protected override beforeFirstTurn(core: BattleCore): void {
     // TryDoEventsBeforeFirstTurn: ResetSentPokesToOpponentValue
     resetSentPokes(core);
+    if (this.npc.frontier === "arena") arenaStart(core, this.npc);
+  }
+
+  /** Na Battle Arena ninguém sai até a luta ser decidida. */
+  protected override switchTrap(core: BattleCore, side: BattlerId): { ability?: string; by: BattlerId } | null {
+    return this.npc.frontier === "arena" ? { by: side } : super.switchTrap(core, side);
+  }
+
+  protected override lateEndTurnPassed(core: BattleCore): boolean {
+    return arenaJudgment(core, this.npc) && this.handleFaints(core);
   }
 
   protected override result(core: BattleCore): TrainerTurnResult {
@@ -370,12 +393,16 @@ export class NpcBattle extends TrainerBattle {
       core.message("no-running-from-trainer", { side });
       return null;
     }
+    // PlayerHandleChooseMove no Battle Palace: não há menu de golpes, o Pokémon escolhe quando o turno roda
+    if (this.npc.frontier === "palace" && action.type === "move" && hasUsableMove(core, side) && encoredSlotOf(this.data, this.state, side) === null) {
+      return { side, kind: "move", slot: 0, move: battleMoves(this.data, this.state, side)[0]!.move, target: null };
+    }
     return super.validate(core, side, action);
   }
 
   /** Poké Ball é aceita (e gasta) para o treinador bloquear (Cmd_handleballthrow: BattleScript_TrainerBallBlock). */
   protected override validateItem(core: BattleCore, side: BattlerId, action: Extract<TrainerBattleAction, { type: "item" }>): QueuedAction | null {
-    if (itemKind(action.item) !== "ball") return super.validateItem(core, side, action);
+    if (itemKind(action.item) !== "ball" || !this.state.rules.bagItems) return super.validateItem(core, side, action);
     const state = this.state;
     const trainer = state.trainers[state.owners[side]]!;
     const pending = Object.values(state.choices).filter((choice) => choice?.kind === "item" && choice.item === action.item).length;
@@ -405,7 +432,13 @@ export class NpcBattle extends TrainerBattle {
       if (sideOf(battler) === "player" && choice.kind === "switch") npc.monToSwitchInto[battler] = choice.partyIndex;
     }
     let currentMove = npc.currentMove;
+    const palace = npc.frontier === "palace";
     for (const battler of BATTLER_AT) {
+      const choice = state.choices[battler];
+      if (palace && !this.isNpcBattler(battler) && choice?.kind === "move" && !lockedAction(core, battler) && choice.slot !== null && encoredSlotOf(this.data, state, battler) === null) {
+        state.choices[battler] = choosePalaceMove(core, npc, battler, currentMove);
+        continue;
+      }
       if (!this.isNpcBattler(battler) || !core.isPresent(battler) || core.hp(battler) === 0) continue;
       if (lockedAction(core, battler)) continue;
       const index = BATTLER_INDEX[battler];
@@ -430,11 +463,15 @@ export class NpcBattle extends TrainerBattle {
         state.choices[battler] = { side: battler, kind: "move", slot: encored, move: battleMoves(this.data, state, battler)[encored]?.move ?? STRUGGLE, target: null };
         continue;
       }
+      if (palace) {
+        state.choices[battler] = choosePalaceMove(core, npc, battler, currentMove);
+        continue;
+      }
       const chosen = aiChooseMove(new AiWorld(core, npc), battler, currentMove);
       currentMove = chosen.currentMove;
-      const choice = chosen.choice;
-      if (choice.kind === "move") state.choices[battler] = { side: battler, kind: "move", slot: choice.slot, move: choice.move, target: choice.target };
-      else if (choice.kind === "flee") state.choices[battler] = { side: battler, kind: "run" };
+      const { choice: decided } = chosen;
+      if (decided.kind === "move") state.choices[battler] = { side: battler, kind: "move", slot: decided.slot, move: decided.move, target: decided.target };
+      else if (decided.kind === "flee") state.choices[battler] = { side: battler, kind: "run" };
       // AI_CHOICE_WATCH (B_ACTION_SAFARI_WATCH_CAREFULLY) só imprime "está observando": o batalhador não age.
       else core.message("watching-carefully", { side: battler });
     }
@@ -466,12 +503,18 @@ export class NpcBattle extends TrainerBattle {
     npc.monToSwitchInto = {};
     npc.lastActor = null;
     npc.currentMove = 0;
+    if (npc.frontier === "palace") palaceTurnStart(core, npc);
+    if (npc.arena) arenaTurnPassed(core, npc.arena);
     this.syncHistory(core);
   }
 
   protected override runAction(core: BattleCore, action: QueuedAction): void {
     if (action.kind === "run" && sideOf(action.side) === "foe") {
       this.npcFlee(core, action.side);
+      return;
+    }
+    if (action.kind === "move" && action.unable) {
+      palaceUnable(core, action.side, action.unable);
       return;
     }
     super.runAction(core, action);
@@ -575,7 +618,7 @@ export class NpcBattle extends TrainerBattle {
         if (!position || core.hp(battler) > 0) continue;
         // HandleFaintedMonActions (battle_util.c:1167): givenExpMons só guarda o índice, então o do jogador igual ao de um oponente que já deu EXP pula o Cmd_getexp
         const slot = partySlot(state, battler, position.partyIndex);
-        core.noteFainted(battler, sideOf(battler) === "foe" || Boolean(npc.trainerTower) || !npc.expGiven.includes(slot));
+        core.noteFainted(battler, sideOf(battler) === "foe" || Boolean(npc.trainerTower || npc.frontier) || !npc.expGiven.includes(slot));
         // Cmd_getexp: o lado do jogador não dá EXP nem marca givenExpMons.
         if (sideOf(battler) !== "foe" || npc.expGiven.includes(slot)) continue;
         npc.expGiven.push(slot);
@@ -603,6 +646,12 @@ export class NpcBattle extends TrainerBattle {
         // openpartyscreen sem reserva (HasNoMonsToSwitch): a posição fica vazia.
         state.positions[battler] = null;
         core.fainted.delete(battler);
+        progress.index++;
+        continue;
+      }
+      // PlayerHandleChoosePokemon e GetMostSuitableMonToSwitchInto na Battle Arena: entra sempre o próximo da equipe
+      if (npc.frontier === "arena") {
+        this.sendOutReplacement(core, battler, candidates[0]!);
         progress.index++;
         continue;
       }
@@ -640,7 +689,8 @@ export class NpcBattle extends TrainerBattle {
    */
   private canAskShift(core: BattleCore): boolean {
     const npc = this.npc;
-    if (core.isDouble || npc.playerFainted || npc.battleStyle !== "shift") return false;
+    // BattleScript_FaintedMonTryChoose: no Battle Frontier o próximo entra sem a pergunta
+    if (core.isDouble || npc.frontier || npc.playerFainted || npc.battleStyle !== "shift") return false;
     if (!core.isPresent("player") || core.hp("player") === 0) return false;
     const volatile = this.state.volatile.player;
     if (volatile.wrap || volatile.trappedBy || isRooted(this.state, "player")) return false;
@@ -706,7 +756,7 @@ export class NpcBattle extends TrainerBattle {
   private giveExperience(core: BattleCore, battler: BattlerId): void {
     const npc = this.npc;
     // Cmd_getexp: BATTLE_TYPE_TRAINER_TOWER pula direto para o fim (nem EXP nem EVs)
-    if (npc.trainerTower) return;
+    if (npc.trainerTower || npc.frontier) return;
     const instance = core.instance(battler);
     distributeExperience(
       core,
@@ -746,7 +796,12 @@ export class NpcBattle extends TrainerBattle {
     const victory = outcome.type === "won" && outcome.winner === "player";
     let prizeMoney = 0;
     let paydayMoney = 0;
-    if (victory && npc.trainerTower) {
+    if (npc.frontier) {
+      // BattleScript_FrontierTrainerBattleWon e BattleScript_LocalBattleLostPrintTrainersWinText: na derrota só a fala do treinador
+      if (victory && npc.trainer2 !== undefined) core.message("two-trainers-defeated", { trainer: trainer.name, trainer2: state.trainers[npc.trainer2]!.name });
+      else if (victory) core.message("npc-trainer-defeated", { trainer: trainer.name });
+      if (victory && npc.frontier === "pyramid") pickup(core, state.trainers[npc.player]!.party);
+    } else if (victory && npc.trainerTower) {
       // BattleScript_BattleTowerTrainerBattleWon: só a mensagem e o Pickup (sem getmoneyreward nem givepaydaymoney)
       core.message("npc-trainer-defeated", { trainer: trainer.name });
       pickup(core, state.trainers[npc.player]!.party);

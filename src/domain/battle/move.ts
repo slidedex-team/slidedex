@@ -13,7 +13,7 @@ import {
 import { damageSubstitute, hasSubstitute, recordMoveDamage } from "./battlemon.js";
 import { absorbedByAbility } from "./abilities.js";
 import { accuracyDefender, afterTargetFainted, chargeMultiplier, semiInvulnerableAccuracy, typeChartFor } from "./effects/multiturn-state.js";
-import { isFirstBattle, sideOf } from "./state.js";
+import { frontierOf, isFirstBattle, sideOf } from "./state.js";
 import { damageBadgesOf } from "./obedience.js";
 import { noteSeminar } from "./results.js";
 import type { BattlerId, FieldEvent } from "./types.js";
@@ -224,6 +224,7 @@ export class MoveContext {
   baseDamage(attacker: Combatant, defender: Combatant, power: number, type: PokemonType, critical: boolean): number {
     const playerBadges = damageBadgesOf(this.core);
     return calculateBaseDamage({
+      frontier: frontierOf(this.core.state) !== undefined,
       ...(playerBadges ? { playerBadges } : {}),
       attacker,
       defender,

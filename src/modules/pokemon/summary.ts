@@ -15,7 +15,7 @@ import { ivPercent, pokemonInfoCard } from "./presentPokemon.js";
 
 export const SUMMARY_BUTTON = "psum";
 
-const PAGE_BUTTONS: Record<SummaryVersionGroup, { page: SummaryPage; label: string; detail?: SummaryPage }[]> = {
+export const PAGE_BUTTONS: Record<SummaryVersionGroup, { page: SummaryPage; label: string; detail?: SummaryPage }[]> = {
   "firered-leafgreen": [
     { page: "info", label: "Dados" },
     { page: "skills", label: "Atributos" },

@@ -11,7 +11,7 @@ import { createWildMon } from "../../modules/campaign/wildMon.js";
 import { roamerAfterBattle } from "../../modules/campaign/roamer.js";
 import { battleAction, battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStillSwap, startBattle, startRaidReward, withBattleLock } from "../../modules/battle/BattleService.js";
 import { monMention } from "../../modules/pokemon/monEmoji.js";
-import { startEReaderBattle, startNpcBattle, startSecretBaseBattle, startTowerBattle, stevenPartner, trainerCatalog } from "../../modules/battle/npcBattle.js";
+import { startEReaderBattle, startNpcBattle, startSecretBaseBattle, startFrontierBattle, startTowerBattle, stevenPartner, trainerCatalog } from "../../modules/battle/npcBattle.js";
 import type { BattleField } from "../../domain/battle/types.js";
 import { openTradeInvite } from "../trade/trade.js";
 import { cableSelect, cableTick, seatLeave } from "./cableClub.js";
@@ -23,11 +23,13 @@ import { TITLES as MINIGAME_TITLES } from "../../modules/minigames/info.js";
 import { createLobby, lobbyCard } from "../../modules/multibattle/MultiBattleService.js";
 import type { FieldMove } from "../../modules/campaign/state.js";
 import { towerBattle } from "../../modules/campaign/trainerTower.js";
+import { canEnter, entryProblem } from "../../modules/campaign/emerald/frontier.js";
+import { pikeWildMon } from "../../modules/campaign/emerald/pike.js";
 import { feederNature } from "../../modules/campaign/emerald/safari.js";
 import { emeraldAct } from "../../modules/campaign/emerald/screens.js";
 import { countBattle } from "../../modules/campaign/emerald/rematches.js";
 import type { EmeraldAnswer } from "../../modules/campaign/emerald/screen.js";
-import { arrive, battleField, finishCredits, finishHallOfFame, GRASS_SEARCH_MS, grassRoute, mapEntry, resumeScript, safariOutOfBallsMidBattle, settle, stepMs, travelMs, walk, whiteOut, type Route, type WildEncounter } from "../../modules/campaign/engine.js";
+import { arrive, battleField, finishCredits, finishHallOfFame, GRASS_SEARCH_MS, grassRoute, mapEntry, resumeScript, returnToField, safariOutOfBallsMidBattle, settle, stepMs, travelMs, walk, whiteOut, type Route, type WildEncounter } from "../../modules/campaign/engine.js";
 import { answerScript, halfPartyOf, hasFlag, profileOf, SAFARI_FLAG, snapshot, startScript, submitEasyChat, visitingTrainerOf } from "../../modules/campaign/script.js";
 import { secretBaseOwner } from "../../modules/campaign/emerald/baseRegistry.js";
 import { decorInput } from "../../modules/campaign/emerald/decorating.js";
@@ -246,8 +248,9 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   // StartWildBattle: no jogo Safari é a batalha da Safari Zone (DoSafariBattle)
   const safari = hasFlag(session.state, SAFARI_FLAG) ? { balls: Number(session.state.vars.SLIDEDEX_SAFARI_BALLS ?? 0), ...(session.state.region === "hoenn" ? { pokeblocks: session.state.pokeblocks ?? [] } : {}) } : undefined;
   const species = container.gameData.species(encounter.species);
-  const party = await container.game.party(userId);
-  if (!species || !party.some((owned) => (owned.data.hp ?? 1) > 0)) return false;
+  const team = session.state.frontier?.team;
+  const party = team ?? (await container.game.party(userId)).map((owned) => owned.data);
+  if (!species || !party.some((mon) => (mon.hp ?? 1) > 0)) return false;
   // CreateWildMon: o selvagem nasce com o ID/SID do jogador, e é isso que decide se ele é shiny
   const trainer = await container.trainers.find(userId);
   const otId = trainer ? container.game.otId(trainer) : 0;
@@ -262,9 +265,11 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   const pokemon = shared
     ? { ...shared.pokemon, metLocation }
     : createWildMon(container.gameData, { species, level: encounter.level, otId, metLocation, ...(encounter.marowak ? { marowak: true, mother: ghost === "unveiled" } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.scripted ? { scripted: true } : {}), ...(roamer ? { roamer: roamer.pokemon } : {}), ...(encounter.letter !== undefined ? { letter: encounter.letter } : {}), ...(nature ? { nature } : {}), ...(encounter.moves ? { moves: encounter.moves } : {}), rolls: shinyRolls() }, rng);
+  const wild = team ? pikeWildMon(session.state, container.gameData, pokemon, rng) : pokemon;
+  const field = fieldOf(session, encounter.legendary ? species.dex : undefined);
   // a batalha continua do gRngValue do jogador (o jogo não troca de gerador ao entrar na batalha)
   const seed = gameRngState(session.host.rng);
-  const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: regionOf(userId), versionGroup: gameOf(userId), species, pokemon, spawnedAt: Date.now() }, interaction.channelId, { ...(ghost ? { ghost } : {}), ...(safari ? { safari } : {}), ...(seed !== undefined ? { seed } : {}), ...(roamer ? { roamer: true } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.first ? { firstBattle: true } : {}), ...(encounter.sighting ? { sighting: encounter.sighting.id } : {}), ...(raid ? { raid: { id: raid.id, bars: raid.bars, dealt: raid.fighters[userId]?.damage ?? 0 } } : {}), field: fieldOf(session, encounter.legendary ? species.dex : undefined), location: currentMapsec(session.host.world, session.state.map) });
+  const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: regionOf(userId), versionGroup: gameOf(userId), species, pokemon: wild, spawnedAt: Date.now() }, interaction.channelId, { ...(team ? { frontier: { facility: "pike" as const, team } } : {}), ...(ghost ? { ghost } : {}), ...(safari ? { safari } : {}), ...(seed !== undefined ? { seed } : {}), ...(roamer ? { roamer: true } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.first ? { firstBattle: true } : {}), ...(encounter.sighting ? { sighting: encounter.sighting.id } : {}), ...(raid ? { raid: { id: raid.id, bars: raid.bars, dealt: raid.fighters[userId]?.damage ?? 0 } } : {}), field: team ? { ...field, background: "stadium-battle-frontier" } : field, location: currentMapsec(session.host.world, session.state.map) });
   if ("error" in started) return false;
   session.state.battle = { kind: "wild", early: false, species: species.dex, ...(roamer ? { roamer: true } : {}) };
   // IncrementDailyWildBattles
@@ -362,14 +367,19 @@ async function startSpecial(session: Session, interaction: { channelId: string; 
 /** ttower_dobattle: a equipe do andar no nível mais alto da equipe (GetPartyMaxLevel, sem contar ovos). */
 async function startTower(session: Session, interaction: { channelId: string; guildId: string | null }, respond: Respond): Promise<string | undefined> {
   const { container, userId, state } = session;
+  const pause = state.script?.pause;
+  const frontier = pause?.kind === "battle" ? pause.frontier : undefined;
   const levels = (await container.game.party(userId)).filter((member) => !member.data.isEgg).map((member) => member.data.level);
-  const battle = towerBattle(state, Math.max(0, ...levels));
-  if (!battle) {
+  const battle = frontier ? undefined : towerBattle(state, Math.max(0, ...levels));
+  if (!battle && !frontier) {
     container.logger?.warn("Trainer Tower: andar sem treinadores em " + state.map);
     await kept(session, () => resumeScript(session.host));
     return undefined;
   }
-  const started = await startTowerBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, battle, battleStyle: state.options?.battleStyle ?? "shift", ...seedOf(session) });
+  const place = { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, ...seedOf(session) };
+  const started = frontier
+    ? await startFrontierBattle(container, { ...place, battle: frontier, team: state.frontier?.team ?? [] })
+    : await startTowerBattle(container, { ...place, battle: battle!, battleStyle: state.options?.battleStyle ?? "shift" });
   if ("error" in started) return started.error;
   state.battle = { kind: "trainer", early: false };
   state.battleResult = undefined;
@@ -687,6 +697,8 @@ async function settleBattle(session: Session): Promise<void> {
   state.battleResult = undefined;
   if (result?.outcome !== undefined) state.vars.SLIDEDEX_BATTLE_OUTCOME = result.outcome;
   if (state.region && result?.report) televiseBattle(session.host, result.report, result.outcome ?? 0, result.caught);
+  if (result?.team && state.frontier) state.frontier.team = result.team;
+  if (result?.lastMoves && state.frontier?.dome) state.frontier.dome.lastMoves = result.lastMoves;
   await noteQuestLogBattle(session, battle, result);
   if (battle?.roamer && result?.outcome !== undefined) roamerAfterBattle(state, result.outcome, result.foe, rngOf(session));
   if (result?.safariBalls !== undefined) state.vars.SLIDEDEX_SAFARI_BALLS = result.safariBalls;
@@ -700,6 +712,7 @@ async function settleBattle(session: Session): Promise<void> {
   }
   else if (battle?.kind === "trainer" && state.script?.pause?.kind === "battle") await resumeScript(session.host);
   else if (battle?.kind === "wild" && state.script?.pause?.kind === "wild") await resumeScript(session.host);
+  else if (battle?.kind === "wild" && state.frontier?.team) await returnToField(session.host);
   if (result?.caught !== undefined && !state.script) state.script = { stack: [], pause: { kind: "nickname", pokemonId: result.caught, ask: true } };
 }
 
@@ -1244,7 +1257,13 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         const pause = state.script?.pause;
         if (pause?.kind !== "party" || pause.purpose !== "half") return present(session, interaction);
         const party = await container.game.party(session.userId);
-        const ids = interaction.isStringSelectMenu() ? interaction.values.map(Number).filter((id) => party.some((owned) => owned.id === id && !owned.data.isEgg)) : [];
+        const ids = interaction.isStringSelectMenu() ? interaction.values.map(Number).filter((id) => party.some((owned) => owned.id === id && !owned.data.isEgg) && (pause.frontier?.only?.includes(id) ?? true)) : [];
+        const { frontier } = pause;
+        if (frontier && ids.length) {
+          const chosen = ids.map((id) => party.find((owned) => owned.id === id)!.data).map((mon) => ({ species: mon.species, level: mon.level, heldItem: mon.heldItem }));
+          const problem = chosen.every((mon) => canEnter(state, mon, frontier.lvl)) ? entryProblem(chosen, frontier.size) : "Esse Pokémon não pode participar.";
+          if (problem) return present(session, interaction, { notice: "⚠️ " + problem });
+        }
         if (ids.length) state.strVars.SLIDEDEX_HALF_PARTY = ids.join(",");
         state.vars.VAR_RESULT = ids.length ? 1 : 0;
         state.frames = [];

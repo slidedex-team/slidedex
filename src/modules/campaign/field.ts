@@ -4,6 +4,7 @@ import { currentMap, flashFlag, formatText, hasFlag, isCutTree, isDark, isSmashR
 import { battleStartCounters, type CampaignState, type FieldMove } from "./state.js";
 import { HOENN_FIELD_MOVE_BADGES, openTomb, tombHere } from "./emerald/moves.js";
 import { waterableTree } from "./emerald/berryTrees.js";
+import { PIKE_WILD_ROOM, pikeEncounter } from "./emerald/pike.js";
 import { safariSteps } from "./emerald/safari.js";
 import { openPokenav } from "./emerald/pokenav.js";
 import { aimSecretPower, secretPowerScript } from "./emerald/secretBase.js";
@@ -253,6 +254,7 @@ export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): P
       return {};
     case "sweet-scent": {
       used("sweet-scent");
+      if (state.map === PIKE_WILD_ROOM) return { encounter: pikeEncounter(host, rng)! };
       const wild = sweetScentEncounter(currentMap(host), state, rng, host.outbreak);
       const species = wild?.roamer ? state.roamer?.pokemon.species : wild ? host.speciesDex(wild.species) : undefined;
       if (!wild || !species) {

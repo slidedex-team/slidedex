@@ -247,6 +247,8 @@ class SwitchItemAi {
     for (let i = 0; i < world.battlersCount; i++) if (world.abilityName(i) === "magnet-pull") magnetPull = true;
     if (magnetPull && mon.typeNames && (mon.typeNames[0] === "steel" || mon.typeNames[1] === "steel")) return false;
 
+    if (world.npc.frontier === "arena") return false;
+
     const [battlerIn1, battlerIn2] = battlersIn(world, this.active);
     let availableToSwitch = 0;
     for (let i = 0; i < this.party().length; i++) if (this.available(i, battlerIn1, battlerIn2)) availableToSwitch++;

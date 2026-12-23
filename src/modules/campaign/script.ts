@@ -4,10 +4,12 @@ import { battleStartCounters, DIR_VALUES } from "./state.js";
 import type { Outbreak } from "../events/rules.js";
 import type { PokemonInstance, Rng } from "../../domain/pokemon/types.js";
 import { cryptoRng, randomCall } from "../../domain/pokemon/rng.js";
+import type { BattleDataSource } from "../../domain/battle/data.js";
 import { initRoamer, ROAMER_LEVEL, roamerSpeciesName } from "./roamer.js";
 import { savedWeather } from "./weather.js";
 import { BERRY_TREE_GFX, berryTreeGfx } from "./emerald/berryTrees.js";
 import { bikeOf } from "./emerald/walk.js";
+import { frontierBattleEnd } from "./emerald/frontier.js";
 import { cellElevation, isOutdoors, liveCell, type TileOverrides, type World, type WorldMap, type WorldObject } from "./world.js";
 import { hasRematches, rematchTrainer, wantsRematch } from "./vsSeeker.js";
 import { afterTrainerWin, readyForRematch, rematchTeam } from "./emerald/rematches.js";
@@ -107,6 +109,20 @@ export interface ScriptHost {
   localTime?(): { days: number; hours: number; minutes: number };
   /** Os 16 bits de baixo do OT ID (o número do cartão). */
   trainerId?: number;
+  /** Números nacionais já capturados (FLAG_GET_CAUGHT). */
+  caughtSpecies?(): Promise<Set<number>>;
+  /** A equipe inteira, com tudo de cada Pokémon (a cópia que luta no Battle Frontier). */
+  partyPokemon?(): Promise<{ id: number; data: PokemonInstance }[]>;
+  /** gSaveBlock2Ptr->playerTrainerId inteiro (o OT ID dos Pokémon alugados na Battle Factory). */
+  otId?: number;
+  /** CreateBattleTowerMon: o Pokémon inteiro a partir do que o prédio sorteou. */
+  towerPokemon?(mon: tower.TowerMon, level: number): PokemonInstance;
+  /** HealPlayerParty num Pokémon que não está guardado (o da cópia). */
+  healedPokemon?(pokemon: PokemonInstance): PokemonInstance;
+  /** gSpeciesInfo, gBattleMoves e gTypeEffectiveness (as contas do Battle Dome). */
+  gameData?: BattleDataSource;
+  /** O HP, o HP máximo e a habilidade de um Pokémon da cópia (CalculateMonStats e GetMonAbility). */
+  fieldMon?(pokemon: PokemonInstance): { hp: number; maxHp: number; ability?: string };
   /** SetSeenMon: marca a espécie como vista na Pokédex. */
   markSeen?(dex: number): Promise<void>;
   /** MoveDeleterForgetMove: o Pokémon esquece o golpe dessa posição. */
@@ -1227,8 +1243,8 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, name: 
     case "multichoice":
     case "multichoicedefault":
     case "multichoicegrid": {
-      const id = args.find((arg) => arg.startsWith("MULTICHOICE_")) ?? "";
-      if (id === "MULTICHOICE_YES_NO") return pause(host, run, { kind: "yesno", multichoice: true });
+      const id = args.find((arg) => /^MULTI(CHOICE)?_/.test(arg)) ?? "";
+      if (id === "MULTICHOICE_YES_NO" || id === "MULTI_YESNO") return pause(host, run, { kind: "yesno", multichoice: true });
       const number = (arg: string | undefined) => {
         const value = arg === undefined ? NaN : Number(arg.startsWith("VAR_") ? getVar(state, arg) : arg);
         return Number.isFinite(value) ? value : 0;
@@ -2766,6 +2782,7 @@ export async function continueScript(host: ScriptHost, entry: MapEntry): Promise
   }
   // trainerbattle_no_intro (Miguel no Mt. Moon): venceu, o treinador fica derrotado e o script segue
   // CB2_EndTrainerTowerBattle: o script segue com o resultado (vitória, derrota ou empate) em VAR_RESULT
+  if (paused?.kind === "battle" && paused.frontier) frontierBattleEnd(host.state);
   if (paused?.kind === "battle" && (paused.tower || paused.partner)) host.state.vars.VAR_RESULT = Number(getVar(host.state, "SLIDEDEX_BATTLE_OUTCOME")) || 0;
   // PrintEReaderTrainerFarewellMessage: a despedida do visitante (nada no empate) para o ShowFieldMessageStringVar4
   if (paused?.kind === "battle" && paused.ereader) {
@@ -2773,7 +2790,7 @@ export async function continueScript(host: ScriptHost, entry: MapEntry): Promise
     const outcome = Number(host.state.vars.VAR_RESULT);
     host.state.strVars.gStringVar4 = outcome === 1 ? (visitor?.won ?? "") : outcome === 2 ? (visitor?.lost ?? "") : "";
   }
-  else if (paused?.kind === "battle" && !paused.single && !paused.early && !paused.partner && !paused.secretBase) {
+  else if (paused?.kind === "battle" && !paused.single && !paused.early && !paused.partner && !paused.secretBase && !paused.frontier) {
     setFlag(host.state, trainerFlag(paused.trainer));
     if (host.state.region) afterTrainerWin(host.state, paused.trainer);
   }
