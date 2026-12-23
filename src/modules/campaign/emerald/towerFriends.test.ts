@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { openDatabase } from "../../../db/client.js";
+import { CampaignRepository } from "../../../db/repositories/CampaignRepository.js";
+import { TrainerRepository } from "../../../db/repositories/TrainerRepository.js";
 import { mapEntry, resumeScript, settle } from "../engine.js";
 import { answerScript, startScript, type ScriptHost } from "../script.js";
 import { choose, data, enterLobby, finish, foe, host, mon, pauseOf, startChallenge, texts, world } from "./frontierKit.js";
+import { newHoennGame } from "../state.js";
 import type { SavedApprentice } from "./apprentice.js";
 import { finishWords } from "./easyChat.js";
 import { currentKey, frontierPart, frontierState } from "./frontier.js";
@@ -167,4 +171,21 @@ test("mistura dos aprendizes: chegam o último formado e um recebido, sem repeti
   assert.deepEqual(ids(), [[player.otId, 1], [60, 1], [50, 4], null], "os mesmos não entram de novo");
   await mix(player, [records("u3", { apprentices: { saved: [apprentice(70, 1), null, null, null], slot: 0 } })]);
   assert.deepEqual(ids()[3], [70, 1]);
+});
+
+test("mistura da Battle Tower: a equipe, as frases e os aprendizes de um save saem do banco como foram guardados", async () => {
+  const db = await openDatabase("file::memory:");
+  for (const id of ["u1", "u2"]) await new TrainerRepository(db).create(id, { trainerId: 1, secretId: 2 }, { gender: "female", clockOffset: 0 });
+  const campaigns = new CampaignRepository(db);
+  const player = host();
+  const { userId: _, ...record } = friend("a", 12);
+  const apprentice: SavedApprentice = { id: 3, lvl: 0, number: 1, questions: 5, party: [{ species: 9, item: "leftovers", moves: ["surf"] }], otId: 55, master: "ana_dex", speech: ["Venci!"] };
+  const state = { ...newHoennGame(), frontier: { ...frontierState(player.state), record }, apprentices: [apprentice, null, null, null], apprenticeSlot: 2 };
+  await campaigns.save("u1", state);
+  await campaigns.save("u2", newHoennGame());
+  const [row, ...others] = await campaigns.records();
+  assert.equal(others.length, 0);
+  assert.equal(row!.userId, "u1");
+  assert.deepEqual(row!.tower, record);
+  assert.deepEqual(row!.apprentices, { saved: state.apprentices, slot: 2 });
 });
