@@ -59,6 +59,12 @@ export interface DomeData {
   lines: [number, number, number][][][];
 }
 
+/** g*BattleTentTrainers e g*BattleTentMons; o set dos treinadores também é um índice em monSets, e lá os números são destes mons. */
+export interface TentData {
+  mons: FacilityMon[];
+  trainers: FacilityTrainer[];
+}
+
 interface FrontierData {
   mons: FacilityMon[];
   monSets: number[][];
@@ -71,6 +77,7 @@ interface FrontierData {
   banned: number[];
   pike: PikeData;
   dome: DomeData;
+  tents: Record<"slateport" | "verdanturf" | "fallarbor", TentData>;
 }
 
 let data: FrontierData | undefined;

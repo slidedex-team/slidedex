@@ -4,6 +4,7 @@ import type { FrontierFacility } from "../../../domain/battle/state.js";
 import { getVar, halfPartyOf, hasFlag, pauseScript, pushScriptText, scriptText, scriptValue, setFlag, type PartyMember, type ScriptHost } from "../script.js";
 import type { CampaignState } from "../state.js";
 import type { TowerMon } from "../trainerTower.js";
+import { facilityMons, inTent, TENT_MIN_LEVEL, type Tent } from "./battleTents.js";
 import { frontierData, frontierSpeech } from "./frontierData.js";
 import { brainParty, fillTrainerParty, FRONTIER_LVL, FRONTIER_MAX_LEVEL_50, FRONTIER_MAX_LEVEL_OPEN, FRONTIER_MODE, FRONTIER_STAGES_PER_CHALLENGE, frontierLevel, scaledTrainerId, TRAINER_FRONTIER_BRAIN } from "./frontierParty.js";
 import { battleStyle, commonType, FACTORY_PARTY_SIZE, factoryAi, initialRentals, nolandRentals, opponentMons, opponentRentals, rentalMon, rentalsFor, type Rental } from "./factory.js";
@@ -84,6 +85,8 @@ export interface FrontierState {
   swapped?: boolean;
   swaps?: Record<string, number>;
   recordSwaps?: Record<string, number>;
+  /** slateportTentPrize, verdanturfTentPrize e fallarborTentPrize: o prêmio que ainda não coube na mochila. */
+  tentPrizes?: Partial<Record<Tent, string>>;
 }
 
 /** A batalha que o DoSpecialTrainerBattle monta: as equipes já sorteadas e as falas do fim. */
@@ -241,8 +244,8 @@ const swapsOf = (state: CampaignState): number => frontierState(state).swaps?.[c
 
 /** Os alugados como Pokémon de verdade, no nível do desafio. */
 export function rentalTeam(host: ScriptHost, rentals: readonly Rental[]): PokemonInstance[] {
-  const level = frontierState(host.state).lvl === FRONTIER_LVL.LEVEL_50 ? FRONTIER_MAX_LEVEL_50 : FRONTIER_MAX_LEVEL_OPEN;
-  return rentals.flatMap((rental) => host.towerPokemon?.(rentalMon(rental, host.otId ?? 0), level) ?? []);
+  const level = inTent(host.state) ? TENT_MIN_LEVEL : frontierState(host.state).lvl === FRONTIER_LVL.LEVEL_50 ? FRONTIER_MAX_LEVEL_50 : FRONTIER_MAX_LEVEL_OPEN;
+  return rentals.flatMap((rental) => host.towerPokemon?.(rentalMon(rental, host.otId ?? 0, facilityMons(host.state)), level) ?? []);
 }
 
 /** Select_CopyMonsToPlayerParty: os escolhidos viram a equipe do desafio. */

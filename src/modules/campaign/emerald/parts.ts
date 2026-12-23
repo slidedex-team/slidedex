@@ -13,6 +13,7 @@ import { SECRET_BASE_PART } from "./secretBase.js";
 import { TV_PART } from "./tvPart.js";
 import type { MapEntry, Outcome, ScriptHost } from "../script.js";
 import { berryPart } from "./berries.js";
+import { TENT_PART } from "./battleTents.js";
 import { domePart } from "./dome.js";
 import { frontierPart } from "./frontier.js";
 import { pikePart } from "./pike.js";
@@ -53,6 +54,8 @@ export interface EmeraldPart {
 
 /** Montada no uso: os sistemas e o script.ts se importam, e um deles pode ainda não ter carregado aqui. */
 export const emeraldParts = (): readonly EmeraldPart[] => [
+  // antes do frontierPart: no nível das tendas alguns comandos dele usam outras tabelas
+  TENT_PART,
   domePart,
   frontierPart,
   pikePart,
