@@ -15,6 +15,7 @@ import { ASSET_CACHE, IMMUTABLE, json, png, PRIVATE, type Reply, type Route, typ
 import { routeImage } from "../routeImage.js";
 import { stateVersion } from "../status.js";
 import type { SiteViews } from "../views.js";
+import { WALDA } from "../pc.js";
 import { parseTilePath, type TileSet } from "../tiles.js";
 import { uiFrame, uiText } from "../ui.js";
 
@@ -145,6 +146,7 @@ export function imageRoutes(ctx: SiteContext, views: Pick<SiteViews, "groundOf">
   const hoenn = catalog.world.region === "hoenn";
   const heroes = hoenn ? ["brendan", "may"] : ["red", "green"];
   const characters = memo<Buffer | undefined>(2000);
+  const waldaPapers = memo<Buffer>(20);
   /**
    * red-left.png (o boneco do mapa do jogo) ou, com o visual da Leaf, leaf-<código>-left.png (o código no nome: o
    * endereço muda junto com o visual). De Bicycle, red-left-bike.png (32×32, o bloco no meio embaixo); surfando,
@@ -237,6 +239,22 @@ export function imageRoutes(ctx: SiteContext, views: Pick<SiteViews, "groundOf">
     if (slug === "pc" && extra?.endsWith(".png") && parts.length === 3) {
       const asset = PC_FILES[extra.slice(0, -4)] ?? (/^papel-(\d|1[0-5])\.png$/.test(extra) ? "pc/wallpapers/" + extra.slice(6, -4) + ".png" : undefined);
       return asset ? file("pc/" + extra, path.join(paths.assets, asset), "image/png") : undefined;
+    }
+    // a arte do PC do Emerald para o save de Hoenn; o papel de parede da Walda é montado com as cores da frase
+    if (slug === "pc" && extra === "hoenn" && parts[3]?.endsWith(".png") && parts.length === 4) {
+      const name = parts[3].slice(0, -4);
+      const walda = name.startsWith("amigos-") ? WALDA.exec(name.slice(7)) : null;
+      if (walda) {
+        const body = await waldaPapers(name, async () => {
+          const { friendsWallpaper } = await import("../../modules/hoenn-render/wallpaper.js");
+          const color = (hex: string) => [0, 2, 4].map((at) => parseInt(hex.slice(at, at + 2), 16)) as [number, number, number];
+          return encodePng(await friendsWallpaper({ pattern: Number(walda[1]), icon: Number(walda[2]), colors: [color(walda[3]!), color(walda[4]!)] }));
+        });
+        return png(body);
+      }
+      const paper = /^papel-(\d|1[0-5])$/.exec(name);
+      const asset = paper ? "wallpapers/" + paper[1] + ".png" : PC_FILES[name]?.startsWith("pc/") ? PC_FILES[name].slice(3) : undefined;
+      return asset ? file("pc/hoenn/" + name, path.join(paths.assets, "hoenn", "pc", asset), "image/png") : undefined;
     }
     // o ícone do PC com os 2 quadros do jogo (assets/pc/icons, npm run assets); sem ele, o ícone de 1 quadro de sempre
     if (slug === "pc" && extra === "icone" && parts[3]?.endsWith(".png") && parts.length === 4) {

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import type { SpriteVersionGroup } from "../../domain/games.js";
 import { paths } from "../../shared/paths.js";
 import { loadWorld, mapLabel, type World } from "../campaign/world.js";
 
@@ -51,11 +52,12 @@ function sectionOf(mapsec: string): Section | undefined {
 let hoennSections: Map<string, Section> | undefined;
 /** As seções do Emerald, que tem o nome das duas regiões. */
 function hoennSectionOf(mapsec: string): Section | undefined {
-  hoennSections ??= readSections("hoenn/region-map.json");
+  hoennSections ??= readSections("hoenn/screens/region.json");
   return hoennSections.get(mapsec);
 }
 
-const readSections = (file: string) => new Map((JSON.parse(readFileSync(path.join(paths.generatedData, file), "utf8")) as { sections: Section[] }).sections.map((entry) => [entry.id, entry]));
+/** O region.json do Emerald guarda as seções na ordem do jogo: a posição é o número dela. */
+const readSections = (file: string) => new Map((JSON.parse(readFileSync(path.join(paths.generatedData, file), "utf8")) as { sections: (Omit<Section, "value"> & { value?: number })[] }).sections.map((entry, index) => [entry.id, { ...entry, value: entry.value ?? index }]));
 
 /** KANTO_MAPSEC_START (region_map_sections.constants): as seções antes dela são de Hoenn e não têm nome no FireRed. */
 const KANTO_MAPSEC_START = "MAPSEC_PALLET_TOWN";
@@ -77,13 +79,15 @@ const METLOC_FATEFUL_ENCOUNTER = 0xff;
 
 /**
  * O lugar de encontro em número, para o .pk3. O ovo da Day-Care nasce na de Four Island, a única de Kanto e Sevii que dá
- * ovo; o encontro do chat, que não tem lugar no jogo, sai como encontro do destino.
+ * ovo; o encontro do chat, que não tem lugar no jogo, sai como encontro do destino. Sete seções (as submarinas e as ilhas
+ * de evento) têm um número no FRLG e outro no Emerald: vale o do jogo em que ele foi encontrado.
  */
-export function metLocationNumber(value: string): number {
+export function metLocationNumber(value: string, game: SpriteVersionGroup = "firered-leafgreen"): number {
   if (value === IN_GAME_TRADE) return METLOC_IN_GAME_TRADE;
   if (value === "Ovo especial") return METLOC_SPECIAL_EGG;
   const mapsec = value === "Day-Care" ? "MAPSEC_FOUR_ISLAND" : metLocationOf(value);
-  return (sectionOf(mapsec) ?? hoennSectionOf(mapsec))?.value ?? METLOC_FATEFUL_ENCOUNTER;
+  const section = game === "emerald" ? (hoennSectionOf(mapsec) ?? sectionOf(mapsec)) : (sectionOf(mapsec) ?? hoennSectionOf(mapsec));
+  return section?.value ?? METLOC_FATEFUL_ENCOUNTER;
 }
 
 /** BufferMonTrainerMemo do Emerald: o nome de qualquer seção antes de MAPSEC_NONE, das duas regiões. */

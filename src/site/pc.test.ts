@@ -171,6 +171,49 @@ test("Pokémon Box: o PC do bot vira sempre 14 caixas de 30 e até 6 na equipe; 
   assert.equal(parsePc({ caixas: [{ pokemon: [{ especie: "../x", nome: "a" }] }], equipe: [] })!.caixas[0]!.pokemon[0], null);
 });
 
+test("Pokémon Box: a transferência vai uma vez só ao bot, com os dois PCs e o aviso de volta, e o pedido torto nem sai", async () => {
+  const site = await createSite({ env: ENV });
+  const bot = { authorization: "Bearer token-de-teste" };
+  const call = async (pathname: string, extra: Partial<SiteRequest> = {}) => {
+    const reply = await site.handle({ method: "GET", pathname, search: new URLSearchParams(), cookies: login(LEAF.userId, "Leaf"), ...extra });
+    return { status: reply.status, body: JSON.parse(reply.body.toString()) };
+  };
+  const send = (body: unknown, extra: Partial<SiteRequest> = {}) => call("/api/eu/pc/transferir", { method: "POST", body, ...extra });
+  const orders = async () => (await call("/api/bot/pedidos", bot)).body.pedidos as Record<string, unknown>[];
+  const good = { ref: "k2x9", de: "kanto", versao: "abc123" };
+  await call("/api/sincronizar", { method: "POST", ...bot, body: { players: [LEAF] } });
+  assert.equal((await send(good, { cookies: {} })).status, 401);
+  assert.match((await send(good)).body.erro, /bot não está respondendo/);
+  await orders();
+  for (const bad of [undefined, {}, { ...good, ref: "../x" }, { ...good, de: "johto" }, { ...good, versao: 3 }]) assert.equal((await send(bad)).status, 400);
+  assert.deepEqual(await orders(), [], "nada disso chega ao bot");
+
+  const waiting = send(good);
+  const [asked, ...rest] = await orders();
+  assert.equal(rest.length, 0);
+  assert.deepEqual([asked!.acao, asked!.userId, asked!.ref, asked!.de, asked!.versao], ["transferir", LEAF.userId, "k2x9", "kanto", "abc123"]);
+  assert.match((await send(good)).body.erro, /ainda está cuidando/, "o segundo clique não vira outro pedido");
+  assert.deepEqual(await orders(), []);
+  const answer = (body: object) => call("/api/bot/resultados", { method: "POST", ...bot, body: { resultados: [body] } });
+  const hoenn = { ...leafPc, amigos: "0-12-a8c8f0-306090", caixas: [{ ...emptyBox(0), papel: 16 }] };
+  await answer({ id: asked!.id, userId: LEAF.userId, pc: { ...leafPc, equipe: [mon("Pika", { preso: "O PC de Hoenn está cheio." })] }, hoenn, aviso: "Pika foi para Hoenn." });
+  const { status, body } = await waiting;
+  assert.deepEqual([status, body.aviso, body.recusa, body.pc.equipe[0].preso, body.pc.amigos], [200, "Pika foi para Hoenn.", undefined, "O PC de Hoenn está cheio.", undefined]);
+  assert.deepEqual([body.hoenn.amigos, body.hoenn.caixas[0].papel, body.hoenn.caixas.length], ["0-12-a8c8f0-306090", 16, 14]);
+  assert.ok(!JSON.stringify(body).includes("ivs"));
+  assert.equal((await answer({ id: asked!.id, userId: LEAF.userId, pc: leafPc })).body.recebidos, 0, "a resposta repetida não vale");
+
+  if (existsSync(path.join(paths.assets, "hoenn", "pc", "wallpapers"))) {
+    const image = (name: string) => site.handle({ method: "GET", pathname: "/img/pc/hoenn/" + name, search: new URLSearchParams(), cookies: login(LEAF.userId, "Leaf") });
+    for (const name of ["papel-0", "papel-15", "amigos-0-12-a8c8f0-306090"]) {
+      const reply = await image(name + ".png");
+      assert.deepEqual([reply.status, (reply.body as Buffer).readUInt32BE(16), (reply.body as Buffer).readUInt32BE(20)], [200, 160, 144], name);
+    }
+    for (const name of ["setas", "mao", "equipe", "vaga-ocupada", "vaga-livre"]) assert.equal((await image(name + ".png")).status, 200, name);
+    for (const name of ["papel-16", "bg", "amigos-16-0-000000-000000", "amigos-0-30-000000-000000", "amigos-x"]) assert.equal((await image(name + ".png")).status, 404, name);
+  }
+});
+
 test("Pokémon Box: o site não mexe no PC (quem arruma é o jogo no Discord)", async () => {
   const site = await createSite({ env: ENV });
   const reply = await site.handle({ method: "POST", pathname: "/api/eu/pc", search: new URLSearchParams(), cookies: login(LEAF.userId, "Leaf"), body: { acao: "pcmover", versao: "abc123", de: { box: 0, slot: 0 }, para: { party: 1 }, ref: "k2x9" } });

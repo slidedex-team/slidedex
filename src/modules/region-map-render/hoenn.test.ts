@@ -4,7 +4,8 @@ import { flyDestinations, flyMapDestinations } from "../campaign/field.js";
 import { newHoennGame, type CampaignState } from "../campaign/state.js";
 import { loadWorld } from "../campaign/world.js";
 import { hoennMapScreen } from "./campaignMap.js";
-import { composeHoennMap, hoennFlyHealLocations, hoennMapsecAt, hoennMapsecType, hoennPlaces, hoennPlayerPosition } from "./hoenn.js";
+import { hoennPlayerPosition, hoennSectionAt, hoennSectionType } from "../hoenn-render/region.js";
+import { composeHoennMap, hoennFlyHealLocations, hoennPlaces } from "./hoenn.js";
 import type { RegionMapWorld } from "./index.js";
 
 const world = loadWorld("hoenn");
@@ -12,13 +13,13 @@ const maps = world.maps as unknown as RegionMapWorld;
 const at = (map: string, x: number, y: number, extra: object = {}) => hoennPlayerPosition(maps, { flags: [], vars: {}, map, x, y, ...extra });
 
 test("mapa de Hoenn: a seção de cada casa e o que ainda não aparece (sRegionMap_MapSectionLayout, GetMapsecType)", () => {
-  assert.equal(hoennMapsecAt(4, 11), "MAPSEC_LITTLEROOT_TOWN");
-  assert.equal(hoennMapsecAt(27, 8), "MAPSEC_EVER_GRANDE_CITY");
-  assert.equal(hoennMapsecAt(28, 0), "MAPSEC_NONE");
-  assert.equal(hoennMapsecType("MAPSEC_OLDALE_TOWN", []), "not-visited");
-  assert.equal(hoennMapsecType("MAPSEC_OLDALE_TOWN", ["FLAG_VISITED_OLDALE_TOWN"]), "visited");
-  assert.equal(hoennMapsecType("MAPSEC_BATTLE_FRONTIER", []), "none");
-  assert.equal(hoennMapsecType("MAPSEC_SOUTHERN_ISLAND", ["FLAG_LANDMARK_SOUTHERN_ISLAND"]), "route");
+  assert.equal(hoennSectionAt(4, 11), "MAPSEC_LITTLEROOT_TOWN");
+  assert.equal(hoennSectionAt(27, 8), "MAPSEC_EVER_GRANDE_CITY");
+  assert.equal(hoennSectionAt(28, 0), "MAPSEC_NONE");
+  assert.equal(hoennSectionType("MAPSEC_OLDALE_TOWN", []), "not-visited");
+  assert.equal(hoennSectionType("MAPSEC_OLDALE_TOWN", ["FLAG_VISITED_OLDALE_TOWN"]), "visited");
+  assert.equal(hoennSectionType("MAPSEC_BATTLE_FRONTIER", []), "none");
+  assert.equal(hoennSectionType("MAPSEC_SOUTHERN_ISLAND", ["FLAG_LANDMARK_SOUTHERN_ISLAND"]), "route");
   const names = hoennPlaces([]).map((place) => place.name);
   assert.ok(names.includes("MT. CHIMNEY") && names.includes("ROUTE 119") && !names.includes("BATTLE FRONTIER"));
   assert.equal(new Set(names).size, names.length);

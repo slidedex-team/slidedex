@@ -13,7 +13,7 @@ import { npcDetail } from "../npcData.js";
 import { parsePlayers, visualOf, type PlayerRecord } from "../players.js";
 import { createSearch } from "../search.js";
 import { playerStatus, START_VERSION, stateVersion } from "../status.js";
-import { travelInfo } from "../travel.js";
+import { travelInfo, type PcReply } from "../travel.js";
 import type { SiteViews } from "../views.js";
 
 /** A resposta de uma leitura da API: o código e o JSON (as páginas põem o mesmo JSON na casca). */
@@ -40,6 +40,11 @@ const fail = (erro: string, status: number): ApiResult => ({ status, body: { err
 export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCommunity, data: SiteData): SiteApi {
   const { catalog, maps, players, requests, feed } = ctx;
   const find = createSearch(ctx, data, community);
+  const pcBody = (reply: PcReply) => {
+    if ("erro" in reply) return { jogo: true, erro: reply.erro, bot: requests.online() };
+    const { at, ...pcs } = reply;
+    return { jogo: true, ...pcs, atualizado: at };
+  };
 
   const colorItems = (list: LookColor[]) => list.map((color) => ({ id: color.id, nome: color.nome, cor: "#" + color.cor.toString(16).padStart(6, "0") }));
   /**
@@ -162,7 +167,7 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
       if (!players.get(user.id)) return ok({ jogo: false });
       const reply = await requests.pcOf(user.id, { waitMs: PC_WAIT_MS, novo: search.get("novo") === "1", ...(request.signal ? { signal: request.signal } : {}) });
       if (!reply) return ok({ jogo: true, carregando: true });
-      return ok("pc" in reply ? { jogo: true, pc: reply.pc, atualizado: reply.at } : { jogo: true, erro: reply.erro, bot: requests.online() });
+      return ok(pcBody(reply));
     }
     if (slug === "jogadores" && one) return ok({ jogadores: views.playersFor(user?.id), agora: Date.now() });
     if (slug === "perfil" && two) {
@@ -235,6 +240,14 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
         if (!isLookCode(code, record.female)) return json({ erro: "Visual inválido." }, 400);
         const added = requests.add(user.id, { acao: "visual", item: code });
         return "erro" in added ? json(added, 400) : json({ ok: true, pedido: added.pedido });
+      }
+      // a Pokémon Box: leva um Pokémon do PC de um save para o do outro (o bot confere tudo e faz)
+      if (request.pathname === "/api/eu/pc/transferir") {
+        if (!user) return json({ erro: "Entre com o Discord para levar um Pokémon." }, 401);
+        const refused = requests.transfer(user.id, request.body);
+        if (refused) return json(refused, 400);
+        const reply = await requests.pcOf(user.id, { waitMs: PC_WAIT_MS, ...(request.signal ? { signal: request.signal } : {}) });
+        return json(reply ? pcBody(reply) : { jogo: true, carregando: true });
       }
       if (request.pathname === "/api/bot/resultados") {
         if (!ctx.fromBot(request)) return json({ erro: "sem permissão" }, 401);

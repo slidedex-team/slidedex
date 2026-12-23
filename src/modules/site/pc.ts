@@ -1,17 +1,24 @@
 import type { Container } from "../../core/container.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
+import { gameOf, inRegion } from "../../db/saves.js";
+import type { RegionId } from "../../domain/games.js";
 import { abilityOf } from "../../domain/pokemon/stats.js";
 import { NATURE_NAMES } from "../../domain/stats.js";
+import { friendsOf } from "../campaign/emerald/walda.js";
 import { pcBoxName, pcBoxWallpaper, pcStorage } from "../campaign/service.js";
 import { summaryMon } from "../pokemon/summary.js";
 import { memoInput } from "../summary-render/common.js";
 import { SUMMARY_TEXT } from "../summary-render/labels.js";
+import { canPlay } from "../region/switch.js";
 import { pcRef } from "../trainers/pcSlots.js";
 import { PC_BOX_COUNT, PC_BOX_SIZE } from "../trainers/storage.js";
+import { otherRegion, pcFull, transferBlock, type TransferTarget } from "./transfer.js";
 
 /** O Ovo no PC: só o que o resumo do FRLG mostra de um ovo (o nome, quanto falta para chocar e de onde veio). */
 export interface SitePcEgg {
   ovo: true;
+  /** Por que não pode ir para o outro save (transferBlock); só com os dois saves. */
+  preso?: string;
   /** Qual Pokémon é nas escritas do site (pcRef: um apelido curto, não o número do banco). */
   ref: string;
   nome: string;
@@ -22,6 +29,7 @@ export interface SitePcEgg {
 /** Um Pokémon no PC do site: o que o resumo do jogo mostra (sem IVs e EVs, que o jogo também não mostra). */
 export interface SitePcMon {
   ovo?: undefined;
+  preso?: string;
   ref: string;
   nome: string;
   especie: string;
@@ -54,8 +62,10 @@ export interface SitePcBox {
   pokemon: (SitePcEntry | null)[];
 }
 
-/** O PC de Kanto de um jogador, como o PC do Bill mostra: as 14 caixas e a equipe. */
+/** O PC de um save, como o PC do jogo mostra: as 14 caixas e a equipe. */
 export interface SitePc {
+  /** Hoenn: o papel de parede da Walda (WALLPAPER_FRIENDS, o de número 16): desenho, ícone e as duas cores. */
+  amigos?: string;
   caixas: SitePcBox[];
   equipe: SitePcEntry[];
   /** A versão do PC (pcVersion): as escritas pelo site levam a que a pessoa viu, e o bot recusa se mudou. */
@@ -67,11 +77,11 @@ export interface SitePc {
 const oneLine = (text: string) => text.replace(/\s*\n\s*/g, " ").trim();
 
 /** O resumo de um Pokémon para o site (o mesmo do resumo do jogo no Discord, sem os números escondidos). */
-export function sitePcEntry(container: Container, owned: OwnedPokemon, owner: Parameters<typeof summaryMon>[3]): SitePcEntry {
+export function sitePcEntry(container: Container, owned: OwnedPokemon, owner: Parameters<typeof summaryMon>[3], game: ReturnType<typeof gameOf> = "firered-leafgreen"): SitePcEntry {
   const { data } = owned;
   const ref = pcRef(owned.ownerId, owned.id);
-  const text = SUMMARY_TEXT["firered-leafgreen"];
-  const mon = summaryMon(container, owned, "firered-leafgreen", owner);
+  const text = SUMMARY_TEXT[game];
+  const mon = summaryMon(container, owned, game, owner);
   if (mon.egg) {
     const { cycles, origin } = mon.egg;
     // sEggHatchTimeTexts: a frase pelos ciclos que faltam (PrintInfoPage com isEgg)
@@ -111,14 +121,19 @@ export function sitePcEntry(container: Container, owned: OwnedPokemon, owner: Pa
  * O PC de quem pediu no site, o mesmo do PC do Bill no Discord (pcStorage): cada Pokémon na caixa e na vaga dele, com
  * os buracos, sem a equipe e sem os da Day-Care, e o nome e o papel de parede de cada caixa. undefined: sem jogo.
  */
-export async function sitePc(container: Container, userId: string, ownerName: string): Promise<SitePc | undefined> {
+export async function sitePc(container: Container, userId: string, ownerName: string, to?: TransferTarget): Promise<SitePc | undefined> {
   const [row, trainer] = await Promise.all([container.campaigns.get(userId), container.trainers.find(userId)]);
   if (!row || !trainer) return undefined;
   const { party, layout, version } = await pcStorage(container, userId, row.state);
   // a lista de vagas consertada (ou criada, no save de antes) fica guardada: a próxima tela é a mesma
   if (layout.changed) await container.campaigns.save(userId, row.state);
   const owner = { name: ownerName, gender: trainer.gender === "female" ? ("female" as const) : ("male" as const), otId: container.game.otId(trainer) };
-  const entry = (owned: OwnedPokemon) => sitePcEntry(container, owned, owner);
+  const game = gameOf(userId);
+  const entry = (owned: OwnedPokemon): SitePcEntry => {
+    const preso = to && transferBlock(container, owned, party, row.state, to);
+    return { ...sitePcEntry(container, owned, owner, game), ...(preso ? { preso } : {}) };
+  };
+  const { pattern, icon, colors } = friendsOf(row.state);
   return {
     caixas: Array.from({ length: PC_BOX_COUNT }, (_, box) => ({
       nome: pcBoxName(row.state, box),
@@ -127,6 +142,26 @@ export async function sitePc(container: Container, userId: string, ownerName: st
     })),
     equipe: party.slice(0, 6).map(entry),
     versao: version,
+    ...(game === "emerald" ? { amigos: [pattern, icon, ...colors.map((color) => color.map((value) => value.toString(16).padStart(2, "0")).join(""))].join("-") } : {}),
     ...(layout.overflow.length ? { semVaga: layout.overflow.map(entry) } : {}),
   };
+}
+
+/** Os PCs da página Pokémon Box: o do save de quem pediu ou, para quem joga nas duas regiões, os dois, com quem pode ir de um para o outro. */
+export async function sitePcs(container: Container, userId: string, ownerName: string): Promise<{ pc?: SitePc; hoenn?: SitePc }> {
+  const target = (region: RegionId) =>
+    inRegion(region, async (): Promise<TransferTarget | undefined> => {
+      const row = await container.campaigns.get(userId);
+      return row && { region, state: row.state, full: pcFull((await pcStorage(container, userId, row.state)).layout) };
+    });
+  if (container.saves && canPlay(container, userId, "hoenn")) {
+    const saves = { kanto: await target("kanto"), hoenn: await target("hoenn") };
+    if (saves.kanto && saves.hoenn) {
+      const read = (region: RegionId) => inRegion(region, () => sitePc(container, userId, ownerName, saves[otherRegion(region)]));
+      const [pc, hoenn] = [await read("kanto"), await read("hoenn")];
+      if (pc && hoenn) return { pc, hoenn };
+    }
+  }
+  const pc = await sitePc(container, userId, ownerName);
+  return pc ? { pc } : {};
 }
