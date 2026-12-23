@@ -651,6 +651,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
         nickname: trade.nickname,
         otName: trade.ot,
         otGender: trade.otGender,
+        ...(trade.condition ? { condition: { ...trade.condition } } : {}),
       });
       // GetInGameTradeMail: a carta do NPC vem escrita, com o nome dele
       if (isMail(trade.heldItem)) attachMail(state, pokemonId, newMail(trade.heldItem!, IN_GAME_TRADE_MAIL[trade.given] ?? Array(9).fill(""), trade.ot, { species: dex }));

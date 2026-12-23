@@ -27,7 +27,7 @@ import { POKEMON_JUMP_SPECIES } from "../minigames/pokemonJump.js";
 import { pressingSpeedText } from "../minigames/berryCrush.js";
 import { runWonderCardScript, validateSavedWonderCard, wonderNewsRewardInfo, type MysteryGiftHost } from "../mysteryGift/script.js";
 import { isLinkRoom, linkRoom, seatFacing, USING } from "./cableClub.js";
-import { INGAME_TRADES, type InGameTrade } from "./ingameTrades.js";
+import { tradeNamed, type InGameTrade } from "./ingameTrades.js";
 import { emeraldCommand, emeraldCommandName, emeraldSpecial, emeraldSpecialName, giveStarter } from "./emerald.js";
 import { championRibbons } from "./emerald/champion.js";
 import { UNOWN_FORMS, unownFormFromPersonality } from "../../domain/personality.js";
@@ -2397,7 +2397,7 @@ async function special(host: ScriptHost, run: ScriptRun, called: string, resultV
     case "ShowDiploma":
       return collectText ? pause(host, run, { kind: "diploma", national: Boolean((await host.pokedex()).all) }) : "next";
     case "GetInGameTradeSpeciesInfo": {
-      const trade = INGAME_TRADES[String(getVar(state, "VAR_0x8004"))];
+      const trade = tradeNamed(String(getVar(state, "VAR_0x8004")));
       const wanted = trade ? host.speciesDex(trade.wanted) : undefined;
       const given = trade ? host.speciesDex(trade.given) : undefined;
       if (wanted) state.strVars.STR_VAR_1 = host.speciesName(wanted);
@@ -2421,7 +2421,7 @@ async function special(host: ScriptHost, run: ScriptRun, called: string, resultV
       return "next";
     }
     case "DoInGameTradeScene": {
-      const trade = INGAME_TRADES[String(getVar(state, "VAR_0x8008"))];
+      const trade = tradeNamed(String(getVar(state, "VAR_0x8008")));
       const member = (await host.party())[Number(getVar(state, "VAR_0x800A"))];
       const given = trade ? host.speciesDex(trade.given) : undefined;
       if (!trade || !member || !given) return "next";

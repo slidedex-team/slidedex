@@ -1,3 +1,4 @@
+import type { PokemonCondition } from "../../domain/pokemon/condition.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
 
 /** O Pokémon que o NPC entrega (sInGameTrades, src/data/ingame_trades.h, versão FireRed): quem pede o quê e o que dá. */
@@ -14,6 +15,8 @@ export interface InGameTrade {
   otId: number;
   personality: number;
   heldItem: string | null;
+  /** conditions e sheen, só no Emerald. */
+  condition?: PokemonCondition;
 }
 
 export const INGAME_TRADES: Record<string, InGameTrade> = {
@@ -28,7 +31,17 @@ export const INGAME_TRADES: Record<string, InGameTrade> = {
   INGAME_TRADE_SEEL: { wanted: "SPECIES_PONYTA", given: "SPECIES_SEEL", nickname: "SEELOR", ot: "GARETT", otGender: "male", ivs: [24, 15, 22, 16, 23, 22], abilityNum: 0, otId: 9853, personality: 0x482cac89, heldItem: null },
 };
 
+/** sIngameTrades do Emerald (src/data/trade.h). */
+export const HOENN_TRADES: Record<string, InGameTrade> = {
+  INGAME_TRADE_SEEDOT: { wanted: "SPECIES_RALTS", given: "SPECIES_SEEDOT", nickname: "DOTS", ot: "KOBE", otGender: "male", ivs: [5, 4, 5, 4, 4, 4], abilityNum: 1, otId: 38726, personality: 0x84, heldItem: "chesto-berry", condition: { cool: 30, beauty: 5, cute: 5, smart: 5, tough: 5, sheen: 10 } },
+  INGAME_TRADE_PLUSLE: { wanted: "SPECIES_VOLBEAT", given: "SPECIES_PLUSLE", nickname: "PLUSES", ot: "ROMAN", otGender: "male", ivs: [4, 4, 4, 5, 5, 4], abilityNum: 0, otId: 73996, personality: 0x6f, heldItem: "wood-mail", condition: { cool: 5, beauty: 5, cute: 30, smart: 5, tough: 5, sheen: 10 } },
+  INGAME_TRADE_HORSEA: { wanted: "SPECIES_BAGON", given: "SPECIES_HORSEA", nickname: "SEASOR", ot: "SKYLAR", otGender: "male", ivs: [5, 4, 4, 4, 5, 4], abilityNum: 0, otId: 46285, personality: 0x7f, heldItem: "wave-mail", condition: { cool: 5, beauty: 5, cute: 5, smart: 5, tough: 30, sheen: 10 } },
+  INGAME_TRADE_MEOWTH: { wanted: "SPECIES_SKITTY", given: "SPECIES_MEOWTH", nickname: "MEOWOW", ot: "ISIS", otGender: "female", ivs: [4, 5, 4, 5, 4, 4], abilityNum: 0, otId: 91481, personality: 0x8b, heldItem: "retro-mail", condition: { cool: 5, beauty: 5, cute: 5, smart: 30, tough: 5, sheen: 10 } },
+};
+
+export const tradeNamed = (id: string): InGameTrade | undefined => INGAME_TRADES[id] ?? HOENN_TRADES[id];
+
 /** O NPC de onde veio um Pokémon de troca: o tradeMon grava o OT ID e a personalidade fixos de cada um. */
 export function inGameTradeOf(mon: Pick<PokemonInstance, "otId" | "personality">): InGameTrade | undefined {
-  return Object.values(INGAME_TRADES).find((trade) => trade.otId === mon.otId >>> 0 && trade.personality === mon.personality >>> 0);
+  return [...Object.values(INGAME_TRADES), ...Object.values(HOENN_TRADES)].find((trade) => trade.otId === mon.otId >>> 0 && trade.personality === mon.personality >>> 0);
 }
