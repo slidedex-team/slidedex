@@ -350,3 +350,37 @@ test("Com o Steven: a batalha acaba quando os do jogador caem, e ele troca sozin
   assert.equal(replaced.awaiting, "action");
   assert.throws(() => twoTrainers([mon(258, 5), mon(258, 5), mon(258, 5), mon(258, 5)], [strong(262)], [strong(264)], [strong(376)]), BattleError);
 });
+
+test("Clima do mapa: a batalha começa com ele, antes das habilidades, e ele não passa (ABILITYEFFECT_SWITCH_IN_WEATHER, battle_util.c:2476)", () => {
+  const input = {
+    party: [mon(258, 30, { moves: moves("splash") })],
+    wild: mon(263, 30, { moves: moves("splash") }),
+    bag: {},
+    versionGroup: "emerald" as const,
+    environment: "sand" as const,
+    alreadyCaught: () => false,
+    seed: 7,
+    playerOtId: 1,
+  };
+  const { battle, result } = WildBattle.start(data, { ...input, weather: "sandstorm" });
+  assert.deepEqual(result.events.filter((event) => event.type === "weather"), [{ type: "weather", weather: "sandstorm", state: "field" }]);
+  assert.equal(result.view.weather, "sandstorm");
+  for (let turn = 0; turn < 6; turn++) battle.submit(SPLASH);
+  assert.equal(stateOf(battle).weather?.kind, "sandstorm");
+  assert.equal(stateOf(battle).fieldWeather, undefined);
+  assert.equal(WildBattle.start(data, input).result.view.weather, null);
+  // o Drizzle entra depois e troca a areia pela chuva
+  const kyogre = WildBattle.start(data, { ...input, weather: "sandstorm", wild: mon(382, 30, { moves: moves("splash") }) });
+  assert.deepEqual(kyogre.result.events.flatMap((event) => (event.type === "weather" ? [event.weather] : [])), ["sandstorm", "rain"]);
+  const trainer = NpcBattle.create(data, {
+    format: "single",
+    player: { id: "u1", name: "Ana", party: input.party, otId: 1 },
+    trainer: { id: "t", name: "Dusty", party: [input.wild], aiFlags: [], items: [] },
+    versionGroup: "emerald",
+    environment: "sand",
+    prizeMoney: 100,
+    seed: 3,
+    weather: "sun",
+  });
+  assert.equal(trainer.result.view.weather, "sun");
+});

@@ -460,8 +460,8 @@ function sceneSteps({ container, before, after, roster, events, context, intro }
       case "weather": {
         const line = text(event);
         // Chuva/sol/tempestade/granizo continuando no fim do turno ou trazidos por habilidade (Drizzle...): o jogo
-        // toca B_ANIM_*_CONTINUES. Vindo de golpe, a animação já foi a do golpe; no fim do clima só a mensagem.
-        const play = event.weather && (event.state === "continue" || (event.state === "start" && events[i - 1]?.type === "ability"));
+        // toca B_ANIM_*_CONTINUES, e também com o clima do mapa no começo. Vindo de golpe, a animação já foi a do golpe; no fim do clima só a mensagem.
+        const play = event.weather && (event.state === "continue" || event.state === "field" || (event.state === "start" && events[i - 1]?.type === "ability"));
         const at = anyone();
         if (!play || !at) {
           message(line);

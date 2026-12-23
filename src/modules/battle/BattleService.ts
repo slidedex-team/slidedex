@@ -13,7 +13,7 @@ import type { BattleRow } from "../../db/schema.js";
 import { itemKind, WildBattle, BattleError, type BattleState } from "../../domain/battle/index.js";
 import { lockedMoveOf } from "../../domain/battle/effects/multiturn-state.js";
 import { itemNeedsMove } from "../../domain/battle/items.js";
-import type { BattleEnvironment, BattleOutcome, BattlerId, BattleView, BattlerView, FieldEvent, Ghost, Pokeblock, SafariAction, TurnResult } from "../../domain/battle/types.js";
+import type { BattleField, BattleOutcome, BattlerId, BattleView, BattlerView, FieldEvent, Ghost, Pokeblock, SafariAction, TurnResult } from "../../domain/battle/types.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import { applyLeadEncounterAbility } from "../../domain/pokemon/encounter.js";
 import { cryptoRng } from "../../domain/pokemon/rng.js";
@@ -669,7 +669,7 @@ async function closeRaidBattle(container: Container, row: BattleRow, id: string)
  * A EXP guardada de uma raid: quem lutou e está na equipe recebe agora, com os níveis, os golpes novos e as evoluções de
  * uma batalha normal. A EXP some do banco na mesma gravação que a paga.
  */
-export async function startRaidReward(container: Container, userId: string, claim: RaidClaim, place: { guildId: string; channelId: string; field: { environment: BattleEnvironment; background: string }; location: string }): Promise<{ error: string } | { payload: V2Payload }> {
+export async function startRaidReward(container: Container, userId: string, claim: RaidClaim, place: { guildId: string; channelId: string; field: BattleField; location: string }): Promise<{ error: string } | { payload: V2Payload }> {
   const party = (await container.game.party(userId)).filter((member) => !member.data.isEgg);
   const fought = party.flatMap((member, index) => (claim.party.includes(member.id) ? [index] : []));
   if (!fought.length) return { error: "Ponha na equipe um dos Pokémon que lutaram na raid para ele receber a EXP." };
@@ -732,7 +732,7 @@ export async function inBattle(container: Container, userId: string): Promise<bo
 
 export const IN_BATTLE_MESSAGE = "Você está numa batalha agora. Termine ela primeiro (`batalha` mostra de novo).";
 
-export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string, options: { ghost?: Ghost; safari?: { balls: number; pokeblocks?: Pokeblock[] }; /** BATTLE_TYPE_FIRST_BATTLE: o Zigzagoon atrás do Prof. Birch */ firstBattle?: boolean; seed?: number; roamer?: boolean; /** BATTLE_TYPE_LEGENDARY (StartLegendaryBattle) */ legendary?: boolean; sighting?: string; /** a raid do servidor, com as barras de agora e o HP que ele já tirou */ raid?: { id: string; bars: number; dealt: number }; /** o terreno (efeitos) e o fundo da cena de onde a batalha começou; sem ele, mato */ field?: { environment: BattleEnvironment; background: string }; /** GetCurrentRegionMapSectionId: o lugar da batalha (amizade) */ location?: string } = {}): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
+export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string, options: { ghost?: Ghost; safari?: { balls: number; pokeblocks?: Pokeblock[] }; /** BATTLE_TYPE_FIRST_BATTLE: o Zigzagoon atrás do Prof. Birch */ firstBattle?: boolean; seed?: number; roamer?: boolean; /** BATTLE_TYPE_LEGENDARY (StartLegendaryBattle) */ legendary?: boolean; sighting?: string; /** a raid do servidor, com as barras de agora e o HP que ele já tirou */ raid?: { id: string; bars: number; dealt: number }; /** o terreno (efeitos) e o fundo da cena de onde a batalha começou; sem ele, mato */ field?: BattleField; /** GetCurrentRegionMapSectionId: o lugar da batalha (amizade) */ location?: string } = {}): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
   // ovos não entram na batalha
   const party = (await container.game.party(userId)).filter((member) => !member.data.isEgg);
   if (!party.length) return { error: "Você não tem Pokémon na equipe." };
@@ -745,6 +745,7 @@ export async function startBattle(container: Container, userId: string, spawn: A
     bag,
     versionGroup: spawn.versionGroup,
     environment: options.field?.environment ?? "grass",
+    ...(options.field?.weather ? { weather: options.field.weather } : {}),
     alreadyCaught: (species) => owned.has(species),
     playerOtId: container.game.otId(trainer),
     expBonus: expMultiplier(),
