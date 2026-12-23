@@ -709,9 +709,9 @@ export async function spinTo(p: Player, key: string, limit = 20000): Promise<voi
   assert.fail(key + ": muitas voltas em " + p.state.map);
 }
 
-/** Entra pela porta para o mapa vizinho; se ela não está ao alcance, quebra as pedras e empurra as do Strength até estar. */
+/** Entra pela porta para o mapa vizinho (o nome do mapa, ou a chave de uma porta certa); se ela não está ao alcance, quebra as pedras e empurra as do Strength até estar. */
 export async function through(p: Player, next: string): Promise<void> {
-  const door = (key: string) => key.startsWith("w:" + next + "#");
+  const door = (key: string) => (next.startsWith("w:") ? key === next : key.startsWith("w:" + next + "#"));
   const open = () => reachable(p).some((route) => usable(route) && door(route.destination.key));
   for (let round = 0; round < 6 && !open(); round++) {
     if (await clearObstacles(p)) continue;

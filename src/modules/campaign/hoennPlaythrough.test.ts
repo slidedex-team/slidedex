@@ -278,8 +278,23 @@ const PHASES: Phase[] = [
     await leaveSootopolis(p);
     await travel(p, "MAP_EVER_GRANDE_CITY");
     await travel(p, "MAP_VICTORY_ROAD_1F");
-    await travelTo(p, "MAP_EVER_GRANDE_CITY", 18, 6);
+    for (const door of ["w:MAP_VICTORY_ROAD_B1F#4", "w:MAP_VICTORY_ROAD_B2F#0", "w:MAP_VICTORY_ROAD_B1F#1", "w:MAP_VICTORY_ROAD_1F#2", "w:MAP_EVER_GRANDE_CITY#3"]) await through(p, door);
     assert.ok(has(p, "FLAG_DEFEATED_WALLY_VICTORY_ROAD"), "o Wally");
+  }],
+  ["a Elite dos Quatro, o Wallace e o Hall of Fame", async (p) => {
+    await travel(p, "MAP_EVER_GRANDE_CITY_POKEMON_LEAGUE_1F");
+    await talkTo(p, "EverGrandeCity_PokemonLeague_1F_EventScript_DoorGuard");
+    assert.ok(has(p, "FLAG_ENTERED_ELITE_FOUR"), "os guardas da Liga");
+    for (const [hall, room, name] of [["HALL5", "SIDNEYS_ROOM", "Sidney"], ["HALL1", "PHOEBES_ROOM", "Phoebe"], ["HALL2", "GLACIAS_ROOM", "Glacia"], ["HALL3", "DRAKES_ROOM", "Drake"]] as const) {
+      await through(p, "MAP_EVER_GRANDE_CITY_" + hall);
+      await through(p, "MAP_EVER_GRANDE_CITY_" + room);
+      await talkTo(p, "EverGrandeCity_" + name + "sRoom_EventScript_" + name);
+      assert.ok(has(p, "FLAG_DEFEATED_ELITE_4_" + name.toUpperCase()), name);
+    }
+    await through(p, "MAP_EVER_GRANDE_CITY_HALL4");
+    await through(p, "MAP_EVER_GRANDE_CITY_CHAMPIONS_ROOM");
+    assert.ok(has(p, "FLAG_SYS_GAME_CLEAR"), "campeão de Hoenn");
+    assert.equal(p.state.map, "MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F", "acorda no quarto");
   }],
 ];
 

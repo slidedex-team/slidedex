@@ -2157,6 +2157,11 @@ export async function finishHallOfFame(host: ScriptHost): Promise<void> {
   const { state } = host;
   if (state.script?.pause?.kind !== "hall-of-fame") return;
   state.frames = [];
+  if (state.region) {
+    // hall_of_fame.c Task_Hof_HandleExit: no Emerald os créditos começam direto (CB2_StartCreditsSequence)
+    state.script.pause = { kind: "credits" };
+    return;
+  }
   await resumeScript(host);
   state.script = undefined;
   state.vars.VAR_MAP_SCENE_INDIGO_PLATEAU_EXTERIOR = 1;
@@ -2166,7 +2171,8 @@ export async function finishHallOfFame(host: ScriptHost): Promise<void> {
 
 /**
  * Fim dos créditos: o jogo volta para a tela de título e o "Continuar" começa em Pallet Town
- * (SetContinueGameWarpToHealLocation(HEAL_LOCATION_PALLET_TOWN), na frente da casa do jogador).
+ * (SetContinueGameWarpToHealLocation(HEAL_LOCATION_PALLET_TOWN), na frente da casa do jogador). No Emerald, no quarto
+ * do jogador, que o script do Hall da Fama já marcou com setrespawn (post_battle_event_funcs.c GameClear).
  */
 export async function finishCredits(host: ScriptHost): Promise<void> {
   const { state } = host;
@@ -2174,7 +2180,7 @@ export async function finishCredits(host: ScriptHost): Promise<void> {
   state.frames = [];
   await resumeScript(host);
   state.script = undefined;
-  const heal = host.world.healLocations.find((entry) => entry.id === "HEAL_LOCATION_PALLET_TOWN");
+  const heal = host.world.healLocations.find((entry) => entry.id === (state.region ? state.respawn : "HEAL_LOCATION_PALLET_TOWN"));
   await mapEntry.enterMap(host, heal?.map ?? "MAP_PALLET_TOWN", heal?.x ?? 6, heal?.y ?? 8, "down");
   await settle(host);
 }
