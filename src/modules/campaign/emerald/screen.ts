@@ -11,7 +11,7 @@ export interface EmeraldView {
   text?: string;
   image?: { png: Buffer; name: string; description: string };
   /** A imagem é um GIF que toca uma vez: quando acaba, a tela troca para esta. */
-  still?: { png: Buffer; text: string; delayMs: number };
+  still?: { png: Buffer; text: string; delayMs: number; /** Quando ela também é um GIF (o que não para). */ name?: string };
   rows: Row[];
 }
 

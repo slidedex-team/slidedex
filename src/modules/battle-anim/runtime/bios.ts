@@ -165,6 +165,20 @@ export function ObjAffineSet(src: any, dest: any, count: number, offset: number)
   }
 }
 
+/** BIOS BgAffineSet (swi 0x0E): a matriz e o canto do BG para girar e escalar em volta de um ponto da tela. */
+export function BgAffineSet(src: any, dest: any, count: number): void {
+  for (let i = 0; i < count; i++) {
+    const s = src instanceof Ptr ? src.a[src.o + i] : i ? src.$arr[src.$i + i] : src;
+    const d = dest instanceof Ptr ? dest.a[dest.o + i] : i ? dest.$arr[dest.$i + i] : dest;
+    const theta = ((s.alpha & 0xffff) >> 8) / 128 * Math.PI;
+    const cos = Math.cos(theta);
+    const sin = Math.sin(theta);
+    [d.pa, d.pb, d.pc, d.pd] = [cos * s.sx, -sin * s.sx, sin * s.sy, cos * s.sy].map((v) => (Math.trunc(v) << 16) >> 16);
+    d.dx = s.texX - (d.pa * s.scrX + d.pb * s.scrY);
+    d.dy = s.texY - (d.pc * s.scrX + d.pd * s.scrY);
+  }
+}
+
 /** Canal de DMA programado com início em HBlank (efeitos de scanline). */
 export interface HBlankDma {
   src: unknown;

@@ -133,5 +133,5 @@ export async function renderEmeraldStarterClip(screen: EmeraldStarterScreen, opt
   }
   frames.push(await composeEmeraldStarterScreen({ ...screen, cursor, chosen: true }, options.sprites));
   const scale = options.scale ?? 3;
-  return { gif: await encodeGif(frames, frames.map((_, i) => (i === frames.length - 1 ? 60 : 1)), scale, 1), png: await encodePng(frames.at(-1)!, scale) };
+  return { gif: await encodeGif(frames, frames.map((_, i) => (i === frames.length - 1 ? 180 : 1)), scale, 1), png: await encodePng(frames.at(-1)!, scale) };
 }

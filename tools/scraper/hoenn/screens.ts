@@ -12,6 +12,7 @@ import { scrapeHoennPc } from "./pc.js";
 import { scrapeHoennPokeblock } from "./pokeblock.js";
 import { scrapeHoennPokenav } from "./pokenav.js";
 import { scrapeHoennRegion } from "./region.js";
+import { scrapeHoennScenes } from "./scenes.js";
 import { scrapeHoennSecretBase } from "./secretBase.js";
 import { scrapeHoennTv } from "./tv.js";
 import { scrapeHoennShop } from "./shop.js";
@@ -39,6 +40,7 @@ export const HOENN_SCREENS: Record<string, () => Promise<void>> = {
   "easy-chat": scrapeHoennEasyChat,
   "match-call": scrapeHoennMatchCall,
   frontier: scrapeHoennFrontierScreens,
+  scenes: scrapeHoennScenes,
 };
 
 export async function scrapeHoennScreens(area?: string): Promise<void> {

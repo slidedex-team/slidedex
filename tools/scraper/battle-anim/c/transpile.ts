@@ -832,6 +832,8 @@ export class Transpiler {
           if (d.storage.extern) {
             continue;
           }
+          // u16 copia[ARRAY_COUNT(tabela)]: o tamanho só se sabe com a tabela já lida
+          if (d.type.k === "array" && d.type.len === undefined && d.type.lenExpr) d.type.len = evalConstExpr(d.type.lenExpr, this.ctx) ?? this.expr(d.type.lenExpr).constant;
           const boxed = this.addressTaken.has(d.name) && (isScalar(d.type) || d.type.k === "ptr");
           const init = d.init ? this.initValue(d.type, d.init) : zeroValue(d.type, this);
           const sym = this.declareLocal(d.name, d.type, boxed);
@@ -1328,6 +1330,7 @@ export class Transpiler {
       return { name, kind: "array", offset: bitOffset / 8, len: type.len ?? 0, elem: this.layoutField("", type.of, 0), elemSize };
     }
     if (type.k === "struct") return { name, kind: "struct", offset: bitOffset / 8, layout: this.layoutDescriptor(type.tag) };
+    if (type.k === "float") return { name, kind: "float", offset: bitOffset / 8 };
     return { name, kind: "ptr", offset: bitOffset / 8, size: 4 };
   }
 
@@ -1348,6 +1351,7 @@ export type LayoutField =
   | { name: string; kind: "bits"; offset: number; size: number; signed: boolean; shift: number; bits: number }
   | { name: string; kind: "array"; offset: number; len: number; elem: LayoutField; elemSize: number }
   | { name: string; kind: "struct"; offset: number; layout: LayoutDescriptor }
+  | { name: string; kind: "float"; offset: number }
   | { name: string; kind: "ptr"; offset: number; size: number };
 
 function containsGoto(s: Stmt | undefined, label: string): boolean {
