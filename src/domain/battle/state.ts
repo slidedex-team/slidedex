@@ -1,5 +1,5 @@
 import type { PokemonInstance } from "../pokemon/types.js";
-import type { BattleEnvironment, BattleOutcome, BattleStat, BattlerId, BattleView, Ghost, Pokeblock, Side } from "./types.js";
+import type { BattleEnvironment, BattleOutcome, BattleStat, BattlerId, BattleView, FieldWeather, Ghost, Pokeblock, Side } from "./types.js";
 import type { SpriteVersionGroup } from "../games.js";
 import type { StatBlock } from "../stats.js";
 import type { PokemonType } from "../types.js";
@@ -135,6 +135,8 @@ export interface FieldState {
   environment: BattleEnvironment;
   /** GetCurrentRegionMapSectionId: onde a batalha acontece (o metLocation igual soma +1 nos ganhos de amizade). */
   location?: string;
+  /** O clima do mapa, até o começo do primeiro turno (TryDoEventsBeforeFirstTurn). */
+  fieldWeather?: FieldWeather;
   /** Só as posições da batalha existem (na simples, "player" e "foe"). */
   volatile: Record<BattlerId, VolatileState>;
   sides: Record<Side, SideConditions>;

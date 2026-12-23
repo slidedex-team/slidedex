@@ -44,11 +44,11 @@ const STATUS_TICK: Record<MajorStatus | "confusion", string> = {
   confusion: "{who} está confuso!",
 };
 
-const WEATHER_TEXT: Record<NonNullable<BattleView["weather"]>, Record<"start" | "continue" | "end", string>> = {
-  rain: { start: "Começou a chover!", continue: "A chuva continua.", end: "A chuva parou." },
-  sun: { start: "A luz do sol ficou forte!", continue: "A luz do sol está forte.", end: "A luz do sol enfraqueceu." },
-  sandstorm: { start: "Uma tempestade de areia se formou!", continue: "A tempestade de areia continua.", end: "A tempestade de areia passou." },
-  hail: { start: "Começou a cair granizo!", continue: "O granizo continua.", end: "O granizo parou." },
+const WEATHER_TEXT: Record<NonNullable<BattleView["weather"]>, Record<"start" | "continue" | "end" | "field", string>> = {
+  rain: { start: "Começou a chover!", continue: "A chuva continua.", end: "A chuva parou.", field: "Está chovendo." },
+  sun: { start: "A luz do sol ficou forte!", continue: "A luz do sol está forte.", end: "A luz do sol enfraqueceu.", field: "A luz do sol está forte." },
+  sandstorm: { start: "Uma tempestade de areia se formou!", continue: "A tempestade de areia continua.", end: "A tempestade de areia passou.", field: "Uma tempestade de areia está castigando o lugar." },
+  hail: { start: "Começou a cair granizo!", continue: "O granizo continua.", end: "O granizo parou.", field: "Está caindo granizo." },
 };
 
 const BALL_SHAKES = ["Ah, não! O Pokémon escapou!", "Ahh! Parecia que tinha capturado!", "Argh! Foi por pouco!", "Droga! Quase consegui!"];

@@ -18,6 +18,16 @@ export type BattleStat = "attack" | "defense" | "speed" | "spAttack" | "spDefens
 
 export type BattleEnvironment = "grass" | "long-grass" | "sand" | "underwater" | "water" | "pond" | "mountain" | "cave" | "building" | "plain";
 
+/** Os climas do mapa que passam para a batalha (ABILITYEFFECT_SWITCH_IN_WEATHER). */
+export type FieldWeather = "rain" | "sandstorm" | "sun";
+
+/** De onde a batalha começou: o terreno (os efeitos), o fundo da cena e o clima do mapa. */
+export interface BattleField {
+  environment: BattleEnvironment;
+  background: string;
+  weather?: FieldWeather;
+}
+
 export type BattleAction =
   | { type: "move"; moveIndex: number }
   | { type: "switch"; partyIndex: number }
@@ -69,6 +79,8 @@ export interface WildBattleInput {
   roamer?: boolean;
   /** BATTLE_TYPE_FIRST_BATTLE (Emerald): a batalha em que o jogador salva o Prof. Birch */
   firstBattle?: boolean;
+  /** GetCurrentWeather: o clima do mapa (chuva, tempestade de areia ou seca), que vale a batalha inteira. */
+  weather?: FieldWeather;
   /** Aparição do servidor (SlideDex): o id; o HP e o status com que ele sai da batalha voltam para ela. */
   sighting?: string;
   /** Raid do servidor (SlideDex): o chefe com várias barras de HP, que não pode ser capturado. */
@@ -147,7 +159,8 @@ export type BattleEventOf<B extends string> =
   | { type: "confusion-ended"; side: B; quiet?: true }
   | { type: "flinch"; side: B }
   | { type: "stat-change"; side: B; stat: BattleStat; stages: number; capped: boolean; quiet?: true }
-  | { type: "weather"; weather: BattleView["weather"]; state: "start" | "continue" | "end"; quiet?: true }
+  /** field: o clima do mapa já estava lá quando a batalha começou (BattleScript_OverworldWeatherStarts). */
+  | { type: "weather"; weather: BattleView["weather"]; state: "start" | "continue" | "end" | "field"; quiet?: true }
   /** `target`, `move`, `status` e `stat`: o que a frase do jogo cita além de quem tem a habilidade ou o item */
   | { type: "ability"; side: B; ability: string; message?: string; target?: B; move?: string; status?: MajorStatus | "confusion" | "love"; stat?: BattleStat }
   | { type: "held-item"; side: B; item: string; message?: string; status?: MajorStatus | "confusion" | "love"; stat?: BattleStat }
