@@ -209,7 +209,10 @@ const PHASES: Phase[] = [
   }],
   ["a Seafloor Cavern e o Kyogre", async (p) => {
     await travel(p, "MAP_ROUTE128");
-    await travel(p, "MAP_SEAFLOOR_CAVERN_ENTRANCE");
+    await goKey(p, (key) => key === "dive", "o mergulho na Route 128");
+    await through(p, "MAP_UNDERWATER_SEAFLOOR_CAVERN");
+    await goKey(p, (key) => key === "dive", "a volta à superfície na caverna");
+    assert.equal(p.state.map, "MAP_SEAFLOOR_CAVERN_ENTRANCE", "a entrada da caverna");
     await travel(p, "MAP_SEAFLOOR_CAVERN_ROOM1");
     for (const next of ["ROOM2", "ROOM7", "ROOM3", "ROOM8", "ROOM9"]) await through(p, "MAP_SEAFLOOR_CAVERN_" + next);
     await travelTo(p, "MAP_SEAFLOOR_CAVERN_ROOM9", 17, 42, () => Number(p.state.vars.VAR_SEAFLOOR_CAVERN_STATE) >= 1);
@@ -222,7 +225,7 @@ const PHASES: Phase[] = [
     await talkTo(p, "SootopolisCity_EventScript_Steven");
     assert.equal(p.state.map, "MAP_CAVE_OF_ORIGIN_ENTRANCE", "o Steven levou até a caverna");
     await travel(p, "MAP_CAVE_OF_ORIGIN_B1F");
-    await talkTo(p, "CaveOfOrigin_B1F_EventScript_Wallace", { choice: 2 });
+    await talkTo(p, "CaveOfOrigin_B1F_EventScript_Wallace", { choice: /Sky Pillar/i });
     assert.ok(has(p, "FLAG_WALLACE_GOES_TO_SKY_PILLAR"), "o Wallace foi para a Sky Pillar");
   }],
   ["a Sky Pillar e o Rayquaza", async (p) => {

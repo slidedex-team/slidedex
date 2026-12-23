@@ -543,6 +543,7 @@ export async function pushBoulders(p: Player, wanted?: (key: string) => boolean,
   for (const moving of [...Object.keys(stones), "*"]) {
     const queue: Spot[] = [{ x: p.state.player.x, y: p.state.player.y, stones, via: [] }];
     const seen = new Set([keyOf(queue[0]!)]);
+    const areas = new Set<string>();
     while (queue.length && seen.size < limit && !plan) {
       const spot = queue.shift()!;
       const objects = { ...p.state.session.objects };
@@ -550,6 +551,10 @@ export async function pushBoulders(p: Player, wanted?: (key: string) => boolean,
       const state = { ...p.state, player: { ...p.state.player, x: spot.x, y: spot.y }, session: { ...p.state.session, objects } };
       const view = { world: p.world, state, rivalName: p.rivalName, abilities: p.abilities };
       const routes = reachable(view);
+      // parado em outro bloco do mesmo pedaço, com as pedras iguais, dá na mesma
+      const area = routes.map((route) => route.destination.key).sort().join(" ") + keyOf(spot).slice(keyOf(spot).indexOf("|"));
+      if (areas.has(area)) continue;
+      areas.add(area);
       if (wanted && routes.some((route) => wanted(route.destination.key))) {
         plan = spot.via;
         break;
@@ -708,7 +713,12 @@ export async function spinTo(p: Player, key: string, limit = 20000): Promise<voi
 export async function through(p: Player, next: string): Promise<void> {
   const door = (key: string) => key.startsWith("w:" + next + "#");
   const open = () => reachable(p).some((route) => usable(route) && door(route.destination.key));
-  if (!open()) await clearObstacles(p);
-  if (!open()) assert.ok(await pushBoulders(p, door), "sem passagem de " + p.state.map + " para " + next);
+  for (let round = 0; round < 6 && !open(); round++) {
+    if (await clearObstacles(p)) continue;
+    if ((await pushBoulders(p, door)) || (!sceneObjects(p.world, p.state).some((object) => isSmashRock(object.gfx)) && (await pushBoulders(p, door, 200000)))) break;
+    // atrás das pedras do Strength pode haver uma do Rock Smash: abre caminho até ela, quebra e procura de novo
+    const rocks = new Set(sceneObjects(p.world, p.state).filter((object) => isSmashRock(object.gfx)).map((object) => "o:" + object.id));
+    assert.ok(await pushBoulders(p, (key) => rocks.has(key)), "sem passagem de " + p.state.map + " para " + next);
+  }
   await goKey(p, door, next);
 }
