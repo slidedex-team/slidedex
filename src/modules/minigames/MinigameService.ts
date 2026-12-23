@@ -11,13 +11,19 @@ import { pokemonName } from "../pokemon/presentPokemon.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { renderPokemonJump, VINE_HIGHEST, VINE_LOWEST, type JumpScreen } from "../minigame-render/pokemonJump.js";
 import { renderBerryCrush, type CrushScreen } from "../minigame-render/berryCrush.js";
+import { renderBerryBlender, type BlenderScreen } from "../minigame-render/berryBlender.js";
 import { dodrioX, EAT_FALL_DIST, renderDodrio, type DodrioScreen } from "../minigame-render/dodrio.js";
 import * as crush from "./berryCrush.js";
 import * as jump from "./pokemonJump.js";
 import * as dodrio from "./dodrio.js";
+import * as blender from "./berryBlender.js";
 import { LIMITS, TITLES } from "./info.js";
 import { addBagItem, canAddBagItem } from "../items/bagSpace.js";
 import { clip } from "../../shared/text.js";
+import { regionOf } from "../../db/saves.js";
+import type { Rng } from "../../domain/pokemon/types.js";
+import { addPokeblock, FLAVOR_NAMES, freePokeblockSlot, madePokeblock } from "../campaign/emerald/pokeblockData.js";
+import { berries } from "../campaign/emerald/berryData.js";
 
 export { LIMITS, TITLES };
 
@@ -31,13 +37,17 @@ export const EDIT_MS = 1200;
 
 /** A cabeça pronta de cada Dodrio. */
 const HEADS = ["◀️ esquerda", "⏺️ meio", "▶️ direita"];
-const ICONS: Record<MinigameKind, string> = { "berry-crush": "🫐", "pokemon-jump": "🌿", dodrio: "🐦" };
+const ICONS: Record<MinigameKind, string> = { "berry-crush": "🫐", "pokemon-jump": "🌿", dodrio: "🐦", "berry-blender": "🌀" };
+/** Os que gastam uma Berry de cada um quando a partida começa. */
+const USES_BERRY: ReadonlySet<MinigameKind> = new Set(["berry-crush", "berry-blender"]);
+/** No Berry Blender só entre pessoas, a barra não anda sem ninguém apertar: a sala fecha depois destas voltas. */
+const BLENDER_IDLE_TURNS = 20;
 
 export interface RoomPlayer {
   userId: string;
   name: string;
   ready: boolean;
-  /** Berry Crush: a Berry escolhida. */
+  /** Berry Crush e Berry Blender: a Berry escolhida. */
   berry?: string;
   /** Pokémon Jump e Dodrio: o Pokémon que entra. */
   pokemonId?: number;
@@ -60,6 +70,10 @@ export interface MinigameRoom {
   crush?: crush.CrushGame;
   jump?: jump.JumpGame;
   dodrio?: dodrio.DodrioGame;
+  /** Berry Blender: a partida; depois do resultado ela fica até a próxima mistura. */
+  blender?: blender.BlenderGame;
+  /** Berry Blender do saguão do Contest Hall: os NPCs da mesa. */
+  npcs?: blender.BlenderNpc[];
   /** A tela mudou desde a última edição. */
   dirty: boolean;
   /** Mudou de fase (a janela do pulo abriu, por exemplo): edita na hora. */
@@ -84,7 +98,7 @@ export function getRoom(id: string): MinigameRoom | undefined {
 /** Quanto tempo uma sala guardada vale no banco (a espera fecha em 10 minutos e uma partida dura poucos minutos). */
 const STORED_ROOM_MS = 30 * 60_000;
 
-type StoredRoom = Pick<MinigameRoom, "id" | "kind" | "guildId" | "channelId" | "messageId" | "players" | "status" | "createdAt">;
+type StoredRoom = Pick<MinigameRoom, "id" | "kind" | "guildId" | "channelId" | "messageId" | "players" | "status" | "createdAt" | "npcs">;
 
 export function persistRoom(container: Container, room: MinigameRoom, now = Date.now()): void {
   void storeRoom(container, room, now).catch((error: unknown) => container.logger?.warn("Não consegui guardar a sala do minijogo", error));
@@ -94,8 +108,8 @@ async function storeRoom(container: Container, room: MinigameRoom, now: number):
   const store = container.rooms;
   if (!store) return;
   if (room.status === "over" || room.status === "closed") return store.delete("minigame", room.id);
-  const { id, kind, guildId, channelId, messageId, players, status, createdAt } = room;
-  const data: StoredRoom = { id, kind, guildId, channelId, ...(messageId ? { messageId } : {}), players, status, createdAt };
+  const { id, kind, guildId, channelId, messageId, players, status, createdAt, npcs } = room;
+  const data: StoredRoom = { id, kind, guildId, channelId, ...(messageId ? { messageId } : {}), players, status, createdAt, ...(npcs ? { npcs } : {}) };
   await store.save("minigame", room.id, data, now + STORED_ROOM_MS);
 }
 
@@ -110,7 +124,7 @@ export async function restoreRooms(container: Container, now = Date.now()): Prom
     if (rooms.has(data.id) || data.players.some((player) => activeRoomOf(player.userId))) continue;
     const room: MinigameRoom = { ...data, players: data.players.map((player) => ({ ...player })), dirty: true, urgent: true, lastEdit: 0 };
     if (room.status === "countdown" || room.status === "playing") {
-      const berries = room.kind === "berry-crush" ? room.players.flatMap((player) => (player.berry ? [{ userId: player.userId, berry: player.berry }] : [])) : [];
+      const berries = USES_BERRY.has(room.kind) ? room.players.flatMap((player) => (player.berry ? [{ userId: player.userId, berry: player.berry }] : [])) : [];
       for (const player of room.players) {
         player.ready = false;
         delete player.berry;
@@ -122,7 +136,7 @@ export async function restoreRooms(container: Container, now = Date.now()): Prom
         await storeRoom(container, room, now);
         for (const { userId, berry } of berries) await container.bag.add(userId, berry, 1);
       });
-      room.notice = "⚠️ O bot reiniciou no meio da partida" + (room.kind === "berry-crush" ? " e as Berries voltaram para a mochila" : "") + ". Entrem de novo para recomeçar.";
+      room.notice = "⚠️ O bot reiniciou no meio da partida" + (USES_BERRY.has(room.kind) ? " e as Berries voltaram para a mochila" : "") + ". Entrem de novo para recomeçar.";
     }
     rooms.set(room.id, room);
     persistRoom(container, room, now);
@@ -143,26 +157,38 @@ function row(...components: MessageActionRowComponentBuilder[]): ActionRowBuilde
   return new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(...components);
 }
 
+export interface RoomInput {
+  kind: MinigameKind;
+  guildId: string;
+  channelId: string;
+  /** berry: quem já escolheu a Berry antes da sala abrir (o Berry Blender com os NPCs). */
+  players: { userId: string; name: string; berry?: string }[];
+  npcs?: blender.BlenderNpc[];
+}
+
 /** O líder chamou os outros treinadores: a sala abre no canal e cada um entra escolhendo a Berry ou o Pokémon. */
 export async function createRoom(
   container: Container,
-  input: { kind: MinigameKind; guildId: string; channelId: string; players: { userId: string; name: string }[] },
+  input: RoomInput,
   now = Date.now(),
 ): Promise<{ error: string } | { room: MinigameRoom }> {
   const prefix = container.config.discord.prefix;
   const { min, max } = LIMITS[input.kind];
   if (new Set(input.players.map((player) => player.userId)).size !== input.players.length) return { error: "Escolha treinadores diferentes." };
-  if (input.players.length < min || input.players.length > max) return { error: TITLES[input.kind] + " é de " + min + " a " + max + " treinadores, contando com você." };
+  const seats = input.players.length + (input.npcs?.length ?? 0);
+  if (seats < min || seats > max) return { error: TITLES[input.kind] + " é de " + min + " a " + max + " treinadores, contando com você." };
   for (const player of input.players) {
     if (!(await container.trainers.find(player.userId))) return { error: mention(player.userId) + " ainda não tem cadastro (`" + prefix + "cadastro`)." };
     if (activeRoomOf(player.userId)) return { error: mention(player.userId) + " já está em outra sala de minijogo." };
+    if (input.kind === "berry-blender" && regionOf(player.userId) !== "hoenn") return { error: mention(player.userId) + " não está em Hoenn: o Berry Blender fica em Lilycove." };
   }
   const room: MinigameRoom = {
     id: randomBytes(5).toString("hex"),
     kind: input.kind,
     guildId: input.guildId,
     channelId: input.channelId,
-    players: input.players.map((player) => ({ ...player, ready: false })),
+    players: input.players.map((player) => ({ ...player, ready: player.berry !== undefined })),
+    ...(input.npcs ? { npcs: input.npcs } : {}),
     status: "lobby",
     createdAt: now,
     dirty: false,
@@ -198,6 +224,18 @@ export function playerIndex(room: MinigameRoom, userId: string): number {
 // ---------------------------------------------------------------------------
 // Entrar: a Berry do Berry Crush, o Pokémon do Pokémon Jump, o Dodrio
 
+const flavorLine = (flavors: readonly number[]): string => FLAVOR_NAMES.flatMap((name, flavor) => (flavors[flavor] ? [name + " " + flavors[flavor]] : [])).join(" · ") || "Sem sabor";
+
+/** Por que o jogador não pode usar o Berry Blender (berry_blender.inc e CB2_CheckPlayAgainLocal). */
+async function blenderBlocker(container: Container, userId: string): Promise<string | undefined> {
+  const bag = await container.bag.get(userId);
+  if (!bag["pokeblock-case"]) return "Você não tem um Pokéblock Case. Não dá para usar o Berry Blender.";
+  const state = (await container.campaigns.get(userId))?.state;
+  if (!state || freePokeblockSlot(state) < 0) return "O seu Pokéblock Case está cheio. Não dá para usar o Berry Blender.";
+  if (!berries().some(({ item }) => bag[item])) return "Você não tem Berries. Não dá para usar o Berry Blender.";
+  return undefined;
+}
+
 /** O que cada um pode levar: as Berries da mochila, os Pokémon pequenos da equipe ou o Dodrio. */
 export async function joinOptions(container: Container, room: MinigameRoom, userId: string): Promise<{ label: string; value: string; emoji?: string; description?: string }[]> {
   if (room.kind === "berry-crush") {
@@ -206,6 +244,10 @@ export async function joinOptions(container: Container, room: MinigameRoom, user
       .filter(([item, quantity]) => quantity > 0 && crush.BERRY_CRUSH_DATA[item])
       .slice(0, 25)
       .map(([item, quantity]) => ({ label: ((container.gameData.item(item)?.displayName ?? item) + " ×" + quantity).slice(0, 100), value: item, emoji: container.emojis.item(item), description: "Dificuldade " + crush.BERRY_CRUSH_DATA[item]!.difficulty + " · rende " + crush.BERRY_CRUSH_DATA[item]!.powder + " de pó" }));
+  }
+  if (room.kind === "berry-blender") {
+    const bag = await container.bag.get(userId);
+    return berries().flatMap(({ item, flavors }) => (bag[item] ? [{ label: ((container.gameData.item(item)?.displayName ?? item) + " ×" + bag[item]).slice(0, 100), value: item, emoji: container.emojis.item(item), description: flavorLine(flavors) }] : []));
   }
   const party = await container.game.party(userId);
   return party
@@ -223,8 +265,10 @@ export async function choose(container: Container, room: MinigameRoom, userId: s
   const player = room.players[playerIndex(room, userId)];
   if (!player || room.status !== "lobby") return "A sala já começou.";
   const options = await joinOptions(container, room, userId);
-  if (!options.some((option) => option.value === value)) return room.kind === "berry-crush" ? "Você não tem essa Berry." : "Esse Pokémon não pode entrar.";
-  if (room.kind === "berry-crush") player.berry = value;
+  if (!options.some((option) => option.value === value)) return USES_BERRY.has(room.kind) ? "Você não tem essa Berry." : "Esse Pokémon não pode entrar.";
+  const blocked = room.kind === "berry-blender" ? await blenderBlocker(container, userId) : undefined;
+  if (blocked) return blocked;
+  if (USES_BERRY.has(room.kind)) player.berry = value;
   else {
     const owned = (await container.game.party(userId)).find((mon) => String(mon.id) === value);
     if (!owned) return "Esse Pokémon não está na equipe.";
@@ -245,8 +289,15 @@ export async function choose(container: Container, room: MinigameRoom, userId: s
 export function leave(room: MinigameRoom, userId: string): void {
   const player = room.players[playerIndex(room, userId)];
   if (!player) return;
+  if (room.results) return closeRoom(room, "O Berry Blender parou.");
   // "A member dropped out. The game will be canceled."
   closeRoom(room, (room.status === "lobby" ? "**" + player.name + "** saiu da sala." : "**" + player.name + "** saiu do jogo.") + " O jogo foi cancelado.");
+}
+
+/** A sala do Berry Blender fechou no meio da mistura: as Berries voltam (no jogo elas só saem depois do resultado). */
+export async function refundBerries(container: Container, room: MinigameRoom): Promise<void> {
+  if (!room.blender || room.results) return;
+  for (const { userId, berry } of room.players) if (berry) await container.bag.add(userId, berry, 1);
 }
 
 /** Todos prontos: o Berry Crush tira a Berry de cada um da mochila e começa a contagem. */
@@ -255,7 +306,9 @@ export async function startIfReady(container: Container, room: MinigameRoom, now
   // a sala sai da espera antes de qualquer gravação: outro clique no mesmo instante não tira as Berries de novo
   room.status = "countdown";
   room.startsAt = now + COUNTDOWN_MS;
-  if (room.kind === "berry-crush") {
+  delete room.results;
+  delete room.blender;
+  if (USES_BERRY.has(room.kind)) {
     const berries = room.players.map((player) => ({ player, berry: player.berry! }));
     const giveBack = async (taken: typeof berries) => {
       for (const { player, berry } of taken) await container.bag.add(player.userId, berry, 1);
@@ -292,7 +345,7 @@ export async function startIfReady(container: Container, room: MinigameRoom, now
       return;
     }
     // ResetGame (berry_crush.c:2428): cada partida soma 1 em GAME_STAT_BERRY_CRUSH_POINTS (o BERRY CRUSH do cartão)
-    await incrementGameStat(container, room.players.map((player) => player.userId), "SLIDEDEX_STAT_BERRY_CRUSH");
+    if (room.kind === "berry-crush") await incrementGameStat(container, room.players.map((player) => player.userId), "SLIDEDEX_STAT_BERRY_CRUSH");
   }
   room.notice = undefined;
   room.dirty = true;
@@ -313,6 +366,7 @@ export function tickRoom(room: MinigameRoom, now: number, random: () => number =
     room.status = "playing";
     if (room.kind === "berry-crush") room.crush = crush.newCrushGame(room.players.map((player) => ({ userId: player.userId, name: player.name, berry: player.berry! })), now);
     else if (room.kind === "pokemon-jump") room.jump = jump.newJumpGame(room.players.map((player) => ({ userId: player.userId, name: player.name, species: player.species ?? 0, jumpType: player.jumpType ?? "normal" })), now, random);
+    else if (room.kind === "berry-blender") room.blender = newBlend(room, now);
     else room.dodrio = dodrio.newDodrioGame(room.players.map((player) => ({ userId: player.userId, name: player.name })), random);
     room.lastTick = now;
     room.dirty = true;
@@ -342,8 +396,27 @@ export function tickRoom(room: MinigameRoom, now: number, random: () => number =
       room.urgent = true;
     }
     if (room.dodrio.over) return finishPlaying(room);
+  } else if (room.blender) {
+    const { phase } = room.blender;
+    blender.tickBlender(room.blender, now, rngOf(random));
+    if (blenderOver(room.blender)) return finishPlaying(room);
+    if (room.blender.phase !== phase) {
+      room.dirty = true;
+      room.urgent = true;
+    }
+    if (!room.npcs && room.blender.idle >= BLENDER_IDLE_TURNS) closeRoom(room, "Ninguém apertou mais o botão e o Berry Blender parou. As Berries voltaram para a mochila.");
   }
   return false;
+}
+
+const blenderOver = (game: blender.BlenderGame): boolean => game.phase === "over";
+const rngOf = (random: () => number): Rng => ({ next32: () => Math.floor(random() * 0x1_0000_0000) });
+
+/** SetPlayerBerryData e SetOpponentsBerryData. */
+function newBlend(room: MinigameRoom, now: number): blender.BlenderGame {
+  const npcs = room.npcs ?? [];
+  const theirs = blender.opponentBerries(room.players[0]!.berry!, npcs);
+  return blender.newBlenderGame([...room.players.map(({ userId, name, berry }) => ({ userId, name, berry: berry! })), ...npcs.map((npc, index) => ({ npc, name: blender.BLENDER_NPC_NAMES[npc], berry: theirs[index]! }))], now);
 }
 
 function finishPlaying(room: MinigameRoom): boolean {
@@ -367,6 +440,9 @@ export function press(room: MinigameRoom, userId: string, verb: string, args: st
   } else if (verb === "head" && room.dodrio) {
     const head = Number(args[0]);
     if (head === 0 || head === 1 || head === 2) dodrio.setHead(room.dodrio, index, head);
+    room.dirty = true;
+  } else if (verb === "blend" && room.blender) {
+    blender.pressBlender(room.blender, index, now);
     room.dirty = true;
   }
 }
@@ -402,9 +478,18 @@ export async function applyResults(container: Container, room: MinigameRoom, ran
       return grantResults(container, room, random);
     }),
   );
-  const game = room.crush ? "Berry Crush" : room.jump ? "Pokémon Jump" : "Dodrio Berry Picking";
-  container.activity?.({ kind: "minigame", game, userIds, summary: lines });
+  container.activity?.({ kind: "minigame", game: TITLES[room.kind], userIds, summary: lines });
   room.results = lines;
+  if (room.blender) {
+    // sText_WouldLikeToBlendAnotherBerry: a mesma sala espera a próxima Berry de cada um
+    room.status = "lobby";
+    room.createdAt = Date.now();
+    for (const player of room.players) {
+      player.ready = false;
+      delete player.berry;
+    }
+    persistRoom(container, room);
+  }
   room.dirty = true;
   room.urgent = true;
 }
@@ -468,6 +553,22 @@ async function grantResults(container: Container, room: MinigameRoom, random: ()
     if (prize) lines.push("🎁 " + prize.winners.map((index) => game.players[index]!.name).join(", ") + " ganhou 1 " + container.emojis.item(prize.item) + " **" + (container.gameData.item(prize.item)?.displayName ?? prize.item) + "**.");
     if (full.length) lines.push("🎒 " + full.join(", ") + ": não dá para carregar mais!");
     else lines.push("-# Quem fizer mais pontos, com 3000 ou mais, ganha uma Berry.");
+  } else if (room.blender) {
+    const game = room.blender;
+    const items = game.players.map((player) => player.berry);
+    const stat = "SLIDEDEX_STAT_POKEBLOCKS" + (room.npcs ? "" : "_WITH_FRIENDS");
+    for (const player of room.players) {
+      const pokeblock = blender.makePokeblock(items, game.maxRpm, rngOf(random));
+      await updateCampaign(container, player.userId, (records, state) => {
+        addPokeblock(state, pokeblock);
+        // IncrementDailyBerryBlender, TryUpdateBerryBlenderRecord e IncrementGameStat
+        state.vars.VAR_DAILY_BLENDER = (Number(state.vars.VAR_DAILY_BLENDER ?? 0) || 0) + 1;
+        state.vars[stat] = Math.min(0xffffff, (Number(state.vars[stat] ?? 0) || 0) + 1);
+        const best = (records.berryBlender ??= [0, 0, 0]);
+        best[game.players.length - 2] = Math.max(best[game.players.length - 2]!, game.maxRpm);
+      });
+      lines.push("🍬 " + (room.players.length > 1 ? "**" + player.name + "**: " : "") + madePokeblock(pokeblock));
+    }
   }
   return lines;
 }
@@ -536,7 +637,37 @@ export function sceneOf(room: MinigameRoom, now = Date.now()): JumpScreen | unde
   };
 }
 
-/** A mensagem da sala com a imagem do jogo (Pokémon Jump, Berry Crush e Dodrio Berry Picking). */
+const berryLabel = (item: string): string => item.split("-").map((word) => word[0]!.toUpperCase() + word.slice(1)).join(" ");
+
+/** As telas do GBA do Berry Blender: a contagem, a mesa girando e, no fim, as janelas RANKING e RESULTADO DA MISTURA. */
+export function blenderScenesOf(room: MinigameRoom, now = Date.now()): BlenderScreen[] {
+  if (room.kind !== "berry-blender") return [];
+  if (room.status === "countdown") {
+    const names = [...room.players.map((player) => player.name), ...(room.npcs ?? []).map((npc) => blender.BLENDER_NPC_NAMES[npc])];
+    const left = Math.ceil(((room.startsAt ?? now) - now) / 1000);
+    return [{ seats: names.map((name, index) => ({ name, own: Boolean(room.npcs) && !index })), arrow: blender.startPos(names.length), rpm: 0, progress: 0, countdown: Math.max(0, Math.min(3, left)) }];
+  }
+  const game = room.blender;
+  if (!game) return [];
+  const over = game.phase === "over";
+  const base: BlenderScreen = {
+    seats: game.players.map((player, index) => {
+      const score = game.phase === "spin" ? game.shown[index] : undefined;
+      return { name: player.name, own: Boolean(room.npcs) && !index, pressed: Boolean(game.pressed[index]), ...(score ? { score } : {}) };
+    }),
+    arrow: over ? game.arrow : blender.shownArrow(game),
+    rpm: over ? 0 : blender.rpmOf(game.speed),
+    progress: game.bar,
+  };
+  if (!over) return [base];
+  const ranked = blender.blenderPlaces(game).map((index) => game.players[index]!);
+  return [
+    { ...base, ranking: ranked.map(({ name, best, good, miss }) => ({ name, best, good, miss })) },
+    { ...base, results: { rows: ranked.map(({ name, berry }) => ({ name, berry: berryLabel(berry) })), maxRpm: game.maxRpm, frames: game.frames } },
+  ];
+}
+
+/** A mensagem da sala com a imagem do jogo (Pokémon Jump, Berry Crush, Dodrio Berry Picking e Berry Blender). */
 export async function roomMessage(container: Container, room: MinigameRoom, now = Date.now()): Promise<V2Payload> {
   const jumpScene = sceneOf(room, now);
   if (jumpScene) return roomCard(container, room, now, attachment(await renderPokemonJump(jumpScene), "pokemon-jump.png"));
@@ -544,16 +675,24 @@ export async function roomMessage(container: Container, room: MinigameRoom, now 
   if (crushScene) return roomCard(container, room, now, attachment(await renderBerryCrush(crushScene), "berry-crush.png"));
   const dodrioScene = dodrioSceneOf(room);
   if (dodrioScene) return roomCard(container, room, now, attachment(await renderDodrio(dodrioScene), "dodrio.png"));
-  return roomCard(container, room, now);
+  const [blend, ...more] = await Promise.all(blenderScenesOf(room, now).map(async (screen, index) => attachment(await renderBerryBlender(screen), "berry-blender-" + index + ".png")));
+  return roomCard(container, room, now, blend, more);
 }
 
-export function roomCard(container: Container, room: MinigameRoom, now = Date.now(), scene?: ReturnType<typeof attachment>): V2Payload {
+export function roomCard(container: Container, room: MinigameRoom, now = Date.now(), scene?: ReturnType<typeof attachment>, more: ReturnType<typeof attachment>[] = []): V2Payload {
   const card = new ContainerBuilder().setAccentColor(room.status === "closed" ? COLORS.neutral : COLORS.brand).addTextDisplayComponents(text("### " + ICONS[room.kind] + " " + TITLES[room.kind]));
+  const shots = scene ? [scene, ...more] : [];
+  const files = shots.map((shot) => shot.file);
+  if (room.kind === "berry-blender" && shots.length && room.status !== "playing") card.addMediaGalleryComponents(gallery(...shots.map((shot) => ({ url: shot.url, description: "Berry Blender" }))));
   if (room.status === "closed") {
-    card.addTextDisplayComponents(text(room.notice ?? "A sala fechou."));
-    return v2(card);
+    card.addTextDisplayComponents(text(...(room.results ?? []), room.notice ?? "A sala fechou."));
+    return v2(card, files);
   }
-  if (room.status === "lobby") return lobbyCard(container, room, card);
+  if (room.status === "lobby") return lobbyCard(container, room, card, files);
+  if (room.status === "countdown" && shots.length) {
+    card.addTextDisplayComponents(text(playerLine(container, room)));
+    return v2(card, files);
+  }
   if (room.status === "countdown") {
     const left = Math.max(1, Math.ceil(((room.startsAt ?? now) - now) / 1000));
     card.addTextDisplayComponents(text(playerLine(container, room), "", "## " + ["", "1…", "2…", "3…"][Math.min(3, left)]));
@@ -562,6 +701,7 @@ export function roomCard(container: Container, room: MinigameRoom, now = Date.no
   if (room.crush) crushCard(container, room, room.crush, card, now, scene);
   else if (room.jump) jumpCard(container, room, room.jump, card, scene);
   else if (room.dodrio) dodrioCard(room, room.dodrio, card, scene);
+  else if (room.blender) blenderCard(container, room, room.blender, card, scene);
   if (room.status === "over") {
     card.addSeparatorComponents(separator()).addTextDisplayComponents(text("**Resultado**", ...(room.results ?? ["Gravando os resultados…"])));
   }
@@ -569,31 +709,35 @@ export function roomCard(container: Container, room: MinigameRoom, now = Date.no
 }
 
 function playerLine(container: Container, room: MinigameRoom): string {
-  return room.players.map((player) => (room.kind === "berry-crush" ? container.emojis.item(player.berry ?? "") : container.emojis.pokemon(player.species ?? 0)) + " " + player.name).join(" · ");
+  return room.players.map((player) => (USES_BERRY.has(room.kind) ? container.emojis.item(player.berry ?? "") : container.emojis.pokemon(player.species ?? 0)) + " " + player.name).join(" · ");
 }
 
 const RULES: Record<MinigameKind, string> = {
   "berry-crush": "Cada um escolhe uma Berry da mochila para esmagar (ela é gasta). Quando começar, todos apertam **Esmagar!** o mais rápido que der: apertar junto com os outros dá bônus e deixa o pó mais macio. Todos ganham Berry Powder para trocar com o homem de Cerulean.",
   "pokemon-jump": "Cada um leva um Pokémon pequeno que sabe pular. Quando a mensagem disser **PULE AGORA!**, aperte **Pular!**: cedo demais ou tarde demais, o Pokémon tropeça e o jogo acaba. Pular junto dá bônus. Com 5000 pontos todos ganham Berries.",
   dodrio: "Cada um leva um Dodrio, que alcança 3 colunas com as 3 cabeças. Escolha a cabeça que fica pronta (**Esquerda**, **Meio** ou **Direita**) e pegue as Berries que chegam embaixo: 🔵 10, 🟢 30 e 🟡 50 pontos. Cada Berry que cai no chão pinta um quadrado e tira 50 pontos; com 10 quadrados o jogo acaba.",
+  "berry-blender": "Cada um põe uma Berry no Berry Blender (ela é gasta). Quando a seta chegar à sua marca, a mensagem avisa: aperte **Apertar!** o mais rápido que der. Quanto mais gente acerta, mais rápido ele gira e melhor fica o Pokéblock de todos.",
 };
 
-function lobbyCard(container: Container, room: MinigameRoom, card: ContainerBuilder): V2Payload {
+function lobbyCard(container: Container, room: MinigameRoom, card: ContainerBuilder, files: ReturnType<typeof attachment>["file"][]): V2Payload {
   const what = (player: RoomPlayer) =>
-    room.kind === "berry-crush"
+    USES_BERRY.has(room.kind)
       ? container.emojis.item(player.berry ?? "") + " " + (container.gameData.item(player.berry ?? "")?.displayName ?? "")
       : container.emojis.pokemon(player.species ?? 0);
   card.addTextDisplayComponents(
     text(
-      mention(room.players[0]!.userId) + " chamou " + room.players.slice(1).map((player) => mention(player.userId)).join(", ") + " para jogar!",
-      "",
+      ...(room.results ? [...room.results, "", "**Quer misturar outra Berry?**"] : [mention(room.players[0]!.userId) + " chamou " + room.players.slice(1).map((player) => mention(player.userId)).join(", ") + " para jogar!", ""]),
       ...room.players.map((player) => (player.ready ? "✅ " + mention(player.userId) + " " + what(player) : "⏳ " + mention(player.userId) + " · escolhendo...")),
     ),
   );
   if (room.notice) card.addTextDisplayComponents(text("⚠️ " + room.notice));
+  if (room.results) {
+    card.addActionRowComponents(row(button(room.id, "Misturar outra", ["join"], ButtonStyle.Success, "🌀"), button(room.id, "Parar", ["leave"])));
+    return v2(card, files);
+  }
   card.addSeparatorComponents(separator()).addTextDisplayComponents(text("-# " + RULES[room.kind], "-# Todos clicam em **Entrar**; quando todos estiverem prontos o jogo começa. A sala some em 10 min."));
   card.addActionRowComponents(row(button(room.id, "Entrar", ["join"], ButtonStyle.Success, "✅"), button(room.id, "Sair", ["leave"], ButtonStyle.Danger, "✖️")));
-  return v2(card);
+  return v2(card, files);
 }
 
 function bar(value: number, max: number, size = 16): string {
@@ -635,6 +779,14 @@ function jumpCard(container: Container, room: MinigameRoom, game: jump.JumpGame,
   if (room.status === "playing") card.addActionRowComponents(row(button(room.id, "Pular!", ["jump"], ButtonStyle.Primary, "⤴️")));
 }
 
+function blenderCard(container: Container, room: MinigameRoom, game: blender.BlenderGame, card: ContainerBuilder, scene?: ReturnType<typeof attachment>): void {
+  const now = game.phase === "now";
+  if (room.status === "playing") card.addTextDisplayComponents(text(now ? "## 🔴 APERTE AGORA!" : "### 🌀 A seta está girando… espere"));
+  if (room.status === "playing" && scene) card.addMediaGalleryComponents(gallery({ url: scene.url, description: "Berry Blender" }));
+  card.addTextDisplayComponents(text("-# " + game.players.map((player, index) => (container.emojis.item(player.berry) + " " + player.name + (game.pressed[index] ? " ✅" : "")).trim()).join(" · ")));
+  if (room.status === "playing") card.addActionRowComponents(row(button(room.id, "Apertar!", ["blend"], now ? ButtonStyle.Success : ButtonStyle.Primary, "🔴")));
+}
+
 function dodrioCard(room: MinigameRoom, game: dodrio.DodrioGame, card: ContainerBuilder, scene?: ReturnType<typeof attachment>): void {
   const columns = dodrio.ACTIVE_COLUMNS[game.players.length] ?? [];
   if (scene) {
@@ -671,16 +823,18 @@ function dodrioCard(room: MinigameRoom, game: dodrio.DodrioGame, card: Container
 
 /** O menu (efêmero) de quem clicou Entrar. */
 export async function joinMenu(container: Container, room: MinigameRoom, userId: string): Promise<V2Payload | string> {
+  const blocked = room.kind === "berry-blender" ? await blenderBlocker(container, userId) : undefined;
+  if (blocked) return blocked;
   const options = await joinOptions(container, room, userId);
   if (!options.length) return room.kind === "berry-crush" ? "Você não tem nenhuma Berry para esmagar." : room.kind === "dodrio" ? "Você precisa de um Dodrio na equipe." : "Nenhum Pokémon da sua equipe pode pular a corda (só os pequenos que sabem pular).";
-  const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(room.kind === "berry-crush" ? "🫐 Qual Berry você vai esmagar? Ela é gasta quando o jogo começar." : "Quem vai entrar?"));
-  card.addActionRowComponents(
+  const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(room.kind === "berry-crush" ? "🫐 Qual Berry você vai esmagar? Ela é gasta quando o jogo começar." : room.kind === "berry-blender" ? "🌀 Escolha uma Berry da mochila para pôr no Berry Blender." : "Quem vai entrar?"));
+  const menu = (start: number) =>
     row(
       new StringSelectMenuBuilder()
-        .setCustomId(customId(PREFIX, room.id, "pick"))
-        .setPlaceholder(room.kind === "berry-crush" ? "Escolha a Berry" : "Escolha o Pokémon")
-        .addOptions(options.map((option) => ({ label: option.label, value: option.value, ...(option.description ? { description: clip(option.description) } : {}), ...(componentEmoji(option.emoji) ? { emoji: componentEmoji(option.emoji)! } : {}) }))),
-    ),
-  );
+        .setCustomId(customId(PREFIX, room.id, "pick", ...(start ? [start] : [])))
+        .setPlaceholder((USES_BERRY.has(room.kind) ? "Escolha a Berry" : "Escolha o Pokémon") + (start ? " (mais)" : ""))
+        .addOptions(options.slice(start, start + 25).map((option) => ({ label: option.label, value: option.value, ...(option.description ? { description: clip(option.description) } : {}), ...(componentEmoji(option.emoji) ? { emoji: componentEmoji(option.emoji)! } : {}) }))),
+    );
+  card.addActionRowComponents(menu(0), ...(options.length > 25 ? [menu(25)] : []));
   return v2(card);
 }

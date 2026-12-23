@@ -1,8 +1,9 @@
 import type { Gender } from "../../domain/personality.js";
 import { loadDefaultBattleAssets } from "../battle-render/scene.js";
-import type { BattleAssets, LoadedFonts } from "../battle-render/assets.js";
+import type { BattleAssets, BattleRenderVersionGroup, LoadedFonts } from "../battle-render/assets.js";
 import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { blit, cloneImage, cropImage, encodePng, type Rgb, type RgbaImage } from "../battle-render/image.js";
+import { hoennManifest } from "../hoenn-render/kit.js";
 
 /** Um Pokémon na tela de troca (o ícone da equipe, nível, gênero, item e golpes). */
 export interface TradeMon {
@@ -24,6 +25,7 @@ export interface TradeSideScreen {
 }
 
 export interface TradeScreen {
+  versionGroup?: BattleRenderVersionGroup;
   sides: [TradeSideScreen, TradeSideScreen];
   /** Texto da linha de baixo ("Escolha um POKéMON.", "Confirmar esta troca?"). */
   message: string;
@@ -35,17 +37,17 @@ export const TRADE_TEXT = { chooseMon: "Escolha um POKéMON.", confirm: "Confirm
 // 18-19 do gTradeMenu_Tilemap) fica abaixo delas e não entra: no Discord quem desiste aperta o botão da mensagem
 export const TRADE_BOTTOM = { y: 136, height: 8 } as const;
 
-const FILES = {
-  base: "assets/trade/base.png",
-  bottom: "assets/trade/bottom.png",
-  partyBox: "assets/trade/party-box.png",
-  movesBox: "assets/trade/moves-box.png",
-  monBox: "assets/trade/mon-box.png",
-  digits: "assets/trade/digits.png",
-  gender: "assets/trade/gender.png",
-  heldItem: "assets/party/firered-leafgreen/held-item.png",
-  heldMail: "assets/party/firered-leafgreen/held-mail.png",
-};
+const filesOf = (dir: string, party: string) => ({
+  base: dir + "base.png",
+  bottom: dir + "bottom.png",
+  partyBox: dir + "party-box.png",
+  movesBox: dir + "moves-box.png",
+  monBox: dir + "mon-box.png",
+  digits: dir + "digits.png",
+  gender: dir + "gender.png",
+  heldItem: party + "held-item.png",
+  heldMail: party + "held-mail.png",
+});
 
 // sTradeMonSpriteCoords, sTradeMonLevelCoords, sTradeMonBoxCoords e as janelas 2-13 de sWindowTemplates (em tiles), por lado
 const COLUMNS = [
@@ -75,10 +77,24 @@ const SPRITE_SHADOW: Rgb = [74, 74, 74];
 
 const SCREEN_WIDTH = 240;
 
+/** O que muda entre os jogos: a arte, a fonte (o Emerald só tem a FONT_NORMAL) e a linha e a sombra dos textos em sprite. */
+interface TradeStyle {
+  files: ReturnType<typeof filesOf>;
+  font: string;
+  nameY: number;
+  shadow: Rgb;
+}
+
+const styleOf = (versionGroup: BattleRenderVersionGroup): TradeStyle =>
+  versionGroup === "emerald"
+    ? { files: filesOf("assets/hoenn/trade/", "assets/party/emerald/"), font: "normal", nameY: 3, shadow: hoennManifest<{ text: { shadow: Rgb } }>("trade").text.shadow }
+    : { files: filesOf("assets/trade/", "assets/party/firered-leafgreen/"), font: "normal-copy-1", nameY: 2, shadow: SPRITE_SHADOW };
+
 interface Ctx {
   assets: BattleAssets;
   fonts: LoadedFonts;
   target: RgbaImage;
+  style: TradeStyle;
 }
 
 function width(ctx: Ctx, font: string, text: string): number {
@@ -102,23 +118,23 @@ async function image(ctx: Ctx, file: string): Promise<RgbaImage> {
 
 /** PrintLevelAndGender: caixinha 6x3, dezena e unidade do nível em tiles e o símbolo de gênero em cima. */
 async function levelAndGender(ctx: Ctx, mon: TradeMon, x: number, y: number, boxX: number, boxY: number): Promise<void> {
-  blit(ctx.target, await image(ctx, FILES.monBox), boxX * 8, boxY * 8);
-  const digits = await image(ctx, FILES.digits);
+  blit(ctx.target, await image(ctx, ctx.style.files.monBox), boxX * 8, boxY * 8);
+  const digits = await image(ctx, ctx.style.files.digits);
   const tens = Math.floor(mon.level / 10);
   if (tens) blit(ctx.target, cropImage(digits, Math.min(tens, 10) * 8, 0, 8, 8), x * 8, y * 8);
   blit(ctx.target, cropImage(digits, (mon.level % 10) * 8, 8, 8, 8), (x + 1) * 8, y * 8);
   // NameHasGenderSymbol: Nidoran sem apelido já tem o símbolo no nome
-  if (mon.gender !== "genderless" && !/[♂♀]/.test(mon.name)) blit(ctx.target, cropImage(await image(ctx, FILES.gender), mon.gender === "male" ? 0 : 8, 0, 8, 8), (x + 1) * 8, (y - 1) * 8);
+  if (mon.gender !== "genderless" && !/[♂♀]/.test(mon.name)) blit(ctx.target, cropImage(await image(ctx, ctx.style.files.gender), mon.gender === "male" ? 0 : 8, 0, 8, 8), (x + 1) * 8, (y - 1) * 8);
 }
 
 async function icon(ctx: Ctx, mon: TradeMon, centerX: number, centerY: number): Promise<void> {
   if (mon.icon) blit(ctx.target, cropImage(await image(ctx, mon.icon), 0, 0, 32, 32), centerX - 16, centerY - 16);
   // CreateHeldItemSpriteForTrade: sprite 8x8 preso ao ícone, deslocado (4, 10)
-  if (mon.heldItem) blit(ctx.target, await image(ctx, mon.heldItem.endsWith("-mail") ? FILES.heldMail : FILES.heldItem), centerX, centerY + 6);
+  if (mon.heldItem) blit(ctx.target, await image(ctx, mon.heldItem.endsWith("-mail") ? ctx.style.files.heldMail : ctx.style.files.heldItem), centerX, centerY + 6);
 }
 
 async function drawParty(ctx: Ctx, side: 0 | 1, party: TradeMon[]): Promise<void> {
-  blit(ctx.target, await image(ctx, FILES.partyBox), side * 120, 0);
+  blit(ctx.target, await image(ctx, ctx.style.files.partyBox), side * 120, 0);
   for (const [index, mon] of party.slice(0, 6).entries()) {
     const column = (index % 2) as 0 | 1;
     const row = ROWS[Math.floor(index / 2) as 0 | 1 | 2];
@@ -134,7 +150,7 @@ async function drawParty(ctx: Ctx, side: 0 | 1, party: TradeMon[]): Promise<void
 
 /** DrawSelectedMonScreen: a caixa dos golpes com o escolhido no centro, nível, gênero, apelido e golpes. */
 async function drawSelected(ctx: Ctx, side: 0 | 1, mon: TradeMon): Promise<void> {
-  blit(ctx.target, await image(ctx, FILES.movesBox), side * 120, 0);
+  blit(ctx.target, await image(ctx, ctx.style.files.movesBox), side * 120, 0);
   const box = SELECTED_BOX[side];
   await levelAndGender(ctx, mon, box + 4, 4, box, 3);
   await icon(ctx, mon, Math.floor((COLUMNS[side][0] + COLUMNS[side][1]) / 2) * 8 + 14, ROWS[0] * 8 - 12);
@@ -142,30 +158,37 @@ async function drawSelected(ctx: Ctx, side: 0 | 1, mon: TradeMon): Promise<void>
   const nameWindow = { x: SELECTED_NAME[side] * 8, y: 5 * 8, width: 14 * 8, height: 16 };
   print(ctx, "small", name, nameWindow.x + Math.floor((80 - width(ctx, "small", name)) / 2), nameWindow.y + 4, { fg: WHITE, shadow: DARK_GRAY }, nameWindow);
   const movesWindow = { x: SELECTED_MOVES[side] * 8, y: 8 * 8, width: 11 * 8, height: 8 * 8 };
-  const face = ctx.fonts.faces["normal-copy-1"]!;
-  mon.moves.slice(0, 4).forEach((move, line) => print(ctx, "normal-copy-1", move.toUpperCase(), movesWindow.x, movesWindow.y + line * face.maxLetterHeight, { fg: WHITE, shadow: DARK_GRAY }, movesWindow));
+  const face = ctx.fonts.faces[ctx.style.font]!;
+  mon.moves.slice(0, 4).forEach((move, line) => {
+    const text = move.toUpperCase();
+    // os nomes em português passam da caixa na FONT_NORMAL do Emerald
+    const font = ctx.style.font === "normal" && width(ctx, "normal", text) > movesWindow.width ? "narrow" : ctx.style.font;
+    print(ctx, font, text, movesWindow.x, movesWindow.y + line * face.maxLetterHeight, { fg: WHITE, shadow: DARK_GRAY }, movesWindow);
+  });
 }
 
 export async function composeTradeScreen(screen: TradeScreen, assets?: BattleAssets): Promise<RgbaImage> {
   const battle = assets ?? (await loadDefaultBattleAssets());
-  const ctx: Ctx = { assets: battle, fonts: await battle.fontSet("firered-leafgreen"), target: cloneImage(await battle.image(FILES.base)) };
-  blit(ctx.target, cropImage(await image(ctx, FILES.bottom), 0, 0, SCREEN_WIDTH, TRADE_BOTTOM.height), 0, TRADE_BOTTOM.y);
+  const versionGroup = screen.versionGroup ?? "firered-leafgreen";
+  const style = styleOf(versionGroup);
+  const ctx: Ctx = { assets: battle, fonts: await battle.fontSet(versionGroup), target: cloneImage(await battle.image(style.files.base)), style };
+  blit(ctx.target, cropImage(await image(ctx, style.files.bottom), 0, 0, SCREEN_WIDTH, TRADE_BOTTOM.height), 0, TRADE_BOTTOM.y);
   for (const side of [0, 1] as const) {
     const view = screen.sides[side];
     const selected = view.selected === undefined ? undefined : view.party[view.selected];
     if (selected) await drawSelected(ctx, side, selected);
     else await drawParty(ctx, side, view.party);
-    // nomes dos treinadores nas abas (FONT_NORMAL_COPY_1, centrados em 56 px)
-    const name = fit(ctx, "normal-copy-1", view.name, 56);
-    print(ctx, "normal-copy-1", name, PLAYER_NAME_X[side] + Math.floor((56 - width(ctx, "normal-copy-1", name)) / 2), 2, { fg: WHITE, shadow: SPRITE_SHADOW });
+    // nomes dos treinadores nas abas (centrados em 56 px)
+    const name = fit(ctx, style.font, view.name, 56);
+    print(ctx, style.font, name, PLAYER_NAME_X[side] + Math.floor((56 - width(ctx, style.font, name)) / 2), style.nameY, { fg: WHITE, shadow: style.shadow });
   }
   // linha de baixo: só o texto da escolha (sprite em x 24, y 150), sem o CANCEL do botão laranja
-  print(ctx, "normal-copy-1", screen.message, 8, 143, { fg: WHITE, shadow: SPRITE_SHADOW });
+  print(ctx, style.font, screen.message, 8, 143, { fg: WHITE, shadow: style.shadow });
   if (ctx.target.width !== SCREEN_WIDTH) throw new Error("Tela de troca com largura errada");
   return ctx.target;
 }
 
-/** PNG da tela de troca do FireRed (240x160, ampliado 3x como a tela de equipe). */
+/** PNG da tela de troca (240x160, ampliado 3x como a tela de equipe). */
 export async function renderTradeScreen(screen: TradeScreen, scale = 3): Promise<Buffer> {
   return encodePng(await composeTradeScreen(screen), scale);
 }

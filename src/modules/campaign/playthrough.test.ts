@@ -6,7 +6,7 @@ import { destinations, mapEntry, reachable, routeTo, runMapLoadScripts, search, 
 import { useFieldAction } from "./field.js";
 import { currentMap, sceneObjects, scriptTrainer, trainerFlag, type ScriptHost } from "./script.js";
 import { cellAt, cellBehavior, cellCollision, cellElevation, isSurfable, loadWorld, type World } from "./world.js";
-import { noEncounters, type Player, player, teachHMs, resolve, goKey, clearObstacles, SWITCH, silphDoorFlags, warpPlan, travel, travelTo, route, talk, reach, talkTo, has, check, harborOf, sail, pushBoulders } from "./playthroughKit.js";
+import { loadCheckpoint, noEncounters, type Player, player, saveCheckpoint, speciesDexes, teachHMs, resolve, goKey, clearObstacles, SWITCH, silphDoorFlags, warpPlan, travel, travelTo, route, talk, reach, talkTo, has, check, harborOf, sail, pushBoulders } from "./playthroughKit.js";
 
 /*
  * A jogada inteira no motor da campanha, sem Discord: do quarto em Pallet ao Hall of Fame e, nas Sevii, até a Sapphire.
@@ -612,13 +612,6 @@ function giftFlags(world: World, label: string): string[] {
 
 const GIFT_OPS = new Set(["giveitem", "giveitem_msg", "givemon", "giveegg"]);
 
-let dexes: Map<string, number> | undefined;
-/** SPECIES_* para o número da Pokédex (data/generated/gen3/species.json), como o speciesDex do serviço. */
-function speciesDexes(): Map<string, number> {
-  dexes ??= new Map((JSON.parse(readFileSync(join(process.cwd(), "data/generated/gen3/species.json"), "utf8")) as { dex: number; name: string }[]).map((species) => ["SPECIES_" + species.name.toUpperCase().replace(/-/g, "_"), species.dex]));
-  return dexes;
-}
-
 /**
  * NPCs de presente que pedem algo antes, ou que não são presente para conferir aqui.
  * - skip: o motivo de não rodar (loja, evento de fora, escolha do começo do jogo);
@@ -778,23 +771,6 @@ function besideTile(tiles: Set<string> | undefined, x: number, y: number, under 
 }
 
 let finalPlayer: Player | undefined;
-
-/** SLIDEDEX_SAVE=pasta guarda o jogador ao fim de cada fase; SLIDEDEX_FROM=n recomeça da fase n com o que foi guardado. */
-function saveCheckpoint(p: Player, phase: number): void {
-  const dir = process.env.SLIDEDEX_SAVE;
-  if (!dir) return;
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, phase + ".json"), JSON.stringify({ state: p.state, bag: [...p.bag], members: p.members, caught: p.caught, opened: [...p.opened] }));
-}
-
-function loadCheckpoint(p: Player, phase: number): void {
-  const saved = JSON.parse(readFileSync(join(process.env.SLIDEDEX_SAVE!, phase + ".json"), "utf8"));
-  p.state = saved.state;
-  for (const [item, count] of saved.bag) p.bag.set(item, count);
-  p.members.push(...saved.members);
-  p.caught = saved.caught;
-  for (const door of saved.opened) p.opened.add(door);
-}
 
 test("jogada completa: de Pallet ao Hall of Fame e às Sevii", { skip: !process.env.SLIDEDEX_SLOW && "lento: rode com SLIDEDEX_SLOW=1", timeout: 1_800_000 }, async () => {
   const p = player(loadWorld());

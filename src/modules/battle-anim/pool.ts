@@ -1,5 +1,6 @@
 import { availableParallelism } from "node:os";
 import { Worker } from "node:worker_threads";
+import { renderEmeraldCreditsBody, type EmeraldCredits } from "../hoenn-render/credits.js";
 import { gifContainer } from "./gif.js";
 import { renderSequenceBody, type SequenceStep } from "./index.js";
 import type { WorkerJob, WorkerReply } from "./worker.js";
@@ -97,6 +98,13 @@ export function warmBattleAnimations(): Promise<void> {
     jobs.push(post(slot, { id: nextId++, kind: "warm" }));
   }
   return Promise.all(jobs).then(() => undefined);
+}
+
+/** Os créditos do Emerald (quase três minutos de animação) como GIF, numa thread. */
+export async function renderCreditsOffThread(credits: EmeraldCredits, scale: number): Promise<Buffer> {
+  const slot = pickSlot();
+  const body = await (slot ? post(slot, { id: nextId++, kind: "credits", credits, scale }) : renderEmeraldCreditsBody(credits, scale));
+  return gifContainer([body], scale, 1);
 }
 
 /** Sequência inteira (um turno) como GIF, com os passos animados em paralelo nas threads. */

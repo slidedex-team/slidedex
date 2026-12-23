@@ -53,6 +53,7 @@ import { battleWeather, bridgeTerrain, doorExit, HOENN_WARP_TILES, hoennBackgrou
 import { diveTarget, emeraldDestinations, emeraldGlide, emeraldStepOnce, emeraldStepScript, emeraldTile, frameScript, RUN_NOW, stepByStep, turnGate } from "./emerald/walk.js";
 import { BERRY_TREE_GFX, berryTreeLabel, seeTrees } from "./emerald/berryTrees.js";
 import { hoennWhiteOut } from "./emerald/moves.js";
+import { loadSecretBases } from "./emerald/secretBase.js";
 import { savedWeather, stepWeather } from "./weather.js";
 import { caveLadder, cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, isOutdoors, isSurfable, liveCell, mapLabel, type EncounterTable, type World, type WorldMap, type WorldObject } from "./world.js";
 import type { FieldAbilities, Rod } from "./state.js";
@@ -140,7 +141,7 @@ export const mapEntry: MapEntry = {
     }
     state.map = mapId;
     restartWildEncounterImmunitySteps(state);
-    if (map.type !== "MAP_TYPE_INDOOR" && !(state.visited ??= []).includes(mapId)) state.visited.push(mapId);
+    if (map.type !== "MAP_TYPE_INDOOR" && map.type !== "MAP_TYPE_SECRET_BASE" && !(state.visited ??= []).includes(mapId)) state.visited.push(mapId);
     roamerOnMapChange(state, connection === true, host.rng ?? cryptoRng);
     resetMapData(state, mapId, map);
     tryRegenerateRenewableHiddenItems(state, mapId, host.rng ?? cryptoRng);
@@ -189,6 +190,7 @@ export async function runMapLoadScripts(host: ScriptHost, map: WorldMap): Promis
   const { world } = host;
   const transition = mapScript(world, map, "MAP_SCRIPT_ON_TRANSITION");
   if (transition) await runSilently(host, transition, mapEntry);
+  if (host.state.region) loadSecretBases(host, map);
   const load = mapScript(world, map, "MAP_SCRIPT_ON_LOAD");
   if (load) await runSilently(host, load, mapEntry);
   // UnionRoom_OnResume: esconde as 8 vagas de jogador do GBA (os jogadores do bot são desenhados à parte)
@@ -1038,6 +1040,16 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
         result.push({ key: "w:" + key, label: "Sair da Union Room", emoji: "🚪", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(floor && world.maps[floor] ? {} : { soon: true }) });
         continue;
       }
+      if (map.type === "MAP_TYPE_SECRET_BASE") {
+        result.push({ key: "w:" + key, label: "Sair da Secret Base", emoji: "🚪", goals, targets: goals.map(({ x, y }) => ({ x, y })) });
+          continue;
+        }
+      if (state.region && !map.id.endsWith("_ELEVATOR")) {
+        // o caminhão (o destino sai do gatilho na porta) e as cavernas que mudam de lugar (Terra Cave, Marine Cave)
+        const known = map.id === "MAP_INSIDE_OF_TRUCK" || (floor !== undefined && floor in world.maps);
+        result.push({ key: "w:" + key, label: map.id === "MAP_INSIDE_OF_TRUCK" ? "Sair do caminhão" : "Sair", emoji: "🚪", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(known ? {} : { soon: true }) });
+        continue;
+      }
       result.push({ key: "w:" + key, label: floor ? "Sair do elevador para " + mapLabel(floor) : "Sair do elevador", emoji: "🛗", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(floor && world.maps[floor] ? {} : { soon: true }) });
       continue;
     }
@@ -1752,7 +1764,7 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
       state.pendingFrameScript = true;
       return { steps, arrival: { kind: "none" }, label: route.destination.label };
     }
-    const trigger = map.coords.find((coord) => coord.x === node.x && coord.y === node.y && coord.var !== "0" && coord.var !== RUN_NOW && (!state.region || coord.elevation === 0 || node.z === 0 || coord.elevation === node.z) && String(getVar(state, coord.var)) === String(Number(coord.value)));
+    const trigger = triggerAt(state, map, node);
     if (trigger && !quietTrigger(host, trigger.script)) return { steps, arrival: { kind: "script", label: trigger.script }, label: route.destination.label };
     const trainer = spottedBy(host, field ? field.mons.filter((mon) => mon.hp > 0).length : 6);
     if (trainer) return { steps, arrival: { kind: "trainer", object: trainer }, label: route.destination.label };
@@ -1874,6 +1886,11 @@ function bootPC(host: ScriptHost): void {
   }
   state.script = { stack: [], pause: { kind: "pc" } };
   state.frames.push(snapshot(host, formatText(host, world.texts.Text_PlayerBootedUpPC ?? "{PLAYER} ligou o PC.")));
+}
+
+/** GetCoordEventScriptAtPosition: o gatilho do bloco, se a variável dele está no valor da cena (em Hoenn, na mesma altura). */
+function triggerAt(state: CampaignState, map: WorldMap, at: Node) {
+  return map.coords.find((coord) => coord.x === at.x && coord.y === at.y && coord.var !== "0" && coord.var !== RUN_NOW && (!state.region || coord.elevation === 0 || at.z === 0 || coord.elevation === at.z) && String(getVar(state, coord.var)) === String(Number(coord.value)));
 }
 
 /** Chegou: fala com quem estava indo, entra na porta, troca de mapa ou começa a cena do gatilho. */
@@ -2058,7 +2075,7 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
         if (index >= 0) state.dynamicWarp = { map: map.id, warp: index };
       }
       // UpdateEscapeWarp: saindo de fora (menos da Viridian Forest) para dentro, o Escape Rope volta para cá
-      if (isOutdoors(map) && !isOutdoors(target) && map.id !== "MAP_VIRIDIAN_FOREST") state.escapeWarp = { map: map.id, x: state.player.x, y: state.player.y + (state.player.facing === "down" ? 0 : 1) };
+      if (isOutdoors(map) && !isOutdoors(target) && map.id !== "MAP_VIRIDIAN_FOREST" && map.id !== "MAP_PETALBURG_WOODS") state.escapeWarp = { map: map.id, x: state.player.x, y: state.player.y + (state.player.facing === "down" ? 0 : 1) };
       const fell = cellBehavior(liveCell(map, state.session.tiles, state.player.x, state.player.y) ?? 0) === world.behaviors.MB_FALL_WARP;
       await mapEntry.enterMap(host, arrival.map, warp.x, warp.y, state.player.facing);
       // FallWarpEffect_7: caindo na água das Seafoam Islands B3F/B4F o jogador já sai surfando e a correnteza o leva
@@ -2076,6 +2093,12 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
     case "connection":
       if (!world.maps[arrival.map]) return { soon: mapLabel(arrival.map) };
       await mapEntry.enterMap(host, arrival.map, arrival.x, arrival.y, arrival.facing, true);
+      if (state.region) {
+        // o passo que atravessa a divisa também é um passo: a cena do primeiro bloco do mapa novo começa ali (Route 101)
+        await settle(host);
+        const trigger = !state.script && state.map === arrival.map && triggerAt(state, world.maps[arrival.map]!, { x: state.player.x, y: state.player.y, z: state.player.elevation });
+        if (trigger && !quietTrigger(host, trigger.script)) await startScript(host, trigger.script, mapEntry);
+      }
       break;
   }
   await settle(host);

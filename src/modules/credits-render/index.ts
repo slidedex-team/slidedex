@@ -1,9 +1,12 @@
 import { encodeGif } from "../battle-anim/gif.js";
+import { renderCreditsOffThread } from "../battle-anim/pool.js";
 import { drawText, encodeText } from "../battle-render/font.js";
 import { blit, createImage, encodePng, type Rgb, type RgbaImage } from "../battle-render/image.js";
 import { loadDefaultBattleAssets } from "../battle-render/scene.js";
 import { composeOverworld, image } from "../campaign/render.js";
 import type { World } from "../campaign/world.js";
+import type { EmeraldCredits } from "../hoenn-render/credits.js";
+import { hoennImage } from "../hoenn-render/kit.js";
 import { CREDITS_TEXTS } from "./staff.js";
 
 /**
@@ -78,6 +81,12 @@ export async function composeCreditsFrames(world: World, female: boolean): Promi
 }
 
 let cached: { female: boolean; result: Promise<{ gif: Buffer; png: Buffer }> }[] = [];
+
+/** Os créditos do Emerald, que mostram os Pokémon de cada jogador, e o "THE END" parado. */
+export async function renderEmeraldCredits(credits: EmeraldCredits, scale = 2): Promise<{ gif: Buffer; png: Buffer }> {
+  const [gif, png] = await Promise.all([renderCreditsOffThread(credits, scale), hoennImage("ending/the-end.png").then((end) => encodePng(end, scale))]);
+  return { gif, png };
+}
 
 /** O GIF dos créditos (o mesmo para todo mundo do mesmo gênero; o mapa não muda) e o "THE END" parado. */
 export function renderCredits(world: World, female: boolean, scale = 2): Promise<{ gif: Buffer; png: Buffer }> {

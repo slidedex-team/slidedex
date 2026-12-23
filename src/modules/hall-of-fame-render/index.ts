@@ -6,6 +6,8 @@ import { loadDefaultBattleAssets, loadDefaultSprites } from "../battle-render/sc
 import type { SpriteRepository } from "../sprites/SpriteRepository.js";
 import type { Gender } from "../../domain/personality.js";
 import { spindaPic } from "../sprites/spinda.js";
+import { composeEmeraldHofFrames, composeEmeraldHofPcScreen } from "../hoenn-render/hof.js";
+import type { GameArt } from "../hoenn-render/kit.js";
 
 /**
  * A tela do Hall of Fame (hall_of_fame.c): cada Pokémon entra voando (SpriteCB_GetOnScreen, 15 px em x e 10 px em y
@@ -40,6 +42,8 @@ export interface HofMon {
   species: number;
   /** SpeciesToPokedexNum = 0xFFFF (sem a National Dex e de fora de Kanto): o número vira "???". */
   dexUnknown?: boolean;
+  /** O número que aparece quando não é o nacional (no Emerald, o de Hoenn enquanto não há a National Dex). */
+  dexNumber?: number;
   nickname: string;
   speciesName: string;
   gender: Gender;
@@ -51,7 +55,7 @@ export interface HofMon {
   personality?: number;
 }
 
-export interface HofScreen {
+export interface HofScreen extends GameArt {
   team: HofMon[];
   player: { name: string; female: boolean; trainerId: number; playMinutes: number; /** o código do visual da Leaf (look/catalog.ts) */ look?: string };
 }
@@ -132,6 +136,7 @@ async function hofParts(screen: { team: HofMon[] }, sprites?: SpriteRepository) 
 
 /** Os quadros da sequência (duração em quadros do jogo, 60 por segundo). */
 export async function composeHofFrames(screen: HofScreen, sprites?: SpriteRepository): Promise<{ image: RgbaImage; duration: number }[]> {
+  if (screen.versionGroup === "emerald") return composeEmeraldHofFrames(screen, sprites);
   const { assets, fonts, background, team, places, pics, dim, print, width, monInfo } = await hofParts(screen, sprites);
   // os primeiros "shown" no lugar: o "lit" aceso, os outros apagados
   const base = (shown: number, lit?: number) => {
@@ -196,7 +201,7 @@ export async function composeHofFrames(screen: HofScreen, sprites?: SpriteReposi
   return frames;
 }
 
-export interface HofPcScreen {
+export interface HofPcScreen extends GameArt {
   team: HofMon[];
   /** O número da entrada (GAME_STAT_ENTERED_HOF, menos 1 a cada time mais velho). */
   number: number;
@@ -209,6 +214,7 @@ export interface HofPcScreen {
  * lugar de sempre, todos apagados 12/16 menos o escolhido, "HALL DA FAMA Nº n" na barra de cima e os dados dele embaixo.
  */
 export async function composeHofPcScreen(screen: HofPcScreen, sprites?: SpriteRepository): Promise<RgbaImage> {
+  if (screen.versionGroup === "emerald") return composeEmeraldHofPcScreen(screen, sprites);
   const { background, team, places, pics, dim, print, monInfo } = await hofParts(screen, sprites);
   const selected = Math.max(0, Math.min(team.length - 1, screen.selected));
   const target = createImage(240, 160);

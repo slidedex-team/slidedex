@@ -11,6 +11,7 @@ import {
 import type { Container } from "../../core/container.js";
 import { playerQueue } from "../../core/playerQueue.js";
 import { atomic } from "../../db/atomic.js";
+import { gameOf } from "../../db/saves.js";
 import { withCampaignLocks } from "../../modules/campaign/lock.js";
 import { customId, defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
@@ -152,6 +153,7 @@ async function boardCard(container: Container, session: TradeSession, notice?: s
   card.addTextDisplayComponents(text("## 🔁 Troca: " + session.sides[0].name + " e " + session.sides[1].name));
   // a tela do Trade Center: cada lado com a equipe; quem já escolheu mostra o Pokémon com os golpes
   const png = await renderTradeScreen({
+    versionGroup: gameOf(session.sides[0].userId),
     sides: session.sides.map((side, index) => {
       const party = parties[index]!;
       const selected = party.findIndex((owned) => owned.id === side.offer);

@@ -385,6 +385,28 @@ test("Clima do mapa: a batalha começa com ele, antes das habilidades, e ele nã
   assert.equal(trainer.result.view.weather, "sun");
 });
 
+test("Future Sight: só no Emerald a IA vê que o golpe já está marcado e não repete (battle_script_commands.c:8937)", () => {
+  const repeats = GAMES.map((versionGroup) => {
+    let count = 0;
+    for (let seed = 1; seed <= 30; seed++) {
+      const { battle } = NpcBattle.create(data, {
+        format: "single",
+        player: { id: "u1", name: "Ana", party: [mon(143, 60, { moves: moves("splash") })], otId: 1 },
+        trainer: { id: "t", name: "Rick", party: [mon(178, 30, { moves: moves("future-sight", "splash") })], aiFlags: ["AI_SCRIPT_CHECK_BAD_MOVE"], items: [] },
+        versionGroup,
+        environment: "grass",
+        prizeMoney: 100,
+        seed,
+      });
+      const used = [0, 1].map(() => battle.submit("player", SPLASH).events.some((event) => event.type === "move-used" && event.side === "foe" && event.move === "future-sight"));
+      if (used[0] && used[1]) count++;
+    }
+    return count;
+  });
+  assert.equal(repeats[0], 0);
+  assert.ok(repeats[1]! > 0);
+});
+
 test("Memória da IA: no Emerald o golpe visto some quando o Pokémon sai; no FireRed fica (ClearBattlerMoveHistory, battle_main.c:3260)", () => {
   const seen = GAMES.map((versionGroup) => {
     const { battle } = NpcBattle.create(data, {

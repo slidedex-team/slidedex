@@ -47,6 +47,8 @@ Situação: **feito** (no motor e com teste), **sem efeito** (a diferença exist
 | Parceiro | não existe | o Steven, contra o Maxie e a Tabitha | battle_tower.c:2122 | feito |
 | Primeira batalha | contra o rival | o Zigzagoon atrás do Birch: sem crítico, sem fuga e sem apagar | battle_setup.c:933 | feito |
 | Demonstração de captura | o velhinho, contra um Weedle | o Wally, com um Zigzagoon, contra um Ralts | battle_controller_wally.c:188 | feito |
+| Entrada do Pokémon | só cresce ao sair da bola | cada espécie tem a sua: a de frente troca de quadro e se mexe, a de costas varia com a natureza | pokemon.c:6803, pokemon_animation.c | feito |
+| Healthbox na troca do oponente | espera as estrelas do shiny | espera também a animação de entrada | battle_controller_opponent.c | feito |
 | Terreno | a água rasa conta como areia | mato alto, areia funda, Rota 113, tempestade de areia e pontes | battle_setup.c:640 | feito |
 | Fundo próprio | Ginásio, Elite, cavernas de Kanto | Ginásio, Aqua, Elite, Wallace, Groudon, Kyogre e Rayquaza | battle_bg.c:760 | feito |
 | Clima do mapa | nenhum mapa tem | chuva, tempestade de areia e seca entram na batalha e não passam | battle_util.c:2476 | feito |
@@ -67,6 +69,7 @@ Os scripts não são copiados à mão: `tools/scraper/battle/scrapeBattleAi.ts` 
 - a dupla liga sempre o AI_SCRIPT_DOUBLE_BATTLE, e cada batalhador pontua os quatro alvos;
 - a memória de golpes, habilidade e item é por batalhador, e a de golpes e habilidade some quando ele sai ou desmaia;
 - o Pokémon escolhido para entrar é guardado por batalhador;
+- só o Emerald marca no lado o Future Sight e o Doom Desire, então só nele a IA deixa de repetir o golpe (battle_script_commands.c:8937);
 - quem foge no mapa e o Zigzagoon do Birch rodam AI_Roaming e AI_FirstBattle.
 
 ## Só na Frontier, no cabo ou na gravação (fora)

@@ -4,12 +4,14 @@ import type { Session } from "../service.js";
 import type { ScriptPause } from "../state.js";
 import { berryScreen, sayingScreen } from "./berryScreens.js";
 import { frontierScreen } from "./frontierScreens.js";
+import { blenderScreen } from "./pokeblockScreens.js";
 import type { EmeraldAnswer, EmeraldScreen } from "./screen.js";
 
 const SCREENS: { [K in ScriptPause["kind"]]?: EmeraldScreen<K> } = {
   berry: berryScreen,
   saying: sayingScreen,
   frontier: frontierScreen,
+  blender: blenderScreen,
 };
 
 const screenOf = (pause: ScriptPause | undefined) => (pause ? (SCREENS[pause.kind] as EmeraldScreen<ScriptPause["kind"]> | undefined) : undefined);

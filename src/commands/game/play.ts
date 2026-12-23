@@ -24,8 +24,10 @@ import type { FieldMove } from "../../modules/campaign/state.js";
 import { towerBattle } from "../../modules/campaign/trainerTower.js";
 import { canEnter, entryProblem } from "../../modules/campaign/emerald/frontier.js";
 import { emeraldAct } from "../../modules/campaign/emerald/screens.js";
+import type { EmeraldAnswer } from "../../modules/campaign/emerald/screen.js";
 import { arrive, battleField, finishCredits, finishHallOfFame, GRASS_SEARCH_MS, grassRoute, mapEntry, resumeScript, safariOutOfBallsMidBattle, settle, stepMs, travelMs, walk, whiteOut, type Route, type WildEncounter } from "../../modules/campaign/engine.js";
 import { answerScript, halfPartyOf, hasFlag, profileOf, SAFARI_FLAG, snapshot, startScript, submitEasyChat, visitingTrainerOf } from "../../modules/campaign/script.js";
+import { decorInput } from "../../modules/campaign/emerald/decorating.js";
 import { useVsSeeker, vsSeekerText } from "../../modules/campaign/vsSeeker.js";
 import { flyTo, useFieldAction } from "../../modules/campaign/field.js";
 import { questLogDue, questLogLeaveShop, questLogOf, questLogShop, noteQuestLogActivity } from "../../modules/campaign/questLog.js";
@@ -168,6 +170,20 @@ async function meetAction(session: Session, interaction: ComponentInteraction, a
   return present(session, interaction, { meet, notice: "error" in opened ? "⚠️ " + opened.error : "⚔️ A sala da batalha com **" + other.name + "** está logo abaixo." });
 }
 
+/** A mesa do Berry Blender com os NPCs: a sala do minijogo logo abaixo da tela, já com a Berry escolhida. */
+async function blenderRoom(session: Session, interaction: ComponentInteraction, { berry, npcs }: NonNullable<EmeraldAnswer["blender"]>): Promise<void> {
+  const { container, userId } = session;
+  const send = async (payload: V2Payload) => {
+    await present(session, interaction, { notice: "🌀 O Berry Blender está logo abaixo." });
+    return interaction.followUp(payload).catch((error: unknown) => {
+      container.logger?.warn("Sala do Berry Blender falhou", error);
+      return undefined;
+    });
+  };
+  const error = await openMinigameRoom(container, { kind: "berry-blender", guildId: interaction.guildId ?? "", channelId: interaction.channelId, players: [{ userId, name: session.playerName, berry }], npcs }, send, interaction.client);
+  if (error) await present(session, interaction, { notice: "⚠️ " + error });
+}
+
 /** Union Room: o bate-papo (union_room_chat.c). Entra no que está aberto ou abre um novo logo abaixo da tela. */
 async function unionChat(session: Session, interaction: ComponentInteraction, other: { userId: string; name: string } | undefined): Promise<void> {
   const { container, userId } = session;
@@ -221,7 +237,7 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   const scope = await session.host.hasItem("ITEM_SILPH_SCOPE", 1);
   const ghost = encounter.marowak ? (scope ? "unveiled" : "hidden") : /^MAP_POKEMON_TOWER_[1-7]F$/.test(session.state.map) && !scope ? "hidden" : undefined;
   // StartWildBattle: no jogo Safari é a batalha da Safari Zone (DoSafariBattle)
-  const safari = hasFlag(session.state, SAFARI_FLAG) ? { balls: Number(session.state.vars.SLIDEDEX_SAFARI_BALLS ?? 0) } : undefined;
+  const safari = hasFlag(session.state, SAFARI_FLAG) ? { balls: Number(session.state.vars.SLIDEDEX_SAFARI_BALLS ?? 0), ...(session.state.pokeblocks ? { pokeblocks: session.state.pokeblocks } : {}) } : undefined;
   const species = container.gameData.species(encounter.species);
   const party = await container.game.party(userId);
   if (!species || !party.some((owned) => (owned.data.hp ?? 1) > 0)) return false;
@@ -662,6 +678,7 @@ async function settleBattle(session: Session): Promise<void> {
   await noteQuestLogBattle(session, battle, result);
   if (battle?.roamer && result?.outcome !== undefined) roamerAfterBattle(state, result.outcome, result.foe, rngOf(session));
   if (result?.safariBalls !== undefined) state.vars.SLIDEDEX_SAFARI_BALLS = result.safariBalls;
+  if (result?.pokeblocks) state.pokeblocks = result.pokeblocks;
   // B_OUTCOME_NO_SAFARI_BALLS: a última Safari Ball errou e o jogo Safari acaba na hora
   if (result?.outcome === 8) await safariOutOfBallsMidBattle(session.host);
   else if (result?.blackout) {
@@ -960,9 +977,25 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       }
       case "em": {
         const answer = await kept(session, () => emeraldAct(session, rest, interaction.isStringSelectMenu() ? interaction.values : []));
+        if (answer.blender) return blenderRoom(session, interaction, answer.blender);
         if (!answer.modal) return present(session, interaction, answer.notice ? { notice: answer.notice } : {});
         await interaction.showModal(answer.modal);
         return;
+      }
+      case "pcdecor":
+        if (state.script?.pause?.kind === "pc" && state.script.pause.where === "bedroom" && state.region === "hoenn") {
+          await kept(session, async () => void (state.script!.pause = { kind: "decor", room: true, at: "menu" }));
+        }
+        return present(session, interaction);
+      case "decor": {
+        const pause = state.script?.pause;
+        if (pause?.kind !== "decor") return present(session, interaction);
+        const arg = interaction.isStringSelectMenu() ? interaction.values[0] : rest[1];
+        await kept(session, async () => {
+          await decorInput(session.host, pause, rest[0] ?? "", arg, mapEntry);
+          await settle(session.host);
+        });
+        return present(session, interaction);
       }
       case "wclk": {
         const pause = state.script?.pause;

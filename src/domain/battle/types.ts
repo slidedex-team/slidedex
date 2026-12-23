@@ -1,6 +1,6 @@
 import type { SpriteVersionGroup } from "../games.js";
 import type { MajorStatus, PokemonInstance } from "../pokemon/types.js";
-import type { StatBlock } from "../stats.js";
+import type { Nature, StatBlock } from "../stats.js";
 import type { PokemonType } from "../types.js";
 import type { RaidState } from "./raid.js";
 
@@ -100,6 +100,8 @@ export interface BattlerViewOf<B extends string> {
   shiny: boolean;
   /** Só do Spinda (o pic de frente tem as manchas dela, DrawSpindaSpots) e do Unown (a Pokédex guarda a do primeiro visto); depois do Transform, a do alvo (gTransformedPersonalities). */
   personality?: number;
+  /** Só do lado do jogador: a entrada de costas do Emerald varia com ela (LaunchAnimationTaskForBackSprite). */
+  nature?: Nature;
   /** bola em que foi capturado (a saída da bola usa os gráficos dela) */
   ball?: string;
   types: PokemonType[];

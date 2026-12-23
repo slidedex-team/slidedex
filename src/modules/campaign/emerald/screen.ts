@@ -3,6 +3,7 @@ import { customId } from "../../../core/interactions/types.js";
 import type { Row } from "../../ui/picker.js";
 import type { Session } from "../service.js";
 import type { ScriptPause } from "../state.js";
+import type { BlenderNpc } from "../../minigames/berryBlender.js";
 
 /** As telas dos sistemas de Hoenn (Berries, Pokéblocks, Contest): cada pausa do script com a tela e os cliques no arquivo dela. */
 
@@ -16,6 +17,8 @@ export interface EmeraldView {
 export interface EmeraldAnswer {
   notice?: string;
   modal?: ModalBuilder;
+  /** O Berry Blender com os NPCs: a sala do minijogo abre logo abaixo da tela. */
+  blender?: { berry: string; npcs: BlenderNpc[] };
 }
 
 export interface EmeraldScreen<K extends ScriptPause["kind"]> {

@@ -131,7 +131,10 @@ export async function pokemonSummaryCard(container: Container, owned: OwnedPokem
   const moveCursor = Math.min(Math.max(0, view.moveCursor ?? 0), Math.max(0, moveCount - 1));
   const ownerTrainer = await container.trainers.find(owned.ownerId);
   const mon = summaryMon(container, owned, versionGroup, { name: view.ownerName, gender: view.ownerGender, ...(ownerTrainer ? { otId: container.game.otId(ownerTrainer) } : {}) });
-  if (versionGroup === "firered-leafgreen" && mon.species > KANTO_DEX_COUNT && !(await nationalDexEnabled(container, owned.ownerId))) mon.dexUnknown = true;
+  if ((versionGroup === "emerald" || mon.species > KANTO_DEX_COUNT) && !(await nationalDexEnabled(container, owned.ownerId))) {
+    if (versionGroup === "emerald") mon.dexNumber = container.gameData.species(mon.species)?.pokedex.hoenn ?? null;
+    else mon.dexUnknown = true;
+  }
   const png = await renderSummaryScreen({ versionGroup, page, moveCursor, mon }, { scale: 3, sprites: container.sprites }).catch((error: unknown) => {
     container.logger?.warn("Falha ao desenhar a tela de resumo", error);
     return undefined;

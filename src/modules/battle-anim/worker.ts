@@ -1,8 +1,10 @@
 import { parentPort } from "node:worker_threads";
+import { renderEmeraldCreditsBody, type EmeraldCredits } from "../hoenn-render/credits.js";
 import { renderSequenceBody, renderMoveAnimation, type SequenceStep } from "./index.js";
 
 export type WorkerJob =
   | { id: number; kind: "steps"; steps: SequenceStep[]; options: { scale?: number; frameStep?: number; maxFrames?: number } }
+  | { id: number; kind: "credits"; credits: EmeraldCredits; scale: number }
   | { id: number; kind: "warm" };
 
 export type WorkerReply = { id: number; body: Uint8Array } | { id: number; error: string };
@@ -19,7 +21,7 @@ async function warm(): Promise<Buffer> {
 }
 
 parentPort?.on("message", (job: WorkerJob) => {
-  const work = job.kind === "warm" ? warm() : renderSequenceBody(job.steps, job.options).then(({ body }) => body);
+  const work = job.kind === "warm" ? warm() : job.kind === "credits" ? renderEmeraldCreditsBody(job.credits, job.scale) : renderSequenceBody(job.steps, job.options).then(({ body }) => body);
   work.then(
     (body) => {
       const copy = new Uint8Array(body);

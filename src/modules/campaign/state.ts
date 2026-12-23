@@ -6,6 +6,7 @@ import type { RoamerState } from './roamer.js';
 import type { MailState } from '../mail/mail.js';
 import type { Pokeblock } from '../../domain/battle/types.js';
 import type { PokemonInstance } from '../../domain/pokemon/types.js';
+import type { BlenderNpc } from '../minigames/berryBlender.js';
 import type { QuestLogState } from './questLog.js';
 import type { CableLink } from './cableClub.js';
 import type { LeafLook, RedLook } from '../look/catalog.js';
@@ -62,7 +63,7 @@ export interface Boxes {
 }
 
 /** Os minijogos sem fio: Berry Crush (Direct Corner), Pokémon Jump e Dodrio Berry Picking (Joyful Game Corner). */
-export type MinigameKind = "berry-crush" | "pokemon-jump" | "dodrio";
+export type MinigameKind = "berry-crush" | "pokemon-jump" | "dodrio" | "berry-blender";
 
 /** gSaveBlock2Ptr->berryCrush, pokeJump e berryPick: os recordes de cada minijogo. */
 export interface MinigameRecords {
@@ -70,6 +71,8 @@ export interface MinigameRecords {
   berryCrush?: [number, number, number, number];
   pokemonJump?: { jumpsInRow: number; bestScore: number; excellentsInRow: number };
   dodrio?: { berriesPicked: number; bestScore: number; berriesPickedInRow: number };
+  /** gSaveBlock1Ptr->berryBlenderRecords: a maior velocidade (centésimos de RPM) com 2, 3 e 4 jogadores. */
+  berryBlender?: [number, number, number];
 }
 
 export type ScriptPause =
@@ -106,12 +109,31 @@ export type ScriptPause =
       faces?: Facing;
     }
   | { kind: "mart"; items: string[] }
+  /** O menu DECORAÇÃO do PC (decoration.c): o da Secret Base ou, com room, o do quarto do jogador. */
+  | {
+      kind: "decor";
+      room?: true;
+      at: "menu" | "categories" | "items" | "place" | "putaway";
+      /** Na lista: colocar ou jogar fora. */
+      toss?: true;
+      category?: number;
+      /** A decoração escolhida na lista da categoria. */
+      index?: number;
+      /** O cursor no mapa (o canto de baixo à esquerda da decoração). */
+      x?: number;
+      y?: number;
+      /** Rótulo da fala, e a pergunta Sim/Não que ela faz. */
+      text?: string;
+      ask?: "place" | "cancel" | "return" | "stop" | "toss";
+    }
   /** ChooseStarter: a mala do Prof. Birch com as três Poké Balls (VAR_RESULT = 0 Treecko, 1 Torchic, 2 Mudkip). */
   | { kind: "starter"; /** A Poké Ball escolhida, esperando o "Você escolhe este POKéMON?". */ pick?: number }
   /** O relógio de parede do quarto: StartWallClock (set) acerta a hora; Special_ViewWallClock só mostra. */
   | { kind: "clock"; set: boolean; /** Os ponteiros (minutos do dia; começam às 10:00) e a pergunta "A hora está certa?". */ minutes?: number; confirm?: boolean }
   /** Bag_ChooseBerry: o bolso de Berries aberto para plantar uma (VAR_ITEM_ID = 0 se desistiu). */
   | { kind: "berry"; purpose: "plant"; item?: string }
+  /** DoBerryBlending com os NPCs do saguão: o bolso de Berries aberto para escolher a que vai no Berry Blender. */
+  | { kind: "blender"; npcs: BlenderNpc[]; item?: string }
   /** EASY_CHAT_TYPE_GOOD_SAYING: as duas palavras que a mulher do Berry Master pede. */
   | { kind: "saying" }
   /** TryBecomeLinkLeader / TryJoinLinkGroup nos minijogos sem fio: o jogador chama os outros treinadores do servidor. */
@@ -216,6 +238,30 @@ export interface ScriptRun {
   pause?: ScriptPause;
   /** Valor do último switch (os case seguintes comparam com ele). */
   switchValue?: number | string;
+  /** EnterSecretBase: o warp para a base fica para o waitstate. */
+  secretBase?: true;
+}
+
+/** struct SecretBase: a do jogador (a primeira) e as dos outros treinadores que ele conhece. */
+export interface SecretBase {
+  /** SECRET_BASE_<mapa>_<n>, ou vazio. */
+  id: string;
+  /** Os 16 bits de baixo do OT ID do dono. */
+  trainerId: number;
+  name: string;
+  female: boolean;
+  /** numTimesEntered e numSecretBasesReceived. */
+  entered: number;
+  received?: number;
+  /** decorations e decorationPositions: até 16 lugares, na ordem em que entraram; x, y é o canto de baixo à esquerda. */
+  decorations: (PlacedDecoration | null)[];
+}
+
+export interface PlacedDecoration {
+  /** DECOR_* */
+  id: string;
+  x: number;
+  y: number;
 }
 
 export interface Travel {
@@ -364,6 +410,8 @@ export interface CampaignState {
   /** Estado só do mapa atual (some ao trocar de mapa). */
   session: { /** Quantos quartos de volta cada portão giratório já deu (GATE_PUZZLES). */ gates?: number[]; /** STEP_CB_CRACKED_FLOOR: os blocos rachados pela Mach Bike e quantos passos faltam para virarem buraco. */ cracks?: { x: number; y: number; left: number }[]; /** setweather: o clima que o script pôs no mapa (WEATHER_*), até sair dele. */ weather?: string; objects: Record<string, Position>; hidden: string[]; shown: string[]; monPic?: { species: number; x: number; y: number; fossil?: "kabutops" | "aerodactyl" }; /** setmetatile: só até sair do mapa, como no jogo. */ tiles?: TileOverrides; /** gSaveBlock1Ptr->trainerRematches: quem levantou a mão para o VS Seeker (fase da revanche). */ rematches?: Record<string, number>; /** Caixas de dinheiro e fichas abertas pelo script. */ boxes?: Boxes; /** FLAG_SYS_VS_SEEKER_CHARGING: passos desde que o VS Seeker achou revanches. */ vsCharge?: number; /** Itens escondidos (índice do bg) que o Itemfinder já mostrou neste mapa. */ revealed?: number[]; /** Quem saiu com removeobject (e tinha flag): volta quando a flag é limpa e a câmera anda perto dele (TrySpawnObjectEvents). */ removed?: string[]; /** A passagem à frente que a seta perguntou se é para atravessar. */ passage?: { key: string; label: string; x: number; y: number }; /** SetUpTrainerMovement (e o trainer_see.c): os treinadores que viraram para o jogador ao começar a batalha ficam olhando para lá (MOVEMENT_TYPE_FACE_<lado>) até sair do mapa. */ facing?: string[]; /** Os últimos caminhos que as pessoas do mapa andaram nas cenas (applymovement, o treinador que vem até você, a pedra empurrada): o site mostra a pessoa andando por eles. n cresce a cada um. Ficam ao trocar de mapa (a cena que termina numa porta). */ moves?: SceneMove[] };
   respawn: string;
+  /** gSaveBlock1Ptr->pokeblocks: a Caixa de Pokéblocks de Hoenn (até 40), usada também na Safari Zone. */
+  pokeblocks?: Pokeblock[];
   /** OPTION do menu do jogo (gSaveBlock2Ptr->optionsBattleStyle): "set" não pergunta se quer trocar quando o treinador manda o próximo. */
   options?: {
     battleStyle?: "shift" | "set";
@@ -458,6 +506,11 @@ export interface CampaignState {
   /** gSaveBlock1Ptr->berryTrees (BERRY_TREE_*) e gSaveBlock2Ptr->lastBerryTreeUpdate, em minutos do relógio do jogador. */
   berryTrees?: Record<string, BerryTree>;
   berryClock?: number;
+  /** Hoenn: gSaveBlock1Ptr->secretBases (a primeira é a do jogador) e os bonecos do quarto (playerRoomDecorations). */
+  secretBases?: SecretBase[];
+  roomDecorations?: (PlacedDecoration | null)[];
+  /** gDecorationInventories: as decorações guardadas no PC, inclusive as que estão em uso (DECOR_*). */
+  decorations?: string[];
   /** Hoenn: a bicicleta do Rydel que está na mochila, e se o jogador desceu dela. */
   bike?: "mach" | "acro";
   bikeOff?: true;

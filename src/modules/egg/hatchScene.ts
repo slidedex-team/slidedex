@@ -6,6 +6,8 @@ import { blit, cloneImage, cropImage, encodePng, fillRect, type Rgb, type RgbaIm
 import { loadDefaultBattleAssets, loadDefaultSprites } from "../battle-render/scene.js";
 import type { SpriteRepository } from "../sprites/SpriteRepository.js";
 import { spindaPic } from "../sprites/spinda.js";
+import type { BattleRenderVersionGroup } from "../battle-render/assets.js";
+import { renderEmeraldHatchClip } from "../hoenn-render/hatch.js";
 import { paths } from "../../shared/paths.js";
 
 /** O Pokémon que sai do ovo. */
@@ -33,7 +35,7 @@ const MON = { x: 120 - 32, y: 70 - 32 };
 // sWinTemplates_EggHatch: (2, 15), 26x4 tiles; EggHatchPrintMessage em (0, 3)
 const WINDOW = { x: 16, y: 120, width: 208, height: 32 };
 // sEggShardVelocities (Q_8_8)
-const SHARD_VELOCITIES: [number, number][] = [
+export const SHARD_VELOCITIES: [number, number][] = [
   [-384, -960], [-1280, -768], [896, -768], [-1024, -960], [512, -384], [-128, -1728], [1280, -576], [-384, -960], [1024 + 128, -384],
   [-256, -1728], [1024, -576], [-896, -960], [256, -384], [-900, -1728], [1152, -576], [-128, -1920], [256, -1152], [-640, -576], [640, -1920],
 ];
@@ -68,7 +70,8 @@ let hatchText: Promise<{ text: { bg: Rgb; fg: Rgb; shadow: Rgb } }> | undefined;
  * A cena de chocar (daycare.c CB2_EggHatch_1 e SpriteCB_Egg_0..5): o ovo balança e racha três vezes, as cascas
  * voam, a tela fica branca e o Pokémon aparece; depois "X saiu do Ovo!" e a pergunta do apelido.
  */
-export async function renderHatchClip(mon: HatchMon, messages: { hatched: string; prompt: string }, options: { sprites?: SpriteRepository; scale?: number; seed?: number } = {}): Promise<HatchClip> {
+export async function renderHatchClip(mon: HatchMon, messages: { hatched: string; prompt: string }, options: { sprites?: SpriteRepository; scale?: number; seed?: number; versionGroup?: BattleRenderVersionGroup } = {}): Promise<HatchClip> {
+  if (options.versionGroup === "emerald") return renderEmeraldHatchClip(mon, messages, options);
   const assets = await loadDefaultBattleAssets();
   const sprites = options.sprites ?? (await loadDefaultSprites());
   const fonts = await assets.fontSet("firered-leafgreen");

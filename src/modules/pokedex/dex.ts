@@ -3,6 +3,7 @@ import path from "node:path";
 import type { Container } from "../../core/container.js";
 import type { SpeciesData } from "../../domain/gamedata.js";
 import type { PokedexFlags } from "../../db/repositories/PokedexRepository.js";
+import { gameOf } from "../../db/saves.js";
 import { paths } from "../../shared/paths.js";
 
 /** KANTO_DEX_COUNT (include/constants/pokedex.h): sem a National Dex a Pokédex só mostra 001 a 151. */
@@ -53,6 +54,9 @@ export async function hasPokedex(container: Container, userId: string): Promise<
   return Boolean((await container.campaigns?.get(userId))?.state.flags.includes("FLAG_SYS_POKEDEX_GET"));
 }
 
+/** O aviso de quem ainda não tem a Pokédex: em Hoenn o Prof. Birch entrega depois da batalha com o rival na Route 103. */
+export const noPokedex = (userId: string): string => (gameOf(userId) === "emerald" ? "Você ainda não tem uma Pokédex. Vença seu rival na Route 103 e volte ao laboratório do Prof. Birch, que te entrega uma." : NO_POKEDEX);
+
 export const NO_POKEDEX = "Você ainda não tem uma Pokédex. Leve o Oak's Parcel do Poké Mart de Viridian City ao Prof. Oak e ele te entrega uma.";
 
 /** IsNationalPokedexEnabled: FLAG_SYS_NATIONAL_DEX da campanha (o Oak liga depois do Hall of Fame, com One Island visitada e 60 capturados de Kanto). */
@@ -64,6 +68,15 @@ export async function nationalDexEnabled(container: Container, userId: string): 
 export function dexLimit(flags: DexFlags): number {
   return flags.national ? NATIONAL_DEX_COUNT : KANTO_DEX_COUNT;
 }
+
+/** Se a Pokédex do jogador mostra a espécie: sem a National Dex, só as da região do jogo. */
+export function inDex(flags: DexFlags, species: SpeciesData, versionGroup: ReturnType<typeof gameOf>): boolean {
+  if (versionGroup === "emerald" && !flags.national) return Boolean(species.pokedex.hoenn);
+  return species.dex <= dexLimit(flags);
+}
+
+/** O número que a Pokédex do jogador mostra para a espécie (SpeciesToPokedexNum): em Hoenn, o de lá até a National Dex. */
+export const shownNumber = (flags: DexFlags, species: SpeciesData, versionGroup: ReturnType<typeof gameOf>): number => (versionGroup === "emerald" && !flags.national ? (species.pokedex.hoenn ?? species.dex) : species.dex);
 
 /** Vistos e capturados: a tabela pokedex mais o que o jogador tem agora (que fica registrado na hora). */
 export async function pokedexFlags(container: Container, userId: string): Promise<DexFlags> {
