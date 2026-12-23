@@ -384,3 +384,25 @@ test("Clima do mapa: a batalha começa com ele, antes das habilidades, e ele nã
   });
   assert.equal(trainer.result.view.weather, "sun");
 });
+
+test("Memória da IA: no Emerald o golpe visto some quando o Pokémon sai; no FireRed fica (ClearBattlerMoveHistory, battle_main.c:3260)", () => {
+  const seen = GAMES.map((versionGroup) => {
+    const { battle } = NpcBattle.create(data, {
+      format: "single",
+      player: { id: "u1", name: "Ana", party: [mon(258, 30, { moves: moves("growl") }), mon(263, 30, { moves: moves("splash") })], otId: 1 },
+      trainer: { id: "t", name: "Rick", party: [mon(265, 30, { moves: moves("splash") })], aiFlags: ["AI_SCRIPT_CHECK_BAD_MOVE"], items: [] },
+      versionGroup,
+      environment: "grass",
+      prizeMoney: 100,
+      seed: 3,
+    });
+    const memory = () => (JSON.parse(battle.serialize()) as TrainerBattleState).npc!.history.usedMoves.slice(0, 4).some(Boolean);
+    // a IA anota o golpe ao escolher o dela no turno seguinte
+    battle.submit("player", SPLASH);
+    battle.submit("player", SPLASH);
+    const before = memory();
+    battle.submit("player", { type: "switch", partyIndex: 1 });
+    return [before, memory()];
+  });
+  assert.deepEqual(seen, [[true, false], [true, true]]);
+});

@@ -76,6 +76,8 @@ export interface BattleScene {
   foe?: SceneMon | null;
   // abertura: treinador de costas no lugar do Pokémon do jogador (id de trainerBacks: red, leaf, brendan, may...)
   playerTrainer?: string | null;
+  /** Quanto o treinador de costas está fora do lugar, em pixels (Cmd_trainerslidein: ele entra pela esquerda). */
+  playerTrainerX?: number;
   // batalha contra treinador: pic de frente no lugar do oponente (abertura, antes de mandar o Pokémon, ou derrotado)
   foeTrainer?: SceneTrainer | null;
   // bolas da equipe de cada lado (abertura "X quer batalhar!" e quando o treinador vai mandar o próximo)
@@ -332,7 +334,7 @@ export async function composeBattleScene(scene: BattleScene, options: RenderBatt
     const sheet = trainerBackSheet(set, scene.playerTrainer);
     if (!sheet) throw new Error("Treinador de costas desconhecido: " + scene.playerTrainer);
     const frame = await sheetFrame(ctx, sheet.file, sheet.frameWidth, sheet.frameHeight, trainerBackIdleFrame(scene.versionGroup, scene.playerTrainer));
-    blit(screen, frame, TRAINER_BACK_CENTER.x - sheet.frameWidth / 2, TRAINER_BACK_CENTER.y - sheet.frameHeight / 2);
+    blit(screen, frame, TRAINER_BACK_CENTER.x + (scene.playerTrainerX ?? 0) - sheet.frameWidth / 2, TRAINER_BACK_CENTER.y - sheet.frameHeight / 2);
   } else if (scene.player?.substitute && ctx.set.substitute) {
     const doll = (await substituteDoll(ctx, "back"))!;
     blit(screen, doll.image, BATTLER_COORDS.player.x - MON_PIC_SIZE / 2, BATTLER_COORDS.player.y + doll.dy - MON_PIC_SIZE / 2);

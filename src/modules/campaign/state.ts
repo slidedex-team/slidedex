@@ -95,6 +95,12 @@ export type ScriptPause =
       tower?: boolean;
       /** StartSpecialBattle (VAR_0x8004 = 2): o treinador do e-Reader de Seven Island, 3 contra 3. */
       ereader?: boolean;
+      /** gTrainerBattleOpponent_B (Emerald): o segundo treinador que viu o jogador, ou a Tabitha no Centro Espacial. */
+      trainer2?: string;
+      /** SPECIAL_BATTLE_STEVEN: o Steven luta ao lado do jogador, que leva os Pokémon escolhidos; o script recebe o resultado em VAR_RESULT. */
+      partner?: "steven";
+      /** Para onde o jogador olha no PlayerFaceTrainerAfterBattle, quando os dois vieram e quem fala depois é o primeiro. */
+      faces?: Facing;
     }
   | { kind: "mart"; items: string[] }
   /** ChooseStarter: a mala do Prof. Birch com as três Poké Balls (VAR_RESULT = 0 Treecko, 1 Torchic, 2 Mudkip). */
@@ -159,8 +165,8 @@ export type ScriptPause =
   | { kind: "wild"; species: number; level: number; item?: string; legendary?: boolean; marowak?: boolean; /** setwildbattle: CreateMon sem o sorteio de natureza do encontro aleatório */ scripted?: boolean; /** BATTLE_TYPE_FIRST_BATTLE: o Zigzagoon da Route 101 (não dá para fugir, e perder não faz desmaiar). */ first?: true }
   /** playslotmachine: a slot machine do Game Corner aberta até o jogador sair. */
   | { kind: "slots"; machine: SlotMachine; /** A tabela de combinações (◀▶ COMBOS) aberta. */ help?: boolean }
-  /** Batalha que o jogador só assiste (StartOldManTutorialBattle): o GIF e "Continuar" segue o script. */
-  | { kind: "cutscene"; scene: "old-man-catch" }
+  /** Batalha que o jogador só assiste (StartOldManTutorialBattle e StartWallyTutorialBattle): o GIF e "Continuar" segue o script. */
+  | { kind: "cutscene"; scene: "old-man-catch" | "wally-catch" }
   /** ShowDiploma: o diploma da Pokédex (o da Nacional com HasAllMons) até o jogador apertar A. */
   | { kind: "diploma"; national?: boolean }
   /** EnterHallOfFame: a tela do Hall of Fame com o time que acabou de entrar. */
