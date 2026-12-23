@@ -45,6 +45,7 @@ import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { numbered, unnumbered } from "./labels.js";
 import { NOTIFY_MODES, notifyMode, type NotifyMode } from "../playerThreads/modes.js";
 import { updatePerDay } from "./emerald/daily.js";
+import { televisedOutbreak } from "./emerald/tv.js";
 import { chosenDecoration, decorText, type DecorPause } from "./emerald/decorating.js";
 import { DECOR_ACTIONS, decorCategories, decorDescription, decorItems, renderDecorating, renderDecorShop } from "./emerald/decorScreen.js";
 import { decorationOf } from "./emerald/secretBaseData.js";
@@ -677,7 +678,7 @@ export async function openSession(container: Container, userId: string, playerNa
   host.serverBases = () => serverBases(container, userId, guild);
   if (state.region === "hoenn") updatePerDay(host);
   host.mysteryGift = mysteryGiftHost(container, userId, guildId, host.rng);
-  const outbreak = currentOutbreak();
+  const outbreak = televisedOutbreak(state) ?? currentOutbreak();
   if (outbreak) host.outbreak = outbreak;
   const closed = await container.moderation?.closedMaps(userId, guildId).catch(() => undefined);
   if (closed?.size) host.closed = new Map([...closed].map(([map, lock]) => [map, closedText(lock)]));

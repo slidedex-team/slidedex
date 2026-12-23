@@ -54,6 +54,7 @@ import { diveTarget, emeraldDestinations, emeraldGlide, emeraldStepOnce, emerald
 import { BERRY_TREE_GFX, berryTreeLabel, seeTrees } from "./emerald/berryTrees.js";
 import { hoennWhiteOut } from "./emerald/moves.js";
 import { loadSecretBases } from "./emerald/secretBase.js";
+import { loadTelevisions } from "./emerald/tv.js";
 import { savedWeather, stepWeather } from "./weather.js";
 import { caveLadder, cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, isOutdoors, isSurfable, liveCell, mapLabel, type EncounterTable, type World, type WorldMap, type WorldObject } from "./world.js";
 import type { FieldAbilities, Rod } from "./state.js";
@@ -193,6 +194,7 @@ export async function runMapLoadScripts(host: ScriptHost, map: WorldMap): Promis
   if (host.state.region) await loadSecretBases(host, map);
   const load = mapScript(world, map, "MAP_SCRIPT_ON_LOAD");
   if (load) await runSilently(host, load, mapEntry);
+  if (host.state.region) loadTelevisions(host, map);
   // UnionRoom_OnResume: esconde as 8 vagas de jogador do GBA (os jogadores do bot são desenhados à parte)
   // no Emerald ele marca para onde o Dive e o buraco levam, esconde o lendário vencido e abre as passagens
   const resume = map.id === "MAP_UNION_ROOM" || host.state.region ? mapScript(world, map, "MAP_SCRIPT_ON_RESUME") : undefined;
@@ -1467,7 +1469,8 @@ function outbreakRoll(map: WorldMap, outbreak: Outbreak | undefined, rng: Rng): 
   if (!outbreak || outbreak.map !== map.id) return null;
   const random = (n: number) => randomCall(rng) % n;
   if (random(100) >= OUTBREAK_PERCENT) return null;
-  return { species: outbreak.species, level: outbreak.min + random(outbreak.max - outbreak.min + 1) };
+  // o surto da TV do Emerald (SetUpMassOutbreakEncounter) tem um nível só e golpes próprios
+  return { species: outbreak.species, level: outbreak.min === outbreak.max ? outbreak.min : outbreak.min + random(outbreak.max - outbreak.min + 1), ...(outbreak.moves ? { moves: outbreak.moves } : {}) };
 }
 
 /** SweetScentWildEncounter: no mato (ou na água, surfando) o encontro vem na hora, sem a chance do passo. */
@@ -1516,6 +1519,8 @@ export interface WildRoll {
   roamer?: boolean;
   /** A letra do Unown (0 = A ... 27 = ?) nas câmaras de Tanoby. */
   letter?: number;
+  /** Os golpes do surto da TV. */
+  moves?: readonly string[];
 }
 
 export function encounterStep(map: WorldMap, cell: number, state: CampaignState, rng: Rng, mods?: EncounterMods): WildRoll | null {
@@ -1604,6 +1609,7 @@ export interface WildEncounter {
   level: number;
   roamer?: boolean;
   letter?: number;
+  moves?: readonly string[];
 }
 
 export interface WalkResult {
@@ -1812,7 +1818,7 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
       const wild = encounterStep(map, cell, state, rng, { ...(field?.lead ? { lead: field.lead } : {}), ...(repelLevel !== undefined ? { repelLevel } : {}), biking: biking(map, state), ...(host.outbreak ? { outbreak: host.outbreak } : {}) });
       if (wild) {
         const species = wild.roamer ? state.roamer?.pokemon.species : host.speciesDex(wild.species);
-        if (species) return { steps, arrival: { kind: "encounter", species, level: wild.level, ...(wild.roamer ? { roamer: true } : {}), ...(wild.letter !== undefined ? { letter: wild.letter } : {}) }, label: route.destination.label };
+        if (species) return { steps, arrival: { kind: "encounter", species, level: wild.level, ...(wild.roamer ? { roamer: true } : {}), ...(wild.letter !== undefined ? { letter: wild.letter } : {}), ...(wild.moves ? { moves: wild.moves } : {}) }, label: route.destination.label };
       }
     }
   }
@@ -1906,7 +1912,7 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
     case "none":
       break;
     case "encounter":
-      return { encounter: { species: arrival.species, level: arrival.level, ...(arrival.roamer ? { roamer: true } : {}), ...(arrival.letter !== undefined ? { letter: arrival.letter } : {}) } };
+      return { encounter: { species: arrival.species, level: arrival.level, ...(arrival.roamer ? { roamer: true } : {}), ...(arrival.letter !== undefined ? { letter: arrival.letter } : {}), ...(arrival.moves ? { moves: arrival.moves } : {}) } };
     case "script":
       await startScript(host, arrival.label, mapEntry);
       break;

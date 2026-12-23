@@ -4,6 +4,7 @@ import type { CampaignState, ScriptRun } from "../state.js";
 import { DECOR_EFFECTS_PART } from "./decorEffects.js";
 import { DECORATION_PART } from "./decorations.js";
 import { SECRET_BASE_PART } from "./secretBase.js";
+import { TV_PART } from "./tvPart.js";
 import type { MapEntry, Outcome, ScriptHost } from "../script.js";
 import { berryPart } from "./berries.js";
 import { pokeblockPart } from "./pokeblocks.js";
@@ -28,4 +29,4 @@ export interface EmeraldPart {
   special?(context: EmeraldContext, name: string, result: (value: number) => void): Promise<Outcome | undefined>;
 }
 
-export const EMERALD_PARTS: readonly EmeraldPart[] = [battles, berryPart, pokeblockPart, SECRET_BASE_PART, DECORATION_PART, DECOR_EFFECTS_PART, storyPart];
+export const EMERALD_PARTS: readonly EmeraldPart[] = [battles, berryPart, pokeblockPart, SECRET_BASE_PART, DECORATION_PART, DECOR_EFFECTS_PART, TV_PART, storyPart];

@@ -3,6 +3,7 @@ import path from "node:path";
 import { DEFAULT_REGION, type RegionId } from "../../domain/games.js";
 import { paths } from "../../shared/paths.js";
 import { addSecretBases } from "./emerald/secretBaseData.js";
+import { addTelevisions } from "./emerald/tvData.js";
 import { HOENN_LABELS } from "./hoennLabels.js";
 
 /** Dados extraídos do pokefirered (Kanto) e do pokeemerald (Hoenn) por tools/scraper/overworld (npm run assets). */
@@ -213,7 +214,10 @@ export function loadWorld(region: RegionId = DEFAULT_REGION): World {
   if (region === "kanto") {
     Object.assign(scripts.scripts, OAKS_PC_SCRIPTS);
     Object.assign(texts, OAKS_PC_TEXTS, RATING_TEXTS);
-  } else addSecretBases(maps, texts, translated);
+  } else {
+    addSecretBases(maps, texts, translated);
+    addTelevisions(maps, manifest.behaviors, texts, translated);
+  }
   const world: World = { region, maps, scenery: manifest.scenery ?? {}, graphics: manifest.graphics, behaviors: manifest.behaviors, healLocations: manifest.healLocations ?? [], tileAnims: manifest.tileAnims ?? { atlas: "", columns: 1, anims: [], variants: [] }, scripts, texts };
   cached.set(region, world);
   return world;

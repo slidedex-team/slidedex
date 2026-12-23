@@ -8,6 +8,7 @@ import type { PokemonInstance } from '../../domain/pokemon/types.js';
 import type { BlenderNpc } from '../minigames/berryBlender.js';
 import type { QuestLogState } from './questLog.js';
 import type { CableLink } from './cableClub.js';
+import type { TvState } from './emerald/tv.js';
 import type { LeafLook, RedLook } from '../look/catalog.js';
 import { renewableItemFlags } from './renewableItems.js';
 
@@ -341,7 +342,7 @@ export interface Journey {
 
 export type Arrival =
   | { kind: "none" }
-  | { kind: "encounter"; species: number; level: number; /** o cão lendário (TryStartRoamerEncounter) */ roamer?: boolean; /** a letra do Unown nas câmaras de Tanoby (sUnownLetterSlots) */ letter?: number }
+  | { kind: "encounter"; species: number; level: number; /** o cão lendário (TryStartRoamerEncounter) */ roamer?: boolean; /** a letra do Unown nas câmaras de Tanoby (sUnownLetterSlots) */ letter?: number; /** os golpes do surto da TV */ moves?: readonly string[] }
   | { kind: "script"; label: string }
   | { kind: "talk"; object: string }
   /** Um treinador viu o jogador: ele vem até o jogador e a batalha começa. */
@@ -508,6 +509,8 @@ export interface CampaignState {
   /** Hoenn: gSaveBlock1Ptr->secretBases (a primeira é a do jogador) e os bonecos do quarto (playerRoomDecorations). */
   secretBases?: SecretBase[];
   roomDecorations?: (PlacedDecoration | null)[];
+  /** Hoenn: os programas da TV, as notícias e os surtos (emerald/tv.ts). */
+  tv?: TvState;
   /** gDecorationInventories: as decorações guardadas no PC, inclusive as que estão em uso (DECOR_*). */
   decorations?: string[];
   /** Hoenn: a bicicleta do Rydel que está na mochila, e se o jogador desceu dela. */

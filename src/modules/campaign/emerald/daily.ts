@@ -1,10 +1,11 @@
 import { setFlag, type ScriptHost } from "../script.js";
+import { updateTelevisionPerDay } from "./tv.js";
 
 /** Lugares em que o DoTimeBasedEvents não olha o relógio (InPokemonCenter): o dia só vira quando o jogador sai. */
 const CLOCK_STOPS = /_POKEMON_CENTER_1F$|^MAP_EVER_GRANDE_CITY_POKEMON_LEAGUE_1F$|^MAP_BATTLE_COLOSSEUM_|^MAP_TRADE_CENTER$|^MAP_RECORD_CORNER$/;
 
 /** clock.c DoTimeBasedEvents (UpdatePerDay): o que muda no Emerald quando o dia vira no relógio do jogador. */
-export function updatePerDay(host: Pick<ScriptHost, "state" | "localTime">): void {
+export function updatePerDay(host: Pick<ScriptHost, "state" | "localTime" | "playerName" | "trainerId">): void {
   const { state } = host;
   const today = host.localTime?.().days;
   if (today === undefined || CLOCK_STOPS.test(state.map)) return;
@@ -13,4 +14,5 @@ export function updatePerDay(host: Pick<ScriptHost, "state" | "localTime">): voi
   state.vars.VAR_DAYS = today;
   if (last === undefined) return;
   for (const flag of state.flags.filter((name) => name.startsWith("FLAG_DAILY_"))) setFlag(state, flag, false);
+  updateTelevisionPerDay(host, today - Number(last));
 }

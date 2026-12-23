@@ -1,0 +1,150 @@
+{
+  "gText_Mom": {
+    "en": "MOM",
+    "pt": "MÃE"
+  },
+  "gText_Dad": {
+    "en": "DAD",
+    "pt": "PAI"
+  },
+  "gText_Lv50": {
+    "en": "LV. 50",
+    "pt": "Nível 50"
+  },
+  "gText_OpenLevel": {
+    "en": "OPEN LEVEL",
+    "pt": "Nível Livre"
+  },
+  "gText_Cool": {
+    "en": "COOL",
+    "pt": "Estilo"
+  },
+  "gText_Beauty": {
+    "en": "BEAUTY",
+    "pt": "Beleza"
+  },
+  "gText_Cute": {
+    "en": "CUTE",
+    "pt": "Fofura"
+  },
+  "gText_Smart": {
+    "en": "SMART",
+    "pt": "Inteligência"
+  },
+  "gText_Tough": {
+    "en": "TOUGH",
+    "pt": "Força"
+  },
+  "gText_CoolnessContest": {
+    "en": "COOLNESS CONTEST",
+    "pt": "Concurso de Estilo"
+  },
+  "gText_BeautyContest": {
+    "en": "BEAUTY CONTEST",
+    "pt": "Concurso de Beleza"
+  },
+  "gText_CutenessContest": {
+    "en": "CUTENESS CONTEST",
+    "pt": "Concurso de Fofura"
+  },
+  "gText_SmartnessContest": {
+    "en": "SMARTNESS CONTEST",
+    "pt": "Concurso de Inteligência"
+  },
+  "gText_ToughnessContest": {
+    "en": "TOUGHNESS CONTEST",
+    "pt": "Concurso de Força"
+  },
+  "gText_Normal": {
+    "en": "NORMAL",
+    "pt": "Normal"
+  },
+  "gText_Super": {
+    "en": "SUPER",
+    "pt": "Super"
+  },
+  "gText_Hyper": {
+    "en": "HYPER",
+    "pt": "Hyper"
+  },
+  "gText_Master": {
+    "en": "MASTER",
+    "pt": "Master"
+  },
+  "gText_Single": {
+    "en": "SINGLE",
+    "pt": "Simples"
+  },
+  "gText_Double": {
+    "en": "DOUBLE",
+    "pt": "Dupla"
+  },
+  "gText_Spicy2": {
+    "en": "spicy",
+    "pt": "picante"
+  },
+  "gText_Dry2": {
+    "en": "dry",
+    "pt": "seco"
+  },
+  "gText_Sweet2": {
+    "en": "sweet",
+    "pt": "doce"
+  },
+  "gText_Bitter2": {
+    "en": "bitter",
+    "pt": "amargo"
+  },
+  "gText_Sour2": {
+    "en": "sour",
+    "pt": "azedo"
+  },
+  "gText_Excellent": {
+    "en": "Excellent",
+    "pt": "Excelente"
+  },
+  "gText_VeryGood": {
+    "en": "Very good",
+    "pt": "Muito bom"
+  },
+  "gText_Good": {
+    "en": "Good",
+    "pt": "Bom"
+  },
+  "gText_SoSo": {
+    "en": "So-so",
+    "pt": "Mais ou menos"
+  },
+  "gText_Bad": {
+    "en": "Bad",
+    "pt": "Ruim"
+  },
+  "gText_TheWorst": {
+    "en": "The worst",
+    "pt": "O pior de todos"
+  },
+  "gText_Slots": {
+    "en": "SLOTS",
+    "pt": "nas slot machines"
+  },
+  "gText_Roulette": {
+    "en": "ROULETTE",
+    "pt": "na roleta"
+  },
+  "gText_Jackpot": {
+    "en": "jackpot",
+    "pt": "grande"
+  },
+  "gText_First": {
+    "en": "first",
+    "pt": "primeiro"
+  },
+  "gText_Second": {
+    "en": "second",
+    "pt": "segundo"
+  },
+  "gText_Third": {
+    "en": "third",
+    "pt": "terceiro"
+  }
+}

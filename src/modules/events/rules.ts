@@ -12,6 +12,8 @@ export interface Outbreak {
   species: string;
   min: number;
   max: number;
+  /** Os golpes com que eles aparecem (só o surto da TV de Hoenn). */
+  moves?: readonly string[];
 }
 
 export interface GameEvent {

@@ -249,7 +249,7 @@ export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): P
         return {};
       }
       battleStartCounters(state);
-      return { encounter: { species, level: wild.level, ...(wild.roamer ? { roamer: true } : {}), ...(wild.letter !== undefined ? { letter: wild.letter } : {}) } };
+      return { encounter: { species, level: wild.level, ...(wild.roamer ? { roamer: true } : {}), ...(wild.letter !== undefined ? { letter: wild.letter } : {}), ...(wild.moves ? { moves: wild.moves } : {}) } };
     }
     case "secret-power": {
       used("secret-power");

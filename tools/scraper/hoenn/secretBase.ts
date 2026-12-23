@@ -2,10 +2,9 @@ import path from "node:path";
 import { paths } from "../../../src/shared/paths.js";
 import { writeFileAtomic } from "../lib/fs.js";
 import { enumValues } from "../overworld/emerald.js";
-import { HoennArea, renderSprite, sprite, type Palette, type RgbaImage } from "./kit.js";
+import { HoennArea, renderSprite, sprite, type RgbaImage } from "./kit.js";
+import { drawMetatile, IN_PRIMARY, loadTileset, metatileLabels, view, type Tileset } from "./metatiles.js";
 
-const IN_PRIMARY = 512;
-const PALS_IN_PRIMARY = 6;
 const SHAPES: Record<string, [width: number, height: number]> = { "1x1": [1, 1], "2x1": [2, 1], "3x1": [3, 1], "4x2": [4, 2], "2x2": [2, 2], "1x2": [1, 2], "1x3": [1, 3], "2x4": [2, 4], "3x3": [3, 3], "3x2": [3, 2] };
 /** sSecretBaseEntranceMetatiles (secret_base.c): a entrada fechada, a aberta e o tileset em que ela fica. */
 const ENTRANCES: [closed: string, open: string][] = [
@@ -22,53 +21,12 @@ const MENU_TEXTS = ["PutOutSelectedDecorItem", "StoreChosenDecorInPC", "ThrowAwa
 /** Os seis tilesets das bases: os mesmos blocos, com os desenhos e as cores de cada tipo de lugar. */
 const BASES = ["red_cave", "brown_cave", "blue_cave", "yellow_cave", "tree", "shrub"];
 
-interface Tileset {
-  tiles: Uint8Array[];
-  palettes: Palette[];
-  metatiles: DataView;
-  attributes: DataView;
-}
-
-const view = (data: Uint8Array) => new DataView(data.buffer, data.byteOffset, data.byteLength);
-
 /** decorations.h, os blocos de src/data/tilesets do secret_base e as entradas abertas nas rotas (secret_base.c, decoration.c). */
 export async function scrapeHoennSecretBase(): Promise<void> {
   const area = await HoennArea.open("secret-base");
-  const load = async (dir: string, blocks = dir): Promise<Tileset> => ({
-    tiles: await area.tiles("data/tilesets/" + dir + "/tiles.png"),
-    palettes: await Promise.all(Array.from({ length: 16 }, async (_, n) => (await area.pal("data/tilesets/" + dir + "/palettes/" + String(n).padStart(2, "0") + ".pal"))[0]!)),
-    metatiles: view(await area.bin("data/tilesets/" + blocks + "/metatiles.bin")),
-    attributes: view(await area.bin("data/tilesets/" + blocks + "/metatile_attributes.bin")),
-  });
-  const labels: Record<string, number> = {};
-  for (const [, name, value] of (await area.text("include/constants/metatile_labels.h")).matchAll(/#define METATILE_(\w+)\s+(0x[0-9A-Fa-f]+|\d+)/g)) labels[name!] = Number(value);
-
-  /** Um bloco nas duas camadas: a de cima só cobre as pessoas fora do METATILE_LAYER_TYPE_COVERED (1). */
-  const draw = (primary: Tileset, secondary: Tileset, id: number) => {
-    const set = id < IN_PRIMARY ? primary : secondary;
-    const local = id % IN_PRIMARY;
-    const attributes = set.attributes.getUint16(local * 2, true);
-    const layer = attributes >> 12;
-    const below: RgbaImage = { width: 16, height: 16, data: new Uint8Array(1024) };
-    const above: RgbaImage = { width: 16, height: 16, data: new Uint8Array(1024) };
-    const backdrop = primary.palettes[0]![0]!;
-    for (let i = 0; i < 256; i++) below.data.set([...backdrop, 255], i * 4);
-    for (let t = 0; t < 8; t++) {
-      const entry = set.metatiles.getUint16(local * 16 + t * 2, true);
-      const tile = entry & 0x3ff;
-      const pixels = tile < IN_PRIMARY ? primary.tiles[tile] : secondary.tiles[tile - IN_PRIMARY];
-      const colors = (entry >> 12 < PALS_IN_PRIMARY ? primary : secondary).palettes[entry >> 12];
-      if (!pixels || !colors) continue;
-      const target = t >= 4 && layer !== 1 ? above : below;
-      for (let y = 0; y < 8; y++) {
-        for (let x = 0; x < 8; x++) {
-          const index = pixels[(entry & 0x800 ? 7 - y : y) * 8 + (entry & 0x400 ? 7 - x : x)]!;
-          if (index) target.data.set([...colors[index]!, 255], (((t & 3) >> 1) * 8 + y) * 64 + ((t & 1) * 8 + x) * 4);
-        }
-      }
-    }
-    return { below, above, behavior: attributes & 0xff, layer };
-  };
+  const load = (dir: string, blocks?: string) => loadTileset(area, dir, blocks);
+  const labels = await metatileLabels(area);
+  const draw = drawMetatile;
   /** SetDecorSelectionMetatiles e CopyTile: a decoração na mão é só a camada de cima dos blocos, com as cores do primeiro. */
   const held = (red: Tileset, blocks: number[], [width, height]: [number, number]): RgbaImage => {
     const image: RgbaImage = { width: width * 16, height: height * 16, data: new Uint8Array(width * height * 1024) };
