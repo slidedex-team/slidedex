@@ -44,7 +44,7 @@ function scheduleStill(interaction: ComponentInteraction, userId: string, payloa
 }
 
 /** Escolhas que rodam um turno (e podem virar GIF): enquanto processa, a mensagem fica travada com um aviso. */
-const ACTION_VERBS = new Set(["choose", "pick", "move", "switch", "send", "use", "run", "noshift", "target", "go", "learn", "pokeblock"]);
+const ACTION_VERBS = new Set(["choose", "pick", "move", "switch", "send", "use", "run", "noshift", "watch", "target", "go", "learn", "pokeblock"]);
 const INTERACTIVE_TYPES = new Set([2, 3, 5, 6, 7, 8]);
 /** O clique não muda a tela (fica como está) ou a escolha não fez nada (volta a mensagem de antes). */
 const SKIP = Symbol("skip");
@@ -194,6 +194,9 @@ export const battleButton = defineButton({
           break;
         case "undo":
           payload = await battleAction(container, userId!, { kind: "undo" });
+          break;
+        case "watch":
+          payload = await battleAction(container, userId!, { kind: "watch" });
           break;
         case "go":
           payload = await continueIntro(container, userId!);

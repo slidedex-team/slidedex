@@ -574,10 +574,14 @@ export class TrainerBattle {
       this.runTurn(core);
       started++;
     }
-    while (started < MAX_AUTO_TURNS && this.state.awaiting === "action" && this.pendingRequests(core).length === 0 && this.allChosen(core)) {
+    while (started < MAX_AUTO_TURNS && this.state.awaiting === "action" && this.runsAlone(core)) {
       this.runTurn(core);
       started++;
     }
+  }
+
+  protected runsAlone(core: BattleCore): boolean {
+    return this.pendingRequests(core).length === 0 && this.allChosen(core);
   }
 
   protected runTurn(core: BattleCore): void {

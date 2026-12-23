@@ -19,7 +19,8 @@ import { trainerEmojiName } from "../campaign/overworldEmojis.js";
 import type { VisitingTrainer } from "../campaign/script.js";
 import type { FrontierBattle } from "../campaign/emerald/frontier.js";
 import type { HillBattle } from "../campaign/emerald/trainerHill.js";
-import { frontierData } from "../campaign/emerald/frontierData.js";
+import { frontierData, titleName } from "../campaign/emerald/frontierData.js";
+import type { PartnerTrainer } from "../battle-render/trainer.js";
 import type { TowerBattle, TowerMon } from "../campaign/trainerTower.js";
 import {
   createTrainerParty,
@@ -63,7 +64,7 @@ export interface NpcMeta {
   /** gTrainerBattleOpponent_B (Emerald, BATTLE_TYPE_TWO_OPPONENTS). */
   trainer2?: { id: string; name: string; pic: string | null };
   /** gPartnerTrainerId (Emerald): o nome e o treinador de costas. */
-  partner?: { name: string; back: string };
+  partner?: { name: string; back: PartnerTrainer };
 }
 
 /** BATTLE_TYPE_FRONTIER | BATTLE_TYPE_TRAINER_HILL: Fugir vira desistir, e quem aparece não entra na Pokédex. */
@@ -286,6 +287,8 @@ export interface NpcDoubleInfo {
   acting: BattlerId | null;
   /** O 1º Pokémon já escolheu e o 2º pode voltar para mudar a escolha (botão B do jogo). */
   canUndo: boolean;
+  /** Os Pokémon do jogador caíram e o parceiro luta sozinho: só resta ver o próximo turno. */
+  watching: boolean;
 }
 
 /** Posição do jogador que precisa escolher agora (ação ou troca); na dupla, a da esquerda primeiro. */
@@ -339,7 +342,7 @@ export function npcBattleView(battle: NpcBattle, state: string): { view: BattleV
       foeBalls: sideBalls(tv.trainers.filter((trainer) => trainer.side === "foe"), (member) => ({ hp: member.fainted ? 0 : 1, status: member.status })),
       double:
         tv.format !== "single"
-          ? { view: tv, acting, canUndo: acting === "player2" && tv.awaiting === "action" && (JSON.parse(state) as { choices?: Record<string, unknown> }).choices?.player !== undefined }
+          ? { view: tv, acting, canUndo: acting === "player2" && tv.awaiting === "action" && (JSON.parse(state) as { choices?: Record<string, unknown> }).choices?.player !== undefined, watching: tv.awaiting === "action" && !acting }
           : null,
     },
   };
@@ -389,6 +392,7 @@ export type NpcCommand =
   | { kind: "send"; partyIndex: number }
   | { kind: "noshift" }
   | { kind: "undo" }
+  | { kind: "watch" }
   | { kind: "item"; item: string; partyIndex?: number; moveIndex?: number }
   | { kind: "run" }
   | { kind: "learn"; slot: number | null }
@@ -524,11 +528,6 @@ export function towerPokemon(container: Container, mon: TowerMon, level: number,
   };
 }
 
-/** "ALBERTO" -> "Alberto" */
-function towerName(name: string): string {
-  return name.toLowerCase().replace(/(^|[\s&.-])(\p{L})/gu, (_, before: string, letter: string) => before + letter.toUpperCase());
-}
-
 /** DoTrainerTowerBattle: a batalha do andar, com a equipe no nível mais alto da equipe do jogador e o fundo de link. */
 export async function startTowerBattle(
   container: Container,
@@ -542,7 +541,7 @@ export async function startTowerBattle(
   const bag = await container.bag.get(input.userId);
   const cat = await trainerCatalog();
   const className = cat.className("firered-leafgreen", { trainerClass: tower.trainer.trainerClass, className: "" } as TrainerData);
-  const title = (className + " " + towerName(tower.trainer.name)).trim();
+  const title = (className + " " + titleName(tower.trainer.name)).trim();
   const party = tower.mons.map((mon) => towerPokemon(container, mon, tower.level));
   const rng = input.seed === undefined ? undefined : lcgRng(input.seed);
   const background = "link";
@@ -592,7 +591,7 @@ export async function startEReaderBattle(
   const versionGroup = gameOf(input.userId);
   const emerald = versionGroup === "emerald";
   // battle_bg.c: no Emerald a batalha do e-Reader usa o fundo do Battle Frontier
-  const background = emerald ? "stadium-battle-frontier" : "link";
+  const background = "link";
   const visitorClass = emerald ? frontierData().classes[visitor.facilityClass ?? ""] : undefined;
   const name = visitorClass ? (await trainerCatalog()).className(versionGroup, { trainerClass: visitorClass.trainerClass, className: "" } as TrainerData) + " " + visitor.name : visitor.name;
   const { battle, result } = NpcBattle.create(container.gameData, {
@@ -677,7 +676,7 @@ async function facilityFoes(container: Container, battle: HillBattle, id: string
     const data = brain ?? ({ trainerClass: foe.trainerClass, className: "" } as TrainerData);
     return {
       id: foe.brain ?? (index ? id + "_2" : id),
-      name: (cat.className(versionGroup, data) + " " + towerName(foe.name)).trim(),
+      name: (cat.className(versionGroup, data) + " " + titleName(foe.name)).trim(),
       pic: brain?.picFile ?? foe.pic,
       party: foe.party.map((mon) => towerPokemon(container, mon, battle.level, versionGroup)),
       // BattleAI_SetupFlags: aqui a IA é sempre esta (menos na Factory), e ninguém tem itens
@@ -739,15 +738,23 @@ export async function startFrontierBattle(
   if (!team.length) return { error: "Os Pokémon do desafio não estão mais com você." };
   const versionGroup = "emerald";
   const player = (await container.trainers.find(input.userId))!;
+  const cat = await trainerCatalog();
   const [first, second] = await facilityFoes(container, frontier, "FRONTIER");
   if (!first) return { error: "O adversário não apareceu." };
-  const background = "stadium-battle-frontier";
+  const partner = frontier.partner && {
+    id: "FRONTIER_PARTNER",
+    name: (cat.className(versionGroup, { trainerClass: frontier.partner.trainerClass, className: "" } as TrainerData) + " " + titleName(frontier.partner.name)).trim(),
+    party: frontier.partner.party.map((mon) => towerPokemon(container, mon, frontier.level, versionGroup)),
+  };
+  // DrawMainBattleBackground: BATTLE_TYPE_FRONTIER é o prédio com a paleta do Battle Frontier, sem olhar o mapa
+  const background = "link";
   const { battle, result } = NpcBattle.create(container.gameData, {
     format: frontier.double || second ? "double" : "single",
     // ShouldGetStatBadgeBoost e IsMonDisobedient: as insígnias não contam, e todos obedecem
     player: { id: input.userId, name: input.playerName, party: team.map((mon) => ({ ...mon })), bag: input.bag ?? {}, otId: container.game.otId(player) },
     trainer: { ...first, items: [] },
     ...(second ? { trainer2: second } : {}),
+    ...(partner ? { partner } : {}),
     versionGroup,
     environment: environmentFor(background),
     prizeMoney: 0,
@@ -768,6 +775,7 @@ export async function startFrontierBattle(
     tower: { playerWon: frontier.playerWon, playerLost: frontier.playerLost },
     frontier: frontier.facility,
     ...(second ? { trainer2: { id: second.id, name: second.name, pic: second.pic } } : {}),
+    ...(partner ? { partner: { name: partner.name, back: { front: frontier.partner!.pic! } } } : {}),
   };
   const log = battleLines(container, result.events as FieldEvent[], npcTextContext(result.view, meta));
   const row: BattleRow = { userId: input.userId, guildId: input.guildId, channelId: input.channelId, messageId: null, partyIds: [], state: serializeNpc(battle, meta), log, updatedAt: new Date() };
@@ -820,6 +828,9 @@ export async function npcAction(container: Container, row: BattleRow, command: N
         break;
       case "undo":
         result = battle.cancel("player", userId);
+        break;
+      case "watch":
+        result = battle.watch();
         break;
       case "item":
         result = battle.submit(position, { type: "item", item: command.item, ...(command.partyIndex !== undefined ? { partyIndex: command.partyIndex } : {}), ...(command.moveIndex !== undefined ? { moveIndex: command.moveIndex } : {}) }, userId);

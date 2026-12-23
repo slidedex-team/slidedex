@@ -106,6 +106,8 @@ export interface BattleAssetManifest {
 export interface BattleIntroAssets {
   field: string;
   entry: string;
+  /** DrawBattleEntryBackground no Multi da Battle Tower: o cenário dos adversários (BG1) e o do jogador (BG2). */
+  multi?: { opponent: string; player: string };
   terrain: number;
 }
 
@@ -450,6 +452,13 @@ async function scrapeGame(game: GameConfig): Promise<{ set: BattleAssetSet; file
       entry: await out.write(`backgrounds/intro/${background.id}-entry.png`, entry),
       terrain: background.terrain,
     };
+    if (game.versionGroup !== "emerald" || background.id !== "link") continue;
+    const multi = async (side: "opponent" | "player") =>
+      out.write(
+        `backgrounds/intro/${background.id}-multi-${side}.png`,
+        renderTilemap({ tiles: sliceTiles(await png(background.tiles)), tilemap: await source.readBinary(`graphics/battle_frontier/multi_battle_intro_bg_${side}.bin`), widthTiles: 64, heightTiles: 32, palettes: (slot) => banks[slot - 2] }),
+      );
+    intro[background.id]!.multi = { opponent: await multi("opponent"), player: await multi("player") };
   }
 
   const textboxBanks = (await Promise.all(game.textbox.palettes.map(pal))).flat();

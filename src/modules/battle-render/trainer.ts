@@ -1,11 +1,14 @@
 import type { MajorStatus } from "../../domain/pokemon/types.js";
-import type { BattleRenderVersionGroup } from "./assets.js";
+import { trainerBackIdleFrame, trainerBackSheet, type BattleRenderVersionGroup } from "./assets.js";
 import type { RenderContext } from "./healthbox.js";
 import { blit, createImage, flipHorizontal, type RgbaImage } from "./image.js";
 import {
   DOUBLE_SPRITE_SUBPRIORITY,
   PARTY_SUMMARY,
+  TRAINER_BACK_CENTER,
+  TRAINER_BACK_MULTI_X,
   TRAINER_FRONT,
+  TRAINER_FRONT_MULTI,
   partySummaryBallCorner,
   partySummaryBarRect,
   trainerFrontCenterY,
@@ -118,6 +121,55 @@ export function placeFoeTrainers(trainers: readonly SceneTrainer[]): PlacedTrain
     ];
   }
   return trainers.map((trainer) => ({ trainer, x: TRAINER_FRONT.x, subpriority: DOUBLE_SPRITE_SUBPRIORITY.foe }));
+}
+
+/** O parceiro na batalha multi: de costas (o Steven, ou outro jogador) ou, na Battle Tower, de frente com o jogador. */
+export type PartnerTrainer = string | { front: string };
+
+export interface PlacedPlayerTrainer {
+  id: string;
+  /** Os quadros da folha de costas; de frente é um só. */
+  frames: RgbaImage[];
+  idle: number;
+  x: number;
+  corner: { x: number; y: number };
+  subpriority: number;
+}
+
+/** O jogador e o parceiro na abertura, cada um no seu lugar. */
+export async function placePlayerTrainers(ctx: RenderContext, back: string, partner?: PartnerTrainer | null): Promise<PlacedPlayerTrainer[]> {
+  if (partner && typeof partner === "object") {
+    return Promise.all(
+      (["player", "player2"] as const).map(async (side): Promise<PlacedPlayerTrainer> => {
+        const id = side === "player" ? back : partner.front;
+        const file = trainerFrontFile(ctx.set, id);
+        if (!file) throw new Error("Treinador de frente desconhecido: " + id);
+        const image = flipHorizontal(await ctx.assets.image(file));
+        const x = TRAINER_FRONT_MULTI[side];
+        const corner = trainerFrontCorner(ctx, id, x, image);
+        return { id, frames: [image], idle: 0, x, corner: { x: corner.x, y: corner.y + TRAINER_FRONT_MULTI.dy }, subpriority: DOUBLE_SPRITE_SUBPRIORITY[side] };
+      }),
+    );
+  }
+  const backs: [string, number, number][] = partner
+    ? [
+        [back, TRAINER_BACK_MULTI_X.player, DOUBLE_SPRITE_SUBPRIORITY.player],
+        [partner, TRAINER_BACK_MULTI_X.player2, DOUBLE_SPRITE_SUBPRIORITY.player2],
+      ]
+    : [[back, TRAINER_BACK_CENTER.x, DOUBLE_SPRITE_SUBPRIORITY.player]];
+  return Promise.all(
+    backs.map(async ([id, x, subpriority]): Promise<PlacedPlayerTrainer> => {
+      const sheet = trainerBackSheet(ctx.set, id);
+      if (!sheet) throw new Error("Treinador de costas desconhecido: " + id);
+      const image = await ctx.assets.image(sheet.file);
+      const frames = Array.from({ length: Math.max(1, Math.round(image.height / sheet.frameHeight)) }, (_, index) => {
+        const frame = createImage(sheet.frameWidth, sheet.frameHeight);
+        blit(frame, image, 0, -index * sheet.frameHeight);
+        return frame;
+      });
+      return { id, frames, idle: trainerBackIdleFrame(ctx.versionGroup, id), x, corner: { x: x - sheet.frameWidth / 2, y: TRAINER_BACK_CENTER.y - sheet.frameHeight / 2 }, subpriority };
+    }),
+  );
 }
 
 /** Arquivo da foto de frente: "leaf@código" é a foto da Leaf com o visual do site. */

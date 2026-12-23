@@ -23,7 +23,7 @@ import {
   type BattleState,
   type Weather,
 } from "./state.js";
-import type { BattlerId, BattleStat, FieldEvent } from "./types.js";
+import type { BattlerId, BattleStat, FieldEvent, Side } from "./types.js";
 
 
 export type DamageCause = Extract<FieldEvent, { type: "damage" }>["cause"];
@@ -335,12 +335,15 @@ export class BattleCore {
 
   /** Cmd_checkteamslost: algum dos lados não tem mais ninguém de pé. */
   teamsLost(): boolean {
+    return this.teamLost("player") || this.teamLost("foe");
+  }
+
+  /** Na batalha com o Steven, os Pokémon dele não contam; o parceiro do Battle Frontier segue sozinho. */
+  teamLost(side: Side): boolean {
     const state = this.state;
     const wiped = (party: readonly PokemonInstance[]) => party.every((instance) => currentHp(this.data, instance) === 0);
-    if (!isTrainerState(state)) return wiped(state.party) || wiped([state.wild]);
-    // Cmd_checkteamslost: na batalha com o Steven, os Pokémon dele não contam
-    const counts = state.trainers.filter((_, index) => index !== state.npc?.partner);
-    return (["player", "foe"] as const).some((side) => counts.filter((trainer) => trainer.side === side).every((trainer) => wiped(trainer.party)));
+    if (!isTrainerState(state)) return wiped(side === "player" ? state.party : [state.wild]);
+    return state.trainers.every((trainer, index) => trainer.side !== side || (index === state.npc?.partner && !state.npc.frontier) || wiped(trainer.party));
   }
 
   asRng(): Rng {

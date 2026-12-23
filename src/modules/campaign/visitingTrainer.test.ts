@@ -91,7 +91,7 @@ test("o visitante traz a equipe do save da região de quem o recebe: Red ou Leaf
       if (region === "kanto") assert.deepEqual([visitor.facilityClass, meta.versionGroup, meta.name, meta.pic, meta.background], [undefined, "firered-leafgreen", "nana", "leaf", "link"]);
       else {
         assert.equal(visitor.facilityClass, frontierData().towerClasses.female[4]);
-        assert.deepEqual([meta.versionGroup, meta.pic, meta.background], ["emerald", own!.pic, "stadium-battle-frontier"]);
+        assert.deepEqual([meta.versionGroup, meta.pic, meta.background], ["emerald", own!.pic, "link"]);
         assert.match(meta.name, /^\S.* nana$/);
       }
     });

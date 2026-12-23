@@ -179,3 +179,21 @@ test("Batalha com o Steven: ele é anunciado primeiro, o jogador leva os escolhi
   assert.ok(after[2]!.data.experience > party[2]!.data.experience);
   assert.equal(after[0]!.data.experience, party[0]!.data.experience);
 });
+
+test("Batalha com o Steven: quando os Pokémon do jogador caem, a batalha está perdida com os dele de pé", async () => {
+  const { container, battles } = await setup(mon(129, 2, { otId: PLAYER_OT, moves: [{ move: "splash", pp: 40, ppUps: 0 }] }));
+  const party = await container.game.party("u1");
+  const [maxie] = await findTrainers("emerald", "TRAINER_MAXIE_MOSSDEEP");
+  const [tabitha] = await findTrainers("emerald", "TRAINER_TABITHA_MOSSDEEP");
+  const started = await startNpcBattle(container, { userId: "u1", playerName: "Ana", guildId: "g", channelId: "c", versionGroup: "emerald", trainer: maxie!, trainer2: tabitha!, partner: stevenPartner(container), members: [party[0]!.id], seed: 9 });
+  assert.ok("row" in started);
+  for (let step = 0; step < 40; step++) {
+    const saved = (await battles.get("u1"))!;
+    const result = await npcAction(container, saved, { kind: "move", index: 0 });
+    if (!result.finished) continue;
+    assert.equal(result.battle.npcResult!.victory, false);
+    assert.ok(result.battle.view().trainers.find((trainer) => trainer.name === "Steven")!.party.some((member) => !member.fainted));
+    return;
+  }
+  assert.fail("a batalha não acabou");
+});
