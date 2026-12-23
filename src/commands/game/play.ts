@@ -23,6 +23,7 @@ import { createLobby, lobbyCard } from "../../modules/multibattle/MultiBattleSer
 import type { FieldMove } from "../../modules/campaign/state.js";
 import { towerBattle } from "../../modules/campaign/trainerTower.js";
 import { emeraldAct } from "../../modules/campaign/emerald/screens.js";
+import { countBattle } from "../../modules/campaign/emerald/rematches.js";
 import type { EmeraldAnswer } from "../../modules/campaign/emerald/screen.js";
 import { arrive, battleField, finishCredits, finishHallOfFame, GRASS_SEARCH_MS, grassRoute, mapEntry, resumeScript, safariOutOfBallsMidBattle, settle, stepMs, travelMs, walk, whiteOut, type Route, type WildEncounter } from "../../modules/campaign/engine.js";
 import { answerScript, halfPartyOf, hasFlag, profileOf, SAFARI_FLAG, snapshot, startScript, submitEasyChat, visitingTrainerOf } from "../../modules/campaign/script.js";
@@ -265,6 +266,7 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   session.state.battle = { kind: "wild", early: false, species: species.dex, ...(roamer ? { roamer: true } : {}) };
   // IncrementDailyWildBattles
   if (session.state.region) countDaily(session.state, "WILDS");
+  if (session.state.region && !safari && !shared) countBattle(session.host, "WILD");
   session.state.battleResult = undefined;
   await saveSession(session);
   const sent = (await respond(started.payload)) as { id?: string } | undefined;
@@ -314,6 +316,7 @@ async function startTrainer(session: Session, interaction: { channelId: string; 
   const started = await startNpcBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, versionGroup: gameOf(userId), trainer, ...(trainer2 ? { trainer2 } : {}), ...partner, early: pause.early, battleStyle: state.options?.battleStyle ?? "shift", field: fieldOf(session), location: currentMapsec(session.host.world, state.map), ...seedOf(session) });
   if ("error" in started) return started.error;
   state.battle = { kind: "trainer", early: pause.early };
+  if (state.region) countBattle(session.host, "TRAINER");
   state.battleResult = undefined;
   await saveSession(session);
   const { view, npc } = currentBattleView(container, started.row);

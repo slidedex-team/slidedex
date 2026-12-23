@@ -1,6 +1,8 @@
 import type { ScriptRun } from "./state.js";
-import { getVar, hasFlag, pauseScript, pushScriptText, scriptText, scriptValue, setFlag, setObjectAt, trainerFlag, type MapEntry, type Outcome, type ScriptHost } from "./script.js";
+import { formatText, getVar, hasFlag, pauseScript, pushScriptText, scriptText, scriptValue, setFlag, setObjectAt, trainerFlag, type MapEntry, type Outcome, type ScriptHost } from "./script.js";
 import { emeraldParts } from "./emerald/parts.js";
+import { pushCall } from "./emerald/matchCall.js";
+import { registeredFlag } from "./emerald/rematches.js";
 import { cryptoRng, randomCall } from "../../domain/pokemon/rng.js";
 import { isOutdoors } from "./world.js";
 
@@ -55,8 +57,6 @@ function warpTarget(host: ScriptHost, args: string[]): { map: string; x: number;
   const [x = 0, y = 0] = numbers.slice(-2);
   return exit ? { map, x: exit.x, y: exit.y } : { map, x, y };
 }
-
-export const matchCallFlag = (trainer: string): string => "FLAG_SLIDEDEX_MATCH_CALL_" + trainer.replace(/^TRAINER_/, "");
 
 export async function emeraldCommand(host: ScriptHost, run: ScriptRun, op: string, args: string[], collectText: boolean, entry: MapEntry): Promise<Outcome | undefined> {
   const { state } = host;
@@ -114,12 +114,12 @@ export async function emeraldCommand(host: ScriptHost, run: ScriptRun, op: strin
     case "yesnobox":
       return pauseScript(host, run, { kind: "yesno", multichoice: false });
     case "pokenavcall":
-      if (collectText) pushScriptText(host, scriptText(host, args[0]!));
+      if (collectText) pushCall(host, formatText(host, scriptText(host, args[0]!)));
       return "next";
     case "register_matchcall": {
       // SetMatchCallRegisteredFlag e Std_RegisteredInMatchCall: "{classe} {nome} foi registrado no PokéNav"
       const trainer = String(scriptValue(host, args[0]));
-      setFlag(state, matchCallFlag(trainer));
+      setFlag(state, registeredFlag(trainer));
       const who = await host.trainerName?.(trainer);
       state.strVars.STR_VAR_1 = who?.className ?? "";
       state.strVars.STR_VAR_2 = who?.name ?? "";
@@ -240,7 +240,7 @@ export async function emeraldSpecial(host: ScriptHost, run: ScriptRun, name: str
       return "next";
     }
     case "IsTrainerRegistered":
-      result(hasFlag(state, matchCallFlag(String(getVar(state, "VAR_0x8004")))) ? 1 : 0);
+      result(hasFlag(state, registeredFlag(String(getVar(state, "VAR_0x8004")))) ? 1 : 0);
       return "next";
     case "GetTrainerFlag":
       result(hasFlag(state, trainerFlag(String(getVar(state, "TRAINER_BATTLE_OPPONENT_A")))) ? 1 : 0);

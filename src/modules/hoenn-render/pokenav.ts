@@ -628,7 +628,14 @@ async function drawMatchCall(context: Context, screen: Screen<"match-call">): Pr
     print(target, kit, "normal", POKENAV_TEXT.closeBy, box.x, box.y + 1, ink(message, 2, 3));
     return;
   }
-  // DrawMatchCallTextBoxBorder: canto, lado e canto em cima, os dois lados, e canto, lado e canto embaixo
+  await drawCallWindow(target, kit, screen.call.text, window.top);
+}
+
+/** DrawMatchCallTextBoxBorder: a janela azul da ligação, no PokéNav e por cima do mapa, com o PokéNav girando na esquerda. */
+export async function drawCallWindow(target: RgbaImage, kit: EmeraldKit, text: string, top: number): Promise<void> {
+  const { message } = data().colors.matchCall;
+  const box = windowBox({ left: 1, top, width: 28, height: 4 });
+  // canto, lado e canto em cima, os dois lados, e canto, lado e canto embaixo
   const tiles = await part("call-window");
   const tile = (index: number, x: number, y: number) => blit(target, tiles, x, y, { sx: index * 8, sy: 0, width: 8, height: 8 });
   fillRect(target, box.x, box.y, box.width, box.height, message[1]!);
@@ -641,8 +648,8 @@ async function drawMatchCall(context: Context, screen: Screen<"match-call">): Pr
     tile(3, box.x - 8, y);
     tile(4, box.x + box.width, y);
   }
-  print(target, kit, "normal", wrap(kit, "normal", screen.call.text, box.width - 32, 2), box.x + 32, box.y + 1, ink(message, 2, 3));
-  blit(target, await part("icon"), 8, 96);
+  print(target, kit, "normal", wrap(kit, "normal", text, box.width - 32, 2), box.x + 32, box.y + 1, ink(message, 2, 3));
+  blit(target, await part("icon"), box.x, box.y);
 }
 
 /** PrintCheckPageInfo: o nome na faixa vermelha, a estratégia, os Pokémon e a apresentação do treinador. */

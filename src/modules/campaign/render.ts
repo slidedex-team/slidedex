@@ -8,6 +8,8 @@ import { cropImage, fillRect, upscale } from "../battle-render/image.js";
 import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { drawMultichoice, type MultichoiceWindow } from "../pc-render/menus.js";
 import { drawEmeraldCoinsBox, drawEmeraldMonPic, drawEmeraldMoneyBox, drawEmeraldMultichoice, drawEmeraldPowderBox } from "../hoenn-render/field.js";
+import { emeraldKit } from "../hoenn-render/kit.js";
+import { drawCallWindow } from "../hoenn-render/pokenav.js";
 import type { BattleRenderVersionGroup } from "../battle-render/assets.js";
 import { dressedMapSheet } from "../look/overworld.js";
 import { dressedPhoto } from "../look/render.js";
@@ -187,7 +189,7 @@ export function onScreen(camera: Camera, x: number, y: number): boolean {
 
 export async function renderOverworld(world: World, scene: Omit<SceneFrame, "text">, options: { female: boolean; look?: string; scale?: number; labels?: MapLabel[]; menu?: MultichoiceWindow; versionGroup?: BattleRenderVersionGroup; /** Moldura das janelas do Emerald (OPTION, de 1 a 20). */ frame?: number }): Promise<Buffer> {
   // com um multichoice aberto a tela é a do GBA inteira (a janela fica em tiles da tela), mesmo num cômodo pequeno
-  const camera = options.menu ? { originX: scene.player.x * 16 + 8 - SCREEN_W / 2, originY: scene.player.y * 16 + 16 - SCREEN_H / 2, viewW: SCREEN_W, viewH: SCREEN_H } : await cameraFor(world, scene);
+  const camera = options.menu || scene.call ? { originX: scene.player.x * 16 + 8 - SCREEN_W / 2, originY: scene.player.y * 16 + 16 - SCREEN_H / 2, viewW: SCREEN_W, viewH: SCREEN_H } : await cameraFor(world, scene);
   const canvas = await composeOverworld(world, scene, camera, options);
   if (options.versionGroup === "emerald") {
     if (scene.monPic) {
@@ -198,6 +200,7 @@ export async function renderOverworld(world: World, scene: Omit<SceneFrame, "tex
     if (scene.boxes?.coins !== undefined) await drawEmeraldCoinsBox(canvas, scene.boxes.coins, scene.boxes.coinsAt, options.frame);
     if (scene.boxes?.powder !== undefined) await drawEmeraldPowderBox(canvas, scene.boxes.powder, options.frame);
     if (options.menu) await drawEmeraldMultichoice(canvas, options.menu, options.frame);
+    if (scene.call) await drawCallWindow(canvas, await emeraldKit(), scene.call, 15);
   } else {
     if (scene.monPic) await drawMonPic(canvas, scene, camera, scene.monPic);
     if (scene.boxes) await drawBoxes(canvas, scene.boxes);

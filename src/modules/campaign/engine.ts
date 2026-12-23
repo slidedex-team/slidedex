@@ -51,6 +51,8 @@ import { renewableItemStep, tryRegenerateRenewableHiddenItems } from "./renewabl
 import { CARD_COLORS, isLinkRoom, seatFacing, seatLabel, seatOfScript } from "./cableClub.js";
 import { battleWeather, bridgeTerrain, doorExit, HOENN_WARP_TILES, hoennBackground, hoennTerrain, isSlippery, PUSHES, sideBlocked } from "./hoennTiles.js";
 import { diveTarget, emeraldDestinations, emeraldGlide, emeraldStepOnce, emeraldStepScript, emeraldTile, frameScript, RUN_NOW, stepByStep, switchAt, turnGate } from "./emerald/walk.js";
+import { incomingCall, receiveCall } from "./emerald/matchCall.js";
+import { countRematchStep, updateRematchesOnMap } from "./emerald/rematches.js";
 import { BERRY_TREE_GFX, berryTreeLabel, seeTrees } from "./emerald/berryTrees.js";
 import { hoennWhiteOut } from "./emerald/moves.js";
 import { loadSecretBases } from "./emerald/secretBase.js";
@@ -148,6 +150,7 @@ export const mapEntry: MapEntry = {
     roamerOnMapChange(state, connection === true, host.rng ?? cryptoRng);
     resetMapData(state, mapId, map);
     tryRegenerateRenewableHiddenItems(state, mapId, host.rng ?? cryptoRng);
+    if (state.region) updateRematchesOnMap(host, mapId);
     let position = { x, y, facing };
     const cell = cellAt(map, x, y);
     // saindo por uma porta o jogador dá um passo para baixo, como no jogo
@@ -1758,6 +1761,7 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
     if (state.region) {
       stepWeather(map, state);
       seeTrees(host);
+      countRematchStep(state, delta);
     }
     respawnInView(host);
     // entrou na água: o Pokémon do Surf leva o jogador; pisou na margem: desce
@@ -1816,6 +1820,8 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
     if (called) return { steps, arrival: { kind: "script", label: called }, label: route.destination.label };
     // TryStartStepBasedScript: o SafariZoneTakeStep (no TryStartStepCountScript) vem antes do UpdateRepelCounter
     if (safariStep(state, delta)) return { steps, arrival: { kind: "script", label: "SafariZone_EventScript_TimesUp" }, label: route.destination.label };
+    const caller = state.region && incomingCall(host, map, delta, field?.lead);
+    if (caller) return { steps, arrival: { kind: "call", trainer: caller }, label: route.destination.label };
     if (repelStep(state, delta)) return { steps, arrival: { kind: "repel" }, label: route.destination.label };
     const cell = liveCell(map, state.session.tiles, node.x, node.y);
     if (cell !== undefined && index < route.path.length) {
@@ -1943,6 +1949,9 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
     case "trainer":
       await trainerApproach(host, arrival.object);
       break;
+    case "call":
+      await receiveCall(host, arrival.trainer);
+      return {};
     case "bg": {
       const bg = map.bgs[arrival.index];
       if (!bg?.script) break;

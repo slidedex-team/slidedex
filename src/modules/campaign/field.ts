@@ -4,6 +4,7 @@ import { currentMap, flashFlag, formatText, hasFlag, isCutTree, isDark, isSmashR
 import { battleStartCounters, type CampaignState, type FieldMove } from "./state.js";
 import { HOENN_FIELD_MOVE_BADGES, openTomb, tombHere } from "./emerald/moves.js";
 import { waterableTree } from "./emerald/berryTrees.js";
+import { openPokenav } from "./emerald/pokenav.js";
 import { aimSecretPower, secretPowerScript } from "./emerald/secretBase.js";
 import { vsSeekerUsable } from "./vsSeeker.js";
 import { isOutdoors, mapLabel, type HealLocation, type World } from "./world.js";
@@ -120,6 +121,8 @@ export function fieldActions(host: ScriptHost): FieldAction[] {
   if (items.has("itemfinder")) result.push({ key: "f:itemfinder", label: "Usar o Itemfinder", description: "Procura itens escondidos aqui por perto", emoji: "item:dowsing-machine" });
   const escape = map.allowEscaping && state.escapeWarp && world.maps[state.escapeWarp.map];
   if (escape && items.has("escape-rope")) result.push({ key: "f:escape-rope", label: "Usar o Escape Rope", description: "Volta para a entrada: " + mapLabel(state.escapeWarp!.map), emoji: "item:escape-rope" });
+  // BuildSafariZoneStartMenu: na Safari Zone o menu não tem o PokéNav
+  if (state.region && !safari && hasFlag(state, "FLAG_SYS_POKENAV_GET")) result.push({ key: "f:pokenav", label: "PokéNav", description: "Mapa de Hoenn, condição, Match Call e fitas", emoji: "📟" });
   const tomb = (name: FieldMove) => (moves[name] && state.region ? tombHere(state, name) : undefined);
   if (tomb("flash")) move("flash", "Ilumina a sala da tumba");
   else if (moves.flash && isDark(map, state)) move("flash", "Ilumina a caverna escura");
@@ -163,7 +166,7 @@ export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): P
     state.frames.push(snapshot(host, shared.name + " recuperou " + shared.amount + " de HP."));
     return {};
   }
-  const name = key.slice(2) as FieldMove | "itemfinder" | "escape-rope" | "vs-seeker" | "safari-retire" | "wailmer-pail";
+  const name = key.slice(2) as FieldMove | "itemfinder" | "escape-rope" | "vs-seeker" | "pokenav" | "safari-retire" | "wailmer-pail";
   const user = host.abilities?.moves[name as FieldMove];
   const used = (move: FieldMove) => state.frames.push(snapshot(host, (user ?? host.playerName) + " usou " + MOVE_NAMES[move] + "!"));
   const tomb = state.region && user ? tombHere(state, name as FieldMove) : undefined;
@@ -173,6 +176,9 @@ export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): P
     return {};
   }
   switch (name) {
+    case "pokenav":
+      openPokenav(state);
+      return {};
     case "safari-retire":
       await startScript(host, "SafariZone_EventScript_RetirePrompt", mapEntry);
       return {};

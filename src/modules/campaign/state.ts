@@ -12,6 +12,8 @@ import type { CableLink } from './cableClub.js';
 import type { LinkRecord } from './emerald/fanClub.js';
 import type { Trend } from './emerald/trend.js';
 import type { TvState } from './emerald/tv.js';
+import type { MatchCallState } from "./emerald/rematches.js";
+import type { PokenavView } from "./emerald/pokenav.js";
 import type { LeafLook, RedLook } from '../look/catalog.js';
 import { renewableItemFlags } from './renewableItems.js';
 
@@ -53,6 +55,8 @@ export interface SceneFrame {
   dark?: boolean;
   /** showmoneybox / showcoinsbox: as caixas de dinheiro e de fichas na tela. */
   boxes?: Boxes;
+  /** Hoenn: a primeira página da ligação, na janela do PokéNav por cima do mapa. */
+  call?: string;
 }
 
 /** DrawMoneyBox / ShowCoinsWindow: o valor mostrado e onde a caixa fica (x e y em tiles, a janela começa em x + 1, y + 1). */
@@ -131,6 +135,8 @@ export type ScriptPause =
     }
   /** ShowSecretBaseRegistryMenu: as Secret Bases registradas. base é a escolhida (Apagar / Cancelar) e ask, a pergunta Sim/Não. */
   | { kind: "registry"; base?: number; ask?: true; text?: string }
+  /** O PokéNav aberto (pokenav.c): a tela em que ele está e, no tutorial de Rustboro, se já dá para desligar. */
+  | { kind: "pokenav"; view: PokenavView; tutorial?: "call" | "exit" }
   /** ChooseStarter: a mala do Prof. Birch com as três Poké Balls (VAR_RESULT = 0 Treecko, 1 Torchic, 2 Mudkip). */
   | { kind: "starter"; /** A Poké Ball escolhida, esperando o "Você escolhe este POKéMON?". */ pick?: number }
   /** O relógio de parede do quarto: StartWallClock (set) acerta a hora; Special_ViewWallClock só mostra. */
@@ -360,6 +366,8 @@ export type Arrival =
   | { kind: "poison"; fainted: string[]; blackout: boolean }
   /** UpdateRepelCounter: o Repel acabou no meio do caminho. */
   | { kind: "repel" }
+  /** TryStartMatchCall: um treinador registrado (REMATCH_*) liga no meio do caminho. */
+  | { kind: "call"; trainer: string }
   /** Item escondido no chão (bg hidden_item) que o Itemfinder mostrou. */
   | { kind: "hidden"; index: number }
   /** Pescar na água à frente com a vara. */
@@ -518,6 +526,10 @@ export interface CampaignState {
   tv?: TvState;
   /** Hoenn: dewfordTrends, da frase mais na moda para a menos. */
   trends?: Trend[];
+  /** Hoenn: trainerRematches e os contadores do Match Call (emerald/rematches.ts). */
+  matchCall?: MatchCallState;
+  /** regionMapZoom: o mapa do PokéNav abre com zoom. */
+  pokenavZoom?: true;
   /** Hoenn: linkBattleRecords, os adversários com mais batalhas contra este jogador. */
   linkRecords?: LinkRecord[];
   /** gDecorationInventories: as decorações guardadas no PC, inclusive as que estão em uso (DECOR_*). */

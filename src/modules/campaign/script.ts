@@ -10,6 +10,7 @@ import { BERRY_TREE_GFX, berryTreeGfx } from "./emerald/berryTrees.js";
 import { bikeOf } from "./emerald/walk.js";
 import { cellElevation, isOutdoors, liveCell, type TileOverrides, type World, type WorldMap, type WorldObject } from "./world.js";
 import { hasRematches, rematchTrainer, wantsRematch } from "./vsSeeker.js";
+import { afterTrainerWin, readyForRematch, rematchTeam } from "./emerald/rematches.js";
 import { addCoins, MAX_COINS, newSlotMachine, randomMachineId } from "./slots.js";
 import { BAG_ITEM_LIMIT } from "../shop/catalog.js";
 import { formatInches, monSize } from "./sizeRecord.js";
@@ -97,6 +98,8 @@ export interface ScriptHost {
   shareHp?(userId: number, targetId: number): Promise<{ name: string; amount: number } | undefined>;
   /** Classe e nome do treinador (buffertrainername, o registro do Match Call). */
   trainerName?(constant: string): Promise<{ className: string; name: string } | undefined>;
+  /** As espécies da equipe de um treinador (o que ele conta no Match Call). */
+  trainerSpecies?(constant: string): Promise<number[]>;
   /** Os tipos da espécie (IsGrassTypeInParty). */
   speciesTypes?(dex: number): readonly string[];
   /** gLocalTime: os dias desde que o jogo começou e a hora do relógio do quarto. */
@@ -1538,7 +1541,8 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, name: 
     case "trainerbattle_rematch_double": {
       // EventScript_TryDoRematchBattle: sem o VS Seeker ter marcado este personagem, segue para a fala de depois
       const base = args[0]!;
-      const trainer = hasRematches(base) && wantsRematch(state, state.vars.VAR_LAST_TALKED) ? rematchTrainer(state, base) : undefined;
+      // no Emerald quem pede revanche é o Match Call
+      const trainer = state.region ? (readyForRematch(state, base) ? rematchTeam(state, base) : undefined) : hasRematches(base) && wantsRematch(state, state.vars.VAR_LAST_TALKED) ? rematchTrainer(state, base) : undefined;
       if (!trainer) return "next";
       if (op === "trainerbattle_rematch_double" && !(await canBattleDouble(host))) {
         if (collectText && args[3]) pushText(host, textOf(host, args[3]));
@@ -2756,10 +2760,14 @@ export async function continueScript(host: ScriptHost, entry: MapEntry): Promise
     const outcome = Number(host.state.vars.VAR_RESULT);
     host.state.strVars.gStringVar4 = outcome === 1 ? (visitor?.won ?? "") : outcome === 2 ? (visitor?.lost ?? "") : "";
   }
-  else if (paused?.kind === "battle" && !paused.single && !paused.early && !paused.partner && !paused.secretBase) setFlag(host.state, trainerFlag(paused.trainer));
+  else if (paused?.kind === "battle" && !paused.single && !paused.early && !paused.partner && !paused.secretBase) {
+    setFlag(host.state, trainerFlag(paused.trainer));
+    if (host.state.region) afterTrainerWin(host.state, paused.trainer);
+  }
   if (paused?.kind === "battle" && paused.single) {
     // trainerbattle_single: venceu; segue no script de depois da batalha ou volta para o mapa
     setFlag(host.state, trainerFlag(paused.trainer));
+    if (host.state.region) afterTrainerWin(host.state, paused.trainer);
     // SetBattledTrainersFlags: os dois ficam derrotados
     if (paused.trainer2) setFlag(host.state, trainerFlag(paused.trainer2));
     if (paused.faces) host.state.vars.SLIDEDEX_FACE_TRAINER = paused.faces;

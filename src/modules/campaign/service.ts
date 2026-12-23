@@ -454,6 +454,9 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       const found = cat.trainer(versionGroup, constant);
       return found && { className: cat.className(versionGroup, found), name: found.displayName };
     },
+    async trainerSpecies(constant) {
+      return (await trainerCatalog()).trainer(versionGroup, constant)?.party.map((mon) => mon.species) ?? [];
+    },
     speciesTypes: (dex) => data.species(dex)?.types ?? [],
     localTime() {
       const offset = (trainer.clockOffset ?? 0) * 60_000;
@@ -788,7 +791,7 @@ async function meetRoutes(session: Session, visible: (x: number, y: number) => b
 }
 
 function sameScene(a: SceneFrame, b: SceneFrame): boolean {
-  return a.map === b.map && JSON.stringify([a.player, a.objects]) === JSON.stringify([b.player, b.objects]);
+  return a.map === b.map && !a.call === !b.call && JSON.stringify([a.player, a.objects]) === JSON.stringify([b.player, b.objects]);
 }
 
 /** Quantos quadros cabem juntos numa tela (mesma cena, texto curto). */
@@ -2464,7 +2467,7 @@ async function pcState(session: Session, view: PcView = {}) {
   return { party, boxed, boxes, box, showParty, picked, cursor, slots, all: layout.slots, counts, overflow: layout.overflow, inBox: slots.filter((owned): owned is OwnedMon => owned !== null) };
 }
 
-function pcMon(container: Container, owned: OwnedMon): PcMon {
+export function pcMon(container: Container, owned: OwnedMon): PcMon {
   const { name, level, gender, icon } = partyScreenMon(container, owned.data);
   if (owned.data.isEgg) return { name, speciesName: name, level, gender, egg: true, icon: EGG_ICON, pic: EGG_FRONT };
   const { sprites } = container;
