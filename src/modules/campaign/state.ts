@@ -1,5 +1,6 @@
 import type { TileOverrides } from './world.js';
 import type { TrainerTowerState } from './trainerTower.js';
+import type { PlayersApprentice, SavedApprentice } from "./emerald/apprentice.js";
 import type { FrontierBattle, FrontierState } from './emerald/frontier.js';
 import type { SlotMachine } from './slots.js';
 import type { RouletteBoard, RouletteResult } from "../hoenn-scenes/roulette.js";
@@ -219,8 +220,8 @@ export type ScriptPause =
   | { kind: "words"; type: number; at: number }
   /** A frase para a Walda (NAMING_SCREEN_WALDA). */
   | { kind: "walda" }
-  /** FavorLadyOpenBagMenu e QuizLadyOpenBagMenu: a mochila aberta para dar um item ou escolher o prêmio do quiz (VAR_ITEM_ID). */
-  | { kind: "give-item"; to: "favor" | "quiz"; item?: string; pocket?: string }
+  /** FavorLadyOpenBagMenu, QuizLadyOpenBagMenu e ApprenticeOpenBagMenu: a mochila aberta para dar um item, escolher o prêmio do quiz ou mostrar um ao aprendiz (VAR_ITEM_ID). */
+  | { kind: "give-item"; to: "favor" | "quiz" | "apprentice"; item?: string; pocket?: string }
   /** TraderShowDecorationMenu: a decoração que o jogador dá para o Trader (a posição entre todas as dele). */
   | { kind: "offer-decor"; index: number }
   /**
@@ -593,6 +594,9 @@ export interface CampaignState {
   trainerTower?: TrainerTowerState;
   /** gSaveBlock2Ptr->frontier: o Battle Frontier de Hoenn (emerald/frontier.ts). */
   frontier?: FrontierState;
+  /** playerApprentice e apprentices: o aprendiz de agora e os já formados (emerald/apprentice.ts). */
+  apprentice?: PlayersApprentice;
+  apprentices?: (SavedApprentice | null)[];
   /** Resultado da última batalha, gravado pelo fim da batalha. */
   /** gRngValue: o LCG do jogador e o último quadro em que ele foi sincronizado (gameRng.ts). */
   rng?: { value: number; frame: number };

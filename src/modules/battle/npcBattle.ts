@@ -14,6 +14,7 @@ import { cryptoRng, lcgRng } from "../../domain/pokemon/rng.js";
 import { createPokemon, movePp, withPersonality } from "../../domain/pokemon/create.js";
 import { maxPp } from "../trainers/TrainerService.js";
 import { NOTABLE_TRAINER } from "../activity/activity.js";
+import { hoennTrainerEmojiName } from "../campaign/hoennPeople.js";
 import { trainerEmojiName } from "../campaign/overworldEmojis.js";
 import type { VisitingTrainer } from "../campaign/script.js";
 import type { FrontierBattle } from "../campaign/emerald/frontier.js";
@@ -361,10 +362,10 @@ export function npcTextContext(view: TrainerBattleView, meta: NpcMeta, opening =
 }
 
 /** O emoji do treinador (o sprite dele no mapa) pelo nome, para o registro e os textos da batalha. */
-export function npcTrainerEmojis(meta: Pick<NpcMeta, "name" | "pic" | "trainer2">): Record<string, string> {
+export function npcTrainerEmojis(meta: Pick<NpcMeta, "name" | "pic" | "trainer2"> & Partial<Pick<NpcMeta, "versionGroup">>): Record<string, string> {
   const emojis: Record<string, string> = {};
   for (const trainer of [meta, meta.trainer2]) {
-    const emoji = trainer && trainerEmojiName(trainer.pic);
+    const emoji = trainer && (meta.versionGroup === "emerald" ? hoennTrainerEmojiName : trainerEmojiName)(trainer.pic);
     if (emoji) emojis[trainer.name] = emoji;
   }
   return emojis;

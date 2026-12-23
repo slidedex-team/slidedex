@@ -220,7 +220,7 @@ export function buildNpcs(catalog: Catalog, maps: MapSet, trainers: TrainerCatal
   for (const map of Object.values(world.maps)) {
     for (const object of map.objects) {
       if (object.script === "0x0" || NOT_PEOPLE.test(object.gfx)) continue;
-      const [label, emoji] = gfxLabel(object.gfx);
+      const [label, emoji] = gfxLabel(object.gfx, world.region);
       if (/^(pokemon|item):/.test(emoji)) continue;
       const oid = map.id + ":" + object.id;
       const marker = markers.get(oid);

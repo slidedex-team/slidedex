@@ -106,6 +106,10 @@ interface FrontierData {
   dome: DomeData;
   pyramid: PyramidData;
   tents: Record<"slateport" | "verdanturf" | "fallarbor", TentData>;
+  /** gApprentices */
+  apprentices: { name: string; otId: number; facilityClass: string; species: number[]; speechLost: string }[];
+  /** sValidApprenticeMoves */
+  apprenticeMoves: string[];
 }
 
 let data: FrontierData | undefined;

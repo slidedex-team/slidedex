@@ -49,6 +49,7 @@ import type { PokemonInstance, Rng } from "../../domain/pokemon/types.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { pageButtons, pagedSelect, selectMenu, type PickOption } from "../ui/picker.js";
 import { BLACK_FLUTE_FLAG, grassRoute, mapEntry, menuRoutes, reachable, RIVAL_EMOJI, routeTo, search, settle, speakerOf, travelMs, WHITE_FLUTE_FLAG, wildEncounters, type Route } from "./engine.js";
+import { hoennTag } from "./hoennPeople.js";
 import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { numbered, unnumbered } from "./labels.js";
 import { NOTIFY_MODES, notifyMode, type NotifyMode } from "../playerThreads/modes.js";
@@ -407,7 +408,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     rng,
     playerName,
     rivalName,
-    speakerOf: (gfx) => speakerOf(gfx, rivalName),
+    speakerOf: (gfx) => speakerOf(gfx, rivalName, state.region),
     female,
     gameData: data,
     itemName: (constant) => data.item(itemNameOf(constant))?.displayName ?? itemNameOf(constant),
@@ -931,7 +932,7 @@ const OBTAINED = /^Conseguiu .+!$/;
  * placas aparecem como placa e avisos de item em itálico.
  */
 
-export function renderDialogue(container: Container, frames: SceneFrame[], names: { player: string; rival: string }): string {
+export function renderDialogue(container: Container, frames: SceneFrame[], names: { player: string; rival: string; region?: string | undefined }): string {
   const blocks: { key: string; header: string | null; lines: string[]; style: "speech" | "sign" | "info" | "plain" | "narration" }[] = [];
   const self = names.player.toLowerCase();
   for (const frame of frames) {
@@ -942,7 +943,7 @@ export function renderDialogue(container: Container, frames: SceneFrame[], names
       let header: string | null = null;
       let style: (typeof blocks)[number]["style"] = "plain";
       const tag = /^([^:]{1,20}):\s*(.*)$/.exec(raw);
-      const tagged = tag ? (tag[1] === names.rival ? { name: names.rival, emoji: RIVAL_EMOJI } : TAGGED[tag[1]!]) : undefined;
+      const tagged = tag ? names.region ? hoennTag(tag[1]!) : (tag[1] === names.rival ? { name: names.rival, emoji: RIVAL_EMOJI } : TAGGED[tag[1]!]) : undefined;
       // "Capitão: Uuurgh…" com o Capitão já falando: o nome no começo da fala sai (ele já está no topo do bloco)
       const same = Boolean(tag && !tagged && frame.speaker && !frame.speaker.sign && tag[1]!.toLowerCase() === frame.speaker.name.toLowerCase());
       if (tag && tagged) {
@@ -1471,7 +1472,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
       card.addMediaGalleryComponents(gallery({ url: image.url, description: mapLabel(group[0]!.map) }));
       files.push(image.file);
     }
-    card.addTextDisplayComponents(text(renderDialogue(container, group, { player: session.playerName, rival: session.host.rivalName })));
+    card.addTextDisplayComponents(text(renderDialogue(container, group, { player: session.playerName, rival: session.host.rivalName, region: session.state.region })));
     if (last && pause?.kind === "yesno") {
       card.addActionRowComponents(row(button(userId, "Sim", ["ans", 1], ButtonStyle.Success), button(userId, "Não", ["ans", 0], ButtonStyle.Danger)));
     } else if (menu) {
