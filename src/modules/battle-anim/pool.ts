@@ -3,6 +3,7 @@ import { Worker } from "node:worker_threads";
 import { contestChunks, renderContestRoundBody, type ContestRoundScene } from "../hoenn-render/contest.js";
 import { contestResultsChunks, renderContestResultsBody, type ContestResultsScene } from "../hoenn-render/contestResults.js";
 import { renderEmeraldCreditsBody, type EmeraldCredits } from "../hoenn-render/credits.js";
+import { renderFilmBody, type FilmScene } from "../hoenn-render/films.js";
 import { renderRouletteBody, type RouletteScene } from "../hoenn-render/roulette.js";
 import { renderSlotsBody, type SlotsClip } from "../hoenn-render/slots.js";
 import { gifContainer } from "./gif.js";
@@ -121,6 +122,12 @@ export async function renderRouletteOffThread(scene: RouletteScene, scale: numbe
 export async function renderSlotsOffThread(clip: SlotsClip, scale: number): Promise<Buffer> {
   const slot = pickSlot();
   return gifContainer([await (slot ? post(slot, { id: nextId++, kind: "slots", clip, scale }) : renderSlotsBody(clip, scale))], scale, clip.mode === "play" ? 1 : 0);
+}
+
+/** Uma cena do Emerald como GIF, que toca uma vez. */
+export async function renderFilmOffThread(scene: FilmScene, scale: number): Promise<Buffer> {
+  const slot = pickSlot();
+  return gifContainer([await (slot ? post(slot, { id: nextId++, kind: "film", scene, scale }) : renderFilmBody(scene, scale))], scale, 1);
 }
 
 /** Uma rodada de apresentações do Contest como GIF, com cada competidor numa thread. */

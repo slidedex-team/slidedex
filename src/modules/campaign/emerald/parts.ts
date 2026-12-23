@@ -14,6 +14,7 @@ import { TV_PART } from "./tvPart.js";
 import type { MapEntry, Outcome, ScriptHost } from "../script.js";
 import { berryPart } from "./berries.js";
 import { domePart } from "./dome.js";
+import { filmPart } from "./films.js";
 import { frontierPart } from "./frontier.js";
 import { pikePart } from "./pike.js";
 import { pyramidPart } from "./pyramid.js";
@@ -85,6 +86,10 @@ export const emeraldParts = (): readonly EmeraldPart[] => [
   RECORD_CORNER_PART,
   roulettePart,
   slotsPart,
+<<<<<<< HEAD
   VISITING_HOUSE_PART,
+=======
+  filmPart,
+>>>>>>> origin/capy/hoenn-telas
   storyPart,
 ];

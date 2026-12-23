@@ -4,6 +4,7 @@ import { getVar, loadTiles, mapScript, sceneObjects, setFlag, tableScript, type 
 import type { CampaignState, Facing } from "../state.js";
 import { cellAt, cellCollision, cellElevation, isSurfable, liveCell, type World, type WorldMap } from "../world.js";
 import { BACK_OF, FACINGS_ALL } from "./facing.js";
+import { SS_TIDAL_MAX_STEPS } from "./films.js";
 import { beyond, GATE_PUZZLES, pushGate } from "./gates.js";
 import { furnitureDestinations, secretBaseStep } from "./decorEffects.js";
 import { pikeDestinations } from "./pike.js";
@@ -232,8 +233,6 @@ function regiceLap(state: CampaignState): boolean {
   state.vars[slot] = count(state, slot) | (1 << (at & 15));
   return count(state, REGICE_VARS[0]) === 0xffff && count(state, REGICE_VARS[1]) === 0xffff && count(state, REGICE_VARS[2]) === 0xf && state.player.x === 8 && state.player.y === 21;
 }
-
-const SS_TIDAL_MAX_STEPS = 205;
 
 /** TryStartStepCountScript: o que os passos contam e o script que começa quando a conta fecha. */
 export function emeraldStepScript(state: CampaignState, map: WorldMap): string | undefined {

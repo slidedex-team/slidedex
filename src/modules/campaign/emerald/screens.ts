@@ -14,6 +14,7 @@ import { giveItemScreen, offerDecorScreen } from "./giveScreens.js";
 import { contestResultsScreen, contestScreen, paintingScreen } from "./contestScreens.js";
 import { blenderScreen, caseScreen } from "./pokeblockScreens.js";
 import { frontierScreen } from "./frontierScreens.js";
+import { filmScreen } from "./filmScreen.js";
 import type { EmeraldAnswer, EmeraldScreen } from "./screen.js";
 
 const SCREENS: { [K in ScriptPause["kind"]]?: EmeraldScreen<K> } = {
@@ -33,7 +34,11 @@ const SCREENS: { [K in ScriptPause["kind"]]?: EmeraldScreen<K> } = {
   painting: paintingScreen,
   roulette: rouletteScreen,
   "mauville-slots": slotsScreen,
+<<<<<<< HEAD
   "wall-map": wallMapScreen,
+=======
+  film: filmScreen,
+>>>>>>> origin/capy/hoenn-telas
 };
 
 const screenOf = (pause: ScriptPause | undefined) => (pause ? (SCREENS[pause.kind] as EmeraldScreen<ScriptPause["kind"]> | undefined) : undefined);
