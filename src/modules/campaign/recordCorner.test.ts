@@ -70,6 +70,8 @@ test("Record Corner: a atendente leva à sala, sentar mistura na hora e a volta 
   assert.match(await talk(host, ATTENDANT, [2, 1]), /salvou o jogo/);
   assert.equal(state.map, "MAP_RECORD_CORNER");
   assert.equal(seats(host).length, 4);
+  assert.ok(destinations(host).some((entry) => entry.label === "Falar com Atendente"));
+  assert.ok(!destinations(host).find((entry) => entry.key.startsWith("w:MAP_DYNAMIC"))!.soon, "dá para sair");
   assert.match(await talk(host, "RecordCorner_EventScript_Attendant", []), /Sente-se/);
 
   state.trends = undefined;

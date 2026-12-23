@@ -780,6 +780,8 @@ const GFX_LABELS: Record<string, [string, string]> = {
   OBJ_EVENT_GFX_TUBER_F: ["Menina de boia", "🛟"],
   OBJ_EVENT_GFX_CABLE_CLUB_RECEPTIONIST: ["Atendente", "🧑‍💼"],
   OBJ_EVENT_GFX_UNION_ROOM_RECEPTIONIST: ["Atendente", "🧑‍💼"],
+  OBJ_EVENT_GFX_LINK_RECEPTIONIST: ["Atendente", "🧑‍💼"],
+  OBJ_EVENT_GFX_TEALA: ["Atendente", "🧑‍💼"],
   OBJ_EVENT_GFX_TRAINER_TOWER_DUDE: ["Atendente", "🧑‍💼"],
   OBJ_EVENT_GFX_MG_DELIVERYMAN: ["Entregador", "📦"],
   OBJ_EVENT_GFX_CELIO: ["Celio", "🧑‍💻"],
