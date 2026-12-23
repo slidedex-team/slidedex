@@ -201,6 +201,7 @@ const PHASES: Phase[] = [
     await travel(p, "MAP_MOSSDEEP_CITY_SPACE_CENTER_1F");
     await talkTo(p, "MossdeepCity_SpaceCenter_1F_EventScript_Grunt2");
     await travel(p, "MAP_MOSSDEEP_CITY_SPACE_CENTER_2F");
+    await talkTo(p, "MossdeepCity_SpaceCenter_2F_EventScript_Steven");
     await talkTo(p, "MossdeepCity_SpaceCenter_2F_EventScript_Steven", { yes: true });
     assert.equal(Number(p.state.vars.VAR_MOSSDEEP_CITY_STATE), 3, "o Maxie foi embora");
     await travel(p, "MAP_MOSSDEEP_CITY_STEVENS_HOUSE");

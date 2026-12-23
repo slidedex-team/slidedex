@@ -31,5 +31,15 @@ export function addPokeblock(state: CampaignState, pokeblock: Pokeblock): boolea
   return true;
 }
 
+/** SwapPokeblockMenuItems: tira de `from` e põe na frente do que está em `to` (o fim da lista: o tamanho dela). */
+export function movePokeblock(state: CampaignState, from: number, to: number): number {
+  const blocks = state.pokeblocks ?? [];
+  if (from === to || from === to - 1 || !blocks[from]) return from;
+  const [moved] = blocks.splice(from, 1);
+  const place = to > from ? to - 1 : to;
+  blocks.splice(place, 0, moved!);
+  return place;
+}
+
 /** PrintMadePokeblockString */
 export const madePokeblock = (pokeblock: Pokeblock): string => pokeblockName(pokeblock.color) + " pronto! O nível é " + pokeblockLevel(pokeblock) + " e a textura é " + pokeblockFeel(pokeblock) + ".";
