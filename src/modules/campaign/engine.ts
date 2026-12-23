@@ -938,7 +938,7 @@ const BG_LABELS: [RegExp, string, string][] = [
 /** Quem fala quando o jogador conversa com esse personagem (as falas sem "Nome:" no texto). */
 export function speakerOf(gfx: string, rivalName: string, region?: string): Speaker | undefined {
   if (gfx === "OBJ_EVENT_GFX_BLUE") return { name: rivalName, emoji: RIVAL_EMOJI };
-  if (region ? HOENN_LOOK.test(gfx) : /ITEM_BALL|POKEDEX|TOWN_MAP|CUT_TREE/.test(gfx)) return undefined;
+  if (region === "hoenn" ? HOENN_LOOK.test(gfx) : /ITEM_BALL|POKEDEX|TOWN_MAP|CUT_TREE/.test(gfx)) return undefined;
   const [name, emoji] = gfxLabel(gfx, region);
   return { name, emoji };
 }

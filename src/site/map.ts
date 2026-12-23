@@ -326,7 +326,7 @@ function markersFor(catalog: Catalog, placed: Placed, locate: (map: string) => P
     if (template.script === "0x0") continue;
     const position = objectPosition(start, template);
     const gfx = objectGfx(start, template);
-    const speaker = template.gfx === BERRY_TREE_GFX ? undefined : speakerOf(gfx, rivalOf(world));
+    const speaker = template.gfx === BERRY_TREE_GFX ? undefined : speakerOf(gfx, rivalOf(world), world.region);
     const [title, icon]: [string, IconName] = speaker ? [speaker.name, PERSON_ICONS[gfx] ?? "user-round"] : (SHORT_LABELS[template.gfx] ?? SHORT_LABELS[gfx] ?? ["Pessoa", "user-round"]);
     const marker: Marker = {
       x: ox + position.x * 16,
@@ -363,7 +363,7 @@ function markersFor(catalog: Catalog, placed: Placed, locate: (map: string) => P
   }
   for (const bg of map.bgs) {
     if (bg.type !== "sign" || !bg.script) continue;
-    const sign = signOf(bg.script);
+    const sign = signOf(bg.script, world.region);
     const plain = /^Placa/.test(sign.name);
     markers.push({
       x: ox + bg.x * 16,
