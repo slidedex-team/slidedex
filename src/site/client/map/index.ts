@@ -105,6 +105,9 @@ export function startMap(data: any): () => void {
   }
   const kindOf = (marker) => (marker.shop ? "shop" : marker.kind);
 
+  /** A cidade em que a região abre: a de quem começa o jogo. */
+  const homeTown = data.region === "hoenn" ? "MAP_LITTLEROOT_TOWN" : "MAP_PALLET_TOWN";
+
   let view: any = null;
   let zoom = 2;
   let tagZoom = 0;
@@ -493,7 +496,7 @@ export function startMap(data: any): () => void {
   function renderCrumbs() {
     const parent = parents[view.id];
     backButton.hidden = view.id === data.region;
-    backLabel.textContent = !parent || parent.view === data.region ? "Kanto" : data.views[parent.view].label;
+    backLabel.textContent = !parent || parent.view === data.region ? data.views[data.region].label : data.views[parent.view].label;
   }
 
   /**
@@ -1420,14 +1423,14 @@ export function startMap(data: any): () => void {
       apply();
     } else {
       zoom = (indoor ? Math.max(1, Math.min(4, Math.floor(fit * dpr() * 0.92))) : Math.max(1, Math.min(2, Math.floor(screen / 320)))) / dpr();
-      const target = focus || (indoor ? { x: view.width / 2, y: view.height / 2 } : centerOf(view.areas.find((area) => area.map === "MAP_PALLET_TOWN")));
+      const target = focus || (indoor ? { x: view.width / 2, y: view.height / 2 } : centerOf(view.areas.find((area) => area.map === homeTown)));
       centerOn(target.x, target.y);
     }
     const middle = { x: (viewport.clientWidth / 2 - tx) / zoom, y: (viewport.clientHeight / 2 - ty) / zoom };
-    const area = focus && (focus.area || focus.cam) ? areaAt(focus.cam ? middle.x : focus.x, focus.cam ? middle.y : focus.y) : indoor ? view.areas[0] : focus ? areaAt(focus.x, focus.y) : view.areas.find((entry) => entry.map === "MAP_PALLET_TOWN");
+    const area = focus && (focus.area || focus.cam) ? areaAt(focus.cam ? middle.x : focus.x, focus.cam ? middle.y : focus.y) : indoor ? view.areas[0] : focus ? areaAt(focus.x, focus.y) : view.areas.find((entry) => entry.map === homeTown);
     if (focus && focus.flash) flashAt(focus.x, focus.y);
     if (area) showArea(area, true);
-    const local = indoor ? id : area && area.map !== "MAP_PALLET_TOWN" ? area.map : "";
+    const local = indoor ? id : area && area.map !== homeTown ? area.map : "";
     if (how === "push" && changed) history.pushState({ view: id, from, depth: ((history.state && history.state.depth) || 0) + 1 }, "", urlFor(local));
     else history.replaceState({ ...(history.state || {}), view: id }, "", urlFor(local));
     current = indoor ? id : area ? "a:" + area.map : "";
@@ -2010,7 +2013,7 @@ export function startMap(data: any): () => void {
       return;
     }
     const form = FORMS[spot.forma] || FORMS[""];
-    const src = spriteUrl({ menina: own() && own().menina, visual: own() && own().visual }, spot.lado, spot.forma, true);
+    const src = spriteUrl({ menina: own() && own().menina, visual: own() && own().visual, regiao: own() && own().regiao }, spot.lado, spot.forma, true);
     if (!walker || !walker.isConnected) {
       if (walker) walker.remove();
       walker = el("div", { class: "walker", "data-tip": "Você, viajando", role: "img", "aria-label": "Você" }, el("span", { class: "walker-sprite" }));
@@ -2163,15 +2166,27 @@ export function startMap(data: any): () => void {
   // O seletor de lugar: as cidades e as rotas de Kanto (cada uma com os prédios e andares de dentro), e as
   // Sevii Islands, cada ilha com os seus lugares. Dá para buscar digitando e andar com as setas do teclado.
   const CITY_ORDER = ["PALLET_TOWN", "VIRIDIAN_CITY", "PEWTER_CITY", "CERULEAN_CITY", "VERMILION_CITY", "LAVENDER_TOWN", "CELADON_CITY", "SAFFRON_CITY", "FUCHSIA_CITY", "CINNABAR_ISLAND", "INDIGO_PLATEAU"];
-  const ISLANDS: [string, RegExp][] = [
-    ["One Island", /^MAP_(ONE_ISLAND|MT_EMBER)/],
-    ["Two Island", /^MAP_TWO_ISLAND/],
-    ["Three Island", /^MAP_THREE_ISLAND/],
-    ["Four Island", /^MAP_FOUR_ISLAND/],
-    ["Five Island", /^MAP_FIVE_ISLAND/],
-    ["Six Island", /^MAP_SIX_ISLAND/],
-    ["Seven Island", /^MAP_(SEVEN_ISLAND|TRAINER_TOWER)/],
-  ];
+  const HOENN_CITIES = ["LITTLEROOT_TOWN", "OLDALE_TOWN", "PETALBURG_CITY", "RUSTBORO_CITY", "DEWFORD_TOWN", "SLATEPORT_CITY", "MAUVILLE_CITY", "VERDANTURF_TOWN", "FALLARBOR_TOWN", "LAVARIDGE_TOWN", "FORTREE_CITY", "LILYCOVE_CITY", "MOSSDEEP_CITY", "PACIFIDLOG_TOWN", "EVER_GRANDE_CITY"];
+  const cityOrder = data.region === "hoenn" ? HOENN_CITIES : CITY_ORDER;
+  const ISLANDS: [string, RegExp][] =
+    data.region === "hoenn"
+      ? [
+          ["Sootopolis City", /^MAP_(SOOTOPOLIS_CITY|CAVE_OF_ORIGIN)/],
+          ["Fundo do mar", /^MAP_(UNDERWATER|SEAFLOOR_CAVERN|SEALED_CHAMBER|ABANDONED_SHIP|MARINE_CAVE)/],
+          ["Safari Zone", /^MAP_SAFARI_ZONE/],
+          ["Battle Frontier", /^MAP_BATTLE_FRONTIER/],
+          ["Ilhas de evento", /^MAP_(SOUTHERN_ISLAND|BIRTH_ISLAND|FARAWAY_ISLAND|NAVEL_ROCK)/],
+          ["Outros lugares", /^MAP_(TERRA_CAVE|MIRAGE_TOWER|ARTISAN_CAVE|SS_TIDAL|TRAINER_HILL|DESERT_UNDERPASS)/],
+        ]
+      : [
+          ["One Island", /^MAP_(ONE_ISLAND|MT_EMBER)/],
+          ["Two Island", /^MAP_TWO_ISLAND/],
+          ["Three Island", /^MAP_THREE_ISLAND/],
+          ["Four Island", /^MAP_FOUR_ISLAND/],
+          ["Five Island", /^MAP_FIVE_ISLAND/],
+          ["Six Island", /^MAP_SIX_ISLAND/],
+          ["Seven Island", /^MAP_(SEVEN_ISLAND|TRAINER_TOWER)/],
+        ];
   let current = "";
   let pickerGroups: any[] = [];
   let active = -1;
@@ -2205,8 +2220,8 @@ export function startMap(data: any): () => void {
     const areas = region.areas.filter((area) => !area.soon && !seenAreas.has(area.label) && seenAreas.add(area.label));
     const route = (area) => Number((/ROUTE(\d+)/.exec(area.map) || [])[1]);
     const cityIndex = (area) => {
-      const index = CITY_ORDER.findIndex((key) => area.map.includes(key));
-      return index < 0 ? CITY_ORDER.length : index;
+      const index = cityOrder.findIndex((key) => area.map.includes(key));
+      return index < 0 ? cityOrder.length : index;
     };
     const entriesOf = (area) => [{ value: "a:" + area.map, label: area.label, depth: 0, area: true }, ...(byArea.get(area.label) || [])];
     const cities = areas.filter((area) => !route(area)).sort((a, b) => cityIndex(a) - cityIndex(b));
@@ -2237,7 +2252,7 @@ export function startMap(data: any): () => void {
       if (town) add(town, 0, 2);
       const byName = (a, b) => data.views[a].label.localeCompare(data.views[b].label, "pt-BR", { numeric: true });
       for (const id of [...ids].sort(byName)) add(id, town ? 1 : 0, 0);
-      groups.push({ title, subtitle: "Sevii Islands", icon: "waves", entries: list });
+      groups.push({ title, subtitle: data.region === "hoenn" ? "Hoenn" : "Sevii Islands", icon: "waves", entries: list });
     }
     pickerGroups = groups;
   }

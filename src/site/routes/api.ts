@@ -8,7 +8,6 @@ import type { SiteData } from "../data.js";
 import { feedEntry, feedVisible, parseFeedEvents, parseSightings, parseTournaments, sightingView } from "../feed.js";
 import { tournamentView } from "../tournament.js";
 import { canEncounter, missionAreasOf, missionsView, regionPoints } from "../missions.js";
-import { REGION } from "../map.js";
 import { IMMUTABLE, json, PRIVATE, type Route, type SiteRequest } from "../http.js";
 import { npcDetail } from "../npcData.js";
 import { parsePlayers, visualOf, type PlayerRecord } from "../players.js";
@@ -87,7 +86,7 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
     Object.values(catalog.world.maps).filter((map) => shown.has(map.id)).map((map) => ({ id: map.id, label: mapLabel(map.id), encounters: map.encounters })),
     (constant) => catalog.data.species(constant.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-"))?.dex,
   );
-  const missionPoints = regionPoints(maps.views, REGION);
+  const missionPoints = regionPoints(maps.views, maps.region);
   const missionSpecies = (dex: number) => {
     const entry = catalog.data.species(dex);
     return entry ? { slug: entry.name, nome: entry.displayName, types: entry.types } : undefined;
@@ -114,7 +113,7 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
       if (!user) return ok({ configurado: true, logado: false });
       const record = players.get(user.id);
       const convite = record ? undefined : ctx.list?.inviteFor(user.id);
-      return ok({ configurado: true, logado: true, ...(convite ? { convite } : {}), nome: user.name, avatar: avatarUrl(user), perfil: record?.name || null, mapa: await views.groundOf(record), versao: record ? stateVersion(record) : START_VERSION, jogo: record ? { lugar: mapLabel(record.state.map), atualizado: record.updatedAt, menina: record.female, ...(visualOf(record) ? { visual: visualOf(record) } : {}), ...playerStatus(catalog.world, record) } : null });
+      return ok({ configurado: true, logado: true, ...(convite ? { convite } : {}), nome: user.name, avatar: avatarUrl(user), perfil: record?.name || null, mapa: await views.groundOf(record), versao: record ? stateVersion(record) : START_VERSION, jogo: record ? { lugar: mapLabel(record.state.map), atualizado: record.updatedAt, menina: record.female, ...(record.region ? { regiao: record.region } : {}), ...(visualOf(record) ? { visual: visualOf(record) } : {}), ...playerStatus(catalog.world, record) } : null });
     }
     if (slug === "eu" && extra === "missoes" && two) {
       if (!user) return fail("Entre com o Discord.", 401);
@@ -231,6 +230,7 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
         if (!user) return json({ erro: "Entre com o Discord para mudar o visual." }, 401);
         const record = players.get(user.id);
         if (!record) return json({ erro: "Você ainda não começou o jogo no Discord." }, 404);
+        if (ctx.regionOf(user.id) === "hoenn") return json({ erro: "O visual é do seu save de Kanto. Para mudar, volte para lá com .regiao kanto no Discord." }, 409);
         const code = (request.body as { visual?: unknown } | undefined)?.visual;
         if (!isLookCode(code, record.female)) return json({ erro: "Visual inválido." }, 400);
         const added = requests.add(user.id, { acao: "visual", item: code });
@@ -267,7 +267,7 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
       if (request.pathname !== "/api/sincronizar") return json({ erro: "não encontrado" }, 404);
       if (!ctx.fromBot(request)) return json({ erro: "sem permissão" }, 401);
       try {
-        return json({ ok: true, recebidos: players.put(parsePlayers(request.body)) });
+        return json({ ok: true, recebidos: ctx.receive(parsePlayers(request.body)) });
       } catch (error) {
         return json({ erro: String((error as Error).message) }, 400);
       }

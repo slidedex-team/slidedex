@@ -20,7 +20,7 @@ import type { Condition } from "../modules/campaign/condition.js";
 import { hideTrail, hostOf, trail, type TrailPoint } from "./travel.js";
 
 /** A Arvorezinha e a pedra rachada não viram nem andam (os outros quadros são a animação do Cut e do Rock Smash). */
-const STILL_GFX = new Set(["OBJ_EVENT_GFX_CUT_TREE", "OBJ_EVENT_GFX_ROCK_SMASH_ROCK"]);
+const STILL_GFX = new Set(["OBJ_EVENT_GFX_CUT_TREE", "OBJ_EVENT_GFX_ROCK_SMASH_ROCK", "OBJ_EVENT_GFX_CUTTABLE_TREE", "OBJ_EVENT_GFX_BREAKABLE_ROCK"]);
 
 /** Até quantos passos o boneco anda pelo caminho de verdade (mais que isso, entrou numa porta ou viajou: pula). */
 const WALK_STEPS = 30;
@@ -149,7 +149,7 @@ export function createViews(ctx: SiteContext) {
           const map = catalog.world.maps[mapId]!;
           const place = maps.place(mapId)!;
           if (darkMap(map) && !(state && litFor(map, state))) continue;
-          const there = story?.get(mapId) ?? startState(mapId);
+          const there = story?.get(mapId) ?? startState(catalog, mapId);
           for (const object of map.objects) {
             if (object.movement === "MOVEMENT_TYPE_INVISIBLE") continue;
             const id = mapId + ":" + object.id;
@@ -164,7 +164,8 @@ export function createViews(ctx: SiteContext) {
               continue;
             }
             const gfx = objectGfx(there, object);
-            const info = catalog.world.graphics[gfx];
+            // a planta na fase dela ("BERRY_TREE_ORAN/5") sai como um desenho só; a terra vazia não tem desenho
+            const info = gfx.includes("/") ? { width: 16, height: 32, frames: 1 } : catalog.world.graphics[gfx];
             if (!info) continue;
             const end = scene?.path.at(-1);
             const spot = visible || !end ? objectPosition(there, object) : { x: end[0], y: end[1], facing: scene!.facing };
@@ -173,7 +174,7 @@ export function createViews(ctx: SiteContext) {
             const movement = visible && there.session.facing?.includes(object.id) ? "FACE_" + spot.facing.toUpperCase() : object.movement.replace(/^MOVEMENT_TYPE_/, "");
             atores.push({
               id,
-              g: gfx.replace(/^OBJ_EVENT_GFX_/, "").toLowerCase().replace(/_/g, "-"),
+              g: (catalog.world.region === "hoenn" ? "hoenn/" : "") + gfx.replace(/^OBJ_EVENT_GFX_/, "").toLowerCase().replace(/[_/]/g, "-"),
               x: place.ox + spot.x * 16,
               y: place.oy + spot.y * 16,
               l: spot.facing,
@@ -323,6 +324,7 @@ export function createViews(ctx: SiteContext) {
         lugar: mapLabel(state.map),
         mapa: state.map,
         menina: record.female,
+        ...(record.region ? { regiao: record.region } : {}),
         ...(visualOf(record) ? { visual: visualOf(record) } : {}),
         ...playerStatus(catalog.world, record),
         atualizado: record.updatedAt,
@@ -414,6 +416,7 @@ export function createViews(ctx: SiteContext) {
       menina: record.female,
       foto: photoOf(record),
       ...(visualOf(record) ? { visual: visualOf(record) } : {}),
+      ...(record.region ? { regiao: record.region } : {}),
       ...playerStatus(catalog.world, record),
       lugar: mapLabel(record.state.map),
       online: isOnline(record, now),
@@ -451,6 +454,7 @@ export function createViews(ctx: SiteContext) {
       lugar: mapLabel(record.state.map),
       mapa: record.state.map,
       menina: record.female,
+      ...(record.region ? { regiao: record.region } : {}),
       ...(visualOf(record) ? { visual: visualOf(record) } : {}),
       voce: where ? { view: where.view, x: where.ox + record.state.player.x * 16, y: where.oy + record.state.player.y * 16 } : null,
       ...playerStatus(catalog.world, record),

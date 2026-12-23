@@ -55,6 +55,8 @@ import { incomingCall, receiveCall } from "./emerald/matchCall.js";
 import { countRematchStep, updateRematchesOnMap } from "./emerald/rematches.js";
 import { BERRY_TREE_GFX, berryTreeLabel, seeTrees } from "./emerald/berryTrees.js";
 import { hoennWhiteOut } from "./emerald/moves.js";
+import { feebasBite } from "./emerald/feebas.js";
+import { HOENN_PEOPLE } from "./hoennPeople.js";
 import { inBattlePike, PIKE_WILD_ROOM, pikeEncounter } from "./emerald/pike.js";
 import { stepFeeders } from "./emerald/safari.js";
 import { loadSecretBases } from "./emerald/secretBase.js";
@@ -800,7 +802,7 @@ const GFX_LABELS: Record<string, [string, string]> = {
 
 /** Nome e emoji de um personagem do mapa: o sprite dele como app emoji quando existe. */
 export function gfxLabel(gfx: string): [string, string] {
-  const [name, emoji] = GFX_LABELS[gfx] ?? ["Pessoa", "🧑"];
+  const [name, emoji] = GFX_LABELS[gfx] ?? HOENN_PEOPLE[gfx] ?? ["Pessoa", "🧑"];
   return [name, npcEmoji(gfx, emoji)];
 }
 
@@ -2047,7 +2049,8 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
     }
     case "fish": {
       const rod = { "old-rod": "Old Rod", "good-rod": "Good Rod", "super-rod": "Super Rod" }[arrival.rod];
-      const bite = fishBite(map, arrival.rod, host.rng ?? cryptoRng);
+      const fished = fishBite(map, arrival.rod, host.rng ?? cryptoRng);
+      const bite = (state.region && fished && feebasBite(host, map)) || fished;
       const species = bite ? host.speciesDex(bite.species) : undefined;
       if (state.region) televiseFishing(host, species);
       if (!bite || !species) {

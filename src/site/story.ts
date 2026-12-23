@@ -1,6 +1,6 @@
-import { resetMapData, runMapLoadScripts } from "../modules/campaign/engine.js";
-import { mapScript, type ScriptHost } from "../modules/campaign/script.js";
-import type { CampaignState } from "../modules/campaign/state.js";
+import { mapEntry, resetMapData, runMapLoadScripts } from "../modules/campaign/engine.js";
+import { mapScript, runSilently, type ScriptHost } from "../modules/campaign/script.js";
+import { newGame, newHoennGame, type CampaignState } from "../modules/campaign/state.js";
 import type { World } from "../modules/campaign/world.js";
 
 /** Um host só para os scripts de entrada: sem mochila, equipe nem dinheiro (o que pedir isso fica como no começo do jogo). */
@@ -26,6 +26,14 @@ function quietHost(world: World, state: CampaignState): ScriptHost {
     party: async () => [],
     tradeMon: async () => {},
   };
+}
+
+/** O save de quem acabou de começar. No Emerald as flags do começo são postas pelo próprio jogo (EventScript_ResetAllMapFlags). */
+export async function beginning(world: World): Promise<CampaignState> {
+  if (world.region !== "hoenn") return newGame();
+  const state = newHoennGame();
+  await runSilently(quietHost(world, state), "EventScript_ResetAllMapFlags", mapEntry);
+  return state;
 }
 
 /** Os scripts que runMapLoadScripts roda ao entrar: sem nenhum deles, o mapa fica como o resetMapData deixou. */

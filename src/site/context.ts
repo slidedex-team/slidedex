@@ -9,6 +9,7 @@ import { EventBus } from "./live.js";
 import type { MapSet, MapView } from "./map.js";
 import type { PlayerRecord, PlayerStore } from "./players.js";
 import type { TravelRequests } from "./travel.js";
+import type { RegionId } from "../domain/games.js";
 
 export type SiteBus = EventBus<PlayerRecord, SiteResult & { at: number }>;
 
@@ -26,6 +27,10 @@ export interface SiteContext {
   bus: SiteBus;
   /** Os servidores do Discord que dão acesso (DISCORD_GUILD_ID); vazio: os servidores em que o bot vê jogadores. */
   memberGuilds: string[];
+  /** Guarda o que o bot mandou, cada save na região dele. */
+  receive(records: PlayerRecord[]): number;
+  /** A região do save em que a pessoa joga agora: o mapa dela no site. */
+  regionOf(userId: string | undefined): RegionId;
   /** O pedido veio do bot (o token do envio do progresso). */
   fromBot(request: SiteRequest): boolean;
   user(request: Pick<SiteRequest, "cookies">): SiteUser | undefined;
@@ -53,20 +58,26 @@ export interface SiteContext {
   subject(viewer: string, id: string | null | undefined): PlayerRecord | undefined | null;
 }
 
-export function createContext(options: { env: NodeJS.ProcessEnv; catalog: Catalog; maps: MapSet; players: PlayerStore; requests: TravelRequests; feed: FeedStore; list?: AccessStore | undefined }): SiteContext {
-  const { env, players } = options;
+export function createContext(options: { env: NodeJS.ProcessEnv; catalog: Catalog; maps: MapSet; players: PlayerStore; hoenn: PlayerStore; requests: TravelRequests; feed: FeedStore; list?: AccessStore | undefined }): SiteContext {
+  const { env, players, hoenn, ...shared } = options;
   const auth = authConfig(env);
   const syncToken = env.SITE_SYNC_TOKEN;
   const salt = randomBytes(8);
   /** Os servidores conferidos no login de cada um (vêm do cookie a cada pedido; o WebSocket usa o último visto). */
   const sessionGuilds = new Map<string, string[]>();
   const ctx: SiteContext = {
-    ...options,
+    ...shared,
+    players,
     list: options.list,
     viewById: new Map(options.maps.views.map((view) => [view.id, view])),
     auth,
     bus: new EventBus<PlayerRecord, SiteResult & { at: number }>(),
     memberGuilds: memberGuilds(env),
+    receive: (records) => players.put(records.filter((record) => !record.region)) + hoenn.put(records.filter((record) => record.region)),
+    regionOf(userId) {
+      const there = userId ? hoenn.get(userId) : undefined;
+      return there && (players.get(userId!) ?? there).active === "hoenn" ? "hoenn" : "kanto";
+    },
     fromBot(request) {
       const given = Buffer.from(request.authorization?.replace(/^Bearer /, "") ?? "");
       const expected = Buffer.from(syncToken ?? "");
@@ -111,4 +122,19 @@ export function createContext(options: { env: NodeJS.ProcessEnv; catalog: Catalo
     },
   };
   return ctx;
+}
+
+/** O mesmo site com o mundo de outra região: o login, os pedidos e o ao vivo são os mesmos; o jogo, os mapas e os jogadores, os dela. */
+export function inWorld(ctx: SiteContext, world: { catalog: Catalog; maps: MapSet; players: PlayerStore }): SiteContext {
+  const { players } = world;
+  return {
+    ...ctx,
+    ...world,
+    viewById: new Map(world.maps.views.map((view) => [view.id, view])),
+    subject(viewer, id) {
+      if (!id) return players.get(viewer);
+      const record = players.all().find((entry) => ctx.publicId(entry.userId) === id);
+      return record && ctx.shares(record, viewer, ctx.guildsOf(viewer)) ? record : null;
+    },
+  };
 }

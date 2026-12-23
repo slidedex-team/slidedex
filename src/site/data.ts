@@ -10,17 +10,24 @@ import type { FeedRecord } from "./feed.js";
 import { itemsList, movesList, pokedexList } from "./catalogData.js";
 import type { SiteContext } from "./context.js";
 import { textReply } from "./http.js";
-import { REGION, type MapView } from "./map.js";
+import { HOME_TOWN, type MapSet, type MapView } from "./map.js";
 import { START_VERSION } from "./status.js";
 import { npcList } from "./npcData.js";
 import { buildNpcs, type Npc } from "./npcs.js";
+
+/** As pessoas do mapa: a lista, a de cada endereço e o JSON da página NPCs. */
+interface NpcIndex {
+  list: Npc[];
+  bySlug: Map<string, Npc>;
+  json: ReturnType<typeof npcList>;
+}
 
 /**
  * Os dados do site que são iguais para todo mundo, montados uma vez (na primeira vez que alguém pede): as listas da
  * central de consulta, as pessoas do mapa, o mapa para o navegador e o Pokémon da semana. As rotas de página (a casca
  * com os dados dentro) e as da API usam os mesmos.
  */
-export function createSiteData(ctx: SiteContext) {
+export function createSiteData(ctx: SiteContext, shared: { npcIndex?: () => Promise<NpcIndex> } = {}) {
   const { catalog, maps } = ctx;
   const views = maps.views;
   const once = <T>(build: () => T) => {
@@ -75,7 +82,7 @@ export function createSiteData(ctx: SiteContext) {
   };
 
   /** As pessoas do mapa (montadas uma vez, na primeira visita à página NPCs). */
-  let npcs: Promise<{ list: Npc[]; bySlug: Map<string, Npc>; json: ReturnType<typeof npcList> }> | undefined;
+  let npcs: Promise<NpcIndex> | undefined;
   const npcIndex = () => {
     npcs ??= loadTrainerCatalog().then((trainers) => {
       const list = buildNpcs(catalog, maps, trainers);
@@ -90,7 +97,7 @@ export function createSiteData(ctx: SiteContext) {
    * marcadores (escura: true): quem está nela recebe só o que vê no /api/eu/mapa (marcadores).
    */
   const mapData = once(() => ({
-    region: REGION,
+    region: maps.region,
     versao: START_VERSION,
     animacao: tileAnimsData(),
     views: Object.fromEntries(
@@ -132,10 +139,10 @@ export function createSiteData(ctx: SiteContext) {
   return {
     featured,
     events,
-    npcIndex,
+    npcIndex: shared.npcIndex ?? npcIndex,
     mapData,
     mapFile,
-    mapMeta: once(() => ({ ...mapMeta(views), versao: START_VERSION, animacao: tileAnimsData() })),
+    mapMeta: once(() => ({ ...mapMeta(maps, HOME_TOWN[catalog.world.region]), versao: START_VERSION, animacao: tileAnimsData() })),
     placeOf: (label: string) => placeIds().get(label),
     pokedex: once(() => pokedexList(catalog)),
     moves: once(() => movesList(catalog)),
@@ -148,11 +155,11 @@ export type SiteData = ReturnType<typeof createSiteData>;
 const viewVersion = (view: MapView) => view.version ?? createHash("sha1").update(view.png ?? view.id).digest("hex").slice(0, 10);
 
 /** O tamanho e a versão de cada vista do mapa: o bastante para os mapas pequenos (início, perfil, entrar) desenharem os blocos. */
-export function mapMeta(views: MapView[]) {
-  const pallet = views.find((view) => view.id === REGION)?.areas.find((area) => area.map === "MAP_PALLET_TOWN");
+export function mapMeta({ region, views }: Pick<MapSet, "region" | "views">, homeTown: string) {
+  const home = views.find((view) => view.id === region)?.areas.find((area) => area.map === homeTown);
   return {
-    region: REGION,
-    inicio: pallet ? { x: pallet.x + pallet.w / 2, y: pallet.y + pallet.h / 2 } : { x: 0, y: 0 },
+    region,
+    inicio: home ? { x: home.x + home.w / 2, y: home.y + home.h / 2 } : { x: 0, y: 0 },
     views: Object.fromEntries(views.map((view) => [view.id, { w: view.width, h: view.height, v: viewVersion(view), ...(view.tiles ? { tiles: { size: view.tiles.size, levels: view.tiles.levels } } : {}), ...(view.dark ? { escura: true } : {}), ...(view.anim ? { anim: view.anim.length / 12 } : {}) }])),
   };
 }

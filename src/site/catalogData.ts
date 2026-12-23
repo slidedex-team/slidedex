@@ -119,6 +119,7 @@ const NOT_IN_FIRERED = {
 };
 
 function evolutionLabel(catalog: Catalog, evolution: EvolutionData): string {
+  const missing = (reason: string) => (catalog.game === "firered-leafgreen" ? reason : "");
   const item = evolution.item ? (catalog.itemByName.get(evolution.item)?.displayName ?? evolution.item) : "";
   const level = "Nível " + (evolution.level ?? evolution.param);
   switch (evolution.method) {
@@ -130,9 +131,9 @@ function evolutionLabel(catalog: Catalog, evolution: EvolutionData): string {
     case "friendship":
       return "Amizade alta";
     case "friendship-day":
-      return "Amizade alta, de dia" + NOT_IN_FIRERED.clock;
+      return "Amizade alta, de dia" + missing(NOT_IN_FIRERED.clock);
     case "friendship-night":
-      return "Amizade alta, de noite" + NOT_IN_FIRERED.clock;
+      return "Amizade alta, de noite" + missing(NOT_IN_FIRERED.clock);
     case "trade":
       return "Troca";
     case "trade-item":
@@ -150,7 +151,7 @@ function evolutionLabel(catalog: Catalog, evolution: EvolutionData): string {
       // CreateShedinja (evolution_scene.c:553): só a vaga na equipe; a Poké Ball só passa a ser exigida na Gen 4
       return level + ", com vaga na equipe";
     case "beauty":
-      return "Beleza alta" + NOT_IN_FIRERED.beauty;
+      return "Beleza alta" + missing(NOT_IN_FIRERED.beauty);
     default:
       return evolution.method;
   }
@@ -211,7 +212,7 @@ export function pokemonDetail(catalog: Catalog, species: SpeciesData) {
   const machineOf = new Map([...catalog.machineMove].map(([item, move]) => [move, item]));
   const kanto = t.speciesFlavor(species, "kanto");
   const hoenn = t.speciesFlavor(species, "hoenn");
-  const held = species.heldItems["firered-leafgreen"];
+  const held = species.heldItems[catalog.game];
   // SetWildMonHeldItem (pokemon.c:6038): com o mesmo item nas duas vagas, o selvagem sempre está segurando
   const heldChances: [string, string | null | undefined][] = held?.common && held.common === held.rare ? [["Sempre (100%)", held.common]] : [["Comum (50%)", held?.common], ["Raro (5%)", held?.rare]];
   const heldList = heldChances

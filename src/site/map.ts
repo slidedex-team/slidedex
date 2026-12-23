@@ -1,10 +1,12 @@
 import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { blit, createImage, encodePng, type RgbaImage } from "../modules/battle-render/image.js";
+import { BERRY_TREE_GFX } from "../modules/campaign/emerald/berryTrees.js";
 import { signOf, speakerOf } from "../modules/campaign/engine.js";
 import { image, patchedLayers, roomBox, shortLabel, sprite } from "../modules/campaign/render.js";
 import { DARK_RADIUS } from "../modules/campaign/render.js";
 import { formatText, isDark, objectGfx, objectPosition, objectVisible, sceneObjects } from "../modules/campaign/script.js";
-import { newGame, type CampaignState, type Facing } from "../modules/campaign/state.js";
+import type { CampaignState, Facing } from "../modules/campaign/state.js";
 import { caveLadder, mapLabel, type World, type WorldMap } from "../modules/campaign/world.js";
 import type { Catalog } from "./catalog.js";
 import { lazyTiles, TILE_LEVELS, type TileSet } from "./tiles.js";
@@ -12,6 +14,8 @@ import type { IconName } from "./icons.js";
 import { interaction, type Interaction } from "./interact.js";
 import { storyState } from "./story.js";
 import { litPixels } from "./client/map/dark.js";
+import { REGIONS } from "../domain/games.js";
+import { paths } from "../shared/paths.js";
 
 /** Coisas clicáveis no mapa do site, em pixels da imagem (1 bloco = 16 px). */
 export interface Marker {
@@ -82,6 +86,8 @@ export interface Placed {
 }
 
 export interface MapSet {
+  /** O id da vista da região inteira ("kanto" ou "hoenn"). */
+  region: string;
   views: MapView[];
   place(mapId: string): Placed | undefined;
   /** A imagem de um mapa no momento da história de alguém (sem jogo: como no começo), com as cavernas escuras pretas. */
@@ -129,7 +135,6 @@ function lru<T>(limit: number) {
   };
 }
 
-export const REGION = "kanto";
 const STRIP = 8;
 const PAD = 3;
 
@@ -157,9 +162,15 @@ const CONNECTION_VIEWS: Record<string, { map: string; x: number; y: number }> = 
   MAP_SAFFRON_CITY_CONNECTION: { map: "MAP_SAFFRON_CITY", x: 10, y: 7 },
 };
 
-/** Pallet Town e tudo ligado a ela por conexões; os vizinhos ainda não jogáveis entram só como uma faixa. */
+/** O nome do rival nas falas de quem ainda não escolheu (em Hoenn, o do Brendan: a May). */
+export const rivalOf = (world: Pick<World, "region">): string => (world.region === "hoenn" ? "May" : "Blue");
+
+/** Onde a região começa: a cidade de quem joga. */
+export const HOME_TOWN: Record<World["region"], string> = { kanto: "MAP_PALLET_TOWN", hoenn: "MAP_LITTLEROOT_TOWN" };
+
+/** A cidade inicial e tudo ligado a ela por conexões; os vizinhos ainda não jogáveis entram só como uma faixa. */
 function regionLayers(world: World): Layer[] {
-  const start = world.maps.MAP_PALLET_TOWN!;
+  const start = world.maps[HOME_TOWN[world.region]]!;
   const layers: Layer[] = [{ id: start.id, map: start, dx: 0, dy: 0, clip: { x: 0, y: 0, w: start.width, h: start.height }, playable: start }];
   for (let index = 0; index < layers.length; index++) {
     const from = layers[index]!;
@@ -216,6 +227,10 @@ function regionLayers(world: World): Layer[] {
       layers.push({ id: map.id, map, dx, dy, clip: { x: 0, y: 0, w: map.width, h: map.height }, playable: map });
     }
   }
+  // no Emerald a Route 116 passa por cima das 2 primeiras linhas de Verdanturf (a entrada do Rusturf Tunnel): a cidade é
+  // desenhada depois
+  const covered = layers.findIndex((layer) => layer.id === "MAP_VERDANTURF_TOWN");
+  if (covered >= 0) layers.push(...layers.splice(covered, 1));
   return layers;
 }
 
@@ -225,6 +240,7 @@ const SHORT_LABELS: Record<string, [string, IconName]> = {
   OBJ_EVENT_GFX_TOWN_MAP: ["Town Map", "map"],
   OBJ_EVENT_GFX_CUT_TREE: ["Arvorezinha", "tree-pine"],
   OBJ_EVENT_GFX_FOSSIL: ["Fóssil", "circle-dot"],
+  OBJ_EVENT_GFX_BERRY_TREE: ["Árvore de Berry", "cherry"],
 };
 
 const PERSON_ICONS: Record<string, IconName> = {
@@ -248,7 +264,7 @@ const SIGN_ICONS: Record<string, IconName> = {
 };
 
 /** Textos que o script mostra, seguindo goto e call (no máximo alguns níveis). */
-export function scriptTexts(world: World, label: string, only?: string, sign = false): string[] {
+export function scriptTexts({ world, start }: Pick<Catalog, "world" | "start">, label: string, only?: string, sign = false): string[] {
   const seen = new Set<string>();
   const found: string[] = [];
   const visit = (name: string, depth: number) => {
@@ -262,7 +278,7 @@ export function scriptTexts(world: World, label: string, only?: string, sign = f
     }
   };
   visit(label, 0);
-  const host = { playerName: "Treinador", rivalName: "Blue", state: { ...newGame(), strVars: { STR_VAR_1: only ?? "Pokémon", STR_VAR_2: "Pokémon", STR_VAR_3: "Pokémon" } } };
+  const host = { playerName: "Treinador", rivalName: rivalOf(world), state: { ...start, strVars: { STR_VAR_1: only ?? "Pokémon", STR_VAR_2: "Pokémon", STR_VAR_3: "Pokémon" } } };
   const others = only ? ["Bulbasaur", "Charmander", "Squirtle"].filter((name) => name !== only) : [];
   const lines = found
     .flatMap((name) => formatText(host, sign ? world.texts[name]!.replace(/\\n/g, "\\p") : world.texts[name]!).split("\n"))
@@ -286,6 +302,8 @@ function scriptCommands(world: World, label: string, wanted: string): string[][]
 }
 
 function warpTitle(world: World, from: WorldMap, dest: string): string {
+  // MAP_DYNAMIC: volta para onde a pessoa estava (a Secret Base, o elevador)
+  if (dest === "MAP_DYNAMIC" && world.region === "hoenn") return "Saída";
   const target = world.maps[dest];
   const indoor = from.type === "MAP_TYPE_INDOOR";
   if (/_1F$|_2F$/.test(dest) && indoor && (target?.type ?? "MAP_TYPE_INDOOR") === "MAP_TYPE_INDOOR") return /_2F$/.test(dest) ? "Escada para cima" : "Escada para baixo";
@@ -295,21 +313,21 @@ function warpTitle(world: World, from: WorldMap, dest: string): string {
 }
 
 /** Estado do começo do jogo num mapa (quem aparece e onde). */
-export function startState(mapId: string): CampaignState {
-  return { ...newGame(), map: mapId };
+export function startState(catalog: Pick<Catalog, "start">, mapId: string): CampaignState {
+  return { ...structuredClone(catalog.start), map: mapId };
 }
 
 function markersFor(catalog: Catalog, placed: Placed, locate: (map: string) => Placed | undefined): Marker[] {
   const { world } = catalog;
   const { map, ox, oy } = placed;
   const markers: Marker[] = [];
-  const start = startState(map.id);
+  const start = startState(catalog, map.id);
   for (const template of map.objects) {
     if (template.script === "0x0") continue;
     const position = objectPosition(start, template);
     const gfx = objectGfx(start, template);
-    const speaker = speakerOf(gfx, "Blue");
-    const [title, icon]: [string, IconName] = speaker ? [speaker.name, PERSON_ICONS[gfx] ?? "user-round"] : (SHORT_LABELS[gfx] ?? ["Pessoa", "user-round"]);
+    const speaker = template.gfx === BERRY_TREE_GFX ? undefined : speakerOf(gfx, rivalOf(world));
+    const [title, icon]: [string, IconName] = speaker ? [speaker.name, PERSON_ICONS[gfx] ?? "user-round"] : (SHORT_LABELS[template.gfx] ?? SHORT_LABELS[gfx] ?? ["Pessoa", "user-round"]);
     const marker: Marker = {
       x: ox + position.x * 16,
       y: oy + position.y * 16,
@@ -355,7 +373,7 @@ function markersFor(catalog: Catalog, placed: Placed, locate: (map: string) => P
       kind: "sign",
       title: sign.name,
       icon: SIGN_ICONS[sign.emoji] ?? "signpost",
-      ...(plain ? { lines: scriptTexts(world, bg.script, undefined, true) } : { info: interaction(catalog, bg.script), script: bg.script }),
+      ...(plain ? { lines: scriptTexts(catalog, bg.script, undefined, true) } : { info: interaction(catalog, bg.script), script: bg.script }),
     });
   }
   map.cells.forEach((cell, index) => {
@@ -430,8 +448,8 @@ async function drawActors(world: World, canvas: RgbaImage, actors: Actor[], ox: 
  * O mapa no momento da história de alguém (storyState: a cena do mapa em que ele está, os scripts de entrada nos outros)
  * ou, para todo mundo, como no começo do jogo.
  */
-async function mapState(world: World, mapId: string, state: CampaignState | undefined): Promise<CampaignState> {
-  return state ? storyState(world, state, mapId) : startState(mapId);
+async function mapState(catalog: Catalog, mapId: string, state: CampaignState | undefined): Promise<CampaignState> {
+  return state ? storyState(catalog.world, state, mapId) : startState(catalog, mapId);
 }
 
 /**
@@ -468,9 +486,14 @@ async function inParallel<T, R>(items: T[], work: (item: T) => Promise<R>, limit
   return results;
 }
 
-/** O mapa de Kanto (de Pallet Town até Vermilion City) e cada lugar por dentro, prontos para o site. */
+/**
+ * O mapa da região e cada lugar por dentro, prontos para o site. Em Hoenn os cômodos (são 454) só são desenhados quando
+ * alguém abre, e a versão de cada um vem dos arquivos do mapa.
+ */
 export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
   const { world } = catalog;
+  const REGION = world.region;
+  const later = REGION === "hoenn";
   const layers = regionLayers(world);
   const minX = Math.min(...layers.map((layer) => layer.dx + layer.clip.x)) - PAD;
   const minY = Math.min(...layers.map((layer) => layer.dy + layer.clip.y)) - PAD;
@@ -509,7 +532,8 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
           const distance = Math.abs(cx - tx) + Math.abs(cy - ty);
           if (distance < best.distance) best = { index, distance };
         });
-        near = best.distance <= 4 ? best.index : 0;
+        // em Hoenn quase tudo em volta é mar: longe dos mapas segue a borda do mais perto, e não as árvores de Littleroot
+        near = best.distance <= 4 || later ? best.index : 0;
       }
       nearGrid[(ty - minY) * cols + (tx - minX)] = near;
     }
@@ -577,7 +601,7 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
         changes.set(layer.id, "escuro");
         continue;
       }
-      const there = await mapState(world, layer.id, state);
+      const there = await mapState(catalog, layer.id, state);
       if (there.session.tiles && Object.keys(there.session.tiles).length) {
         patched.set(layer.id, await layersOf(layer.playable!, there));
         tiles[layer.id] = there.session.tiles;
@@ -619,7 +643,7 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
     const room = createImage(box.width, box.height);
     for (let i = 3; i < room.data.length; i += 4) room.data[i] = 255;
     if (!lit && !litFor(map, state)) return { room, box };
-    const there = await mapState(world, map.id, state);
+    const there = await mapState(catalog, map.id, state);
     const { below, above } = await layersOf(map, there);
     blit(room, below, 0, 0, { sx: box.x, sy: box.y, width: box.width, height: box.height });
     if (lit) await drawActors(world, room, actorsOf(world, there), -box.x, -box.y);
@@ -630,7 +654,7 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
   const drawRoom = async (mapId: string, state: CampaignState | undefined): Promise<Buffer | undefined> => {
     const interior = interiors.get(mapId);
     if (!interior) return undefined;
-    const there = litFor(interior.map, state) ? await mapState(world, mapId, state) : undefined;
+    const there = litFor(interior.map, state) ? await mapState(catalog, mapId, state) : undefined;
     const key = mapId + ":" + keyOf(there ? [there.session.tiles ?? null] : "escuro");
     return roomCache(key, async () => {
       const painted = await paintRoom(mapId, state);
@@ -716,15 +740,22 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
     for (let y = 0; y * regionTiles.size < h; y++) for (let x = 0; x * regionTiles.size < w; x++) hash.update((await regionTiles.tile(level, x, y)) ?? "");
   }
   const regionAnimBuffer = packAnim(regionAnim);
-  const views: MapView[] = [{ id: REGION, label: "Kanto", width, height, version: hash.digest("hex").slice(0, 10), tiles: regionTiles, markers: regionMarkers, areas: regionAreas, ...(regionAnimBuffer ? { anim: regionAnimBuffer } : {}) }];
-  const roomPngs = await inParallel([...interiors.values()], ({ map }) => drawRoom(map.id, undefined));
+  const views: MapView[] = [{ id: REGION, label: REGIONS[REGION].label, width, height, version: hash.digest("hex").slice(0, 10), tiles: regionTiles, markers: regionMarkers, areas: regionAreas, ...(regionAnimBuffer ? { anim: regionAnimBuffer } : {}) }];
+  const roomPngs = later ? [] : await inParallel([...interiors.values()], ({ map }) => drawRoom(map.id, undefined));
+  const roomVersions = later
+    ? await inParallel([...interiors.values()], async ({ map }) => {
+        const hash = createHash("sha1");
+        for (const file of [map.below, map.above]) hash.update(await readFile(paths.resolve(file)).catch(() => file));
+        return hash.digest("hex").slice(0, 10);
+      })
+    : [];
   for (const [index, { map, box }] of [...interiors.values()].entries()) {
     views.push({
       id: map.id,
       label: mapLabel(map.id),
       width: box.width,
       height: box.height,
-      png: roomPngs[index]!,
+      ...(later ? { version: roomVersions[index]! } : { png: roomPngs[index]! }),
       markers: markersFor(catalog, placed.get(map.id)!, locate),
       areas: [areaFor(catalog, map, { x: 0, y: 0, w: box.width, h: box.height }, placed)],
       ...(darkMap(map) ? { dark: true } : {}),
@@ -734,6 +765,7 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
   }
   for (const view of views) for (const marker of view.markers) marker.tag = markerTag(marker);
   return {
+    region: REGION,
     views,
     place: locate,
     render: (viewId, state) => (viewId === REGION ? Promise.resolve(undefined) : drawRoom(viewId, state)),

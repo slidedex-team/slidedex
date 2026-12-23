@@ -2,7 +2,7 @@ import type { Facing, TrailPoint } from "../types.js";
 
 /** A viagem andando pelo relógio do servidor (sem DOM: os testes rodam isto no Node). */
 
-export const FORM_OF: Record<string, string> = { b: "bike", s: "surf" };
+export const FORM_OF: Record<string, string> = { b: "bike", a: "acro", s: "surf" };
 
 export interface Spot {
   v: string;

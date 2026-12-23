@@ -4,7 +4,7 @@ import { newGame } from "../modules/campaign/state.js";
 import { mapLabel } from "../modules/campaign/world.js";
 import { prizeMoney, trainerLastMonLevel, type TrainerCatalog, type TrainerData } from "../domain/trainers/index.js";
 import type { Catalog } from "./catalog.js";
-import { REGION, type MapSet } from "./map.js";
+import type { MapSet } from "./map.js";
 
 /** O tipo de cada pessoa do mapa, como nos filtros da página NPCs. */
 export type NpcKind = "treinador" | "lider" | "elite" | "rival" | "loja" | "pessoa";
@@ -85,7 +85,7 @@ function placeNames(maps: MapSet, catalog: Catalog): Map<string, { label: string
   const prefixOf = (name: string) => name.split("_")[0]!;
   const byPrefix = new Map<string, string[]>();
   for (const map of Object.values(world.maps)) byPrefix.set(prefixOf(map.name), [...(byPrefix.get(prefixOf(map.name)) ?? []), map.id]);
-  const region = maps.views.find((view) => view.id === REGION);
+  const region = maps.views.find((view) => view.id === maps.region);
   // a ordem segue o mapa (Pallet Town, Route 1, Viridian City…) e cada prédio vai junto do lugar da porta dele
   const rootOf = new Map<string, number>((region?.areas ?? []).map((area, index) => [area.map, index]));
   const queue = region ? [region] : [];
@@ -93,8 +93,8 @@ function placeNames(maps: MapSet, catalog: Catalog): Map<string, { label: string
     const view = queue[index]!;
     for (const marker of view.markers) {
       const child = marker.go?.view;
-      if (!child || child === REGION || rootOf.has(child)) continue;
-      const from = view.id === REGION ? region!.areas.find((area) => marker.x >= area.x && marker.x < area.x + area.w && marker.y >= area.y && marker.y < area.y + area.h)?.map : view.id;
+      if (!child || child === maps.region || rootOf.has(child)) continue;
+      const from = view.id === maps.region ? region!.areas.find((area) => marker.x >= area.x && marker.x < area.x + area.w && marker.y >= area.y && marker.y < area.y + area.h)?.map : view.id;
       rootOf.set(child, (from !== undefined ? rootOf.get(from) : undefined) ?? 999);
       const next = maps.views.find((entry) => entry.id === child);
       if (next) queue.push(next);

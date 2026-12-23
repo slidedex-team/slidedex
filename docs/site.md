@@ -7,7 +7,7 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 ## O que tem
 
 - **Início:** a saudação, o mapa ao vivo seguindo você (ou quem jogou por último), o seu jogo do lado (insígnias, Pokédex, tempo), o **Acontecendo** do servidor (capturas, insígnias, batalhas, trocas, evoluções e conquistas, com filtro), quem está online e o Pokémon da semana.
-- **Mapa:** Kanto e as Sevii Islands em tela cheia, com quem está jogando agora, as pessoas, placas, portas e itens de cada lugar e a [viagem pelo site](viagem.md#pelo-site), com os trajetos Mais rápido, Menos mato, Sem treinadores e Todos os treinadores (enquanto o caminho é calculado, os trajetos aparecem como esqueleto com a Poké Ball girando).
+- **Mapa:** Kanto e as Sevii Islands (ou [Hoenn](#hoenn), para quem joga lá) em tela cheia, com quem está jogando agora, as pessoas, placas, portas e itens de cada lugar e a [viagem pelo site](viagem.md#pelo-site), com os trajetos Mais rápido, Menos mato, Sem treinadores e Todos os treinadores (enquanto o caminho é calculado, os trajetos aparecem como esqueleto com a Poké Ball girando).
 - **Ranking:** Semana do chat, Pokédex, Insígnias, Passos e Hall da Fama (só as abas que têm dado), com pódio e a sua linha destacada.
 - **Perfil:** o Cartão de Treinador (ID, título, dinheiro, Pokédex, tempo de jogo, insígnias), onde a pessoa está agora, a equipe, o placar e as conquistas com o progresso.
 - **Pokédex:** os 386 com busca, filtro por tipo, "só os que o servidor já tem" e "só os que dá para pegar no jogo"; cada um abre numa gaveta (setas para o vizinho, Esc fecha) e tem a página completa. No topo, as abas Pokémon, Golpes, Itens e NPCs levam às outras listas da central de consulta.
@@ -46,6 +46,13 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 - **Trocou de mapa, o mapa vai junto:** subiu ou desceu uma escada, entrou numa porta, caiu num buraco, usou Fly, Dig ou Escape Rope ou a viagem chegou: o ao vivo manda o mapa novo e o mapa abre nele, centrado em você, com a Poké Ball girando enquanto carrega e a escuridão do lugar novo. Isso vale se você estava olhando o seu boneco (ele estava na tela), seguindo você ou com o **Seguir** da viagem ligado (`client/map/follow.ts`). Se você estava olhando outro lugar de propósito, o mapa fica onde está e aparece "Você foi para <lugar>." com o botão **Ir até você**. O mapa pequeno, seguindo alguém, também troca de mapa junto.
 - As imagens do mapa ficam em `/img/mapa/…` (os blocos da região em `/img/mapa/<vista>/t/<nível>/<x>_<y>.png`), sempre no jogo de quem pede. A versão no endereço (`chao`, de `groundOf`) só tem o que a imagem mostra: os blocos trocados por setmetatile, a caverna acesa e o prefixo `MAP_RENDER`. Andar, falar com alguém ou vencer uma batalha não muda o endereço, então o navegador não baixa o mapa de novo. A versão da história (`stateVersion`) é outra: muda com as flags, as vars e a cena e traz as pessoas de novo, e não conta os contadores de passos. Os blocos em que nada mudou são os mesmos para todo mundo no servidor. Os endereços antigos (`/img/map/` e `/img/meu-mapa/`, públicos e com a caverna clara) não existem mais.
 - No celular, a pinça segue os dedos, com zoom e arrastar ao mesmo tempo.
+
+### Hoenn
+
+- Quem joga em Hoenn agora (hoje só o dono do bot, `canPlay`) vê o mapa de lá: as 49 cidades e rotas ligadas num mapa só e os outros 454 lugares (Sootopolis City, o fundo do mar, as cavernas, os prédios, as Secret Bases) cada um no seu. Para os outros nada muda. Trocar de save no Discord com o site aberto recarrega a página na outra região (o evento `regiao` do ao vivo).
+- O bot manda o save de Kanto de cada um e, de quem joga em Hoenn, o de Hoenn também (`state.region`, e `active` com a região de agora). O site guarda os dois separados: os de Hoenn ficam num arquivo ao lado do de Kanto, terminado em `-hoenn.json`.
+- O mundo de Hoenn (catálogo, mapas e jogadores) só é montado quando alguém que joga lá abre o site, e os cômodos só são desenhados ao abrir. O `npm run site` sobe com `--max-semi-space-size=2` para os dois mundos caberem nos 512 MB.
+- Os bonecos são o Brendan e a May (a pé, de Mach Bike, de Acro Bike, surfando e debaixo d'água), as árvores de Berry aparecem na fase em que estão, e a Pokédex e os itens mostram onde conseguir no Emerald. O próprio perfil é o do save de Hoenn; o Ranking, os outros jogadores, os NPCs e a página Personagem continuam com os dados de Kanto.
 
 ## Ao vivo
 

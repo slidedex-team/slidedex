@@ -1,7 +1,7 @@
 import sharp, { type OverlayOptions } from "sharp";
 import { canJourney, journeyPreview, planJourney } from "../modules/campaign/journey.js";
 import type { World } from "../modules/campaign/world.js";
-import { REGION, type MapSet } from "./map.js";
+import type { MapSet } from "./map.js";
 import type { PlayerRecord, PlayerStore } from "./players.js";
 import { hostOf, trail } from "./travel.js";
 
@@ -10,23 +10,23 @@ const MAX_SIDE = 960;
 const PAD = 56;
 
 /**
- * O mapa do trajeto que falta (para o .viagem no Discord), como um trajeto no Google Maps: o pedaço de Kanto entre o
+ * O mapa do trajeto que falta (para o .viagem no Discord), como um trajeto no Google Maps: o pedaço da região entre o
  * jogador e o destino, a linha do caminho, o jogador, o destino e os treinadores que veem o caminho. Só a parte que
  * passa por fora (rotas, cidades e cavernas grandes ficam na região); undefined se a viagem é toda por dentro.
  */
 export async function routeImage(world: World, maps: MapSet, players: PlayerStore, record: PlayerRecord, playerSprite?: Buffer): Promise<Buffer | undefined> {
   const host = hostOf(world, players, record);
   const journey = host.state.journey;
-  const region = maps.views.find((view) => view.id === REGION);
+  const region = maps.views.find((view) => view.id === maps.region);
   if (!journey || !region?.tiles || !canJourney(host)) return undefined;
   const plan = planJourney(host, journey);
   if (!plan) return undefined;
-  const points = trail(host, plan, maps).filter((point) => point.v === REGION);
+  const points = trail(host, plan, maps).filter((point) => point.v === maps.region);
   if (points.length < 2) return undefined;
   const preview = journeyPreview(host, plan);
   const spot = (map: string, x: number, y: number) => {
     const where = maps.place(map);
-    return where && where.view === REGION ? { x: where.ox + x * 16 + 8, y: where.oy + y * 16 + 8 } : undefined;
+    return where && where.view === maps.region ? { x: where.ox + x * 16 + 8, y: where.oy + y * 16 + 8 } : undefined;
   };
   const trainers = preview.trainers.flatMap((trainer) => spot(trainer.map, trainer.x, trainer.y) ?? []);
   const xs = points.map((point) => point.x);

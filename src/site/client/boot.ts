@@ -10,6 +10,8 @@ export interface Boot {
     tipos: Record<TypeId, { nome: string; cor: string; icone?: string }>;
     /** a versão do mapa inteiro (?v= do /api/mapa: fica guardado no navegador até mudar) */
     mapa: string;
+    /** a página de quem joga em Hoenn agora (sem isso, Kanto) */
+    regiao?: "hoenn";
   };
   dados?: Record<string, { status: number; body: unknown }>;
 }

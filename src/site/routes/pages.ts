@@ -31,6 +31,7 @@ export const DESCRIPTIONS = {
   itens: "Todos os itens da Gen 3 com descrição em português, preço e onde conseguir no SlideDex.",
   npcs: "Os treinadores, líderes de ginásio, a Elite dos Quatro, o rival, as lojas e as pessoas do mapa do SlideDex, com equipe, prêmio e onde estão.",
   mapa: "Mapa de Kanto e das Sevii Islands no SlideDex: quem está jogando agora, as pessoas, placas e lojas e os Pokémon de cada rota.",
+  mapaHoenn: "Mapa de Hoenn no SlideDex: quem está jogando agora, as pessoas, placas e lojas e os Pokémon de cada rota.",
   comandos: "Como começar a jogar o SlideDex no Discord e a lista de comandos.",
   personagem: "Monte a foto de treinadora da sua Leaf no SlideDex: roupa, cabelo, chapéu, sapatos e cores.",
   box: "Leve um Pokémon do SlideDex de um save para o outro, entre as regiões.",
@@ -46,6 +47,7 @@ export const DESCRIPTIONS = {
  */
 export function pageRoutes(ctx: SiteContext, data: SiteData, api: SiteApi, statics: StaticFiles): { route: Route; notFound: (request: SiteRequest) => Promise<Reply>; render: (request: SiteRequest, spec: PageSpec) => Promise<Reply> } {
   const { catalog, players } = ctx;
+  const hoenn = catalog.world.region === "hoenn" ? { mapa: data.mapFile().version } : undefined;
   const shared = new Map<string, Record<string, unknown>>();
 
   async function readAll(request: SiteRequest, urls: string[], into: Record<string, unknown> = {}): Promise<Record<string, unknown>> {
@@ -67,7 +69,7 @@ export function pageRoutes(ctx: SiteContext, data: SiteData, api: SiteApi, stati
       const me = (reads["/api/eu"] as { body?: { perfil?: string | null } } | undefined)?.body;
       if (me?.perfil) await readAll(request, ["/api/perfil/" + encodeURIComponent(me.perfil)], reads);
     }
-    const body = shellPage({ title: spec.title, ...(spec.description ? { description: spec.description } : {}), data: reads, ...(spec.preload ? { preload: spec.preload } : {}) });
+    const body = shellPage({ title: spec.title, ...(spec.description ? { description: spec.description } : {}), data: reads, ...(spec.preload ? { preload: spec.preload } : {}), ...(hoenn ? { hoenn } : {}) });
     return htmlReply(body, spec.status ?? 200, PRIVATE);
   }
 
@@ -100,8 +102,8 @@ export function pageRoutes(ctx: SiteContext, data: SiteData, api: SiteApi, stati
       if (section === "itens") return cached("/itens", request, { title: "Itens", description: DESCRIPTIONS.itens, reads: ["/api/itens"] });
       if (section === "npcs") return cached("/npcs", request, { title: "NPCs", description: DESCRIPTIONS.npcs, reads: ["/api/npcs"] });
       if (section === "comandos") return cached("/comandos", request, { title: "Como jogar", description: DESCRIPTIONS.comandos });
-      if (section === "mapa") return cached("/mapa", request, { title: "Mapa", description: DESCRIPTIONS.mapa, preload: [mapFileUrl()] });
-      if (section === "personagem") return render(request, { title: "Personagem", description: DESCRIPTIONS.personagem, reads: ["/api/eu/visual"] });
+      if (section === "mapa") return cached("/mapa", request, { title: "Mapa", description: hoenn ? DESCRIPTIONS.mapaHoenn : DESCRIPTIONS.mapa, preload: [mapFileUrl(hoenn?.mapa)] });
+      if (section === "personagem") return render(request, { title: "Personagem", description: DESCRIPTIONS.personagem, ...(hoenn ? {} : { reads: ["/api/eu/visual"] }) });
       // o PC vem do bot na hora: a casca não espera por ele (a tela pede e mostra o carregando)
       if (section === "pokemon-box") return render(request, { title: "Pokémon Box", description: DESCRIPTIONS.box });
       if (section === "ranking") {

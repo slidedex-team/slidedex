@@ -102,6 +102,7 @@ export function createCommunity(ctx: SiteContext, views: SiteViews) {
       ...playerStatus(catalog.world, record),
       jogador: entry ?? null,
       insignias: badgesOf(record),
+      ...(record.region ? { regiao: record.region } : {}),
       ...(data
         ? {
             treinador: {
