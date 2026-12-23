@@ -1,6 +1,7 @@
 import type { CampaignState, ScriptRun } from "../state.js";
 import type { MapEntry, Outcome, ScriptHost } from "../script.js";
 import { berryPart } from "./berries.js";
+import { pokeblockPart } from "./pokeblocks.js";
 
 /** O que um comando ou special recebe: quem joga, o save, o script rodando e como trocar de mapa. */
 export interface EmeraldContext {
@@ -22,4 +23,4 @@ export interface EmeraldPart {
   special?(context: EmeraldContext, name: string, result: (value: number) => void): Promise<Outcome | undefined>;
 }
 
-export const EMERALD_PARTS: readonly EmeraldPart[] = [berryPart];
+export const EMERALD_PARTS: readonly EmeraldPart[] = [berryPart, pokeblockPart];

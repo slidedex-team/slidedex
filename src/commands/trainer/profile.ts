@@ -78,7 +78,7 @@ export async function trainerCardInput(container: Container, trainer: TrainerRow
         linkBattles: { wins: trainer.linkWins, losses: trainer.linkLosses },
         // GetCappedGameStat(…, 0xFFFF): trocas por cabo, Union Room e partidas de Berry Crush (o desenho corta em 0xFFFF)
         trades: Number(campaign?.vars.SLIDEDEX_STAT_POKEMON_TRADES ?? 0) || 0,
-        ...(versionGroup === "firered-leafgreen" ? { unionRoom: Number(campaign?.vars.SLIDEDEX_STAT_UNION_ROOM ?? 0) || 0, berryCrush: Number(campaign?.vars.SLIDEDEX_STAT_BERRY_CRUSH ?? 0) || 0 } : {}),
+        ...(versionGroup === "firered-leafgreen" ? { unionRoom: Number(campaign?.vars.SLIDEDEX_STAT_UNION_ROOM ?? 0) || 0, berryCrush: Number(campaign?.vars.SLIDEDEX_STAT_BERRY_CRUSH ?? 0) || 0 } : { pokeblocks: Number(campaign?.vars.SLIDEDEX_STAT_POKEBLOCKS_WITH_FRIENDS ?? 0) || 0, contests: Number(campaign?.vars.SLIDEDEX_STAT_WON_LINK_CONTEST ?? 0) || 0 }),
         ...(versionGroup === "firered-leafgreen" && campaign ? photoAndStickers(container, campaign) : {}),
       },
     },

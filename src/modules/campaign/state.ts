@@ -5,6 +5,7 @@ import type { RoamerState } from './roamer.js';
 import type { MailState } from '../mail/mail.js';
 import type { Pokeblock } from '../../domain/battle/types.js';
 import type { PokemonInstance } from '../../domain/pokemon/types.js';
+import type { BlenderNpc } from '../minigames/berryBlender.js';
 import type { QuestLogState } from './questLog.js';
 import type { CableLink } from './cableClub.js';
 import type { LeafLook, RedLook } from '../look/catalog.js';
@@ -61,7 +62,7 @@ export interface Boxes {
 }
 
 /** Os minijogos sem fio: Berry Crush (Direct Corner), Pokémon Jump e Dodrio Berry Picking (Joyful Game Corner). */
-export type MinigameKind = "berry-crush" | "pokemon-jump" | "dodrio";
+export type MinigameKind = "berry-crush" | "pokemon-jump" | "dodrio" | "berry-blender";
 
 /** gSaveBlock2Ptr->berryCrush, pokeJump e berryPick: os recordes de cada minijogo. */
 export interface MinigameRecords {
@@ -69,6 +70,8 @@ export interface MinigameRecords {
   berryCrush?: [number, number, number, number];
   pokemonJump?: { jumpsInRow: number; bestScore: number; excellentsInRow: number };
   dodrio?: { berriesPicked: number; bestScore: number; berriesPickedInRow: number };
+  /** gSaveBlock1Ptr->berryBlenderRecords: a maior velocidade (centésimos de RPM) com 2, 3 e 4 jogadores. */
+  berryBlender?: [number, number, number];
 }
 
 export type ScriptPause =
@@ -103,6 +106,8 @@ export type ScriptPause =
   | { kind: "clock"; set: boolean; /** Os ponteiros (minutos do dia; começam às 10:00) e a pergunta "A hora está certa?". */ minutes?: number; confirm?: boolean }
   /** Bag_ChooseBerry: o bolso de Berries aberto para plantar uma (VAR_ITEM_ID = 0 se desistiu). */
   | { kind: "berry"; purpose: "plant"; item?: string }
+  /** DoBerryBlending com os NPCs do saguão: o bolso de Berries aberto para escolher a que vai no Berry Blender. */
+  | { kind: "blender"; npcs: BlenderNpc[]; item?: string }
   /** EASY_CHAT_TYPE_GOOD_SAYING: as duas palavras que a mulher do Berry Master pede. */
   | { kind: "saying" }
   /** TryBecomeLinkLeader / TryJoinLinkGroup nos minijogos sem fio: o jogador chama os outros treinadores do servidor. */
@@ -441,6 +446,8 @@ export interface CampaignState {
   /** gSaveBlock1Ptr->berryTrees (BERRY_TREE_*) e gSaveBlock2Ptr->lastBerryTreeUpdate, em minutos do relógio do jogador. */
   berryTrees?: Record<string, BerryTree>;
   berryClock?: number;
+  /** gSaveBlock1Ptr->pokeblocks: o POKéBLOCK CASE, sem os espaços vazios (CompactPokeblockSlots). */
+  pokeblocks?: Pokeblock[];
   /** Hoenn: a bicicleta do Rydel que está na mochila, e se o jogador desceu dela. */
   bike?: "mach" | "acro";
   bikeOff?: true;

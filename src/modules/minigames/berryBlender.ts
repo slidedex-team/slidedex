@@ -21,7 +21,7 @@ export const ARROW_OF: Record<number, readonly number[]> = { 2: [1, 2], 3: [1, 2
 /** sArrowHitRangeStart */
 const HIT_START = [32, 224, 96, 160] as const;
 /** sArrowStartPos[sArrowStartPosIds] */
-const startPos = (players: number): number => (players === 4 ? 0 : 0xc000);
+export const startPos = (players: number): number => (players === 4 ? 0 : 0xc000);
 /** sNumPlayersToSpeedDivisor */
 const DIVISOR: Record<number, number> = { 2: 2, 3: 3, 4: 4 };
 /** 99 min 59 s em quadros. */
@@ -66,6 +66,8 @@ export interface BlenderGame {
   maxRpm: number;
   frames: number;
   slowdown: number;
+  /** Voltas seguidas em que ninguém apertou. */
+  idle: number;
   /** tDidInput e o Miss que o NPC marca 5 quadros depois. */
   npcs: { did: boolean; miss?: number }[];
 }
@@ -113,12 +115,21 @@ export function newBlenderGame(players: Pick<BlenderPlayer, "userId" | "npc" | "
     maxRpm: 0,
     frames: 0,
     slowdown: 0,
+    idle: 0,
     npcs: players.map(() => ({ did: false })),
   };
 }
 
+/** Onde a seta aparece na tela parada: no marcador de quem falta apertar na hora certa, e meia volta antes enquanto gira. */
+export function shownArrow(game: BlenderGame): number {
+  const waiting = Math.max(0, game.players.findIndex((player, index) => player.userId && !game.pressed[index]));
+  return ((HIT_START[ARROW_OF[game.players.length]![waiting]!]! << 8) + (game.phase === "spin" ? 0x8000 : 0)) & 0xffff;
+}
+
 /** ArrowSpeedToRPM: em centésimos. */
 export const rpmOf = (speed: number): number => Math.floor((60 * 60 * 100 * speed) / 0x10000);
+
+export const blenderRpm = (rpm: number): string => Math.floor(rpm / 100) + "." + String(rpm % 100).padStart(2, "0") + " RPM";
 
 const windowOf = (range: readonly [number, number], speed: number): number => Math.round(range[0] - ((range[0] - range[1]) * Math.min(2000, speed)) / 2000);
 
@@ -144,6 +155,7 @@ export function tickBlender(game: BlenderGame, now: number, rng: Rng): void {
   }
   const waiting = game.players.some((player, index) => player.userId && !game.pressed[index]);
   if (waiting && now < game.changesAt) return;
+  game.idle = game.pressed.some(Boolean) ? 0 : game.idle + 1;
   turn(game, rng);
   if (game.bar >= MAX_PROGRESS) return;
   game.phase = "spin";
