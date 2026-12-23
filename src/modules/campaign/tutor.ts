@@ -1,16 +1,17 @@
 import type { Container } from "../../core/container.js";
+import { gameOf } from "../../db/saves.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
 import { decidePendingMove, learnMoves } from "../../domain/evolution/index.js";
 import { MAX_MON_MOVES } from "../../domain/pokemon/types.js";
 
 export type TutorCheck = "ok" | "cannot" | "knows";
 
-/** CanMonLearnTutorMove (party_menu.c): o tutor de FireRed só ensina quem tem o golpe na lista de tutor da espécie. */
+/** CanMonLearnTutorMove (party_menu.c): o tutor só ensina quem tem o golpe na lista de tutor da espécie. */
 export function tutorCheck(container: Container, owned: OwnedPokemon, move: string): TutorCheck {
   if (owned.data.isEgg) return "cannot";
   if (owned.data.moves.some((slot) => slot.move === move)) return "knows";
   const species = container.gameData.species(owned.data.species);
-  const learnset = species ? container.gameData.learnset(species.name, "firered-leafgreen") : undefined;
+  const learnset = species ? container.gameData.learnset(species.name, gameOf(owned.ownerId)) : undefined;
   return learnset?.tutor.includes(move) ? "ok" : "cannot";
 }
 
@@ -18,7 +19,7 @@ export function tutorCheck(container: Container, owned: OwnedPokemon, move: stri
 export function relearnableMoves(container: Container, owned: OwnedPokemon): string[] {
   if (owned.data.isEgg) return [];
   const species = container.gameData.species(owned.data.species);
-  const learnset = species ? container.gameData.learnset(species.name, "firered-leafgreen") : undefined;
+  const learnset = species ? container.gameData.learnset(species.name, gameOf(owned.ownerId)) : undefined;
   const known = new Set(owned.data.moves.map((slot) => slot.move));
   const moves: string[] = [];
   for (const entry of learnset?.levelUp ?? []) {

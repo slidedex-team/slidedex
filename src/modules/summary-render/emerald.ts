@@ -13,7 +13,7 @@ import {
   image,
   leadingZeros,
   leftAlign,
-  memoOrigin,
+  memoInput,
   monFlipped,
   monPic,
   print,
@@ -219,7 +219,7 @@ function infoPage(e: EmeraldContext): void {
   text(e, "ability", wrapText(ctx, mon.ability.description, W.ability[2] * 8, 1), 0, 17, 0);
 
   // BufferMonTrainerMemo: metLevel 0 vira EGG_HATCH_LEVEL (5).
-  printMemo(e, ctx.text.memo({ nature: mon.nature, level: mon.metLevel || 5, location: mon.metLocation ?? null, origin: memoOrigin(mon) }));
+  printMemo(e, ctx.text.memo(memoInput(mon)));
 }
 
 function skillsPage(e: EmeraldContext): void {

@@ -18,6 +18,7 @@ export const HATCHED_FRIENDSHIP = 120;
 export const EGG_LOCATION_DAYCARE = "Day-Care";
 export const EGG_LOCATION_GIFT = "Ovo especial";
 
+/** O jogo de quem não diz o do save. */
 const VERSION: SpriteVersionGroup = "firered-leafgreen";
 const SPECIES_NIDORAN_F = 29;
 const SPECIES_NIDORAN_M = 32;
@@ -95,10 +96,10 @@ export function eggParents(parents: [PokemonInstance, PokemonInstance], offsprin
 }
 
 /** CreateEgg/SetInitialEggData: nível 5, Poké Ball, amizade = ciclos para chocar, encontrado no nível 0. */
-function newEgg(data: EggDataSource, species: number, otId: number, rng: Rng, personality: number | undefined, location: string): PokemonInstance {
+function newEgg(data: EggDataSource, species: number, otId: number, rng: Rng, personality: number | undefined, location: string, versionGroup: SpriteVersionGroup): PokemonInstance {
   const info = data.species(species);
   if (!info) throw new Error("Espécie #" + species + " não existe.");
-  const base = createPokemon(data, { species, level: EGG_HATCH_LEVEL, versionGroup: VERSION, otId, shiny: false, ball: "poke-ball", metLocation: location, heldItem: null }, rng);
+  const base = createPokemon(data, { species, level: EGG_HATCH_LEVEL, versionGroup, otId, shiny: false, ball: "poke-ball", metLocation: location, heldItem: null }, rng);
   const chosen = personality ?? base.personality;
   return {
     ...base,
@@ -114,8 +115,8 @@ function newEgg(data: EggDataSource, species: number, otId: number, rng: Rng, pe
 }
 
 /** ScriptGiveEgg: CreateEgg(mon, species, TRUE) (o ovo do Togepi). */
-export function createGiftEgg(data: EggDataSource, species: number, otId: number, rng: Rng): PokemonInstance {
-  return newEgg(data, species, otId, rng, undefined, EGG_LOCATION_GIFT);
+export function createGiftEgg(data: EggDataSource, species: number, otId: number, rng: Rng, versionGroup: SpriteVersionGroup = VERSION): PokemonInstance {
+  return newEgg(data, species, otId, rng, undefined, EGG_LOCATION_GIFT, versionGroup);
 }
 
 /**
@@ -133,10 +134,10 @@ function removeIvIndex(ivs: number[], selected: number): void {
  * _GiveEggFromDaycare: espécie e pais, personalidade (16 bits do ovo pendente | Random() << 16), três IVs herdados
  * (InheritIVs) e BuildEggMoveset (golpes de ovo e TMs do pai, golpes que os dois pais sabem e que o filhote aprende).
  */
-export function createDaycareEgg(data: EggDataSource, parents: [PokemonInstance, PokemonInstance], offspring: number, otId: number, rng: Rng): PokemonInstance {
+export function createDaycareEgg(data: EggDataSource, parents: [PokemonInstance, PokemonInstance], offspring: number, otId: number, rng: Rng, versionGroup: SpriteVersionGroup = VERSION): PokemonInstance {
   const { species, mother, father } = eggParents(parents, offspring, data);
   const personality = ((offspring | (random16(rng) << 16)) >>> 0);
-  const egg = newEgg(data, species, otId, rng, personality, EGG_LOCATION_DAYCARE);
+  const egg = newEgg(data, species, otId, rng, personality, EGG_LOCATION_DAYCARE, versionGroup);
 
   const stats = ["hp", "attack", "defense", "speed", "spAttack", "spDefense"] as const;
   const available = [0, 1, 2, 3, 4, 5];
@@ -154,13 +155,13 @@ export function createDaycareEgg(data: EggDataSource, parents: [PokemonInstance,
   });
 
   const info = data.species(species)!;
-  const learnset = data.learnset(info.name, VERSION);
+  const learnset = data.learnset(info.name, versionGroup);
   const moves = egg.moves.map((slot) => ({ ...slot }));
   const fatherMoves = father.moves.map((slot) => slot.move);
   const motherMoves = mother.moves.map((slot) => slot.move);
   const eggMoves = learnset?.egg ?? [];
   for (const move of fatherMoves) if (eggMoves.includes(move)) giveMove(data, moves, move);
-  const machines = new Set(data.machines(VERSION).map((machine) => machine.move));
+  const machines = new Set(data.machines(versionGroup).map((machine) => machine.move));
   for (const move of fatherMoves) if (machines.has(move) && learnset?.machine.includes(move)) giveMove(data, moves, move);
   const levelUp = new Set((learnset?.levelUp ?? []).map((entry) => entry.move));
   for (const move of fatherMoves) if (motherMoves.includes(move) && levelUp.has(move)) giveMove(data, moves, move);
@@ -189,6 +190,6 @@ export function hatchEgg(data: PokemonDataSource, egg: PokemonInstance, otId: nu
     nickname: null,
     hp: null,
     status: null,
-    moves: egg.moves.length ? egg.moves.map((slot) => ({ ...slot, pp: data.move(slot.move)?.pp ?? slot.pp, ppUps: 0 })) : initialMoveset(data, data.learnset(info.name, VERSION)?.levelUp ?? [], EGG_HATCH_LEVEL),
+    moves: egg.moves.length ? egg.moves.map((slot) => ({ ...slot, pp: data.move(slot.move)?.pp ?? slot.pp, ppUps: 0 })) : initialMoveset(data, data.learnset(info.name, egg.versionGroup)?.levelUp ?? [], EGG_HATCH_LEVEL),
   };
 }

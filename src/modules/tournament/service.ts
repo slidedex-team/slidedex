@@ -1,3 +1,4 @@
+import { gameOf } from "../../db/saves.js";
 import { clockTurn } from "../../core/clockLease.js";
 import { ContainerBuilder, MessageFlags, type Client } from "discord.js";
 import type { Container } from "../../core/container.js";
@@ -127,7 +128,7 @@ export async function playMatch(container: Container, guildId: string, channelId
   const created = await createLobby(container, {
     guildId,
     channelId,
-    versionGroup: "firered-leafgreen",
+    versionGroup: gameOf(userId),
     players: [
       { userId, name: await names(userId) },
       { userId: opponent, name: await names(opponent) },
