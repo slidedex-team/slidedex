@@ -1,5 +1,11 @@
 # Changelog
 
+## 23 de dezembro de 2026
+
+- **Hoenn (Pokémon Emerald), em teste fechado:** a região inteira, de Littleroot Town ao Hall da Fama e à Battle Frontier, com as telas do Emerald e os sistemas dela (Pokéblocks, Concursos, PokéNav, Secret Bases, TV, Trainer Hill e mais). O save de Hoenn é separado do de Kanto: `.regiao hoenn` e `.regiao kanto` trocam entre os dois. Por enquanto só entram o dono e os autorizados do bot.
+- **Site com as duas regiões:** quem joga em Hoenn vê o mapa de lá, e a Pokémon Box mostra os dois PCs e leva Pokémon de um save para o outro.
+- **Site gastando menos memória.**
+
 ## 22 de dezembro de 2026
 
 - **Exportar para os jogos oficiais:** o novo `.exportar` manda um Pokémon seu (ou a equipe inteira) num arquivo **.pk3**, com nível, golpes, IVs, EVs, natureza, brilho, item, bola, treinador original e lugar de encontro. Abra no PKHeX para pôr num save da terceira geração ou converter para os jogos mais novos. O Pokémon continua no bot. O Resumo também ganhou o botão **Exportar**, que serve para quem está no PC.

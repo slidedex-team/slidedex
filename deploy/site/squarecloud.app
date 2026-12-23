@@ -1,5 +1,5 @@
 MAIN=src/site/server.ts
-MEMORY=512
+MEMORY=1024
 VERSION=recommended
 DISPLAY_NAME=SlideDex Site
 DESCRIPTION=Site do SlideDex: mapa de Pallet Town a Viridian City, Pokédex, golpes e itens em pt-BR.
