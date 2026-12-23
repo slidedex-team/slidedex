@@ -20,6 +20,7 @@ Os comandos de barra (`/`) estão desligados por enquanto: o bot tira do Discord
 | Comando | O que faz |
 |:--|:--|
 | `.jogar` (`play`, `jogo`, `mapa`) | Abre o jogo no seu tópico "Jogo de <nome>" (criado ou reaproveitado no canal de jogo; abrir de novo apaga a tela anterior) no mapa onde você está, com o menu para andar, falar, examinar e usar itens e golpes de campo. Veja [Campanha](campanha.md#controles-do-jogar). |
+| `.regiao [kanto\|hoenn]` (`região`, `region`) | Mostra em que região você está jogando e troca de uma para a outra. Cada região tem o seu próprio save, e dá para voltar quando quiser. Hoenn é para os autorizados do teste fechado. |
 | `.viagem` (`viajar`, `trajeto`, `rota`) | Mostra a viagem como um trajeto do Google Maps, com Atualizar, Continuar e Cancelar. Sem viagem, leva ao mapa do site, onde as viagens começam (o bot não começa mais viagens). Veja [Viagem](viagem.md#o-comando-viagem). |
 
 ## Treinador

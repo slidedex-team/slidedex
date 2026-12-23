@@ -62,3 +62,11 @@ test("troca sem a National Dex: Ovo e Pokémon de fora de Kanto não saem nem en
   assert.equal(onix.pokemon.heldItem, "metal-coat");
   assert.equal(receiveTraded(data, mon(64), false).pokemon.species, 65, "Alakazam é de Kanto");
 });
+
+test("troca sem a National Dex: em Kanto só os 151, em Hoenn só a Pokédex de Hoenn", () => {
+  const party = [{ id: 1, data: mon(252) }, { id: 2, data: mon(25) }, { id: 3, data: mon(1) }];
+  const inDex = (species: number) => species === 252 || species === 25;
+  const hoenn = { nationalDex: false, partnerNationalDex: false, inDex, partnerInDex: inDex };
+  assert.deepEqual([1, 2, 3].map((id) => canOffer(party, id, hoenn)), ["ok", "ok", "cant-trade"]);
+  assert.deepEqual([1, 2, 3].map((id) => canOffer(party, id, { nationalDex: false, partnerNationalDex: false })), ["cant-trade", "ok", "ok"]);
+});

@@ -49,7 +49,7 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 
 ### Hoenn
 
-- Quem joga em Hoenn agora (hoje só o dono do bot, `canPlay`) vê o mapa de lá: as 49 cidades e rotas ligadas num mapa só e os outros 454 lugares (Sootopolis City, o fundo do mar, as cavernas, os prédios, as Secret Bases) cada um no seu. Para os outros nada muda. Trocar de save no Discord com o site aberto recarrega a página na outra região (o evento `regiao` do ao vivo).
+- Quem joga em Hoenn agora (o dono do bot e os autorizados, `canPlay`) vê o mapa de lá: as 49 cidades e rotas ligadas num mapa só e os outros 454 lugares (Sootopolis City, o fundo do mar, as cavernas, os prédios, as Secret Bases) cada um no seu. Para os outros nada muda. Trocar de save no Discord com o site aberto recarrega a página na outra região (o evento `regiao` do ao vivo).
 - O bot manda o save de Kanto de cada um e, de quem joga em Hoenn, o de Hoenn também (`state.region`, e `active` com a região de agora). O site guarda os dois separados: os de Hoenn ficam num arquivo ao lado do de Kanto, terminado em `-hoenn.json`.
 - O mundo de Hoenn (catálogo, mapas e jogadores) só é montado quando alguém que joga lá abre o site, e os cômodos só são desenhados ao abrir. O `npm run site` sobe com `--max-semi-space-size=2` para os dois mundos caberem nos 512 MB.
 - Os bonecos são o Brendan e a May (a pé, de Mach Bike, de Acro Bike, surfando e debaixo d'água), as árvores de Berry aparecem na fase em que estão, e a Pokédex e os itens mostram onde conseguir no Emerald. O próprio perfil é o do save de Hoenn; o Ranking, os outros jogadores, os NPCs e a página Personagem continuam com os dados de Kanto.

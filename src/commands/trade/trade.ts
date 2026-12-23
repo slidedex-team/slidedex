@@ -11,16 +11,17 @@ import {
 import type { Container } from "../../core/container.js";
 import { playerQueue } from "../../core/playerQueue.js";
 import { atomic } from "../../db/atomic.js";
-import { gameOf } from "../../db/saves.js";
+import { gameOf, regionOf } from "../../db/saves.js";
 import { withCampaignLocks } from "../../modules/campaign/lock.js";
 import { customId, defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
-import type { PokemonInstance } from "../../domain/pokemon/types.js";
+import { defaultForm } from "../../domain/pokemon/create.js";
+import { SPECIES_DEOXYS, type PokemonInstance } from "../../domain/pokemon/types.js";
 import { canOffer, receiveTraded, type TradeCheck } from "../../domain/trade/trade.js";
 import { moveMailWithTrade } from "../../modules/mail/mail.js";
 import { inBattle } from "../../modules/battle/BattleService.js";
 import { activeTeamBattle } from "../../modules/multibattle/MultiBattleService.js";
-import { nationalDexEnabled } from "../../modules/pokedex/dex.js";
+import { evolvesFreely, nationalDexEnabled } from "../../modules/pokedex/dex.js";
 import { pokemonName, spriteFor } from "../../modules/pokemon/presentPokemon.js";
 import { monMention } from "../../modules/pokemon/monEmoji.js";
 import { stampOriginalTrainer } from "../../modules/pokemon/originalTrainer.js";
@@ -83,13 +84,32 @@ const CHECK_TEXT: Record<Exclude<TradeCheck, "ok">, string> = {
   "party-too-small": "Para trocar, é preciso ter pelo menos dois Pokémon com você.",
   "not-in-party": "Esse Pokémon não está mais na sua equipe.",
   "last-healthy": "Se você trocar esse Pokémon, não vai sobrar nenhum que aguente batalhar.",
-  "cant-trade": "Esse Pokémon não pode ser trocado agora (sem a National Dex só passam Pokémon de Kanto).",
+  "cant-trade": "Esse Pokémon não pode ser trocado agora (sem a National Dex só passam os da Pokédex da região).",
   "egg-cant-trade": "Um Ovo não pode ser trocado agora (o outro treinador ainda não tem a National Dex).",
 };
 
 /** A National Dex de quem oferece e de quem recebe (CanTradeSelectedMon). */
 async function tradeDex(container: Container, userId: string, partnerId: string) {
-  return { nationalDex: await nationalDexEnabled(container, userId), partnerNationalDex: await nationalDexEnabled(container, partnerId) };
+  const hoennDex = (id: string) => (regionOf(id) === "hoenn" ? (species: number) => Boolean(container.gameData.species(species)?.pokedex.hoenn) : undefined);
+  const [inDex, partnerInDex] = [hoennDex(userId), hoennDex(partnerId)];
+  return { nationalDex: await nationalDexEnabled(container, userId), partnerNationalDex: await nationalDexEnabled(container, partnerId), ...(inDex ? { inDex } : {}), ...(partnerInDex ? { partnerInDex } : {}) };
+}
+
+/** GetGameProgressForLinkTrade: entre o FRLG e o Emerald, o de Kanto já ligou a máquina do Celio com Hoenn e o de Hoenn já venceu a Liga. */
+async function linkProblem(container: Container, session: TradeSession): Promise<string | undefined> {
+  if (new Set(session.sides.map((side) => regionOf(side.userId))).size < 2) return undefined;
+  for (const side of session.sides) {
+    const flags = (await container.campaigns?.get(side.userId))?.state.flags ?? [];
+    if (regionOf(side.userId) === "kanto" && !flags.includes("FLAG_SYS_CAN_LINK_WITH_RS")) return "Para trocar com quem joga em Hoenn, **" + side.name + "** precisa entregar o Ruby e a Sapphire ao Celio, em One Island.";
+    if (regionOf(side.userId) === "hoenn" && !flags.includes("FLAG_SYS_GAME_CLEAR")) return "Para trocar com quem joga em Kanto, **" + side.name + "** precisa vencer a Liga Pokémon de Hoenn.";
+  }
+  return undefined;
+}
+
+/** A forma do Deoxys é a do jogo em que ele está. */
+function arrivedIn(container: Container, userId: string, received: ReturnType<typeof receiveTraded>): ReturnType<typeof receiveTraded> {
+  if (received.pokemon.species !== SPECIES_DEOXYS) return received;
+  return { ...received, pokemon: { ...received.pokemon, form: defaultForm(container.gameData.species(SPECIES_DEOXYS)!, gameOf(userId)) } };
 }
 
 function prune(container: Container): void {
@@ -238,7 +258,7 @@ async function blocker(container: Container, session: TradeSession): Promise<str
     const party = await partyOf(container, side.userId);
     if (party.length < 2) return "**" + side.name + "**: " + CHECK_TEXT["party-too-small"];
   }
-  return undefined;
+  return linkProblem(container, session);
 }
 
 interface TradeResult {
@@ -265,8 +285,8 @@ async function settleTrade(container: Container, session: TradeSession): Promise
   // o OT (MON_DATA_OT_NAME/OT_GENDER) viaja com o Pokémon: quem ainda não tinha o nome guardado leva o de quem manda
   const [trainerA, trainerB] = await Promise.all([container.trainers.find(a.userId), container.trainers.find(b.userId)]);
   const stamp = (data: PokemonInstance, name: string, trainer: typeof trainerA) => (trainer ? stampOriginalTrainer(data, { name, gender: trainer.gender === "female" ? "female" : "male", otId: container.game.otId(trainer) }) : data);
-  const toB = receiveTraded(container.gameData, stamp(sentA.data, a.name, trainerA), await nationalDexEnabled(container, b.userId));
-  const toA = receiveTraded(container.gameData, stamp(sentB.data, b.name, trainerB), await nationalDexEnabled(container, a.userId));
+  const toB = arrivedIn(container, b.userId, receiveTraded(container.gameData, stamp(sentA.data, a.name, trainerA), await evolvesFreely(container, b.userId)));
+  const toA = arrivedIn(container, a.userId, receiveTraded(container.gameData, stamp(sentB.data, b.name, trainerB), await evolvesFreely(container, a.userId)));
   const ok = await container.pokemon.trade(
     { id: sentA.id, ownerId: a.userId, newIndex: await container.trainers.reserveIndex(b.userId), data: toB.pokemon },
     { id: sentB.id, ownerId: b.userId, newIndex: await container.trainers.reserveIndex(a.userId), data: toA.pokemon },

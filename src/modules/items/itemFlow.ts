@@ -18,7 +18,7 @@ import { PARTY_DESCRIPTIONS, renderPartyScreen } from "../party-render/index.js"
 import { row as pickRow, selectMenu } from "../ui/picker.js";
 import { attachment, COLORS, componentEmoji, gallery, text, v2, type V2Payload } from "../ui/v2.js";
 import { bumpEvolutionCard, newReplayId, renderEvolutionClip, replayButton, storeEvolutionReplay } from "../evolution/evolutionClip.js";
-import { nationalDexEnabled } from "../pokedex/dex.js";
+import { evolvesFreely } from "../pokedex/dex.js";
 import { notTheTimeText } from "../campaign/itemAdvice.js";
 import { loadWorld } from "../campaign/world.js";
 import { noteBagItem } from "../campaign/emerald/decorEffects.js";
@@ -278,7 +278,7 @@ async function applyItem(container: Container, userId: string, item: string, slo
   if (itemData.name === SACRED_ASH) return useSacredAsh(container, userId, party);
 
   const currentLocation = await locationOf(container, userId);
-  const result = useItem(container.gameData, owned.data, itemData.name, { moveIndex, ...(currentLocation ? { currentLocation } : {}), evolution: { hour: currentHour(), nationalDex: await nationalDexEnabled(container, userId) } });
+  const result = useItem(container.gameData, owned.data, itemData.name, { moveIndex, ...(currentLocation ? { currentLocation } : {}), evolution: { hour: currentHour(), nationalDex: await evolvesFreely(container, userId) } });
   if (result.reason === "needs-move") return movePicker(container, userId, itemData.name, slot, owned);
   if (!result.ok) return card([result.reason === "cannot-use" ? notTheTimeText(userId) : FAILURES[result.reason ?? "no-effect"]], COLORS.error);
   if (result.consumed && !(await container.bag.take(userId, itemData.name, 1))) return card([`Você não tem **${itemData.displayName}**.`], COLORS.error);

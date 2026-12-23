@@ -9,6 +9,8 @@ import { PokedexRepository } from "../../db/repositories/PokedexRepository.js";
 import { PokemonRepository } from "../../db/repositories/PokemonRepository.js";
 import { TeamBattleRepository } from "../../db/repositories/TeamBattleRepository.js";
 import { TrainerRepository } from "../../db/repositories/TrainerRepository.js";
+import { SaveRepository } from "../../db/saves.js";
+import { newGame, newHoennGame } from "../../modules/campaign/state.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { seededRng } from "../../domain/pokemon/rng.js";
 import { EmojiRegistry } from "../../modules/emojis/EmojiRegistry.js";
@@ -267,4 +269,25 @@ test("troca: a do Cable Club e a do mapa contam em POKéMON TRADES; a da Union R
   await trade(true);
   assert.deepEqual(await stats("e"), [1, 1]);
   assert.deepEqual(await stats("f"), [1, 1]);
+});
+
+test("troca entre Kanto e Hoenn: só depois da máquina do Celio de um lado e da Liga do outro", async () => {
+  const [kanto, hoenn] = ["111111111111111111", "222222222222222222"];
+  const container = await setup([]);
+  const saves = new SaveRepository((container.trainers as unknown as { db: never }).db);
+  await saves.load();
+  await container.game.register(kanto, { trainerId: 1, secretId: 9 }, { gender: "male", clockOffset: 0 });
+  await saves.activate(hoenn, "hoenn");
+  await container.game.register(hoenn, { trainerId: 2, secretId: 9 }, { gender: "male", clockOffset: 0 });
+  for (const [id, first, versionGroup] of [[kanto, 16, "firered-leafgreen"], [hoenn, 252, "emerald"]] as const)
+    for (const species of [first, 25]) await container.game.addPokemon(id, createPokemon(data, { species, level: 10, versionGroup, otId: 1 }, seededRng(species)), null);
+  const ready = (id: string, state: ReturnType<typeof newGame>, ...flags: string[]) => container.campaigns.save(id, { ...state, flags });
+  const invite = () => openTradeInvite(container, ".", { userId: kanto, name: "A" }, { userId: hoenn, name: "B" });
+  await ready(kanto, newGame());
+  await ready(hoenn, newHoennGame());
+  assert.match(JSON.stringify(await invite()), /ao Celio/);
+  await ready(kanto, newGame(), "FLAG_SYS_CAN_LINK_WITH_RS", "FLAG_SYS_NATIONAL_DEX");
+  assert.match(JSON.stringify(await invite()), /vencer a Liga Pokémon de Hoenn/);
+  await ready(hoenn, newHoennGame(), "FLAG_SYS_GAME_CLEAR", "FLAG_SYS_NATIONAL_DEX");
+  assert.ok("payload" in (await invite()));
 });

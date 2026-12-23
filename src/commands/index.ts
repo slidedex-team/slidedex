@@ -56,12 +56,12 @@ const oak = createOakCommand({
 
 /** Os comandos do dono do bot: aparecem na ajuda só para ele. */
 function ownerSections(): CommandSection[] {
-  return [{ title: "Dono do bot", emoji: "🛠️", summary: "Só o dono do bot usa.", commands: [admin, evento, region] }];
+  return [{ title: "Dono do bot", emoji: "🛠️", summary: "Só o dono do bot usa.", commands: [admin, evento] }];
 }
 
 export function buildCommandSections(): CommandSection[] {
   const sections: CommandSection[] = [
-    { title: "Jogo", emoji: "🎮", summary: "Jogar, acompanhar a viagem e voltar para a batalha.", commands: [play, journey, battle] },
+    { title: "Jogo", emoji: "🎮", summary: "Jogar, trocar de região, acompanhar a viagem e voltar para a batalha.", commands: [play, region, journey, battle] },
     { title: "Pokémon e mochila", emoji: "🐾", summary: "A sua equipe, os efeitos valendo (Repel, veneno, ovos), a Pokédex, os itens e o arquivo .pk3 dos seus Pokémon.", commands: [party, status, pokedex, bag, exportPokemon] },
     { title: "Treinador", emoji: "🧢", summary: "O cartão, o que fazer agora, as missões e as conquistas, em abas na mesma mensagem. E o cadastro e o relógio.", commands: [register, guide, profile, clock, missions, achievements] },
   ];
@@ -71,7 +71,7 @@ export function buildCommandSections(): CommandSection[] {
 
 export function buildCommands(): Command[] {
   // o .adm fica fora da ajuda: só o dono do bot usa
-  return [...buildCommandSections().flatMap((section) => section.commands), admin, evento, region];
+  return [...buildCommandSections().flatMap((section) => section.commands), admin, evento];
 }
 
 export function buildButtons(): ButtonHandler[] {

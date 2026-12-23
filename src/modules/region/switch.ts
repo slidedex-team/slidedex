@@ -5,9 +5,10 @@ import { withCampaignLock } from "../campaign/lock.js";
 import { activeRoomOf } from "../minigames/MinigameService.js";
 import { activeTeamBattle } from "../multibattle/MultiBattleService.js";
 
-/** Hoenn fica fechado até a história rodar inteira nos testes (docs/hoenn.md): enquanto isso, só o dono do bot entra. */
-export function canPlay(container: Container, userId: string, region: RegionId): boolean {
-  return region === "kanto" || container.permissions.isOwner(userId);
+/** Hoenn é para o dono e os autorizados do teste fechado (.adm autorizados); com o bot aberto para todos, só o dono entra. */
+export async function canPlay(container: Container, userId: string, region: RegionId): Promise<boolean> {
+  if (region === "kanto" || container.permissions.isOwner(userId)) return true;
+  return (await container.access?.allowed(userId).catch(() => false)) ?? false;
 }
 
 /** O que prende a pessoa no save de agora: nada pode ficar pela metade num save enquanto ela joga o outro. */
@@ -30,7 +31,7 @@ export async function holding(container: Container, userId: string): Promise<str
 export async function switchRegion(container: Container, userId: string, region: RegionId): Promise<{ error: string } | { region: RegionId; started: boolean }> {
   return withCampaignLock(userId, async () => {
     const { saves } = container;
-    if (!saves || !canPlay(container, userId, region)) return { error: "**" + REGIONS[region].label + "** ainda não abriu." };
+    if (!saves || !(await canPlay(container, userId, region))) return { error: "**" + REGIONS[region].label + "** ainda não abriu." };
     const current = regionOf(userId);
     if (current !== region) {
       const held = await holding(container, userId);

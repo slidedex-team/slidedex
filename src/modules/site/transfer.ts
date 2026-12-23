@@ -62,7 +62,7 @@ export interface TransferRequest {
 
 /** Leva o Pokémon para o outro save. Quem chama já está na vez do jogador (withCampaignLock, a mesma para os dois saves). */
 export async function transferPokemon(container: Container, userId: string, ownerName: string, request: TransferRequest): Promise<{ aviso: string } | { recusa: string }> {
-  if (!container.saves || !canPlay(container, userId, "hoenn")) return { recusa: "A transferência ainda não abriu." };
+  if (!container.saves || !(await canPlay(container, userId, "hoenn"))) return { recusa: "A transferência ainda não abriu." };
   const from = request.de;
   const to = otherRegion(from);
   for (const region of [from, to]) {

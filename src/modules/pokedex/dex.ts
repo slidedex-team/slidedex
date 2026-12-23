@@ -64,6 +64,11 @@ export async function nationalDexEnabled(container: Container, userId: string): 
   return Boolean((await container.campaigns?.get(userId))?.state.flags.includes("FLAG_SYS_NATIONAL_DEX"));
 }
 
+/** Quem pode evoluir para fora da Pokédex da região: em Hoenn todos, e em Kanto quem tem a National Dex. */
+export async function evolvesFreely(container: Container, userId: string): Promise<boolean> {
+  return gameOf(userId) === "emerald" || nationalDexEnabled(container, userId);
+}
+
 /** O último número que a Pokédex mostra (max_n de DexScreen_CountMonsInOrderedList). */
 export function dexLimit(flags: DexFlags): number {
   return flags.national ? NATIONAL_DEX_COUNT : KANTO_DEX_COUNT;
