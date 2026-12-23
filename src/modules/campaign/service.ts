@@ -42,7 +42,8 @@ import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { numbered, unnumbered } from "./labels.js";
 import { NOTIFY_MODES, notifyMode, type NotifyMode } from "../playerThreads/modes.js";
 import { chosenDecoration, decorText, type DecorPause } from "./emerald/decorating.js";
-import { DECOR_ACTIONS, decorCategories, decorItems, renderDecorating } from "./emerald/decorScreen.js";
+import { DECOR_ACTIONS, decorCategories, decorDescription, decorItems, renderDecorating, renderDecorShop } from "./emerald/decorScreen.js";
+import { decorationOf } from "./emerald/secretBaseData.js";
 import { cameraFor, composeOverworld, onScreen, playerGraphics, renderOverworld, shortLabel, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
 import { DARK_SIGHT, enteredHallOfFame, formatText, giveEventTickets, hasFlag, type VisitingTrainer, isDark, moveId, profileOf, runSilently, SAFARI_FLAG, sceneObjects, setFlag, snapshot, type FieldParty, type ScriptHost } from "./script.js";
@@ -1326,6 +1327,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   if (pause?.kind === "starter") return starterScreen(session, header, pause.pick);
   if (pause?.kind === "clock") return clockScreen(session, header, pause);
   if (pause?.kind === "decor") return decorScreen(session, header, pause);
+  if (pause?.kind === "mart" && pause.decor) return decorShopScreen(session, header, pause.items, options.mart?.item, options.notice);
   if (pause?.kind === "cutscene") return cutsceneScreen(session, header, pause.scene);
   if (pause?.kind === "diploma") return diplomaScreen(session, header, Boolean(pause.national));
   if (pause?.kind === "hall-of-fame") return hallOfFameScreen(session, header);
@@ -2058,6 +2060,29 @@ async function decorScreen(session: Session, header: string, pause: DecorPause):
     card.addActionRowComponents(row(press(pause.at === "place" ? "Colocar aqui" : "Guardar esta", "ok", ButtonStyle.Success), press("Cancelar", "back")));
   }
   return v2(card, files);
+}
+
+/** shop.c com MART_TYPE_DECOR: uma decoração de cada vez, mandada para o PC de casa; nessas lojas não dá para vender. */
+async function decorShopScreen(session: Session, header: string, items: string[], selected: string | undefined, notice: string | undefined): Promise<V2Payload> {
+  const { container, userId, host } = session;
+  const { money: wallet } = (await container.trainers.find(userId)) ?? session.trainer;
+  const goods = items.flatMap((id) => decorationOf(id) ?? []);
+  const at = Math.max(0, goods.findIndex((item) => item.id === selected));
+  const item = goods[at];
+  const png = await renderDecorShop(host, goods, at, wallet).catch((error: unknown) => {
+    container.logger?.warn("Falha ao desenhar a loja de decorações", error);
+    return undefined;
+  });
+  const picture = png ? attachment(png, "loja.png") : undefined;
+  const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(header));
+  if (picture) card.addMediaGalleryComponents(gallery({ url: picture.url, description: "Loja de decorações" }));
+  if (notice) card.addTextDisplayComponents(text(notice));
+  if (item) {
+    card.addTextDisplayComponents(text("**" + item.name + "** · " + money(item.price) + ". Você tem " + money(wallet) + ".", "-# " + decorDescription(host, item)));
+    card.addActionRowComponents(row(selectMenu(customId(PREFIX, userId, "buysel"), "O que comprar?", goods.map((entry) => ({ label: entry.name, value: entry.id, description: money(entry.price) + " · " + decorDescription(host, entry) })), item.id)));
+  }
+  card.addActionRowComponents(row(...(item ? [button(userId, "Comprar (" + money(item.price) + ")", ["decorbuy", item.id], ButtonStyle.Success).setDisabled(item.price > wallet)] : []), button(userId, "Sair da loja", ["leave"])));
+  return v2(card, picture ? [picture.file] : []);
 }
 
 /** wallclock.c: acertar os ponteiros (StartWallClock) ou só ver a hora (ViewWallClock). */

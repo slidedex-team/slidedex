@@ -5,6 +5,7 @@ import type { CampaignState, Facing } from "../state.js";
 import { cellAt, cellCollision, cellElevation, isSurfable, liveCell, type World, type WorldMap } from "../world.js";
 import { BACK_OF, FACINGS_ALL } from "./facing.js";
 import { beyond, GATE_PUZZLES, pushGate } from "./gates.js";
+import { secretBaseStep } from "./decorEffects.js";
 import { secretBaseDestinations } from "./secretBase.js";
 
 /** Andar em Hoenn: as colisões do field_player_avatar.c e do bike.c do Emerald e o que cada passo faz (field_tasks.c). */
@@ -152,9 +153,10 @@ function runNow(host: ScriptHost, label: string, facing: Facing): void {
 
 const count = (state: CampaignState, name: string) => Number(state.vars[name] ?? 0) || 0;
 
-/** O que o passo muda no chão: a cinza, o gelo do Ginásio de Sootopolis e o chão rachado. */
+/** O que o passo muda no chão: a cinza, o gelo do Ginásio de Sootopolis, o chão rachado e as decorações da Secret Base. */
 export function emeraldTile(host: ScriptHost, map: WorldMap, at: { x: number; y: number }, facing: Facing): void {
   const { state } = host;
+  secretBaseStep(host, at);
   for (const coord of map.coords) {
     if (coord.var === RUN_NOW && coord.x === at.x && coord.y === at.y && (coord.elevation === 0 || coord.elevation === state.player.elevation)) runNow(host, coord.script, facing);
   }
@@ -276,6 +278,8 @@ const TILE_SCRIPTS: Record<string, [script: string, label: string, emoji: string
   MB_BLUEPRINT: ["EventScript_Blueprint", "Planta de um projeto", "📐"],
   MB_QUESTIONNAIRE: ["EventScript_Questionnaire", "Questionário", "📝"],
   MB_TRAINER_HILL_TIMER: ["EventScript_TrainerHillTimer", "Cronômetro", "⏱️"],
+  MB_SECRET_BASE_SAND_ORNAMENT: ["SecretBase_EventScript_SandOrnament", "Tocar no enfeite de areia", "🏖️"],
+  MB_SECRET_BASE_TV_SHIELD: ["SecretBase_EventScript_ShieldOrToyTV", "Examinar a decoração", "🔍"],
   MB_SECRET_BASE_PC: ["SecretBase_EventScript_PC", "PC da Secret Base", "💻"],
   MB_SECRET_BASE_REGISTER_PC: ["SecretBase_EventScript_RecordMixingPC", "PC da Secret Base", "💻"],
 };

@@ -24,6 +24,8 @@ import { towerBattle } from "../../modules/campaign/trainerTower.js";
 import { arrive, battleField, finishCredits, finishHallOfFame, GRASS_SEARCH_MS, grassRoute, mapEntry, resumeScript, safariOutOfBallsMidBattle, settle, stepMs, travelMs, walk, whiteOut, type Route, type WildEncounter } from "../../modules/campaign/engine.js";
 import { answerScript, halfPartyOf, hasFlag, profileOf, SAFARI_FLAG, snapshot, startScript, submitEasyChat, visitingTrainerOf } from "../../modules/campaign/script.js";
 import { decorInput } from "../../modules/campaign/emerald/decorating.js";
+import { addDecoration, hasDecorationSpace } from "../../modules/campaign/emerald/decorations.js";
+import { decorationOf } from "../../modules/campaign/emerald/secretBaseData.js";
 import { useVsSeeker, vsSeekerText } from "../../modules/campaign/vsSeeker.js";
 import { flyTo, useFieldAction } from "../../modules/campaign/field.js";
 import { questLogDue, questLogLeaveShop, questLogOf, questLogShop, noteQuestLogActivity } from "../../modules/campaign/questLog.js";
@@ -957,6 +959,8 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         });
         return present(session, interaction);
       }
+      case "decorbuy":
+        return buyDecoration(session, interaction, rest[0]);
       case "wclk": {
         const pause = state.script?.pause;
         if (pause?.kind !== "clock") return present(session, interaction);
@@ -1326,6 +1330,22 @@ async function buy(session: Session, interaction: ComponentInteraction | ModalSu
   questLogShop(session.host.world, session.state, "bought", item.name, quantity, total);
   const extra = bonus ? " De brinde: 1 Premier Ball!" : "";
   return present(session, interaction, { notice: "🛒 Você comprou " + quantity + "× **" + item.displayName + "** por " + money(total) + "." + extra, mart: { mode: "buy", item: item.name } });
+}
+
+/** BuyMenuTryMakePurchase com MART_TYPE_DECOR: a decoração vai para o PC de casa. */
+async function buyDecoration(session: Session, interaction: ComponentInteraction, id: string | undefined): Promise<void> {
+  const { container, userId, state } = session;
+  const pause = state.script?.pause;
+  const item = id && pause?.kind === "mart" && pause.decor && pause.items.includes(id) ? decorationOf(id) : undefined;
+  if (!item || pause?.kind !== "mart") return present(session, interaction);
+  const mart = { mode: "buy" as const, item: item.id };
+  if (!hasDecorationSpace(state, item)) return present(session, interaction, { notice: "O espaço para **" + item.name + "** está cheio.", mart });
+  let paid = false;
+  await kept(session, async () => {
+    paid = await container.trainers.spend(userId, item.price);
+    if (paid) addDecoration(state, item);
+  });
+  return present(session, interaction, { notice: paid ? "🛒 **" + item.name + "**: obrigado! Vou mandar para o PC da sua casa." : "Você não tem dinheiro suficiente.", mart });
 }
 
 async function sell(session: Session, interaction: ComponentInteraction | ModalSubmitInteraction, name: string, quantity: number): Promise<void> {

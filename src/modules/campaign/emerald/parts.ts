@@ -1,4 +1,5 @@
 import type { CampaignState, ScriptRun } from "../state.js";
+import { DECOR_EFFECTS_PART } from "./decorEffects.js";
 import { DECORATION_PART } from "./decorations.js";
 import { SECRET_BASE_PART } from "./secretBase.js";
 import type { MapEntry, Outcome, ScriptHost } from "../script.js";
@@ -26,4 +27,5 @@ export interface EmeraldPart {
 export const EMERALD_PARTS: readonly EmeraldPart[] = [
   SECRET_BASE_PART,
   DECORATION_PART,
+  DECOR_EFFECTS_PART,
 ];

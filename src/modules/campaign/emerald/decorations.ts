@@ -1,4 +1,4 @@
-import { getVar, scriptValue, type ScriptHost } from "../script.js";
+import { getVar, pauseScript, scriptValue, type ScriptHost } from "../script.js";
 import type { CampaignState } from "../state.js";
 import type { EmeraldPart } from "./parts.js";
 import { DECORATIONS, decorationOf, type DecorCategory, type Decoration } from "./secretBaseData.js";
@@ -81,6 +81,9 @@ export const DECORATION_PART: EmeraldPart = {
         const decoration = decorationArg(host, args[0]);
         return result(Boolean(decoration && hasDecorationSpace(state, decoration)));
       }
+      case "pokemartdecoration":
+      case "pokemartdecoration2":
+        return pauseScript(host, run, { kind: "mart", items: (host.world.scripts.scripts[args[0]!] ?? []).flatMap(([kind, item]) => (kind === ".2byte" && item && decorationOf(item) ? [item] : [])), decor: op === "pokemartdecoration" ? 1 : 2 });
       case "bufferdecorationname":
         state.strVars[args[0]!] = decorationArg(host, args[1])?.name ?? "";
         return "next";

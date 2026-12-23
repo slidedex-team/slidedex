@@ -96,7 +96,7 @@ export type ScriptPause =
       /** StartSpecialBattle (VAR_0x8004 = 2): o treinador do e-Reader de Seven Island, 3 contra 3. */
       ereader?: boolean;
     }
-  | { kind: "mart"; items: string[] }
+  | { kind: "mart"; items: string[]; /** pokemartdecoration e pokemartdecoration2: vende decorações (DECOR_*), uma de cada vez. */ decor?: 1 | 2 }
   /** O menu DECORAÇÃO do PC (decoration.c): o da Secret Base ou, com room, o do quarto do jogador. */
   | {
       kind: "decor";

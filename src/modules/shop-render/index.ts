@@ -17,6 +17,8 @@ export interface ShopItem {
 }
 
 export interface ShopScreen extends GameArt {
+  /** O desenho no lugar do ícone do item (as decorações do Emerald). */
+  icon?: { file: string; x: number; y: number; frame?: { width: number; height: number } };
   world: World;
   /** O campo na hora da compra: o pedaço em volta do balcão aparece à esquerda (BuyMenuDrawMapView). */
   scene: Omit<SceneFrame, "text">;
