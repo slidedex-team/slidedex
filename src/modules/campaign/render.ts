@@ -45,10 +45,12 @@ export function image(file: string): Promise<RgbaImage> {
     images.set(file, cached);
     return cached.image;
   }
+  // "pyramid-floor-0-below.png#0,3,…:4,7;12,3;…": o andar da Battle Pyramid, com os pedaços dele e os blocos de saída cobertos
+  const [strip, floor] = file.split("#") as [string, string | undefined];
   const [base, code] = file.split("@") as [string, string | undefined];
   // "foto.png@código": a foto de frente da Leaf com o visual do site; "green_normal.png@código": o boneco do mapa
   const dressed = code !== undefined ? (dressedPhoto(file) ?? dressedMapSheet(file)) : undefined;
-  const loaded = code !== undefined ? (dressed ? Promise.resolve(dressed) : image(base)) : readFile(paths.resolve(file)).then(async (buffer) => localizeImage(file, await decodeRgba(buffer)));
+  const loaded = floor !== undefined ? image(strip).then((pieces) => pyramidFloorImage(pieces, floor)) : code !== undefined ? (dressed ? Promise.resolve(dressed) : image(base)) : readFile(paths.resolve(file)).then(async (buffer) => localizeImage(file, await decodeRgba(buffer)));
   const entry = { image: loaded, bytes: 0 };
   images.set(file, entry);
   entry.image.then(
@@ -66,6 +68,19 @@ export function image(file: string): Promise<RgbaImage> {
     },
   );
   return entry.image;
+}
+
+/** Os 16 pedaços da Battle Pyramid no lugar de cada um; na tira eles estão lado a lado e, no fim, o bloco que cobre a saída dos outros. */
+function pyramidFloorImage(strip: RgbaImage, layout: string): RgbaImage {
+  const [squares, covered] = layout.split(":") as [string, string];
+  const floor = createImage(512, 512);
+  squares.split(",").forEach((offset, square) => blit(floor, strip, (square % 4) * 128, Math.floor(square / 4) * 128, { sx: Number(offset) * 128, sy: 0, width: 128, height: 128 }));
+  for (const tile of covered.split(";")) {
+    const [x, y] = tile.split(",").map(Number) as [number, number];
+    fillRect(floor, x * 16, y * 16, 16, 16, null);
+    blit(floor, strip, x * 16, y * 16, { sx: strip.width - 16, sy: 0, width: 16, height: 16 });
+  }
+  return floor;
 }
 
 /**
@@ -514,7 +529,7 @@ export async function composeOverworld(world: World, scene: Omit<SceneFrame, "te
     if (person) blit(canvas, await image("assets/hoenn/contest/heart.png"), person.x * 16 - originX, person.y * 16 - 24 - originY);
   }
   await drawWeather(canvas, world, weather, originX, originY, image);
-  if (scene.dark) darken(canvas, scene.player.x * 16 + 8 - originX, scene.player.y * 16 + 8 - originY);
+  if (scene.dark || scene.light !== undefined) darken(canvas, scene.player.x * 16 + 8 - originX, scene.player.y * 16 + 8 - originY, scene.light ?? DARK_RADIUS);
   return canvas;
 }
 
@@ -535,10 +550,10 @@ export function shaded(source: RgbaImage): RgbaImage {
 /** Caverna sem Flash (sFlashLevelToRadius): tudo preto menos um círculo pequeno em volta do jogador. */
 export const DARK_RADIUS = 28;
 
-function darken(canvas: RgbaImage, cx: number, cy: number): void {
+function darken(canvas: RgbaImage, cx: number, cy: number, radius: number): void {
   for (let y = 0; y < canvas.height; y++) {
     for (let x = 0; x < canvas.width; x++) {
-      if ((x - cx) ** 2 + (y - cy) ** 2 <= DARK_RADIUS ** 2) continue;
+      if ((x - cx) ** 2 + (y - cy) ** 2 <= radius ** 2) continue;
       const i = (y * canvas.width + x) * 4;
       canvas.data[i] = canvas.data[i + 1] = canvas.data[i + 2] = 0;
     }

@@ -18,7 +18,7 @@ import { arenaJudgment, arenaStart, arenaTurnPassed } from "./arena.js";
 import { choosePalaceMove, palaceTurnStart, palaceUnable } from "./palace.js";
 import { opponentResetSentPokes, recordAiHistory, resetSentPokes, sentPokesFor } from "./npc-state.js";
 import { pickup } from "./rewards.js";
-import { BATTLER_IDS, MULTI_PARTY_SIZE, partySlot, sideOf, type FrontierFacility, type NpcState, type QueuedAction, type TrainerBattleOutcome, type TrainerBattleState } from "./state.js";
+import { BATTLER_IDS, MULTI_PARTY_SIZE, partySlot, sideOf, type FrontierFacility, type NpcState, type PyramidRules, type QueuedAction, type TrainerBattleOutcome, type TrainerBattleState } from "./state.js";
 import { clearFaintedReferences, switchBattler } from "./switching.js";
 import {
   createTrainerState,
@@ -82,6 +82,7 @@ export interface NpcBattleInput {
    * roubam itens. As insígnias não valem, e quem monta a batalha não as passa.
    */
   frontier?: FrontierFacility;
+  pyramid?: PyramidRules;
   /** EXP em Dobro (evento do SlideDex): toda EXP da batalha vale isto vezes (ausente = 1). */
   expBonus?: number;
   /** GetCurrentRegionMapSectionId: o lugar da batalha (metLocation igual soma +1 nos ganhos de amizade). */
@@ -173,6 +174,7 @@ export class NpcBattle extends TrainerBattle {
       ...(input.eReader ? { eReader: true } : {}),
       ...(input.secretBase ? { secretBase: true } : {}),
       ...(input.frontier ? { frontier: input.frontier } : {}),
+      ...(input.pyramid ? { pyramid: input.pyramid } : {}),
       result: null,
     };
     if (input.weather) state.fieldWeather = input.weather;
@@ -196,6 +198,14 @@ export class NpcBattle extends TrainerBattle {
   /** O último golpe de cada lado, que o Battle Dome mostra na chave. */
   get lastUsedMoves(): { player?: string; foe?: string } {
     return { ...this.npc.lastUsed };
+  }
+
+  /** O número do último Pokémon de cada lado (gBattlerPartyIndexes no fim da batalha), que o repórter da Battle Tower cita. */
+  get lastSpecies(): { player?: number; foe?: number } {
+    const { trainers, owners, positions } = this.state;
+    const species = (side: "player" | "foe") => trainers[owners[side]]!.party[positions[side]?.partyIndex ?? this.npc.lastOut?.[side] ?? 0]?.species;
+    const [player, foe] = [species("player"), species("foe")];
+    return { ...(player ? { player } : {}), ...(foe ? { foe } : {}) };
   }
 
   /** Golpe que o jogador decide aprender agora (awaiting "move-learn"). */
@@ -371,6 +381,7 @@ export class NpcBattle extends TrainerBattle {
         : null,
       pendingMove: npc.pendingMoves[0] ? { ...npc.pendingMoves[0], known: expMember(this.expParties(), npc.pendingMoves[0].partyIndex).moves.map((slot) => slot.move) } : null,
       result: npc.result ? { ...npc.result } : null,
+      ...(npc.pyramid ? { pyramid: npc.pyramid } : {}),
     };
     return view;
   }
@@ -644,6 +655,7 @@ export class NpcBattle extends TrainerBattle {
       if (this.checkTeamsLost(core)) return true;
       if (candidates.length === 0) {
         // openpartyscreen sem reserva (HasNoMonsToSwitch): a posição fica vazia.
+        if (position && battler !== "player2" && battler !== "foe2") (npc.lastOut ??= {})[battler] = position.partyIndex;
         state.positions[battler] = null;
         core.fainted.delete(battler);
         progress.index++;

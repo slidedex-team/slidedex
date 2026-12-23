@@ -61,11 +61,12 @@ import { DECOR_ACTIONS, decorCategories, decorDescription, decorItems, renderDec
 import { decorationOf } from "./emerald/secretBaseData.js";
 import { cameraFor, composeOverworld, onScreen, playerGraphics, renderOverworld, shortLabel, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
-import { DARK_SIGHT, enteredHallOfFame, formatText, giveEventTickets, hasFlag, type VisitingTrainer, isDark, moveId, profileOf, runSilently, SAFARI_FLAG, sceneObjects, setFlag, snapshot, type FieldParty, type ScriptHost } from "./script.js";
+import { inLight, lightReach, enteredHallOfFame, formatText, giveEventTickets, hasFlag, type VisitingTrainer, moveId, profileOf, runSilently, SAFARI_FLAG, sceneObjects, setFlag, snapshot, type FieldParty, type ScriptHost } from "./script.js";
 import { closedText } from "../moderation/moderation.js";
 import { originalTrainer } from "../pokemon/originalTrainer.js";
 import { daycareIds, newGame, newHoennGame, upgradeState, type CampaignState, type HallOfFameTeam, type Facing, type Position, type FieldAbilities, type FieldMove, type HpShare, type Journey, type SceneFrame, type ScriptPause, type SecretBase } from "./state.js";
 import { cleanNickname } from "../../domain/pokemon/nickname.js";
+import { pyramidPlace, withPyramid } from "./emerald/pyramid.js";
 import { fieldActions, fieldMoveBadges, flyMapDestinations, useFieldAction } from "./field.js";
 import { needsForget, relearnableMoves, tutorCheck } from "./tutor.js";
 import { lookCode } from "../look/catalog.js";
@@ -392,7 +393,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
   const userId = trainer.userId;
   const rng = syncGameRng(state);
   const playerOt = { name: playerName, gender: trainer.gender === "female" ? ("female" as const) : ("male" as const) };
-  const world = loadWorld(state.region);
+  const world = withPyramid(loadWorld(state.region), state);
   const versionGroup = gameOf(userId);
   const female = trainer.gender === "female";
   // BufferRivalName do Emerald: o rival é a outra criança (May para o Brendan, Brendan para a May)
@@ -810,9 +811,8 @@ export async function visibleRoutes(session: Session): Promise<Route[]> {
   session.host.abilities = await fieldAbilities(session);
   const camera = await cameraFor(session.host.world, { map: session.state.map, player: session.state.player });
   // caverna escura: só dá para ver (e escolher) o que está a dois blocos do jogador
-  const dark = isDark(session.host.world.maps[session.state.map]!, session.state);
-  const { x: px, y: py } = session.state.player;
-  const visible = (x: number, y: number) => onScreen(camera, x, y) && (!dark || Math.abs(x - px) + Math.abs(y - py) <= DARK_SIGHT);
+  const reach = lightReach(session.host.world.maps[session.state.map]!, session.state);
+  const visible = (x: number, y: number) => onScreen(camera, x, y) && (reach === undefined || inLight(reach, { x, y }, session.state.player));
   const routes = menuRoutes(session.host, visible);
   const meet = await meetRoutes(session, visible).catch(() => []);
   return meet.length ? [...meet, ...routes] : routes;
@@ -825,8 +825,9 @@ export async function visibleRoutes(session: Session): Promise<Route[]> {
 export function stopAtLight(host: Session["host"], route: Route): Route {
   const { world, state } = host;
   const map = world.maps[state.map];
-  if (!map || !isDark(map, state) || route.path.length < 3) return route;
-  const near = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) <= DARK_SIGHT;
+  const reach = map && lightReach(map, state);
+  if (reach === undefined || route.path.length < 3) return route;
+  const near = (a: { x: number; y: number }, b: { x: number; y: number }) => inLight(reach, a, b);
   const start = route.path[0]!;
   const targets = reachable(host)
     .filter((entry) => entry.destination.key !== route.destination.key && !entry.destination.key.startsWith("e:"))
@@ -1407,7 +1408,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const files = [];
   const shownMap = state.frames[0]?.map ?? state.map;
   const place = placeOf(shownMap, session.host.world.maps[shownMap]?.type);
-  const header = "### " + (place ? resolveEmoji(container, placeEmoji(place)) : "📍") + " " + mapLabel(shownMap);
+  const header = "### " + (place ? resolveEmoji(container, placeEmoji(place)) : "📍") + " " + (pyramidPlace(state, shownMap) ?? mapLabel(shownMap));
   if (state.journey?.until !== undefined && !state.frames.length && !state.script) return journeyScreen(session, header, options.notice);
   if (state.travel?.hold && !state.frames.length) return holdScreen(session, header);
   if (state.travel && Date.now() < state.travel.until) {

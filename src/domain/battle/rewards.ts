@@ -123,11 +123,14 @@ export function battleWonRewards(core: BattleCore): BattleWonRewards {
 /** Cmd_pickup: Pokémon com Pickup e sem item têm 1/10 de chance de achar um item. */
 export function pickup(core: BattleCore, party: PokemonInstance[] = (core.state as BattleState).party): void {
   const state = core.state;
+  const pyramid = isTrainerState(state) ? state.npc?.pyramid : state.pyramid;
   party.forEach((instance, partyIndex) => {
     const species = core.data.species(instance.species);
     if (!species || instance.heldItem || abilityOf(instance, species) !== "pickup") return;
     if (core.random() % 10 !== 0) return;
-    const item = pickupItem(state.versionGroup, core.random() % 100, instance.level);
+    const roll = core.random() % 100;
+    // GetBattlePyramidPickupItemId
+    const item = pyramid ? pyramid.pickup.items[pyramid.pickup.chances.findIndex((chance) => chance > roll)]! : pickupItem(state.versionGroup, roll, instance.level);
     instance.heldItem = item;
     core.message("picked-up", { partyIndex, item });
   });

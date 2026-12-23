@@ -21,10 +21,12 @@ import { openMinigameRoom } from "./minigame.js";
 import { activeRoomOf, type RoomInput } from "../../modules/minigames/MinigameService.js";
 import { TITLES as MINIGAME_TITLES } from "../../modules/minigames/info.js";
 import { createLobby, lobbyCard } from "../../modules/multibattle/MultiBattleService.js";
-import type { FieldMove } from "../../modules/campaign/state.js";
+import type { CampaignState, FieldMove } from "../../modules/campaign/state.js";
 import { towerBattle } from "../../modules/campaign/trainerTower.js";
 import { canEnter, entryProblem } from "../../modules/campaign/emerald/frontier.js";
 import { pikeWildMon } from "../../modules/campaign/emerald/pike.js";
+import { inBattlePyramid, pyramidRules, pyramidWildMon } from "../../modules/campaign/emerald/pyramid.js";
+import { pyramidBagItems, removePyramidItem } from "../../modules/campaign/emerald/pyramidBag.js";
 import { feederNature } from "../../modules/campaign/emerald/safari.js";
 import { emeraldAct } from "../../modules/campaign/emerald/screens.js";
 import { countBattle } from "../../modules/campaign/emerald/rematches.js";
@@ -239,6 +241,8 @@ function fieldOf(session: Session, legendary?: number): BattleField {
   return battleField(session.host.world, session.state, { days: session.host.localTime?.().days ?? 0, ...(legendary ? { legendary } : {}) });
 }
 
+const pyramidBattle = (state: CampaignState) => ({ bag: pyramidBagItems(state), pyramid: pyramidRules(state) });
+
 /** Começa a batalha selvagem na própria mensagem do jogo. */
 async function startWild(session: Session, interaction: { channelId: string; guildId: string | null }, encounter: { species: number; level: number; marowak?: boolean; legendary?: boolean; scripted?: boolean; roamer?: boolean; first?: boolean; letter?: number; moves?: readonly string[]; sighting?: Sighting; raid?: Raid }, respond: Respond): Promise<boolean> {
   const { container, userId } = session;
@@ -265,11 +269,12 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   const pokemon = shared
     ? { ...shared.pokemon, metLocation }
     : createWildMon(container.gameData, { species, level: encounter.level, versionGroup: gameOf(userId), otId, metLocation, ...(encounter.marowak ? { marowak: true, mother: ghost === "unveiled" } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.scripted ? { scripted: true } : {}), ...(roamer ? { roamer: roamer.pokemon } : {}), ...(encounter.letter !== undefined ? { letter: encounter.letter } : {}), ...(nature ? { nature } : {}), ...(encounter.moves ? { moves: encounter.moves } : {}), rolls: shinyRolls() }, rng);
-  const wild = team ? pikeWildMon(session.state, container.gameData, pokemon, rng) : pokemon;
+  const pyramid = team && inBattlePyramid(session.state.map) ? pyramidBattle(session.state) : undefined;
+  const wild = team ? (pyramid ? pyramidWildMon : pikeWildMon)(session.state, container.gameData, pokemon, rng) : pokemon;
   const field = fieldOf(session, encounter.legendary ? species.dex : undefined);
   // a batalha continua do gRngValue do jogador (o jogo não troca de gerador ao entrar na batalha)
   const seed = gameRngState(session.host.rng);
-  const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: regionOf(userId), versionGroup: gameOf(userId), species, pokemon: wild, spawnedAt: Date.now() }, interaction.channelId, { ...(team ? { frontier: { facility: "pike" as const, team } } : {}), ...(ghost ? { ghost } : {}), ...(safari ? { safari } : {}), ...(seed !== undefined ? { seed } : {}), ...(roamer ? { roamer: true } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.first ? { firstBattle: true } : {}), ...(encounter.sighting ? { sighting: encounter.sighting.id } : {}), ...(raid ? { raid: { id: raid.id, bars: raid.bars, dealt: raid.fighters[userId]?.damage ?? 0 } } : {}), field: team ? { ...field, background: "stadium-battle-frontier" } : field, location: currentMapsec(session.host.world, session.state.map) });
+  const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: regionOf(userId), versionGroup: gameOf(userId), species, pokemon: wild, spawnedAt: Date.now() }, interaction.channelId, { ...(team ? { frontier: { facility: pyramid ? ("pyramid" as const) : ("pike" as const), team, ...pyramid } } : {}), ...(ghost ? { ghost } : {}), ...(safari ? { safari } : {}), ...(seed !== undefined ? { seed } : {}), ...(roamer ? { roamer: true } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.first ? { firstBattle: true } : {}), ...(encounter.sighting ? { sighting: encounter.sighting.id } : {}), ...(raid ? { raid: { id: raid.id, bars: raid.bars, dealt: raid.fighters[userId]?.damage ?? 0 } } : {}), field: team ? { ...field, background: "stadium-battle-frontier" } : field, location: currentMapsec(session.host.world, session.state.map) });
   if ("error" in started) return false;
   session.state.battle = { kind: "wild", early: false, species: species.dex, ...(roamer ? { roamer: true } : {}) };
   // IncrementDailyWildBattles
@@ -378,7 +383,7 @@ async function startTower(session: Session, interaction: { channelId: string; gu
   }
   const place = { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, ...seedOf(session) };
   const started = frontier
-    ? await startFrontierBattle(container, { ...place, battle: frontier, team: state.frontier?.team ?? [] })
+    ? await startFrontierBattle(container, { ...place, battle: frontier, team: state.frontier?.team ?? [], ...(frontier.facility === "pyramid" ? pyramidBattle(state) : {}) })
     : await startTowerBattle(container, { ...place, battle: battle!, battleStyle: state.options?.battleStyle ?? "shift" });
   if ("error" in started) return started.error;
   state.battle = { kind: "trainer", early: false };
@@ -699,6 +704,8 @@ async function settleBattle(session: Session): Promise<void> {
   if (result) countBattleStats(state, result);
   if (state.region && result?.report) televiseBattle(session.host, result.report, result.outcome ?? 0, result.caught);
   if (result?.team && state.frontier) state.frontier.team = result.team;
+  if (result?.lastSpecies && state.frontier) state.frontier.lastSpecies = result.lastSpecies;
+  if (inBattlePyramid(state.map)) for (const [item, quantity] of Object.entries(result?.used ?? {})) removePyramidItem(state, item, quantity);
   if (result?.lastMoves && state.frontier?.dome) state.frontier.dome.lastMoves = result.lastMoves;
   await noteQuestLogBattle(session, battle, result);
   if (battle?.roamer && result?.outcome !== undefined) roamerAfterBattle(state, result.outcome, result.foe, rngOf(session));

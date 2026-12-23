@@ -4,6 +4,7 @@ import { paths } from "../../../src/shared/paths.js";
 import { DECOMP_COMMITS } from "../battle/scrapeBattleAssets.js";
 import { arrayBody, evaluate, parseCString, parseDesignatedArray, parseList, parseStaticStrings, parseStruct, splitTopLevel, unwrapBraces, type Defines } from "../decomp/cparse.js";
 import { DecompSource } from "../decomp/source.js";
+import { pyramidTables } from "./pyramid.js";
 import { writeFileAtomic } from "../lib/fs.js";
 import { loadDefines, parseTrainerPicFiles, tmHmAliases } from "../trainers/parseTrainers.js";
 
@@ -149,7 +150,7 @@ export async function scrapeHoennFrontier(): Promise<void> {
   const source = await DecompSource.open("pokeemerald", path.join(paths.cache, "decomp"), DECOMP_COMMITS.pokeemerald);
   const frontier = (file: string) => source.read("src/data/battle_frontier/" + file + ".h");
   const load = async <T>(file: string) => JSON.parse(await readFile(path.join(paths.gen3Data, file), "utf8")) as T;
-  const [tower, util, dome, pike, rawWild, rawMons, rawTrainers, rawSets, rawTents, exchange, pyramid50, pyramidOpen, rawApprentices, rawHill, hillCode, lookups, frontPics, graphics] = await Promise.all([
+  const [tower, util, dome, pike, rawWild, rawMons, rawTrainers, rawSets, rawTents, exchange, pyramidCode, pyramid50, pyramidOpen, rawApprentices, rawHill, hillCode, lookups, frontPics, graphics] = await Promise.all([
     source.read("src/battle_tower.c"),
     source.read("src/frontier_util.c"),
     source.read("src/battle_dome.c"),
@@ -160,6 +161,7 @@ export async function scrapeHoennFrontier(): Promise<void> {
     frontier("battle_frontier_trainer_mons"),
     frontier("battle_tent"),
     frontier("battle_frontier_exchange_corner"),
+    source.read("src/battle_pyramid.c"),
     frontier("battle_pyramid_level_50_wild_mons"),
     frontier("battle_pyramid_open_level_wild_mons"),
     frontier("apprentice"),
@@ -291,7 +293,7 @@ export async function scrapeHoennFrontier(): Promise<void> {
       }),
     ),
   );
-  const { wild_encounter_groups: groups } = JSON.parse(rawWild) as { wild_encounter_groups: { label: string; encounters: { land_mons: { mons: { species: string }[] } }[] }[] };
+  const { wild_encounter_groups: groups } = JSON.parse(rawWild) as { wild_encounter_groups: { label: string; encounters: { land_mons: { encounter_rate: number; mons: { species: string }[] } }[] }[] };
   // SpeciesToPikeMonId: qual dos três da tabela está em cada um dos 12 espaços do mato
   const pikeSlots = groups.find((group) => group.label === "gBattlePikeWildMonHeaders")!.encounters.map((header, table) =>
     header.land_mons.mons.map(({ species }) => pikeWild[0]![table]!.findIndex((mon) => mon.species === reader.species(species).dex)),
@@ -329,7 +331,7 @@ export async function scrapeHoennFrontier(): Promise<void> {
     },
     dome: domeTables(dome, reader),
     pike: { wild: pikeWild, slots: pikeSlots, npcs: pikeNpcs },
-    pyramid: { level50: wildMons(pyramid50, "sLevel50WildMons"), open: wildMons(pyramidOpen, "sOpenLevelWildMons") },
+    pyramid: { level50: wildMons(pyramid50, "sLevel50WildMons"), open: wildMons(pyramidOpen, "sOpenLevelWildMons"), ...pyramidTables(pyramidCode, reader, groups.find((group) => group.label === "gBattlePyramidWildMonHeaders")!.encounters) },
     apprentices,
     apprenticeMoves: validMoves,
   };

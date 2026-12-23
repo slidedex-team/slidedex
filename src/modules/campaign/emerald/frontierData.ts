@@ -65,6 +65,31 @@ export interface TentData {
   trainers: FacilityTrainer[];
 }
 
+export interface PyramidData {
+  /** sLevel50WildMonPointers e sOpenLevelWildMonPointers: os selvagens de cada rodada; ability null é sorteada. */
+  level50: { species: number; level: number; ability: number | null; moves: string[] }[][];
+  open: { species: number; level: number; ability: number | null; moves: string[] }[][];
+  /** sPyramidFloorTemplates: quantos itens e treinadores, como se espalham (OBJ_POSITIONS_*), a fuga e os pedaços do andar. */
+  templates: { items: number; trainers: number; itemPositions: number; trainerPositions: number; run: number; squares: number[] }[];
+  /** sPyramidFloorTemplateOptions: [até quanto em 100, modelo], a partir do optionOffsets do andar. */
+  options: number[][];
+  optionOffsets: number[];
+  /** sBorderedSquareIds: os pedaços vizinhos de cada um. */
+  bordered: number[][];
+  /** sPickupItemsLvl50 e sPickupItemsLvlOpen: [nível][rodada], e os espaços e chances de cada andar e da habilidade Pickup. */
+  pickup: string[][][];
+  pickupSlots: number[][];
+  pickupOffsets: number[];
+  pickupChances: number[];
+  /** sTrainerTextGroups, sHintTextTypes e sPostBattleTexts: [grupo][dica]. */
+  textGroups: Record<string, number>;
+  hints: number[];
+  hintTexts: string[][][];
+  /** gBattlePyramidWildMonHeaders: a taxa e o que está em cada espaço do mato, por andar. */
+  wildRates: number[];
+  wildSlots: number[][];
+}
+
 interface FrontierData {
   mons: FacilityMon[];
   monSets: number[][];
@@ -78,6 +103,7 @@ interface FrontierData {
   pike: PikeData;
   dome: DomeData;
   tents: Record<"slateport" | "verdanturf" | "fallarbor", TentData>;
+  pyramid: PyramidData;
 }
 
 let data: FrontierData | undefined;
