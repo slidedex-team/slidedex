@@ -1,4 +1,4 @@
-import { fillRect, setPixel, type Rgb, type RgbaImage } from "./image.js";
+import { blit, cropImage, fillRect, setPixel, type Rgb, type RgbaImage } from "./image.js";
 
 // Os rótulos em inglês desenhados nos gráficos do Emerald, refeitos em português no mesmo lugar e com as mesmas cores.
 
@@ -246,6 +246,51 @@ function repaintApplause(image: RgbaImage): void {
   paintWord(image, LETTERS_4X7, "APLAUSO", 10, 7, Array<Rgb>(7).fill(ink));
 }
 
+/** As letras de até 6x11 do título do resultado dos Contests (as do Emerald, com o D, o F e o Z no mesmo traço). */
+const LETTERS_6X11: Record<string, string[]> = {
+  A: [".###.", "##.##", "##.##", "##.##", "##.##", "##.##", "#####", "##.##", "##.##", "##.##", "##.##"],
+  B: ["####.", "##.##", "##.##", "##.##", "##.##", "####.", "##.##", "##.##", "##.##", "##.##", "####."],
+  C: [".###.", "##.##", "##.##", "##...", "##...", "##...", "##...", "##...", "##.##", "##.##", ".###."],
+  D: ["####.", "##.##", "##.##", "##.##", "##.##", "##.##", "##.##", "##.##", "##.##", "##.##", "####."],
+  E: ["#####", "##...", "##...", "##...", "##...", "####.", "##...", "##...", "##...", "##...", "#####"],
+  F: ["#####", "##...", "##...", "##...", "##...", "####.", "##...", "##...", "##...", "##...", "##..."],
+  G: [".###.", "##..#", "##..#", "##...", "##...", "##.##", "##..#", "##..#", "##..#", "##..#", ".###."],
+  I: ["##", "##", "##", "##", "##", "##", "##", "##", "##", "##", "##"],
+  L: ["##...", "##...", "##...", "##...", "##...", "##...", "##...", "##...", "##...", "##...", "#####"],
+  N: ["##..##", "##..##", "###.##", "###.##", "######", "##.###", "##.###", "##..##", "##..##", "##..##", "##..##"],
+  O: [".###.", "##.##", "##.##", "##.##", "##.##", "##.##", "##.##", "##.##", "##.##", "##.##", ".###."],
+  R: ["####.", "##.##", "##.##", "##.##", "##.##", "##.##", "####.", "##.#.", "##.##", "##.##", "##.##"],
+  S: [".###.", "##.##", "##.##", "##...", "###..", ".###.", "..###", "...##", "##.##", "##.##", ".###."],
+  T: ["######", "..##..", "..##..", "..##..", "..##..", "..##..", "..##..", "..##..", "..##..", "..##..", "..##.."],
+  U: ["##.##", "##.##", "##.##", "##.##", "##.##", "##.##", "##.##", "##.##", "##.##", "##.##", ".###."],
+  Z: ["#####", "...##", "...##", "..###", "..##.", ".###.", ".##..", "###..", "##...", "##...", "#####"],
+  " ": ["...", "...", "...", "...", "...", "...", "...", "...", "...", "...", "..."],
+};
+
+/** COOL CONTEST e as outras no alto do resultado; o Rank fica como no jogo. */
+function repaintContestTitle(image: RgbaImage, base: string): void {
+  const [, category] = base.split("title-");
+  const word = { cool: "ESTILO", beauty: "BELEZA", cute: "FOFURA", smart: "INTELIGENCIA", tough: "FORCA" }[category!.split("-")[0]!]!;
+  const back = at(image, 0, 0);
+  const white: Rgb = [255, 255, 255];
+  const shadow = [...Array(70).keys()].map((x) => at(image, 40 + x, 21)).find((color) => color.some((value, i) => value !== back[i]))!;
+  const text = "CONCURSO DE " + word;
+  const width = wordWidth(LETTERS_6X11, text);
+  fillRect(image, 112, 7, 128, 17, back);
+  let left = 118;
+  if (left + width > 236) {
+    // INTELIGÊNCIA não cabe: o laço e o Rank andam para a esquerda
+    left = 236 - width;
+    const label = cropImage(image, 24, 7, 88, 17);
+    fillRect(image, 24, 7, 88, 17, back);
+    blit(image, label, 8, 7);
+  }
+  paintShaded(image, LETTERS_6X11, text, left, 10, white, shadow);
+  const letter = (before: string) => left + wordWidth(LETTERS_6X11, "CONCURSO DE " + before) + 1;
+  if (word === "INTELIGENCIA") paintShaded(image, { "^": ["..#..", ".#.#."] }, "^", letter("INTELIG"), 7, white, shadow);
+  if (word === "FORCA") paintShaded(image, { ",": ["..#.", ".##."] }, ",", letter("FOR"), 21, white, shadow);
+}
+
 const REPAINT: [RegExp, (image: RgbaImage, base: string) => void][] = [
   [/assets\/bag\/emerald\/money-label\.png$/, repaintMoney],
   [/assets\/hoenn\/dex\/\w+-(main|submenu)-(on|off)\.png$/, repaintDexTabs],
@@ -258,6 +303,7 @@ const REPAINT: [RegExp, (image: RgbaImage, base: string) => void][] = [
   [/assets\/hoenn\/pokenav\/legend\.png$/, repaintCityLegend],
   [/assets\/hoenn\/contest\/categories\.png$/, repaintContestCategories],
   [/assets\/hoenn\/contest\/choose\.png$/, repaintContestChoice],
+  [/assets\/hoenn\/contest\/results-title-\w+-\w+\.png$/, repaintContestTitle],
   [/assets\/hoenn\/contest\/next-turn\.png$/, repaintNextTurn],
   [/assets\/hoenn\/contest\/applause\.png$/, repaintApplause],
 ];

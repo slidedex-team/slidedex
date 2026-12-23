@@ -1,9 +1,10 @@
 import { ButtonStyle } from "discord.js";
-import { cryptoRng } from "../../../domain/pokemon/rng.js";
+import { cryptoRng, random16 } from "../../../domain/pokemon/rng.js";
 import { row, selectMenu } from "../../ui/picker.js";
-import { renderContestRoundOffThread } from "../../battle-anim/pool.js";
+import { renderContestResultsOffThread, renderContestRoundOffThread } from "../../battle-anim/pool.js";
 import { gifEnding, playbackStartDelay } from "../../battle/turnAnimation.js";
 import { renderContestChoice, type ContestMoveAnim } from "../../hoenn-render/contest.js";
+import { renderPainting } from "../../hoenn-render/painting.js";
 import { resumeScript } from "../engine.js";
 import type { ScriptHost } from "../script.js";
 import type { Session } from "../service.js";
@@ -183,9 +184,15 @@ export const contestResultsScreen: EmeraldScreen<"contest-results"> = {
   async view(session) {
     const contest = session.state.contest!;
     const { name, trainer } = contest.mons[winnerOf(contest)]!;
+    const say = (label: string) => oneLine(contestText(session.host, label, { STR_VAR_1: trainer, STR_VAR_2: name }));
+    const texts = { announcing: say("gText_AnnouncingResults"), preliminary: say("gText_PreliminaryResults"), round2: say("gText_Round2Results"), winner: say("gText_ContestantsMonWon") };
+    const clip = await contestClip(session, "o resultado do Contest", (scale) => renderContestResultsOffThread({ contest, texts, seed: random16(cryptoRng) }, scale));
     const places = [0, 1, 2, 3].sort((a, b) => contest.standings![a]! - contest.standings![b]!);
+    const summary = [title(contest), texts.winner, "", ...places.map((who, place) => place + 1 + "º " + (who === PLAYER ? "**" + contest.mons[who]!.name + "**" : contest.mons[who]!.name) + " (" + contest.mons[who]!.trainer + ")")].join("\n");
     return {
-      text: [title(contest), oneLine(contestText(session.host, "gText_ContestantsMonWon", { STR_VAR_1: trainer, STR_VAR_2: name })), "", ...places.map((who, place) => place + 1 + "º " + (who === PLAYER ? "**" + contest.mons[who]!.name + "**" : contest.mons[who]!.name) + " (" + contest.mons[who]!.trainer + ")")].join("\n"),
+      // com a animação, quem venceu só aparece quando ela acaba
+      text: clip ? title(contest) + "\n" + texts.announcing : summary,
+      ...(clip ? { image: { png: clip.gif, name: "resultado.gif", description: "O resultado do Concurso" }, still: { png: clip.png, text: summary, delayMs: clip.delayMs } } : {}),
       rows: [row(press(session, "Continuar", ["ok"], ButtonStyle.Primary))],
     };
   },
@@ -199,7 +206,12 @@ export const contestResultsScreen: EmeraldScreen<"contest-results"> = {
 /** showcontestpainting: o quadro na parede, até fechar. */
 export const paintingScreen: EmeraldScreen<"painting"> = {
   async view(session, pause) {
-    return { text: "🖼️ " + oneLine(paintingCaption(session.host, pause) ?? "O quadro que o artista pintou."), rows: [row(press(session, "Fechar", ["ok"]))] };
+    const caption = paintingCaption(session.host, pause);
+    const png = await renderPainting({ place: pause.place, winner: pause.winner, caption }).catch((error: unknown) => {
+      session.container.logger?.warn("Falha ao desenhar o quadro do Contest", error);
+      return undefined;
+    });
+    return { text: "🖼️ " + oneLine(caption ?? "O quadro que o artista pintou."), ...(png ? { image: { png, name: "quadro.png", description: "O quadro de " + pause.winner.name } } : {}), rows: [row(press(session, "Fechar", ["ok"]))] };
   },
   async act(session, _pause, [verb]) {
     if (verb === "ok") await resumeScript(session.host);

@@ -861,7 +861,7 @@ function resetStatuses(contest: Contest): void {
 }
 
 /** gContestMonTotalPoints: a primeira avaliação mais o dobro das apresentações. */
-export const totalPoints = (contest: Contest): number[] => contest.round1.map((points, who) => points + contest.status[who]!.total * 2);
+export const totalPoints = (contest: Pick<Contest, "round1" | "status">): number[] => contest.round1.map((points, who) => points + contest.status[who]!.total * 2);
 
 /** DetermineFinalStandings: empate vai para a primeira avaliação e depois para a sorte. */
 function finalStandings(contest: Contest, rng: Rng): number[] {

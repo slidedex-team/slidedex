@@ -212,7 +212,7 @@ export interface ContestRoundScene {
 const STEP = 2;
 const MAX_MOVE_FRAMES = 1200;
 /** A parada no último quadro, que gifEnding desconta. */
-const FINAL_HOLD = 180;
+export const FINAL_HOLD = 180;
 /** RGB(30, 27, 8): a plateia empolgada. */
 const EXCITED: Rgb5 = [30, 27, 8];
 

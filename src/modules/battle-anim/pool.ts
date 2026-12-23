@@ -1,6 +1,7 @@
 import { availableParallelism } from "node:os";
 import { Worker } from "node:worker_threads";
 import { contestChunks, renderContestRoundBody, type ContestRoundScene } from "../hoenn-render/contest.js";
+import { contestResultsChunks, renderContestResultsBody, type ContestResultsScene } from "../hoenn-render/contestResults.js";
 import { renderEmeraldCreditsBody, type EmeraldCredits } from "../hoenn-render/credits.js";
 import { gifContainer } from "./gif.js";
 import { renderSequenceBody, type SequenceStep } from "./index.js";
@@ -116,6 +117,19 @@ export async function renderContestRoundOffThread(scene: ContestRoundScene, scal
       const to = starts[index + 1] ?? scene.steps.length;
       const slot = pickSlot();
       return slot ? post(slot, { id: nextId++, kind: "contest", scene, from, to, scale }) : renderContestRoundBody(scene, from, to, scale);
+    }),
+  );
+  return gifContainer(bodies, scale, 1);
+}
+
+/** A tela de resultado do Contest como GIF, com os pedaços divididos entre as threads. */
+export async function renderContestResultsOffThread(scene: ContestResultsScene, scale: number): Promise<Buffer> {
+  const marks = await contestResultsChunks(scene);
+  const bodies = await Promise.all(
+    marks.slice(0, -1).map((from, index) => {
+      const to = marks[index + 1]!;
+      const slot = pickSlot();
+      return slot ? post(slot, { id: nextId++, kind: "contest-results", scene, from, to, scale }) : renderContestResultsBody(scene, from, to, scale);
     }),
   );
   return gifContainer(bodies, scale, 1);

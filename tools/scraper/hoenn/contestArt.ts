@@ -4,6 +4,7 @@ const CONTEST = "graphics/contest/";
 const RESULTS = CONTEST + "results_screen/";
 const FRAMES = "graphics/picture_frame/";
 const CATEGORIES = ["cool", "beauty", "cute", "smart", "tough"] as const;
+const RANKS = ["normal", "super", "hyper", "master"] as const;
 const CONTESTANTS = 4;
 /** As cores 6 e 7 de cada caixa: o olho do juiz, que brilha até RGB(31, 31, 18) em quem começou uma combinação. */
 const EYE = [6, 7];
@@ -63,33 +64,48 @@ async function scrapeAppeals(area: HoennArea): Promise<{ audience: Palette; appl
 }
 
 /** A tela de resultado (contest_util.c). */
-async function scrapeResults(area: HoennArea): Promise<void> {
+async function scrapeResults(area: HoennArea): Promise<{ results: Palette; window: Palette }> {
   const tiles = await area.tiles(RESULTS + "tiles.png");
   const banks = await area.pal(RESULTS + "tiles.png");
   const board = await area.bin(RESULTS + "interface.bin");
   const words = async (name: string) => area.bin(RESULTS + "title_" + name + ".bin");
-  await area.write("results-bg.png", fillBackdrop(layer(tiles, await area.bin(RESULTS + "bg.bin"), banks), [0, 0, 0]));
+  await area.write("results-bg.png", fillBackdrop(layer(tiles, await area.bin(RESULTS + "bg.bin"), banks, { view: { width: 256, height: 256 } }), [0, 0, 0]));
   for (const [category, name] of CATEGORIES.entries()) {
-    const map = new Uint8Array(board);
-    const title = new Uint8Array(board);
-    rectMap(await words("normal"), 10, 2, 5, 1, title);
-    rectMap(await words(name), 5, 2, 15, 1, title);
-    rectMap(await area.bin(RESULTS + "title.bin"), 6, 2, 20, 1, title);
-    for (const target of [map, title]) for (let y = 0; y < 4; y++) for (let x = 0; x < 32; x++) put(target, x, y, ((target[(y * 32 + x) * 2]! | (target[(y * 32 + x) * 2 + 1]! << 8)) & 0xfff) | (category << 12));
-    await area.write("results-" + name + ".png", layer(tiles, map, banks));
-    await area.write("results-title-" + name + ".png", layer(tiles, title, banks, { view: { height: 32 } }));
+    // a faixa de cima na paleta da categoria
+    const tint = (map: Uint8Array): Uint8Array => {
+      for (let y = 0; y < 4; y++) for (let x = 0; x < 32; x++) put(map, x, y, ((map[(y * 32 + x) * 2]! | (map[(y * 32 + x) * 2 + 1]! << 8)) & 0xfff) | (category << 12));
+      return map;
+    };
+    await area.write("results-" + name + ".png", layer(tiles, tint(new Uint8Array(board)), banks));
+    for (const rank of RANKS) {
+      const title = new Uint8Array(board);
+      rectMap(await words(rank), 10, 2, 5, 1, title);
+      rectMap(await words(name), 5, 2, 15, 1, title);
+      rectMap(await area.bin(RESULTS + "title.bin"), 6, 2, 20, 1, title);
+      await area.write("results-title-" + name + "-" + rank + ".png", layer(tiles, tint(title), banks, { view: { height: 32 } }));
+    }
   }
-  // Task_StartHighlightWinnersBox: as três linhas do vencedor na paleta 9
+  // Task_StartHighlightWinnersBox: as três linhas do vencedor na paleta 9, com a cor 1 no fim do brilho
+  const glow = banks[9]!.map((color, i) => (i === 1 ? rgb(13, 28, 27) : color));
   const lit = new Uint8Array(board);
   for (let y = 4; y < 16; y++) for (let x = 0; x < 32; x++) put(lit, x, y, ((lit[(y * 32 + x) * 2]! | (lit[(y * 32 + x) * 2 + 1]! << 8)) & 0xfff) | (9 << 12));
-  await area.write("results-lit.png", layer(tiles, lit, banks.map((bank, slot) => (slot === 9 ? bank.map((color, i) => (i === 1 ? rgb(13, 28, 27) : color)) : bank))));
-  // estrela vazia e cheia, coração vazio, cheio e preto; a mesma folha com o que já foi contado
-  await area.write("results-marks.png", sheet(tiles, banks[6]!, [0xb2, 0xb4, 0xb3, 0xa2, 0xa4, 0xa3, 0xa6, 0xa5], 1, 1));
-  await area.write("results-bar.png", sheet(tiles, banks[5]!, [0x4c, 0x4d, 0x4e, 0x4f, 0x5b, 0x5c, 0x5d, 0x5e, 0x5f], 1, 1));
-  await area.write("results-places.png", renderSprite(tilesToImage(tiles, [0, 1, 2, 3].flatMap((place) => [0x43, 0x44, 0x53, 0x54].map((tile) => tile + place * 2)), 2), banks[5]!));
+  await area.write("results-lit.png", layer(tiles, lit, banks.map((bank, slot) => (slot === 9 ? glow : bank))));
+  // estrela vazia, cheia e já contada; coração vazio, cheio, já contado, preto e preto já contado
+  const marks = (palette: Palette) => sheet(tiles, palette, [0xb2, 0xb4, 0xb3, 0xa2, 0xa4, 0xa3, 0xa6, 0xa5], 1, 1);
+  await area.write("results-marks.png", marks(banks[6]!));
+  // Task_FlashStarsAndHearts: as cores 8, 11 e 14 no fim do brilho
+  const flash = new Map([[8, rgb(31, 31, 31)], [11, rgb(30, 22, 11)], [14, rgb(30, 29, 29)]]);
+  await area.write("results-marks-lit.png", marks(banks[6]!.map((color, i) => flash.get(i) ?? color)));
+  for (const [suffix, palette] of [["", banks[5]!], ["-lit", glow]] as const) {
+    await area.write("results-bar" + suffix + ".png", sheet(tiles, palette, [0x4c, 0x4d, 0x4e, 0x4f, 0x5b, 0x5c, 0x5d, 0x5e, 0x5f], 1, 1));
+    await area.write("results-places" + suffix + ".png", renderSprite(tilesToImage(tiles, [0, 1, 2, 3].flatMap((place) => [0x43, 0x44, 0x53, 0x54].map((tile) => tile + place * 2)), 2), palette));
+  }
   await area.write("results-banner.png", layer(tiles, await area.bin(RESULTS + "winner_banner.bin"), banks));
-  await area.write("results-window.png", sheet(await area.tiles(RESULTS + "text_window.png"), (await area.pal(RESULTS + "text_window.pal"))[0]!, [0, 1, 2, 3, 4, 5, 6, 7], 1, 1));
+  // a caixa que desliza é de sprites, com a paleta de sMiscBlank_Pal
+  const window = (await area.pal("graphics/interface/blank.pal"))[0]!;
+  await area.write("results-window.png", sheet(await area.tiles(RESULTS + "text_window.png"), window, [0, 1, 2, 3, 4, 5, 6, 7], 1, 1));
   await area.write("confetti.png", renderSprite(await area.png("graphics/misc/confetti.png")));
+  return { results: (await area.pal(RESULTS + "text_window.pal"))[0]!, window };
 }
 
 /** As molduras dos quadros (contest_painting.c). */
@@ -113,10 +129,10 @@ async function scrapeFrames(area: HoennArea): Promise<void> {
 
 export async function scrapeContestArt(area: HoennArea): Promise<void> {
   const colors = await scrapeAppeals(area);
-  await scrapeResults(area);
+  const results = await scrapeResults(area);
   await scrapeFrames(area);
   const text = (await area.pal(CONTEST + "text.pal"))[0]!;
   // sPointillismPoints: coluna, linha, delta, tipo da cor e se desce para a esquerda
   const points = [...(await area.text("src/data/pointillism_points.h")).matchAll(/^\s*PT\(\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(TRUE|FALSE)\)/gm)].map(([, x, y, delta, color, left]) => [Number(x), Number(y), Number(delta), Number(color), left === "TRUE" ? 1 : 0]);
-  await area.manifest({ ...colors, text, results: (await area.pal(RESULTS + "text_window.pal"))[0]!, points });
+  await area.manifest({ ...colors, text, ...results, points });
 }
