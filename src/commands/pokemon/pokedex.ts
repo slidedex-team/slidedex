@@ -6,6 +6,7 @@ import { defineSlash } from "../../core/slash/types.js";
 import { seenSpeciesChoices } from "../slashChoices.js";
 import { defineButton } from "../../core/interactions/types.js";
 import { gameOf } from "../../db/saves.js";
+import { incrementGameStat } from "../../modules/campaign/gameStats.js";
 import { hasPokedex, inDex, noPokedex, pokedexFlags, shownNumber } from "../../modules/pokedex/dex.js";
 import { decodeEmeraldView, emeraldDexCard, emeraldDexSelection, emeraldFilter } from "../../modules/pokedex/presentEmerald.js";
 import { decodeView, DEX_PREFIX, dexCryPayload, dexSelection, pokedexCard, type DexView } from "../../modules/pokedex/present.js";
@@ -68,6 +69,8 @@ export default defineCommand({
       await message.reply(errorNotice(noPokedex(message.author.id)));
       return;
     }
+    // só o Storyteller de Mauville conta as consultas
+    if (gameOf(message.author.id) === "emerald") await incrementGameStat(container, [message.author.id], "SLIDEDEX_STAT_CHECKED_POKEDEX");
     const query = args.join(" ").trim();
     const game = gameOf(message.author.id);
     let found: number | undefined;

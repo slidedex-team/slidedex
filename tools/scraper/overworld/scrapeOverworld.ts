@@ -659,11 +659,13 @@ export async function scrapeOverworld(region: RegionId = "kanto"): Promise<Overw
     if (hoenn) for (const [name, value] of Object.entries(enumValues(text))) if (!raw.has(name)) raw.set(name, String(value));
   }
   const resolved = new Map<string, number>();
+  // em Hoenn o 0xFF é um número, não uma constante chamada FF
+  const token = hoenn ? "\\b[A-Z][A-Z0-9_]+" : "[A-Z][A-Z0-9_]+";
   const evaluate = (name: string, depth = 0): number | undefined => {
     if (resolved.has(name)) return resolved.get(name);
     const expression = raw.get(name);
     if (expression === undefined || depth > 8) return undefined;
-    const replaced = expression.replace(/[A-Z][A-Z0-9_]+/g, (token) => String(evaluate(token, depth + 1) ?? "NaN"));
+    const replaced = expression.replace(new RegExp(token, "g"), (inner) => String(evaluate(inner, depth + 1) ?? "NaN"));
     if (!/^[\d\sxa-fA-F()<>|+\-*]+$/.test(replaced)) return undefined;
     const result = Number(new Function("return (" + replaced + ")")());
     if (!Number.isFinite(result)) return undefined;
@@ -675,7 +677,7 @@ export async function scrapeOverworld(region: RegionId = "kanto"): Promise<Overw
   for (const commands of Object.values(compiled.scripts)) {
     for (const [, ...args] of commands) {
       for (const arg of args) {
-        if (!/^[A-Z][A-Z0-9_]+$/.test(arg) || skip.test(arg) || arg in constants) continue;
+        if (!/^[A-Z][A-Z0-9_]+$/.test(arg) || (skip.test(arg) && !(hoenn && arg === "TRAINER_BATTLE_SINGLE")) || arg in constants) continue;
         const value = evaluate(arg);
         if (value !== undefined) constants[arg] = value;
       }

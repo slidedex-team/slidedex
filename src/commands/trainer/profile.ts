@@ -10,6 +10,7 @@ import type { Container } from "../../core/container.js";
 import type { TrainerRow } from "../../db/schema.js";
 import { formatClock, gameTime } from "../../domain/clock.js";
 import { GENDER_LABELS, trainerGender } from "../../modules/registration/flow.js";
+import { emeraldStars } from "../../modules/campaign/emerald/townsfolk.js";
 import { hasAllHoennMons, hasAllKantoMons, hasAllMons, renderTrainerCard, trainerCardStars } from "../../modules/trainer-card-render/index.js";
 import { attachment, COLORS, errorNotice, gallery, separator, text, v2, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 import { withTabs } from "../../modules/ui/hub.js";
@@ -50,7 +51,7 @@ export async function trainerCardInput(container: Container, trainer: TrainerRow
   const stars =
     versionGroup === "firered-leafgreen"
       ? trainerCardStars({ versionGroup, hallOfFame, pokedexComplete: hasAllKantoMons(caught), nationalDexComplete: hasAllMons(caught), berriesPicked: campaign?.minigames?.dodrio?.berriesPicked ?? 0, jumpsInRow: campaign?.minigames?.pokemonJump?.jumpsInRow ?? 0 })
-      : trainerCardStars({ versionGroup, hallOfFame, pokedexComplete: hasAllHoennMons(regional) });
+      : trainerCardStars({ versionGroup, hallOfFame, pokedexComplete: hasAllHoennMons(regional), ...(campaign ? emeraldStars(campaign) : {}) });
   // Tempo de jogo: só o tempo jogando (pausas longas não contam); o limite do jogo é 999:59
   const minutes = Math.min(999 * 60 + 59, Math.max(0, Math.floor(trainer.playMs / 60_000)));
   const look = versionGroup === "firered-leafgreen" ? lookSuffix(gender === "female", campaign?.look) : "";

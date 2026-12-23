@@ -3,7 +3,10 @@ import { cryptoRng, random16 } from "../../../domain/pokemon/rng.js";
 import { pauseScript, pushScriptText, scriptValue, type PartyMember, type ScriptHost } from "../script.js";
 import type { CampaignState, ContestWinner, ScriptPause } from "../state.js";
 import { CONTEST_CATEGORIES, contestData, isPlayer, pickOpponents, PLAYER, playerOf, startContest, totalPoints, type Contest, type ContestMon } from "./contestRules.js";
+import { televiseContest } from "./contestTv.js";
+import { countForFans } from "./fanClub.js";
 import type { EmeraldPart } from "./parts.js";
+import { awardRibbon } from "./ribbons.js";
 import type { Rng } from "../../../domain/pokemon/types.js";
 
 /** Os Contests de Lilycove no mapa: a recepção, as salas e o prêmio (contest_util.c e data/scripts/contest_hall.inc). */
@@ -23,6 +26,7 @@ const RANK_STRINGS: Record<string, string> = { STDSTRING_NORMAL: "Normal", STDST
 const SCARVES = ["red-scarf", "blue-scarf", "pink-scarf", "green-scarf", "yellow-scarf"];
 /** O artista só pinta quem vence o Master Rank com 800 pontos. */
 const ARTIST_POINTS = 800;
+const FANCOUNTER_FINISHED_CONTEST = 2;
 /** NUM_CONTEST_HALL_WINNERS */
 const HALL_WINNERS = 6;
 const PAINTING_CAPTIONS = 3;
@@ -32,6 +36,7 @@ const directionOf = (token: string | undefined) => DIRECTIONS[token as keyof typ
 
 const number = (state: CampaignState, name: string): number => Number(state.vars[name] ?? 0) || 0;
 const rngOf = (host: Pick<ScriptHost, "rng">) => host.rng ?? cryptoRng;
+type Contestant = Pick<ScriptHost, "state" | "playerName" | "trainerId" | "rng">;
 
 /** MON_DATA_COOL_RIBBON a MON_DATA_TOUGH_RIBBON: quantos ranks daquela categoria ele já venceu. */
 export const contestRibbons = (member: Pick<PartyMember, "ribbons">, category: number): number => (member.ribbons ?? []).filter((ribbon) => ribbon.startsWith(CONTEST_CATEGORIES[category] + "-")).length;
@@ -94,26 +99,28 @@ function contestWinner(contest: Contest, rng: Rng): ContestWinner {
   return { species, name, trainer, category: contest.category, rank: rankOf(contest), caption: contest.category * PAINTING_CAPTIONS + (random16(rng) % PAINTING_CAPTIONS), ...(look ? { look } : {}) };
 }
 
-export function saveContestWinner(state: CampaignState, contest: Contest, rng: Rng): void {
+/** O que Task_ShowContestResults grava: o quadro, as contagens, os fãs e o que vai para a TV. */
+export function saveContestWinner(host: Contestant, contest: Contest): void {
+  const { state } = host;
+  const rng = rngOf(host);
   const winner = contestWinner(contest, rng);
   const { caption, ...hall } = winner;
   state.contestWinners = { ...state.contestWinners, artist: winner, hall: [hall, ...(state.contestWinners?.hall ?? [])].slice(0, HALL_WINNERS) };
   const count = (stat: string) => (state.vars["SLIDEDEX_STAT_" + stat] = number(state, "SLIDEDEX_STAT_" + stat) + 1);
-  if (contest.players) {
-    if (playerWon(contest)) count("WON_LINK_CONTEST");
-    return;
-  }
-  count("ENTERED_CONTEST");
-  if (playerWon(contest)) count("WON_CONTEST");
+  if (!contest.players) count("ENTERED_CONTEST");
+  if (playerWon(contest)) count(contest.players ? "WON_LINK_CONTEST" : "WON_CONTEST");
+  countForFans(host, FANCOUNTER_FINISHED_CONTEST);
+  televiseContest(host, contest, rng);
 }
 
 /** Task_ShowContestResults no Concurso em grupo: a colocação, o quadro e, para quem encantou o artista, a visita dele. */
-export function saveLinkContest(state: CampaignState, contest: Contest & { me: number }, rng: Rng): void {
+export function saveLinkContest(host: Contestant, contest: Contest & { me: number }): void {
+  const { state } = host;
   const results = ((state.minigames ??= {}).linkContests ??= CONTEST_CATEGORIES.map(() => [0, 0, 0, 0]));
   const row = results[contest.category]!;
   const place = contest.standings![contest.me]!;
   row[place] = Math.min(MAX_LINK_RESULTS, row[place]! + 1);
-  saveContestWinner(state, contest, rng);
+  saveContestWinner(host, contest);
   if (!inspires(contest)) return;
   state.contest = contest;
   state.vars.VAR_CONTEST_CATEGORY = contest.category;
@@ -187,7 +194,7 @@ export const contestPart: EmeraldPart = {
     const member = async () => (await host.party()).find((owned) => mine !== undefined && owned.id === contest?.mons[mine]?.pokemonId);
     const give = async (ribbon: string) => {
       const owned = await member();
-      if (owned && !owned.ribbons?.includes(ribbon)) await host.giveRibbon?.(owned.id, ribbon);
+      if (owned && !owned.ribbons?.includes(ribbon)) await awardRibbon(host, [owned], ribbon);
     };
     switch (name) {
       // o cabo é o próprio Discord: a sala do Concurso em grupo espera por todos
@@ -203,11 +210,6 @@ export const contestPart: EmeraldPart = {
         delete state.contest;
         return pauseScript(host, run, { kind: "minigame", game: "contest", category: number(state, "VAR_CONTEST_CATEGORY"), ...(pokemonId === undefined ? {} : { pokemonId }), ...(name === "TryContestGModeLinkup" ? { full: true } : {}) });
       }
-      case "InterviewBefore":
-        // sem a TV não há entrevista: o repórter do saguão fica como se já tivesse feito a dele
-        if (state.map !== "MAP_LILYCOVE_CITY_CONTEST_LOBBY") return undefined;
-        state.vars.VAR_RESULT = 1;
-        return "next";
       case "ClearLinkContestFlags":
         // de volta ao balcão: o Contest de antes não serve para mais nada
         if (state.map === "MAP_LILYCOVE_CITY_CONTEST_LOBBY") delete state.contest;

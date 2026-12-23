@@ -9,6 +9,8 @@ import { initRoamer, ROAMER_LEVEL, roamerSpeciesName } from "./roamer.js";
 import { savedWeather } from "./weather.js";
 import { BERRY_TREE_GFX, berryTreeGfx } from "./emerald/berryTrees.js";
 import { bikeOf } from "./emerald/walk.js";
+import { pickFromOldMan } from "./emerald/mauvilleMan.js";
+import { countStat } from "./emerald/tv.js";
 import { frontierBattleEnd } from "./emerald/frontier.js";
 import { cellElevation, isOutdoors, liveCell, type TileOverrides, type World, type WorldMap, type WorldObject } from "./world.js";
 import { hasRematches, rematchTrainer, wantsRematch } from "./vsSeeker.js";
@@ -149,6 +151,12 @@ export interface ScriptHost {
   massage?(pokemonId: number): Promise<void>;
   /** SetMonData(MON_DATA_*_RIBBON): a fita que ele ganhou. */
   giveRibbon?(pokemonId: number, ribbon: string): Promise<void>;
+  /** AnyStorageMonWithMove: algum Pokémon do PC sabe este golpe. */
+  storageKnows?(move: string): Promise<boolean>;
+  /** O nome do golpe que esta TM ou HM ensina (ItemIdToBattleMoveId). */
+  machineMove?(constant: string): string | undefined;
+  /** O que a tela do tutor escreve sobre o golpe (gMoveDescriptionPointers). */
+  moveText?(constant: string): string | undefined;
   /** Nome do golpe (MOVE_CUT -> "Cut"). */
   moveName?(constant: string): string;
   /** Troca com NPC: o Pokémon da equipe vira o que o NPC dá (mesmo nível, apelido e treinador original dele). */
@@ -224,6 +232,8 @@ export interface PartyMember {
   /** MON_DATA_COOL a MON_DATA_SHEEN e as fitas (RIBBONS do PokéNav), dos Contests de Hoenn. */
   condition?: PokemonInstance["condition"];
   ribbons?: string[];
+  /** GetMonEVCount */
+  evTotal?: number;
 }
 
 export interface DaycareHost {
@@ -753,7 +763,7 @@ export function snapshot(host: { world: World; state: CampaignState; localTime?:
     objects: deoxysRock(state, sceneObjects(host.world, state)),
     ...(monPic ? { monPic } : {}),
     ...(playerHidden ? { playerHidden } : {}),
-    ...(boxes && (boxes.money !== undefined || boxes.coins !== undefined || boxes.powder !== undefined) ? { boxes: { ...boxes } } : {}),
+    ...(boxes && (boxes.money !== undefined || boxes.coins !== undefined || boxes.powder !== undefined || boxes.floor !== undefined || boxes.battlePoints !== undefined) ? { boxes: { ...boxes } } : {}),
     ...(tiles && Object.keys(tiles).length ? { tiles: { ...tiles } } : {}),
     ...(avatar ? { avatar } : {}),
     ...(weather ? { weather } : {}),
@@ -2825,7 +2835,11 @@ export async function answerScript(host: ScriptHost, answer: number, entry: MapE
   const run = host.state.script;
   if (!run?.pause) return;
   host.state.vars.VAR_RESULT = answer;
-  if (run.pause.kind === "yesno" && run.pause.save && answer === 1) pushText(host, host.playerName + " salvou o jogo.");
+  if (run.pause.kind === "yesno" && run.pause.save && answer === 1) {
+    countStat(host.state, "SAVED_GAME");
+    pushText(host, host.playerName + " salvou o jogo.");
+  }
+  if (run.pause.kind === "choice" && run.pause.pick) pickFromOldMan(host, run.pause.pick, answer);
   await continueScript(host, entry);
 }
 

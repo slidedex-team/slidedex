@@ -214,6 +214,27 @@ export async function drawEmeraldPowderBox(target: RgbaImage, powder: number, fr
   print(target, kit, "normal", String(Math.min(99999, Math.max(0, Math.trunc(powder)))).padStart(5, " "), 8 + 26, 8 + 17, windowInk(kit), { clip: windowBox(window) });
 }
 
+/** ShowDeptStoreElevatorFloorSelect: 8x4 tiles em (1, 1), "Agora no:" e o andar, os dois no meio. */
+export async function drawEmeraldFloorBox(target: RgbaImage, floor: string, frame?: number): Promise<void> {
+  const kit = await emeraldKit();
+  const window = { left: 1, top: 1, width: 8, height: 4 };
+  await drawWindow(target, kit, window, frame);
+  for (const [line, y] of [["Agora no:", 9], [floor, 25]] as const) {
+    const font = fitFont(kit, line, 64, ["normal", "narrow"]);
+    print(target, kit, font, line, 8 + Math.floor(rightX(kit, font, line, 64) / 2), y, windowInk(kit), { clip: windowBox(window) });
+  }
+}
+
+/** ShowBattlePointsWindow: 6x2 tiles em (1, 1), os pontos em 4 casas e "BP" à direita. */
+export async function drawEmeraldBattlePointsBox(target: RgbaImage, points: number, frame?: number): Promise<void> {
+  const kit = await emeraldKit();
+  const window = { left: 1, top: 1, width: 6, height: 2 };
+  await drawWindow(target, kit, window, frame);
+  const line = Math.min(9999, Math.max(0, Math.trunc(points))) + " BP";
+  const font = fitFont(kit, line, 48, ["normal", "narrow"]);
+  print(target, kit, font, line, 8 + rightX(kit, font, line, 48), 9, windowInk(kit), { clip: windowBox(window) });
+}
+
 /** ScriptMenu_ShowPokemonPic: a janela de 8x8 tiles em (x + 1, y + 1) com o sprite de frente no meio. */
 export async function drawEmeraldMonPic(target: RgbaImage, species: number, at: { x: number; y: number }, frame?: number, look?: MonPic["look"]): Promise<void> {
   const kit = await emeraldKit();

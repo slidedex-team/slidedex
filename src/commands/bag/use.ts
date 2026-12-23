@@ -9,6 +9,7 @@ import { errorNotice, notice, noticeCard, type Payload, type V2Payload, ephemera
 import { TEACHY_TV, teachyTvCard } from "./teachyTv.js";
 import { FAME_CHECKER_ITEM, fameCheckerCard } from "./fameChecker.js";
 import { TOWN_MAP_ITEM, townMapCard } from "../../modules/region-map-render/townMap.js";
+import { notTheTimeText } from "../../modules/campaign/itemAdvice.js";
 import { FIELD_BAG_ITEMS, GLASS_FLUTES, REPELS, useFieldItemFromBag, useGlassFlute, useRepel, type FieldItemScreen } from "../../modules/campaign/service.js";
 import { bumpEvolutionCard, evolutionReplay, replayIdOf, scheduleEvolutionStill } from "../../modules/evolution/evolutionClip.js";
 
@@ -162,7 +163,7 @@ export async function useItem(container: Container, userId: string, ownerName: s
     if (!used.refused || !planting) return notice(used.notice);
   }
   const party = await container.game.party(userId);
-  if (!machineMove(container, item.name) && !party.some((owned) => isFieldUsable(item.name, owned.data.versionGroup))) return errorNotice(`O Prof. Oak avisa: não é hora de usar **${item.displayName}**!`);
+  if (!machineMove(container, item.name) && !party.some((owned) => isFieldUsable(item.name, owned.data.versionGroup))) return errorNotice(notTheTimeText(userId, item.displayName));
   return slot === undefined ? partyPicker(container, userId, item.name, 0, guildId) : useItemFromBag(container, userId, item.name, slot);
 }
 

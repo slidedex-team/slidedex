@@ -4,9 +4,10 @@ import { currentMap, flashFlag, formatText, hasFlag, isCutTree, isDark, isSmashR
 import { battleStartCounters, type CampaignState, type FieldMove } from "./state.js";
 import { HOENN_FIELD_MOVE_BADGES, openTomb, tombHere } from "./emerald/moves.js";
 import { waterableTree } from "./emerald/berryTrees.js";
-import { PIKE_WILD_ROOM, pikeEncounter } from "./emerald/pike.js";
-import { safariSteps } from "./emerald/safari.js";
 import { openPokenav } from "./emerald/pokenav.js";
+import { countStat } from "./emerald/tv.js";
+import { safariSteps } from "./emerald/safari.js";
+import { PIKE_WILD_ROOM, pikeEncounter } from "./emerald/pike.js";
 import { aimSecretPower, secretPowerScript } from "./emerald/secretBase.js";
 import { vsSeekerUsable } from "./vsSeeker.js";
 import { isOutdoors, mapLabel, type HealLocation, type World } from "./world.js";
@@ -193,6 +194,7 @@ export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): P
       state.script = { stack: [], pause: { kind: "pokeblocks", where: "field" } };
       return {};
     case "itemfinder": {
+      countStat(state, "USED_ITEMFINDER");
       const near = hiddenItemsNear(host);
       const under = near.find((index) => {
         const bg = currentMap(host).bgs[index]!;
@@ -225,6 +227,7 @@ export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): P
       state.frames.push(snapshot(host, "A caverna ficou iluminada!"));
       return {};
     case "cut": {
+      countStat(state, "USED_CUT");
       const tree = cutsDottedHoleDoor(state) ? undefined : objectInFront(host, isCutTree);
       if (tree) {
         // FieldCallback_CutTree: gSpecialVar_LastTalked é a árvore; o EventScript_FldEffCut (lockall e o efeito) segue no EventScript_CutTreeDown

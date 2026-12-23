@@ -20,7 +20,15 @@ import { pikePart } from "./pike.js";
 import { contestPart } from "./contest.js";
 import { contestLadyPart } from "./contestLady.js";
 import { pokeblockPart } from "./pokeblocks.js";
+import { RIBBON_PART } from "./ribbons.js";
+import { CYCLING_PART } from "./cycling.js";
+import { FRONTIER_SERVICES_PART } from "./frontierServices.js";
+import { TOWNSFOLK_PART } from "./townsfolk.js";
 import { rotatingTilesPart } from "./rotatingTiles.js";
+import { LILYCOVE_LADY_PART } from "./lilycoveLady.js";
+import { MAUVILLE_MAN_PART } from "./mauvilleMan.js";
+import { WALDA_PART } from "./walda.js";
+import { RECORD_CORNER_PART } from "./recordCorner.js";
 import { roulettePart } from "./roulette.js";
 import { slotsPart } from "./slots.js";
 
@@ -55,8 +63,10 @@ export const emeraldParts = (): readonly EmeraldPart[] => [
   SECRET_BASE_PART,
   DECORATION_PART,
   rotatingTilesPart,
+  LILYCOVE_LADY_PART,
   contestLadyPart,
   contestPart,
+  RIBBON_PART,
   DECOR_EFFECTS_PART,
   EASY_CHAT_PART,
   INTERVIEW_PART,
@@ -65,6 +75,12 @@ export const emeraldParts = (): readonly EmeraldPart[] => [
   TV_PART,
   REMATCH_PART,
   POKENAV_PART,
+  CYCLING_PART,
+  TOWNSFOLK_PART,
+  FRONTIER_SERVICES_PART,
+  MAUVILLE_MAN_PART,
+  WALDA_PART,
+  RECORD_CORNER_PART,
   roulettePart,
   slotsPart,
   filmPart,

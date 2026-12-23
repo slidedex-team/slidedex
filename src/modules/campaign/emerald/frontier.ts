@@ -10,6 +10,7 @@ import { battleStyle, commonType, FACTORY_PARTY_SIZE, factoryAi, initialRentals,
 import type { EmeraldContext, EmeraldPart } from "./parts.js";
 import { domeFoes, type DomeState } from "./dome.js";
 import { inBattlePike, type PikeState } from "./pike.js";
+import { awardRibbon, countRibbon } from "./ribbons.js";
 
 /**
  * O que os sete prédios do Battle Frontier têm em comum (frontier_util.c, battle_tower.c): o desafio em andamento, as
@@ -482,6 +483,8 @@ export const frontierPart: EmeraldPart = {
         }
         return "next";
       case "frontier_results":
+        // o quadro dos Concursos em grupo é do contestPart
+        if (args[0] === "FACILITY_LINK_CONTEST") return undefined;
         if (!collectText) return "next";
         return pauseScript(host, run, { kind: "frontier", screen: "results", facility: Number(scriptValue(host, args[0])), mode: args[1] === undefined ? 0 : Number(scriptValue(host, args[1])) });
 
@@ -514,7 +517,7 @@ export const frontierPart: EmeraldPart = {
         else if (args[0] === "FACTORY_DATA_WIN_STREAK_SWAPS") vars.VAR_RESULT = swapsOf(state);
         else if (args[0] === "PIKE_DATA_TOTAL_STREAKS") vars.VAR_RESULT = frontier.totals?.[currentKey(state)] ?? 0;
         // <prédio>_DATA_PRIZE: o prêmio em item ficou no código, mas no Battle Frontier só há Battle Points
-        else vars.VAR_RESULT = "ITEM_NONE";
+        else vars.VAR_RESULT = 0;
         return "next";
       case "tower_set":
       case "dome_set":
@@ -538,9 +541,12 @@ export const frontierPart: EmeraldPart = {
         return "next";
       case "tower_giveribbons": {
         const ribbon = frontier.lvl === FRONTIER_LVL.LEVEL_50 ? "winning" : "victory";
-        const ribbons = (state.ribbons ??= {});
-        const without = winStreak(state) > 55 ? frontier.selected.slice(0, partySize(state)).filter((id) => !ribbons[id]?.includes(ribbon)) : [];
-        for (const id of without) (ribbons[id] ??= []).push(ribbon);
+        const party = winStreak(state) > 55 ? await host.party() : [];
+        const without = frontier.selected.slice(0, partySize(state)).flatMap((id) => party.filter((member) => member.id === id && !member.ribbons?.includes(ribbon)));
+        if (without.length) {
+          countRibbon(host);
+          await awardRibbon(host, without, ribbon);
+        }
         vars.VAR_RESULT = without.length ? 1 : 0;
         return "next";
       }

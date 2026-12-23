@@ -1,6 +1,7 @@
 import { expMultiplier } from "../events/service.js";
 import type { Container } from "../../core/container.js";
 import { atomic } from "../../db/atomic.js";
+import { saveIn } from "../../db/saves.js";
 import type { BattleRow } from "../../db/schema.js";
 import { BattleError, NpcBattle, type TrainerBattleView, type TrainerTurnResult, type TrainerView } from "../../domain/battle/index.js";
 import { MULTI_PARTY_SIZE, type AnyBattleState, type FrontierFacility } from "../../domain/battle/state.js";
@@ -619,7 +620,7 @@ export async function startSecretBaseBattle(
   const { owner, field } = input;
   const owned = (await container.game.party(input.userId)).filter((member) => !member.data.isEgg);
   if (!owned.length) return { error: "Você não tem Pokémon na equipe." };
-  const foes = secretBaseParty(container, (await container.pokemon.party(owner.userId + ".hoenn")).map((member) => member.data));
+  const foes = secretBaseParty(container, (await container.pokemon.party(saveIn(owner.userId, "hoenn"))).map((member) => member.data));
   if (!foes.length) return { error: owner.name + " não está mais com a equipe aqui." };
   const player = (await container.trainers.find(input.userId))!;
   const bag = await container.bag.get(input.userId);

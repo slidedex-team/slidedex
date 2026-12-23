@@ -47,6 +47,8 @@ export const decorationOf = (id: string): Decoration | undefined => byId.get(id)
 
 /** METATILE_SecretBase_*: o número do bloco. */
 export const baseTile = (label: string): number => data.labels[label]!;
+const tileLabels = new Map(Object.entries(data.labels).map(([label, tile]) => [tile, label]));
+export const baseTileLabel = (tile: number): string | undefined => tileLabels.get(tile);
 export const baseLayer = (tile: number): number => data.tiles[tile]?.layer ?? 0;
 export const baseBehavior = (tile: number): number => data.tiles[tile]?.cell ?? 0;
 /** O nome do bloco em map.metatiles. */
