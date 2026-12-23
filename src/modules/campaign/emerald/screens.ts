@@ -4,6 +4,7 @@ import type { Session } from "../service.js";
 import type { ScriptPause } from "../state.js";
 import { berryScreen, sayingScreen } from "./berryScreens.js";
 import { contestResultsScreen, contestScreen, paintingScreen } from "./contestScreens.js";
+import { filmScreen } from "./filmScreen.js";
 import { frontierScreen } from "./frontierScreens.js";
 import { blenderScreen, caseScreen } from "./pokeblockScreens.js";
 import { registryScreen } from "./registryScreen.js";
@@ -27,6 +28,7 @@ const SCREENS: { [K in ScriptPause["kind"]]?: EmeraldScreen<K> } = {
   pokenav: pokenavScreen,
   roulette: rouletteScreen,
   "mauville-slots": slotsScreen,
+  film: filmScreen,
 };
 
 const screenOf = (pause: ScriptPause | undefined) => (pause ? (SCREENS[pause.kind] as EmeraldScreen<ScriptPause["kind"]> | undefined) : undefined);

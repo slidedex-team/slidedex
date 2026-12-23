@@ -14,6 +14,7 @@ import { TV_PART } from "./tvPart.js";
 import type { MapEntry, Outcome, ScriptHost } from "../script.js";
 import { berryPart } from "./berries.js";
 import { domePart } from "./dome.js";
+import { filmPart } from "./films.js";
 import { frontierPart } from "./frontier.js";
 import { pikePart } from "./pike.js";
 import { contestPart } from "./contest.js";
@@ -66,5 +67,6 @@ export const emeraldParts = (): readonly EmeraldPart[] => [
   POKENAV_PART,
   roulettePart,
   slotsPart,
+  filmPart,
   storyPart,
 ];

@@ -102,7 +102,8 @@ export async function sprite(world: World, gfx: string, facing: Facing, step: 0 
   const [name, stage] = who.split("/") as [string, string | undefined];
   const info = world.graphics[name];
   if (!info) return undefined;
-  const sheet = await image(stage ? treeSheet(name) : code ? info.file + "@" + code : info.file);
+  const rock = name === "OBJ_EVENT_GFX_DEOXYS_TRIANGLE" && code ? await image("assets/hoenn/films/rock-" + code + ".png").catch(() => undefined) : undefined;
+  const sheet = rock ?? (await image(stage ? treeSheet(name) : code ? info.file + "@" + code : info.file));
   // a Arvorezinha e a pedra rachada não viram: os outros quadros são a animação do Cut e do Rock Smash
   const { index, flip } = stage ? { index: TREE_FRAMES[Number(stage)] ?? 0, flip: false } : STILL.has(name) ? { index: 0, flip: false } : name.endsWith("_FISHING") ? fishingFrame(facing) : name.endsWith("_FIELD_MOVE") ? { index: 4, flip: false } : frameFor(facing, info.frames, step, running);
   const frame = createImage(info.width, info.height);
