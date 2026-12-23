@@ -3,6 +3,7 @@ import { renderWallClock } from "../clock-render/index.js";
 import { HOENN_STARTERS } from "./emerald.js";
 import { plantFromBag, updateTrees } from "./emerald/berries.js";
 import { berryOf } from "./emerald/berryData.js";
+import { canEnter } from "./emerald/frontier.js";
 import { emeraldScreen } from "./emerald/screens.js";
 import { discordId, gameOf, regionOf } from "../../db/saves.js";
 import { withCampaignLock } from "./lock.js";
@@ -31,13 +32,13 @@ import { genderFromPersonality, isShiny } from "../../domain/personality.js";
 import { natureFromPersonality } from "../../domain/stats.js";
 import { busyImage } from "../../core/interactions/busy.js";
 import { gainExperience } from "../../domain/pokemon/experience.js";
-import { boxMonToMon, maxPp, PARTY_SIZE } from "../trainers/TrainerService.js";
+import { boxMonToMon, healed, maxPp, PARTY_SIZE } from "../trainers/TrainerService.js";
 import { RIVAL_NAME, trainerCatalog, whiteOutLoss } from "../battle/npcBattle.js";
 import { adjustFriendship } from "../../domain/battle/friendship.js";
 import { monSizeHash } from "./sizeRecord.js";
 import { currentHpOf } from "../../domain/evolution/stats.js";
 import { abilityOf } from "../../domain/pokemon/stats.js";
-import type { Rng } from "../../domain/pokemon/types.js";
+import type { PokemonInstance, Rng } from "../../domain/pokemon/types.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { pageButtons, pagedSelect, selectMenu, type PickOption } from "../ui/picker.js";
 import { BLACK_FLUTE_FLAG, grassRoute, mapEntry, menuRoutes, reachable, RIVAL_EMOJI, routeTo, search, settle, speakerOf, travelMs, WHITE_FLUTE_FLAG, wildEncounters, type Route } from "./engine.js";
@@ -451,6 +452,13 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       return { days: Math.max(0, day(Date.now()) - day(trainer.createdAt.getTime())), ...gameTime(trainer.clockOffset ?? 0) };
     },
     trainerId: trainer.trainerId,
+    async caughtSpecies() {
+      return (await pokedexFlags(container, userId)).caught;
+    },
+    async partyPokemon() {
+      return (await container.pokemon.party(userId)).map(({ id, data: pokemon }) => ({ id, data: pokemon }));
+    },
+    healedPokemon: (pokemon) => healed(data, pokemon),
     async seenSpecies() {
       return (await pokedexFlags(container, userId)).seen;
     },
@@ -1098,13 +1106,13 @@ async function sceneImage(session: Session, base: Omit<SceneFrame, "text">, rout
  * ChoosePartyMon / ChooseSendDaycareMon: a tela de equipe do jogo com o cursor no Pokémon escolhido. Na escolha dos 3
  * para a batalha (DisplayPartyPokemonDataForChooseMultiple), APTO ou NÃO APTO no lugar do HP.
  */
-async function partyPickImage(session: Session, cursor: number, half = false) {
+async function partyPickImage(session: Session, cursor: number, half?: (pokemon: PokemonInstance) => boolean) {
   const { container, userId } = session;
   const party = await container.game.party(userId);
   const at = party.length ? ((cursor % party.length) + party.length) % party.length : 0;
   const mons = party.map((owned) => {
     const mon = partyScreenMon(container, owned.data);
-    return half ? { ...mon, description: !owned.data.isEgg && owned.data.hp !== 0 ? PARTY_DESCRIPTIONS.ableToBattle : PARTY_DESCRIPTIONS.notAbleToBattle } : mon;
+    return half ? { ...mon, description: half(owned.data) ? PARTY_DESCRIPTIONS.ableToBattle : PARTY_DESCRIPTIONS.notAbleToBattle } : mon;
   });
   const png = await renderPartyScreen({ versionGroup: gameOf(userId), party: mons, cursor: at, message: "Escolha um POKéMON." }, { scale: 3 }).catch((error: unknown) => {
     container.logger?.warn("Falha ao desenhar a equipe", error);
@@ -1349,7 +1357,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const buying = pause?.kind === "mart" && options.mart?.mode !== "sell";
   const selling = pause?.kind === "mart" && options.mart?.mode === "sell";
   const idleRoutes = pause ? undefined : await visibleRoutes(session);
-  const image = buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : selling ? await sellImage(session, trainer.money, options.mart) : pause?.kind === "party" ? await partyPickImage(session, options.party ?? 0, pause.purpose === "half") : pause?.kind === "tutor" ? (pause.pokemonId === undefined ? await tutorPartyImage(session, pause.move, options.party ?? 0) : await forgetMoveImage(session, pause.pokemonId, options.move ?? 0)) : pause?.kind === "forget-move" ? await forgetMoveImage(session, pause.pokemonId, options.move ?? 0) : pause?.kind === "pc" ? await pcScreenImage(session, options.pc ?? {}) : pause?.kind === "slots" ? await slotImage(session, pause) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes), false, pause?.kind === "choice" ? choiceWindow(pause, options.choice) : undefined);
+  const image = buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : selling ? await sellImage(session, trainer.money, options.mart) : pause?.kind === "party" ? await partyPickImage(session, options.party ?? 0, pause.purpose === "half" ? (pokemon) => canFight(session, pokemon, pause.frontier) : undefined) : pause?.kind === "tutor" ? (pause.pokemonId === undefined ? await tutorPartyImage(session, pause.move, options.party ?? 0) : await forgetMoveImage(session, pause.pokemonId, options.move ?? 0)) : pause?.kind === "forget-move" ? await forgetMoveImage(session, pause.pokemonId, options.move ?? 0) : pause?.kind === "pc" ? await pcScreenImage(session, options.pc ?? {}) : pause?.kind === "slots" ? await slotImage(session, pause) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes), false, pause?.kind === "choice" ? choiceWindow(pause, options.choice) : undefined);
   const event = currentEvent();
   const sighting = sightingIn(session.guild?.id);
   const raid = raidIn(session.guild?.id);
@@ -1420,7 +1428,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
         await tutorControls(session, card, pause.move, pause.pokemonId, options.party ?? 0, pause.stopping);
         break;
       case "party":
-        if (pause.purpose === "half") await halfPartyControls(session, card);
+        if (pause.purpose === "half") await halfPartyControls(session, card, pause.frontier);
         else await partyPickControls(session, card, pause.purpose, options.party ?? 0);
         break;
       case "forget-move":
@@ -2924,14 +2932,20 @@ async function tutorControls(session: Session, card: ContainerBuilder, move: str
 /** Quantos Pokémon lutam com o treinador do e-Reader ("batalhas de três Pokémon de cada lado"). */
 export const HALF_PARTY_SIZE = 3;
 
-/** ChooseHalfPartyForBattle: os 3 da equipe que descem para a sala escondida (ovos e desmaiados não lutam). */
-async function halfPartyControls(session: Session, card: ContainerBuilder): Promise<void> {
+/** GetBattleEntryEligibility: ovos e desmaiados não lutam; no Battle Frontier valem o nível e as espécies proibidas. */
+function canFight(session: Session, pokemon: PokemonInstance, frontier?: { lvl: number }): boolean {
+  if (frontier) return canEnter(session.state, { species: pokemon.species, level: pokemon.level, egg: pokemon.isEgg ?? false, heldItem: pokemon.heldItem }, frontier.lvl);
+  return !pokemon.isEgg && pokemon.hp !== 0;
+}
+
+/** ChooseHalfPartyForBattle: os 3 da equipe que descem para a sala escondida. */
+async function halfPartyControls(session: Session, card: ContainerBuilder, frontier?: { size: number; lvl: number }): Promise<void> {
   const { container, userId } = session;
   const party = await container.game.party(userId);
-  const able = party.filter((owned) => !owned.data.isEgg && owned.data.hp !== 0);
-  const count = Math.min(HALF_PARTY_SIZE, able.length);
-  // GetMinBattleEntries (Emerald): com o Steven dá para levar menos de três
-  const least = session.state.region ? Math.min(1, count) : count;
+  const able = party.filter((owned) => canFight(session, owned.data, frontier));
+  const count = Math.min(frontier?.size ?? HALF_PARTY_SIZE, able.length);
+  // GetMinBattleEntries (Emerald): com o Steven dá para levar menos de três; no Battle Frontier o número é certo
+  const least = session.state.region && !frontier ? Math.min(1, count) : count;
   const amount = least < count ? "até " + count : String(count);
   card.addTextDisplayComponents(text("Escolha **" + amount + "** Pokémon para a batalha (na ordem em que vão entrar)."));
   if (count) {

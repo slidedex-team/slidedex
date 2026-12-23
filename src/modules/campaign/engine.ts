@@ -210,7 +210,9 @@ const SEAFOAM_CURRENT_MAPS = new Set(["MAP_SEAFOAM_ISLANDS_B3F", "MAP_SEAFOAM_IS
 
 /** Scripts ON_FRAME do mapa (cenas que começam sozinhas ao entrar), depois que nada mais está rodando. */
 export async function settle(host: ScriptHost): Promise<void> {
-  for (let guard = 0; guard < 4 && !host.state.script; guard++) {
+  // a volta a um desafio da Battle Tower atravessa cinco cenas seguidas: a recepção, a atendente, o elevador, o corredor e a sala
+  const scenes = host.state.region ? 16 : 4;
+  for (let guard = 0; guard < scenes && !host.state.script; guard++) {
     // ProcessPlayerFieldInput: o CheckForTrainersWantingBattle vem antes do ON_FRAME a cada quadro, sem precisar de passo.
     // Um script que vira o treinador para o jogador (o Admin2Trigger do Rocket Warehouse) já começa a batalha ali
     const trainer = await trainerWantingBattle(host);

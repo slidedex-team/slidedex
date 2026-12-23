@@ -11,7 +11,7 @@ import { createWildMon } from "../../modules/campaign/wildMon.js";
 import { roamerAfterBattle } from "../../modules/campaign/roamer.js";
 import { battleAction, battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStillSwap, startBattle, startRaidReward, withBattleLock } from "../../modules/battle/BattleService.js";
 import { monMention } from "../../modules/pokemon/monEmoji.js";
-import { startEReaderBattle, startNpcBattle, startTowerBattle, stevenPartner, trainerCatalog } from "../../modules/battle/npcBattle.js";
+import { startEReaderBattle, startNpcBattle, startFrontierBattle, startTowerBattle, stevenPartner, trainerCatalog } from "../../modules/battle/npcBattle.js";
 import type { BattleField } from "../../domain/battle/types.js";
 import { openTradeInvite } from "../trade/trade.js";
 import { cableSelect, cableTick, seatLeave } from "./cableClub.js";
@@ -22,6 +22,7 @@ import { TITLES as MINIGAME_TITLES } from "../../modules/minigames/info.js";
 import { createLobby, lobbyCard } from "../../modules/multibattle/MultiBattleService.js";
 import type { FieldMove } from "../../modules/campaign/state.js";
 import { towerBattle } from "../../modules/campaign/trainerTower.js";
+import { canEnter, entryProblem } from "../../modules/campaign/emerald/frontier.js";
 import { emeraldAct } from "../../modules/campaign/emerald/screens.js";
 import { arrive, battleField, finishCredits, finishHallOfFame, GRASS_SEARCH_MS, grassRoute, mapEntry, resumeScript, safariOutOfBallsMidBattle, settle, stepMs, travelMs, walk, whiteOut, type Route, type WildEncounter } from "../../modules/campaign/engine.js";
 import { answerScript, halfPartyOf, hasFlag, profileOf, SAFARI_FLAG, snapshot, startScript, submitEasyChat, visitingTrainerOf } from "../../modules/campaign/script.js";
@@ -328,14 +329,19 @@ async function startEReader(session: Session, interaction: { channelId: string; 
 /** ttower_dobattle: a equipe do andar no nível mais alto da equipe (GetPartyMaxLevel, sem contar ovos). */
 async function startTower(session: Session, interaction: { channelId: string; guildId: string | null }, respond: Respond): Promise<string | undefined> {
   const { container, userId, state } = session;
+  const pause = state.script?.pause;
+  const frontier = pause?.kind === "battle" ? pause.frontier : undefined;
   const levels = (await container.game.party(userId)).filter((member) => !member.data.isEgg).map((member) => member.data.level);
-  const battle = towerBattle(state, Math.max(0, ...levels));
-  if (!battle) {
+  const battle = frontier ? undefined : towerBattle(state, Math.max(0, ...levels));
+  if (!battle && !frontier) {
     container.logger?.warn("Trainer Tower: andar sem treinadores em " + state.map);
     await kept(session, () => resumeScript(session.host));
     return undefined;
   }
-  const started = await startTowerBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, battle, battleStyle: state.options?.battleStyle ?? "shift", ...seedOf(session) });
+  const place = { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, ...seedOf(session) };
+  const started = frontier
+    ? await startFrontierBattle(container, { ...place, battle: frontier, team: state.frontier?.team ?? [] })
+    : await startTowerBattle(container, { ...place, battle: battle!, battleStyle: state.options?.battleStyle ?? "shift" });
   if ("error" in started) return started.error;
   state.battle = { kind: "trainer", early: false };
   state.battleResult = undefined;
@@ -652,6 +658,7 @@ async function settleBattle(session: Session): Promise<void> {
   state.battle = undefined;
   state.battleResult = undefined;
   if (result?.outcome !== undefined) state.vars.SLIDEDEX_BATTLE_OUTCOME = result.outcome;
+  if (result?.team && state.frontier) state.frontier.team = result.team;
   await noteQuestLogBattle(session, battle, result);
   if (battle?.roamer && result?.outcome !== undefined) roamerAfterBattle(state, result.outcome, result.foe, rngOf(session));
   if (result?.safariBalls !== undefined) state.vars.SLIDEDEX_SAFARI_BALLS = result.safariBalls;
@@ -1187,6 +1194,12 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         if (pause?.kind !== "party" || pause.purpose !== "half") return present(session, interaction);
         const party = await container.game.party(session.userId);
         const ids = interaction.isStringSelectMenu() ? interaction.values.map(Number).filter((id) => party.some((owned) => owned.id === id && !owned.data.isEgg)) : [];
+        const { frontier } = pause;
+        if (frontier && ids.length) {
+          const chosen = ids.map((id) => party.find((owned) => owned.id === id)!.data).map((mon) => ({ species: mon.species, level: mon.level, heldItem: mon.heldItem }));
+          const problem = chosen.every((mon) => canEnter(state, mon, frontier.lvl)) ? entryProblem(chosen, frontier.size) : "Esse Pokémon não pode participar.";
+          if (problem) return present(session, interaction, { notice: "⚠️ " + problem });
+        }
         if (ids.length) state.strVars.SLIDEDEX_HALF_PARTY = ids.join(",");
         state.vars.VAR_RESULT = ids.length ? 1 : 0;
         state.frames = [];

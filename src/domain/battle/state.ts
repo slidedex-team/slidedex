@@ -349,7 +349,17 @@ export interface NpcState {
   trainerTower?: boolean;
   /** BATTLE_TYPE_EREADER_TRAINER: as insígnias não aumentam o dano. */
   eReader?: boolean;
+  /** BATTLE_TYPE_FRONTIER (Emerald): o prédio do Battle Frontier em que a batalha acontece. */
+  frontier?: FrontierFacility;
   result: NpcBattleResult | null;
+}
+
+/** VAR_FRONTIER_FACILITY: os sete prédios do Battle Frontier (as Battle Tents usam as regras do Palace, da Arena e da Factory). */
+export type FrontierFacility = "tower" | "dome" | "palace" | "arena" | "factory" | "pike" | "pyramid";
+
+/** BATTLE_TYPE_FRONTIER na batalha atual, com o prédio. */
+export function frontierOf(state: AnyBattleState): FrontierFacility | undefined {
+  return isTrainerState(state) ? state.npc?.frontier : undefined;
 }
 
 /** MULTI_PARTY_SIZE: quantos Pokémon cada treinador leva quando dois dividem um lado. */

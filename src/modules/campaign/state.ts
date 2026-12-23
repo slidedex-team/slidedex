@@ -1,5 +1,6 @@
 import type { TileOverrides } from './world.js';
 import type { TrainerTowerState } from './trainerTower.js';
+import type { FrontierBattle, FrontierState } from './emerald/frontier.js';
 import type { SlotMachine } from './slots.js';
 import type { RoamerState } from './roamer.js';
 import type { MailState } from '../mail/mail.js';
@@ -95,6 +96,8 @@ export type ScriptPause =
       tower?: boolean;
       /** StartSpecialBattle (VAR_0x8004 = 2): o treinador do e-Reader de Seven Island, 3 contra 3. */
       ereader?: boolean;
+      /** DoSpecialTrainerBattle nos prédios do Battle Frontier: a batalha já montada. */
+      frontier?: FrontierBattle;
       /** gTrainerBattleOpponent_B (Emerald): o segundo treinador que viu o jogador, ou a Tabitha no Centro Espacial. */
       trainer2?: string;
       /** SPECIAL_BATTLE_STEVEN: o Steven luta ao lado do jogador, que leva os Pokémon escolhidos; o script recebe o resultado em VAR_RESULT. */
@@ -143,8 +146,12 @@ export type ScriptPause =
   /**
    * Escolher um Pokémon da equipe (VAR_0x8004 = posição, PARTY_SIZE = desistiu).
    * half: ChooseHalfPartyForBattle, os 3 que lutam com o treinador do e-Reader (VAR_RESULT = 0 se desistiu).
+   * frontier: ChoosePartyForBattleFrontier, quantos e em que nível (FRONTIER_LVL_*).
    */
-  | { kind: "party"; purpose: "daycare" | "choose" | "relearn" | "half" }
+  | { kind: "party"; purpose: "daycare" | "choose" | "relearn" | "half"; frontier?: { size: number; lvl: number } }
+  /** Battle Frontier: rest, o desafio salvo depois do Descansar; results, o quadro das sequências (ShowFacilityResultsWindow). */
+  | { kind: "frontier"; screen: "rest" }
+  | { kind: "frontier"; screen: "results"; facility: number; mode: number }
   /** TeachMoveRelearnerMove: a lista dos golpes de nível que ele já passou; com 4 golpes, qual esquecer (move escolhido). */
   | {
       kind: "relearn";
@@ -409,10 +416,14 @@ export interface CampaignState {
   roamer?: RoamerState;
   /** gSaveBlock1Ptr->trainerTower e towerChallengeId (trainerTower.ts). */
   trainerTower?: TrainerTowerState;
+  /** gSaveBlock2Ptr->frontier: o Battle Frontier de Hoenn (emerald/frontier.ts). */
+  frontier?: FrontierState;
+  /** As fitas de cada Pokémon (pelo id): "winning" e "victory", da Battle Tower. */
+  ribbons?: Record<number, string[]>;
   /** Resultado da última batalha, gravado pelo fim da batalha. */
   /** gRngValue: o LCG do jogador e o último quadro em que ele foi sincronizado (gameRng.ts). */
   rng?: { value: number; frame: number };
-  battleResult?: { victory: boolean; blackout: boolean; /** Pokémon capturado na batalha (para o apelido). */ caught?: number; /** B_OUTCOME_*: 1 venceu, 2 perdeu, 4 fugiu, 5 o jogador acabou com Teleport ou Roar, 6 o selvagem fugiu, 7 capturou, 8 acabaram as Safari Balls, 10 o selvagem acabou com Teleport ou Roar. */ outcome?: number; /** Safari Balls que sobraram */ safariBalls?: number; /** Safari de Hoenn: os Pokéblocks que sobraram no estojo */ pokeblocks?: Pokeblock[]; /** HP e status do cão lendário no fim */ foe?: { hp: number; status: PokemonInstance["status"]; sleepTurns?: number | null } };
+  battleResult?: { victory: boolean; blackout: boolean; /** Pokémon capturado na batalha (para o apelido). */ caught?: number; /** B_OUTCOME_*: 1 venceu, 2 perdeu, 4 fugiu, 5 o jogador acabou com Teleport ou Roar, 6 o selvagem fugiu, 7 capturou, 8 acabaram as Safari Balls, 10 o selvagem acabou com Teleport ou Roar. */ outcome?: number; /** Safari Balls que sobraram */ safariBalls?: number; /** Safari de Hoenn: os Pokéblocks que sobraram no estojo */ pokeblocks?: Pokeblock[]; /** HP e status do cão lendário no fim */ foe?: { hp: number; status: PokemonInstance["status"]; sleepTurns?: number | null }; /** Battle Frontier: como a equipe do desafio ficou. */ team?: PokemonInstance[] };
   /** Último Pokémon recebido por givemon (para o apelido). */
   lastGiven?: number;
   /** Os recordes do Berry Crush, do Pokémon Jump e do Dodrio Berry Picking. */

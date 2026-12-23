@@ -14,7 +14,7 @@ import { hasType, speciesOf } from "../combatant.js";
 import type { BattleCore } from "../core.js";
 import { requireMove } from "../data.js";
 import { MoveContext } from "../move.js";
-import { BATTLER_IDS, isTrainerTowerBattle, opposite, sideOf, type VolatileState } from "../state.js";
+import { BATTLER_IDS, frontierOf, isTrainerTowerBattle, opposite, sideOf, type VolatileState } from "../state.js";
 import type { BattleEnvironment, BattlerId, FieldEvent } from "../types.js";
 import { getMoveTarget, moveTargets, pressureCount } from "../actions.js";
 import { SPECIES_SPINDA } from "../../pokemon/types.js";
@@ -593,9 +593,11 @@ const stealItem = (ctx: MoveContext): void => {
   if (hasSubstitute(state, target)) return;
   // MOVE_EFFECT_STEAL_ITEM: na Trainer Tower ninguém rouba
   if (isTrainerTowerBattle(state)) return;
-  // MOVE_EFFECT_STEAL_ITEM: o lado oponente não rouba fora de link battle (selvagem ou treinador NPC).
-  if (sideOf(attacker) === "foe" && !ctx.core.isLink) return;
-  if (knockedOffList(ctx, attacker).includes(knockKey(state, attacker))) return;
+  // MOVE_EFFECT_STEAL_ITEM: o lado oponente não rouba fora de link battle (selvagem ou treinador NPC) nem do Battle
+  // Frontier, onde quem perdeu o item no Knock Off também rouba
+  const frontier = frontierOf(state) !== undefined;
+  if (!frontier && sideOf(attacker) === "foe" && !ctx.core.isLink) return;
+  if (!frontier && knockedOffList(ctx, attacker).includes(knockKey(state, attacker))) return;
   const targetItem = battleItem(state, target);
   if (targetItem && ctx.core.combatant(target).ability === "sticky-hold") {
     stickyHold(ctx, target);
@@ -644,11 +646,14 @@ const trick: EffectHandler = (ctx) => {
   const target = ctx.defender;
   if (hasSubstitute(state, target)) return ctx.fail();
   if (!ctx.accuracyCheck()) return ctx.failMissed();
-  // Cmd_tryswapitems: falha na Trainer Tower e, para o lado oponente, fora de link battle.
-  if (isTrainerTowerBattle(state) || (sideOf(attacker) === "foe" && !ctx.core.isLink)) return ctx.fail();
+  // Cmd_tryswapitems: falha na Trainer Tower e, para o lado oponente, fora de link battle e do Battle Frontier (onde o
+  // Knock Off também não impede).
+  const frontier = frontierOf(state) !== undefined;
+  if (isTrainerTowerBattle(state) || (!frontier && sideOf(attacker) === "foe" && !ctx.core.isLink)) return ctx.fail();
   if (
-    knockedOffList(ctx, attacker).includes(knockKey(state, attacker)) ||
-    knockedOffList(ctx, target).includes(knockKey(state, target))
+    !frontier &&
+    (knockedOffList(ctx, attacker).includes(knockKey(state, attacker)) ||
+      knockedOffList(ctx, target).includes(knockKey(state, target)))
   ) {
     return ctx.fail();
   }

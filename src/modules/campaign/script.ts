@@ -7,6 +7,8 @@ import { initRoamer, ROAMER_LEVEL, roamerSpeciesName } from "./roamer.js";
 import { savedWeather } from "./weather.js";
 import { BERRY_TREE_GFX, berryTreeGfx } from "./emerald/berryTrees.js";
 import { bikeOf } from "./emerald/walk.js";
+import { frontierBattleEnd } from "./emerald/frontier.js";
+import { emeraldMenu } from "./emerald/multichoice.js";
 import { cellElevation, isOutdoors, liveCell, type TileOverrides, type World, type WorldMap, type WorldObject } from "./world.js";
 import { hasRematches, rematchTrainer, wantsRematch } from "./vsSeeker.js";
 import { addCoins, MAX_COINS, newSlotMachine, randomMachineId } from "./slots.js";
@@ -102,6 +104,12 @@ export interface ScriptHost {
   localTime?(): { days: number; hours: number; minutes: number };
   /** Os 16 bits de baixo do OT ID (o número do cartão). */
   trainerId?: number;
+  /** Números nacionais já capturados (FLAG_GET_CAUGHT). */
+  caughtSpecies?(): Promise<Set<number>>;
+  /** A equipe inteira, com tudo de cada Pokémon (a cópia que luta no Battle Frontier). */
+  partyPokemon?(): Promise<{ id: number; data: PokemonInstance }[]>;
+  /** HealPlayerParty num Pokémon que não está guardado (o da cópia). */
+  healedPokemon?(pokemon: PokemonInstance): PokemonInstance;
   /** SetSeenMon: marca a espécie como vista na Pokédex. */
   markSeen?(dex: number): Promise<void>;
   /** MoveDeleterForgetMove: o Pokémon esquece o golpe dessa posição. */
@@ -1172,14 +1180,14 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, name: 
     case "multichoice":
     case "multichoicedefault":
     case "multichoicegrid": {
-      const id = args.find((arg) => arg.startsWith("MULTICHOICE_")) ?? "";
-      if (id === "MULTICHOICE_YES_NO") return pause(host, run, { kind: "yesno", multichoice: true });
+      const id = args.find((arg) => /^MULTI(CHOICE)?_/.test(arg)) ?? "";
+      if (id === "MULTICHOICE_YES_NO" || id === "MULTI_YESNO") return pause(host, run, { kind: "yesno", multichoice: true });
       const number = (arg: string | undefined) => {
         const value = arg === undefined ? NaN : Number(arg.startsWith("VAR_") ? getVar(state, arg) : arg);
         return Number.isFinite(value) ? value : 0;
       };
       const extra = op === "multichoicedefault" ? { cursor: number(args[3]) } : op === "multichoicegrid" ? { columns: Math.max(1, number(args[3])) } : {};
-      return pause(host, run, { kind: "choice", options: MULTICHOICES[id] ?? ["Sim", "Não"], x: number(args[0]), y: number(args[1]), ...extra });
+      return pause(host, run, { kind: "choice", options: MULTICHOICES[id] ?? emeraldMenu(id) ?? ["Sim", "Não"], x: number(args[0]), y: number(args[1]), ...extra });
     }
     case "applymovement":
       applyMovement(host, args[0]!, args[1]!);
@@ -2708,6 +2716,7 @@ export async function continueScript(host: ScriptHost, entry: MapEntry): Promise
   }
   // trainerbattle_no_intro (Miguel no Mt. Moon): venceu, o treinador fica derrotado e o script segue
   // CB2_EndTrainerTowerBattle: o script segue com o resultado (vitória, derrota ou empate) em VAR_RESULT
+  if (paused?.kind === "battle" && paused.frontier) frontierBattleEnd(host.state);
   if (paused?.kind === "battle" && (paused.tower || paused.partner)) host.state.vars.VAR_RESULT = Number(getVar(host.state, "SLIDEDEX_BATTLE_OUTCOME")) || 0;
   // PrintEReaderTrainerFarewellMessage: a despedida do visitante (nada no empate) para o ShowFieldMessageStringVar4
   if (paused?.kind === "battle" && paused.ereader) {
@@ -2715,7 +2724,7 @@ export async function continueScript(host: ScriptHost, entry: MapEntry): Promise
     const outcome = Number(host.state.vars.VAR_RESULT);
     host.state.strVars.gStringVar4 = outcome === 1 ? (visitor?.won ?? "") : outcome === 2 ? (visitor?.lost ?? "") : "";
   }
-  else if (paused?.kind === "battle" && !paused.single && !paused.early && !paused.partner) setFlag(host.state, trainerFlag(paused.trainer));
+  else if (paused?.kind === "battle" && !paused.single && !paused.early && !paused.partner && !paused.frontier) setFlag(host.state, trainerFlag(paused.trainer));
   if (paused?.kind === "battle" && paused.single) {
     // trainerbattle_single: venceu; segue no script de depois da batalha ou volta para o mapa
     setFlag(host.state, trainerFlag(paused.trainer));

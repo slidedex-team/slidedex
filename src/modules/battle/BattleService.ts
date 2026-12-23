@@ -60,6 +60,8 @@ export type BattleMenu =
   | { kind: "item-move"; item: string; partyIndex: number }
   /** Cmd_yesnoboxstoplearningmove: "Parar de aprender X?" antes de desistir do golpe novo. */
   | { kind: "stop-learn" }
+  /** BattleScript_AskIfWantsToForfeitMatch: "Quer desistir da partida?" (Battle Frontier). */
+  | { kind: "forfeit" }
   /** O estojo de Pokéblocks aberto na Safari Zone de Hoenn. */
   | { kind: "pokeblock" };
 
@@ -147,6 +149,8 @@ function menuRows(container: Container, userId: string, view: BattleView, menu: 
       return [row(...view.player.moves.map((slot, index) => withEmoji(button(userId, `${moveName(slot.move)} ${slot.pp}/${slot.maxPp}`, ["use", menu.item, menu.partyIndex, index]), moveEmoji(slot.move)))), row(back)];
     case "pokeblock":
       return [...pokeblockRows(userId, view.safari?.pokeblocks ?? []), row(back)];
+    case "forfeit":
+      return [row(button(userId, "Sim", ["run"], ButtonStyle.Danger), button(userId, "Não", ["menu", "main"]))];
     case "stop-learn":
     case "main":
       // Safari Zone do Emerald (gText_SafariZoneMenu): BALL, POKéBLOCK, GO NEAR e RUN
@@ -170,12 +174,13 @@ function menuRows(container: Container, userId: string, view: BattleView, menu: 
             helpOpenButton(userId, "SAFARI_BATTLE"),
           ),
         ];
+      // no Battle Frontier os itens da mochila não podem ser usados, e Fugir pergunta se quer desistir
       return [
         row(
           button(userId, "Lutar", ["menu", "fight"], ButtonStyle.Danger).setEmoji("⚔️"),
-          button(userId, "Mochila", ["menu", "bag"], ButtonStyle.Primary).setEmoji("🎒"),
+          button(userId, "Mochila", ["menu", "bag"], ButtonStyle.Primary, Boolean(npc?.meta.frontier)).setEmoji("🎒"),
           button(userId, "Pokémon", ["menu", "party"], ButtonStyle.Success).setEmoji("🔄"),
-          button(userId, "Fugir", ["run"], ButtonStyle.Secondary).setEmoji("🏃"),
+          button(userId, npc?.meta.frontier ? "Desistir" : "Fugir", npc?.meta.frontier ? ["menu", "forfeit"] : ["run"], ButtonStyle.Secondary).setEmoji("🏃"),
           // o Voltar da dupla ou a AJUDA da batalha (HELPCONTEXT_WILD_BATTLE / TRAINER_BATTLE_SINGLE / _DOUBLE)
           npc?.double?.canUndo ? button(userId, "Voltar", ["undo"]).setEmoji("↩️") : helpOpenButton(userId, npc ? (npc.double ? "TRAINER_BATTLE_DOUBLE" : "TRAINER_BATTLE_SINGLE") : "WILD_BATTLE"),
         ),
@@ -466,7 +471,9 @@ function assembleBattleCard(
       ? null
       : menu.kind === "main"
         ? `O que ${monMention(container, view.player.species, view.player.name)} vai fazer?`
-        : targetMove
+        : menu.kind === "forfeit"
+          ? "Quer desistir da partida e sair agora?"
+          : targetMove
           ? `Em quem ${monMention(container, view.player.species, view.player.name)} vai usar **${container.gameData.move(targetMove)?.displayName ?? targetMove}**?`
           : null;
   const turnLog = formatBattleLog(log, LOG_LIMIT);
