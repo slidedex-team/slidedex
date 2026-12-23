@@ -1,6 +1,6 @@
 import type { ItemPcScreen, PcFieldScreen } from "../pc-render/menus.js";
 import { blit, createImage, fillRect, type RgbaImage } from "../battle-render/image.js";
-import { centerX, drawArrows, drawDialogue, drawItemIcon, drawMenu, drawWindow, emeraldKit, listTop, menuWidth, print, rightX, windowBox, windowInk, wrap, type TileWindow } from "./kit.js";
+import { centerX, drawArrows, drawDialogue, drawItemIcon, drawMenu, drawWindow, emeraldKit, listTop, menuWidth, print, printDescription, rightX, windowBox, windowInk, type TileWindow } from "./kit.js";
 
 // sWindowTemplates_ItemStorage (player_pc.c)
 const LIST: TileWindow = { left: 16, top: 1, width: 13, height: 18 };
@@ -56,7 +56,7 @@ export async function composeEmeraldItemPcScreen(screen: ItemPcScreen): Promise<
   await drawItemIcon(target, selected?.name, ICON.left * 8, ICON.top * 8);
   const box = windowBox(MESSAGE);
   const message = screen.message ?? (selected ? selected.description : screen.cancel ? ITEM_STORAGE_TEXT.back : "");
-  print(target, kit, "normal", wrap(kit, "normal", message, box.width, 3), box.x, box.y + 1, colors);
+  printDescription(target, kit, message, box, colors);
   if (screen.submenu) {
     // o Emerald não tem esta janela (a lista já é de retirar ou de jogar fora): fica no canto da pergunta SIM/NÃO (9,7 5x4)
     const menu = { left: 0, top: 11 - screen.submenu.options.length * 2, minWidth: 5, options: screen.submenu.options, cursor: screen.submenu.cursor };

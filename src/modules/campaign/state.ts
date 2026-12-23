@@ -138,6 +138,8 @@ export type ScriptPause =
       cursor?: number;
       /** multichoicegrid: as opções em colunas. */
       columns?: number;
+      /** ShowScrollableMultichoice do Emerald: quantas opções aparecem por vez. */
+      rows?: number;
       /** O que o jogo escreve sobre a opção em que o cursor está. */
       about?: string[];
       /** As listas dos velhinhos de Mauville: a história do Storyteller e a decoração do Trader. */

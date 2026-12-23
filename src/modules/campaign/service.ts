@@ -1006,8 +1006,8 @@ function button(userId: string, label: string, args: (string | number)[], style 
 /** Etiquetas do mapa: cada coisa do menu de destinos no bloco onde ela está. */
 export function routeLabels(routes: Route[]): MapLabel[] {
   return routes.flatMap(({ destination }) => {
-    // pescar vale para toda a água da tela: sem etiqueta em cada bloco; os outros jogadores já têm o nome em cima
-    if (!destination.targets.length || destination.key.startsWith("fish:") || destination.key.startsWith(MEET_KEY)) return [];
+    // pescar e o Dive valem para a água toda: sem etiqueta em cada bloco; os outros jogadores já têm o nome em cima
+    if (!destination.targets.length || destination.key.startsWith("fish:") || destination.key === "dive" || destination.key.startsWith(MEET_KEY)) return [];
     const text = shortLabel(destination.label, destination.index);
     const base = shortLabel(destination.index ? unnumbered(destination.label, destination.index) : destination.label);
     const tall = destination.key.startsWith("o:") && !destination.label.startsWith("Ver: ");
@@ -1387,7 +1387,7 @@ type ChoicePause = Extract<ScriptPause, { kind: "choice" }>;
 function choiceWindow(pause: ChoicePause, cursor: number | undefined): MultichoiceWindow {
   const count = pause.options.length;
   const at = (((Math.trunc(cursor ?? pause.cursor ?? 0) || 0) % count) + count) % count;
-  return { x: pause.x ?? 0, y: pause.y ?? 0, options: pause.options, cursor: at, ...(pause.columns ? { columns: pause.columns } : {}) };
+  return { x: pause.x ?? 0, y: pause.y ?? 0, options: pause.options, cursor: at, ...(pause.columns ? { columns: pause.columns } : {}), ...(pause.rows ? { rows: pause.rows } : {}) };
 }
 
 /** As respostas do multichoice: até 5 viram um botão cada (responde num clique); mais que isso, um select que responde direto. */

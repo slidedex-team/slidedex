@@ -129,4 +129,10 @@ const SCROLL: readonly string[][] = [
 
 export const hoennMenu = (world: Pick<World, "texts">, id: string): string[] | undefined => MULTI[id]?.map((option) => world.texts[option] ?? option);
 
-export const hoennScrollMenu = (id: number): string[] => SCROLL[id] ?? SCROLL[0]!;
+/** ShowScrollableMultichoice: tLeft de cada lista; tTop é sempre 1 e cabem 6 opções por vez (5 na oficina de vidro). */
+const SCROLL_LEFT = [1, 1, 1, 14, 14, 14, 14, 15, 17, 15, 15, 19, 17];
+
+export function hoennScrollMenu(id: number): { options: string[]; x: number; y: number; rows: number } {
+  const known = SCROLL[id] ? id : 0;
+  return { options: SCROLL[known]!, x: SCROLL_LEFT[known]! - 1, y: 0, rows: known === 1 ? 5 : 6 };
+}

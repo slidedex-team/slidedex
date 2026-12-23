@@ -2,7 +2,7 @@ import { blit, cloneImage, encodePng, type Rgb, type RgbaImage } from "../battle
 import { loadDefaultSprites } from "../battle-render/scene.js";
 import type { SpriteRepository } from "../sprites/SpriteRepository.js";
 import type { Gender } from "../../domain/personality.js";
-import { emeraldKit, fitFont, hoennImage, hoennManifest, ink, print, rightX, wrap, type EmeraldFont, type EmeraldKit } from "./kit.js";
+import { emeraldKit, fitFont, hoennImage, hoennManifest, ink, print, rightX, textWidth, wrap, type EmeraldFont, type EmeraldKit } from "./kit.js";
 import { frontPictures } from "./monAnim.js";
 
 /** As telas de alugar e de trocar da Battle Factory (battle_factory_screen.c). */
@@ -83,7 +83,9 @@ export async function composeFactoryScreen(screen: FactoryScreen, sprites?: Spri
   print(target, kit, fitFont(kit, screen.title, 94), screen.title, 2, 17, colors);
   const current = screen.cursor === undefined ? undefined : screen.mons[screen.cursor]?.mon;
   if (current) {
-    right(target, kit, current.category, 120, 118, 1, colors);
+    // a categoria que não cabe nem na fonte menor sai sem o "POKéMON" da frente
+    const fits = textWidth(kit, fitFont(kit, current.category, 118), current.category) <= 118;
+    right(target, kit, fits ? current.category : current.category.replace(/^POKéMON /, ""), 120, 118, 1, colors);
     right(target, kit, current.name, 152, 86, 17, ink(factoryText, 4, 1));
   }
   print(target, kit, fitFont(kit, screen.info, 158, ["normal", "narrow"]), wrap(kit, "narrow", screen.info, 158, 1), 2, 125, colors);

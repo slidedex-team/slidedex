@@ -67,7 +67,7 @@ export const storyPart: EmeraldPart = {
     const var8004 = Number(getVar(state, "VAR_0x8004")) || 0;
     switch (name) {
       case "ShowScrollableMultichoice":
-        return pauseScript(host, run, { kind: "choice", options: hoennScrollMenu(var8004) });
+        return pauseScript(host, run, { kind: "choice", ...hoennScrollMenu(var8004) });
       case "PetalburgGymSlideOpenRoomDoors":
       case "PetalburgGymUnlockRoomDoors": {
         const [xs, y] = PETALBURG_DOORS[var8004] ?? [[], 0];

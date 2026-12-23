@@ -1,7 +1,7 @@
 import type { Container } from "../../core/container.js";
 import { loadDefaultBagAssets } from "../bag-render/index.js";
 import { blit, cropImage, encodePng, type RgbaImage } from "../battle-render/image.js";
-import { centerX, drawArrows, drawDialogue, drawItemIcon, drawMenu, drawWindow, emeraldKit, fitFont, hoennImage, ink, listTop, print, rightX, windowInk, wrap, type TileWindow } from "./kit.js";
+import { centerX, drawArrows, drawDialogue, drawItemIcon, drawMenu, drawWindow, emeraldKit, fitFont, hoennImage, ink, listTop, print, printDescription, rightX, windowInk, type TileWindow } from "./kit.js";
 
 /** A Battle Bag da Battle Pyramid (battle_pyramid_bag.c). */
 
@@ -77,7 +77,7 @@ export async function composePyramidBag(screen: PyramidBagScreen): Promise<RgbaI
   const shown = moving ?? cursor;
   if (items[shown]) await drawItemIcon(target, items[shown].name, 8, 72);
   else blit(target, await assets.battle.image(set.returnIcon), 8, 72);
-  print(target, kit, "normal", wrap(kit, "normal", screen.info, INFO.width - 3, 3), INFO.x + 3, INFO.y + 1, text, { clip: INFO });
+  printDescription(target, kit, screen.info, { ...INFO, x: INFO.x + 3, width: INFO.width - 3 }, text, { clip: INFO });
 
   if (moving !== undefined) {
     const line = await hoennImage("frontier/pyramid-swap-line.png");
