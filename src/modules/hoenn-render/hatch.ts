@@ -3,9 +3,8 @@ import { blit, cloneImage, cropImage, encodePng, fillRect, type Rgb, type RgbaIm
 import { SHARD_VELOCITIES, type HatchClip, type HatchMon } from "../egg/hatchScene.js";
 import { loadDefaultSprites } from "../battle-render/scene.js";
 import type { SpriteRepository } from "../sprites/SpriteRepository.js";
-import { spindaPic } from "../sprites/spinda.js";
 import { emeraldKit, frameOf, hoennImage, hoennManifest, print, sine } from "./kit.js";
-import { drawAffineSprite, monEntrance, secondPicture, STILL } from "./monAnim.js";
+import { drawAffineSprite, frontPictures, monEntrance, STILL } from "./monAnim.js";
 import { BLACK5, blendImage, PaletteFade, WHITE5 } from "./palette.js";
 
 /**
@@ -34,11 +33,7 @@ export async function composeEmeraldHatch(mon: HatchMon, messages: { hatched: st
   const sprites = options.sprites ?? (await loadDefaultSprites());
   const colors = hoennManifest<{ hatch: { bg: Rgb; fg: Rgb; shadow: Rgb } }>("trade").hatch;
   const [background, eggSheet, shardSheet] = await Promise.all(["hatch-background", "egg-hatch", "egg-shard"].map((name) => hoennImage("trade/" + name + ".png")));
-  const pokemon = sprites.getPokemon(mon.species);
-  const form = pokemon ? (sprites.findForm(pokemon, mon.form) ?? sprites.findForm(pokemon)) : undefined;
-  const resolved = pokemon && form ? sprites.resolve({ pokemon, form }, { facing: "front", shiny: !!mon.shiny, gender: mon.gender, animated: false, versionGroup: "emerald" }) : undefined;
-  const pic = resolved ? cropImage(await kit.battle.image(spindaPic(resolved.path, mon, "front")), 0, 0, 64, 64) : undefined;
-  const pictures = [pic, (await secondPicture(mon.species, mon.shiny)) ?? pic] as const;
+  const pictures = await frontPictures(kit.battle, sprites, mon);
   const entrance = monEntrance(mon.species);
 
   const screenWith = (text: string, y: number) => {
@@ -70,10 +65,10 @@ export async function composeEmeraldHatch(mon: HatchMon, messages: { hatched: st
     const target = blendImage(cloneImage(screens[screen]), fade.bg, fade.color);
     const obj = (image: RgbaImage) => blendImage(image, fade.obj, fade.color);
     const textbox = cropImage(target, 0, TEXTBOX_TOP, 240, 160 - TEXTBOX_TOP);
-    if (born.shown && pic) {
+    if (born.shown && pictures) {
       const pose = born.entrance < 0 || born.entrance >= entrance.frames ? STILL : entrance.pose(born.entrance);
       const scale = born.entrance < 0 ? Math.trunc(0x10000 / Math.min(256, EMERGE.from + EMERGE.step * Math.min(EMERGE.frames, born.emerge))) : 256;
-      const picture = pictures[pose.picture]!;
+      const picture = pictures[pose.picture];
       if (!pose.hidden) drawAffineSprite(target, obj(pose.blend ? blendImage(picture, pose.blend.level, pose.blend.color) : picture), EGG.x + pose.x, born.y + pose.y, pose.matrix ?? [scale, 0, 0, scale]);
     }
     for (const shard of shards) blit(target, obj(cropImage(shardSheet!, shard.frame * 8, 0, 8, 8)), EGG.x - 4 + Math.trunc(shard.x / 256), EGG.y - 15 - 4 + Math.trunc(shard.y / 256));

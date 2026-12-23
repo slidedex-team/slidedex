@@ -1,6 +1,10 @@
 import { existsSync } from "node:fs";
 import { paths } from "../../shared/paths.js";
-import type { RgbaImage } from "../battle-render/image.js";
+import type { BattleAssets } from "../battle-render/assets.js";
+import { cropImage, type RgbaImage } from "../battle-render/image.js";
+import type { Gender } from "../../domain/personality.js";
+import type { SpriteRepository } from "../sprites/SpriteRepository.js";
+import { spindaPic } from "../sprites/spinda.js";
 import { HOENN, hoennImage, hoennManifest } from "./kit.js";
 
 /**
@@ -71,6 +75,16 @@ export async function secondPicture(species: number, shiny = false): Promise<Rgb
   if (!hoennManifest<MonAnims>("mon-anims").species[species]?.picture) return undefined;
   const file = "mon-anims/" + String(species).padStart(3, "0") + (shiny ? "-shiny" : "") + ".png";
   return existsSync(paths.resolve(HOENN + file)) ? hoennImage(file) : undefined;
+}
+
+/** Os dois quadros da figura de frente (o segundo repete o primeiro em quem só tem um). */
+export async function frontPictures(assets: BattleAssets, sprites: SpriteRepository, mon: { species: number; gender: Gender; shiny?: boolean; form?: string; personality?: number }): Promise<readonly [RgbaImage, RgbaImage] | undefined> {
+  const pokemon = sprites.getPokemon(mon.species);
+  const form = pokemon ? (sprites.findForm(pokemon, mon.form) ?? sprites.findForm(pokemon)) : undefined;
+  const resolved = pokemon && form ? sprites.resolve({ pokemon, form }, { facing: "front", shiny: !!mon.shiny, gender: mon.gender, animated: false, versionGroup: "emerald" }) : undefined;
+  if (!resolved) return undefined;
+  const picture = cropImage(await assets.image(spindaPic(resolved.path, mon, "front")), 0, 0, 64, 64);
+  return [picture, (await secondPicture(mon.species, mon.shiny)) ?? picture];
 }
 
 /** Um sprite com matriz (ST_OAM_AFFINE_DOUBLE): centrado em (x, y), numa caixa com o dobro do tamanho. */
