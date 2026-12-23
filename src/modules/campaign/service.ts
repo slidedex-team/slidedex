@@ -1,7 +1,8 @@
 import { advanceClock, formatClock, gameTime, START_CLOCK } from "../../domain/clock.js";
 import { renderWallClock } from "../clock-render/index.js";
 import { HOENN_STARTERS } from "./emerald.js";
-import { updateTrees } from "./emerald/berries.js";
+import { plantFromBag, updateTrees } from "./emerald/berries.js";
+import { berryOf } from "./emerald/berryData.js";
 import { emeraldScreen } from "./emerald/screens.js";
 import { discordId, gameOf, regionOf } from "../../db/saves.js";
 import { withCampaignLock } from "./lock.js";
@@ -313,8 +314,8 @@ export interface FieldItemScreen {
  * onde o mapa deixa, CanUseEscapeRopeOnCurrMap; fora disso PrintNotTheTimeToUseThat). Devolve o aviso da mochila e a
  * tela do jogo nova, para quem chamou editar a mensagem do jogo.
  */
-export async function useFieldItemFromBag(container: Container, userId: string, playerName: string, guildId: string | null, guild: Guild | null, item: string): Promise<{ notice: string; screen?: FieldItemScreen }> {
-  const notTheTime = { notice: "O Prof. Oak avisa: não é hora de usar isso!" };
+export async function useFieldItemFromBag(container: Container, userId: string, playerName: string, guildId: string | null, guild: Guild | null, item: string): Promise<{ notice: string; screen?: FieldItemScreen; refused?: true }> {
+  const notTheTime = { notice: "O Prof. Oak avisa: não é hora de usar isso!", refused: true as const };
   return withCampaignLock(userId, async () => {
     const row = await container.campaigns.get(userId);
     if (!row || (await container.battles.get(userId))) return notTheTime;
@@ -322,11 +323,15 @@ export async function useFieldItemFromBag(container: Container, userId: string, 
     if ("error" in session) return { notice: session.error };
     const { state } = session;
     if (state.script || state.battle || state.battleResult || state.travel) return notTheTime;
-    session.host.abilities = await fieldAbilities(session);
-    const key = "f:" + (FIELD_BAG_ITEMS.get(item) ?? item);
-    if (!fieldActions(session.host).some((action) => action.key === key)) return notTheTime;
-    const used = await useFieldAction(session.host, key, session.host.rng ?? cryptoRng);
-    if (used.notice) return { notice: used.notice };
+    if (berryOf(item)) {
+      if (!(await plantFromBag(session.host, item))) return notTheTime;
+    } else {
+      session.host.abilities = await fieldAbilities(session);
+      const key = "f:" + (FIELD_BAG_ITEMS.get(item) ?? item);
+      if (!fieldActions(session.host).some((action) => action.key === key)) return notTheTime;
+      const used = await useFieldAction(session.host, key, session.host.rng ?? cryptoRng);
+      if (used.notice) return { notice: used.notice };
+    }
     await saveSession(session);
     const label = container.gameData.item(item)?.displayName ?? item;
     const notice = "Você usou o **" + label + "**. Veja na tela do jogo.";
