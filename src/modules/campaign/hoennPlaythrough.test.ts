@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { mapEntry, reachable, settle } from "./engine.js";
 import { runSilently } from "./script.js";
 import { loadWorld } from "./world.js";
-import { check, clearObstacles, goKey, has, hoennPlayer, loadCheckpoint, openGates, pressTo, pushBoulders, spinTo, through, saveCheckpoint, talk, talkTo, travel, travelTo, type Player } from "./playthroughKit.js";
+import { check, clearObstacles, crossIce, goKey, has, hoennPlayer, loadCheckpoint, openGates, pressTo, pushBoulders, spinTo, through, saveCheckpoint, talk, talkTo, travel, travelTo, type Player } from "./playthroughKit.js";
 
 /*
  * A jogada inteira de Hoenn no motor da campanha, sem Discord: do caminhão da mudança ao Hall of Fame. Roda como a de Kanto
@@ -263,6 +263,23 @@ const PHASES: Phase[] = [
     for (const floor of ["2F", "1F", "OUTSIDE"]) await through(p, "MAP_SKY_PILLAR_" + floor);
     await enterSootopolis(p);
     assert.ok(!has(p, "FLAG_LEGENDARIES_IN_SOOTOPOLIS"), "o Rayquaza parou a briga");
+  }],
+  ["o Waterfall do Wallace e o Juan", async (p) => {
+    await talkTo(p, "SootopolisCity_EventScript_Maxie");
+    await talkTo(p, "SootopolisCity_EventScript_Archie");
+    await talkTo(p, "SootopolisCity_EventScript_Wallace");
+    assert.ok(p.bag.has("ITEM_HM07"), "o HM do Waterfall");
+    await through(p, "MAP_SOOTOPOLIS_CITY_GYM_1F");
+    await crossIce(p, "o:obj1");
+    assert.ok(has(p, "FLAG_BADGE08_GET"), "a Rain Badge");
+  }],
+  ["a Victory Road e o Wally", async (p) => {
+    await travel(p, "MAP_SOOTOPOLIS_CITY");
+    await leaveSootopolis(p);
+    await travel(p, "MAP_EVER_GRANDE_CITY");
+    await travel(p, "MAP_VICTORY_ROAD_1F");
+    await travelTo(p, "MAP_EVER_GRANDE_CITY", 18, 6);
+    assert.ok(has(p, "FLAG_DEFEATED_WALLY_VICTORY_ROAD"), "o Wally");
   }],
 ];
 
