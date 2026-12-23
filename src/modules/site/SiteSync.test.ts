@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { newGame } from "../campaign/state.js";
+import { activeRows, SaveRepository, saveKey, saveOwner } from "../../db/saves.js";
+import { newGame, newHoennGame } from "../campaign/state.js";
 import type { CampaignRow } from "../../db/schema.js";
 import { siteActivity, SiteSync } from "./SiteSync.js";
 import { until } from "../../testing/until.js";
@@ -67,6 +68,51 @@ test("SiteSync manda logo depois do save (sem esperar segundos) e tenta de novo 
   sync.notify(row.userId);
   await sync.flush();
   assert.equal(sent.at(-1)!.body.players[0]!.activity, undefined);
+});
+
+test("SiteSync manda o save de Kanto e, de quem joga em Hoenn, o de Hoenn também, cada um lido na região dele", async () => {
+  const user = "123456789012345678", other = "223456789012345678";
+  const saves: Record<string, CampaignRow["state"]> = {
+    [user]: { ...newGame(), map: "MAP_ROUTE1" },
+    [user + ".hoenn"]: { ...newHoennGame(), map: "MAP_ROUTE102", bike: "acro" },
+    [other]: { ...newGame(), map: "MAP_ROUTE2" },
+  };
+  const rowOf = (key: string): CampaignRow | undefined => (saves[key] ? { userId: saveOwner(key), state: saves[key]!, channelId: null, messageId: null, updatedAt: new Date(1000) } : undefined);
+  const sent: { userId: string; active?: string; female: boolean; state: { map: string; region?: string; bike?: string } }[][] = [];
+  const database = { select: () => ({ from: async () => [{ userId: user, region: "hoenn" }] }) };
+  await new SaveRepository(database as never).load();
+  try {
+    const sync = new SiteSync({
+      url: "https://exemplo.test",
+      token: "abc",
+      logger: quiet,
+      delayMs: 5,
+      source: {
+        campaign: async (id) => rowOf(saveKey(id)),
+        campaigns: async () => activeRows(Object.keys(saves).map((key) => ({ ...rowOf(key)!, userId: key }))),
+        female: async (id) => saveKey(id).endsWith(".hoenn"),
+      },
+      fetch: (async (_url: string, init: RequestInit) => {
+        sent.push(JSON.parse(String(init.body)).players);
+        return new Response("{}", { status: 200 });
+      }) as typeof fetch,
+    });
+    const seen = () => sent.at(-1)!.map((entry) => [entry.userId, entry.state.map, entry.state.region, entry.active, entry.female, entry.state.bike]);
+    const both = [
+      [user, "MAP_ROUTE1", undefined, "hoenn", false, undefined],
+      [user, "MAP_ROUTE102", "hoenn", "hoenn", true, "acro"],
+    ];
+    sync.notify(user);
+    await sync.flush();
+    assert.deepEqual(seen(), both);
+    sync.notify(other);
+    await sync.flush();
+    assert.deepEqual(seen(), [[other, "MAP_ROUTE2", undefined, undefined, false, undefined]]);
+    assert.equal(await sync.pushAll(), 3);
+    assert.deepEqual(seen(), [both[0], [other, "MAP_ROUTE2", undefined, undefined, false, undefined], both[1]]);
+  } finally {
+    await new SaveRepository({ select: () => ({ from: async () => [] }) } as never).load();
+  }
 });
 
 test("siteActivity: o balão de cada coisa que o jogador pode estar fazendo", () => {

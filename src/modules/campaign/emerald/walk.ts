@@ -8,8 +8,8 @@ import { SS_TIDAL_MAX_STEPS } from "./films.js";
 import { beyond, GATE_PUZZLES, pushGate } from "./gates.js";
 import { furnitureDestinations, secretBaseStep } from "./decorEffects.js";
 import { pikeDestinations } from "./pike.js";
-import { recordCornerDestinations } from "./recordCorner.js";
 import { pyramidDestinations } from "./pyramid.js";
+import { recordCornerDestinations } from "./recordCorner.js";
 import { secretBaseDestinations } from "./secretBase.js";
 import { countStat } from "./tv.js";
 

@@ -176,7 +176,7 @@ function holdLabel(session: Session, arrival: Arrival): string {
   }
   if (arrival.kind === "trainer") {
     const object = currentMap(session.host).objects.find((entry) => entry.id === arrival.object);
-    const [name, emoji] = gfxLabel(object?.gfx ?? "");
+    const [name, emoji] = gfxLabel(object?.gfx ?? "", session.state.region);
     return "❗ " + (resolveEmoji(container, emoji, "") + " **" + name + "**").trim() + " viu você e quer batalhar!";
   }
   if (arrival.kind === "script" && arrival.label === "EventScript_EggHatch") return "🥚 Opa! O Ovo está se mexendo!";

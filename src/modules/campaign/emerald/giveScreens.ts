@@ -11,7 +11,7 @@ import { renderDecorating } from "./decorScreen.js";
 import { offerDecoration, ownDecorations } from "./mauvilleMan.js";
 import { press, screenId, type EmeraldScreen } from "./screen.js";
 
-/** As telas em que o jogador entrega alguma coisa: o item da Favor Lady, o prêmio da Quiz Lady e a decoração do Trader. */
+/** As telas em que o jogador entrega ou mostra alguma coisa: o item da Favor Lady, o prêmio da Quiz Lady, o item do aprendiz e a decoração do Trader. */
 
 const POCKETS = ["items", "poke-balls", "tm-hm", "berries"] as const;
 
@@ -34,7 +34,7 @@ function listRows(session: Session, placeholder: string, options: PickOption[], 
   return [row(menu), ...(pages > 1 ? [row(turn(page - 1, "◀ Página"), turn(page + 1, "Página ▶"))] : [])];
 }
 
-const VERBS = { favor: { ask: "O que você vai dar para ela?", give: "Dar" }, quiz: { ask: "Qual item vai ser o prêmio do seu quiz?", give: "Confirmar" } };
+const VERBS = { favor: { ask: "O que você vai dar para ela?", give: "Dar" }, quiz: { ask: "Qual item vai ser o prêmio do seu quiz?", give: "Confirmar" }, apprentice: { ask: "Que item você mostra para o aprendiz?", give: "Mostrar" } };
 
 export const giveItemScreen: EmeraldScreen<"give-item"> = {
   async view(session, pause) {

@@ -1,5 +1,7 @@
 import type { Container } from "../../core/container.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
+import { regionOf } from "../../db/saves.js";
+import { HOENN_BADGES } from "../../domain/badges.js";
 import { badgeEmojiName } from "../campaign/overworldEmojis.js";
 import { monMention } from "../pokemon/monEmoji.js";
 import { metPlaceLabel } from "../pokemon/metLocation.js";
@@ -84,6 +86,7 @@ export async function describeActivity(deps: Deps, event: Activity, name: (userI
   const who = async (userId: string) => "**" + (await name(userId)) + "**";
   switch (event.kind) {
     case "registered":
+      if (regionOf(event.userId) === "hoenn") return "🆕 " + (await who(event.userId)) + " começou a jornada em Littleroot Town como " + (event.female ? "menina" : "menino") + ".";
       return "🆕 " + (await who(event.userId)) + " começou a jornada em Pallet Town como " + withUi(deps, event.female ? "npc_green_normal" : "npc_red_normal", event.female ? "menina" : "menino") + ".";
     case "caught": {
       const legendary = LEGENDARIES.has(event.pokemon.species);
@@ -99,6 +102,10 @@ export async function describeActivity(deps: Deps, event: Activity, name: (userI
     case "evolved":
       return "🎉 O " + mon(deps, event.from, false) + " de " + (await who(event.userId)) + " evoluiu para " + monMention(deps as Container, event.to.species, speciesName(deps, event.to.species)) + "!";
     case "badge": {
+      if (regionOf(event.userId) === "hoenn" && HOENN_BADGES[event.badge - 1]) {
+        const [badge, leader] = HOENN_BADGES[event.badge - 1]!;
+        return "🏅 " + (await who(event.userId)) + " venceu " + leader + " e ganhou a **" + badge + "** (" + event.badge + "ª insígnia).";
+      }
       const [badge, leader, emoji] = BADGES[event.badge - 1] ?? ["insígnia " + event.badge, "o líder", undefined];
       return "🏅 " + (await who(event.userId)) + " venceu " + withUi(deps, emoji, leader) + " e ganhou a " + withUi(deps, badgeEmojiName(event.badge), "**" + badge + "**") + " (" + event.badge + "ª insígnia).";
     }

@@ -4,10 +4,14 @@ import type { AbilityData, ItemData, MoveData, SpeciesData, VersionLearnset } fr
 import { GameData } from "../modules/gamedata/GameData.js";
 import { Translations } from "../modules/i18n/Translations.js";
 import { loadWorld, mapLabel, type World } from "../modules/campaign/world.js";
+import { HOENN_ROAMER_LEVEL, HOENN_ROAMER_LOCATIONS } from "../modules/campaign/roamer.js";
+import type { CampaignState } from "../modules/campaign/state.js";
+import { versionGroupOf, type RegionId } from "../domain/games.js";
 import { paths } from "../shared/paths.js";
 import { EGG_HATCH_LEVEL } from "../domain/pokemon/egg.js";
 import { TYPE_ICONS } from "./catalogData.js";
 import { ROAMER_MAPS, scriptMons, type ScriptMon } from "./scriptSources.js";
+import { beginning } from "./story.js";
 
 /** Os ícones de tipo do bot (emojis do app no Discord), para o site usar os mesmos. */
 function loadTypeIcons(): void {
@@ -74,6 +78,10 @@ export interface Catalog {
   data: GameData;
   t: Translations;
   world: World;
+  /** O jogo da região: o FireRed em Kanto e o Emerald em Hoenn. */
+  game: ReturnType<typeof versionGroupOf>;
+  /** O save de quem acabou de começar (o mapa de quem ainda não tem jogo). */
+  start: CampaignState;
   species: SpeciesData[];
   moves: MoveData[];
   items: ItemData[];
@@ -111,6 +119,25 @@ export function mapOfScript(world: World, label: string): string | undefined {
   return Object.values(world.maps).find((map) => map.name === prefix)?.id;
 }
 
+/** Os mapas com alguém ou algo que chega a um script comum a vários lugares (os Kecleon invisíveis das rotas de Hoenn). */
+function mapsReaching(world: World, label: string): string[] {
+  const { scripts } = world.scripts;
+  const reaches = (name: string, seen: Set<string>): boolean => {
+    if (name === label) return true;
+    if (seen.has(name)) return false;
+    seen.add(name);
+    return (scripts[name] ?? []).some((command) => command.slice(1).some((arg) => scripts[arg] && reaches(arg, seen)));
+  };
+  return Object.values(world.maps).flatMap((map) => map.objects.filter((object) => object.script && reaches(object.script, new Set())).map(() => map.id));
+}
+
+/** Os Pokémon do Emerald que não saem de um givemon nem de uma tabela: os da mala do Birch, a Latias ou o Latios da TV e o Feebas. */
+const HOENN_SPECIALS: { species: string; map: string; label?: string; detail: string; maps?: readonly string[] }[] = [
+  ...["TREECKO", "TORCHIC", "MUDKIP"].map((name) => ({ species: "SPECIES_" + name, map: "MAP_ROUTE101", detail: "Presente, nível 5: escolha um entre Mudkip, Torchic e Treecko" })),
+  ...[["LATIAS", "vermelho"], ["LATIOS", "azul"]].map(([name, color]) => ({ species: "SPECIES_" + name, map: HOENN_ROAMER_LOCATIONS[0]![0]!, label: "Rotas de Hoenn", detail: "Vagando pelas rotas de Hoenn, nível " + HOENN_ROAMER_LEVEL + ", só se a cor da notícia na TV foi " + color, maps: HOENN_ROAMER_LOCATIONS.map((row) => row[0]!) })),
+  { species: "SPECIES_FEEBAS", map: "MAP_ROUTE119", detail: "Pescando em 6 pontos da água, que mudam com a moda de Dewford, níveis 20 a 25, 50% de chance" },
+];
+
 /** "MS. NIDO" -> "Ms. Nido": os nomes do jogo em caixa alta com a capitalização normal do glossário. */
 const properCase = (text: string) => text.toLowerCase().replace(/(^|[\s.])(\p{L})/gu, (_, before: string, letter: string) => before + letter.toUpperCase());
 
@@ -136,15 +163,18 @@ function scriptMonDetail(mon: ScriptMon, speciesName: (constant: string) => stri
   }
 }
 
-/** O item está na tabela do FireRed (o scraper só dá o texto de FRLG a quem está no items.json do pokefirered): o Magma Emblem e o Old Sea Map são só do Emerald. */
-const inFireRed = (item: ItemData) => Boolean(item.flavorText["firered-leafgreen"]);
+/** O item está na tabela do jogo (o scraper só dá o texto de FRLG a quem está no items.json do pokefirered): o Magma Emblem e o Old Sea Map são só do Emerald. */
+const inGame = (item: ItemData, game: Catalog["game"]) => Boolean(item.flavorText[game]);
 
-export async function loadCatalog(): Promise<Catalog> {
-  const [data, t] = await Promise.all([GameData.load(), Translations.load()]);
-  const world = loadWorld();
+/** base: o catálogo de Kanto, para Hoenn dividir com ele os dados iguais nos dois jogos. */
+export async function loadCatalog(region: RegionId = "kanto", base?: Catalog): Promise<Catalog> {
+  const [data, t] = base ? [base.data, base.t] : await Promise.all([GameData.load(), Translations.load()]);
+  const world = loadWorld(region);
+  const game = versionGroupOf(region);
+  const start = await beginning(world);
   const species = [...data.allSpecies].sort((a, b) => a.dex - b.dex);
   const moves = [...data.allMoves].sort((a, b) => a.displayName.localeCompare(b.displayName));
-  const items = data.allItems.filter(inFireRed).sort((a, b) => a.displayName.localeCompare(b.displayName));
+  const items = data.allItems.filter((item) => inGame(item, game)).sort((a, b) => a.displayName.localeCompare(b.displayName));
   const speciesBySlug = new Map(species.map((entry) => [entry.name, entry]));
   const moveByName = new Map(moves.map((entry) => [entry.name, entry]));
   const itemByName = new Map(items.map((entry) => [entry.name, entry]));
@@ -157,7 +187,7 @@ export async function loadCatalog(): Promise<Catalog> {
   loadTypeIcons();
 
   const machineMove = new Map<string, string>();
-  for (const machine of data.machines("firered-leafgreen")) machineMove.set(machine.item, machine.move);
+  for (const machine of data.machines(game)) machineMove.set(machine.item, machine.move);
 
   const speciesConst = (constant: string) => data.species(constant.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-"));
 
@@ -200,7 +230,18 @@ export async function loadCatalog(): Promise<Catalog> {
   const scripted = new Map<string, { dex: number; source: Source; count: number; maps: readonly string[] }>();
   for (const mon of scriptMons(world.scripts)) {
     const entry = speciesConst(mon.species);
+    // o InitRoamer do Emerald solta a Latias ou o Latios (HOENN_SPECIALS), e não os cães
+    if (region === "hoenn" && mon.kind === "roamer") continue;
     const map = mapOfScript(world, mon.script);
+    if (entry && !map && region === "hoenn") {
+      for (const place of mapsReaching(world, mon.script)) {
+        const source = { map: place, label: mapLabel(place), detail: scriptMonDetail(mon, speciesName, (constant) => constant) };
+        const key = entry.dex + "|" + source.map + "|" + source.detail;
+        const seen = scripted.get(key);
+        if (seen) seen.count++;
+        else scripted.set(key, { dex: entry.dex, source, count: 1, maps: [place] });
+      }
+    }
     if (!entry || !map) continue;
     const source =
       mon.kind === "roamer"
@@ -210,6 +251,10 @@ export async function loadCatalog(): Promise<Catalog> {
     const seen = scripted.get(key);
     if (seen) seen.count++;
     else scripted.set(key, { dex: entry.dex, source, count: 1, maps: mon.kind === "roamer" ? ROAMER_MAPS : [map] });
+  }
+  for (const special of region === "hoenn" ? HOENN_SPECIALS : []) {
+    const entry = speciesConst(special.species)!;
+    scripted.set(entry.dex + "|" + special.map, { dex: entry.dex, source: { map: special.map, label: special.label ?? mapLabel(special.map), detail: special.detail }, count: 1, maps: special.maps ?? [special.map] });
   }
   const mapScriptMons = new Map<string, MapScriptMon[]>();
   for (const { dex, source, count, maps } of scripted.values()) {
@@ -244,7 +289,7 @@ export async function loadCatalog(): Promise<Catalog> {
     }
   }
 
-  const learnsetOf = (entry: SpeciesData) => data.learnset(entry.name, "firered-leafgreen") ?? data.learnset(entry.name, "emerald");
+  const learnsetOf = (entry: SpeciesData) => data.learnset(entry.name, game) ?? data.learnset(entry.name, "emerald");
   const learners = new Map<string, Learner[]>();
   const addLearner = (move: string, learner: Learner) => learners.set(move, [...(learners.get(move) ?? []), learner]);
   for (const entry of species) {
@@ -263,6 +308,8 @@ export async function loadCatalog(): Promise<Catalog> {
     data,
     t,
     world,
+    game,
+    start,
     species,
     moves,
     items,

@@ -2,7 +2,7 @@ import { IMAGE_VERSION } from "./catalogData.js";
 import type { SiteCommunity } from "./community.js";
 import type { SiteContext } from "./context.js";
 import type { SiteData } from "./data.js";
-import { REGION } from "./map.js";
+import { REGIONS } from "../domain/games.js";
 import { fold } from "./npcs.js";
 import { LOOK_RENDER } from "./shell.js";
 
@@ -43,14 +43,14 @@ export function createSearch(ctx: SiteContext, data: SiteData, community: SiteCo
   const places = () => {
     const seen = new Set<string>();
     const list: { id: string; label: string; sub: string }[] = [];
-    const region = ctx.maps.views.find((view) => view.id === REGION);
+    const region = ctx.maps.views.find((view) => view.id === ctx.maps.region);
     for (const area of region?.areas ?? []) {
       if (seen.has(area.label)) continue;
       seen.add(area.label);
-      list.push({ id: area.map, label: area.label, sub: "Kanto" });
+      list.push({ id: area.map, label: area.label, sub: REGIONS[ctx.catalog.world.region].label });
     }
     for (const view of ctx.maps.views) {
-      if (view.id === REGION || seen.has(view.label)) continue;
+      if (view.id === ctx.maps.region || seen.has(view.label)) continue;
       seen.add(view.label);
       list.push({ id: view.id, label: view.label, sub: "Lugar fechado" });
     }

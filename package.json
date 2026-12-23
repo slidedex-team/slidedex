@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "bot": "tsx src/index.ts",
-    "site": "tsx src/site/server.ts",
+    "site": "node --max-semi-space-size=2 --import tsx src/site/server.ts",
     "site:build": "tsx src/site/bundle.ts",
     "start": "node dist/index.js",
     "build": "tsc -p tsconfig.build.json",

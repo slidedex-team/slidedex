@@ -5,6 +5,7 @@ import type { Outbreak } from "../events/rules.js";
 import type { PokemonInstance, Rng } from "../../domain/pokemon/types.js";
 import { cryptoRng, randomCall } from "../../domain/pokemon/rng.js";
 import type { BattleDataSource } from "../../domain/battle/data.js";
+import type { GameData } from "../gamedata/GameData.js";
 import { initRoamer, ROAMER_LEVEL, roamerSpeciesName } from "./roamer.js";
 import { savedWeather } from "./weather.js";
 import { BERRY_TREE_GFX, berryTreeGfx } from "./emerald/berryTrees.js";
@@ -125,7 +126,7 @@ export interface ScriptHost {
   /** HealPlayerParty num Pokémon que não está guardado (o da cópia). */
   healedPokemon?(pokemon: PokemonInstance): PokemonInstance;
   /** gSpeciesInfo, gBattleMoves e gTypeEffectiveness (as contas do Battle Dome). */
-  gameData?: BattleDataSource;
+  gameData?: BattleDataSource & Partial<Pick<GameData, "machines">>;
   /** O HP, o HP máximo e a habilidade de um Pokémon da cópia (CalculateMonStats e GetMonAbility). */
   fieldMon?(pokemon: PokemonInstance): { hp: number; maxHp: number; ability?: string };
   /** SetSeenMon: marca a espécie como vista na Pokédex. */

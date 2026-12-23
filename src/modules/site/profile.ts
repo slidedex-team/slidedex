@@ -7,6 +7,7 @@ import { achievementStats, currentMissions } from "../missions/service.js";
 import type { Mission, MissionProgress } from "../missions/rules.js";
 import { seasonKey } from "../season/rules.js";
 import type { SiteFeedEvent, SiteMission, SiteProfile } from "./SiteSync.js";
+import { regionOf } from "../../db/saves.js";
 import { metPlaceLabel } from "../pokemon/metLocation.js";
 
 const siteMissions = (group: { missions: Mission[]; saved: MissionProgress }, periodo: SiteMission["periodo"]): SiteMission[] =>
@@ -101,7 +102,7 @@ export function siteFeedEvent(event: Activity, now = Date.now()): SiteFeedEvent 
     case "evolved":
       return { at, tipo: "evolucao", userId: event.userId, de: event.from.species, para: event.to.species };
     case "badge":
-      return { at, tipo: "insignia", userId: event.userId, insignia: event.badge };
+      return { at, tipo: "insignia", userId: event.userId, insignia: event.badge, ...(regionOf(event.userId) === "hoenn" ? { regiao: "hoenn" as const } : {}) };
     case "hall-of-fame":
       return { at, tipo: "campeao", userId: event.userId, vezes: event.count, especies: event.species };
     case "traded":

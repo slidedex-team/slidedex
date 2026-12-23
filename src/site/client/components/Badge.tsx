@@ -35,9 +35,9 @@ export function TypeBadge({ type, small, link = true }: { type: string; small?: 
   );
 }
 
-/** A insígnia de Kanto (1 a 8) do sprite do cartão de treinador. */
-export function BadgeIcon({ index, size = 26, owned = true }: { index: number; size?: number; owned?: boolean }) {
-  return <span className={"bdg" + (owned ? "" : " no")} role="img" aria-label={"Insígnia " + index} style={{ ["--n" as string]: index - 1, ["--s" as string]: size + "px" }} />;
+/** A insígnia da região (1 a 8) do sprite do cartão de treinador. */
+export function BadgeIcon({ index, size = 26, owned = true, hoenn = false }: { index: number; size?: number; owned?: boolean; hoenn?: boolean }) {
+  return <span className={"bdg" + (hoenn ? " hoenn" : "") + (owned ? "" : " no")} role="img" aria-label={"Insígnia " + index} style={{ ["--n" as string]: index - 1, ["--s" as string]: size + "px" }} />;
 }
 
 /** O preço em pokédólares. */
