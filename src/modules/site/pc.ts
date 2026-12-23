@@ -130,7 +130,7 @@ export async function sitePc(container: Container, userId: string, ownerName: st
   const owner = { name: ownerName, gender: trainer.gender === "female" ? ("female" as const) : ("male" as const), otId: container.game.otId(trainer) };
   const game = gameOf(userId);
   const entry = (owned: OwnedPokemon): SitePcEntry => {
-    const preso = to && transferBlock(container, owned, party, to);
+    const preso = to && transferBlock(container, owned, party, row.state, to);
     return { ...sitePcEntry(container, owned, owner, game), ...(preso ? { preso } : {}) };
   };
   const { pattern, icon, colors } = friendsOf(row.state);

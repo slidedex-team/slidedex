@@ -38,7 +38,7 @@ export async function pk3File(container: Container, owned: OwnedPokemon, ownerNa
       heldItem: (data.heldItem && gameData.item(data.heldItem)?.id) || 0,
       moves: data.moves.map((slot) => gameData.move(slot.move)?.id ?? 0),
       ball: gameData.item(data.ball)?.id ?? 4,
-      metLocation: metLocationNumber(data.metLocation),
+      metLocation: metLocationNumber(data.metLocation, data.versionGroup),
       game: GAMES[data.versionGroup] ?? GAMES["firered-leafgreen"]!,
     },
     owner,
