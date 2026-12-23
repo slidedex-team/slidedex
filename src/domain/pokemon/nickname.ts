@@ -9,6 +9,6 @@ const ALLOWED = /[^\p{L}\p{N} .,!?\-/'"‘’“”…♂♀]/gu;
 export const NICKNAME_LENGTH = 10;
 
 /** O apelido só com o que o teclado do jogo tem (vazio se não sobrar nada). */
-export function cleanNickname(name: string): string {
-  return name.replace(ALLOWED, "").replace(/\s+/g, " ").trim().slice(0, NICKNAME_LENGTH).trim();
+export function cleanNickname(name: string, length = NICKNAME_LENGTH): string {
+  return name.replace(ALLOWED, "").replace(/\s+/g, " ").trim().slice(0, length).trim();
 }

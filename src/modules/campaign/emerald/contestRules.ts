@@ -111,6 +111,14 @@ export interface ContestantStatus {
   nextOrder?: number;
 }
 
+/** gContestResources->tv: o que cada um fez que rende assunto para a TV (CONTESTLIVE_FLAG_*). */
+interface ContestLive {
+  /** eContestExcitement: a última reação da plateia que o jogo calculou e os pontos dela. */
+  excitement: number;
+  bonus: number;
+  mons: { winner: number; loser: number; excited?: true; moves: string[] }[];
+}
+
 export interface Contest {
   category: number;
   rank: number;
@@ -130,6 +138,7 @@ export interface Contest {
   players?: number;
   /** gContestPlayerMonIndex no Concurso em grupo: quem está vendo a tela (sem isto, a tela é de todos). */
   me?: number;
+  live?: ContestLive;
 }
 
 /** gContestPlayerMonIndex: o competidor de quem vê a tela. */
@@ -691,12 +700,41 @@ const FLAWS = ["gText_Contest_Shyness", "gText_Contest_Anxiety", "gText_Contest_
 /** sContestConditions */
 const QUALITIES = ["gText_Contest_Coolness", "gText_Contest_Beauty", "gText_Contest_Cuteness", "gText_Contest_Smartness", "gText_Contest_Toughness"];
 
+/** SetContestLiveUpdateFlags: quem não se apresenta ainda é julgado pela reação da plateia à apresentação de antes dele. */
+function noteLive(contest: Contest, who: number, crowd: { freezer?: number }, excitement?: number): void {
+  const live: ContestLive = (contest.live ??= { excitement: 0, bonus: 0, mons: contest.mons.map(() => ({ winner: 0, loser: 0, moves: [] })) });
+  if (excitement !== undefined) Object.assign(live, { excitement, bonus: excitement <= 0 ? 0 : contest.applause + excitement > 4 ? 60 : 10 });
+  const me = contest.status[who]!;
+  const mine = live.mons[who]!;
+  const watching = crowd.freezer === undefined;
+  if (watching && live.excitement > 0 && !me.repeated) {
+    mine.winner |= 1 << 0;
+    mine.excited = true;
+  }
+  if (me.nervous) mine.winner |= 1 << 1;
+  if (watching && live.bonus === 60) mine.winner |= 1 << 2;
+  if (me.usedCombo && me.completedCombo) mine.winner |= 1 << 3;
+  contest.status.forEach((status, other) => {
+    if (other === who || !status.jam) return;
+    mine.winner |= 1 << 4;
+    live.mons[other]!.winner |= 1 << 6;
+  });
+  if (!hasTurn(me)) mine.winner |= 1 << 5;
+  else if (!me.nervous) {
+    mine.winner |= 1 << 7;
+    if (me.move) mine.moves.push(me.move);
+  }
+  if (me.repeated) mine.loser |= 1 << 1;
+  if (contest.applause === 4 && watching && live.excitement < 0) mine.loser |= 1 << 5;
+}
+
 /** CalculateAppealMoveImpact e Task_DoAppeals: a vez de um competidor. */
 function appealTurn(contest: Contest, who: number, crowd: { freezer?: number }, rng: Rng, steps: ContestStep[]): void {
   const me = contest.status[who]!;
   me.appeal = 0;
   me.base = 0;
   if (!hasTurn(me)) {
+    noteLive(contest, who, crowd);
     steps.push({ kind: "text", label: "gText_MonWasWatchingOthers", who });
     return;
   }
@@ -735,6 +773,7 @@ function appealTurn(contest: Contest, who: number, crowd: { freezer?: number }, 
     me.base = 0;
   }
   const excitement = me.excites ? 1 : moveExcitement(contest, me.move);
+  noteLive(contest, who, crowd, excitement);
   // o alvo que aparece no Transform e no Role Play
   const target = [0, 1, 2, 3].filter((i) => i !== who)[random16(rng) % (CONTESTANTS - 1)]!;
 

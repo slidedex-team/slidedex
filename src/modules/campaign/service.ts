@@ -9,6 +9,7 @@ import { CONTEST_NAMES, contestEligibility } from "./emerald/contest.js";
 import { safariSteps } from "./emerald/safari.js";
 import { emeraldScreen } from "./emerald/screens.js";
 import { discordId, gameOf, regionOf } from "../../db/saves.js";
+import { notTheTimeText } from "./itemAdvice.js";
 import { withCampaignLock } from "./lock.js";
 import { remember } from "../../core/boundedMap.js";
 import { currentEvent, currentOutbreak, describeEvent, eventTitle } from "../events/service.js";
@@ -54,6 +55,7 @@ import { martPrice } from "./emerald/tvEvents.js";
 import { noteBagItem } from "./emerald/decorEffects.js";
 import type { TrainerRecords } from "./emerald/tvMix.js";
 import { televisedOutbreak } from "./emerald/tv.js";
+import { friendsOf, isWaldaUnlocked } from "./emerald/walda.js";
 import { chosenDecoration, decorText, type DecorPause } from "./emerald/decorating.js";
 import { DECOR_ACTIONS, decorCategories, decorDescription, decorItems, renderDecorating, renderDecorShop } from "./emerald/decorScreen.js";
 import { decorationOf } from "./emerald/secretBaseData.js";
@@ -293,9 +295,6 @@ export const VS_SEEKER_ITEM = "vs-seeker";
 /** Valor da opção do menu que liga o VS Seeker. */
 export const VS_SEEKER_KEY = "vs-seeker";
 
-/** gText_OakForbidsUseOfItemHere; no Emerald, gText_DadsAdvice. */
-const notTheTimeText = (userId: string): string => (regionOf(userId) === "hoenn" ? "Conselho do papai: há hora e lugar para tudo!" : "O Prof. Oak avisa: não é hora de usar isso!");
-
 /** FieldUseFunc_Repel: só funciona se o anterior já acabou; os passos vêm do holdEffectParam (100, 200, 250). */
 export async function useRepel(container: Container, userId: string, item: string): Promise<string> {
   return withCampaignLock(userId, async () => {
@@ -499,6 +498,17 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       return { days: Math.max(0, day(Date.now()) - day(trainer.createdAt.getTime())), ...gameTime(trainer.clockOffset ?? 0) };
     },
     trainerId: trainer.trainerId,
+    async storageKnows(move) {
+      return (await container.pokemon.boxed(userId)).some((owned) => !owned.data.isEgg && owned.data.moves.some((slot) => slot.move === move));
+    },
+    machineMove(constant) {
+      const move = data.machines(versionGroup).find((machine) => machine.item === itemNameOf(constant))?.move;
+      return move && (data.move(move)?.displayName ?? move);
+    },
+    moveText(constant) {
+      const move = data.move(moveId(constant));
+      return move && (container.text.moveDescription(move) ?? move.shortEffect);
+    },
     async lotteryEntries() {
       const entry = (owned: OwnedPokemon, boxed: boolean) => (owned.data.isEgg ? [] : [{ name: pokemonName(container, owned.data), otId: owned.data.otId, boxed }]);
       return [...(await container.pokemon.party(userId)).flatMap((owned) => entry(owned, false)), ...(await container.pokemon.boxed(userId)).flatMap((owned) => entry(owned, true))];
@@ -565,6 +575,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
         ...(owned.data.form ? { form: owned.data.form } : {}),
         ...(owned.data.condition ? { condition: owned.data.condition } : {}),
         ...(owned.data.ribbons ? { ribbons: owned.data.ribbons } : {}),
+        evTotal: Object.values(owned.data.evs).reduce((sum, value) => sum + value, 0),
         ...(otId !== undefined && owned.data.otId !== otId ? { traded: true } : {}),
       }));
     },
@@ -1074,7 +1085,7 @@ export async function serverRecords(container: Container, userId: string, guild:
   for (const row of [...rows.slice(start), ...rows.slice(0, start)]) {
     const name = await memberName(guild, row.userId);
     const fresh = now - row.updatedAt.getTime() < FRESH_SAVE_MS;
-    if (name) records.push({ userId: row.userId, name, shows: row.shows, news: fresh ? row.news : [], trends: fresh ? row.trends : [] });
+    if (name) records.push({ userId: row.userId, name, shows: row.shows, news: fresh ? row.news : [], trends: fresh ? row.trends : [], frontier: row.frontier, ...(row.lady ? { lady: row.lady } : {}), ...(row.oldMan ? { oldMan: row.oldMan } : {}) });
   }
   return records;
 }
@@ -1355,9 +1366,9 @@ function choiceWindow(pause: ChoicePause, cursor: number | undefined): Multichoi
 }
 
 /** As respostas do multichoice: até 5 viram um botão cada (responde num clique); mais que isso, um select que responde direto. */
-function choiceRows(userId: string, menu: MultichoiceWindow) {
+function choiceRows(userId: string, menu: MultichoiceWindow, about: readonly string[] = []) {
   if (menu.options.length <= 5) return [row(...menu.options.map((label, index) => button(userId, label.slice(0, 80), ["ans", index], index === menu.cursor ? ButtonStyle.Primary : ButtonStyle.Secondary)))];
-  return [row(selectMenu(customId(PREFIX, userId, "choice"), "Escolha…", menu.options.map((label, index) => ({ label, value: String(index) }))))];
+  return [row(selectMenu(customId(PREFIX, userId, "choice"), "Escolha…", menu.options.map((label, index) => ({ label, value: String(index), ...(about[index] ? { description: about[index] } : {}) }))))];
 }
 
 export interface PcView {
@@ -1488,7 +1499,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
         card.addActionRowComponents(row(button(userId, "Sim", ["ans", 1], ButtonStyle.Success), button(userId, "Não", ["ans", 0], ButtonStyle.Danger)));
         break;
       case "choice":
-        card.addActionRowComponents(...choiceRows(userId, choiceWindow(pause, options.choice)));
+        card.addActionRowComponents(...choiceRows(userId, choiceWindow(pause, options.choice), pause.about));
         break;
       case "battle":
       case "wild":
@@ -2583,7 +2594,7 @@ async function pcImage(session: Session, view: PcView) {
   const pc = await pcState(session, view);
   const mons = pc.slots.map((owned) => (owned ? pcMon(container, owned) : null));
   const png = await renderPcScreen({
-    box: { name: pcBoxName(session.state, pc.box), wallpaper: view.wallpaper ?? pcBoxWallpaper(session.state, pc.box), mons },
+    box: { name: pcBoxName(session.state, pc.box), wallpaper: view.wallpaper ?? pcBoxWallpaper(session.state, pc.box), friends: friendsOf(session.state), mons },
     party: pc.party.map((owned) => pcMon(container, owned)),
     showParty: pc.showParty,
     cursor: pc.cursor,
@@ -2617,6 +2628,9 @@ export function pcBoxWallpaper(state: CampaignState, box: number): number {
   return state.pcBoxes?.[box]?.wallpaper ?? pcDefaultWallpaper(box);
 }
 
+/** AddWallpaperSetsMenu: "Amigos" (WALLPAPER_FRIENDS) só aparece enquanto a Walda ri da frase. */
+const pcWallpapers = (state: CampaignState): readonly string[] => (isWaldaUnlocked(state) ? [...PC_WALLPAPERS, "Amigos"] : PC_WALLPAPERS);
+
 /** Troca o nome (vazio volta para CAIXA n) ou o papel de parede de uma caixa. */
 export function setPcBox(state: CampaignState, box: number, change: { name?: string; wallpaper?: number }): void {
   if (!Number.isInteger(box) || box < 0 || box > 999) return;
@@ -2627,7 +2641,7 @@ export function setPcBox(state: CampaignState, box: number, change: { name?: str
     if (name && name.toUpperCase() !== PC_TEXT.box(box + 1)) next.name = name;
     else delete next.name;
   }
-  if (change.wallpaper !== undefined && Number.isInteger(change.wallpaper) && change.wallpaper >= 0 && change.wallpaper < PC_WALLPAPERS.length) {
+  if (change.wallpaper !== undefined && Number.isInteger(change.wallpaper) && change.wallpaper >= 0 && change.wallpaper < pcWallpapers(state).length) {
     if (change.wallpaper === pcDefaultWallpaper(box)) delete next.wallpaper;
     else next.wallpaper = change.wallpaper;
   }
@@ -3033,7 +3047,7 @@ async function storageControls(session: Session, card: ContainerBuilder, view: P
     const current = pcBoxWallpaper(session.state, pc.box);
     card.addTextDisplayComponents(text("🖼️ Papel de parede da " + pcBoxPhrase(session.state, pc.box) + ": escolha um para ver na caixa e aperte **Usar este**."));
     card.addActionRowComponents(
-      row(selectMenu(customId(PREFIX, userId, "pcwpsel", pc.box), "Papel de parede", PC_WALLPAPERS.map((name, index) => ({ label: name + (index === current ? " (atual)" : ""), value: String(index) })), String(view.wallpaper))),
+      row(selectMenu(customId(PREFIX, userId, "pcwpsel", pc.box), "Papel de parede", pcWallpapers(session.state).map((name, index) => ({ label: name + (index === current ? " (atual)" : ""), value: String(index) })), String(view.wallpaper))),
     );
     card.addActionRowComponents(row(button(userId, "Usar este", ["pcwpset", pc.box, view.wallpaper], ButtonStyle.Primary, "🖼️").setDisabled(view.wallpaper === current), button(userId, "Voltar para a caixa", ["pcbox", pc.box], ButtonStyle.Secondary, "🗃️")));
     return;

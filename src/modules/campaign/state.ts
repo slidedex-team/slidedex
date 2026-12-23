@@ -2,11 +2,13 @@ import type { TileOverrides } from './world.js';
 import type { TrainerTowerState } from './trainerTower.js';
 import type { FrontierBattle, FrontierState } from './emerald/frontier.js';
 import type { SlotMachine } from './slots.js';
+import type { RouletteBoard, RouletteResult } from "../hoenn-scenes/roulette.js";
+import type { SlotsMoment, SlotsResult, SlotsRound, SlotsState } from "../hoenn-scenes/slots.js";
 import type { RoamerState } from './roamer.js';
 import type { MailState } from '../mail/mail.js';
 import type { Pokeblock, PokeblockColor } from '../../domain/battle/types.js';
-import type { PokemonCondition } from '../../domain/pokemon/condition.js';
 import type { BattleReport } from '../../domain/battle/results.js';
+import type { PokemonCondition } from '../../domain/pokemon/condition.js';
 import type { PokemonInstance } from '../../domain/pokemon/types.js';
 import type { SummaryPage } from '../summary-render/index.js';
 import type { BlenderNpc } from '../minigames/berryBlender.js';
@@ -16,6 +18,9 @@ import type { CableLink } from './cableClub.js';
 import type { LinkRecord } from './emerald/fanClub.js';
 import type { Trend } from './emerald/trend.js';
 import type { TvState } from './emerald/tv.js';
+import type { Lady } from './emerald/lilycoveLady.js';
+import type { OldMan } from './emerald/mauvilleMan.js';
+import type { Walda } from "./emerald/walda.js";
 import type { MatchCallState } from "./emerald/rematches.js";
 import type { PokenavView } from "./emerald/pokenav.js";
 import type { LeafLook, RedLook } from '../look/catalog.js';
@@ -98,6 +103,10 @@ export interface Boxes {
   coinsAt?: { x: number; y: number };
   /** DisplayBerryPowderVendorMenu: a janela do Berry Powder do homem de Cerulean. */
   powder?: number;
+  /** ShowDeptStoreElevatorFloorSelect: em que andar o elevador está. */
+  floor?: string;
+  /** ShowBattlePointsWindow */
+  battlePoints?: number;
 }
 
 /** Os minijogos sem fio: Berry Crush (Direct Corner), Pokémon Jump e Dodrio Berry Picking (Joyful Game Corner). */
@@ -127,6 +136,10 @@ export type ScriptPause =
       cursor?: number;
       /** multichoicegrid: as opções em colunas. */
       columns?: number;
+      /** O que o jogo escreve sobre a opção em que o cursor está. */
+      about?: string[];
+      /** As listas dos velhinhos de Mauville: a história do Storyteller e a decoração do Trader. */
+      pick?: "tale" | "offer";
     }
   | {
       kind: "battle";
@@ -204,6 +217,12 @@ export type ScriptPause =
   | { kind: "easychat" }
   /** Hoenn: as outras telas do Easy Chat (EASY_CHAT_TYPE_*); at é a primeira palavra da frase guardada que esta tela escreve. */
   | { kind: "words"; type: number; at: number }
+  /** A frase para a Walda (NAMING_SCREEN_WALDA). */
+  | { kind: "walda" }
+  /** FavorLadyOpenBagMenu e QuizLadyOpenBagMenu: a mochila aberta para dar um item ou escolher o prêmio do quiz (VAR_ITEM_ID). */
+  | { kind: "give-item"; to: "favor" | "quiz"; item?: string; pocket?: string }
+  /** TraderShowDecorationMenu: a decoração que o jogador dá para o Trader (a posição entre todas as dele). */
+  | { kind: "offer-decor"; index: number }
   /**
    * TryTradeLinkup / TryBattleLinkup: o cabo do Cable Club. O jogador escolhe com quem ligar (no Colosseum, o adversário;
    * na multi, o parceiro e os 2 adversários) e espera (waiting) que eles falem com a atendente e escolham o mesmo; quem
@@ -279,6 +298,13 @@ export type ScriptPause =
   | { kind: "wild"; species: number; level: number; item?: string; legendary?: boolean; marowak?: boolean; /** setwildbattle: CreateMon sem o sorteio de natureza do encontro aleatório */ scripted?: boolean; /** BATTLE_TYPE_FIRST_BATTLE: o Zigzagoon da Route 101 (não dá para fugir, e perder não faz desmaiar). */ first?: true }
   /** playslotmachine: a slot machine do Game Corner aberta até o jogador sair. */
   | { kind: "slots"; machine: SlotMachine; /** A tabela de combinações (◀▶ COMBOS) aberta. */ help?: boolean }
+  /**
+   * playslotmachine em Mauville. bet: as fichas já postas; round e moment: a rodada com os rolos girando; last: a que
+   * acabou (ou deu Replay, com os rolos girando de novo); help: a tela do SELECT.
+   */
+  | { kind: "mauville-slots"; slots: SlotsState; bet: number; round?: SlotsRound; moment?: SlotsMoment; last?: { round: SlotsRound; result: SlotsResult }; help?: boolean }
+  /** PlayRoulette: a mesa de Mauville aberta. hits: as casas que já saíram; last: a bola que acabou de rolar. */
+  | { kind: "roulette"; board: RouletteBoard; hits: number[]; last?: { board: RouletteBoard; result: RouletteResult } }
   /** Batalha que o jogador só assiste (StartOldManTutorialBattle e StartWallyTutorialBattle): o GIF e "Continuar" segue o script. */
   | { kind: "cutscene"; scene: "old-man-catch" | "wally-catch" }
   /** ShowDiploma: o diploma da Pokédex (o da Nacional com HasAllMons) até o jogador apertar A. */
@@ -559,8 +585,6 @@ export interface CampaignState {
   trainerTower?: TrainerTowerState;
   /** gSaveBlock2Ptr->frontier: o Battle Frontier de Hoenn (emerald/frontier.ts). */
   frontier?: FrontierState;
-  /** As fitas de cada Pokémon (pelo id): "winning" e "victory", da Battle Tower. */
-  ribbons?: Record<number, string[]>;
   /** Resultado da última batalha, gravado pelo fim da batalha. */
   /** gRngValue: o LCG do jogador e o último quadro em que ele foi sincronizado (gameRng.ts). */
   rng?: { value: number; frame: number };
@@ -614,6 +638,13 @@ export interface CampaignState {
   tv?: TvState;
   /** Hoenn: dewfordTrends, da frase mais na moda para a menos. */
   trends?: Trend[];
+  /** Hoenn: gSaveBlock1Ptr->lilycoveLady e oldMan, quem está nos Centros Pokémon de Lilycove e de Mauville. */
+  lady?: Lady;
+  oldMan?: OldMan;
+  /** Hoenn: unlockedTrendySayings, o que o Hipster já ensinou (gEasyChatWord_*). */
+  sayings?: string[];
+  /** Hoenn: gSaveBlock1Ptr->waldaPhrase, a frase da Walda e o papel de parede que ela liberou. */
+  walda?: Walda;
   /** Hoenn: trainerRematches e os contadores do Match Call (emerald/rematches.ts). */
   matchCall?: MatchCallState;
   /** regionMapZoom: o mapa do PokéNav abre com zoom. */

@@ -9,14 +9,14 @@ export const wordsScreen: EmeraldScreen<"words"> = {
     const type = easyChatType(pause.type)!;
     const now = type.read(session.state, pause.at).filter(Boolean);
     return {
-      text: "💬 **" + type.title + "** " + type.prompt + (now.length ? "\n> " + now.join(" ") : ""),
+      text: "💬 **" + type.title + "** " + (typeof type.prompt === "string" ? type.prompt : type.prompt(session.state)) + (now.length ? "\n> " + now.join(type.fields ? "\n> " : " ") : ""),
       rows: [row(press(session, "Escrever", ["write"], ButtonStyle.Primary), ...(type.required ? [] : [press(session, "Desistir", ["no"])]))],
     };
   },
   async act(session, pause, [verb], words) {
     const type = easyChatType(pause.type)!;
     if (verb === "write") {
-      const labels = Array.from({ length: type.count }, (_, index) => (type.count > 1 ? index + 1 + "ª palavra ou frase" : "Palavra ou frase"));
+      const labels = type.fields ?? Array.from({ length: type.count }, (_, index) => (type.count > 1 ? index + 1 + "ª palavra ou frase" : "Palavra ou frase"));
       return { modal: wordsModal(session, type.title, labels, { values: type.read(session.state, pause.at), required: type.full ? type.count : 1 }) };
     }
     if (verb !== "words" && verb !== "no") return;

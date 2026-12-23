@@ -16,6 +16,7 @@ export type LayoutField =
   | { name: string; kind: "bits"; offset: number; size: number; signed: boolean; shift: number; bits: number }
   | { name: string; kind: "array"; offset: number; len: number; elem: LayoutField; elemSize: number }
   | { name: string; kind: "struct"; offset: number; layout: LayoutDescriptor }
+  | { name: string; kind: "float"; offset: number }
   | { name: string; kind: "ptr"; offset: number; size: number };
 
 type AnyArray = { [index: number]: any; length?: number };
@@ -191,6 +192,7 @@ export class Memory {
     let v = cache.get(key);
     if (!v) {
       v = makeView(this, a.buffer, byte, layout);
+      Object.defineProperty(v, "$at", { value: (i: number) => this.structView(new Ptr(this.view(a.buffer, "u8"), byte + i * layout.size), layout), enumerable: false });
       cache.set(key, v);
     }
     return v;
@@ -279,7 +281,9 @@ function defineField(mem: Memory, obj: Record<string, unknown>, dv: DataView, bu
         for (let i = 0; i < f.len; i++) {
           const holder: Record<string, unknown> = {};
           defineField(mem, holder, dv, buffer, at + i * f.elemSize, { ...f.elem, name: "v", offset: 0 } as LayoutField);
-          list.push(f.elem.kind === "struct" ? holder.v : holder);
+          // struct e matriz são o próprio valor; ponteiros e bits leem e escrevem nos bytes a cada acesso
+          if (f.elem.kind === "struct" || f.elem.kind === "array") list.push(holder.v);
+          else Object.defineProperty(list, i, { enumerable: true, configurable: true, get: () => holder.v, set: (v: unknown) => (holder.v = v) });
         }
         value = f.elem.kind === "struct" ? sarr(list as object[]) : list;
       }
@@ -291,6 +295,9 @@ function defineField(mem: Memory, obj: Record<string, unknown>, dv: DataView, bu
       Object.defineProperty(obj, f.name, { enumerable: true, value: inner, writable: false });
       return;
     }
+    case "float":
+      Object.defineProperty(obj, f.name, { enumerable: true, get: () => dv.getFloat32(at, true), set: (v: number) => dv.setFloat32(at, v, true) });
+      return;
     case "ptr":
       Object.defineProperty(obj, f.name, {
         enumerable: true,
@@ -431,6 +438,7 @@ export function coreOps(mem: Memory) {
     padd: (p: any, n: number) => {
       if (p instanceof Ptr) return new Ptr(p.a, p.o + n);
       if (p && typeof p === "object" && p.$arr) return p.$arr[p.$i + n];
+      if (p && typeof p === "object" && p.$at) return p.$at(n);
       if (n === 0) return p;
       if (typeof p === "number") return p + n;
       throw new Error("Aritmética de ponteiro inválida");
@@ -449,6 +457,7 @@ export function coreOps(mem: Memory) {
       if (i === 0) return p instanceof Ptr ? p.a[p.o] : p;
       if (p instanceof Ptr) return p.a[p.o + i] ?? OUT_OF_BOUNDS;
       if (p && p.$arr) return p.$arr[p.$i + i] ?? OUT_OF_BOUNDS;
+      if (p && p.$at) return p.$at(i);
       throw new Error("Índice em ponteiro de struct sem array");
     },
     obj: (p: any) => (p instanceof Ptr ? p.a[p.o] : p),

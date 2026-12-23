@@ -221,7 +221,7 @@ export const contestResultsScreen: EmeraldScreen<"contest-results"> = {
   },
   async act(session, _pause, [verb]) {
     if (verb !== "ok") return;
-    if (session.state.contest?.standings) saveContestWinner(session.state, session.state.contest, session.host.rng ?? cryptoRng);
+    if (session.state.contest?.standings) saveContestWinner(session.host, session.state.contest);
     await resumeScript(session.host);
   },
 };

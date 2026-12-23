@@ -5,6 +5,8 @@ import { random16 } from "./random.js";
 import { setTrendyPhrase, trendIsBoring, trendsOf } from "./trend.js";
 import { gabbyOf, tvOf } from "./tv.js";
 import { randomWord, wordIndex } from "./vocabulary.js";
+import { answerQuiz, quizText, writeQuiz } from "./lilycoveLady.js";
+import { bardSong, draftSong } from "./mauvilleMan.js";
 
 /** easy_chat.c: as telas em que o jogador combina palavras. No bot ele escreve as palavras numa janela. */
 
@@ -13,12 +15,19 @@ export type WordsPause = Extract<ScriptPause, { kind: "words" }>;
 /** O tamanho de uma palavra, o mesmo do perfil. */
 export const WORD_LENGTH = 12;
 
+export interface WordField {
+  label: string;
+  length: number;
+}
+
 interface EasyChatType {
   title: string;
-  prompt: string;
+  prompt: string | ((state: CampaignState) => string);
   count: number;
-  /** TryConfirmWords: a frase só vale completa. */
-  full?: true;
+  /** As frases que não são de palavras soltas: cada linha com o nome e o tamanho dela. */
+  fields?: readonly WordField[];
+  /** TryConfirmWords: a frase só vale completa; o texto é o aviso de quando falta alguma. */
+  full?: string;
   /** ECFUNC_MSG_CANT_EXIT: não dá para desistir. */
   required?: true;
   read(state: CampaignState, at: number): readonly string[];
@@ -40,15 +49,50 @@ const interview = (count: number, prompt: string, extra: Pick<EasyChatType, "req
 
 const FEELINGS = "Encontre palavras que descrevam o que você sente agora.";
 
+const bardLines = (state: CampaignState): readonly string[] => bardSong(state);
+
 /** sEasyChatScreenTemplates, pelo EASY_CHAT_TYPE_* */
 const TYPES: Record<number, EasyChatType> = {
+  6: {
+    title: "A música do Bardo",
+    prompt: "Escreva a letra: duas estrofes de duas linhas.",
+    count: 4,
+    fields: [
+      { label: "1ª estrofe, 1ª linha", length: 25 },
+      { label: "1ª estrofe, 2ª linha", length: 12 },
+      { label: "2ª estrofe, 1ª linha", length: 25 },
+      { label: "2ª estrofe, 2ª linha", length: 12 },
+    ],
+    read: bardLines,
+    write: (host, lines) => draftSong(host, lines),
+  },
+  15: {
+    title: "O quiz",
+    prompt: (state) => quizText(state),
+    count: 1,
+    fields: [{ label: "A sua resposta", length: WORD_LENGTH }],
+    read: () => [],
+    write: (host, [word]) => answerQuiz(host, word!),
+  },
+  17: {
+    title: "O seu quiz",
+    prompt: "Escreva uma pergunta e a resposta certa.",
+    count: 2,
+    fields: [
+      { label: "A pergunta", length: 100 },
+      { label: "A resposta certa", length: WORD_LENGTH },
+    ],
+    full: "O quiz precisa da pergunta e da resposta.",
+    read: () => [],
+    write: (host, [question, answer]) => writeQuiz(host, question!, answer!),
+  },
   5: interview(4, "Combine quatro palavras ou frases. Vamos responder à entrevista!"),
   7: interview(1, FEELINGS),
   9: {
     title: "O que está bombando?",
     prompt: "Combine duas palavras ou frases e crie uma expressão da moda.",
     count: 2,
-    full: true,
+    full: "Combine duas palavras ou frases.",
     read: (state) => state.trends?.[0]?.words ?? [],
     write: (host, words) => {
       host.state.strVars.STR_VAR_2 = words.join(" ");
@@ -80,8 +124,8 @@ export function finishWords(host: ScriptHost, pause: WordsPause, typed: readonly
     state.vars.VAR_RESULT = 0;
     return undefined;
   }
-  const words = Array.from({ length: type.count }, (_, index) => (typed[index] ?? "").replace(/\s+/g, " ").trim().slice(0, WORD_LENGTH).trim());
-  if (type.full && words.some((word) => !word)) return "Combine duas palavras ou frases.";
+  const words = Array.from({ length: type.count }, (_, index) => (typed[index] ?? "").replace(/\s+/g, " ").trim().slice(0, type.fields?.[index]?.length ?? WORD_LENGTH).trim());
+  if (type.full && words.some((word) => !word)) return type.full;
   if (words.every((word) => !word)) return "Escreva pelo menos uma palavra.";
   const before = type.read(state, pause.at);
   type.write(host, words, pause.at);

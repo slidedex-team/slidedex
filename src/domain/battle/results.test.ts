@@ -49,3 +49,15 @@ test("Battle Seminar: um golpe pouco eficaz quando havia um melhor", () => {
 test("gBattleResults: a Safari Zone e a primeira batalha não vão para a TV", () => {
   assert.equal(reportOf(start("emerald", [mon(258, 30, ["splash"])], mon(263, 5, ["splash"]), { firstBattle: true }))!.offAir, true);
 });
+
+test("gBattleResults: o Splash e o Struggle do jogador contam para o Storyteller; os do oponente, não", () => {
+  const splash = start("emerald", [mon(258, 30, ["splash"])], mon(263, 5, ["splash"]));
+  splash.submit({ type: "move", moveIndex: 0 });
+  splash.submit({ type: "move", moveIndex: 0 });
+  assert.deepEqual([reportOf(splash)!.splashes, reportOf(splash)!.struggles], [2, undefined]);
+  const tired = mon(258, 5, ["splash"]);
+  tired.moves[0]!.pp = 0;
+  const struggle = start("emerald", [tired], mon(143, 50, ["splash"]));
+  struggle.submit({ type: "move", moveIndex: 0 });
+  assert.deepEqual([reportOf(struggle)!.splashes, reportOf(struggle)!.struggles], [undefined, 1]);
+});

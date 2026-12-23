@@ -18,7 +18,7 @@ import { GameData } from "../gamedata/GameData.js";
 import { TrainerService } from "../trainers/TrainerService.js";
 import { mixSecretBases, registeredBases, registryInput, registryText, type RegistryPause } from "./emerald/baseRegistry.js";
 import { updatePerDay } from "./emerald/daily.js";
-import { LOW_TV } from "./emerald/decorEffects.js";
+import { HIGH_TV, LOW_TV } from "./emerald/decorEffects.js";
 import { renderRegistry } from "./emerald/decorScreen.js";
 import { arrive, behaviorName, destinations, mapEntry, resumeScript, settle } from "./engine.js";
 import { answerScript, sceneObjects, type ScriptHost } from "./script.js";
@@ -236,4 +236,32 @@ test("batalha com o dono: a equipe dele com IVs 15, EXP e 20x o nível de prêmi
     assert.equal(mine.heldItem, "leftovers");
     assert.ok(mine.experience > mon(384, 60).experience, "a batalha dá EXP");
   });
+});
+
+test("móveis e pôsteres da base de outro treinador: cada tipo examinado vira assunto do programa de TV sobre a visita", async () => {
+  const decorations = [
+    { id: "DECOR_SMALL_DESK", x: 2, y: 6 }, { id: "DECOR_HEAVY_DESK", x: 5, y: 5 }, { id: "DECOR_RED_PLANT", x: 9, y: 5 }, { id: "DECOR_GLASS_ORNAMENT", x: 3, y: 5 },
+    { id: "DECOR_FENCE_WIDTH", x: 9, y: 7 }, { id: "DECOR_TIRE", x: 2, y: 8 }, { id: "DECOR_RED_BRICK", x: 6, y: 8 }, { id: "DECOR_BALL_POSTER", x: 5, y: 1 },
+  ];
+  const { host, state } = makeHost([baseOf("Ana", SHRUB, { female: true, decorations })]);
+  updatePerDay(host);
+  await mapEntry.enterMap(host, "MAP_ROUTE119", 5, 3, "up");
+  await go(host, (_, label) => label === "Entrar na Secret Base de Ana");
+  await play(host, []);
+  const options = () => destinations(host).filter((entry) => entry.key.startsWith("fu:"));
+  assert.deepEqual(options().map((entry) => entry.label).sort(), ["Examinar a cerca", "Examinar a mesa", "Examinar a planta", "Examinar o enfeite de vidro", "Examinar o pôster", "Examinar os pneus", "Examinar os tijolos"]);
+  for (let left = 7; left > 0; left--) {
+    assert.equal(options().length, left);
+    // de baixo para cima, como quem está de frente para o móvel
+    const goal = options()[0]!.goals.find((entry) => entry.facing === "up")!;
+    Object.assign(state.player, { x: goal.x, y: goal.y, facing: goal.facing });
+    await arrive(host, goal.arrival);
+    assert.deepEqual(await play(host, []), [], "o jogo não mostra nada");
+  }
+  assert.equal(Number(state.vars.VAR_SECRET_BASE_LOW_TV_FLAGS), LOW_TV.PLANT | LOW_TV.GLASS_ORNAMENT | LOW_TV.POSTER);
+  assert.equal(Number(state.vars.VAR_SECRET_BASE_HIGH_TV_FLAGS), HIGH_TV.DESK | HIGH_TV.FENCE | HIGH_TV.TIRE | HIGH_TV.BRICK);
+
+  // na própria base eles não contam, e nem aparecem
+  state.vars.VAR_CURRENT_SECRET_BASE = 0;
+  assert.equal(options().length, 0);
 });

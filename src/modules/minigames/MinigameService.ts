@@ -689,7 +689,10 @@ async function grantResults(container: Container, room: MinigameRoom, random: ()
     }
   } else if (room.contest) {
     const contest = link.contestOf(room.contest);
-    for (const [me, player] of room.players.entries()) await updateCampaign(container, player.userId, (_records, state) => saveLinkContest(state, { ...structuredClone(contest), me }, rngOf(random)));
+    for (const [me, player] of room.players.entries()) {
+      const trainerId = (await container.trainers.find(player.userId))?.trainerId ?? 0;
+      await updateCampaign(container, player.userId, (_records, state) => saveLinkContest({ state, playerName: player.name, trainerId, rng: rngOf(random) }, { ...structuredClone(contest), me }));
+    }
     for (const [place, who] of [0, 1, 2, 3].sort((a, b) => contest.standings![a]! - contest.standings![b]!).entries()) lines.push(place + 1 + "º **" + contest.mons[who]!.name + "** (" + contest.mons[who]!.trainer + ")");
   }
   return lines;
