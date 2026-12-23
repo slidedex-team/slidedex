@@ -59,12 +59,6 @@ export interface DomeData {
   lines: [number, number, number][][][];
 }
 
-/** g*BattleTentTrainers e g*BattleTentMons; o set dos treinadores também é um índice em monSets, e lá os números são destes mons. */
-export interface TentData {
-  mons: FacilityMon[];
-  trainers: FacilityTrainer[];
-}
-
 export interface PyramidData {
   /** sLevel50WildMonPointers e sOpenLevelWildMonPointers: os selvagens de cada rodada; ability null é sorteada. */
   level50: { species: number; level: number; ability: number | null; moves: string[] }[][];
@@ -90,11 +84,19 @@ export interface PyramidData {
   wildSlots: number[][];
 }
 
+/** g*BattleTentTrainers e g*BattleTentMons; o set dos treinadores também é um índice em monSets, e lá os números são destes mons. */
+export interface TentData {
+  mons: FacilityMon[];
+  trainers: FacilityTrainer[];
+}
+
 interface FrontierData {
   mons: FacilityMon[];
   monSets: number[][];
   trainers: FacilityTrainer[];
   classes: Record<string, { trainerClass: string; pic: string | null; gfx: string | null }>;
+  /** gTowerMaleFacilityClasses e gTowerFemaleFacilityClasses. */
+  towerClasses: { male: string[]; female: string[] };
   trainerRanges: [number, number][];
   trainerRangesHard: [number, number][];
   brains: FrontierBrain[];
@@ -102,8 +104,12 @@ interface FrontierData {
   banned: number[];
   pike: PikeData;
   dome: DomeData;
-  tents: Record<"slateport" | "verdanturf" | "fallarbor", TentData>;
   pyramid: PyramidData;
+  tents: Record<"slateport" | "verdanturf" | "fallarbor", TentData>;
+  /** gApprentices */
+  apprentices: { name: string; otId: number; facilityClass: string; species: number[]; speechLost: string }[];
+  /** sValidApprenticeMoves */
+  apprenticeMoves: string[];
 }
 
 let data: FrontierData | undefined;

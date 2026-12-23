@@ -1,4 +1,5 @@
 import { storyPart } from "./story.js";
+import { apprenticePart } from "./apprentice.js";
 import { battles } from "./battles.js";
 import type { CampaignState, ScriptRun } from "../state.js";
 import { DECOR_EFFECTS_PART } from "./decorEffects.js";
@@ -15,6 +16,7 @@ import type { MapEntry, Outcome, ScriptHost } from "../script.js";
 import { berryPart } from "./berries.js";
 import { TENT_PART } from "./battleTents.js";
 import { domePart } from "./dome.js";
+import { filmPart } from "./films.js";
 import { frontierPart } from "./frontier.js";
 import { pikePart } from "./pike.js";
 import { pyramidPart } from "./pyramid.js";
@@ -33,6 +35,7 @@ import { RECORD_CORNER_PART } from "./recordCorner.js";
 import { TRAINER_HILL_PART } from "./trainerHill.js";
 import { roulettePart } from "./roulette.js";
 import { slotsPart } from "./slots.js";
+import { VISITING_HOUSE_PART } from "./visitingHouse.js";
 
 /** O que um comando ou special recebe: quem joga, o save, o script rodando e como trocar de mapa. */
 export interface EmeraldContext {
@@ -63,6 +66,7 @@ export const emeraldParts = (): readonly EmeraldPart[] => [
   pikePart,
   pyramidPart,
   TRAINER_HILL_PART,
+  apprenticePart,
   battles,
   berryPart,
   pokeblockPart,
@@ -89,5 +93,7 @@ export const emeraldParts = (): readonly EmeraldPart[] => [
   RECORD_CORNER_PART,
   roulettePart,
   slotsPart,
+  VISITING_HOUSE_PART,
+  filmPart,
   storyPart,
 ];

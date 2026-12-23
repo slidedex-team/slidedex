@@ -5,6 +5,7 @@ import type { Outbreak } from "../events/rules.js";
 import type { PokemonInstance, Rng } from "../../domain/pokemon/types.js";
 import { cryptoRng, randomCall } from "../../domain/pokemon/rng.js";
 import type { BattleDataSource } from "../../domain/battle/data.js";
+import type { GameData } from "../gamedata/GameData.js";
 import { initRoamer, ROAMER_LEVEL, roamerSpeciesName } from "./roamer.js";
 import { savedWeather } from "./weather.js";
 import { BERRY_TREE_GFX, berryTreeGfx } from "./emerald/berryTrees.js";
@@ -40,6 +41,8 @@ export interface VisitingTrainer {
   userId: string;
   name: string;
   female: boolean;
+  /** Em Hoenn, a classe do cartão (FillEReaderTrainerWithPlayerData), que dá o desenho e o título dele. */
+  facilityClass?: string;
   greeting: string;
   /** farewellPlayerWon: o que ele diz quando o jogador vence. */
   won: string;
@@ -123,7 +126,7 @@ export interface ScriptHost {
   /** HealPlayerParty num Pokémon que não está guardado (o da cópia). */
   healedPokemon?(pokemon: PokemonInstance): PokemonInstance;
   /** gSpeciesInfo, gBattleMoves e gTypeEffectiveness (as contas do Battle Dome). */
-  gameData?: BattleDataSource;
+  gameData?: BattleDataSource & Partial<Pick<GameData, "machines">>;
   /** O HP, o HP máximo e a habilidade de um Pokémon da cópia (CalculateMonStats e GetMonAbility). */
   fieldMon?(pokemon: PokemonInstance): { hp: number; maxHp: number; ability?: string };
   /** SetSeenMon: marca a espécie como vista na Pokédex. */
@@ -481,10 +484,10 @@ export const STD_STRINGS: Record<string, string> = {
 /** sDeoxysCoords (field_specials.c): onde o triângulo da Birth Island aparece a cada toque. */
 const DEOXYS_COORDS: [number, number][] = [[15, 12], [11, 14], [15, 8], [19, 14], [12, 11], [18, 11], [15, 14], [11, 14], [19, 14], [15, 15], [15, 10]];
 /** sDeoxysStepCaps: quantos passos o jogador pode dar até o próximo toque. */
-const DEOXYS_STEP_CAPS = [4, 8, 8, 8, 4, 4, 4, 6, 3, 3];
+export const DEOXYS_STEP_CAPS = [4, 8, 8, 8, 4, 4, 4, 6, 3, 3];
 
 /** MoveDeoxysObject: o triângulo (LOCALID_BIRTH_ISLAND_EXTERIOR_ROCK) vai para a posição da vez (SetObjEventTemplateCoords). */
-function moveDeoxysTriangle(host: ScriptHost, num: number): void {
+export function moveDeoxysTriangle(host: ScriptHost, num: number): void {
   const object = findObject(host, "LOCALID_BIRTH_ISLAND_EXTERIOR_ROCK");
   const [x, y] = DEOXYS_COORDS[num]!;
   if (!object) return;
@@ -600,6 +603,12 @@ export function sceneObjects(world: World, state: CampaignState): SceneObject[] 
     ...map.objects.filter((object) => objectVisible(state, object)).map((object) => ({ id: object.id, gfx: objectGfx(state, object), ...objectPosition(state, object) })),
     ...Object.entries(state.session.audience ?? {}).map(([id, person]) => ({ id: "audience-" + id, ...person })),
   ];
+}
+
+/** SetDeoxysRockPalette (Emerald): a pedra da Birth Island muda de cor a cada toque certo. */
+function deoxysRock(state: CampaignState, objects: SceneObject[]): SceneObject[] {
+  if (!state.region || state.map !== "MAP_BIRTH_ISLAND_EXTERIOR") return objects;
+  return objects.map((object) => (object.gfx === "OBJ_EVENT_GFX_DEOXYS_TRIANGLE" ? { ...object, gfx: object.gfx + "@" + (Number(getVar(state, "VAR_DEOXYS_ROCK_LEVEL")) || 0) } : object));
 }
 
 /** \n e \l quebram linha na caixa do jogo, \p troca de caixa. */
@@ -765,7 +774,7 @@ export function snapshot(host: { world: World; state: CampaignState; localTime?:
     text: textValue,
     map: state.map,
     player: { x: state.player.x, y: state.player.y, facing: state.player.facing, ...(host.world.region === "hoenn" ? { elevation: state.player.elevation } : {}) },
-    objects: sceneObjects(host.world, state),
+    objects: deoxysRock(state, sceneObjects(host.world, state)),
     ...(monPic ? { monPic } : {}),
     ...(playerHidden ? { playerHidden } : {}),
     ...(boxes && (boxes.money !== undefined || boxes.coins !== undefined || boxes.powder !== undefined || boxes.floor !== undefined || boxes.battlePoints !== undefined) ? { boxes: { ...boxes } } : {}),

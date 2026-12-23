@@ -11,10 +11,10 @@ import { paths } from "../../shared/paths.js";
 import type { SiteContext } from "../context.js";
 import { visualOf } from "../players.js";
 import { gameFont } from "../font.js";
-import { ASSET_CACHE, IMMUTABLE, json, png, type Reply, type Route } from "../http.js";
+import { ASSET_CACHE, IMMUTABLE, json, png, PRIVATE, type Reply, type Route, type SiteRequest } from "../http.js";
 import { routeImage } from "../routeImage.js";
-import { REGION } from "../map.js";
-import { START_VERSION, stateVersion } from "../status.js";
+import { stateVersion } from "../status.js";
+import type { SiteViews } from "../views.js";
 import { parseTilePath, type TileSet } from "../tiles.js";
 import { uiFrame, uiText } from "../ui.js";
 
@@ -80,7 +80,7 @@ function memo<T>(limit: number) {
 }
 
 /** As imagens do site: o personagem, as fotos, os blocos do mapa (o de todos e o de quem entrou), Pokémon, itens e a fonte. */
-export function imageRoutes(ctx: SiteContext): Route {
+export function imageRoutes(ctx: SiteContext, views: Pick<SiteViews, "groundOf">): Route {
   const { catalog, maps, players, viewById } = ctx;
   const files = memo<Reply | undefined>(5000);
   const file = (key: string, absolute: string, type: string, cache = ASSET_CACHE) =>
@@ -128,18 +128,22 @@ export function imageRoutes(ctx: SiteContext): Route {
    */
   const surfer = async (who: string, facing: Facing, frame: 0 | 1, suffix = "") => {
     const info = catalog.world.graphics["SURF_BLOB_" + who.toUpperCase()];
-    const rider = await sprite(catalog.world, "OBJ_EVENT_GFX_" + who.toUpperCase() + "_SURF" + suffix, facing);
+    const rider = await sprite(catalog.world, "OBJ_EVENT_GFX_" + who.toUpperCase() + (hoenn ? "_SURFING" : "_SURF") + suffix, facing);
     if (!info || !rider) return undefined;
     const sheet = await image(info.file);
-    const index = (facing === "up" ? 2 : facing === "left" || facing === "right" ? 4 : 0) + frame;
+    // no Emerald a prancha tem um quadro por lado
+    const index = hoenn ? (facing === "up" ? 1 : facing === "down" ? 0 : 2) : (facing === "up" ? 2 : facing === "left" || facing === "right" ? 4 : 0) + frame;
     let blob = createImage(info.width, info.height);
     blit(blob, sheet, 0, 0, { sx: index * info.width, sy: 0, width: info.width, height: info.height });
     if (facing === "right") blob = flipHorizontal(blob);
     const canvas = createImage(32, 40);
-    blit(canvas, blob, 16 - blob.width / 2, 40 - blob.height);
-    blit(canvas, rider, 16 - rider.width / 2, 36 - 4 - rider.height + frame);
+    // UpdateBobbingEffect: no Emerald a prancha sobe e desce junto com quem está nela
+    blit(canvas, blob, 16 - blob.width / 2, 40 - blob.height - (hoenn ? frame : 0));
+    blit(canvas, rider, 16 - rider.width / 2, 36 - 4 - rider.height + (hoenn ? -frame : frame));
     return canvas;
   };
+  const hoenn = catalog.world.region === "hoenn";
+  const heroes = hoenn ? ["brendan", "may"] : ["red", "green"];
   const characters = memo<Buffer | undefined>(2000);
   /**
    * red-left.png (o boneco do mapa do jogo) ou, com o visual da Leaf, leaf-<código>-left.png (o código no nome: o
@@ -155,9 +159,9 @@ export function imageRoutes(ctx: SiteContext): Route {
     if (code !== undefined && !(parts[0] === "green" ? decodeLook(code) : decodeRedLook(code))) return undefined;
     const suffix = code ? "@" + code : "";
     const [who = "", facing = "down" as Facing] = parts as [string, Facing];
-    const form = parts[2] === "bike" || parts[2] === "surf" ? parts[2] : undefined;
-    if (parts.length !== (form ? 3 : 2) || !["red", "green"].includes(who) || !FACINGS.includes(facing)) return undefined;
-    const gfx = "OBJ_EVENT_GFX_" + who.toUpperCase() + (form === "bike" ? "_BIKE" : "_NORMAL") + suffix;
+    const form = parts[2] === "bike" || parts[2] === "surf" || (hoenn && (parts[2] === "acro" || parts[2] === "dive")) ? parts[2] : undefined;
+    if (parts.length !== (form ? 3 : 2) || !heroes.includes(who) || !FACINGS.includes(facing)) return undefined;
+    const gfx = "OBJ_EVENT_GFX_" + who.toUpperCase() + (form === "bike" ? (hoenn ? "_MACH_BIKE" : "_BIKE") : form === "acro" ? "_ACRO_BIKE" : form === "dive" ? "_UNDERWATER" : "_NORMAL") + suffix;
     return characters(key, () =>
       form === "surf"
         ? Promise.all(walking ? [surfer(who, facing, 0, suffix), surfer(who, facing, 1, suffix)] : [surfer(who, facing, 0, suffix)]).then(strip)
@@ -174,13 +178,13 @@ export function imageRoutes(ctx: SiteContext): Route {
    */
   const photo = (key: string) => {
     const [who, side, code, ...rest] = key.split("-");
-    if (!["red", "leaf"].includes(who!) || !["frente", "costas"].includes(side!) || rest.length) return undefined;
+    if (!(hoenn ? heroes : ["red", "leaf"]).includes(who!) || !["frente", "costas"].includes(side!) || rest.length) return undefined;
     if (code !== undefined) {
       const look = who === "leaf" && side === "frente" ? decodeLook(code) : undefined;
       const red = who === "red" && side === "frente" ? decodeRedLook(code) : undefined;
       return look ? photos(key, () => encodePng(leafPhoto(look))) : red ? photos(key, () => encodePng(redPhoto(red))) : undefined;
     }
-    const source = "assets/battle/firered-leafgreen/trainers/" + (side === "frente" ? "front/" + who : who + "-back") + ".png";
+    const source = "assets/battle/" + catalog.game + "/trainers/" + (side === "frente" ? "front/" + who : who + "-back") + ".png";
     return photos(key, () =>
       image(source)
         .then((picture) => encodePng(side === "costas" ? { width: picture.width, height: picture.width, data: picture.data.slice(0, picture.width * picture.width * 4) } : picture))
@@ -201,10 +205,15 @@ export function imageRoutes(ctx: SiteContext): Route {
   const personal = memo<Buffer | undefined>(200);
   const lights = memo<Awaited<ReturnType<typeof maps.light>>>(200);
   /** O jogo do mapa: o de quem vê ou, com ?de=, o de quem ele divide servidor (null: não pode). */
-  const stateFor = (userId: string, id: string | null) => {
+  const stateFor = async (userId: string, id: string | null) => {
     const record = ctx.subject(userId, id);
     if (record === null) return null;
-    return record ? { state: players.stateOf(record), version: stateVersion(record) } : { state: undefined, version: START_VERSION };
+    return { state: record ? players.stateOf(record) : undefined, version: await views.groundOf(record) };
+  };
+  /** O endereço pede outra versão (o jogo mudou no meio do caminho): a imagem vale agora, mas não fica guardada nele. */
+  const cacheFor = (request: SiteRequest, version: string) => {
+    const asked = request.search.get("v");
+    return asked && !asked.startsWith(version + "-") ? PRIVATE : PERSONAL;
   };
 
   return async (request, parts) => {
@@ -246,6 +255,7 @@ export function imageRoutes(ctx: SiteContext): Route {
       return undefined;
     }
     // as 8 insígnias de Kanto lado a lado (16×16 cada), como no cartão de treinador do jogo
+    if (slug === "insignias-hoenn.png" && parts.length === 2) return file("insignias-hoenn", path.join(paths.assets, "trainer-card", "emerald", "badges.png"), "image/png");
     if (slug === "insignias.png" && parts.length === 2) return file("insignias", path.join(paths.assets, "trainer-card", "firered-leafgreen", "badges.png"), "image/png");
     if (slug === "personagem" && extra?.endsWith(".png") && parts.length === 3) {
       const body = await character(extra.slice(0, -4));
@@ -257,7 +267,7 @@ export function imageRoutes(ctx: SiteContext): Route {
       const record = players.get(extra.slice(0, -4));
       if (!record) return undefined;
       const code = visualOf(record);
-      const playerSprite = await character((code ? "leaf-" + code : record.female ? "green" : "red") + "-down");
+      const playerSprite = await character((code ? "leaf-" + code : heroes[record.female ? 1 : 0]) + "-down");
       const body = await routeImage(catalog.world, maps, players, record, playerSprite).catch(() => undefined);
       return body ? png(body, "no-store") : undefined;
     }
@@ -300,6 +310,17 @@ export function imageRoutes(ctx: SiteContext): Route {
       return map ? file("acima/" + map.id, paths.resolve(map.above), "image/png") : undefined;
     }
     // a folha inteira de cada pessoa do mapa (parada e andando para cada lado), para o site animar
+    // as de Hoenn ficam em /img/folha/hoenn/: os dois jogos têm desenhos diferentes com o mesmo nome (a enfermeira)
+    if (slug === "folha" && extra === "hoenn" && hoenn && parts[3]?.endsWith(".png") && parts.length === 4) {
+      const name = parts[3].slice(0, -4).toUpperCase().replace(/-/g, "_");
+      const tree = /^BERRY_TREE_([A-Z]+)_([1-5])$/.exec(name);
+      if (tree) {
+        const body = await people(name, () => sprite(catalog.world, "BERRY_TREE_" + tree[1] + "/" + tree[2], "down").then((picture) => (picture ? encodePng(picture) : undefined), () => undefined));
+        return body ? png(body) : undefined;
+      }
+      const info = catalog.world.graphics["OBJ_EVENT_GFX_" + name];
+      return info ? file("folha/" + info.file, paths.resolve(info.file), "image/png") : undefined;
+    }
     if (slug === "folha" && extra?.endsWith(".png") && parts.length === 3) {
       const info = catalog.world.graphics["OBJ_EVENT_GFX_" + extra.slice(0, -4).toUpperCase().replace(/-/g, "_")];
       return info ? file("folha/" + info.file, paths.resolve(info.file), "image/png") : undefined;
@@ -312,7 +333,7 @@ export function imageRoutes(ctx: SiteContext): Route {
       const view = extra ? viewById.get(extra) : undefined;
       const where = parseTilePath(parts[4], parts[5]);
       const user = ctx.user(request);
-      const subject = user && stateFor(user.id, request.search.get("de"));
+      const subject = user && (await stateFor(user.id, request.search.get("de")));
       if (!view?.tiles || !where || !subject) return undefined;
       const { state, version } = subject;
       let pending = personalTiles.get(version);
@@ -324,16 +345,16 @@ export function imageRoutes(ctx: SiteContext): Route {
       }
       const ready = await pending.catch(() => undefined);
       const body = ready && (await ready.tile(where.level, where.x, where.y));
-      return body ? png(body, PERSONAL) : undefined;
+      return body ? png(body, cacheFor(request, version)) : undefined;
     }
     if (slug === "mapa" && extra?.endsWith(".png") && parts.length === 3) {
       const viewId = extra.slice(0, -4);
       const user = ctx.user(request);
-      const subject = user && stateFor(user.id, request.search.get("de"));
-      if (!subject || !viewById.has(viewId) || viewId === REGION) return undefined;
+      const subject = user && (await stateFor(user.id, request.search.get("de")));
+      if (!subject || !viewById.has(viewId) || viewId === maps.region) return undefined;
       const { state, version } = subject;
       const body = await personal(version + "/" + viewId, () => maps.render(viewId, state));
-      return body ? png(body, PERSONAL) : undefined;
+      return body ? png(body, cacheFor(request, version)) : undefined;
     }
     if (parts.length === 3 && slug && extra?.endsWith(".png")) {
       const name = extra.slice(0, -4);

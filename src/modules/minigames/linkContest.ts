@@ -176,7 +176,7 @@ export async function linkContestView(container: Container, game: LinkContestGam
       container.logger?.warn("Falha ao desenhar a sala do Concurso", error);
       return undefined;
     });
-    return { text: renderDialogue(container, frames, { player: "", rival: "" }), image: png && { png, name: "salao.png", description: "A sala do Concurso" } };
+    return { text: renderDialogue(container, frames, { player: "", rival: "", region: "hoenn" }), image: png && { png, name: "salao.png", description: "A sala do Concurso" } };
   }
   if (game.phase === "choose") {
     game.holdMs = CHOICE_MS;

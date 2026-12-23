@@ -16,8 +16,8 @@ export interface TrailPoint {
   x: number;
   y: number;
   t: number;
-  /** Como o boneco passa por ali: de Bicycle (b) ou surfando (s); sem ele, a pé. */
-  a?: "b" | "s";
+  /** Como o boneco passa por ali: de Bicycle (b), de Acro Bike (a) ou surfando (s); sem ele, a pé. */
+  a?: "a" | "b" | "s";
   /** Logo depois de um trecho escondido (caverna escura): a linha e o boneco não ligam este ponto ao anterior. */
   g?: 1;
 }
@@ -51,7 +51,7 @@ export function trail(host: Walker, plan: JourneyPlan, maps: MapSet): TrailPoint
     if (!where) return;
     const map = host.world.maps[point.map];
     if (!bike.has(point.map)) bike.set(point.map, Boolean(map && biking(map, { ...host.state, map: point.map, surfing: false })));
-    const avatar = nodes[index]?.water ? "s" : bike.get(point.map) ? "b" : undefined;
+    const avatar = nodes[index]?.water ? "s" : bike.get(point.map) ? (host.state.region && host.state.bike === "acro" ? "a" : "b") : undefined;
     points.push({ v: where.view, x: where.ox + point.x * 16 + 8, y: where.oy + point.y * 16 + 8, t: point.t, ...(avatar ? { a: avatar } : {}) });
   });
   return hideTrail(points, (point) => hidden(point.v));

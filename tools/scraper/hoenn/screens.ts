@@ -3,6 +3,7 @@ import { scrapeHoennContests } from "./contests.js";
 import { scrapeHoennDex } from "./dex.js";
 import { scrapeHoennEasyChat } from "./easyChat.js";
 import { scrapeHoennEnding } from "./ending.js";
+import { scrapeHoennFilms } from "./films.js";
 import { scrapeHoennFrontierScreens } from "./frontier-screens.js";
 import { scrapeHoennMail } from "./mail.js";
 import { scrapeHoennMatchCall } from "./matchCall.js";
@@ -41,6 +42,7 @@ export const HOENN_SCREENS: Record<string, () => Promise<void>> = {
   "match-call": scrapeHoennMatchCall,
   frontier: scrapeHoennFrontierScreens,
   scenes: scrapeHoennScenes,
+  films: scrapeHoennFilms,
 };
 
 export async function scrapeHoennScreens(area?: string): Promise<void> {

@@ -14,12 +14,16 @@ export interface SceneCam {
 interface ActorsReply {
   vista: string;
   versao: string;
+  /** A versão das imagens do mapa nesse momento da história. */
+  chao?: string;
   atores: Actor[];
   mapas: Record<string, { x: number; y: number; acima: string }>;
 }
 
 const FADE_MS = 450;
 const CHUNK = 256;
+/** Até onde (pixels do mapa) fora da tela o desenho das pessoas e o pedaço de cima dos mapas já vêm. */
+const NEAR = 320;
 /** Quem muda de lugar sem andar some e aparece neste tempo (cada metade). */
 const JUMP_MS = 220;
 
@@ -66,7 +70,8 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
   let buckets = new Map<number, number[]>();
   const actors = new Map<string, ActorState>();
   const sheets = new Map<string, HTMLImageElement>();
-  const aboves = new Map<string, { x: number; y: number; img: HTMLImageElement }>();
+  const aboves = new Map<string, { x: number; y: number; src: string; img: HTMLImageElement | null }>();
+  const grounds: ((ground: string) => void)[] = [];
   /** quando o balão "!!" de cada um apareceu (performance.now); -Infinity: já estava lá quando o mapa abriu */
   const pops = new Map<string, number>();
   let actorsKey = "";
@@ -157,7 +162,6 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
       // quem sumiu no fim de uma cena já mostrada não volta
       if (actor.sai && !scene) continue;
       seen.add(actor.id);
-      sheetOf(actor.g);
       const known = actors.get(actor.id);
       if (scene?.length) {
         // a cena: aparece (se não estava) no começo do caminho, anda por ele e, se sumiu no fim, some
@@ -211,8 +215,9 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
     for (const id of pops.keys()) if (!seen.has(id)) pops.delete(id);
     for (const [mapId, place] of Object.entries(reply.mapas)) {
       const known = aboves.get(mapId);
-      if (!known || known.img.getAttribute("src") !== place.acima) aboves.set(mapId, { x: place.x, y: place.y, img: image(place.acima) });
+      if (known?.src !== place.acima) aboves.set(mapId, { x: place.x, y: place.y, src: place.acima, img: null });
     }
+    if (reply.chao) for (const listener of grounds) listener(reply.chao);
     dirty = true;
   }
 
@@ -226,6 +231,20 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
   function gone(id: string): boolean {
     const state = actors.get(id);
     return Boolean(state && (state.leaving || (state.cutAt !== undefined && state.alpha < 0.5)));
+  }
+
+  const aboveOf = (id: string) => {
+    const place = aboves.get(id.slice(0, id.indexOf(":")));
+    if (place && !place.img) place.img = image(place.src);
+    return place;
+  };
+  /** Baixa só o desenho de quem está perto da tela (Kanto tem mais de 100 desenhos; a tela mostra uns poucos). */
+  function preload(area: ReturnType<typeof screenBox>) {
+    for (const [id, state] of actors) {
+      if (state.x < area.x0 - NEAR || state.x > area.x1 + NEAR || state.y < area.y0 - NEAR || state.y > area.y1 + NEAR) continue;
+      sheetOf(state.a.g);
+      aboveOf(id);
+    }
   }
 
   function busyFor(self: ActorState) {
@@ -289,6 +308,7 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
     const showAnim = Boolean(meta && cells && atlas?.complete && atlas.naturalWidth && !still && cam.zoom * dpr * 16 >= 4);
     const animKey = showAnim ? animPositions(meta!.anims, Date.now()).join(",") : "";
     for (const listener of listeners) listener(now);
+    if (dirty || camKey !== lastCam) preload(area);
     if (!dirty && !active && camKey === lastCam && animKey === lastAnim) return;
     dirty = false;
     lastCam = camKey;
@@ -375,8 +395,8 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
     // o pedaço de cima do mapa (telhado, copa, ponte) por cima de quem passa embaixo
     for (const { state, spot } of shown) {
       const a = state.a;
-      const place = aboves.get(a.id.slice(0, a.id.indexOf(":")));
-      if (!place || !place.img.complete || !place.img.naturalWidth) continue;
+      const place = aboveOf(a.id);
+      if (!place?.img?.complete || !place.img.naturalWidth) continue;
       const left = Math.max(Math.floor(spot.x + 8 - a.w / 2), place.x);
       const top = Math.max(Math.floor(spot.y + 16 - a.h), place.y);
       const right = Math.min(Math.ceil(spot.x + 8 + a.w / 2), place.x + place.img.naturalWidth);
@@ -426,6 +446,8 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
     invalidate: () => (dirty = true),
     /** Chamado a cada quadro (o mapa move os marcadores de quem anda). */
     onFrame: (listener: (now: number) => void) => listeners.push(listener),
+    /** As pessoas chegaram com a versão das imagens do mapa daquele momento (o mapa pequeno troca as imagens se mudou). */
+    onGround: (listener: (ground: string) => void) => grounds.push(listener),
     has: (id: string) => actors.has(id),
     destroy() {
       stopped = true;

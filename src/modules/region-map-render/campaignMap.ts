@@ -41,11 +41,6 @@ export function hoennMapScreen(state: CampaignState, gender: "male" | "female", 
   return { mode, cursor: view ?? here, ...(view ? {} : { mapsec }), ...(isOffHoennMap(maps[state.map]?.mapsec) ? {} : { player: here }), gender, flags: state.flags };
 }
 
-/** O mapa da parede dos Centros Pokémon de Hoenn (FieldShowRegionMap). */
-export async function wallMapImage(state: CampaignState, female: boolean, view?: { x: number; y: number }): Promise<ReturnType<typeof attachment>> {
-  return attachment(await renderHoennMap(hoennMapScreen(state, female ? "female" : "male", "wall", view)), "hoenn-map.png");
-}
-
 /** O mapa do Fly (CB2_OpenFlyMap, REGIONMAP_TYPE_FLY): o mapa onde o jogador está, com as asas nas cidades visitadas. */
 export async function flyMapImage(state: CampaignState, female: boolean): Promise<ReturnType<typeof attachment>> {
   if (state.region === "hoenn") return attachment(await renderHoennMap(hoennMapScreen(state, female ? "female" : "male", "fly")), "fly-map.png");

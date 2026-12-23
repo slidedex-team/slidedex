@@ -169,6 +169,9 @@ async function claim(container: Container, interaction: Parameters<typeof chatWi
   const here = session.host.world.maps[state.map];
   if (!wildCanFind(here && wildEncounters(here, state), Boolean(state.surfing)))
     return "Ele só encontra você onde aparecem Pokémon selvagens no jogo: no mato, numa caverna ou surfando. Vá para uma rota ou caverna no `" + prefix + "jogar` e clique de novo.";
+  // como nas trocas, um Pokémon de fora da Pokédex de Hoenn só entra lá com a National Dex
+  if (state.region && !hasFlag(state, "FLAG_SYS_NATIONAL_DEX") && !container.gameData.species(wild.dex)?.pokedex.hoenn)
+    return "Esse Pokémon não vive em Hoenn. Com a National Dex você pode enfrentar ele aqui também.";
   const party = (await container.pokemon.party(userId)).filter((owned) => !owned.data.isEgg);
   if (!party.length) return "Você ainda não tem Pokémon. Comece a aventura com `" + prefix + "jogar`.";
   if (!party.some((owned) => (owned.data.hp ?? 1) > 0)) return "A sua equipe está toda desmaiada. Passe num Centro Pokémon antes.";

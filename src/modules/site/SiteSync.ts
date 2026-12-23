@@ -1,5 +1,7 @@
 import type { Logger } from "../../core/logger.js";
 import type { CampaignRow } from "../../db/schema.js";
+import { inRegion, regionOf } from "../../db/saves.js";
+import type { RegionId } from "../../domain/games.js";
 import type { RankingStats } from "../../db/repositories/TrainerRepository.js";
 import type { AchievementStats, MissionKind } from "../missions/rules.js";
 import type { PokemonType } from "../../domain/types.js";
@@ -27,7 +29,11 @@ export interface SiteTravel {
 export type SiteScene = Pick<CampaignState["session"], "objects" | "hidden" | "shown" | "tiles" | "revealed" | "moves" | "facing" | "rematches">;
 
 /** Os campos do save que o site recebe. */
-export type SiteState = Pick<CampaignState, "map" | "player" | "flags" | "vars" | "objectPerm" | "visited" | "surfing" | "journey" | "options" | "look"> & { session?: SiteScene };
+export type SiteState = Pick<CampaignState, "map" | "player" | "flags" | "vars" | "objectPerm" | "visited" | "surfing" | "journey" | "options" | "look" | "region" | "bike" | "bikeOff"> & {
+  session?: SiteScene;
+  /** Hoenn: a Berry e a fase de cada árvore (os minutos ficam no bot). */
+  berryTrees?: Record<string, { berry: string; stage: number }>;
+};
 
 /** Só o que muda o mapa na cena (nada quando o mapa está como o jogo carrega). */
 export function siteScene(session: CampaignState["session"] | undefined): SiteScene | undefined {
@@ -114,7 +120,7 @@ export interface SiteMission {
 export type SiteFeedEvent = { at: number } & (
   | { tipo: "captura" | "recebeu" | "ovo"; userId: string; especie: number; nivel: number; shiny?: boolean; lugar?: string }
   | { tipo: "evolucao"; userId: string; de: number; para: number }
-  | { tipo: "insignia"; userId: string; insignia: number }
+  | { tipo: "insignia"; userId: string; insignia: number; regiao?: "hoenn" }
   | { tipo: "campeao"; userId: string; vezes: number; especies: number[] }
   | { tipo: "troca"; a: { userId: string; especie: number }; b: { userId: string; especie: number } }
   | { tipo: "treinador"; userId: string; treinador: string }
@@ -176,6 +182,8 @@ export interface SitePlayer {
   activity?: SiteActivity;
   travel?: SiteTravel;
   profile?: SiteProfile;
+  /** A região em que a pessoa joga agora, quando não é Kanto: o mapa dela no site é o de lá. */
+  active?: "hoenn";
 }
 
 export interface SiteSyncSource {
@@ -191,7 +199,7 @@ export interface SiteSyncSource {
 }
 
 export function sitePlayer(row: CampaignRow, female: boolean, profile: { name: string; guilds: string[] } = { name: "", guilds: [] }, travel?: SiteTravel, stats?: SiteProfile): SitePlayer {
-  const { map, player, flags, vars, objectPerm, visited, surfing, journey, options } = row.state;
+  const { map, player, flags, vars, objectPerm, visited, surfing, journey, options, region, bike, bikeOff, berryTrees } = row.state;
   // o visual da Leaf ou o do Red (só as cores); o código de antes, de texto, não vale mais
   const look = female ? parseLook(row.state.look) : parseRedLook(row.state.look);
   const activity = siteActivity(row.state);
@@ -202,7 +210,7 @@ export function sitePlayer(row: CampaignRow, female: boolean, profile: { name: s
     female,
     guilds: profile.guilds,
     updatedAt: row.updatedAt.getTime(),
-    state: { map, player, flags, vars, objectPerm, ...(visited ? { visited } : {}), ...(surfing ? { surfing } : {}), ...(journey ? { journey } : {}), ...(options?.dodgeTrainers ? { options: { dodgeTrainers: true } } : {}), ...(look ? { look } : {}), ...(scene ? { session: scene } : {}) },
+    state: { map, player, flags, vars, objectPerm, ...(visited ? { visited } : {}), ...(surfing ? { surfing } : {}), ...(journey ? { journey } : {}), ...(options?.dodgeTrainers ? { options: { dodgeTrainers: true } } : {}), ...(look ? { look } : {}), ...(scene ? { session: scene } : {}), ...(region ? { region, ...(bike ? { bike } : {}), ...(bikeOff ? { bikeOff } : {}), ...(berryTrees ? { berryTrees: Object.fromEntries(Object.entries(berryTrees).map(([id, { berry, stage }]) => [id, { berry, stage }])) } : {}) } : {}) },
     ...(activity ? { activity } : {}),
     ...(travel ? { travel } : {}),
     ...(stats ? { profile: stats } : {}),
@@ -260,8 +268,7 @@ export class SiteSync {
     this.pending.clear();
     if (!ids.length) return;
     try {
-      const rows = (await Promise.all(ids.map((id) => this.options.source.campaign(id)))).filter((row): row is CampaignRow => Boolean(row));
-      await this.send(await this.players(rows));
+      await this.send(await this.saves(ids));
       if (this.retryMs) this.options.logger.info("O site voltou: progresso enviado de novo.");
       this.retryMs = 0;
     } catch (error) {
@@ -290,18 +297,39 @@ export class SiteSync {
 
   /** Ao ligar o bot: manda todo mundo (o site pode ter reiniciado sem os dados). */
   async pushAll(): Promise<number> {
-    const players = await this.players(await this.options.source.campaigns());
+    const { source } = this.options;
+    const kanto = await this.players(await inRegion("kanto", () => source.campaigns()), "kanto");
+    const hoenn = await this.players((await inRegion("hoenn", () => source.campaigns())).filter((row) => regionOf(row.userId) === "hoenn"), "hoenn");
+    const players = [...kanto, ...hoenn];
     for (let i = 0; i < players.length; i += 200) await this.send(players.slice(i, i + 200));
     return players.length;
   }
 
-  private players(rows: CampaignRow[]): Promise<SitePlayer[]> {
+  /** Os saves de uma região: tudo o que a fonte lê (mochila, equipe, Pokédex) é o daquele save. */
+  private players(rows: CampaignRow[], region: RegionId): Promise<SitePlayer[]> {
     const { source } = this.options;
     return Promise.all(
-      rows.map(async (row) =>
-        sitePlayer(row, await source.female(row.userId), await source.profile?.(row.userId).catch(() => undefined), await source.travel?.(row).catch(() => undefined), await source.stats?.(row).catch(() => undefined)),
-      ),
+      rows.map(async (row) => {
+        const active = regionOf(row.userId);
+        const player = await inRegion(region, async () =>
+          sitePlayer(row, await source.female(row.userId), await source.profile?.(row.userId).catch(() => undefined), await source.travel?.(row).catch(() => undefined), await source.stats?.(row).catch(() => undefined)),
+        );
+        return { ...player, ...(active === "hoenn" ? { active } : {}) };
+      }),
     );
+  }
+
+  /** O save de Kanto de cada um e, de quem joga em Hoenn agora, o de Hoenn também. */
+  private async saves(ids: string[]): Promise<SitePlayer[]> {
+    const { source } = this.options;
+    const lists = await Promise.all(
+      (["kanto", "hoenn"] as const).map(async (region) => {
+        const wanted = region === "kanto" ? ids : ids.filter((id) => regionOf(id) === region);
+        const rows = await Promise.all(wanted.map((id) => inRegion(region, () => source.campaign(id))));
+        return this.players(rows.filter((row): row is CampaignRow => Boolean(row)), region);
+      }),
+    );
+    return lists.flat();
   }
 
   /** Um acontecimento para o "Acontecendo" do site: vai junto com os que chegarem logo depois, num envio só. */

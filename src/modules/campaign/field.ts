@@ -4,12 +4,12 @@ import { currentMap, flashFlag, formatText, hasFlag, isCutTree, isDark, isSmashR
 import { battleStartCounters, type CampaignState, type FieldMove } from "./state.js";
 import { HOENN_FIELD_MOVE_BADGES, openTomb, tombHere } from "./emerald/moves.js";
 import { waterableTree } from "./emerald/berryTrees.js";
+import { inBattlePike, PIKE_WILD_ROOM, pikeEncounter } from "./emerald/pike.js";
 import { inBattlePyramid, PYRAMID_FLOOR, pyramidEncounter } from "./emerald/pyramid.js";
 import { openPyramidBag } from "./emerald/pyramidBag.js";
 import { openPokenav } from "./emerald/pokenav.js";
 import { countStat } from "./emerald/tv.js";
 import { safariSteps } from "./emerald/safari.js";
-import { inBattlePike, PIKE_WILD_ROOM, pikeEncounter } from "./emerald/pike.js";
 import { aimSecretPower, secretPowerScript } from "./emerald/secretBase.js";
 import { vsSeekerUsable } from "./vsSeeker.js";
 import { isOutdoors, mapLabel, type HealLocation, type World } from "./world.js";

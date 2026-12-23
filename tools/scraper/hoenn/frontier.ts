@@ -233,10 +233,13 @@ export async function scrapeHoennFrontier(): Promise<void> {
   const trainerPics = parseDesignatedArray(lookups, "gFacilityClassToPicIndex");
   const picFiles = parseTrainerPicFiles(frontPics, graphics);
   const towerGfx = new Map<string, string>();
-  for (const gender of ["Male", "Female"]) {
+  const towerClassesOf = (gender: "Male" | "Female") => {
     const gfx = splitTopLevel(arrayBody(tower, "gTower" + gender + "TrainerGfxIds"));
-    splitTopLevel(arrayBody(tower, "gTower" + gender + "FacilityClasses")).forEach((facilityClass, i) => towerGfx.set(facilityClass, gfx[i]!));
-  }
+    const facilityClasses = splitTopLevel(arrayBody(tower, "gTower" + gender + "FacilityClasses"));
+    facilityClasses.forEach((facilityClass, i) => towerGfx.set(facilityClass, gfx[i]!));
+    return facilityClasses;
+  };
+  const towerClasses = { male: towerClassesOf("Male"), female: towerClassesOf("Female") };
   const classes = Object.fromEntries(
     [...trainerClasses].map(([facilityClass, trainerClass]) => [facilityClass, { trainerClass, pic: picFiles.get(trainerPics.get(facilityClass) ?? "") ?? null, gfx: towerGfx.get(facilityClass) ?? null }]),
   );
@@ -317,6 +320,7 @@ export async function scrapeHoennFrontier(): Promise<void> {
     monSets,
     trainers,
     classes,
+    towerClasses,
     trainerRanges: ranges("sFrontierTrainerIdRanges"),
     trainerRangesHard: ranges("sFrontierTrainerIdRangesHard"),
     tents,

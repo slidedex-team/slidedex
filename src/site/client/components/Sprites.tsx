@@ -16,8 +16,8 @@ export function ItemIcon({ slug, size = 24, alt = "", className = "" }: { slug: 
 }
 
 /** A cabeça do boneco do mapa num círculo (com o visual escolhido no site). */
-export function Avatar({ player, size = 36, className = "" }: { player: { menina: boolean; visual?: string; online?: boolean }; size?: number; className?: string }) {
-  return <span className={"av" + (player.online ? " on" : "") + (className ? " " + className : "")} aria-hidden="true" style={{ backgroundImage: "url(" + spriteOf(player.menina, "down", player.visual) + ")", ["--s" as string]: size + "px" }} />;
+export function Avatar({ player, size = 36, className = "" }: { player: { menina: boolean; visual?: string; regiao?: string; online?: boolean }; size?: number; className?: string }) {
+  return <span className={"av" + (player.online ? " on" : "") + (className ? " " + className : "")} aria-hidden="true" style={{ backgroundImage: "url(" + spriteOf(player.menina, "down", player.visual, player.regiao) + ")", ["--s" as string]: size + "px" }} />;
 }
 
 /** A foto de frente do cartão de treinador. */

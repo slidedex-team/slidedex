@@ -53,7 +53,7 @@ import { warmBattleAnimations } from "./modules/battle-anim/pool.js";
 import { SiteSync, type SiteFeedEvent, type SiteSighting, type SiteTournament } from "./modules/site/SiteSync.js";
 import { channelGuilds } from "./modules/site/channelGuild.js";
 import { siteFeedEvent, siteProfile } from "./modules/site/profile.js";
-import { inRegion, SaveRepository } from "./db/saves.js";
+import { SaveRepository } from "./db/saves.js";
 import { SiteRequests } from "./modules/site/SiteRequests.js";
 import { abilitiesOf, REPELS, setJourneyRouteSource } from "./modules/campaign/service.js";
 import { conditionOf } from "./modules/campaign/condition.js";
@@ -187,7 +187,7 @@ async function main() {
       logger,
       source: {
         campaign: (id) => campaigns.get(id),
-        campaigns: () => inRegion("kanto", () => campaigns.all()),
+        campaigns: () => campaigns.all(),
         female: async (id) => (await trainers.find(id))?.gender === "female",
         profile,
         // a viagem pelo site: os golpes de campo e os Repels da mochila (o caminho depende disso)

@@ -1,3 +1,4 @@
+import { boot } from "./boot.js";
 import type { FeedEntry, Player, SelfUpdate } from "./types.js";
 
 /**
@@ -66,6 +67,11 @@ function receive(message: any): void {
     emit("self", message.eu);
   } else if (message.type === "result") emit("result", message.resultado);
   else if (message.type === "event") {
+    // trocou de save no Discord com o site aberto: a página volta no mapa da outra região
+    if (message.kind === "regiao") {
+      if (message.data !== (boot.config.regiao ?? "kanto")) location.reload();
+      return;
+    }
     if (message.kind === "feed") emit("feed", message.data);
     emit("event", { kind: message.kind, data: message.data });
   } else if (message.type === "reply") {

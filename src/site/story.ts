@@ -1,6 +1,6 @@
-import { resetMapData, runMapLoadScripts } from "../modules/campaign/engine.js";
-import type { ScriptHost } from "../modules/campaign/script.js";
-import type { CampaignState } from "../modules/campaign/state.js";
+import { mapEntry, resetMapData, runMapLoadScripts } from "../modules/campaign/engine.js";
+import { mapScript, runSilently, type ScriptHost } from "../modules/campaign/script.js";
+import { newGame, newHoennGame, type CampaignState } from "../modules/campaign/state.js";
 import type { World } from "../modules/campaign/world.js";
 
 /** Um host só para os scripts de entrada: sem mochila, equipe nem dinheiro (o que pedir isso fica como no começo do jogo). */
@@ -28,6 +28,17 @@ function quietHost(world: World, state: CampaignState): ScriptHost {
   };
 }
 
+/** O save de quem acabou de começar. No Emerald as flags do começo são postas pelo próprio jogo (EventScript_ResetAllMapFlags). */
+export async function beginning(world: World): Promise<CampaignState> {
+  if (world.region !== "hoenn") return newGame();
+  const state = newHoennGame();
+  await runSilently(quietHost(world, state), "EventScript_ResetAllMapFlags", mapEntry);
+  return state;
+}
+
+/** Os scripts que runMapLoadScripts roda ao entrar: sem nenhum deles, o mapa fica como o resetMapData deixou. */
+const ENTRY_SCRIPTS = ["MAP_SCRIPT_ON_TRANSITION", "MAP_SCRIPT_ON_LOAD", "MAP_SCRIPT_ON_RESUME", "MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE"];
+
 /**
  * Um mapa no momento da história de alguém, como o bot mostraria agora. No mapa em que o jogador está, o próprio save
  * com a cena (o que a tela do bot desenha). Nos outros, como o bot deixaria ao entrar nele agora: o que zera na
@@ -42,7 +53,7 @@ export async function storyState(world: World, state: CampaignState, mapId: stri
   copy.map = mapId;
   const map = world.maps[mapId];
   resetMapData(copy, mapId, map);
-  if (!map) return copy;
+  if (!map || !ENTRY_SCRIPTS.some((type) => mapScript(world, map, type))) return copy;
   const entered = structuredClone(copy);
   try {
     await runMapLoadScripts(quietHost(world, entered), map);

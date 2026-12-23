@@ -1,0 +1,56 @@
+import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
+import { test } from "node:test";
+import type { Container } from "../../core/container.js";
+import { gfxLabel, signOf, speakerOf } from "./engine.js";
+import { hoennNpcEmojis, hoennTag, hoennTrainerEmojiName } from "./hoennPeople.js";
+import { renderDialogue } from "./service.js";
+import { loadWorld } from "./world.js";
+import { paths } from "../../shared/paths.js";
+import { npcTrainerEmojis } from "../battle/npcBattle.js";
+
+const world = loadWorld("hoenn");
+
+test("Hoenn: todo mundo e toda coisa do mapa tem nome, e não o de Kanto", () => {
+  const unnamed = new Set<string>();
+  for (const map of Object.values(world.maps)) for (const { gfx } of map.objects) if (!/_VAR_/.test(gfx) && gfxLabel(gfx, "hoenn")[0] === "Pessoa") unnamed.add(gfx);
+  // e o que entra por variável (as Secret Bases, o Battle Frontier); o próprio jogador, o clima e o mato não falam
+  for (const gfx of Object.keys(world.graphics)) if (!/(BRENDAN|MAY|_RED$|_LEAF$|QUINTY|LITTLE_BOY_3|WEATHER|FOG|GRASS$|HOT_SPRINGS_WATER)/.test(gfx) && gfxLabel(gfx, "hoenn")[0] === "Pessoa") unnamed.add(gfx);
+  assert.deepEqual([...unnamed], []);
+  assert.deepEqual(gfxLabel("OBJ_EVENT_GFX_NORMAN", "hoenn"), ["Norman", "npc:hoenn_norman:🧑"]);
+  assert.deepEqual([gfxLabel("OBJ_EVENT_GFX_WOMAN_2", "hoenn")[0], gfxLabel("OBJ_EVENT_GFX_WOMAN_2")[0]], ["Moça", "Professora"]);
+  assert.equal(speakerOf("OBJ_EVENT_GFX_BREAKABLE_ROCK", "May", "hoenn"), undefined);
+});
+
+test("Hoenn: toda placa e todo objeto do cenário com script tem nome", () => {
+  const unnamed = new Set<string>();
+  for (const map of Object.values(world.maps)) for (const { script } of map.bgs) if (script && script !== "0x0" && signOf(script, "hoenn").name === "Examinar") unnamed.add(script);
+  assert.deepEqual([...unnamed], []);
+  assert.equal(signOf("SlateportCity_OceanicMuseum_1F_EventScript_OceanSoilDisplay", "hoenn").name, "Exposição do museu");
+});
+
+test("Hoenn: o emoji de cada pessoa sai do desenho dela no Emerald e cabe no nome de emoji do Discord", () => {
+  for (const { name, gfx } of hoennNpcEmojis()) {
+    assert.ok(name.length <= 32, name);
+    assert.ok(world.graphics[gfx], gfx);
+  }
+});
+
+test("Hoenn: a fala que começa com o nome mostra a pessoa certa, e o rival não é o Blue", () => {
+  const scene = { map: "MAP_ROUTE103", player: { x: 0, y: 0, facing: "down" as const }, objects: [] };
+  const render = (text: string, region?: string) => renderDialogue({} as Container, [{ ...scene, text }], { player: "Brendan", rival: "May", region });
+  assert.equal(render("May: Vamos ver quem é melhor!", "hoenn"), "🧑 **May**\n> Vamos ver quem é melhor!");
+  assert.equal(render("Pai: Hã?", "hoenn"), "🧑 **Papai**\n> Hã?");
+  assert.equal(hoennTag("May")?.emoji, "npc:hoenn_rival_may_normal:🧑");
+  assert.equal(hoennTag("Oak"), undefined);
+  assert.equal(hoennTag("constructor"), undefined);
+});
+
+test("Hoenn: cada treinador do registro da batalha usa o desenho dele do Emerald", () => {
+  const people = new Set(hoennNpcEmojis().map(({ name }) => name));
+  // os da campanha de outros jogos, que não aparecem em Hoenn
+  const without = readdirSync(paths.resolve("assets/battle/emerald/trainers/front")).map((file) => file.replace(/\.png$/, "")).filter((pic) => !people.has(hoennTrainerEmojiName(pic) ?? ""));
+  assert.deepEqual(without.sort(), ["brendan-rs", "leaf", "may-rs", "red"]);
+  assert.deepEqual(npcTrainerEmojis({ name: "Líder Roxanne", pic: "leader-roxanne", versionGroup: "emerald" }), { "Líder Roxanne": "npc_hoenn_roxanne" });
+  assert.deepEqual(npcTrainerEmojis({ name: "Líder Brock", pic: "leader-brock" }), { "Líder Brock": "npc_brock" });
+});

@@ -1,5 +1,6 @@
 import type { TileOverrides } from './world.js';
 import type { TrainerTowerState } from './trainerTower.js';
+import type { PlayersApprentice, SavedApprentice } from "./emerald/apprentice.js";
 import type { FrontierBattle, FrontierState } from './emerald/frontier.js';
 import type { HillBattle, TrainerHillState } from './emerald/trainerHill.js';
 import type { SlotMachine } from './slots.js';
@@ -224,8 +225,8 @@ export type ScriptPause =
   | { kind: "walda" }
   /** ShowTrainerHillRecords */
   | { kind: "hill-records" }
-  /** FavorLadyOpenBagMenu e QuizLadyOpenBagMenu: a mochila aberta para dar um item ou escolher o prêmio do quiz (VAR_ITEM_ID). */
-  | { kind: "give-item"; to: "favor" | "quiz"; item?: string; pocket?: string }
+  /** FavorLadyOpenBagMenu, QuizLadyOpenBagMenu e ApprenticeOpenBagMenu: a mochila aberta para dar um item, escolher o prêmio do quiz ou mostrar um ao aprendiz (VAR_ITEM_ID). */
+  | { kind: "give-item"; to: "favor" | "quiz" | "apprentice"; item?: string; pocket?: string }
   /** TraderShowDecorationMenu: a decoração que o jogador dá para o Trader (a posição entre todas as dele). */
   | { kind: "offer-decor"; index: number }
   /**
@@ -283,6 +284,8 @@ export type ScriptPause =
   | { kind: "contest-results" }
   /** showcontestpainting: o quadro de um vencedor, até fechar. */
   | { kind: "painting"; winner: ContestWinner; place: "hall" | "museum" | "artist" }
+  /** FieldShowRegionMap: o mapa da parede dos Centros Pokémon de Hoenn; at, o lugar apontado. */
+  | { kind: "wall-map"; at?: { x: number; y: number } }
   /** TeachMoveRelearnerMove: a lista dos golpes de nível que ele já passou; com 4 golpes, qual esquecer (move escolhido). */
   | {
       kind: "relearn";
@@ -308,6 +311,10 @@ export type ScriptPause =
    * acabou (ou deu Replay, com os rolos girando de novo); help: a tela do SELECT.
    */
   | { kind: "mauville-slots"; slots: SlotsState; bet: number; round?: SlotsRound; moment?: SlotsMoment; last?: { round: SlotsRound; result: SlotsResult }; help?: boolean }
+  /** Uma cena do Emerald que só passa (emerald/films.ts), e "Continuar" segue o script. orb: o gSpecialVar_Result do DoOrbEffect; steps: os passos do navio enquanto se olha pela escotilha. */
+  | { kind: "film"; film: "groudon-kyogre" | "rayquaza" | "ceiling" | "tower" }
+  | { kind: "film"; film: "orb"; orb: number }
+  | { kind: "film"; film: "porthole"; steps: number }
   /** PlayRoulette: a mesa de Mauville aberta. hits: as casas que já saíram; last: a bola que acabou de rolar. */
   | { kind: "roulette"; board: RouletteBoard; hits: number[]; last?: { board: RouletteBoard; result: RouletteResult } }
   /** Batalha que o jogador só assiste (StartOldManTutorialBattle e StartWallyTutorialBattle): o GIF e "Continuar" segue o script. */
@@ -547,6 +554,8 @@ export interface CampaignState {
     dodgeTrainers?: boolean;
     /** Onde chegam os avisos do jogo (paradas da viagem, lembretes, o cabo ligado): no tópico (padrão), por DM ou nenhum. */
     notify?: "thread" | "dm" | "off";
+    /** gSaveBlock2Ptr->optionsWindowFrameType, de 1 a 20: a moldura das janelas em Hoenn. */
+    windowFrame?: number;
   };
   /**
    * O visual escolhido no site (look/catalog.ts): o da Leaf (peças e cores) ou o do Red (só as cores). Saves antigos
@@ -592,6 +601,9 @@ export interface CampaignState {
   frontier?: FrontierState;
   /** gSaveBlock1Ptr->trainerHill e trainerHillTimes (emerald/trainerHill.ts). */
   trainerHill?: TrainerHillState;
+  /** playerApprentice e apprentices: o aprendiz de agora e os já formados (emerald/apprentice.ts). */
+  apprentice?: PlayersApprentice;
+  apprentices?: (SavedApprentice | null)[];
   /** Resultado da última batalha, gravado pelo fim da batalha. */
   /** gRngValue: o LCG do jogador e o último quadro em que ele foi sincronizado (gameRng.ts). */
   rng?: { value: number; frame: number };

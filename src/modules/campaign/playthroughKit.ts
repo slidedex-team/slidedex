@@ -68,7 +68,7 @@ export function hoennPlayer(world: World): Player {
   self.state = newHoennGame();
   self.playerName = "Brendan";
   self.rivalName = "May";
-  self.speakerOf = (gfx) => speakerOf(gfx, "May");
+  self.speakerOf = (gfx) => speakerOf(gfx, "May", "hoenn");
   self.speciesDex = (constant) => speciesDexes().get(constant);
   self.localTime = () => ({ days: 0, hours: 12, minutes: 0 });
   return self;

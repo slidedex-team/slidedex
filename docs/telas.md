@@ -85,6 +85,12 @@ No mesmo menu do `.jogar` fica a janela OPTION do jogo:
 - **Estilo de batalha:** **TROCAR (Shift)** ou **FIXO (Set)** (veja [Batalhas](batalha.md#estilo-de-batalha)).
 - **Cena de batalha:** **LIGADA** ou **DESLIGADA**. Desligada, as batalhas da campanha mandam cada turno como imagem parada, sem os GIFs dos golpes.
 
+Em Hoenn a imagem é a tela OPTION do Emerald, com o cursor na linha que acabou de mudar, e há mais uma opção:
+
+- **Moldura:** as 20 do jogo, num select. A escolhida vale nas janelas do mapa, da loja e do PC, e fica no save (`options.windowFrame`).
+
+A janela do menu START não aparece: o select **📋 Menu** do mapa já é o START, e ela seria um clique a mais.
+
 E as opções do bot:
 
 - **🧴 Repel automático:** quando o efeito acaba (andando pelos botões ou viajando), usa sozinho outro Repel igual ao último enquanto houver na mochila.

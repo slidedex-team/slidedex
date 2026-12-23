@@ -48,6 +48,7 @@ Os comandos de barra (`/`) estão desligados por enquanto: o bot tira do Discord
 | `.equipe lider <posição>` (`líder`, `lead`, `primeiro`) | Põe esse Pokémon em primeiro; os que estavam na frente descem uma posição. Ex.: `.equipe lider 3`. |
 | `.equipe posicao <posição> <posição>` (`posição`, `pos`) | Troca os dois de lugar, como o TROCAR da tela de equipe do jogo. Ex.: `.equipe posicao 1 2`. |
 | `.equipe item <posição>` | Abre o Item desse Pokémon: dar um item da mochila para ele segurar ou tirar o que ele segura. Ex.: `.equipe item 1`. |
+| `.exportar [posição\|nome\|equipe]` (`pk3`, `export`) | Manda o Pokémon num arquivo **.pk3**, para abrir no PKHeX e pôr num save de FireRed, LeafGreen, Ruby, Sapphire ou Emerald (o PKHeX também converte para os jogos mais novos). O Pokémon continua com você. Sem nada, um select pergunta qual; `.exportar equipe` manda todos. Quem está no PC sai pelo botão **Exportar** do Resumo dele. Veja [Exportar](exportar.md). |
 
 Mudar a ordem da equipe vale como no jogo, com você livre no mapa: não dá durante uma batalha, no Cable Club, no meio de uma conversa ou tela do `.jogar` (loja, PC, escolher um Pokémon) nem com uma viagem andando. A ordem nova já vale no `.jogar` e aparece no perfil do site.
 
