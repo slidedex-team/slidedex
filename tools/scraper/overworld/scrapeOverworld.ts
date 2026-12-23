@@ -8,6 +8,7 @@ import { AssetWriter } from "../battle/assetWriter.js";
 import { compileCampaignScripts, writeCampaignScripts } from "./scripts.js";
 import { decodeIndexedPng, parseJascPalette, sliceTiles, type IndexedImage, type Palette, type RgbaImage } from "../battle/gba.js";
 import type { RegionId } from "../../../src/domain/games.js";
+import { tmHmAliases } from "../trainers/parseTrainers.js";
 import { behaviorEncounters, EMERALD_CODE_METATILES, EMERALD_TILESET_ANIMS, enumValues, type TilesetAnim } from "./emerald.js";
 
 /**
@@ -247,6 +248,12 @@ function emeraldWeather(json: { weather: string; coord_events?: { type: string; 
 /** WEATHER_FOG_HORIZONTAL é a névoa que o desenho já conhece; os outros climas levam o nome do Emerald em minúsculas. */
 const weatherName = (constant: string) => (constant === "FOG_HORIZONTAL" ? "fog" : constant.toLowerCase().replace(/_/g, "-"));
 
+/** Os TMs e HMs do Emerald pelo número (ITEM_TM_PROTECT é o ITEM_TM17), que é o nome deles nos itens do bot. */
+async function numberedMachines(source: DecompSource): Promise<(json: string) => string> {
+  const aliases = tmHmAliases(await source.read("include/constants/tms_hms.h"));
+  return (json) => json.replace(/"(ITEM_[TH]M_\w+)"/g, (whole, name: string) => (aliases.has(name) ? '"' + aliases.get(name) + '"' : whole));
+}
+
 export async function scrapeOverworld(region: RegionId = "kanto"): Promise<OverworldManifest> {
   const hoenn = region === "hoenn";
   const repo = hoenn ? "pokeemerald" : "pokefirered";
@@ -254,6 +261,7 @@ export async function scrapeOverworld(region: RegionId = "kanto"): Promise<Overw
   const generated = hoenn ? path.join(paths.generatedData, "hoenn") : paths.generatedData;
   const source = await DecompSource.open(repo, path.join(paths.cache, "decomp"), DECOMP_COMMITS[repo]);
   const writer = new AssetWriter(path.join(paths.assets, ...(hoenn ? ["hoenn"] : []), "overworld"));
+  const itemNames = hoenn ? await numberedMachines(source) : (json: string) => json;
   const behaviorSource = await source.read("include/constants/metatile_behaviors.h");
   const behaviors: Record<string, number> = hoenn ? enumValues(behaviorSource) : {};
   for (const match of behaviorSource.matchAll(/#define (MB_\w+) (0x[0-9a-fA-F]+|\d+)/g)) behaviors[match[1]!] = Number(match[2]);
@@ -673,7 +681,7 @@ export async function scrapeOverworld(region: RegionId = "kanto"): Promise<Overw
       }
     }
   }
-  await writeCampaignScripts({ scripts: compiled.scripts, texts: compiled.texts, next: compiled.next, constants }, generated);
+  await writeCampaignScripts({ scripts: compiled.scripts, texts: compiled.texts, next: compiled.next, constants }, generated, itemNames);
   console.log("Constantes: " + Object.keys(constants).length);
   console.log("Scripts: " + Object.keys(compiled.scripts).length + " rótulos, " + Object.keys(compiled.texts).length + " textos; sem definição: " + compiled.missing.filter((name) => !name.startsWith("METATILE_")).join(", "));
 
@@ -903,7 +911,7 @@ export async function scrapeOverworld(region: RegionId = "kanto"): Promise<Overw
     variants,
   };
   const manifest: OverworldManifest = { generatedAt: new Date().toISOString(), maps, scenery, graphics: graphicsManifest, behaviors, healLocations, tileAnims };
-  await writeFileAtomic(path.join(generated, "overworld.json"), JSON.stringify(manifest));
+  await writeFileAtomic(path.join(generated, "overworld.json"), itemNames(JSON.stringify(manifest)));
   console.log("Overworld: " + Object.keys(maps).length + " mapas, " + Object.keys(graphicsManifest).length + " gráficos -> " + path.relative(paths.root, path.join(generated, "overworld.json")));
   return manifest;
 }

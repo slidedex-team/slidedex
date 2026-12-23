@@ -50,7 +50,7 @@ import { questLogEnterMap } from "./questLog.js";
 import { renewableItemStep, tryRegenerateRenewableHiddenItems } from "./renewableItems.js";
 import { CARD_COLORS, isLinkRoom, seatFacing, seatLabel, seatOfScript } from "./cableClub.js";
 import { battleWeather, bridgeTerrain, doorExit, HOENN_WARP_TILES, hoennBackground, hoennTerrain, isSlippery, PUSHES, sideBlocked } from "./hoennTiles.js";
-import { diveTarget, emeraldDestinations, emeraldGlide, emeraldStepOnce, emeraldStepScript, emeraldTile, frameScript, RUN_NOW, stepByStep, turnGate } from "./emerald/walk.js";
+import { diveTarget, emeraldDestinations, emeraldGlide, emeraldStepOnce, emeraldStepScript, emeraldTile, frameScript, RUN_NOW, stepByStep, switchAt, turnGate } from "./emerald/walk.js";
 import { BERRY_TREE_GFX, berryTreeLabel, seeTrees } from "./emerald/berryTrees.js";
 import { hoennWhiteOut } from "./emerald/moves.js";
 import { loadSecretBases } from "./emerald/secretBase.js";
@@ -386,6 +386,8 @@ export function move(host: Walker, map: WorldMap, from: Node, facing: Facing): {
 
 const SPINS: Record<string, Facing> = { MB_SPIN_RIGHT: "right", MB_SPIN_LEFT: "left", MB_SPIN_UP: "up", MB_SPIN_DOWN: "down" };
 
+const SINGLE_WARPS = new Set(["MB_FALL_WARP", "MB_MT_PYRE_HOLE", "MB_LAVARIDGE_GYM_1F_WARP", "MB_LAVARIDGE_GYM_B1F_WARP", "MB_MOSSDEEP_GYM_WARP", "MB_AQUA_HIDEOUT_WARP"]);
+
 const behaviorNames = new WeakMap<World["behaviors"], Map<number, string>>();
 
 /** MB_* do valor do bloco (a tabela invertida fica guardada: o caminho pergunta isso a cada passo). */
@@ -640,7 +642,7 @@ export function search(host: Walker): Search {
     queue.sort((a, b) => dist.get(keys.get(a)!)! - dist.get(keys.get(b)!)!);
     const current = queue.shift()!;
     const base = dist.get(keys.get(current)!)!;
-    if (current !== start && isWarp(map, current.x, current.y, host)) continue;
+    if (current !== start && (isWarp(map, current.x, current.y, host) || switchAt(host, map, current.x, current.y))) continue;
     for (const facing of FACINGS) {
       const next = move(host, map, current, facing);
       if (!next) continue;
@@ -1019,7 +1021,9 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
   map.warps.forEach((warp) => {
     if (warp.landing || !warpActive(host, map, warp.x, warp.y)) return;
     // passagens lado a lado para o mesmo mapa (a prancha do S.S. Anne) viram um destino só
-    const near = [...warpGroups.entries()].find(([other, goals]) => other.split("#")[0] === warp.dest && goals.some((goal) => Math.abs(goal.x - warp.x) + Math.abs(goal.y - warp.y) <= 2));
+    // cada buraco, jato e teleporte de Hoenn é um caminho diferente, mesmo a dois passos um do outro
+    const alone = state.region && SINGLE_WARPS.has(behaviorName(world, cellAt(map, warp.x, warp.y) ?? 0) ?? "");
+    const near = alone ? undefined : [...warpGroups.entries()].find(([other, goals]) => other.split("#")[0] === warp.dest && goals.some((goal) => Math.abs(goal.x - warp.x) + Math.abs(goal.y - warp.y) <= 2));
     const key = near?.[0] ?? warp.dest + "#" + warp.destWarp;
     const goals = warpGroups.get(key) ?? [];
     goals.push({ x: warp.x, y: warp.y, facing: state.player.facing, arrival: { kind: "warp", map: warp.dest, warp: warp.destWarp } });

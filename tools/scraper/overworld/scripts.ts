@@ -207,6 +207,6 @@ export async function compileCampaignScripts(source: DecompSource, mapNames: str
   return { ...used, missing: [...missing].sort() };
 }
 
-export async function writeCampaignScripts(compiled: CampaignScripts, directory: string): Promise<void> {
-  await writeFileAtomic(path.join(directory, "campaign-scripts.json"), JSON.stringify(compiled));
+export async function writeCampaignScripts(compiled: CampaignScripts, directory: string, itemNames = (json: string) => json): Promise<void> {
+  await writeFileAtomic(path.join(directory, "campaign-scripts.json"), itemNames(JSON.stringify(compiled)));
 }
