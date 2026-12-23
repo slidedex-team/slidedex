@@ -51,6 +51,7 @@ import { CARD_COLORS, isLinkRoom, seatFacing, seatLabel, seatOfScript } from "./
 import { doorExit, HOENN_WARP_TILES, hoennTerrain, isSlippery, PUSHES, sideBlocked } from "./hoennTiles.js";
 import { diveTarget, emeraldDestinations, emeraldGlide, emeraldStepOnce, emeraldStepScript, emeraldTile, frameScript, RUN_NOW, stepByStep, turnGate } from "./emerald/walk.js";
 import { hoennWhiteOut } from "./emerald/moves.js";
+import { loadSecretBases } from "./emerald/secretBase.js";
 import { stepWeather } from "./weather.js";
 import { caveLadder, cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, isOutdoors, isSurfable, liveCell, mapLabel, type EncounterTable, type World, type WorldMap } from "./world.js";
 import type { FieldAbilities, Rod } from "./state.js";
@@ -131,7 +132,7 @@ export const mapEntry: MapEntry = {
     }
     state.map = mapId;
     restartWildEncounterImmunitySteps(state);
-    if (map.type !== "MAP_TYPE_INDOOR" && !(state.visited ??= []).includes(mapId)) state.visited.push(mapId);
+    if (map.type !== "MAP_TYPE_INDOOR" && map.type !== "MAP_TYPE_SECRET_BASE" && !(state.visited ??= []).includes(mapId)) state.visited.push(mapId);
     roamerOnMapChange(state, connection === true, host.rng ?? cryptoRng);
     resetMapData(state, mapId, map);
     tryRegenerateRenewableHiddenItems(state, mapId, host.rng ?? cryptoRng);
@@ -180,6 +181,7 @@ export async function runMapLoadScripts(host: ScriptHost, map: WorldMap): Promis
   const { world } = host;
   const transition = mapScript(world, map, "MAP_SCRIPT_ON_TRANSITION");
   if (transition) await runSilently(host, transition, mapEntry);
+  if (host.state.region) loadSecretBases(host, map);
   const load = mapScript(world, map, "MAP_SCRIPT_ON_LOAD");
   if (load) await runSilently(host, load, mapEntry);
   // UnionRoom_OnResume: esconde as 8 vagas de jogador do GBA (os jogadores do bot são desenhados à parte)
@@ -987,6 +989,10 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
       }
       if (map.id === "MAP_UNION_ROOM") {
         result.push({ key: "w:" + key, label: "Sair da Union Room", emoji: "🚪", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(floor && world.maps[floor] ? {} : { soon: true }) });
+        continue;
+      }
+      if (map.type === "MAP_TYPE_SECRET_BASE") {
+        result.push({ key: "w:" + key, label: "Sair da Secret Base", emoji: "🚪", goals, targets: goals.map(({ x, y }) => ({ x, y })) });
         continue;
       }
       result.push({ key: "w:" + key, label: floor ? "Sair do elevador para " + mapLabel(floor) : "Sair do elevador", emoji: "🛗", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(floor && world.maps[floor] ? {} : { soon: true }) });

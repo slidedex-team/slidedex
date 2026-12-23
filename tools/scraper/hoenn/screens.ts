@@ -3,6 +3,7 @@ import { scrapeHoennMail } from "./mail.js";
 import { scrapeHoennPc } from "./pc.js";
 import { scrapeHoennPokenav } from "./pokenav.js";
 import { scrapeHoennRegion } from "./region.js";
+import { scrapeHoennSecretBase } from "./secretBase.js";
 import { scrapeHoennShop } from "./shop.js";
 import { scrapeHoennUi } from "./ui.js";
 
@@ -15,6 +16,7 @@ export const HOENN_SCREENS: Record<string, () => Promise<void>> = {
   dex: scrapeHoennDex,
   region: scrapeHoennRegion,
   pokenav: scrapeHoennPokenav,
+  "secret-base": scrapeHoennSecretBase,
 };
 
 export async function scrapeHoennScreens(area?: string): Promise<void> {

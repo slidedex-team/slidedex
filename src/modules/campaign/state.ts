@@ -183,6 +183,30 @@ export interface ScriptRun {
   pause?: ScriptPause;
   /** Valor do último switch (os case seguintes comparam com ele). */
   switchValue?: number | string;
+  /** EnterSecretBase: o warp para a base fica para o waitstate. */
+  secretBase?: true;
+}
+
+/** struct SecretBase: a do jogador (a primeira) e as dos outros treinadores que ele conhece. */
+export interface SecretBase {
+  /** SECRET_BASE_<mapa>_<n>, ou vazio. */
+  id: string;
+  /** Os 16 bits de baixo do OT ID do dono. */
+  trainerId: number;
+  name: string;
+  female: boolean;
+  /** numTimesEntered e numSecretBasesReceived. */
+  entered: number;
+  received?: number;
+  /** decorations e decorationPositions: até 16 lugares, na ordem em que entraram; x, y é o canto de baixo à esquerda. */
+  decorations: (PlacedDecoration | null)[];
+}
+
+export interface PlacedDecoration {
+  /** DECOR_* */
+  id: string;
+  x: number;
+  y: number;
 }
 
 export interface Travel {
@@ -418,6 +442,9 @@ export interface CampaignState {
   /** setdivewarp e setholewarp: para onde o Dive e o buraco do chão levam neste mapa. */
   diveWarp?: { map: string; x: number; y: number };
   holeWarp?: { map: string; x: number; y: number };
+  /** Hoenn: gSaveBlock1Ptr->secretBases (a primeira é a do jogador) e os bonecos do quarto (playerRoomDecorations). */
+  secretBases?: SecretBase[];
+  roomDecorations?: (PlacedDecoration | null)[];
   /** Hoenn: a bicicleta do Rydel que está na mochila, e se o jogador desceu dela. */
   bike?: "mach" | "acro";
   bikeOff?: true;

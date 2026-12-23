@@ -17,6 +17,7 @@ const COMMAND_ALIASES: Record<string, string> = {
   warpwhitefade: "warp",
   warpmossdeepgym: "warp",
   setorcopyvar: "setvar",
+  applywaitmovement: "applymovement",
   messageinstant: "message",
   braillemsgbox: "braillemessage",
 };
