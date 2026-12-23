@@ -110,4 +110,5 @@ export async function pyramidScreens(area: HoennArea): Promise<void> {
   const bag = await area.png("graphics/bag/bag_pyramid.png");
   const palettes = await area.pal("graphics/bag/bag_pyramid.pal");
   for (const [level, name] of ["50", "open"].entries()) await area.write("pyramid-bag-" + name + ".png", renderSprite(bag, palettes[level]!));
+  await area.write("pyramid-swap-line.png", renderSprite(await area.png("graphics/interface/swap_line.png")));
 }

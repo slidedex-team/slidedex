@@ -1,10 +1,12 @@
 import { ButtonStyle } from "discord.js";
 import type { FrontierFacility } from "../../../domain/battle/state.js";
 import { row } from "../../ui/picker.js";
-import { resumeScript } from "../engine.js";
+import { resumeScript, returnToField } from "../engine.js";
 import { domeAct, domeView } from "./domeScreens.js";
 import { rentAct, rentView, swapAct, swapView } from "./factoryScreens.js";
 import { FACILITIES, frontierState, streakKey } from "./frontier.js";
+import { inBattlePyramid } from "./pyramid.js";
+import { pyramidBagAct, pyramidBagView } from "./pyramidBagScreens.js";
 import { press, type EmeraldScreen } from "./screen.js";
 
 const LEVELS = ["Nível 50", "Nível Livre"];
@@ -16,10 +18,11 @@ const TITLES: Partial<Record<FrontierFacility, string[]>> = {
   arena: ["Set KO Tourney"],
   factory: ["Battle Swap Simples", "Battle Swap Dupla"],
   pike: ["Battle Choice"],
+  pyramid: ["Battle Quest"],
 };
 
 /** gText_WinStreak, gText_KOsInARow... */
-const COUNTS: Partial<Record<FrontierFacility, string>> = { dome: "torneios vencidos seguidos", arena: "nocautes seguidos", pike: "salas concluídas" };
+const COUNTS: Partial<Record<FrontierFacility, string>> = { dome: "torneios vencidos seguidos", arena: "nocautes seguidos", pike: "salas concluídas", pyramid: "andares concluídos" };
 
 /** gText_TimesCleared e gText_Championships: quantos desafios já foram até o fim. */
 const TOTALS: Partial<Record<FrontierFacility, string>> = { dome: "títulos", pike: "desafios concluídos" };
@@ -45,12 +48,18 @@ export const frontierScreen: EmeraldScreen<"frontier"> = {
     if (pause.screen === "rent") return rentView(session, pause);
     if (pause.screen === "swap") return swapView(session, pause);
     if (pause.screen === "dome") return domeView(session, pause);
+    if (pause.screen === "bag") return pyramidBagView(session, pause);
     return { text: resultsText(session.playerName, frontierState(session.state), pause.facility, pause.mode), rows: [row(press(session, "Fechar", ["go"], ButtonStyle.Primary))] };
   },
   async act(session, pause, args, values) {
     if (pause.screen === "rent") return rentAct(session, pause, args, values);
     if (pause.screen === "swap") return swapAct(session, pause, args, values);
     if (pause.screen === "dome") return domeAct(session, pause, args, values);
+    if (pause.screen === "bag") return pyramidBagAct(session, pause, args, values);
+    if (pause.screen === "rest" && inBattlePyramid(session.state.map)) {
+      session.state.script = undefined;
+      return returnToField(session.host);
+    }
     await resumeScript(session.host);
   },
 };

@@ -82,6 +82,8 @@ export interface SceneFrame {
   weather?: string;
   /** Caverna escura sem Flash: só o pedacinho em volta do jogador aparece. */
   dark?: boolean;
+  /** pyramidLightRadius: o raio, em pixels, do que aparece num andar da Battle Pyramid. */
+  light?: number;
   /** showmoneybox / showcoinsbox: as caixas de dinheiro e de fichas na tela. */
   boxes?: Boxes;
   /** Hoenn: a primeira página da ligação, na janela do PokéNav por cima do mapa. */
@@ -245,6 +247,12 @@ export type ScriptPause =
    * ficha aberta e em que lado dela (sInfoCard->pos); still, a chave que só mostra a rodada; previous, a do computador do saguão.
    */
   | { kind: "frontier"; screen: "dome"; cursor: number; card?: "opponent" | "trainer" | "match"; pos?: number; still?: boolean; previous?: boolean }
+  /**
+   * A Battle Bag da Battle Pyramid. choose: o saguão cheio, em que só dá para jogar fora (ChooseItemsToTossFromPyramidBag);
+   * step, o que se faz com o item do cursor, ou a tela da equipe (mon, o Pokémon dela);
+   * held, a equipe que ainda segura itens no saguão (BattlePyramidChooseMonHeldItems).
+   */
+  | { kind: "frontier"; screen: "bag"; cursor: number; choose?: true; held?: true; step?: "use" | "give" | "toss" | "toss-held" | "move" | "slot" | "team"; mon?: number; amount?: number }
   /** StartContest: as cinco rodadas de apresentações. played: a rodada que acabou de passar na tela. */
   | { kind: "contest"; /** O golpe marcado. */ move?: number; played?: ContestStep[]; /** Como estava antes dela. */ before?: Contest }
   /** ShowContestResults: a tela com as duas avaliações e quem venceu. */
@@ -556,7 +564,7 @@ export interface CampaignState {
   /** Resultado da última batalha, gravado pelo fim da batalha. */
   /** gRngValue: o LCG do jogador e o último quadro em que ele foi sincronizado (gameRng.ts). */
   rng?: { value: number; frame: number };
-  battleResult?: { victory: boolean; blackout: boolean; /** Pokémon capturado na batalha (para o apelido). */ caught?: number; /** B_OUTCOME_*: 1 venceu, 2 perdeu, 4 fugiu, 5 o jogador acabou com Teleport ou Roar, 6 o selvagem fugiu, 7 capturou, 8 acabaram as Safari Balls, 10 o selvagem acabou com Teleport ou Roar. */ outcome?: number; /** Safari Balls que sobraram */ safariBalls?: number; /** Safari de Hoenn: os Pokéblocks que sobraram no estojo */ pokeblocks?: Pokeblock[]; /** HP e status do cão lendário no fim */ foe?: { hp: number; status: PokemonInstance["status"]; sleepTurns?: number | null }; /** Hoenn: gBattleResults, para a TV. */ report?: BattleReport; /** Battle Frontier: como a equipe do desafio ficou. */ team?: PokemonInstance[]; /** gBattleResults.lastUsedMovePlayer e lastUsedMoveOpponent, para o Battle Dome */ lastMoves?: { player?: string; foe?: string } };
+  battleResult?: { victory: boolean; blackout: boolean; /** Pokémon capturado na batalha (para o apelido). */ caught?: number; /** B_OUTCOME_*: 1 venceu, 2 perdeu, 4 fugiu, 5 o jogador acabou com Teleport ou Roar, 6 o selvagem fugiu, 7 capturou, 8 acabaram as Safari Balls, 10 o selvagem acabou com Teleport ou Roar. */ outcome?: number; /** Safari Balls que sobraram */ safariBalls?: number; /** Safari de Hoenn: os Pokéblocks que sobraram no estojo */ pokeblocks?: Pokeblock[]; /** HP e status do cão lendário no fim */ foe?: { hp: number; status: PokemonInstance["status"]; sleepTurns?: number | null }; /** Hoenn: gBattleResults, para a TV. */ report?: BattleReport; /** Battle Frontier: como a equipe do desafio ficou. */ team?: PokemonInstance[]; /** O que saiu da Battle Bag da Battle Pyramid. */ used?: Record<string, number>; /** gBattleResults.lastUsedMovePlayer e lastUsedMoveOpponent, para o Battle Dome */ lastMoves?: { player?: string; foe?: string }; /** Os últimos Pokémon em campo, para o repórter da Battle Tower */ lastSpecies?: { player?: number; foe?: number } };
   /** Último Pokémon recebido por givemon (para o apelido). */
   lastGiven?: number;
   /** Os recordes do Berry Crush, do Pokémon Jump e do Dodrio Berry Picking. */

@@ -4,7 +4,9 @@ import { currentMap, flashFlag, formatText, hasFlag, isCutTree, isDark, isSmashR
 import { battleStartCounters, type CampaignState, type FieldMove } from "./state.js";
 import { HOENN_FIELD_MOVE_BADGES, openTomb, tombHere } from "./emerald/moves.js";
 import { waterableTree } from "./emerald/berryTrees.js";
-import { PIKE_WILD_ROOM, pikeEncounter } from "./emerald/pike.js";
+import { inBattlePike, PIKE_WILD_ROOM, pikeEncounter } from "./emerald/pike.js";
+import { inBattlePyramid, PYRAMID_FLOOR, pyramidEncounter } from "./emerald/pyramid.js";
+import { openPyramidBag } from "./emerald/pyramidBag.js";
 import { safariSteps } from "./emerald/safari.js";
 import { openPokenav } from "./emerald/pokenav.js";
 import { aimSecretPower, secretPowerScript } from "./emerald/secretBase.js";
@@ -112,8 +114,16 @@ export function fieldActions(host: ScriptHost): FieldAction[] {
   // CursorCB_FieldMove: na Union Room nenhum golpe de campo funciona (InUnionRoom)
   const unionRoom = state.map === "MAP_UNION_ROOM";
   const moves = unionRoom ? {} : (abilities?.moves ?? {});
-  const items = new Set(abilities?.items ?? []);
+  // BuildBattlePikeStartMenu e BuildBattlePyramidStartMenu: a mochila ficou com a atendente, e não há PokéNav
+  const pyramid = inBattlePyramid(state.map);
+  const challenge = pyramid || inBattlePike(state.map);
+  const items = new Set(challenge ? [] : (abilities?.items ?? []));
   const result: FieldAction[] = [];
+  if (pyramid) {
+    result.push({ key: "f:battle-bag", label: "Battle Bag", description: "Os itens achados na Battle Pyramid", emoji: "🎒" });
+    result.push({ key: "f:pyramid-rest", label: "Descansar", description: "Salva o desafio para continuar daqui depois", emoji: "💾" });
+    result.push({ key: "f:pyramid-retire", label: "Desistir", description: "Abandona a missão na Battle Pyramid", emoji: "🏳️" });
+  }
   const move = (name: FieldMove, description: string) => result.push({ key: "f:" + name, label: MOVE_NAMES[name] + " (" + moves[name] + ")", description, emoji: "💿" });
   // menu START da Safari Zone: RETIRE (SafariZoneRetirePrompt), com a janela das Safari Balls e dos passos
   const safari = hasFlag(state, SAFARI_FLAG);
@@ -125,7 +135,7 @@ export function fieldActions(host: ScriptHost): FieldAction[] {
   const escape = map.allowEscaping && state.escapeWarp && world.maps[state.escapeWarp.map];
   if (escape && items.has("escape-rope")) result.push({ key: "f:escape-rope", label: "Usar o Escape Rope", description: "Volta para a entrada: " + mapLabel(state.escapeWarp!.map), emoji: "item:escape-rope" });
   // BuildSafariZoneStartMenu: na Safari Zone o menu não tem o PokéNav
-  if (state.region && !safari && hasFlag(state, "FLAG_SYS_POKENAV_GET")) result.push({ key: "f:pokenav", label: "PokéNav", description: "Mapa de Hoenn, condição, Match Call e fitas", emoji: "📟" });
+  if (state.region && !safari && !challenge && hasFlag(state, "FLAG_SYS_POKENAV_GET")) result.push({ key: "f:pokenav", label: "PokéNav", description: "Mapa de Hoenn, condição, Match Call e fitas", emoji: "📟" });
   const tomb = (name: FieldMove) => (moves[name] && state.region ? tombHere(state, name) : undefined);
   if (tomb("flash")) move("flash", "Ilumina a sala da tumba");
   else if (moves.flash && isDark(map, state)) move("flash", "Ilumina a caverna escura");
@@ -169,7 +179,7 @@ export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): P
     state.frames.push(snapshot(host, shared.name + " recuperou " + shared.amount + " de HP."));
     return {};
   }
-  const name = key.slice(2) as FieldMove | "itemfinder" | "escape-rope" | "vs-seeker" | "pokenav" | "safari-retire" | "wailmer-pail" | "pokeblock-case";
+  const name = key.slice(2) as FieldMove | "itemfinder" | "escape-rope" | "vs-seeker" | "pokenav" | "safari-retire" | "wailmer-pail" | "pokeblock-case" | "battle-bag" | "pyramid-rest" | "pyramid-retire";
   const user = host.abilities?.moves[name as FieldMove];
   const used = (move: FieldMove) => state.frames.push(snapshot(host, (user ?? host.playerName) + " usou " + MOVE_NAMES[move] + "!"));
   const tomb = state.region && user ? tombHere(state, name as FieldMove) : undefined;
@@ -181,6 +191,15 @@ export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): P
   switch (name) {
     case "pokenav":
       openPokenav(state);
+      return {};
+    case "battle-bag":
+      openPyramidBag(state);
+      return {};
+    case "pyramid-rest":
+      await startScript(host, "SlideDex_EventScript_RestInPyramid", mapEntry);
+      return {};
+    case "pyramid-retire":
+      await startScript(host, "SlideDex_EventScript_RetirePyramid", mapEntry);
       return {};
     case "safari-retire":
       await startScript(host, "SafariZone_EventScript_RetirePrompt", mapEntry);
@@ -255,6 +274,7 @@ export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): P
     case "sweet-scent": {
       used("sweet-scent");
       if (state.map === PIKE_WILD_ROOM) return { encounter: pikeEncounter(host, rng)! };
+      if (state.map === PYRAMID_FLOOR) return { encounter: pyramidEncounter(host, rng)! };
       const wild = sweetScentEncounter(currentMap(host), state, rng, host.outbreak);
       const species = wild?.roamer ? state.roamer?.pokemon.species : wild ? host.speciesDex(wild.species) : undefined;
       if (!wild || !species) {

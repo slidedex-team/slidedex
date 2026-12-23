@@ -158,6 +158,11 @@ const OAKS_PC_SCRIPTS: Record<string, string[][]> = {
   ],
   SlideDex_EventScript_ExitOaksPC: [["msgbox", "SlideDex_Text_ClosedLinkToProfOaksPC"], ["special", "SlideDexPCMenu"], ["end"]],
 };
+/** O Descansar e o Desistir do menu da Battle Pyramid, que no cartucho são C (start_menu.c). */
+const PYRAMID_SCRIPTS: Record<string, string[][]> = {
+  SlideDex_EventScript_RestInPyramid: [["msgbox", "gText_BattlePyramidConfirmRest", "MSGBOX_YESNO"], ["goto_if_eq", "VAR_RESULT", "NO", "BattlePyramid_FindItemBallEnd"], ["special", "SlideDexRestInPyramid"], ["end"]],
+  SlideDex_EventScript_RetirePyramid: [["msgbox", "gText_BattlePyramidConfirmRetire", "MSGBOX_YESNO"], ["goto_if_eq", "VAR_RESULT", "NO", "BattlePyramid_FindItemBallEnd"], ["goto", "BattlePyramid_Retire"], ["end"]],
+};
 const OAKS_PC_TEXTS: Record<string, string> = {
   SlideDex_Text_AccessedProfOaksPC: "Acessou o PC do Prof. Oak.",
   SlideDex_Text_HavePokedexRated: "Quer que avaliem a sua Pokédex?",
@@ -217,6 +222,7 @@ export function loadWorld(region: RegionId = DEFAULT_REGION): World {
     Object.assign(scripts.scripts, OAKS_PC_SCRIPTS);
     Object.assign(texts, OAKS_PC_TEXTS, RATING_TEXTS);
   } else {
+    Object.assign(scripts.scripts, PYRAMID_SCRIPTS);
     addSecretBases(maps, texts, translated);
     addTelevisions(maps, manifest.behaviors, texts, translated);
     addMatchCallTexts(texts, translated);

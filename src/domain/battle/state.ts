@@ -200,6 +200,7 @@ export interface BattleState extends FieldState {
   aiAbility?: string;
   /** BATTLE_TYPE_PIKE e BATTLE_TYPE_PYRAMID: o selvagem do Battle Frontier, que não dá EXP. */
   frontier?: FrontierFacility;
+  pyramid?: PyramidRules;
   /** Aparição do servidor (SlideDex): o id; o HP e o status com que ele sai da batalha voltam para ela. */
   sighting?: string;
   /** Raid do servidor (SlideDex): o chefe tem várias barras de HP, divididas com as batalhas dos outros, e não pode ser capturado. */
@@ -358,9 +359,12 @@ export interface NpcState {
   secretBase?: boolean;
   /** BATTLE_TYPE_FRONTIER (Emerald): o prédio do Battle Frontier em que a batalha acontece. */
   frontier?: FrontierFacility;
+  pyramid?: PyramidRules;
   /** palaceFlags (os 4 bits de baixo): quem já caiu para metade do HP no Battle Palace. */
   palaceLow?: BattlerId[];
   arena?: ArenaState;
+  /** gBattlerPartyIndexes de quem saiu sem substituto (partyIndex de cada lado). */
+  lastOut?: { player?: number; foe?: number };
   /** gBattleResults.lastUsedMovePlayer e lastUsedMoveOpponent, que o Battle Dome mostra na chave. */
   lastUsed?: { player?: string; foe?: string };
   result: NpcBattleResult | null;
@@ -382,6 +386,16 @@ export interface ArenaState {
 
 /** VAR_FRONTIER_FACILITY: os sete prédios do Battle Frontier (as Battle Tents usam as regras do Palace, da Arena e da Factory). */
 export type FrontierFacility = "tower" | "dome" | "palace" | "arena" | "factory" | "pike" | "pyramid";
+
+/** O que a batalha lê do andar da Battle Pyramid em que acontece. */
+export interface PyramidRules {
+  /** GetPyramidRunMultiplier */
+  run: number;
+  /** GetBattlePyramidPickupItemId: os dez itens da rodada e até quanto, em 100, vai cada um. */
+  pickup: { items: string[]; chances: number[] };
+  /** Nível Livre: a Battle Bag tem outra cor. */
+  open: boolean;
+}
 
 /** BATTLE_TYPE_FRONTIER na batalha atual, com o prédio. */
 export function frontierOf(state: AnyBattleState): FrontierFacility | undefined {

@@ -21,6 +21,7 @@ import {
   objectPosition,
   objectVisible,
   opposite,
+  pushScriptText,
   runSilently,
   sceneObjects,
   setFlag,
@@ -56,6 +57,7 @@ import { countRematchStep, updateRematchesOnMap } from "./emerald/rematches.js";
 import { BERRY_TREE_GFX, berryTreeLabel, seeTrees } from "./emerald/berryTrees.js";
 import { hoennWhiteOut } from "./emerald/moves.js";
 import { inBattlePike, PIKE_WILD_ROOM, pikeEncounter } from "./emerald/pike.js";
+import { enterPyramidFloor, inBattlePyramid, joinPyramidBattle, PYRAMID_FLOOR, PYRAMID_RETIRE, pyramidEncounter, pyramidTrainerBeaten } from "./emerald/pyramid.js";
 import { stepFeeders } from "./emerald/safari.js";
 import { loadSecretBases } from "./emerald/secretBase.js";
 import { loadTelevisions } from "./emerald/tv.js";
@@ -120,7 +122,7 @@ export function* sightLines(host: { world: World; state: CampaignState }, usable
     const buried = object.trainerType === "TRAINER_TYPE_BURIED";
     if ((object.trainerType !== "TRAINER_TYPE_NORMAL" && !buried) || range <= 0 || !objectVisible(state, object)) continue;
     const trainer = scriptTrainer(world, object.script);
-    if (!trainer || hasFlag(state, trainerFlag(trainer))) continue;
+    if (pyramidTrainerBeaten(state, object) ?? (!trainer || hasFlag(state, trainerFlag(trainer)))) continue;
     // CheckTrainer: o treinador de dupla não vem atrás de quem tem menos de dois Pokémon de pé
     if (usable < 2 && isDoubleTrainerScript(world, object.script)) continue;
     const position = objectPosition(state, object);
@@ -138,6 +140,7 @@ export function* sightLines(host: { world: World; state: CampaignState }, usable
 export const mapEntry: MapEntry = {
   async enterMap(host, mapId, x, y, facing, connection) {
     const { state, world } = host;
+    if (mapId === PYRAMID_FLOOR) ({ x, y } = enterPyramidFloor(host));
     const map = world.maps[mapId];
     if (!map) return;
     // ApplyCurrentWarp: gLastUsedWarp é o mapa de onde saiu; o Dive e o buraco marcados pelo mapa anterior não valem mais
@@ -168,7 +171,8 @@ export const mapEntry: MapEntry = {
     const swims = landed !== undefined && isSurfable(world, landed);
     if (state.region ? map.type === "MAP_TYPE_UNDERWATER" || (swims && !hasFlag(state, "FLAG_SYS_CRUISE_MODE")) : state.surfing && swims) state.surfing = true;
     else delete state.surfing;
-    state.player = { ...position, elevation: elevation === 0 || elevation === 15 ? 3 : elevation };
+    // ObjectEventUpdateElevation: num bloco de altura 0 o primeiro passo vale para qualquer altura
+    state.player = { ...position, elevation: (elevation === 0 && !state.region) || elevation === 15 ? 3 : elevation };
     questLogEnterMap(world, state, x, y);
     state.pendingFrameScript = true;
     await runMapLoadScripts(host, map);
@@ -263,7 +267,11 @@ async function trainerApproach(host: ScriptHost, objectId: string): Promise<void
   const speaker = trainerWalksUp(host, object);
   const facesFirst = host.state.player.facing;
   await startScript(host, object.script, mapEntry, speaker);
-  if (second) joinTrainerBattle(host, second.script, facesFirst, trainerWalksUp(host, second));
+  if (!second) return;
+  const other = trainerWalksUp(host, second);
+  const speech = joinPyramidBattle(host, second);
+  if (speech === undefined) joinTrainerBattle(host, second.script, facesFirst, other);
+  else pushScriptText(host, speech, other);
 }
 
 /**
@@ -1836,8 +1844,8 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
     if (caller) return { steps, arrival: { kind: "call", trainer: caller }, label: route.destination.label };
     if (repelStep(state, delta)) return { steps, arrival: { kind: "repel" }, label: route.destination.label };
     const cell = liveCell(map, state.session.tiles, node.x, node.y);
-    if (cell !== undefined && map.id === PIKE_WILD_ROOM) {
-      const wild = pikeEncounter(host, rng, cellBehavior(cell));
+    if (cell !== undefined && (map.id === PIKE_WILD_ROOM || map.id === PYRAMID_FLOOR)) {
+      const wild = (map.id === PYRAMID_FLOOR ? pyramidEncounter : pikeEncounter)(host, rng, cellBehavior(cell));
       if (wild) return { steps, arrival: { kind: "encounter", ...wild }, label: route.destination.label };
     } else if (cell !== undefined && index < route.path.length) {
       const repelLevel = field?.mons.find((mon) => mon.hp > 0)?.level;
@@ -2092,10 +2100,10 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
     case "poison": {
       for (const name of arrival.fainted) state.frames.push(snapshot(host, name + " desmaiou!"));
       if (!arrival.blackout) return {};
-      // EventScript_FrontierFieldWhiteOut: na Battle Pike o desafio acaba, sem perder dinheiro
-      if (inBattlePike(map.id)) {
+      // EventScript_FrontierFieldWhiteOut: na Battle Pike e na Battle Pyramid o desafio acaba, sem perder dinheiro
+      if (inBattlePike(map.id) || inBattlePyramid(map.id)) {
         state.frames.push(snapshot(host, formatText(host, world.texts.gText_PlayerWhitedOut ?? "{PLAYER} apagou!")));
-        await startScript(host, "BattleFrontier_BattlePike_EventScript_Retire", mapEntry);
+        await startScript(host, inBattlePike(map.id) ? "BattleFrontier_BattlePike_EventScript_Retire" : PYRAMID_RETIRE, mapEntry);
         break;
       }
       // EventScript_FieldWhiteOut: perde o dinheiro e volta para o último Centro Pokémon
