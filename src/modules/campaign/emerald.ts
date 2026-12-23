@@ -32,6 +32,7 @@ const SPECIAL_ALIASES: Record<string, string> = {
   BattleSetup_StartLatiBattle: "StartLegendaryBattle",
   ScriptCheckFreePokemonStorageSpace: "IsThereRoomInAnyBoxForMorePokemon",
   Special_ShowDiploma: "ShowDiploma",
+  GameClear: "EnterHallOfFame",
 };
 
 export const emeraldCommandName = (op: string): string => COMMAND_ALIASES[op] ?? op;

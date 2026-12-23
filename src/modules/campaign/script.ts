@@ -21,6 +21,7 @@ import { runWonderCardScript, validateSavedWonderCard, wonderNewsRewardInfo, typ
 import { isLinkRoom, linkRoom, seatFacing, USING } from "./cableClub.js";
 import { INGAME_TRADES, type InGameTrade } from "./ingameTrades.js";
 import { emeraldCommand, emeraldCommandName, emeraldSpecial, emeraldSpecialName, giveStarter } from "./emerald.js";
+import { championRibbons } from "./emerald/champion.js";
 import { UNOWN_FORMS, unownFormFromPersonality } from "../../domain/personality.js";
 
 /** O que o interpretador precisa do resto do bot (mochila, equipe, nomes). */
@@ -2321,6 +2322,7 @@ async function special(host: ScriptHost, run: ScriptRun, called: string, resultV
       // post_battle_event_funcs.c: cura a equipe, FLAG_SYS_GAME_CLEAR e o time guardado (no máximo 50)
       await host.heal();
       if (!state.flags.includes("FLAG_SYS_GAME_CLEAR")) state.flags.push("FLAG_SYS_GAME_CLEAR");
+      if (state.region) await championRibbons(host);
       const team = await host.hallOfFameTeam?.();
       // GAME_STAT_ENTERED_HOF conta antes de guardar o time (o Hall da Fama guarda só os últimos 50, HALL_OF_FAME_MAX_TEAMS)
       const entered = enteredHallOfFame(state) + 1;
