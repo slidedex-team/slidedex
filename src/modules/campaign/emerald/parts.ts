@@ -30,4 +30,14 @@ export interface EmeraldPart {
   special?(context: EmeraldContext, name: string, result: (value: number) => void): Promise<Outcome | undefined>;
 }
 
-export const EMERALD_PARTS: readonly EmeraldPart[] = [battles, berryPart, pokeblockPart, contestLadyPart, contestPart, SECRET_BASE_PART, DECORATION_PART, rotatingTilesPart, storyPart];
+export const EMERALD_PARTS: readonly EmeraldPart[] = [
+  battles,
+  berryPart,
+  pokeblockPart,
+  SECRET_BASE_PART,
+  DECORATION_PART,
+  rotatingTilesPart,
+  contestLadyPart,
+  contestPart,
+  storyPart,
+];
