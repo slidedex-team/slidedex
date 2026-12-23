@@ -5,11 +5,17 @@ import type { RoamerState } from './roamer.js';
 import type { MailState } from '../mail/mail.js';
 import type { Pokeblock, PokeblockColor } from '../../domain/battle/types.js';
 import type { PokemonCondition } from '../../domain/pokemon/condition.js';
+import type { BattleReport } from '../../domain/battle/results.js';
 import type { PokemonInstance } from '../../domain/pokemon/types.js';
 import type { BlenderNpc } from '../minigames/berryBlender.js';
 import type { Contest, ContestLook, ContestStep } from './emerald/contestRules.js';
 import type { QuestLogState } from './questLog.js';
 import type { CableLink } from './cableClub.js';
+import type { LinkRecord } from './emerald/fanClub.js';
+import type { Trend } from './emerald/trend.js';
+import type { TvState } from './emerald/tv.js';
+import type { MatchCallState } from "./emerald/rematches.js";
+import type { PokenavView } from "./emerald/pokenav.js";
 import type { LeafLook, RedLook } from '../look/catalog.js';
 import { renewableItemFlags } from './renewableItems.js';
 
@@ -76,6 +82,8 @@ export interface SceneFrame {
   dark?: boolean;
   /** showmoneybox / showcoinsbox: as caixas de dinheiro e de fichas na tela. */
   boxes?: Boxes;
+  /** Hoenn: a primeira página da ligação, na janela do PokéNav por cima do mapa. */
+  call?: string;
 }
 
 /** DrawMoneyBox / ShowCoinsWindow: o valor mostrado e onde a caixa fica (x e y em tiles, a janela começa em x + 1, y + 1). */
@@ -127,6 +135,8 @@ export type ScriptPause =
       tower?: boolean;
       /** StartSpecialBattle (VAR_0x8004 = 2): o treinador do e-Reader de Seven Island, 3 contra 3. */
       ereader?: boolean;
+      /** SPECIAL_BATTLE_SECRET_BASE: o dono da Secret Base em que o jogador está. */
+      secretBase?: true;
       /** gTrainerBattleOpponent_B (Emerald): o segundo treinador que viu o jogador, ou a Tabitha no Centro Espacial. */
       trainer2?: string;
       /** SPECIAL_BATTLE_STEVEN: o Steven luta ao lado do jogador, que leva os Pokémon escolhidos; o script recebe o resultado em VAR_RESULT. */
@@ -134,7 +144,7 @@ export type ScriptPause =
       /** Para onde o jogador olha no PlayerFaceTrainerAfterBattle, quando os dois vieram e quem fala depois é o primeiro. */
       faces?: Facing;
     }
-  | { kind: "mart"; items: string[] }
+  | { kind: "mart"; items: string[]; /** pokemartdecoration e pokemartdecoration2: vende decorações (DECOR_*), uma de cada vez. */ decor?: 1 | 2 }
   /** O menu DECORAÇÃO do PC (decoration.c): o da Secret Base ou, com room, o do quarto do jogador. */
   | {
       kind: "decor";
@@ -152,6 +162,10 @@ export type ScriptPause =
       text?: string;
       ask?: "place" | "cancel" | "return" | "stop" | "toss";
     }
+  /** ShowSecretBaseRegistryMenu: as Secret Bases registradas. base é a escolhida (Apagar / Cancelar) e ask, a pergunta Sim/Não. */
+  | { kind: "registry"; base?: number; ask?: true; text?: string }
+  /** O PokéNav aberto (pokenav.c): a tela em que ele está e, no tutorial de Rustboro, se já dá para desligar. */
+  | { kind: "pokenav"; view: PokenavView; tutorial?: "call" | "exit" }
   /** ChooseStarter: a mala do Prof. Birch com as três Poké Balls (VAR_RESULT = 0 Treecko, 1 Torchic, 2 Mudkip). */
   | { kind: "starter"; /** A Poké Ball escolhida, esperando o "Você escolhe este POKéMON?". */ pick?: number }
   /** O relógio de parede do quarto: StartWallClock (set) acerta a hora; Special_ViewWallClock só mostra. */
@@ -182,6 +196,8 @@ export type ScriptPause =
   | { kind: "minigame"; game: "contest"; category: number; pokemonId?: number; full?: true }
   /** ShowEasyChatScreen (EASY_CHAT_TYPE_PROFILE): o jogador escreve as 4 palavras do perfil ou desiste. */
   | { kind: "easychat" }
+  /** Hoenn: as outras telas do Easy Chat (EASY_CHAT_TYPE_*); at é a primeira palavra da frase guardada que esta tela escreve. */
+  | { kind: "words"; type: number; at: number }
   /**
    * TryTradeLinkup / TryBattleLinkup: o cabo do Cable Club. O jogador escolhe com quem ligar (no Colosseum, o adversário;
    * na multi, o parceiro e os 2 adversários) e espera (waiting) que eles falem com a atendente e escolham o mesmo; quem
@@ -297,6 +313,12 @@ export interface SecretBase {
   /** numTimesEntered e numSecretBasesReceived. */
   entered: number;
   received?: number;
+  /** Quem é o dono, nas dos outros treinadores do servidor (a do jogador não tem). */
+  userId?: string;
+  /** registryStatus == REGISTERED: não some quando chegam bases novas. */
+  registered?: true;
+  /** battledOwnerToday */
+  battled?: true;
   /** decorations e decorationPositions: até 16 lugares, na ordem em que entraram; x, y é o canto de baixo à esquerda. */
   decorations: (PlacedDecoration | null)[];
 }
@@ -382,7 +404,7 @@ export interface Journey {
 
 export type Arrival =
   | { kind: "none" }
-  | { kind: "encounter"; species: number; level: number; /** o cão lendário (TryStartRoamerEncounter) */ roamer?: boolean; /** a letra do Unown nas câmaras de Tanoby (sUnownLetterSlots) */ letter?: number }
+  | { kind: "encounter"; species: number; level: number; /** o cão lendário (TryStartRoamerEncounter) */ roamer?: boolean; /** a letra do Unown nas câmaras de Tanoby (sUnownLetterSlots) */ letter?: number; /** os golpes do surto da TV */ moves?: readonly string[] }
   | { kind: "script"; label: string; /** Dá um passo à frente antes (volta para o interruptor em que já estava). */ onto?: true }
   | { kind: "talk"; object: string }
   /** Um treinador viu o jogador: ele vem até o jogador e a batalha começa. */
@@ -395,6 +417,8 @@ export type Arrival =
   | { kind: "poison"; fainted: string[]; blackout: boolean }
   /** UpdateRepelCounter: o Repel acabou no meio do caminho. */
   | { kind: "repel" }
+  /** TryStartMatchCall: um treinador registrado (REMATCH_*) liga no meio do caminho. */
+  | { kind: "call"; trainer: string }
   /** Item escondido no chão (bg hidden_item) que o Itemfinder mostrou. */
   | { kind: "hidden"; index: number }
   /** Pescar na água à frente com a vara. */
@@ -511,7 +535,7 @@ export interface CampaignState {
   /** Resultado da última batalha, gravado pelo fim da batalha. */
   /** gRngValue: o LCG do jogador e o último quadro em que ele foi sincronizado (gameRng.ts). */
   rng?: { value: number; frame: number };
-  battleResult?: { victory: boolean; blackout: boolean; /** Pokémon capturado na batalha (para o apelido). */ caught?: number; /** B_OUTCOME_*: 1 venceu, 2 perdeu, 4 fugiu, 5 o jogador acabou com Teleport ou Roar, 6 o selvagem fugiu, 7 capturou, 8 acabaram as Safari Balls, 10 o selvagem acabou com Teleport ou Roar. */ outcome?: number; /** Safari Balls que sobraram */ safariBalls?: number; /** Safari de Hoenn: os Pokéblocks que sobraram no estojo */ pokeblocks?: Pokeblock[]; /** HP e status do cão lendário no fim */ foe?: { hp: number; status: PokemonInstance["status"]; sleepTurns?: number | null } };
+  battleResult?: { victory: boolean; blackout: boolean; /** Pokémon capturado na batalha (para o apelido). */ caught?: number; /** B_OUTCOME_*: 1 venceu, 2 perdeu, 4 fugiu, 5 o jogador acabou com Teleport ou Roar, 6 o selvagem fugiu, 7 capturou, 8 acabaram as Safari Balls, 10 o selvagem acabou com Teleport ou Roar. */ outcome?: number; /** Safari Balls que sobraram */ safariBalls?: number; /** Safari de Hoenn: os Pokéblocks que sobraram no estojo */ pokeblocks?: Pokeblock[]; /** HP e status do cão lendário no fim */ foe?: { hp: number; status: PokemonInstance["status"]; sleepTurns?: number | null }; /** Hoenn: gBattleResults, para a TV. */ report?: BattleReport };
   /** Último Pokémon recebido por givemon (para o apelido). */
   lastGiven?: number;
   /** Os recordes do Berry Crush, do Pokémon Jump e do Dodrio Berry Picking. */
@@ -557,6 +581,16 @@ export interface CampaignState {
   /** Hoenn: gSaveBlock1Ptr->secretBases (a primeira é a do jogador) e os bonecos do quarto (playerRoomDecorations). */
   secretBases?: SecretBase[];
   roomDecorations?: (PlacedDecoration | null)[];
+  /** Hoenn: os programas da TV, as notícias e os surtos (emerald/tv.ts). */
+  tv?: TvState;
+  /** Hoenn: dewfordTrends, da frase mais na moda para a menos. */
+  trends?: Trend[];
+  /** Hoenn: trainerRematches e os contadores do Match Call (emerald/rematches.ts). */
+  matchCall?: MatchCallState;
+  /** regionMapZoom: o mapa do PokéNav abre com zoom. */
+  pokenavZoom?: true;
+  /** Hoenn: linkBattleRecords, os adversários com mais batalhas contra este jogador. */
+  linkRecords?: LinkRecord[];
   /** gDecorationInventories: as decorações guardadas no PC, inclusive as que estão em uso (DECOR_*). */
   decorations?: string[];
   /** Hoenn: a bicicleta do Rydel que está na mochila, e se o jogador desceu dela. */

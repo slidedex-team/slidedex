@@ -51,10 +51,15 @@ import { renewableItemStep, tryRegenerateRenewableHiddenItems } from "./renewabl
 import { CARD_COLORS, isLinkRoom, seatFacing, seatLabel, seatOfScript } from "./cableClub.js";
 import { battleWeather, bridgeTerrain, doorExit, HOENN_WARP_TILES, hoennBackground, hoennTerrain, isSlippery, PUSHES, sideBlocked } from "./hoennTiles.js";
 import { diveTarget, emeraldDestinations, emeraldGlide, emeraldStepOnce, emeraldStepScript, emeraldTile, frameScript, RUN_NOW, stepByStep, switchAt, turnGate } from "./emerald/walk.js";
+import { incomingCall, receiveCall } from "./emerald/matchCall.js";
+import { countRematchStep, updateRematchesOnMap } from "./emerald/rematches.js";
 import { BERRY_TREE_GFX, berryTreeLabel, seeTrees } from "./emerald/berryTrees.js";
 import { hoennWhiteOut } from "./emerald/moves.js";
 import { stepFeeders } from "./emerald/safari.js";
 import { loadSecretBases } from "./emerald/secretBase.js";
+import { loadTelevisions } from "./emerald/tv.js";
+import { televiseFishing } from "./emerald/tvEvents.js";
+import { mixRecords } from "./emerald/tvMix.js";
 import { savedWeather, stepWeather } from "./weather.js";
 import { caveLadder, cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, isOutdoors, isSurfable, liveCell, mapLabel, type EncounterTable, type World, type WorldMap, type WorldObject } from "./world.js";
 import type { FieldAbilities, Rod } from "./state.js";
@@ -146,6 +151,7 @@ export const mapEntry: MapEntry = {
     roamerOnMapChange(state, connection === true, host.rng ?? cryptoRng);
     resetMapData(state, mapId, map);
     tryRegenerateRenewableHiddenItems(state, mapId, host.rng ?? cryptoRng);
+    if (state.region) updateRematchesOnMap(host, mapId);
     let position = { x, y, facing };
     const cell = cellAt(map, x, y);
     // saindo por uma porta o jogador dá um passo para baixo, como no jogo
@@ -191,9 +197,13 @@ export async function runMapLoadScripts(host: ScriptHost, map: WorldMap): Promis
   const { world } = host;
   const transition = mapScript(world, map, "MAP_SCRIPT_ON_TRANSITION");
   if (transition) await runSilently(host, transition, mapEntry);
-  if (host.state.region) loadSecretBases(host, map);
+  if (host.state.region) await loadSecretBases(host, map);
   const load = mapScript(world, map, "MAP_SCRIPT_ON_LOAD");
   if (load) await runSilently(host, load, mapEntry);
+  if (host.state.region) {
+    if (map.type === "MAP_TYPE_INDOOR") await mixRecords(host);
+    loadTelevisions(host, map);
+  }
   // UnionRoom_OnResume: esconde as 8 vagas de jogador do GBA (os jogadores do bot são desenhados à parte)
   // no Emerald ele marca para onde o Dive e o buraco levam, esconde o lendário vencido e abre as passagens
   const resume = map.id === "MAP_UNION_ROOM" || host.state.region ? mapScript(world, map, "MAP_SCRIPT_ON_RESUME") : undefined;
@@ -1468,7 +1478,8 @@ function outbreakRoll(map: WorldMap, outbreak: Outbreak | undefined, rng: Rng): 
   if (!outbreak || outbreak.map !== map.id) return null;
   const random = (n: number) => randomCall(rng) % n;
   if (random(100) >= OUTBREAK_PERCENT) return null;
-  return { species: outbreak.species, level: outbreak.min + random(outbreak.max - outbreak.min + 1) };
+  // o surto da TV do Emerald (SetUpMassOutbreakEncounter) tem um nível só e golpes próprios
+  return { species: outbreak.species, level: outbreak.min === outbreak.max ? outbreak.min : outbreak.min + random(outbreak.max - outbreak.min + 1), ...(outbreak.moves ? { moves: outbreak.moves } : {}) };
 }
 
 /** SweetScentWildEncounter: no mato (ou na água, surfando) o encontro vem na hora, sem a chance do passo. */
@@ -1517,6 +1528,8 @@ export interface WildRoll {
   roamer?: boolean;
   /** A letra do Unown (0 = A ... 27 = ?) nas câmaras de Tanoby. */
   letter?: number;
+  /** Os golpes do surto da TV. */
+  moves?: readonly string[];
 }
 
 export function encounterStep(map: WorldMap, cell: number, state: CampaignState, rng: Rng, mods?: EncounterMods): WildRoll | null {
@@ -1605,6 +1618,7 @@ export interface WildEncounter {
   level: number;
   roamer?: boolean;
   letter?: number;
+  moves?: readonly string[];
 }
 
 export interface WalkResult {
@@ -1749,6 +1763,7 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
     if (state.region) {
       stepWeather(map, state);
       seeTrees(host);
+      countRematchStep(state, delta);
     }
     respawnInView(host);
     // entrou na água: o Pokémon do Surf leva o jogador; pisou na margem: desce
@@ -1807,6 +1822,8 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
     if (called) return { steps, arrival: { kind: "script", label: called }, label: route.destination.label };
     // TryStartStepBasedScript: o SafariZoneTakeStep (no TryStartStepCountScript) vem antes do UpdateRepelCounter
     if (safariStep(state, delta)) return { steps, arrival: { kind: "script", label: "SafariZone_EventScript_TimesUp" }, label: route.destination.label };
+    const caller = state.region && incomingCall(host, map, delta, field?.lead);
+    if (caller) return { steps, arrival: { kind: "call", trainer: caller }, label: route.destination.label };
     if (repelStep(state, delta)) return { steps, arrival: { kind: "repel" }, label: route.destination.label };
     const cell = liveCell(map, state.session.tiles, node.x, node.y);
     if (cell !== undefined && index < route.path.length) {
@@ -1814,7 +1831,7 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
       const wild = encounterStep(map, cell, state, rng, { ...(field?.lead ? { lead: field.lead } : {}), ...(repelLevel !== undefined ? { repelLevel } : {}), biking: biking(map, state), ...(host.outbreak ? { outbreak: host.outbreak } : {}) });
       if (wild) {
         const species = wild.roamer ? state.roamer?.pokemon.species : host.speciesDex(wild.species);
-        if (species) return { steps, arrival: { kind: "encounter", species, level: wild.level, ...(wild.roamer ? { roamer: true } : {}), ...(wild.letter !== undefined ? { letter: wild.letter } : {}) }, label: route.destination.label };
+        if (species) return { steps, arrival: { kind: "encounter", species, level: wild.level, ...(wild.roamer ? { roamer: true } : {}), ...(wild.letter !== undefined ? { letter: wild.letter } : {}), ...(wild.moves ? { moves: wild.moves } : {}) }, label: route.destination.label };
       }
     }
   }
@@ -1908,7 +1925,7 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
     case "none":
       break;
     case "encounter":
-      return { encounter: { species: arrival.species, level: arrival.level, ...(arrival.roamer ? { roamer: true } : {}), ...(arrival.letter !== undefined ? { letter: arrival.letter } : {}) } };
+      return { encounter: { species: arrival.species, level: arrival.level, ...(arrival.roamer ? { roamer: true } : {}), ...(arrival.letter !== undefined ? { letter: arrival.letter } : {}), ...(arrival.moves ? { moves: arrival.moves } : {}) } };
     case "script":
       if (arrival.onto) state.player = { ...state.player, ...step(state.player, state.player.facing) };
       await startScript(host, arrival.label, mapEntry);
@@ -1935,6 +1952,9 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
     case "trainer":
       await trainerApproach(host, arrival.object);
       break;
+    case "call":
+      await receiveCall(host, arrival.trainer);
+      return {};
     case "bg": {
       const bg = map.bgs[arrival.index];
       if (!bg?.script) break;
@@ -2016,6 +2036,7 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
       const rod = { "old-rod": "Old Rod", "good-rod": "Good Rod", "super-rod": "Super Rod" }[arrival.rod];
       const bite = fishBite(map, arrival.rod, host.rng ?? cryptoRng);
       const species = bite ? host.speciesDex(bite.species) : undefined;
+      if (state.region) televiseFishing(host, species);
       if (!bite || !species) {
         state.frames.push(snapshot(host, host.playerName + " usou a " + rod + "! … … … Nem uma beliscada…"));
         return {};

@@ -11,7 +11,7 @@ import { createWildMon } from "../../modules/campaign/wildMon.js";
 import { roamerAfterBattle } from "../../modules/campaign/roamer.js";
 import { battleAction, battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStillSwap, startBattle, startRaidReward, withBattleLock } from "../../modules/battle/BattleService.js";
 import { monMention } from "../../modules/pokemon/monEmoji.js";
-import { startEReaderBattle, startNpcBattle, startTowerBattle, stevenPartner, trainerCatalog } from "../../modules/battle/npcBattle.js";
+import { startEReaderBattle, startNpcBattle, startSecretBaseBattle, startTowerBattle, stevenPartner, trainerCatalog } from "../../modules/battle/npcBattle.js";
 import type { BattleField } from "../../domain/battle/types.js";
 import { openTradeInvite } from "../trade/trade.js";
 import { cableSelect, cableTick, seatLeave } from "./cableClub.js";
@@ -25,10 +25,16 @@ import type { FieldMove } from "../../modules/campaign/state.js";
 import { towerBattle } from "../../modules/campaign/trainerTower.js";
 import { feederNature } from "../../modules/campaign/emerald/safari.js";
 import { emeraldAct } from "../../modules/campaign/emerald/screens.js";
+import { countBattle } from "../../modules/campaign/emerald/rematches.js";
 import type { EmeraldAnswer } from "../../modules/campaign/emerald/screen.js";
 import { arrive, battleField, finishCredits, finishHallOfFame, GRASS_SEARCH_MS, grassRoute, mapEntry, resumeScript, safariOutOfBallsMidBattle, settle, stepMs, travelMs, walk, whiteOut, type Route, type WildEncounter } from "../../modules/campaign/engine.js";
 import { answerScript, halfPartyOf, hasFlag, profileOf, SAFARI_FLAG, snapshot, startScript, submitEasyChat, visitingTrainerOf } from "../../modules/campaign/script.js";
+import { secretBaseOwner } from "../../modules/campaign/emerald/baseRegistry.js";
 import { decorInput } from "../../modules/campaign/emerald/decorating.js";
+import { countDaily } from "../../modules/campaign/emerald/tv.js";
+import { countGamble, martPrice, recordPurchase, stopGambling, televiseBattle, televiseNickname, televiseRival, televiseShopping } from "../../modules/campaign/emerald/tvEvents.js";
+import { addDecoration, hasDecorationSpace } from "../../modules/campaign/emerald/decorations.js";
+import { decorationOf } from "../../modules/campaign/emerald/secretBaseData.js";
 import { useVsSeeker, vsSeekerText } from "../../modules/campaign/vsSeeker.js";
 import { flyTo, useFieldAction } from "../../modules/campaign/field.js";
 import { questLogDue, questLogLeaveShop, questLogOf, questLogShop, noteQuestLogActivity } from "../../modules/campaign/questLog.js";
@@ -232,7 +238,7 @@ function fieldOf(session: Session, legendary?: number): BattleField {
 }
 
 /** Começa a batalha selvagem na própria mensagem do jogo. */
-async function startWild(session: Session, interaction: { channelId: string; guildId: string | null }, encounter: { species: number; level: number; marowak?: boolean; legendary?: boolean; scripted?: boolean; roamer?: boolean; first?: boolean; letter?: number; sighting?: Sighting; raid?: Raid }, respond: Respond): Promise<boolean> {
+async function startWild(session: Session, interaction: { channelId: string; guildId: string | null }, encounter: { species: number; level: number; marowak?: boolean; legendary?: boolean; scripted?: boolean; roamer?: boolean; first?: boolean; letter?: number; moves?: readonly string[]; sighting?: Sighting; raid?: Raid }, respond: Respond): Promise<boolean> {
   const { container, userId } = session;
   // StartWildBattle/StartMarowakBattle: na Pokémon Tower sem a Silph Scope o selvagem é um Fantasma
   const scope = await session.host.hasItem("ITEM_SILPH_SCOPE", 1);
@@ -255,12 +261,15 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   const nature = safari && session.state.region && !shared ? feederNature(session.state, rng) : undefined;
   const pokemon = shared
     ? { ...shared.pokemon, metLocation }
-    : createWildMon(container.gameData, { species, level: encounter.level, otId, metLocation, ...(encounter.marowak ? { marowak: true, mother: ghost === "unveiled" } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.scripted ? { scripted: true } : {}), ...(roamer ? { roamer: roamer.pokemon } : {}), ...(encounter.letter !== undefined ? { letter: encounter.letter } : {}), ...(nature ? { nature } : {}), rolls: shinyRolls() }, rng);
+    : createWildMon(container.gameData, { species, level: encounter.level, otId, metLocation, ...(encounter.marowak ? { marowak: true, mother: ghost === "unveiled" } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.scripted ? { scripted: true } : {}), ...(roamer ? { roamer: roamer.pokemon } : {}), ...(encounter.letter !== undefined ? { letter: encounter.letter } : {}), ...(nature ? { nature } : {}), ...(encounter.moves ? { moves: encounter.moves } : {}), rolls: shinyRolls() }, rng);
   // a batalha continua do gRngValue do jogador (o jogo não troca de gerador ao entrar na batalha)
   const seed = gameRngState(session.host.rng);
   const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: regionOf(userId), versionGroup: gameOf(userId), species, pokemon, spawnedAt: Date.now() }, interaction.channelId, { ...(ghost ? { ghost } : {}), ...(safari ? { safari } : {}), ...(seed !== undefined ? { seed } : {}), ...(roamer ? { roamer: true } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.first ? { firstBattle: true } : {}), ...(encounter.sighting ? { sighting: encounter.sighting.id } : {}), ...(raid ? { raid: { id: raid.id, bars: raid.bars, dealt: raid.fighters[userId]?.damage ?? 0 } } : {}), field: fieldOf(session, encounter.legendary ? species.dex : undefined), location: currentMapsec(session.host.world, session.state.map) });
   if ("error" in started) return false;
   session.state.battle = { kind: "wild", early: false, species: species.dex, ...(roamer ? { roamer: true } : {}) };
+  // IncrementDailyWildBattles
+  if (session.state.region) countDaily(session.state, "WILDS");
+  if (session.state.region && !safari && !shared) countBattle(session.host, "WILD");
   session.state.battleResult = undefined;
   await saveSession(session);
   const sent = (await respond(started.payload)) as { id?: string } | undefined;
@@ -295,7 +304,7 @@ async function startTrainer(session: Session, interaction: { channelId: string; 
   const { container, userId, state } = session;
   const pause = state.script?.pause;
   if (pause?.kind !== "battle") return undefined;
-  if (pause.ereader) return startEReader(session, interaction, respond);
+  if (pause.ereader || pause.secretBase) return startSpecial(session, interaction, respond);
   if (pause.tower) return startTower(session, interaction, respond);
   const cat = await trainerCatalog();
   const trainer = cat.trainer(gameOf(userId), pause.trainer);
@@ -310,6 +319,7 @@ async function startTrainer(session: Session, interaction: { channelId: string; 
   const started = await startNpcBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, versionGroup: gameOf(userId), trainer, ...(trainer2 ? { trainer2 } : {}), ...partner, early: pause.early, battleStyle: state.options?.battleStyle ?? "shift", field: fieldOf(session), location: currentMapsec(session.host.world, state.map), ...seedOf(session) });
   if ("error" in started) return started.error;
   state.battle = { kind: "trainer", early: pause.early };
+  if (state.region) countBattle(session.host, "TRAINER");
   state.battleResult = undefined;
   await saveSession(session);
   const { view, npc } = currentBattleView(container, started.row);
@@ -320,13 +330,18 @@ async function startTrainer(session: Session, interaction: { channelId: string; 
   return undefined;
 }
 
-/** StartSpecialBattle: o treinador do e-Reader de Seven Island contra os 3 que o jogador escolheu. */
-async function startEReader(session: Session, interaction: { channelId: string; guildId: string | null }, respond: Respond): Promise<string | undefined> {
+/** StartSpecialBattle e DoSpecialTrainerBattle: o treinador do e-Reader de Seven Island contra os 3 que o jogador escolheu, e o dono da Secret Base. */
+async function startSpecial(session: Session, interaction: { channelId: string; guildId: string | null }, respond: Respond): Promise<string | undefined> {
   const { container, userId, state } = session;
   const visitor = visitingTrainerOf(state);
-  const started = visitor
-    ? await startEReaderBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, visitor, partyIds: halfPartyOf(state), battleStyle: state.options?.battleStyle ?? "shift", ...seedOf(session) })
-    : { error: "O treinador visitante já foi embora." };
+  const common = { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, battleStyle: state.options?.battleStyle ?? "shift", ...seedOf(session) };
+  const pause = state.script?.pause;
+  const owner = pause?.kind === "battle" && pause.secretBase ? secretBaseOwner(session.host) : undefined;
+  const started = owner
+    ? await startSecretBaseBattle(container, { ...common, ...owner, field: battleField(session.host.world, state), location: currentMapsec(session.host.world, state.map) })
+    : visitor
+      ? await startEReaderBattle(container, { ...common, visitor, partyIds: halfPartyOf(state) })
+      : { error: "O treinador visitante já foi embora." };
   if ("error" in started) {
     // sem batalha: conta como empate e o script segue (a velha comenta e o jogador sobe)
     state.vars.SLIDEDEX_BATTLE_OUTCOME = 3;
@@ -671,6 +686,7 @@ async function settleBattle(session: Session): Promise<void> {
   state.battle = undefined;
   state.battleResult = undefined;
   if (result?.outcome !== undefined) state.vars.SLIDEDEX_BATTLE_OUTCOME = result.outcome;
+  if (state.region && result?.report) televiseBattle(session.host, result.report, result.outcome ?? 0, result.caught);
   await noteQuestLogBattle(session, battle, result);
   if (battle?.roamer && result?.outcome !== undefined) roamerAfterBattle(state, result.outcome, result.foe, rngOf(session));
   if (result?.safariBalls !== undefined) state.vars.SLIDEDEX_SAFARI_BALLS = result.safariBalls;
@@ -994,6 +1010,8 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         });
         return present(session, interaction);
       }
+      case "decorbuy":
+        return buyDecoration(session, interaction, rest[0]);
       case "wclk": {
         const pause = state.script?.pause;
         if (pause?.kind !== "clock") return present(session, interaction);
@@ -1060,7 +1078,10 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         return present(session, interaction, { mart: { mode: "sell", pocket: interaction.values[0]! } });
       case "leave":
       case "off":
-        if (state.script?.pause?.kind === "mart") questLogLeaveShop(state);
+        if (state.script?.pause?.kind === "mart") {
+          questLogLeaveShop(state);
+          if (state.region) televiseShopping(session.host);
+        }
         if (state.script?.pause?.kind === "mart" || state.script?.pause?.kind === "pc") await kept(session, () => resumeScript(session.host));
         return present(session, interaction);
       case "dep":
@@ -1279,11 +1300,15 @@ async function slot(session: Session, interaction: ComponentInteraction, op: str
       // SetQLPlayedTheSlots: sair do Game Corner depois de jogar vira cena
       if (taken > 0) questLogOf(state).playedSlots = true;
       state.vars.SLIDEDEX_COINS = coins - taken;
-      if (spin) startSpin(machine, rngOf(session));
+      if (spin) {
+        startSpin(machine, rngOf(session));
+        countGamble(state, "slots");
+      }
       break;
     }
     case "spin":
       startSpin(machine, rngOf(session));
+      countGamble(state, "slots");
       break;
     case "stop": {
       const result = stopReel(machine, rngOf(session));
@@ -1296,6 +1321,7 @@ async function slot(session: Session, interaction: ComponentInteraction, op: str
     case "quit":
       if (machine.stopped !== undefined) break;
       state.vars.SLIDEDEX_COINS = addCoins(coins, machine.bet);
+      stopGambling(session.host, state.vars.SLIDEDEX_COINS);
       state.frames = [];
       await kept(session, () => resumeScript(session.host));
       break;
@@ -1313,9 +1339,10 @@ async function martLimit(session: Session, mode: "buy" | "sell", name: string): 
   const pause = state.script?.pause;
   if (!item || pause?.kind !== "mart") return undefined;
   if (mode === "buy") {
-    if (!pause.items.some((constant) => itemNameOf(constant) === item.name) || item.price <= 0) return undefined;
+    const price = martPrice(session.host, item.price);
+    if (!pause.items.some((constant) => itemNameOf(constant) === item.name) || price <= 0) return undefined;
     const wallet = (await container.trainers.find(userId))?.money ?? 0;
-    const max = Math.min(MART_MAX, Math.floor(wallet / item.price));
+    const max = Math.min(MART_MAX, Math.floor(wallet / price));
     return max > 0 ? { max, name: item.displayName } : undefined;
   }
   const have = (await container.bag.get(userId))[item.name] ?? 0;
@@ -1354,19 +1381,36 @@ async function buy(session: Session, interaction: ComponentInteraction | ModalSu
   const item = container.gameData.item(name);
   const pause = session.state.script?.pause;
   if (!item || pause?.kind !== "mart" || !pause.items.some((constant) => itemNameOf(constant) === item.name) || !(quantity > 0)) return present(session, interaction);
-  const total = item.price * quantity;
+  const total = martPrice(session.host, item.price) * quantity;
   if (!canAddBagItem(container.gameData, await container.bag.get(userId), item.name, quantity)) return present(session, interaction, { notice: "Você não tem mais espaço para este item.", mart: { mode: "buy", item: item.name } });
   const bonus = premierBallBonus(gameOf(userId), item.name, quantity);
-  const paid = await atomic(container, async () => {
+  const paid = await kept(session, async () => {
     if (!(await container.trainers.spend(userId, total))) return false;
     await addBagItem(container, userId, item.name, quantity);
     if (bonus) await container.bag.add(userId, "premier-ball", bonus);
+    questLogShop(session.host.world, session.state, "bought", item.name, quantity, total);
+    if (session.state.region) recordPurchase(session.state, item.name, quantity, item.price);
     return true;
   });
   if (!paid) return present(session, interaction, { notice: "Você não tem dinheiro suficiente.", mart: { mode: "buy" } });
-  questLogShop(session.host.world, session.state, "bought", item.name, quantity, total);
   const extra = bonus ? " De brinde: 1 Premier Ball!" : "";
   return present(session, interaction, { notice: "🛒 Você comprou " + quantity + "× **" + item.displayName + "** por " + money(total) + "." + extra, mart: { mode: "buy", item: item.name } });
+}
+
+/** BuyMenuTryMakePurchase com MART_TYPE_DECOR: a decoração vai para o PC de casa. */
+async function buyDecoration(session: Session, interaction: ComponentInteraction, id: string | undefined): Promise<void> {
+  const { container, userId, state } = session;
+  const pause = state.script?.pause;
+  const item = id && pause?.kind === "mart" && pause.decor && pause.items.includes(id) ? decorationOf(id) : undefined;
+  if (!item || pause?.kind !== "mart") return present(session, interaction);
+  const mart = { mode: "buy" as const, item: item.id };
+  if (!hasDecorationSpace(state, item)) return present(session, interaction, { notice: "O espaço para **" + item.name + "** está cheio.", mart });
+  let paid = false;
+  await kept(session, async () => {
+    paid = await container.trainers.spend(userId, item.price);
+    if (paid) addDecoration(state, item);
+  });
+  return present(session, interaction, { notice: paid ? "🛒 **" + item.name + "**: obrigado! Vou mandar para o PC da sua casa." : "Você não tem dinheiro suficiente.", mart });
 }
 
 async function sell(session: Session, interaction: ComponentInteraction | ModalSubmitInteraction, name: string, quantity: number): Promise<void> {
@@ -1693,6 +1737,7 @@ export const playButton = defineButton({
       // com a janela aberta ele pode ter ido numa troca: o nome só muda se ainda é do jogador
       const owned = found?.ownerId === userId ? found : undefined;
       if (nickname && owned) await container.pokemon.update(owned.id, { nickname });
+      if (owned && opened.state.region) televiseNickname(opened.host, owned.id, nickname);
       await kept(opened, () => resumeScript(opened.host));
       if (!owned) return present(opened, interaction, { notice: "⚠️ Esse Pokémon não está mais com você." });
       const species = container.gameData.species(owned.data.species);
@@ -1740,6 +1785,7 @@ export async function openGame(container: Container, request: PlayRequest): Prom
     await expireIfIdle(container, userId);
     if (await container.battles.get(userId)) return { error: "Você está numa batalha. Use `" + prefix + "batalha` para voltar a ela." };
     if (opened.state.battle || opened.state.battleResult) await kept(opened, () => settleBattle(opened));
+    if (opened.state.region) await televiseRival(opened.host);
     markJourneySeen(opened.state);
     let notice = (await catchUpJourney(opened))?.notice;
     if (opened.state.travel && !opened.state.travel.hold && Date.now() >= opened.state.travel.until) {

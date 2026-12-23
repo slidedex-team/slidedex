@@ -5,6 +5,9 @@ import type { ScriptPause } from "../state.js";
 import { berryScreen, sayingScreen } from "./berryScreens.js";
 import { contestResultsScreen, contestScreen, paintingScreen } from "./contestScreens.js";
 import { blenderScreen, caseScreen } from "./pokeblockScreens.js";
+import { registryScreen } from "./registryScreen.js";
+import { wordsScreen } from "./easyChatScreen.js";
+import { pokenavScreen } from "./pokenavScreen.js";
 import type { EmeraldAnswer, EmeraldScreen } from "./screen.js";
 
 const SCREENS: { [K in ScriptPause["kind"]]?: EmeraldScreen<K> } = {
@@ -15,6 +18,9 @@ const SCREENS: { [K in ScriptPause["kind"]]?: EmeraldScreen<K> } = {
   contest: contestScreen,
   "contest-results": contestResultsScreen,
   painting: paintingScreen,
+  registry: registryScreen,
+  words: wordsScreen,
+  pokenav: pokenavScreen,
 };
 
 const screenOf = (pause: ScriptPause | undefined) => (pause ? (SCREENS[pause.kind] as EmeraldScreen<ScriptPause["kind"]> | undefined) : undefined);

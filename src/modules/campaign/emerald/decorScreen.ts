@@ -1,10 +1,13 @@
 import { blit, encodePng } from "../../battle-render/image.js";
-import { drawDecorWindows, type DecorWindows } from "../../hoenn-render/decorating.js";
+import { drawDecorWindows, drawRegistryWindows, type DecorWindows } from "../../hoenn-render/decorating.js";
+import { composeEmeraldShopScreen } from "../../hoenn-render/shop.js";
+import type { World } from "../world.js";
 import { composeOverworld, image, sprite } from "../render.js";
 import { formatText, snapshot, type ScriptHost } from "../script.js";
+import { baseName, registeredBases, type RegistryPause } from "./baseRegistry.js";
 import { categoryOf, chosenDecoration, isCategoryOff, markedDecoration, type DecorPause } from "./decorating.js";
 import { DECOR_CATEGORIES, decorationsIn, decorationsInUse } from "./decorations.js";
-import { decorationOf } from "./secretBaseData.js";
+import { decorationOf, type Decoration } from "./secretBaseData.js";
 
 export const DECOR_ACTIONS = [
   { op: "decorate", label: "Decorar", text: "gText_PutOutSelectedDecorItem" },
@@ -34,6 +37,34 @@ function windowsOf(host: ScriptHost, pause: DecorPause): DecorWindows | undefine
   return { kind: "items", category: categoryRow(host, pause, categoryOf(pause)), rows: decorItems(host, pause), cursor: pause.index ?? 0, cancel: "Cancelar", description: text.split("\\n").map((line) => formatText(host, line)).join("\n") };
 }
 
+const heldArt = (decoration: Decoration) => ART + "held/" + decoration.id.replace("DECOR_", "").toLowerCase() + ".png";
+
+/** O texto da decoração (DecorDesc_*) numa linha só. */
+export const decorDescription = (host: ScriptHost, decoration: Decoration): string => formatText(host, host.world.texts[decoration.description] ?? "");
+
+/** AddDecorationIconObject(decor, 20, 84): o ícone próprio (24x24) ou a decoração inteira, no meio de um sprite do tamanho dela. */
+function shopIcon(world: World, decoration: Decoration) {
+  if (decoration.icon) return { file: decoration.icon, x: 8, y: 72 };
+  const [width, height] = decoration.shape;
+  const info = decoration.gfx ? world.graphics[decoration.gfx] : undefined;
+  const size = info ?? { width: width > 2 ? 64 : width * 16, height: height > 2 ? 64 : width > 2 ? 32 : height * 16 };
+  const lift = /_SHIELD$/.test(decoration.id) ? 4 : 0;
+  return { file: info?.file ?? heldArt(decoration), x: 20 - size.width / 2, y: 84 - size.height / 2 - lift, ...(info ? { frame: { width: info.width, height: info.height } } : {}) };
+}
+
+/** CB2_InitBuyMenu com MART_TYPE_DECOR: a loja de decorações. */
+export async function renderDecorShop(host: ScriptHost, items: readonly Decoration[], cursor: number, money: number, scale = 3): Promise<Buffer> {
+  const chosen = items[cursor];
+  return encodePng(
+    await composeEmeraldShopScreen({
+      world: host.world, scene: snapshot(host, ""), female: host.female, money, cursor,
+      items: items.map((item) => ({ name: item.id, displayName: item.name, price: item.price, description: decorDescription(host, item) })),
+      ...(chosen ? { icon: shopIcon(host.world, chosen) } : {}),
+    }),
+    scale,
+  );
+}
+
 /** A tela do menu: as janelas por cima do lugar ou, colocando e guardando, a câmera no cursor (ConfigureCameraObjectForPlacingDecoration). */
 export async function renderDecorating(host: ScriptHost, pause: DecorPause, options: { frame?: number; scale?: number } = {}): Promise<Buffer> {
   const { state, world } = host;
@@ -52,7 +83,7 @@ export async function renderDecorating(host: ScriptHost, pause: DecorPause, opti
     const marked = pause.ask === "return" ? markedDecoration(state, pause) : undefined;
     if (held) {
       // a decoração na mão fica 2 pixels acima do chão (cameraY de sDecorationMovementInfo)
-      const picture = held.gfx ? await sprite(world, held.gfx, "down") : await image(ART + "held/" + held.id.replace("DECOR_", "").toLowerCase() + ".png");
+      const picture = held.gfx ? await sprite(world, held.gfx, "down") : await image(heldArt(held));
       if (picture) blit(canvas, picture, cursor.x * 16 + (held.gfx ? 8 - picture.width / 2 : 0) - camera.originX, (cursor.y + 1) * 16 - 2 - picture.height - camera.originY);
       await place({ x: cursor.x + held.shape[0], y: cursor.y });
     } else if (marked) await place({ x: marked.x + decorationOf(marked.id)!.shape[0], y: marked.y });
@@ -63,5 +94,15 @@ export async function renderDecorating(host: ScriptHost, pause: DecorPause, opti
   }
   const windows = windowsOf(host, pause);
   if (windows) await drawDecorWindows(canvas, windows, options.frame);
+  return encodePng(canvas, options.scale ?? 3);
+}
+
+/** O registro das Secret Bases por cima da base; a pergunta e o aviso ficam sem as janelas (ShowRegistryMenuDeleteConfirmation). */
+export async function renderRegistry(host: ScriptHost, pause: RegistryPause, options: { frame?: number; scale?: number } = {}): Promise<Buffer> {
+  const { state, world } = host;
+  const camera = { originX: state.player.x * 16 + 8 - 120, originY: state.player.y * 16 + 16 - 80, viewW: 240, viewH: 160 };
+  const canvas = await composeOverworld(world, snapshot(host, ""), camera, { female: host.female });
+  const rows = registeredBases(state);
+  if (!pause.ask) await drawRegistryWindows(canvas, { names: [...rows.map((row) => baseName(row.base)), "Cancelar"], cursor: Math.max(0, rows.findIndex((row) => row.index === pause.base)), ...(pause.base === undefined ? {} : { actions: ["Apagar", "Cancelar"] }) }, options.frame);
   return encodePng(canvas, options.scale ?? 3);
 }

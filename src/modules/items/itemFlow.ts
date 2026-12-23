@@ -19,6 +19,8 @@ import { attachment, COLORS, componentEmoji, gallery, text, v2, type V2Payload }
 import { bumpEvolutionCard, newReplayId, renderEvolutionClip, replayButton, storeEvolutionReplay } from "../evolution/evolutionClip.js";
 import { nationalDexEnabled } from "../pokedex/dex.js";
 import { loadWorld } from "../campaign/world.js";
+import { noteBagItem } from "../campaign/emerald/decorEffects.js";
+import { lockedCampaign } from "../campaign/gameStats.js";
 import { currentMapsec } from "../pokemon/metLocation.js";
 import { adjustFriendship } from "../../domain/battle/friendship.js";
 
@@ -278,12 +280,23 @@ async function applyItem(container: Container, userId: string, item: string, slo
   if (result.reason === "needs-move") return movePicker(container, userId, itemData.name, slot, owned);
   if (!result.ok) return card([FAILURES[result.reason ?? "no-effect"]], COLORS.error);
   if (result.consumed && !(await container.bag.take(userId, itemData.name, 1))) return card([`Você não tem **${itemData.displayName}**.`], COLORS.error);
+  if (result.consumed) await noteSecretBaseItem(container, userId, itemData.name);
   await container.pokemon.update(owned.id, result.pokemon);
 
   const name = pokemonName(container, owned.data);
   const lines = [`Você usou ${container.emojis.item(itemData.name, "")} **${itemData.displayName}** em ${monMention(container, owned.data.species, name)}.`, ...result.messages.map((message) => itemMessage(container, name, message))];
   const flow: PendingFlow = { userId, moves: result.pendingMoves, evolution: result.evolution, shedinjaFrom: null, expiresAt: Date.now() + FLOW_TTL_MS };
   return continueFlow(container, owned.id, lines, flow);
+}
+
+/** Um item usado dentro de uma Secret Base de Hoenn (VAR_SECRET_BASE_LAST_ITEM_USED). */
+async function noteSecretBaseItem(container: Container, userId: string, item: string): Promise<void> {
+  const map = (await container.campaigns?.get(userId))?.state.map;
+  if (!map?.startsWith("MAP_SECRET_BASE_")) return;
+  const row = await lockedCampaign(container, userId);
+  if (!row) return;
+  noteBagItem(row.state, item);
+  await container.campaigns.save(userId, row.state);
 }
 
 /** GetCurrentRegionMapSectionId: o mapa onde o jogador está na campanha (o metLocation igual soma +1 de amizade). */

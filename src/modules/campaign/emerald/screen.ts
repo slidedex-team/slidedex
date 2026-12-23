@@ -36,10 +36,14 @@ export function press(session: Pick<Session, "userId">, label: string, args: (st
   return new ButtonBuilder().setCustomId(screenId(session, ...args)).setLabel(label.slice(0, 80)).setStyle(style).setDisabled(disabled);
 }
 
-export function wordsModal(session: Pick<Session, "userId">, title: string, labels: readonly string[]): ModalBuilder {
+const WORD_MAX = 12;
+
+export function wordsModal(session: Pick<Session, "userId">, title: string, labels: readonly string[], { values = [], required = labels.length }: { values?: readonly string[]; required?: number } = {}): ModalBuilder {
   const modal = new ModalBuilder().setCustomId(customId("jg", session.userId, "emw", labels.length)).setTitle(title);
   labels.forEach((label, index) => {
-    const input = new TextInputBuilder().setCustomId("w" + index).setLabel(label).setStyle(TextInputStyle.Short).setMaxLength(12).setRequired(true);
+    const input = new TextInputBuilder().setCustomId("w" + index).setLabel(label).setStyle(TextInputStyle.Short).setMaxLength(WORD_MAX).setRequired(index < required);
+    // o Discord recusa a janela com um texto maior que o limite dela
+    if (values[index] && values[index].length <= WORD_MAX) input.setValue(values[index]);
     modal.addComponents(new ActionRowBuilder<TextInputBuilder>().addComponents(input));
   });
   return modal;

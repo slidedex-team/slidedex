@@ -47,14 +47,20 @@ import { BLACK_FLUTE_FLAG, grassRoute, mapEntry, menuRoutes, reachable, RIVAL_EM
 import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { numbered, unnumbered } from "./labels.js";
 import { NOTIFY_MODES, notifyMode, type NotifyMode } from "../playerThreads/modes.js";
+import { updatePerDay } from "./emerald/daily.js";
+import { martPrice } from "./emerald/tvEvents.js";
+import { noteBagItem } from "./emerald/decorEffects.js";
+import type { TrainerRecords } from "./emerald/tvMix.js";
+import { televisedOutbreak } from "./emerald/tv.js";
 import { chosenDecoration, decorText, type DecorPause } from "./emerald/decorating.js";
-import { DECOR_ACTIONS, decorCategories, decorItems, renderDecorating } from "./emerald/decorScreen.js";
+import { DECOR_ACTIONS, decorCategories, decorDescription, decorItems, renderDecorating, renderDecorShop } from "./emerald/decorScreen.js";
+import { decorationOf } from "./emerald/secretBaseData.js";
 import { cameraFor, composeOverworld, onScreen, playerGraphics, renderOverworld, shortLabel, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
 import { DARK_SIGHT, enteredHallOfFame, formatText, giveEventTickets, hasFlag, type VisitingTrainer, isDark, moveId, profileOf, runSilently, SAFARI_FLAG, sceneObjects, setFlag, snapshot, type FieldParty, type ScriptHost } from "./script.js";
 import { closedText } from "../moderation/moderation.js";
 import { originalTrainer } from "../pokemon/originalTrainer.js";
-import { daycareIds, newGame, newHoennGame, upgradeState, type CampaignState, type HallOfFameTeam, type Facing, type Position, type FieldAbilities, type FieldMove, type HpShare, type Journey, type SceneFrame, type ScriptPause } from "./state.js";
+import { daycareIds, newGame, newHoennGame, upgradeState, type CampaignState, type HallOfFameTeam, type Facing, type Position, type FieldAbilities, type FieldMove, type HpShare, type Journey, type SceneFrame, type ScriptPause, type SecretBase } from "./state.js";
 import { cleanNickname } from "../../domain/pokemon/nickname.js";
 import { fieldActions, fieldMoveBadges, flyMapDestinations, useFieldAction } from "./field.js";
 import { needsForget, relearnableMoves, tutorCheck } from "./tutor.js";
@@ -269,6 +275,7 @@ export async function useRepel(container: Container, userId: string, item: strin
     if (Number(state.vars.VAR_REPEL_STEP_COUNT ?? 0) > 0) return "Mas o efeito de um Repel usado antes ainda continua.";
     const used = await atomic(container, async () => {
       if (!(await container.bag.take(userId, item, 1))) return false;
+      noteBagItem(state, item);
       state.vars.VAR_REPEL_STEP_COUNT = data.holdEffectParam;
       state.lastRepel = { item, steps: data.holdEffectParam };
       await container.campaigns.save(userId, state);
@@ -450,6 +457,9 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       const found = cat.trainer(versionGroup, constant);
       return found && { className: cat.className(versionGroup, found), name: found.displayName };
     },
+    async trainerSpecies(constant) {
+      return (await trainerCatalog()).trainer(versionGroup, constant)?.party.map((mon) => mon.species) ?? [];
+    },
     speciesTypes: (dex) => data.species(dex)?.types ?? [],
     localTime() {
       const offset = (trainer.clockOffset ?? 0) * 60_000;
@@ -457,6 +467,10 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       return { days: Math.max(0, day(Date.now()) - day(trainer.createdAt.getTime())), ...gameTime(trainer.clockOffset ?? 0) };
     },
     trainerId: trainer.trainerId,
+    async lotteryEntries() {
+      const entry = (owned: OwnedPokemon, boxed: boolean) => (owned.data.isEgg ? [] : [{ name: pokemonName(container, owned.data), otId: owned.data.otId, boxed }]);
+      return [...(await container.pokemon.party(userId)).flatMap((owned) => entry(owned, false)), ...(await container.pokemon.boxed(userId)).flatMap((owned) => entry(owned, true))];
+    },
     async seenSpecies() {
       return (await pokedexFlags(container, userId)).seen;
     },
@@ -684,8 +698,11 @@ export async function openSession(container: Container, userId: string, playerNa
   if (!state.region) await grantPocketCases(container, userId);
   if (!state.region && (await container.bag.get(userId))["berry-pouch"]) setFlag(state, "FLAG_SYS_GOT_BERRY_POUCH");
   host.visitingTrainer = () => visitingTrainer(container, userId, guild);
+  host.serverBases = () => serverBases(container, userId, guild);
+  host.serverRecords = () => serverRecords(container, userId, guild);
+  if (state.region === "hoenn") updatePerDay(host);
   host.mysteryGift = mysteryGiftHost(container, userId, guildId, host.rng);
-  const outbreak = currentOutbreak();
+  const outbreak = televisedOutbreak(state) ?? currentOutbreak();
   if (outbreak) host.outbreak = outbreak;
   const closed = await container.moderation?.closedMaps(userId, guildId).catch(() => undefined);
   if (closed?.size) host.closed = new Map([...closed].map(([map, lock]) => [map, closedText(lock)]));
@@ -785,7 +802,7 @@ async function meetRoutes(session: Session, visible: (x: number, y: number) => b
 }
 
 function sameScene(a: SceneFrame, b: SceneFrame): boolean {
-  return a.map === b.map && JSON.stringify([a.player, a.objects]) === JSON.stringify([b.player, b.objects]);
+  return a.map === b.map && !a.call === !b.call && JSON.stringify([a.player, a.objects]) === JSON.stringify([b.player, b.objects]);
 }
 
 /** Quantos quadros cabem juntos numa tela (mesma cena, texto curto). */
@@ -984,6 +1001,39 @@ export async function visitingTrainer(container: Container, userId: string, guil
   return undefined;
 }
 
+/**
+ * As Secret Bases dos outros treinadores de Hoenn deste servidor, no lugar da mistura de registros: o nome é o do Discord.
+ * Com mais bases do que cabem no save, cada dia começa de um treinador diferente.
+ */
+export async function serverBases(container: Container, userId: string, guild: Guild | null | undefined, now = Date.now()): Promise<SecretBase[] | undefined> {
+  if (!guild) return undefined;
+  const rows = (await container.campaigns.secretBases()).filter((row) => row.userId !== userId).sort((a, b) => (a.userId < b.userId ? -1 : 1));
+  const start = rows.length ? dayNumber(now) % rows.length : 0;
+  const bases: SecretBase[] = [];
+  for (const { userId: owner, base } of [...rows.slice(start), ...rows.slice(0, start)]) {
+    const name = await memberName(guild, owner);
+    if (name) bases.push({ id: base.id, userId: owner, trainerId: base.trainerId, name, female: base.female, entered: base.entered, decorations: base.decorations });
+  }
+  return bases;
+}
+
+/** O save de quem parou de jogar não conta mais os dias: as notícias e as frases da moda dele ficam de fora. */
+const FRESH_SAVE_MS = 2 * 86_400_000;
+
+/** O que os outros treinadores de Hoenn deste servidor têm para misturar (emerald/tvMix.ts), cada vez a partir de um treinador diferente. */
+export async function serverRecords(container: Container, userId: string, guild: Guild | null | undefined, now = Date.now()): Promise<TrainerRecords[] | undefined> {
+  if (!guild) return undefined;
+  const rows = (await container.campaigns.records()).filter((row) => row.userId !== userId).sort((a, b) => (a.userId < b.userId ? -1 : 1));
+  const start = rows.length ? Math.floor(now / 3_600_000) % rows.length : 0;
+  const records: TrainerRecords[] = [];
+  for (const row of [...rows.slice(start), ...rows.slice(0, start)]) {
+    const name = await memberName(guild, row.userId);
+    const fresh = now - row.updatedAt.getTime() < FRESH_SAVE_MS;
+    if (name) records.push({ userId: row.userId, name, shows: row.shows, news: fresh ? row.news : [], trends: fresh ? row.trends : [] });
+  }
+  return records;
+}
+
 /** O quarto e a sala do jogador são de cada um: lá não aparece mais ninguém. */
 const OWN_MAPS = new Set(["MAP_PALLET_TOWN_PLAYERS_HOUSE_1F", "MAP_PALLET_TOWN_PLAYERS_HOUSE_2F"]);
 const memberNames = new Map<string, { at: number; name: string | undefined }>();
@@ -1176,7 +1226,7 @@ async function shopImage(session: Session, items: string[], wallet: number, sele
     female: session.host.female,
     ...(look ? { look } : {}),
     money: wallet,
-    items: goods.map((item) => ({ name: item.name, displayName: item.displayName, price: item.price, description: container.text.itemDescription(item) ?? item.shortEffect ?? "" })),
+    items: goods.map((item) => ({ name: item.name, displayName: item.displayName, price: martPrice(session.host, item.price), description: container.text.itemDescription(item) ?? item.shortEffect ?? "" })),
     cursor,
   }).catch((error: unknown) => {
     container.logger?.warn("Falha ao desenhar a loja", error);
@@ -1355,6 +1405,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const own = await emeraldScreen(session, header, options.notice);
   if (own) return own;
   if (pause?.kind === "decor") return decorScreen(session, header, pause);
+  if (pause?.kind === "mart" && pause.decor) return decorShopScreen(session, header, pause.items, options.mart?.item, options.notice);
   if (pause?.kind === "cutscene") return cutsceneScreen(session, header, pause.scene);
   if (pause?.kind === "diploma") return diplomaScreen(session, header, Boolean(pause.national));
   if (pause?.kind === "hall-of-fame") return hallOfFameScreen(session, header);
@@ -2091,6 +2142,29 @@ async function decorScreen(session: Session, header: string, pause: DecorPause):
   return v2(card, files);
 }
 
+/** shop.c com MART_TYPE_DECOR: uma decoração de cada vez, mandada para o PC de casa; nessas lojas não dá para vender. */
+async function decorShopScreen(session: Session, header: string, items: string[], selected: string | undefined, notice: string | undefined): Promise<V2Payload> {
+  const { container, userId, host } = session;
+  const { money: wallet } = (await container.trainers.find(userId)) ?? session.trainer;
+  const goods = items.flatMap((id) => decorationOf(id) ?? []);
+  const at = Math.max(0, goods.findIndex((item) => item.id === selected));
+  const item = goods[at];
+  const png = await renderDecorShop(host, goods, at, wallet).catch((error: unknown) => {
+    container.logger?.warn("Falha ao desenhar a loja de decorações", error);
+    return undefined;
+  });
+  const picture = png ? attachment(png, "loja.png") : undefined;
+  const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(header));
+  if (picture) card.addMediaGalleryComponents(gallery({ url: picture.url, description: "Loja de decorações" }));
+  if (notice) card.addTextDisplayComponents(text(notice));
+  if (item) {
+    card.addTextDisplayComponents(text("**" + item.name + "** · " + money(item.price) + ". Você tem " + money(wallet) + ".", "-# " + decorDescription(host, item)));
+    card.addActionRowComponents(row(selectMenu(customId(PREFIX, userId, "buysel"), "O que comprar?", goods.map((entry) => ({ label: entry.name, value: entry.id, description: money(entry.price) + " · " + decorDescription(host, entry) })), item.id)));
+  }
+  card.addActionRowComponents(row(...(item ? [button(userId, "Comprar (" + money(item.price) + ")", ["decorbuy", item.id], ButtonStyle.Success).setDisabled(item.price > wallet)] : []), button(userId, "Sair da loja", ["leave"])));
+  return v2(card, picture ? [picture.file] : []);
+}
+
 /** wallclock.c: acertar os ponteiros (StartWallClock) ou só ver a hora (ViewWallClock). */
 async function clockScreen(session: Session, header: string, pause: Extract<ScriptPause, { kind: "clock" }>): Promise<V2Payload> {
   const { container, userId, host } = session;
@@ -2361,13 +2435,14 @@ async function martControls(session: Session, card: ContainerBuilder, items: str
   }
   const goods = items.map((constant) => data.item(itemNameOf(constant))).filter((item) => item !== undefined);
   const item = (mart?.item ? data.item(mart.item) : undefined) ?? goods[mart?.page ?? 0] ?? goods[0];
-  if (item) card.addTextDisplayComponents(text("**" + item.displayName + "** · " + money(item.price) + " cada. Você tem " + money(wallet) + ".", "-# " + describe(item)));
-  const options: PickOption[] = goods.map((entry) => ({ label: entry.displayName, value: entry.name, description: money(entry.price) + " · " + describe(entry), emoji: emoji(entry.name) }));
+  const priceOf = (entry: { price: number }) => martPrice(session.host, entry.price);
+  if (item) card.addTextDisplayComponents(text("**" + item.displayName + "** · " + money(priceOf(item)) + " cada. Você tem " + money(wallet) + ".", "-# " + describe(item)));
+  const options: PickOption[] = goods.map((entry) => ({ label: entry.displayName, value: entry.name, description: money(priceOf(entry)) + " · " + describe(entry), emoji: emoji(entry.name) }));
   const at = Math.max(0, goods.findIndex((entry) => entry.name === item?.name));
   card.addActionRowComponents(row(pagedSelect(customId(PREFIX, session.userId, "buysel"), "O que comprar?", options, at).menu));
   if (item) {
-    const amounts = [1, 5, 10].filter((amount) => amount * item.price <= wallet);
-    if (amounts.length) card.addActionRowComponents(row(...amounts.map((amount) => button(userId, "×" + amount + " (" + money(amount * item.price) + ")", ["buyq", item.name, amount], ButtonStyle.Success)), button(userId, "Outra quantidade…", ["buyask", item.name, Math.min(99, Math.floor(wallet / item.price))], ButtonStyle.Secondary, "✏️")));
+    const amounts = [1, 5, 10].filter((amount) => amount * priceOf(item) <= wallet);
+    if (amounts.length) card.addActionRowComponents(row(...amounts.map((amount) => button(userId, "×" + amount + " (" + money(amount * priceOf(item)) + ")", ["buyq", item.name, amount], ButtonStyle.Success)), button(userId, "Outra quantidade…", ["buyask", item.name, Math.min(99, Math.floor(wallet / priceOf(item)))], ButtonStyle.Secondary, "✏️")));
     else card.addTextDisplayComponents(text("-# Você não tem dinheiro suficiente."));
   }
   card.addActionRowComponents(row(...footer("buy")));
@@ -2411,7 +2486,7 @@ async function pcState(session: Session, view: PcView = {}) {
   return { party, boxed, boxes, box, showParty, picked, cursor, slots, all: layout.slots, counts, overflow: layout.overflow, inBox: slots.filter((owned): owned is OwnedMon => owned !== null) };
 }
 
-function pcMon(container: Container, owned: OwnedMon): PcMon {
+export function pcMon(container: Container, owned: OwnedMon): PcMon {
   const { name, level, gender, icon } = partyScreenMon(container, owned.data);
   if (owned.data.isEgg) return { name, speciesName: name, level, gender, egg: true, icon: EGG_ICON, pic: EGG_FRONT };
   const { sprites } = container;

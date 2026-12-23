@@ -5,6 +5,7 @@ import { liveCell } from "../world.js";
 import { DECOR_CATEGORIES, decorationsIn, decorationsInUse, removeDecoration } from "./decorations.js";
 import { DECOR_MAX_SECRET_BASE, playerBase, refreshDecorations } from "./secretBase.js";
 import { baseLayer, baseTile, baseTileId, decorationOf, type Decoration } from "./secretBaseData.js";
+import { televiseBase } from "./tvEvents.js";
 
 /** O menu DECORAÇÃO do PC (src/decoration.c): decorar, guardar e jogar fora, na Secret Base e no quarto do jogador. */
 
@@ -104,7 +105,7 @@ function moveCursor(host: ScriptHost, pause: DecorPause, direction: string): voi
   Object.assign(pause, { x, y });
 }
 
-function answer(host: ScriptHost, pause: DecorPause, yes: boolean): void {
+async function answer(host: ScriptHost, pause: DecorPause, yes: boolean): Promise<void> {
   const { state } = host;
   const ask = pause.ask!;
   delete pause.ask;
@@ -117,6 +118,7 @@ function answer(host: ScriptHost, pause: DecorPause, yes: boolean): void {
       if (decoration && free !== undefined && canPlaceDecoration(host, decoration, pause.x!, pause.y!)) {
         placed[free] = { id: decoration.id, x: pause.x!, y: pause.y! };
         refreshDecorations(host);
+        if (!pause.room) await televiseBase(host, placed.flatMap((entry) => (entry ? [entry.id] : [])));
       }
       pause.at = "items";
       return;

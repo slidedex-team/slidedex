@@ -1,5 +1,5 @@
 import type { SpeciesData } from "../../domain/gamedata.js";
-import { createPokemon, wildHeldItem } from "../../domain/pokemon/create.js";
+import { createPokemon, movePp, wildHeldItem } from "../../domain/pokemon/create.js";
 import { random16 } from "../../domain/pokemon/rng.js";
 import { SPECIES_UNOWN, type PokemonDataSource, type PokemonInstance, type Rng } from "../../domain/pokemon/types.js";
 import { NATURES, type Nature } from "../../domain/stats.js";
@@ -25,6 +25,8 @@ export interface WildMonSource {
   letter?: number;
   /** PickWildMonNature: a natureza que o comedouro de Pokéblock da Safari Zone atraiu. */
   nature?: Nature;
+  /** SetUpMassOutbreakEncounter: os golpes do surto da TV, no lugar dos do nível. */
+  moves?: readonly string[];
   /** Chuva de Brilho (evento): quantas vezes a personalidade pode ser sorteada até dar shiny. */
   rolls?: number;
 }
@@ -48,5 +50,5 @@ export function createWildMon(data: PokemonDataSource, source: WildMonSource, rn
   // Chuva de Brilho (evento): a personalidade é sorteada de novo até dar shiny, até o limite de vezes
   let created = wild();
   for (let roll = 1; roll < (source.rolls ?? 1) && !created.shiny; roll++) created = wild();
-  return created;
+  return source.moves ? { ...created, moves: source.moves.map((move) => ({ move, pp: movePp(data, move), ppUps: 0 })) } : created;
 }

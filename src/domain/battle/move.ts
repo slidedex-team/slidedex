@@ -15,6 +15,7 @@ import { absorbedByAbility } from "./abilities.js";
 import { accuracyDefender, afterTargetFainted, chargeMultiplier, semiInvulnerableAccuracy, typeChartFor } from "./effects/multiturn-state.js";
 import { isFirstBattle, sideOf } from "./state.js";
 import { damageBadgesOf } from "./obedience.js";
+import { noteSeminar } from "./results.js";
 import type { BattlerId, FieldEvent } from "./types.js";
 
 export interface MoveResultFlags {
@@ -141,6 +142,7 @@ export class MoveContext {
   reportNoEffect(): void {
     if (this.absorbed) return;
     this.emit({ type: "effectiveness", side: this.defender, effectiveness: 0, ...(this.groundMiss ? { quiet: true as const } : {}) });
+    if (!this.groundMiss) noteSeminar(this.core, this.attacker, this.defender, this.move.name);
   }
 
   isDefenderProtected(): boolean {
@@ -325,6 +327,7 @@ export class MoveContext {
     if (this.flags.superEffective || this.flags.notVeryEffective) {
       this.emit({ type: "effectiveness", side: this.defender, effectiveness: this.effectiveness });
     }
+    if (this.flags.notVeryEffective && !this.core.isFainted(this.defender)) noteSeminar(this.core, this.attacker, this.defender, this.move.name);
     if (this.flags.endured) this.message("endured-hit", { side: this.defender });
     if (this.flags.hungOn) {
       const item = this.foe.instance.heldItem ?? "focus-band";

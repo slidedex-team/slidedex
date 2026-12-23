@@ -1,10 +1,14 @@
 import { eq, or, sql } from "drizzle-orm";
-import type { CampaignState } from "../../modules/campaign/state.js";
+import type { Trend } from "../../modules/campaign/emerald/trend.js";
+import type { PokeNews } from "../../modules/campaign/emerald/tv.js";
+import type { TvShow } from "../../modules/campaign/emerald/tvShows.js";
+import type { CampaignState, SecretBase } from "../../modules/campaign/state.js";
 import type { Pokeblock } from "../../domain/battle/types.js";
+import type { BattleReport } from "../../domain/battle/results.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import { afterCommit } from "../atomic.js";
 import type { Database } from "../client.js";
-import { activeRows, saveKey, saveOwner } from "../saves.js";
+import { activeRows, discordId, saveKey, saveOwner } from "../saves.js";
 import { campaigns, type CampaignRow } from "../schema.js";
 import { jsonArray } from "../sql.js";
 
@@ -54,6 +58,31 @@ export class CampaignRepository {
       .select({ userId: campaigns.userId, map: sql<string>`${campaigns.state} ->> 'map'`, visited: sql<string | null>`(${campaigns.state} -> 'visited')::text` })
       .from(campaigns);
     return activeRows(rows).map((row) => ({ userId: row.userId, map: row.map, visited: row.visited ? (JSON.parse(row.visited) as string[] | null) ?? [] : [] }));
+  }
+
+  /** A Secret Base de cada jogador de Hoenn que tem uma, seja qual for o save que vale agora (sem carregar o resto do estado). */
+  async secretBases(): Promise<{ userId: string; base: SecretBase }[]> {
+    const rows = await this.db
+      .select({ userId: campaigns.userId, base: sql<string>`(${campaigns.state} #> '{secretBases,0}')::text` })
+      .from(campaigns)
+      .where(sql`${campaigns.state} #>> '{secretBases,0,id}' <> ''`);
+    return rows.map((row) => ({ userId: discordId(row.userId), base: JSON.parse(row.base) as SecretBase }));
+  }
+
+  /** O que cada treinador de Hoenn tem para misturar com os outros: os programas de TV, as notícias e as frases da moda. */
+  async records(): Promise<{ userId: string; updatedAt: Date; shows: TvShow[]; news: PokeNews[]; trends: Trend[] }[]> {
+    const rows = await this.db
+      .select({
+        userId: campaigns.userId,
+        updatedAt: campaigns.updatedAt,
+        shows: sql<string | null>`(${campaigns.state} #> '{tv,shows}')::text`,
+        news: sql<string | null>`(${campaigns.state} #> '{tv,news}')::text`,
+        trends: sql<string | null>`(${campaigns.state} #> '{trends}')::text`,
+      })
+      .from(campaigns)
+      .where(sql`${campaigns.state} ->> 'region' = 'hoenn' AND (${campaigns.state} -> 'tv' IS NOT NULL OR ${campaigns.state} -> 'trends' IS NOT NULL)`);
+    const list = <T>(raw: string | null) => ((raw ? (JSON.parse(raw) as (T | null)[] | null) : undefined) ?? []).filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+    return rows.map((row) => ({ userId: discordId(row.userId), updatedAt: row.updatedAt, shows: list<TvShow>(row.shows), news: list<PokeNews>(row.news), trends: list<Trend>(row.trends) }));
   }
 
   /** Os saves que ainda não passaram pela estimativa do tempo de jogo (playTime.ts). */
@@ -125,7 +154,7 @@ export class CampaignRepository {
   }
 
   /** Fim de batalha (BattleService/npcBattle): o script da campanha continua a partir disso. */
-  async noteBattle(userId: string, result: { victory: boolean; blackout: boolean; caught?: number; outcome?: number; safariBalls?: number; pokeblocks?: Pokeblock[]; rng?: number; foe?: { hp: number; status: PokemonInstance["status"] } }): Promise<void> {
+  async noteBattle(userId: string, result: { victory: boolean; blackout: boolean; caught?: number; outcome?: number; safariBalls?: number; pokeblocks?: Pokeblock[]; rng?: number; foe?: { hp: number; status: PokemonInstance["status"] }; report?: BattleReport }): Promise<void> {
     this.wrote(userId);
     // ler e gravar numa transação, com a linha travada: nada grava o save no meio
     const saved = await this.db.transaction(async (tx) => {

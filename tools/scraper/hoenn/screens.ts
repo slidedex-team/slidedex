@@ -1,8 +1,10 @@
 import { scrapeHoennBerries } from "./berries.js";
 import { scrapeHoennContests } from "./contests.js";
 import { scrapeHoennDex } from "./dex.js";
+import { scrapeHoennEasyChat } from "./easyChat.js";
 import { scrapeHoennEnding } from "./ending.js";
 import { scrapeHoennMail } from "./mail.js";
+import { scrapeHoennMatchCall } from "./matchCall.js";
 import { scrapeHoennMonAnims } from "./monAnims.js";
 import { scrapeHoennNewGame } from "./newGame.js";
 import { scrapeHoennPc } from "./pc.js";
@@ -10,6 +12,7 @@ import { scrapeHoennPokeblock } from "./pokeblock.js";
 import { scrapeHoennPokenav } from "./pokenav.js";
 import { scrapeHoennRegion } from "./region.js";
 import { scrapeHoennSecretBase } from "./secretBase.js";
+import { scrapeHoennTv } from "./tv.js";
 import { scrapeHoennShop } from "./shop.js";
 import { scrapeHoennTrade } from "./trade.js";
 import { scrapeHoennUi } from "./ui.js";
@@ -31,6 +34,9 @@ export const HOENN_SCREENS: Record<string, () => Promise<void>> = {
   pokeblock: scrapeHoennPokeblock,
   contest: scrapeHoennContests,
   "secret-base": scrapeHoennSecretBase,
+  tv: scrapeHoennTv,
+  "easy-chat": scrapeHoennEasyChat,
+  "match-call": scrapeHoennMatchCall,
 };
 
 export async function scrapeHoennScreens(area?: string): Promise<void> {

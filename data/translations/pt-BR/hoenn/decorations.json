@@ -233,31 +233,31 @@
   },
   "DecorDesc_SURF_MAT": {
     "en": "A mat designed with\\na SURF image.\\nPut items on top.",
-    "pt": "Um tapete com a figura\\ndo Surf. Ponha\\ncoisas em cima."
+    "pt": "Um tapete do\\nSurf. Dá para\\npôr coisas em cima."
   },
   "DecorDesc_THUNDER_MAT": {
     "en": "A mat designed with\\na THUNDER image.\\nPut items on top.",
-    "pt": "Um tapete com a figura\\ndo Thunder. Ponha\\ncoisas em cima."
+    "pt": "Um tapete do\\nThunder. Dá para\\npôr coisas em cima."
   },
   "DecorDesc_FIRE_BLAST_MAT": {
     "en": "A mat designed with\\na FIRE BLAST image.\\nPut items on top.",
-    "pt": "Um tapete com a figura\\ndo Fire Blast. Ponha\\ncoisas em cima."
+    "pt": "Um tapete do\\nFire Blast. Dá para\\npôr coisas em cima."
   },
   "DecorDesc_POWDER_SNOW_MAT": {
     "en": "A mat with a POWDER\\nSNOW image design.\\nPut items on top.",
-    "pt": "Um tapete com a figura\\ndo Powder Snow. Ponha\\ncoisas em cima."
+    "pt": "Um tapete do\\nPowder Snow. Dá para\\npôr coisas em cima."
   },
   "DecorDesc_ATTRACT_MAT": {
     "en": "A mat designed with\\nan ATTRACT image.\\nPut items on top.",
-    "pt": "Um tapete com a figura\\ndo Attract. Ponha\\ncoisas em cima."
+    "pt": "Um tapete do\\nAttract. Dá para\\npôr coisas em cima."
   },
   "DecorDesc_FISSURE_MAT": {
     "en": "A mat designed with\\na FISSURE image.\\nPut items on top.",
-    "pt": "Um tapete com a figura\\ndo Fissure. Ponha\\ncoisas em cima."
+    "pt": "Um tapete do\\nFissure. Dá para\\npôr coisas em cima."
   },
   "DecorDesc_SPIKES_MAT": {
     "en": "A mat designed with\\na SPIKES image.\\nPut items on top.",
-    "pt": "Um tapete com a figura\\ndo Spikes. Ponha\\ncoisas em cima."
+    "pt": "Um tapete do\\nSpikes. Dá para\\npôr coisas em cima."
   },
   "DecorDesc_BALL_POSTER": {
     "en": "A small poster\\nprinted with POKé\\nBALLS.",
@@ -554,5 +554,17 @@
   "gText_DecorationReturnedToPC": {
     "en": "The decoration was returned to the PC.",
     "pt": "A decoração voltou para o PC."
+  },
+  "gText_NoRegistry": {
+    "en": "There is no REGISTRY.",
+    "pt": "O registro está vazio."
+  },
+  "gText_OkayToDeleteFromRegistry": {
+    "en": "Is it okay to delete {STR_VAR_1}\\nfrom the REGISTRY?",
+    "pt": "Quer apagar a {STR_VAR_1}\\ndo registro?"
+  },
+  "gText_RegisteredDataDeleted": {
+    "en": "The registered data was deleted.",
+    "pt": "Os dados do registro foram apagados."
   }
 }

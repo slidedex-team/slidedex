@@ -1,4 +1,5 @@
 import { blit, createImage, fillRect, type RgbaImage } from "../battle-render/image.js";
+import { loadDefaultBattleAssets } from "../battle-render/scene.js";
 import { composeOverworld } from "../campaign/render.js";
 import { SHOP_TEXT, type ShopScreen } from "../shop-render/index.js";
 import { drawEmeraldMoneyBox } from "./field.js";
@@ -37,7 +38,10 @@ export async function composeEmeraldShopScreen(screen: ShopScreen): Promise<Rgba
   await drawArrows(target, top > 0, top + ROWS < rows.length, { x: 172, top: 12, bottom: 148 });
 
   const selected = screen.items[cursor];
-  await drawItemIcon(target, selected?.name, 8, 72);
+  if (screen.icon && selected) {
+    const picture = await (await loadDefaultBattleAssets()).image(screen.icon.file);
+    blit(target, picture, screen.icon.x, screen.icon.y, { sx: 0, sy: 0, width: screen.icon.frame?.width ?? picture.width, height: screen.icon.frame?.height ?? picture.height });
+  } else await drawItemIcon(target, selected?.name, 8, 72);
   const box = windowBox(DESCRIPTION);
   print(target, kit, "normal", wrap(kit, "normal", selected ? selected.description : screen.cancel ? SHOP_TEXT.quit : "", box.width - 3, 3), box.x + 3, box.y + 1, colors);
   return target;

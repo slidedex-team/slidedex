@@ -1,0 +1,4034 @@
+{
+  "gEasyChatWord_IChooseYou": {
+    "en": "I CHOOSE YOU",
+    "pt": "EU ESCOLHO VOCÊ"
+  },
+  "gEasyChatWord_Gotcha": {
+    "en": "GOTCHA",
+    "pt": "PEGUEI"
+  },
+  "gEasyChatWord_Trade": {
+    "en": "TRADE",
+    "pt": "TROCA"
+  },
+  "gEasyChatWord_Sapphire": {
+    "en": "SAPPHIRE",
+    "pt": "SAPPHIRE"
+  },
+  "gEasyChatWord_Evolve": {
+    "en": "EVOLVE",
+    "pt": "EVOLUIR"
+  },
+  "gEasyChatWord_Encyclopedia": {
+    "en": "ENCYCLOPEDIA",
+    "pt": "ENCICLOPÉDIA"
+  },
+  "gEasyChatWord_Nature": {
+    "en": "NATURE",
+    "pt": "NATUREZA"
+  },
+  "gEasyChatWord_Center": {
+    "en": "CENTER",
+    "pt": "CENTRO"
+  },
+  "gEasyChatWord_Egg": {
+    "en": "EGG",
+    "pt": "OVO"
+  },
+  "gEasyChatWord_Link": {
+    "en": "LINK",
+    "pt": "LINK"
+  },
+  "gEasyChatWord_SpAbility": {
+    "en": "SP. ABILITY",
+    "pt": "HABILIDADE"
+  },
+  "gEasyChatWord_Trainer": {
+    "en": "TRAINER",
+    "pt": "TREINADOR"
+  },
+  "gEasyChatWord_Version": {
+    "en": "VERSION",
+    "pt": "VERSÃO"
+  },
+  "gEasyChatWord_Pokenav": {
+    "en": "POKéNAV",
+    "pt": "POKéNAV"
+  },
+  "gEasyChatWord_Pokemon": {
+    "en": "POKéMON",
+    "pt": "POKéMON"
+  },
+  "gEasyChatWord_Get": {
+    "en": "GET",
+    "pt": "CONSEGUIR"
+  },
+  "gEasyChatWord_Pokedex": {
+    "en": "POKéDEX",
+    "pt": "POKéDEX"
+  },
+  "gEasyChatWord_Ruby": {
+    "en": "RUBY",
+    "pt": "RUBY"
+  },
+  "gEasyChatWord_Level": {
+    "en": "LEVEL",
+    "pt": "NÍVEL"
+  },
+  "gEasyChatWord_Red": {
+    "en": "RED",
+    "pt": "RED"
+  },
+  "gEasyChatWord_Green": {
+    "en": "GREEN",
+    "pt": "GREEN"
+  },
+  "gEasyChatWord_Bag": {
+    "en": "BAG",
+    "pt": "MOCHILA"
+  },
+  "gEasyChatWord_Flame": {
+    "en": "FLAME",
+    "pt": "CHAMA"
+  },
+  "gEasyChatWord_Gold": {
+    "en": "GOLD",
+    "pt": "GOLD"
+  },
+  "gEasyChatWord_Leaf": {
+    "en": "LEAF",
+    "pt": "FOLHA"
+  },
+  "gEasyChatWord_Silver": {
+    "en": "SILVER",
+    "pt": "SILVER"
+  },
+  "gEasyChatWord_Emerald": {
+    "en": "EMERALD",
+    "pt": "EMERALD"
+  },
+  "gEasyChatWord_Dark": {
+    "en": "DARK",
+    "pt": "SOMBRIO"
+  },
+  "gEasyChatWord_Stench": {
+    "en": "STENCH",
+    "pt": "STENCH"
+  },
+  "gEasyChatWord_ThickFat": {
+    "en": "THICK FAT",
+    "pt": "THICK FAT"
+  },
+  "gEasyChatWord_RainDish": {
+    "en": "RAIN DISH",
+    "pt": "RAIN DISH"
+  },
+  "gEasyChatWord_Drizzle": {
+    "en": "DRIZZLE",
+    "pt": "DRIZZLE"
+  },
+  "gEasyChatWord_ArenaTrap": {
+    "en": "ARENA TRAP",
+    "pt": "ARENA TRAP"
+  },
+  "gEasyChatWord_Intimidate": {
+    "en": "INTIMIDATE",
+    "pt": "INTIMIDATE"
+  },
+  "gEasyChatWord_RockHead": {
+    "en": "ROCK HEAD",
+    "pt": "ROCK HEAD"
+  },
+  "gEasyChatWord_Color": {
+    "en": "COLOR",
+    "pt": "COR"
+  },
+  "gEasyChatWord_AltColor": {
+    "en": "ALT. COLOR",
+    "pt": "OUTRA COR"
+  },
+  "gEasyChatWord_Rock": {
+    "en": "ROCK",
+    "pt": "PEDRA"
+  },
+  "gEasyChatWord_Beautiful": {
+    "en": "BEAUTIFUL",
+    "pt": "BONITO"
+  },
+  "gEasyChatWord_Beauty": {
+    "en": "BEAUTY",
+    "pt": "BELEZA"
+  },
+  "gEasyChatWord_AirLock": {
+    "en": "AIR LOCK",
+    "pt": "AIR LOCK"
+  },
+  "gEasyChatWord_Psychic": {
+    "en": "PSYCHIC",
+    "pt": "PSÍQUICO"
+  },
+  "gEasyChatWord_HyperCutter": {
+    "en": "HYPER CUTTER",
+    "pt": "HYPER CUTTER"
+  },
+  "gEasyChatWord_Fighting": {
+    "en": "FIGHTING",
+    "pt": "LUTADOR"
+  },
+  "gEasyChatWord_ShadowTag": {
+    "en": "SHADOW TAG",
+    "pt": "SHADOW TAG"
+  },
+  "gEasyChatWord_Smart": {
+    "en": "SMART",
+    "pt": "INTELIGENTE"
+  },
+  "gEasyChatWord_Smartness": {
+    "en": "SMARTNESS",
+    "pt": "INTELIGÊNCIA"
+  },
+  "gEasyChatWord_SpeedBoost": {
+    "en": "SPEED BOOST",
+    "pt": "SPEED BOOST"
+  },
+  "gEasyChatWord_Cool": {
+    "en": "COOL",
+    "pt": "ESTILOSO"
+  },
+  "gEasyChatWord_Coolness": {
+    "en": "COOLNESS",
+    "pt": "ESTILO"
+  },
+  "gEasyChatWord_BattleArmor": {
+    "en": "BATTLE ARMOR",
+    "pt": "BATTLE ARMOR"
+  },
+  "gEasyChatWord_Cute": {
+    "en": "CUTE",
+    "pt": "FOFO"
+  },
+  "gEasyChatWord_Cuteness": {
+    "en": "CUTENESS",
+    "pt": "FOFURA"
+  },
+  "gEasyChatWord_Sturdy": {
+    "en": "STURDY",
+    "pt": "STURDY"
+  },
+  "gEasyChatWord_SuctionCups": {
+    "en": "SUCTION CUPS",
+    "pt": "SUCTION CUPS"
+  },
+  "gEasyChatWord_Grass": {
+    "en": "GRASS",
+    "pt": "PLANTA"
+  },
+  "gEasyChatWord_ClearBody": {
+    "en": "CLEAR BODY",
+    "pt": "CLEAR BODY"
+  },
+  "gEasyChatWord_Torrent": {
+    "en": "TORRENT",
+    "pt": "TORRENT"
+  },
+  "gEasyChatWord_Ghost": {
+    "en": "GHOST",
+    "pt": "FANTASMA"
+  },
+  "gEasyChatWord_Ice": {
+    "en": "ICE",
+    "pt": "GELO"
+  },
+  "gEasyChatWord_Guts": {
+    "en": "GUTS",
+    "pt": "GUTS"
+  },
+  "gEasyChatWord_RoughSkin": {
+    "en": "ROUGH SKIN",
+    "pt": "ROUGH SKIN"
+  },
+  "gEasyChatWord_ShellArmor": {
+    "en": "SHELL ARMOR",
+    "pt": "SHELL ARMOR"
+  },
+  "gEasyChatWord_NaturalCure": {
+    "en": "NATURAL CURE",
+    "pt": "NATURAL CURE"
+  },
+  "gEasyChatWord_Damp": {
+    "en": "DAMP",
+    "pt": "DAMP"
+  },
+  "gEasyChatWord_Ground": {
+    "en": "GROUND",
+    "pt": "TERRA"
+  },
+  "gEasyChatWord_Limber": {
+    "en": "LIMBER",
+    "pt": "LIMBER"
+  },
+  "gEasyChatWord_MagnetPull": {
+    "en": "MAGNET PULL",
+    "pt": "MAGNET PULL"
+  },
+  "gEasyChatWord_WhiteSmoke": {
+    "en": "WHITE SMOKE",
+    "pt": "WHITE SMOKE"
+  },
+  "gEasyChatWord_Synchronize": {
+    "en": "SYNCHRONIZE",
+    "pt": "SYNCHRONIZE"
+  },
+  "gEasyChatWord_Overgrow": {
+    "en": "OVERGROW",
+    "pt": "OVERGROW"
+  },
+  "gEasyChatWord_SwiftSwim": {
+    "en": "SWIFT SWIM",
+    "pt": "SWIFT SWIM"
+  },
+  "gEasyChatWord_SandStream": {
+    "en": "SAND STREAM",
+    "pt": "SAND STREAM"
+  },
+  "gEasyChatWord_SandVeil": {
+    "en": "SAND VEIL",
+    "pt": "SAND VEIL"
+  },
+  "gEasyChatWord_KeenEye": {
+    "en": "KEEN EYE",
+    "pt": "KEEN EYE"
+  },
+  "gEasyChatWord_InnerFocus": {
+    "en": "INNER FOCUS",
+    "pt": "INNER FOCUS"
+  },
+  "gEasyChatWord_Static": {
+    "en": "STATIC",
+    "pt": "STATIC"
+  },
+  "gEasyChatWord_Type": {
+    "en": "TYPE",
+    "pt": "TIPO"
+  },
+  "gEasyChatWord_Tough": {
+    "en": "TOUGH",
+    "pt": "FORTÃO"
+  },
+  "gEasyChatWord_Toughness": {
+    "en": "TOUGHNESS",
+    "pt": "FORÇA"
+  },
+  "gEasyChatWord_ShedSkin": {
+    "en": "SHED SKIN",
+    "pt": "SHED SKIN"
+  },
+  "gEasyChatWord_HugePower": {
+    "en": "HUGE POWER",
+    "pt": "HUGE POWER"
+  },
+  "gEasyChatWord_VoltAbsorb": {
+    "en": "VOLT ABSORB",
+    "pt": "VOLT ABSORB"
+  },
+  "gEasyChatWord_WaterAbsorb": {
+    "en": "WATER ABSORB",
+    "pt": "WATER ABSORB"
+  },
+  "gEasyChatWord_Electric": {
+    "en": "ELECTRIC",
+    "pt": "ELÉTRICO"
+  },
+  "gEasyChatWord_Forecast": {
+    "en": "FORECAST",
+    "pt": "FORECAST"
+  },
+  "gEasyChatWord_SereneGrace": {
+    "en": "SERENE GRACE",
+    "pt": "SERENE GRACE"
+  },
+  "gEasyChatWord_Poison": {
+    "en": "POISON",
+    "pt": "VENENO"
+  },
+  "gEasyChatWord_PoisonPoint": {
+    "en": "POISON POINT",
+    "pt": "POISON POINT"
+  },
+  "gEasyChatWord_Dragon": {
+    "en": "DRAGON",
+    "pt": "DRAGÃO"
+  },
+  "gEasyChatWord_Trace": {
+    "en": "TRACE",
+    "pt": "TRACE"
+  },
+  "gEasyChatWord_Oblivious": {
+    "en": "OBLIVIOUS",
+    "pt": "OBLIVIOUS"
+  },
+  "gEasyChatWord_Truant": {
+    "en": "TRUANT",
+    "pt": "TRUANT"
+  },
+  "gEasyChatWord_RunAway": {
+    "en": "RUN AWAY",
+    "pt": "RUN AWAY"
+  },
+  "gEasyChatWord_StickyHold": {
+    "en": "STICKY HOLD",
+    "pt": "STICKY HOLD"
+  },
+  "gEasyChatWord_CloudNine": {
+    "en": "CLOUD NINE",
+    "pt": "CLOUD NINE"
+  },
+  "gEasyChatWord_Normal": {
+    "en": "NORMAL",
+    "pt": "NORMAL"
+  },
+  "gEasyChatWord_Steel": {
+    "en": "STEEL",
+    "pt": "AÇO"
+  },
+  "gEasyChatWord_Illuminate": {
+    "en": "ILLUMINATE",
+    "pt": "ILLUMINATE"
+  },
+  "gEasyChatWord_EarlyBird": {
+    "en": "EARLY BIRD",
+    "pt": "EARLY BIRD"
+  },
+  "gEasyChatWord_Hustle": {
+    "en": "HUSTLE",
+    "pt": "HUSTLE"
+  },
+  "gEasyChatWord_Shine": {
+    "en": "SHINE",
+    "pt": "BRILHO"
+  },
+  "gEasyChatWord_Flying": {
+    "en": "FLYING",
+    "pt": "VOADOR"
+  },
+  "gEasyChatWord_Drought": {
+    "en": "DROUGHT",
+    "pt": "DROUGHT"
+  },
+  "gEasyChatWord_Lightningrod": {
+    "en": "LIGHTNINGROD",
+    "pt": "LIGHTNINGROD"
+  },
+  "gEasyChatWord_Compoundeyes": {
+    "en": "COMPOUNDEYES",
+    "pt": "COMPOUNDEYES"
+  },
+  "gEasyChatWord_MarvelScale": {
+    "en": "MARVEL SCALE",
+    "pt": "MARVEL SCALE"
+  },
+  "gEasyChatWord_WonderGuard": {
+    "en": "WONDER GUARD",
+    "pt": "WONDER GUARD"
+  },
+  "gEasyChatWord_Insomnia": {
+    "en": "INSOMNIA",
+    "pt": "INSOMNIA"
+  },
+  "gEasyChatWord_Levitate": {
+    "en": "LEVITATE",
+    "pt": "LEVITATE"
+  },
+  "gEasyChatWord_Plus": {
+    "en": "PLUS",
+    "pt": "PLUS"
+  },
+  "gEasyChatWord_Pressure": {
+    "en": "PRESSURE",
+    "pt": "PRESSURE"
+  },
+  "gEasyChatWord_LiquidOoze": {
+    "en": "LIQUID OOZE",
+    "pt": "LIQUID OOZE"
+  },
+  "gEasyChatWord_ColorChange": {
+    "en": "COLOR CHANGE",
+    "pt": "COLOR CHANGE"
+  },
+  "gEasyChatWord_Soundproof": {
+    "en": "SOUNDPROOF",
+    "pt": "SOUNDPROOF"
+  },
+  "gEasyChatWord_EffectSpore": {
+    "en": "EFFECT SPORE",
+    "pt": "EFFECT SPORE"
+  },
+  "gEasyChatWord_Pkrs": {
+    "en": "PKRS",
+    "pt": "POKéRUS"
+  },
+  "gEasyChatWord_Fire": {
+    "en": "FIRE",
+    "pt": "FOGO"
+  },
+  "gEasyChatWord_FlameBody": {
+    "en": "FLAME BODY",
+    "pt": "FLAME BODY"
+  },
+  "gEasyChatWord_Minus": {
+    "en": "MINUS",
+    "pt": "MINUS"
+  },
+  "gEasyChatWord_OwnTempo": {
+    "en": "OWN TEMPO",
+    "pt": "OWN TEMPO"
+  },
+  "gEasyChatWord_MagmaArmor": {
+    "en": "MAGMA ARMOR",
+    "pt": "MAGMA ARMOR"
+  },
+  "gEasyChatWord_Water": {
+    "en": "WATER",
+    "pt": "ÁGUA"
+  },
+  "gEasyChatWord_WaterVeil": {
+    "en": "WATER VEIL",
+    "pt": "WATER VEIL"
+  },
+  "gEasyChatWord_Bug": {
+    "en": "BUG",
+    "pt": "INSETO"
+  },
+  "gEasyChatWord_Swarm": {
+    "en": "SWARM",
+    "pt": "SWARM"
+  },
+  "gEasyChatWord_CuteCharm": {
+    "en": "CUTE CHARM",
+    "pt": "CUTE CHARM"
+  },
+  "gEasyChatWord_Immunity": {
+    "en": "IMMUNITY",
+    "pt": "IMMUNITY"
+  },
+  "gEasyChatWord_Blaze": {
+    "en": "BLAZE",
+    "pt": "BLAZE"
+  },
+  "gEasyChatWord_Pickup": {
+    "en": "PICKUP",
+    "pt": "PICKUP"
+  },
+  "gEasyChatWord_Pattern": {
+    "en": "PATTERN",
+    "pt": "PADRÃO"
+  },
+  "gEasyChatWord_FlashFire": {
+    "en": "FLASH FIRE",
+    "pt": "FLASH FIRE"
+  },
+  "gEasyChatWord_VitalSpirit": {
+    "en": "VITAL SPIRIT",
+    "pt": "VITAL SPIRIT"
+  },
+  "gEasyChatWord_Chlorophyll": {
+    "en": "CHLOROPHYLL",
+    "pt": "CHLOROPHYLL"
+  },
+  "gEasyChatWord_PurePower": {
+    "en": "PURE POWER",
+    "pt": "PURE POWER"
+  },
+  "gEasyChatWord_ShieldDust": {
+    "en": "SHIELD DUST",
+    "pt": "SHIELD DUST"
+  },
+  "gEasyChatWord_MatchUp": {
+    "en": "MATCH UP",
+    "pt": "CONFRONTO"
+  },
+  "gEasyChatWord_Go": {
+    "en": "GO",
+    "pt": "VAI"
+  },
+  "gEasyChatWord_No1": {
+    "en": "NO. 1",
+    "pt": "Nº 1"
+  },
+  "gEasyChatWord_Decide": {
+    "en": "DECIDE",
+    "pt": "DECIDIR"
+  },
+  "gEasyChatWord_LetMeWin": {
+    "en": "LET ME WIN",
+    "pt": "ME DEIXE VENCER"
+  },
+  "gEasyChatWord_Wins": {
+    "en": "WINS",
+    "pt": "VENCE"
+  },
+  "gEasyChatWord_Win": {
+    "en": "WIN",
+    "pt": "VENCER"
+  },
+  "gEasyChatWord_Won": {
+    "en": "WON",
+    "pt": "VENCEU"
+  },
+  "gEasyChatWord_IfIWin": {
+    "en": "IF I WIN",
+    "pt": "SE EU VENCER"
+  },
+  "gEasyChatWord_WhenIWin": {
+    "en": "WHEN I WIN",
+    "pt": "QUANDO EU VENCER"
+  },
+  "gEasyChatWord_CantWin": {
+    "en": "CAN'T WIN",
+    "pt": "NÃO VENCE"
+  },
+  "gEasyChatWord_CanWin": {
+    "en": "CAN WIN",
+    "pt": "PODE VENCER"
+  },
+  "gEasyChatWord_NoMatch": {
+    "en": "NO MATCH",
+    "pt": "SEM CHANCE"
+  },
+  "gEasyChatWord_Spirit": {
+    "en": "SPIRIT",
+    "pt": "ESPÍRITO"
+  },
+  "gEasyChatWord_Decided": {
+    "en": "DECIDED",
+    "pt": "DECIDIDO"
+  },
+  "gEasyChatWord_TrumpCard": {
+    "en": "TRUMP CARD",
+    "pt": "TRUNFO"
+  },
+  "gEasyChatWord_TakeThat": {
+    "en": "TAKE THAT",
+    "pt": "TOMA ESSA"
+  },
+  "gEasyChatWord_ComeOn": {
+    "en": "COME ON",
+    "pt": "VAMOS LÁ"
+  },
+  "gEasyChatWord_Attack": {
+    "en": "ATTACK",
+    "pt": "ATAQUE"
+  },
+  "gEasyChatWord_Surrender": {
+    "en": "SURRENDER",
+    "pt": "RENDIÇÃO"
+  },
+  "gEasyChatWord_Gutsy": {
+    "en": "GUTSY",
+    "pt": "CORAJOSO"
+  },
+  "gEasyChatWord_Talent": {
+    "en": "TALENT",
+    "pt": "TALENTO"
+  },
+  "gEasyChatWord_Strategy": {
+    "en": "STRATEGY",
+    "pt": "ESTRATÉGIA"
+  },
+  "gEasyChatWord_Smite": {
+    "en": "SMITE",
+    "pt": "GOLPEAR"
+  },
+  "gEasyChatWord_Match": {
+    "en": "MATCH",
+    "pt": "PARTIDA"
+  },
+  "gEasyChatWord_Victory": {
+    "en": "VICTORY",
+    "pt": "VITÓRIA"
+  },
+  "gEasyChatWord_Offensive": {
+    "en": "OFFENSIVE",
+    "pt": "OFENSIVA"
+  },
+  "gEasyChatWord_Sense": {
+    "en": "SENSE",
+    "pt": "SENTIDO"
+  },
+  "gEasyChatWord_Versus": {
+    "en": "VERSUS",
+    "pt": "CONTRA"
+  },
+  "gEasyChatWord_Fights": {
+    "en": "FIGHTS",
+    "pt": "LUTA"
+  },
+  "gEasyChatWord_Power": {
+    "en": "POWER",
+    "pt": "PODER"
+  },
+  "gEasyChatWord_Challenge": {
+    "en": "CHALLENGE",
+    "pt": "DESAFIO"
+  },
+  "gEasyChatWord_Strong": {
+    "en": "STRONG",
+    "pt": "FORTE"
+  },
+  "gEasyChatWord_TooStrong": {
+    "en": "TOO STRONG",
+    "pt": "FORTE DEMAIS"
+  },
+  "gEasyChatWord_GoEasy": {
+    "en": "GO EASY",
+    "pt": "PEGAR LEVE"
+  },
+  "gEasyChatWord_Foe": {
+    "en": "FOE",
+    "pt": "INIMIGO"
+  },
+  "gEasyChatWord_Genius": {
+    "en": "GENIUS",
+    "pt": "GÊNIO"
+  },
+  "gEasyChatWord_Legend": {
+    "en": "LEGEND",
+    "pt": "LENDA"
+  },
+  "gEasyChatWord_Escape": {
+    "en": "ESCAPE",
+    "pt": "FUGIR"
+  },
+  "gEasyChatWord_Aim": {
+    "en": "AIM",
+    "pt": "MIRA"
+  },
+  "gEasyChatWord_Battle": {
+    "en": "BATTLE",
+    "pt": "BATALHA"
+  },
+  "gEasyChatWord_Fight": {
+    "en": "FIGHT",
+    "pt": "LUTAR"
+  },
+  "gEasyChatWord_Resuscitate": {
+    "en": "RESUSCITATE",
+    "pt": "REANIMAR"
+  },
+  "gEasyChatWord_Points": {
+    "en": "POINTS",
+    "pt": "PONTOS"
+  },
+  "gEasyChatWord_Serious": {
+    "en": "SERIOUS",
+    "pt": "SÉRIO"
+  },
+  "gEasyChatWord_GiveUp": {
+    "en": "GIVE UP",
+    "pt": "DESISTIR"
+  },
+  "gEasyChatWord_Loss": {
+    "en": "LOSS",
+    "pt": "DERROTA"
+  },
+  "gEasyChatWord_IfILose": {
+    "en": "IF I LOSE",
+    "pt": "SE EU PERDER"
+  },
+  "gEasyChatWord_Lost": {
+    "en": "LOST",
+    "pt": "PERDEU"
+  },
+  "gEasyChatWord_Lose": {
+    "en": "LOSE",
+    "pt": "PERDER"
+  },
+  "gEasyChatWord_Guard": {
+    "en": "GUARD",
+    "pt": "GUARDA"
+  },
+  "gEasyChatWord_Partner": {
+    "en": "PARTNER",
+    "pt": "PARCEIRO"
+  },
+  "gEasyChatWord_Reject": {
+    "en": "REJECT",
+    "pt": "REJEITAR"
+  },
+  "gEasyChatWord_Accept": {
+    "en": "ACCEPT",
+    "pt": "ACEITAR"
+  },
+  "gEasyChatWord_Invincible": {
+    "en": "INVINCIBLE",
+    "pt": "INVENCÍVEL"
+  },
+  "gEasyChatWord_Received": {
+    "en": "RECEIVED",
+    "pt": "RECEBIDO"
+  },
+  "gEasyChatWord_Easy": {
+    "en": "EASY",
+    "pt": "FÁCIL"
+  },
+  "gEasyChatWord_Weak": {
+    "en": "WEAK",
+    "pt": "FRACO"
+  },
+  "gEasyChatWord_TooWeak": {
+    "en": "TOO WEAK",
+    "pt": "FRACO DEMAIS"
+  },
+  "gEasyChatWord_Pushover": {
+    "en": "PUSHOVER",
+    "pt": "MOLEZA"
+  },
+  "gEasyChatWord_Leader": {
+    "en": "LEADER",
+    "pt": "LÍDER"
+  },
+  "gEasyChatWord_Rule": {
+    "en": "RULE",
+    "pt": "REGRA"
+  },
+  "gEasyChatWord_Move": {
+    "en": "MOVE",
+    "pt": "GOLPE"
+  },
+  "gEasyChatWord_Thanks": {
+    "en": "THANKS",
+    "pt": "VALEU"
+  },
+  "gEasyChatWord_Yes": {
+    "en": "YES",
+    "pt": "SIM"
+  },
+  "gEasyChatWord_HereGoes": {
+    "en": "HERE GOES",
+    "pt": "LÁ VAI"
+  },
+  "gEasyChatWord_HereICome": {
+    "en": "HERE I COME",
+    "pt": "LÁ VOU EU"
+  },
+  "gEasyChatWord_HereItIs": {
+    "en": "HERE IT IS",
+    "pt": "AQUI ESTÁ"
+  },
+  "gEasyChatWord_Yeah": {
+    "en": "YEAH",
+    "pt": "É"
+  },
+  "gEasyChatWord_Welcome": {
+    "en": "WELCOME",
+    "pt": "BEM-VINDO"
+  },
+  "gEasyChatWord_Oi": {
+    "en": "OI",
+    "pt": "EI"
+  },
+  "gEasyChatWord_HowDo": {
+    "en": "HOW DO",
+    "pt": "COMO VAI"
+  },
+  "gEasyChatWord_Congrats": {
+    "en": "CONGRATS",
+    "pt": "PARABÉNS"
+  },
+  "gEasyChatWord_GiveMe": {
+    "en": "GIVE ME",
+    "pt": "ME DÊ"
+  },
+  "gEasyChatWord_Sorry": {
+    "en": "SORRY",
+    "pt": "DESCULPE"
+  },
+  "gEasyChatWord_Apologize": {
+    "en": "APOLOGIZE",
+    "pt": "PEDIR DESCULPA"
+  },
+  "gEasyChatWord_Forgive": {
+    "en": "FORGIVE",
+    "pt": "PERDOAR"
+  },
+  "gEasyChatWord_HeyThere": {
+    "en": "HEY, THERE",
+    "pt": "EI, VOCÊ"
+  },
+  "gEasyChatWord_Hello": {
+    "en": "HELLO",
+    "pt": "OLÁ"
+  },
+  "gEasyChatWord_GoodBye": {
+    "en": "GOOD-BYE",
+    "pt": "ADEUS"
+  },
+  "gEasyChatWord_ThankYou": {
+    "en": "THANK YOU",
+    "pt": "OBRIGADO"
+  },
+  "gEasyChatWord_IveArrived": {
+    "en": "I'VE ARRIVED",
+    "pt": "CHEGUEI"
+  },
+  "gEasyChatWord_Pardon": {
+    "en": "PARDON",
+    "pt": "PERDÃO"
+  },
+  "gEasyChatWord_Excuse": {
+    "en": "EXCUSE",
+    "pt": "LICENÇA"
+  },
+  "gEasyChatWord_SeeYa": {
+    "en": "SEE YA",
+    "pt": "ATÉ MAIS"
+  },
+  "gEasyChatWord_ExcuseMe": {
+    "en": "EXCUSE ME",
+    "pt": "COM LICENÇA"
+  },
+  "gEasyChatWord_WellThen": {
+    "en": "WELL, THEN",
+    "pt": "POIS BEM"
+  },
+  "gEasyChatWord_GoAhead": {
+    "en": "GO AHEAD",
+    "pt": "VÁ EM FRENTE"
+  },
+  "gEasyChatWord_Appreciate": {
+    "en": "APPRECIATE",
+    "pt": "AGRADECER"
+  },
+  "gEasyChatWord_HeyQues": {
+    "en": "HEY?",
+    "pt": "EI?"
+  },
+  "gEasyChatWord_WhatsUpQues": {
+    "en": "WHAT'S UP?",
+    "pt": "E AÍ?"
+  },
+  "gEasyChatWord_HuhQues": {
+    "en": "HUH?",
+    "pt": "HEIN?"
+  },
+  "gEasyChatWord_No": {
+    "en": "NO",
+    "pt": "NÃO"
+  },
+  "gEasyChatWord_Hi": {
+    "en": "HI",
+    "pt": "OI"
+  },
+  "gEasyChatWord_YeahYeah": {
+    "en": "YEAH, YEAH",
+    "pt": "TÁ, TÁ"
+  },
+  "gEasyChatWord_ByeBye": {
+    "en": "BYE-BYE",
+    "pt": "TCHAU"
+  },
+  "gEasyChatWord_MeetYou": {
+    "en": "MEET YOU",
+    "pt": "PRAZER"
+  },
+  "gEasyChatWord_Hey": {
+    "en": "HEY",
+    "pt": "OPA"
+  },
+  "gEasyChatWord_Smell": {
+    "en": "SMELL",
+    "pt": "CHEIRO"
+  },
+  "gEasyChatWord_Listening": {
+    "en": "LISTENING",
+    "pt": "ESCUTANDO"
+  },
+  "gEasyChatWord_HooHah": {
+    "en": "HOO-HAH",
+    "pt": "HU-HA"
+  },
+  "gEasyChatWord_Yahoo": {
+    "en": "YAHOO",
+    "pt": "IUPI"
+  },
+  "gEasyChatWord_Yo": {
+    "en": "YO",
+    "pt": "FALA AÍ"
+  },
+  "gEasyChatWord_ComeOver": {
+    "en": "COME OVER",
+    "pt": "VENHA CÁ"
+  },
+  "gEasyChatWord_CountOn": {
+    "en": "COUNT ON",
+    "pt": "CONTE COM"
+  },
+  "gEasyChatWord_Opponent": {
+    "en": "OPPONENT",
+    "pt": "OPONENTE"
+  },
+  "gEasyChatWord_I": {
+    "en": "I",
+    "pt": "EU"
+  },
+  "gEasyChatWord_You": {
+    "en": "YOU",
+    "pt": "VOCÊ"
+  },
+  "gEasyChatWord_Yours": {
+    "en": "YOURS",
+    "pt": "SEU"
+  },
+  "gEasyChatWord_Son": {
+    "en": "SON",
+    "pt": "FILHO"
+  },
+  "gEasyChatWord_Your": {
+    "en": "YOUR",
+    "pt": "TEU"
+  },
+  "gEasyChatWord_Youre": {
+    "en": "YOU'RE",
+    "pt": "VOCÊ É"
+  },
+  "gEasyChatWord_Youve": {
+    "en": "YOU'VE",
+    "pt": "VOCÊ TEM"
+  },
+  "gEasyChatWord_Mother": {
+    "en": "MOTHER",
+    "pt": "MÃE"
+  },
+  "gEasyChatWord_Grandfather": {
+    "en": "GRANDFATHER",
+    "pt": "AVÔ"
+  },
+  "gEasyChatWord_Uncle": {
+    "en": "UNCLE",
+    "pt": "TIO"
+  },
+  "gEasyChatWord_Father": {
+    "en": "FATHER",
+    "pt": "PAI"
+  },
+  "gEasyChatWord_Boy": {
+    "en": "BOY",
+    "pt": "MENINO"
+  },
+  "gEasyChatWord_Adult": {
+    "en": "ADULT",
+    "pt": "ADULTO"
+  },
+  "gEasyChatWord_Brother": {
+    "en": "BROTHER",
+    "pt": "IRMÃO"
+  },
+  "gEasyChatWord_Sister": {
+    "en": "SISTER",
+    "pt": "IRMÃ"
+  },
+  "gEasyChatWord_Grandmother": {
+    "en": "GRANDMOTHER",
+    "pt": "AVÓ"
+  },
+  "gEasyChatWord_Aunt": {
+    "en": "AUNT",
+    "pt": "TIA"
+  },
+  "gEasyChatWord_Parent": {
+    "en": "PARENT",
+    "pt": "PAIS"
+  },
+  "gEasyChatWord_Man": {
+    "en": "MAN",
+    "pt": "HOMEM"
+  },
+  "gEasyChatWord_Me": {
+    "en": "ME",
+    "pt": "MIM"
+  },
+  "gEasyChatWord_Girl": {
+    "en": "GIRL",
+    "pt": "MENINA"
+  },
+  "gEasyChatWord_Babe": {
+    "en": "BABE",
+    "pt": "GATA"
+  },
+  "gEasyChatWord_Family": {
+    "en": "FAMILY",
+    "pt": "FAMÍLIA"
+  },
+  "gEasyChatWord_Her": {
+    "en": "HER",
+    "pt": "A ELA"
+  },
+  "gEasyChatWord_Him": {
+    "en": "HIM",
+    "pt": "A ELE"
+  },
+  "gEasyChatWord_He": {
+    "en": "HE",
+    "pt": "ELE"
+  },
+  "gEasyChatWord_Place": {
+    "en": "PLACE",
+    "pt": "LUGAR"
+  },
+  "gEasyChatWord_Daughter": {
+    "en": "DAUGHTER",
+    "pt": "FILHA"
+  },
+  "gEasyChatWord_His": {
+    "en": "HIS",
+    "pt": "DELE"
+  },
+  "gEasyChatWord_Hes": {
+    "en": "HE'S",
+    "pt": "ELE É"
+  },
+  "gEasyChatWord_Arent": {
+    "en": "AREN'T",
+    "pt": "NÃO SÃO"
+  },
+  "gEasyChatWord_Siblings": {
+    "en": "SIBLINGS",
+    "pt": "IRMÃOS"
+  },
+  "gEasyChatWord_Kid": {
+    "en": "KID",
+    "pt": "GAROTO"
+  },
+  "gEasyChatWord_Children": {
+    "en": "CHILDREN",
+    "pt": "CRIANÇAS"
+  },
+  "gEasyChatWord_Mr": {
+    "en": "MR.",
+    "pt": "SR."
+  },
+  "gEasyChatWord_Mrs": {
+    "en": "MRS.",
+    "pt": "SRA."
+  },
+  "gEasyChatWord_Myself": {
+    "en": "MYSELF",
+    "pt": "EU MESMO"
+  },
+  "gEasyChatWord_IWas": {
+    "en": "I WAS",
+    "pt": "EU ERA"
+  },
+  "gEasyChatWord_ToMe": {
+    "en": "TO ME",
+    "pt": "PARA MIM"
+  },
+  "gEasyChatWord_My": {
+    "en": "MY",
+    "pt": "MEU"
+  },
+  "gEasyChatWord_IAm": {
+    "en": "I AM",
+    "pt": "EU SOU"
+  },
+  "gEasyChatWord_Ive": {
+    "en": "I'VE",
+    "pt": "EU TENHO"
+  },
+  "gEasyChatWord_Who": {
+    "en": "WHO",
+    "pt": "QUEM"
+  },
+  "gEasyChatWord_Someone": {
+    "en": "SOMEONE",
+    "pt": "ALGUÉM"
+  },
+  "gEasyChatWord_WhoWas": {
+    "en": "WHO WAS",
+    "pt": "QUEM ERA"
+  },
+  "gEasyChatWord_ToWhom": {
+    "en": "TO WHOM",
+    "pt": "A QUEM"
+  },
+  "gEasyChatWord_Whose": {
+    "en": "WHOSE",
+    "pt": "DE QUEM"
+  },
+  "gEasyChatWord_WhoIs": {
+    "en": "WHO IS",
+    "pt": "QUEM É"
+  },
+  "gEasyChatWord_Its": {
+    "en": "IT'S",
+    "pt": "É"
+  },
+  "gEasyChatWord_Lady": {
+    "en": "LADY",
+    "pt": "MOÇA"
+  },
+  "gEasyChatWord_Friend": {
+    "en": "FRIEND",
+    "pt": "AMIGO"
+  },
+  "gEasyChatWord_Ally": {
+    "en": "ALLY",
+    "pt": "ALIADO"
+  },
+  "gEasyChatWord_Person": {
+    "en": "PERSON",
+    "pt": "PESSOA"
+  },
+  "gEasyChatWord_Dude": {
+    "en": "DUDE",
+    "pt": "CARA"
+  },
+  "gEasyChatWord_They": {
+    "en": "THEY",
+    "pt": "ELES"
+  },
+  "gEasyChatWord_TheyWere": {
+    "en": "THEY WERE",
+    "pt": "ELES ERAM"
+  },
+  "gEasyChatWord_ToThem": {
+    "en": "TO THEM",
+    "pt": "A ELES"
+  },
+  "gEasyChatWord_Their": {
+    "en": "THEIR",
+    "pt": "DELES"
+  },
+  "gEasyChatWord_Theyre": {
+    "en": "THEY'RE",
+    "pt": "ELES SÃO"
+  },
+  "gEasyChatWord_Theyve": {
+    "en": "THEY'VE",
+    "pt": "ELES TÊM"
+  },
+  "gEasyChatWord_We": {
+    "en": "WE",
+    "pt": "NÓS"
+  },
+  "gEasyChatWord_Been": {
+    "en": "BEEN",
+    "pt": "SIDO"
+  },
+  "gEasyChatWord_ToUs": {
+    "en": "TO US",
+    "pt": "A NÓS"
+  },
+  "gEasyChatWord_Our": {
+    "en": "OUR",
+    "pt": "NOSSO"
+  },
+  "gEasyChatWord_WeRe": {
+    "en": "WE'RE",
+    "pt": "NÓS SOMOS"
+  },
+  "gEasyChatWord_Rival": {
+    "en": "RIVAL",
+    "pt": "RIVAL"
+  },
+  "gEasyChatWord_Weve": {
+    "en": "WE'VE",
+    "pt": "NÓS TEMOS"
+  },
+  "gEasyChatWord_Woman": {
+    "en": "WOMAN",
+    "pt": "MULHER"
+  },
+  "gEasyChatWord_She": {
+    "en": "SHE",
+    "pt": "ELA"
+  },
+  "gEasyChatWord_SheWas": {
+    "en": "SHE WAS",
+    "pt": "ELA ERA"
+  },
+  "gEasyChatWord_ToHer": {
+    "en": "TO HER",
+    "pt": "PARA ELA"
+  },
+  "gEasyChatWord_Hers": {
+    "en": "HERS",
+    "pt": "DELA"
+  },
+  "gEasyChatWord_SheIs": {
+    "en": "SHE IS",
+    "pt": "ELA É"
+  },
+  "gEasyChatWord_Some": {
+    "en": "SOME",
+    "pt": "ALGUNS"
+  },
+  "gEasyChatWord_Excl": {
+    "en": "!",
+    "pt": "!"
+  },
+  "gEasyChatWord_ExclExcl": {
+    "en": "!!",
+    "pt": "!!"
+  },
+  "gEasyChatWord_QuesExcl": {
+    "en": "?!",
+    "pt": "?!"
+  },
+  "gEasyChatWord_Ques": {
+    "en": "?",
+    "pt": "?"
+  },
+  "gEasyChatWord_Ellipsis": {
+    "en": "…",
+    "pt": "…"
+  },
+  "gEasyChatWord_EllipsisExcl": {
+    "en": "…!",
+    "pt": "…!"
+  },
+  "gEasyChatWord_EllipsisEllipsisEllipsis": {
+    "en": "………",
+    "pt": "………"
+  },
+  "gEasyChatWord_Dash": {
+    "en": "-",
+    "pt": "-"
+  },
+  "gEasyChatWord_DashDashDash": {
+    "en": "- - -",
+    "pt": "- - -"
+  },
+  "gEasyChatWord_UhOh": {
+    "en": "UH-OH",
+    "pt": "OPS"
+  },
+  "gEasyChatWord_Waaah": {
+    "en": "WAAAH",
+    "pt": "UÁÁÁ"
+  },
+  "gEasyChatWord_Ahaha": {
+    "en": "AHAHA",
+    "pt": "AHAHA"
+  },
+  "gEasyChatWord_OhQues": {
+    "en": "OH?",
+    "pt": "AH, É?"
+  },
+  "gEasyChatWord_Nope": {
+    "en": "NOPE",
+    "pt": "QUE NADA"
+  },
+  "gEasyChatWord_Urgh": {
+    "en": "URGH",
+    "pt": "AFF"
+  },
+  "gEasyChatWord_Hmm": {
+    "en": "HMM",
+    "pt": "HMM"
+  },
+  "gEasyChatWord_Whoah": {
+    "en": "WHOAH",
+    "pt": "UOU"
+  },
+  "gEasyChatWord_WroooaarExcl": {
+    "en": "WROOOAAR!",
+    "pt": "GRROOOAR!"
+  },
+  "gEasyChatWord_Wow": {
+    "en": "WOW",
+    "pt": "UAU"
+  },
+  "gEasyChatWord_Giggle": {
+    "en": "GIGGLE",
+    "pt": "RISADINHA"
+  },
+  "gEasyChatWord_Sigh": {
+    "en": "SIGH",
+    "pt": "SUSPIRO"
+  },
+  "gEasyChatWord_Unbelievable": {
+    "en": "UNBELIEVABLE",
+    "pt": "INACREDITÁVEL"
+  },
+  "gEasyChatWord_Cries": {
+    "en": "CRIES",
+    "pt": "CHORA"
+  },
+  "gEasyChatWord_Agree": {
+    "en": "AGREE",
+    "pt": "CONCORDO"
+  },
+  "gEasyChatWord_EhQues": {
+    "en": "EH?",
+    "pt": "EH?"
+  },
+  "gEasyChatWord_Cry": {
+    "en": "CRY",
+    "pt": "CHORAR"
+  },
+  "gEasyChatWord_Ehehe": {
+    "en": "EHEHE",
+    "pt": "EHEHE"
+  },
+  "gEasyChatWord_OiOiOi": {
+    "en": "OI, OI, OI",
+    "pt": "EI, EI, EI"
+  },
+  "gEasyChatWord_OhYeah": {
+    "en": "OH, YEAH",
+    "pt": "ISSO AÍ"
+  },
+  "gEasyChatWord_Oh": {
+    "en": "OH",
+    "pt": "OH"
+  },
+  "gEasyChatWord_Oops": {
+    "en": "OOPS",
+    "pt": "EITA"
+  },
+  "gEasyChatWord_Shocked": {
+    "en": "SHOCKED",
+    "pt": "CHOCADO"
+  },
+  "gEasyChatWord_Eek": {
+    "en": "EEK",
+    "pt": "IIIC"
+  },
+  "gEasyChatWord_Graaah": {
+    "en": "GRAAAH",
+    "pt": "GRAAAH"
+  },
+  "gEasyChatWord_Gwahahaha": {
+    "en": "GWAHAHAHA",
+    "pt": "GUAHAHAHA"
+  },
+  "gEasyChatWord_Way": {
+    "en": "WAY",
+    "pt": "DEMAIS"
+  },
+  "gEasyChatWord_Tch": {
+    "en": "TCH",
+    "pt": "TSC"
+  },
+  "gEasyChatWord_Hehe": {
+    "en": "HEHE",
+    "pt": "HEHE"
+  },
+  "gEasyChatWord_Hah": {
+    "en": "HAH",
+    "pt": "RÁ"
+  },
+  "gEasyChatWord_Yup": {
+    "en": "YUP",
+    "pt": "ISSO"
+  },
+  "gEasyChatWord_Hahaha": {
+    "en": "HAHAHA",
+    "pt": "HAHAHA"
+  },
+  "gEasyChatWord_Aiyeeh": {
+    "en": "AIYEEH",
+    "pt": "AIIII"
+  },
+  "gEasyChatWord_Hiyah": {
+    "en": "HIYAH",
+    "pt": "HIÁ"
+  },
+  "gEasyChatWord_Fufufu": {
+    "en": "FUFUFU",
+    "pt": "FUFUFU"
+  },
+  "gEasyChatWord_Lol": {
+    "en": "LOL",
+    "pt": "KKK"
+  },
+  "gEasyChatWord_Snort": {
+    "en": "SNORT",
+    "pt": "RONCO"
+  },
+  "gEasyChatWord_Humph": {
+    "en": "HUMPH",
+    "pt": "HUMPF"
+  },
+  "gEasyChatWord_Hehehe": {
+    "en": "HEHEHE",
+    "pt": "HEHEHE"
+  },
+  "gEasyChatWord_Heh": {
+    "en": "HEH",
+    "pt": "HEH"
+  },
+  "gEasyChatWord_Hohoho": {
+    "en": "HOHOHO",
+    "pt": "HOHOHO"
+  },
+  "gEasyChatWord_UhHuh": {
+    "en": "UH-HUH",
+    "pt": "AHAM"
+  },
+  "gEasyChatWord_OhDear": {
+    "en": "OH, DEAR",
+    "pt": "PUXA VIDA"
+  },
+  "gEasyChatWord_Arrgh": {
+    "en": "ARRGH",
+    "pt": "ARRGH"
+  },
+  "gEasyChatWord_Mufufu": {
+    "en": "MUFUFU",
+    "pt": "MUFUFU"
+  },
+  "gEasyChatWord_Mmm": {
+    "en": "MMM",
+    "pt": "MMM"
+  },
+  "gEasyChatWord_OhKay": {
+    "en": "OH-KAY",
+    "pt": "TÁ BOM"
+  },
+  "gEasyChatWord_Okay": {
+    "en": "OKAY",
+    "pt": "OK"
+  },
+  "gEasyChatWord_Lalala": {
+    "en": "LALALA",
+    "pt": "LALALA"
+  },
+  "gEasyChatWord_Yay": {
+    "en": "YAY",
+    "pt": "EBA"
+  },
+  "gEasyChatWord_Aww": {
+    "en": "AWW",
+    "pt": "OUNN"
+  },
+  "gEasyChatWord_Wowee": {
+    "en": "WOWEE",
+    "pt": "CARAMBA"
+  },
+  "gEasyChatWord_Gwah": {
+    "en": "GWAH",
+    "pt": "GUAH"
+  },
+  "gEasyChatWord_Wahahaha": {
+    "en": "WAHAHAHA",
+    "pt": "UAHAHAHA"
+  },
+  "gEasyChatWord_Listen": {
+    "en": "LISTEN",
+    "pt": "ESCUTE"
+  },
+  "gEasyChatWord_NotVery": {
+    "en": "NOT VERY",
+    "pt": "NÃO MUITO"
+  },
+  "gEasyChatWord_Mean": {
+    "en": "MEAN",
+    "pt": "MALVADO"
+  },
+  "gEasyChatWord_Lie": {
+    "en": "LIE",
+    "pt": "MENTIRA"
+  },
+  "gEasyChatWord_Lay": {
+    "en": "LAY",
+    "pt": "DEITAR"
+  },
+  "gEasyChatWord_Recommend": {
+    "en": "RECOMMEND",
+    "pt": "RECOMENDAR"
+  },
+  "gEasyChatWord_Nitwit": {
+    "en": "NITWIT",
+    "pt": "BOBALHÃO"
+  },
+  "gEasyChatWord_Quite": {
+    "en": "QUITE",
+    "pt": "BASTANTE"
+  },
+  "gEasyChatWord_From": {
+    "en": "FROM",
+    "pt": "DE"
+  },
+  "gEasyChatWord_Feeling": {
+    "en": "FEELING",
+    "pt": "SENSAÇÃO"
+  },
+  "gEasyChatWord_But": {
+    "en": "BUT",
+    "pt": "MAS"
+  },
+  "gEasyChatWord_However": {
+    "en": "HOWEVER",
+    "pt": "PORÉM"
+  },
+  "gEasyChatWord_Case": {
+    "en": "CASE",
+    "pt": "CASO"
+  },
+  "gEasyChatWord_The": {
+    "en": "THE",
+    "pt": "O"
+  },
+  "gEasyChatWord_Miss": {
+    "en": "MISS",
+    "pt": "ERRAR"
+  },
+  "gEasyChatWord_How": {
+    "en": "HOW",
+    "pt": "COMO"
+  },
+  "gEasyChatWord_Hit": {
+    "en": "HIT",
+    "pt": "ACERTAR"
+  },
+  "gEasyChatWord_Enough": {
+    "en": "ENOUGH",
+    "pt": "SUFICIENTE"
+  },
+  "gEasyChatWord_ALot": {
+    "en": "A LOT",
+    "pt": "MUITO"
+  },
+  "gEasyChatWord_ALittle": {
+    "en": "A LITTLE",
+    "pt": "UM POUCO"
+  },
+  "gEasyChatWord_Absolutely": {
+    "en": "ABSOLUTELY",
+    "pt": "COM CERTEZA"
+  },
+  "gEasyChatWord_And": {
+    "en": "AND",
+    "pt": "E"
+  },
+  "gEasyChatWord_Only": {
+    "en": "ONLY",
+    "pt": "SÓ"
+  },
+  "gEasyChatWord_Around": {
+    "en": "AROUND",
+    "pt": "AO REDOR"
+  },
+  "gEasyChatWord_Probably": {
+    "en": "PROBABLY",
+    "pt": "PROVAVELMENTE"
+  },
+  "gEasyChatWord_If": {
+    "en": "IF",
+    "pt": "SE"
+  },
+  "gEasyChatWord_Very": {
+    "en": "VERY",
+    "pt": "BEM"
+  },
+  "gEasyChatWord_ATinyBit": {
+    "en": "A TINY BIT",
+    "pt": "UM POUQUINHO"
+  },
+  "gEasyChatWord_Wild": {
+    "en": "WILD",
+    "pt": "SELVAGEM"
+  },
+  "gEasyChatWord_Thats": {
+    "en": "THAT'S",
+    "pt": "ISSO É"
+  },
+  "gEasyChatWord_Just": {
+    "en": "JUST",
+    "pt": "APENAS"
+  },
+  "gEasyChatWord_EvenSo": {
+    "en": "EVEN SO,",
+    "pt": "MESMO ASSIM,"
+  },
+  "gEasyChatWord_MustBe": {
+    "en": "MUST BE",
+    "pt": "DEVE SER"
+  },
+  "gEasyChatWord_Naturally": {
+    "en": "NATURALLY",
+    "pt": "NATURALMENTE"
+  },
+  "gEasyChatWord_ForNow": {
+    "en": "FOR NOW,",
+    "pt": "POR ENQUANTO,"
+  },
+  "gEasyChatWord_Understood": {
+    "en": "UNDERSTOOD",
+    "pt": "ENTENDIDO"
+  },
+  "gEasyChatWord_Joking": {
+    "en": "JOKING",
+    "pt": "BRINCANDO"
+  },
+  "gEasyChatWord_Ready": {
+    "en": "READY",
+    "pt": "PRONTO"
+  },
+  "gEasyChatWord_Something": {
+    "en": "SOMETHING",
+    "pt": "ALGO"
+  },
+  "gEasyChatWord_Somehow": {
+    "en": "SOMEHOW",
+    "pt": "DE ALGUM JEITO"
+  },
+  "gEasyChatWord_Although": {
+    "en": "ALTHOUGH",
+    "pt": "EMBORA"
+  },
+  "gEasyChatWord_Also": {
+    "en": "ALSO",
+    "pt": "TAMBÉM"
+  },
+  "gEasyChatWord_Perfect": {
+    "en": "PERFECT",
+    "pt": "PERFEITO"
+  },
+  "gEasyChatWord_AsMuchAs": {
+    "en": "AS MUCH AS",
+    "pt": "TANTO QUANTO"
+  },
+  "gEasyChatWord_Really": {
+    "en": "REALLY",
+    "pt": "MESMO"
+  },
+  "gEasyChatWord_Truly": {
+    "en": "TRULY",
+    "pt": "DE VERDADE"
+  },
+  "gEasyChatWord_Seriously": {
+    "en": "SERIOUSLY",
+    "pt": "A SÉRIO"
+  },
+  "gEasyChatWord_Totally": {
+    "en": "TOTALLY",
+    "pt": "TOTALMENTE"
+  },
+  "gEasyChatWord_Until": {
+    "en": "UNTIL",
+    "pt": "ATÉ"
+  },
+  "gEasyChatWord_AsIf": {
+    "en": "AS IF",
+    "pt": "COMO SE"
+  },
+  "gEasyChatWord_Mood": {
+    "en": "MOOD",
+    "pt": "CLIMA"
+  },
+  "gEasyChatWord_Rather": {
+    "en": "RATHER",
+    "pt": "UM TANTO"
+  },
+  "gEasyChatWord_Awfully": {
+    "en": "AWFULLY",
+    "pt": "TERRIVELMENTE"
+  },
+  "gEasyChatWord_Mode": {
+    "en": "MODE",
+    "pt": "MODO"
+  },
+  "gEasyChatWord_More": {
+    "en": "MORE",
+    "pt": "MAIS"
+  },
+  "gEasyChatWord_TooLate": {
+    "en": "TOO LATE",
+    "pt": "TARDE DEMAIS"
+  },
+  "gEasyChatWord_Finally": {
+    "en": "FINALLY",
+    "pt": "FINALMENTE"
+  },
+  "gEasyChatWord_Any": {
+    "en": "ANY",
+    "pt": "QUALQUER"
+  },
+  "gEasyChatWord_Instead": {
+    "en": "INSTEAD",
+    "pt": "EM VEZ DISSO"
+  },
+  "gEasyChatWord_Fantastic": {
+    "en": "FANTASTIC",
+    "pt": "FANTÁSTICO"
+  },
+  "gEasyChatWord_Will": {
+    "en": "WILL",
+    "pt": "VAI"
+  },
+  "gEasyChatWord_WillBeHere": {
+    "en": "WILL BE HERE",
+    "pt": "ESTARÁ AQUI"
+  },
+  "gEasyChatWord_Or": {
+    "en": "OR",
+    "pt": "OU"
+  },
+  "gEasyChatWord_Times": {
+    "en": "TIMES",
+    "pt": "VEZES"
+  },
+  "gEasyChatWord_Wonder": {
+    "en": "WONDER",
+    "pt": "IMAGINAR"
+  },
+  "gEasyChatWord_IsItQues": {
+    "en": "IS IT?",
+    "pt": "É?"
+  },
+  "gEasyChatWord_Be": {
+    "en": "BE",
+    "pt": "SER"
+  },
+  "gEasyChatWord_Gimme": {
+    "en": "GIMME",
+    "pt": "ME DÁ"
+  },
+  "gEasyChatWord_Could": {
+    "en": "COULD",
+    "pt": "PODERIA"
+  },
+  "gEasyChatWord_LikelyTo": {
+    "en": "LIKELY TO",
+    "pt": "PROVÁVEL"
+  },
+  "gEasyChatWord_Would": {
+    "en": "WOULD",
+    "pt": "IRIA"
+  },
+  "gEasyChatWord_Is": {
+    "en": "IS",
+    "pt": "É"
+  },
+  "gEasyChatWord_IsntItQues": {
+    "en": "ISN'T IT?",
+    "pt": "NÃO É?"
+  },
+  "gEasyChatWord_Lets": {
+    "en": "LET'S",
+    "pt": "VAMOS"
+  },
+  "gEasyChatWord_Other": {
+    "en": "OTHER",
+    "pt": "OUTRO"
+  },
+  "gEasyChatWord_Are": {
+    "en": "ARE",
+    "pt": "SÃO"
+  },
+  "gEasyChatWord_Was": {
+    "en": "WAS",
+    "pt": "ERA"
+  },
+  "gEasyChatWord_Were": {
+    "en": "WERE",
+    "pt": "ERAM"
+  },
+  "gEasyChatWord_Those": {
+    "en": "THOSE",
+    "pt": "AQUELES"
+  },
+  "gEasyChatWord_Isnt": {
+    "en": "ISN'T",
+    "pt": "NÃO É"
+  },
+  "gEasyChatWord_Wont": {
+    "en": "WON'T",
+    "pt": "NÃO VAI"
+  },
+  "gEasyChatWord_Cant": {
+    "en": "CAN'T",
+    "pt": "NÃO PODE"
+  },
+  "gEasyChatWord_Can": {
+    "en": "CAN",
+    "pt": "PODE"
+  },
+  "gEasyChatWord_Dont": {
+    "en": "DON'T",
+    "pt": "NÃO FAÇA"
+  },
+  "gEasyChatWord_Do": {
+    "en": "DO",
+    "pt": "FAZER"
+  },
+  "gEasyChatWord_Does": {
+    "en": "DOES",
+    "pt": "FAZ"
+  },
+  "gEasyChatWord_Whom": {
+    "en": "WHOM",
+    "pt": "QUEM"
+  },
+  "gEasyChatWord_Which": {
+    "en": "WHICH",
+    "pt": "QUAL"
+  },
+  "gEasyChatWord_Wasnt": {
+    "en": "WASN'T",
+    "pt": "NÃO ERA"
+  },
+  "gEasyChatWord_Werent": {
+    "en": "WEREN'T",
+    "pt": "NÃO ERAM"
+  },
+  "gEasyChatWord_Have": {
+    "en": "HAVE",
+    "pt": "TER"
+  },
+  "gEasyChatWord_Havent": {
+    "en": "HAVEN'T",
+    "pt": "NÃO TEM"
+  },
+  "gEasyChatWord_A": {
+    "en": "A",
+    "pt": "UM"
+  },
+  "gEasyChatWord_An": {
+    "en": "AN",
+    "pt": "UMA"
+  },
+  "gEasyChatWord_Not": {
+    "en": "NOT",
+    "pt": "NÃO"
+  },
+  "gEasyChatWord_There": {
+    "en": "THERE",
+    "pt": "LÁ"
+  },
+  "gEasyChatWord_OkQues": {
+    "en": "OK?",
+    "pt": "CERTO?"
+  },
+  "gEasyChatWord_So": {
+    "en": "SO",
+    "pt": "ENTÃO"
+  },
+  "gEasyChatWord_Maybe": {
+    "en": "MAYBE",
+    "pt": "TALVEZ"
+  },
+  "gEasyChatWord_About": {
+    "en": "ABOUT",
+    "pt": "SOBRE"
+  },
+  "gEasyChatWord_Over": {
+    "en": "OVER",
+    "pt": "ACIMA"
+  },
+  "gEasyChatWord_It": {
+    "en": "IT",
+    "pt": "ISSO"
+  },
+  "gEasyChatWord_All": {
+    "en": "ALL",
+    "pt": "TUDO"
+  },
+  "gEasyChatWord_For": {
+    "en": "FOR",
+    "pt": "PARA"
+  },
+  "gEasyChatWord_On": {
+    "en": "ON",
+    "pt": "EM CIMA"
+  },
+  "gEasyChatWord_Off": {
+    "en": "OFF",
+    "pt": "FORA"
+  },
+  "gEasyChatWord_As": {
+    "en": "AS",
+    "pt": "COMO"
+  },
+  "gEasyChatWord_To": {
+    "en": "TO",
+    "pt": "AO"
+  },
+  "gEasyChatWord_With": {
+    "en": "WITH",
+    "pt": "COM"
+  },
+  "gEasyChatWord_Better": {
+    "en": "BETTER",
+    "pt": "MELHOR"
+  },
+  "gEasyChatWord_Ever": {
+    "en": "EVER",
+    "pt": "JÁ"
+  },
+  "gEasyChatWord_Since": {
+    "en": "SINCE",
+    "pt": "DESDE"
+  },
+  "gEasyChatWord_Of": {
+    "en": "OF",
+    "pt": "DE"
+  },
+  "gEasyChatWord_BelongsTo": {
+    "en": "BELONGS TO",
+    "pt": "PERTENCE A"
+  },
+  "gEasyChatWord_At": {
+    "en": "AT",
+    "pt": "EM"
+  },
+  "gEasyChatWord_In": {
+    "en": "IN",
+    "pt": "DENTRO"
+  },
+  "gEasyChatWord_Out": {
+    "en": "OUT",
+    "pt": "PARA FORA"
+  },
+  "gEasyChatWord_Too": {
+    "en": "TOO",
+    "pt": "DEMAIS"
+  },
+  "gEasyChatWord_Like": {
+    "en": "LIKE",
+    "pt": "TIPO"
+  },
+  "gEasyChatWord_Did": {
+    "en": "DID",
+    "pt": "FEZ"
+  },
+  "gEasyChatWord_Didnt": {
+    "en": "DIDN'T",
+    "pt": "NÃO FEZ"
+  },
+  "gEasyChatWord_Doesnt": {
+    "en": "DOESN'T",
+    "pt": "NÃO FAZ"
+  },
+  "gEasyChatWord_Without": {
+    "en": "WITHOUT",
+    "pt": "SEM"
+  },
+  "gEasyChatWord_After": {
+    "en": "AFTER",
+    "pt": "DEPOIS"
+  },
+  "gEasyChatWord_Before": {
+    "en": "BEFORE",
+    "pt": "ANTES"
+  },
+  "gEasyChatWord_While": {
+    "en": "WHILE",
+    "pt": "ENQUANTO"
+  },
+  "gEasyChatWord_Than": {
+    "en": "THAN",
+    "pt": "DO QUE"
+  },
+  "gEasyChatWord_Once": {
+    "en": "ONCE",
+    "pt": "UMA VEZ"
+  },
+  "gEasyChatWord_Anywhere": {
+    "en": "ANYWHERE",
+    "pt": "EM QUALQUER LUGAR"
+  },
+  "gEasyChatWord_Meet": {
+    "en": "MEET",
+    "pt": "ENCONTRAR"
+  },
+  "gEasyChatWord_Play": {
+    "en": "PLAY",
+    "pt": "BRINCAR"
+  },
+  "gEasyChatWord_Hurried": {
+    "en": "HURRIED",
+    "pt": "APRESSADO"
+  },
+  "gEasyChatWord_Goes": {
+    "en": "GOES",
+    "pt": "VAI"
+  },
+  "gEasyChatWord_Giddy": {
+    "en": "GIDDY",
+    "pt": "TONTO"
+  },
+  "gEasyChatWord_Happy": {
+    "en": "HAPPY",
+    "pt": "FELIZ"
+  },
+  "gEasyChatWord_Happiness": {
+    "en": "HAPPINESS",
+    "pt": "FELICIDADE"
+  },
+  "gEasyChatWord_Excite": {
+    "en": "EXCITE",
+    "pt": "EMPOLGAR"
+  },
+  "gEasyChatWord_Important": {
+    "en": "IMPORTANT",
+    "pt": "IMPORTANTE"
+  },
+  "gEasyChatWord_Funny": {
+    "en": "FUNNY",
+    "pt": "ENGRAÇADO"
+  },
+  "gEasyChatWord_Got": {
+    "en": "GOT",
+    "pt": "TEM"
+  },
+  "gEasyChatWord_GoHome": {
+    "en": "GO HOME",
+    "pt": "IR PARA CASA"
+  },
+  "gEasyChatWord_Disappointed": {
+    "en": "DISAPPOINTED",
+    "pt": "DECEPCIONADO"
+  },
+  "gEasyChatWord_Disappoints": {
+    "en": "DISAPPOINTS",
+    "pt": "DECEPCIONA"
+  },
+  "gEasyChatWord_Sad": {
+    "en": "SAD",
+    "pt": "TRISTE"
+  },
+  "gEasyChatWord_Try": {
+    "en": "TRY",
+    "pt": "TENTAR"
+  },
+  "gEasyChatWord_Tries": {
+    "en": "TRIES",
+    "pt": "TENTA"
+  },
+  "gEasyChatWord_Hears": {
+    "en": "HEARS",
+    "pt": "ESCUTA"
+  },
+  "gEasyChatWord_Think": {
+    "en": "THINK",
+    "pt": "PENSAR"
+  },
+  "gEasyChatWord_Hear": {
+    "en": "HEAR",
+    "pt": "OUVIR"
+  },
+  "gEasyChatWord_Wants": {
+    "en": "WANTS",
+    "pt": "QUER"
+  },
+  "gEasyChatWord_Misheard": {
+    "en": "MISHEARD",
+    "pt": "OUVIU ERRADO"
+  },
+  "gEasyChatWord_Dislike": {
+    "en": "DISLIKE",
+    "pt": "NÃO GOSTAR"
+  },
+  "gEasyChatWord_Angry": {
+    "en": "ANGRY",
+    "pt": "BRAVO"
+  },
+  "gEasyChatWord_Anger": {
+    "en": "ANGER",
+    "pt": "RAIVA"
+  },
+  "gEasyChatWord_Scary": {
+    "en": "SCARY",
+    "pt": "ASSUSTADOR"
+  },
+  "gEasyChatWord_Lonesome": {
+    "en": "LONESOME",
+    "pt": "SOLITÁRIO"
+  },
+  "gEasyChatWord_Disappoint": {
+    "en": "DISAPPOINT",
+    "pt": "DECEPCIONAR"
+  },
+  "gEasyChatWord_Joy": {
+    "en": "JOY",
+    "pt": "ALEGRIA"
+  },
+  "gEasyChatWord_Gets": {
+    "en": "GETS",
+    "pt": "CONSEGUE"
+  },
+  "gEasyChatWord_Never": {
+    "en": "NEVER",
+    "pt": "NUNCA"
+  },
+  "gEasyChatWord_Darn": {
+    "en": "DARN",
+    "pt": "DROGA"
+  },
+  "gEasyChatWord_Downcast": {
+    "en": "DOWNCAST",
+    "pt": "ABATIDO"
+  },
+  "gEasyChatWord_Incredible": {
+    "en": "INCREDIBLE",
+    "pt": "INCRÍVEL"
+  },
+  "gEasyChatWord_Likes": {
+    "en": "LIKES",
+    "pt": "GOSTA"
+  },
+  "gEasyChatWord_Dislikes": {
+    "en": "DISLIKES",
+    "pt": "NÃO GOSTA"
+  },
+  "gEasyChatWord_Boring": {
+    "en": "BORING",
+    "pt": "CHATO"
+  },
+  "gEasyChatWord_Care": {
+    "en": "CARE",
+    "pt": "CUIDADO"
+  },
+  "gEasyChatWord_Cares": {
+    "en": "CARES",
+    "pt": "SE IMPORTA"
+  },
+  "gEasyChatWord_AllRight": {
+    "en": "ALL RIGHT",
+    "pt": "TUDO BEM"
+  },
+  "gEasyChatWord_Adore": {
+    "en": "ADORE",
+    "pt": "ADORAR"
+  },
+  "gEasyChatWord_Disaster": {
+    "en": "DISASTER",
+    "pt": "DESASTRE"
+  },
+  "gEasyChatWord_Enjoy": {
+    "en": "ENJOY",
+    "pt": "CURTIR"
+  },
+  "gEasyChatWord_Enjoys": {
+    "en": "ENJOYS",
+    "pt": "CURTE"
+  },
+  "gEasyChatWord_Eat": {
+    "en": "EAT",
+    "pt": "COMER"
+  },
+  "gEasyChatWord_Lacking": {
+    "en": "LACKING",
+    "pt": "FALTANDO"
+  },
+  "gEasyChatWord_Bad": {
+    "en": "BAD",
+    "pt": "RUIM"
+  },
+  "gEasyChatWord_Hard": {
+    "en": "HARD",
+    "pt": "DIFÍCIL"
+  },
+  "gEasyChatWord_Terrible": {
+    "en": "TERRIBLE",
+    "pt": "TERRÍVEL"
+  },
+  "gEasyChatWord_Should": {
+    "en": "SHOULD",
+    "pt": "DEVERIA"
+  },
+  "gEasyChatWord_Nice": {
+    "en": "NICE",
+    "pt": "LEGAL"
+  },
+  "gEasyChatWord_Drink": {
+    "en": "DRINK",
+    "pt": "BEBER"
+  },
+  "gEasyChatWord_Surprise": {
+    "en": "SURPRISE",
+    "pt": "SURPRESA"
+  },
+  "gEasyChatWord_Fear": {
+    "en": "FEAR",
+    "pt": "MEDO"
+  },
+  "gEasyChatWord_Want": {
+    "en": "WANT",
+    "pt": "QUERER"
+  },
+  "gEasyChatWord_Wait": {
+    "en": "WAIT",
+    "pt": "ESPERAR"
+  },
+  "gEasyChatWord_Satisfied": {
+    "en": "SATISFIED",
+    "pt": "SATISFEITO"
+  },
+  "gEasyChatWord_See": {
+    "en": "SEE",
+    "pt": "VER"
+  },
+  "gEasyChatWord_Rare": {
+    "en": "RARE",
+    "pt": "RARO"
+  },
+  "gEasyChatWord_Negative": {
+    "en": "NEGATIVE",
+    "pt": "NEGATIVO"
+  },
+  "gEasyChatWord_Done": {
+    "en": "DONE",
+    "pt": "FEITO"
+  },
+  "gEasyChatWord_Danger": {
+    "en": "DANGER",
+    "pt": "PERIGO"
+  },
+  "gEasyChatWord_Defeated": {
+    "en": "DEFEATED",
+    "pt": "DERROTADO"
+  },
+  "gEasyChatWord_Beat": {
+    "en": "BEAT",
+    "pt": "VENCIDO"
+  },
+  "gEasyChatWord_Great": {
+    "en": "GREAT",
+    "pt": "ÓTIMO"
+  },
+  "gEasyChatWord_Romantic": {
+    "en": "ROMANTIC",
+    "pt": "ROMÂNTICO"
+  },
+  "gEasyChatWord_Question": {
+    "en": "QUESTION",
+    "pt": "PERGUNTA"
+  },
+  "gEasyChatWord_Understand": {
+    "en": "UNDERSTAND",
+    "pt": "ENTENDER"
+  },
+  "gEasyChatWord_Understands": {
+    "en": "UNDERSTANDS",
+    "pt": "ENTENDE"
+  },
+  "gEasyChatWord_Hot": {
+    "en": "HOT",
+    "pt": "QUENTE"
+  },
+  "gEasyChatWord_Exists": {
+    "en": "EXISTS",
+    "pt": "EXISTE"
+  },
+  "gEasyChatWord_Excess": {
+    "en": "EXCESS",
+    "pt": "EXCESSO"
+  },
+  "gEasyChatWord_Approved": {
+    "en": "APPROVED",
+    "pt": "APROVADO"
+  },
+  "gEasyChatWord_Has": {
+    "en": "HAS",
+    "pt": "TEM"
+  },
+  "gEasyChatWord_Good": {
+    "en": "GOOD",
+    "pt": "BOM"
+  },
+  "gEasyChatWord_Less": {
+    "en": "LESS",
+    "pt": "MENOS"
+  },
+  "gEasyChatWord_Momentum": {
+    "en": "MOMENTUM",
+    "pt": "EMBALO"
+  },
+  "gEasyChatWord_Going": {
+    "en": "GOING",
+    "pt": "INDO"
+  },
+  "gEasyChatWord_Weird": {
+    "en": "WEIRD",
+    "pt": "ESTRANHO"
+  },
+  "gEasyChatWord_Busy": {
+    "en": "BUSY",
+    "pt": "OCUPADO"
+  },
+  "gEasyChatWord_Together": {
+    "en": "TOGETHER",
+    "pt": "JUNTOS"
+  },
+  "gEasyChatWord_Full": {
+    "en": "FULL",
+    "pt": "CHEIO"
+  },
+  "gEasyChatWord_Absent": {
+    "en": "ABSENT",
+    "pt": "AUSENTE"
+  },
+  "gEasyChatWord_Being": {
+    "en": "BEING",
+    "pt": "SENDO"
+  },
+  "gEasyChatWord_Need": {
+    "en": "NEED",
+    "pt": "PRECISAR"
+  },
+  "gEasyChatWord_Tasty": {
+    "en": "TASTY",
+    "pt": "GOSTOSO"
+  },
+  "gEasyChatWord_Skilled": {
+    "en": "SKILLED",
+    "pt": "HABILIDOSO"
+  },
+  "gEasyChatWord_Noisy": {
+    "en": "NOISY",
+    "pt": "BARULHENTO"
+  },
+  "gEasyChatWord_Big": {
+    "en": "BIG",
+    "pt": "GRANDE"
+  },
+  "gEasyChatWord_Late": {
+    "en": "LATE",
+    "pt": "ATRASADO"
+  },
+  "gEasyChatWord_Close": {
+    "en": "CLOSE",
+    "pt": "PERTO"
+  },
+  "gEasyChatWord_Docile": {
+    "en": "DOCILE",
+    "pt": "DÓCIL"
+  },
+  "gEasyChatWord_Amusing": {
+    "en": "AMUSING",
+    "pt": "DIVERTIDO"
+  },
+  "gEasyChatWord_Entertaining": {
+    "en": "ENTERTAINING",
+    "pt": "ENTRETENIDO"
+  },
+  "gEasyChatWord_Perfection": {
+    "en": "PERFECTION",
+    "pt": "PERFEIÇÃO"
+  },
+  "gEasyChatWord_Pretty": {
+    "en": "PRETTY",
+    "pt": "LINDO"
+  },
+  "gEasyChatWord_Healthy": {
+    "en": "HEALTHY",
+    "pt": "SAUDÁVEL"
+  },
+  "gEasyChatWord_Excellent": {
+    "en": "EXCELLENT",
+    "pt": "EXCELENTE"
+  },
+  "gEasyChatWord_UpsideDown": {
+    "en": "UPSIDE DOWN",
+    "pt": "DE PONTA-CABEÇA"
+  },
+  "gEasyChatWord_Cold": {
+    "en": "COLD",
+    "pt": "FRIO"
+  },
+  "gEasyChatWord_Refreshing": {
+    "en": "REFRESHING",
+    "pt": "REFRESCANTE"
+  },
+  "gEasyChatWord_Unavoidable": {
+    "en": "UNAVOIDABLE",
+    "pt": "INEVITÁVEL"
+  },
+  "gEasyChatWord_Much": {
+    "en": "MUCH",
+    "pt": "MUITO"
+  },
+  "gEasyChatWord_Overwhelming": {
+    "en": "OVERWHELMING",
+    "pt": "AVASSALADOR"
+  },
+  "gEasyChatWord_Fabulous": {
+    "en": "FABULOUS",
+    "pt": "FABULOSO"
+  },
+  "gEasyChatWord_Else": {
+    "en": "ELSE",
+    "pt": "OUTRO"
+  },
+  "gEasyChatWord_Expensive": {
+    "en": "EXPENSIVE",
+    "pt": "CARO"
+  },
+  "gEasyChatWord_Correct": {
+    "en": "CORRECT",
+    "pt": "CORRETO"
+  },
+  "gEasyChatWord_Impossible": {
+    "en": "IMPOSSIBLE",
+    "pt": "IMPOSSÍVEL"
+  },
+  "gEasyChatWord_Small": {
+    "en": "SMALL",
+    "pt": "PEQUENO"
+  },
+  "gEasyChatWord_Different": {
+    "en": "DIFFERENT",
+    "pt": "DIFERENTE"
+  },
+  "gEasyChatWord_Tired": {
+    "en": "TIRED",
+    "pt": "CANSADO"
+  },
+  "gEasyChatWord_Skill": {
+    "en": "SKILL",
+    "pt": "HABILIDADE"
+  },
+  "gEasyChatWord_Top": {
+    "en": "TOP",
+    "pt": "TOPO"
+  },
+  "gEasyChatWord_NonStop": {
+    "en": "NON-STOP",
+    "pt": "SEM PARAR"
+  },
+  "gEasyChatWord_Preposterous": {
+    "en": "PREPOSTEROUS",
+    "pt": "ABSURDO"
+  },
+  "gEasyChatWord_None": {
+    "en": "NONE",
+    "pt": "NENHUM"
+  },
+  "gEasyChatWord_Nothing": {
+    "en": "NOTHING",
+    "pt": "NADA"
+  },
+  "gEasyChatWord_Natural": {
+    "en": "NATURAL",
+    "pt": "NATURAL"
+  },
+  "gEasyChatWord_Becomes": {
+    "en": "BECOMES",
+    "pt": "VIRA"
+  },
+  "gEasyChatWord_Lukewarm": {
+    "en": "LUKEWARM",
+    "pt": "MORNO"
+  },
+  "gEasyChatWord_Fast": {
+    "en": "FAST",
+    "pt": "RÁPIDO"
+  },
+  "gEasyChatWord_Low": {
+    "en": "LOW",
+    "pt": "BAIXO"
+  },
+  "gEasyChatWord_Awful": {
+    "en": "AWFUL",
+    "pt": "HORRÍVEL"
+  },
+  "gEasyChatWord_Alone": {
+    "en": "ALONE",
+    "pt": "SOZINHO"
+  },
+  "gEasyChatWord_Bored": {
+    "en": "BORED",
+    "pt": "ENTEDIADO"
+  },
+  "gEasyChatWord_Secret": {
+    "en": "SECRET",
+    "pt": "SEGREDO"
+  },
+  "gEasyChatWord_Mystery": {
+    "en": "MYSTERY",
+    "pt": "MISTÉRIO"
+  },
+  "gEasyChatWord_Lacks": {
+    "en": "LACKS",
+    "pt": "FALTA"
+  },
+  "gEasyChatWord_Best": {
+    "en": "BEST",
+    "pt": "O MELHOR"
+  },
+  "gEasyChatWord_Lousy": {
+    "en": "LOUSY",
+    "pt": "PÉSSIMO"
+  },
+  "gEasyChatWord_Mistake": {
+    "en": "MISTAKE",
+    "pt": "ERRO"
+  },
+  "gEasyChatWord_Kind": {
+    "en": "KIND",
+    "pt": "GENTIL"
+  },
+  "gEasyChatWord_Well": {
+    "en": "WELL",
+    "pt": "BEM"
+  },
+  "gEasyChatWord_Weakened": {
+    "en": "WEAKENED",
+    "pt": "ENFRAQUECIDO"
+  },
+  "gEasyChatWord_Simple": {
+    "en": "SIMPLE",
+    "pt": "SIMPLES"
+  },
+  "gEasyChatWord_Seems": {
+    "en": "SEEMS",
+    "pt": "PARECE"
+  },
+  "gEasyChatWord_Badly": {
+    "en": "BADLY",
+    "pt": "MAL"
+  },
+  "gEasyChatWord_Meets": {
+    "en": "MEETS",
+    "pt": "ENCONTRA"
+  },
+  "gEasyChatWord_Concede": {
+    "en": "CONCEDE",
+    "pt": "CEDER"
+  },
+  "gEasyChatWord_Give": {
+    "en": "GIVE",
+    "pt": "DAR"
+  },
+  "gEasyChatWord_Gives": {
+    "en": "GIVES",
+    "pt": "DÁ"
+  },
+  "gEasyChatWord_Played": {
+    "en": "PLAYED",
+    "pt": "JOGOU"
+  },
+  "gEasyChatWord_Plays": {
+    "en": "PLAYS",
+    "pt": "JOGA"
+  },
+  "gEasyChatWord_Collect": {
+    "en": "COLLECT",
+    "pt": "COLECIONAR"
+  },
+  "gEasyChatWord_Walking": {
+    "en": "WALKING",
+    "pt": "ANDANDO"
+  },
+  "gEasyChatWord_Walks": {
+    "en": "WALKS",
+    "pt": "ANDA"
+  },
+  "gEasyChatWord_Says": {
+    "en": "SAYS",
+    "pt": "DIZ"
+  },
+  "gEasyChatWord_Went": {
+    "en": "WENT",
+    "pt": "FOI"
+  },
+  "gEasyChatWord_Said": {
+    "en": "SAID",
+    "pt": "DISSE"
+  },
+  "gEasyChatWord_WakeUp": {
+    "en": "WAKE UP",
+    "pt": "ACORDAR"
+  },
+  "gEasyChatWord_WakesUp": {
+    "en": "WAKES UP",
+    "pt": "ACORDA"
+  },
+  "gEasyChatWord_Angers": {
+    "en": "ANGERS",
+    "pt": "IRRITA"
+  },
+  "gEasyChatWord_Teach": {
+    "en": "TEACH",
+    "pt": "ENSINAR"
+  },
+  "gEasyChatWord_Teaches": {
+    "en": "TEACHES",
+    "pt": "ENSINA"
+  },
+  "gEasyChatWord_Please": {
+    "en": "PLEASE",
+    "pt": "POR FAVOR"
+  },
+  "gEasyChatWord_Learn": {
+    "en": "LEARN",
+    "pt": "APRENDER"
+  },
+  "gEasyChatWord_Change": {
+    "en": "CHANGE",
+    "pt": "MUDAR"
+  },
+  "gEasyChatWord_Story": {
+    "en": "STORY",
+    "pt": "HISTÓRIA"
+  },
+  "gEasyChatWord_Trust": {
+    "en": "TRUST",
+    "pt": "CONFIAR"
+  },
+  "gEasyChatWord_Lavish": {
+    "en": "LAVISH",
+    "pt": "MIMAR"
+  },
+  "gEasyChatWord_Listens": {
+    "en": "LISTENS",
+    "pt": "ESCUTA"
+  },
+  "gEasyChatWord_Hearing": {
+    "en": "HEARING",
+    "pt": "OUVINDO"
+  },
+  "gEasyChatWord_Trains": {
+    "en": "TRAINS",
+    "pt": "TREINA"
+  },
+  "gEasyChatWord_Choose": {
+    "en": "CHOOSE",
+    "pt": "ESCOLHER"
+  },
+  "gEasyChatWord_Come": {
+    "en": "COME",
+    "pt": "VIR"
+  },
+  "gEasyChatWord_Came": {
+    "en": "CAME",
+    "pt": "VEIO"
+  },
+  "gEasyChatWord_Search": {
+    "en": "SEARCH",
+    "pt": "PROCURAR"
+  },
+  "gEasyChatWord_Make": {
+    "en": "MAKE",
+    "pt": "FAZER"
+  },
+  "gEasyChatWord_Cause": {
+    "en": "CAUSE",
+    "pt": "CAUSAR"
+  },
+  "gEasyChatWord_Know": {
+    "en": "KNOW",
+    "pt": "SABER"
+  },
+  "gEasyChatWord_Knows": {
+    "en": "KNOWS",
+    "pt": "SABE"
+  },
+  "gEasyChatWord_Refuse": {
+    "en": "REFUSE",
+    "pt": "RECUSAR"
+  },
+  "gEasyChatWord_Stores": {
+    "en": "STORES",
+    "pt": "GUARDA"
+  },
+  "gEasyChatWord_Brag": {
+    "en": "BRAG",
+    "pt": "SE GABAR"
+  },
+  "gEasyChatWord_Ignorant": {
+    "en": "IGNORANT",
+    "pt": "IGNORANTE"
+  },
+  "gEasyChatWord_Thinks": {
+    "en": "THINKS",
+    "pt": "PENSA"
+  },
+  "gEasyChatWord_Believe": {
+    "en": "BELIEVE",
+    "pt": "ACREDITAR"
+  },
+  "gEasyChatWord_Slide": {
+    "en": "SLIDE",
+    "pt": "ESCORREGAR"
+  },
+  "gEasyChatWord_Eats": {
+    "en": "EATS",
+    "pt": "COME"
+  },
+  "gEasyChatWord_Use": {
+    "en": "USE",
+    "pt": "USAR"
+  },
+  "gEasyChatWord_Uses": {
+    "en": "USES",
+    "pt": "USA"
+  },
+  "gEasyChatWord_Using": {
+    "en": "USING",
+    "pt": "USANDO"
+  },
+  "gEasyChatWord_Couldnt": {
+    "en": "COULDN'T",
+    "pt": "NÃO PÔDE"
+  },
+  "gEasyChatWord_Capable": {
+    "en": "CAPABLE",
+    "pt": "CAPAZ"
+  },
+  "gEasyChatWord_Disappear": {
+    "en": "DISAPPEAR",
+    "pt": "SUMIR"
+  },
+  "gEasyChatWord_Appear": {
+    "en": "APPEAR",
+    "pt": "APARECER"
+  },
+  "gEasyChatWord_Throw": {
+    "en": "THROW",
+    "pt": "JOGAR LONGE"
+  },
+  "gEasyChatWord_Worry": {
+    "en": "WORRY",
+    "pt": "PREOCUPAR"
+  },
+  "gEasyChatWord_Slept": {
+    "en": "SLEPT",
+    "pt": "DORMIU"
+  },
+  "gEasyChatWord_Sleep": {
+    "en": "SLEEP",
+    "pt": "DORMIR"
+  },
+  "gEasyChatWord_Release": {
+    "en": "RELEASE",
+    "pt": "SOLTAR"
+  },
+  "gEasyChatWord_Drinks": {
+    "en": "DRINKS",
+    "pt": "BEBE"
+  },
+  "gEasyChatWord_Runs": {
+    "en": "RUNS",
+    "pt": "CORRE"
+  },
+  "gEasyChatWord_Run": {
+    "en": "RUN",
+    "pt": "CORRER"
+  },
+  "gEasyChatWord_Works": {
+    "en": "WORKS",
+    "pt": "TRABALHA"
+  },
+  "gEasyChatWord_Working": {
+    "en": "WORKING",
+    "pt": "TRABALHANDO"
+  },
+  "gEasyChatWord_Talking": {
+    "en": "TALKING",
+    "pt": "FALANDO"
+  },
+  "gEasyChatWord_Talk": {
+    "en": "TALK",
+    "pt": "FALAR"
+  },
+  "gEasyChatWord_Sink": {
+    "en": "SINK",
+    "pt": "AFUNDAR"
+  },
+  "gEasyChatWord_Smack": {
+    "en": "SMACK",
+    "pt": "ESTAPEAR"
+  },
+  "gEasyChatWord_Pretend": {
+    "en": "PRETEND",
+    "pt": "FINGIR"
+  },
+  "gEasyChatWord_Praise": {
+    "en": "PRAISE",
+    "pt": "ELOGIAR"
+  },
+  "gEasyChatWord_Overdo": {
+    "en": "OVERDO",
+    "pt": "EXAGERAR"
+  },
+  "gEasyChatWord_Show": {
+    "en": "SHOW",
+    "pt": "MOSTRAR"
+  },
+  "gEasyChatWord_Looks": {
+    "en": "LOOKS",
+    "pt": "OLHA"
+  },
+  "gEasyChatWord_Sees": {
+    "en": "SEES",
+    "pt": "VÊ"
+  },
+  "gEasyChatWord_Seek": {
+    "en": "SEEK",
+    "pt": "BUSCAR"
+  },
+  "gEasyChatWord_Own": {
+    "en": "OWN",
+    "pt": "POSSUIR"
+  },
+  "gEasyChatWord_Take": {
+    "en": "TAKE",
+    "pt": "PEGAR"
+  },
+  "gEasyChatWord_Allow": {
+    "en": "ALLOW",
+    "pt": "PERMITIR"
+  },
+  "gEasyChatWord_Forget": {
+    "en": "FORGET",
+    "pt": "ESQUECER"
+  },
+  "gEasyChatWord_Forgets": {
+    "en": "FORGETS",
+    "pt": "ESQUECE"
+  },
+  "gEasyChatWord_Appears": {
+    "en": "APPEARS",
+    "pt": "APARECE"
+  },
+  "gEasyChatWord_Faint": {
+    "en": "FAINT",
+    "pt": "DESMAIAR"
+  },
+  "gEasyChatWord_Fainted": {
+    "en": "FAINTED",
+    "pt": "DESMAIADO"
+  },
+  "gEasyChatWord_Chores": {
+    "en": "CHORES",
+    "pt": "TAREFAS"
+  },
+  "gEasyChatWord_Home": {
+    "en": "HOME",
+    "pt": "CASA"
+  },
+  "gEasyChatWord_Money": {
+    "en": "MONEY",
+    "pt": "DINHEIRO"
+  },
+  "gEasyChatWord_Allowance": {
+    "en": "ALLOWANCE",
+    "pt": "MESADA"
+  },
+  "gEasyChatWord_Bath": {
+    "en": "BATH",
+    "pt": "BANHO"
+  },
+  "gEasyChatWord_Conversation": {
+    "en": "CONVERSATION",
+    "pt": "CONVERSA"
+  },
+  "gEasyChatWord_School": {
+    "en": "SCHOOL",
+    "pt": "ESCOLA"
+  },
+  "gEasyChatWord_Commemorate": {
+    "en": "COMMEMORATE",
+    "pt": "COMEMORAR"
+  },
+  "gEasyChatWord_Habit": {
+    "en": "HABIT",
+    "pt": "HÁBITO"
+  },
+  "gEasyChatWord_Group": {
+    "en": "GROUP",
+    "pt": "GRUPO"
+  },
+  "gEasyChatWord_Word": {
+    "en": "WORD",
+    "pt": "PALAVRA"
+  },
+  "gEasyChatWord_Store": {
+    "en": "STORE",
+    "pt": "LOJA"
+  },
+  "gEasyChatWord_Service": {
+    "en": "SERVICE",
+    "pt": "SERVIÇO"
+  },
+  "gEasyChatWord_Work": {
+    "en": "WORK",
+    "pt": "TRABALHO"
+  },
+  "gEasyChatWord_System": {
+    "en": "SYSTEM",
+    "pt": "SISTEMA"
+  },
+  "gEasyChatWord_Train": {
+    "en": "TRAIN",
+    "pt": "TREM"
+  },
+  "gEasyChatWord_Class": {
+    "en": "CLASS",
+    "pt": "TURMA"
+  },
+  "gEasyChatWord_Lessons": {
+    "en": "LESSONS",
+    "pt": "AULAS"
+  },
+  "gEasyChatWord_Information": {
+    "en": "INFORMATION",
+    "pt": "INFORMAÇÃO"
+  },
+  "gEasyChatWord_Living": {
+    "en": "LIVING",
+    "pt": "VIVER"
+  },
+  "gEasyChatWord_Teacher": {
+    "en": "TEACHER",
+    "pt": "PROFESSOR"
+  },
+  "gEasyChatWord_Tournament": {
+    "en": "TOURNAMENT",
+    "pt": "TORNEIO"
+  },
+  "gEasyChatWord_Letter": {
+    "en": "LETTER",
+    "pt": "CARTA"
+  },
+  "gEasyChatWord_Event": {
+    "en": "EVENT",
+    "pt": "EVENTO"
+  },
+  "gEasyChatWord_Digital": {
+    "en": "DIGITAL",
+    "pt": "DIGITAL"
+  },
+  "gEasyChatWord_Test": {
+    "en": "TEST",
+    "pt": "PROVA"
+  },
+  "gEasyChatWord_DeptStore": {
+    "en": "DEPT. STORE",
+    "pt": "SHOPPING"
+  },
+  "gEasyChatWord_Television": {
+    "en": "TELEVISION",
+    "pt": "TELEVISÃO"
+  },
+  "gEasyChatWord_Phone": {
+    "en": "PHONE",
+    "pt": "TELEFONE"
+  },
+  "gEasyChatWord_Item": {
+    "en": "ITEM",
+    "pt": "ITEM"
+  },
+  "gEasyChatWord_Name": {
+    "en": "NAME",
+    "pt": "NOME"
+  },
+  "gEasyChatWord_News": {
+    "en": "NEWS",
+    "pt": "NOTÍCIAS"
+  },
+  "gEasyChatWord_Popular": {
+    "en": "POPULAR",
+    "pt": "POPULAR"
+  },
+  "gEasyChatWord_Party": {
+    "en": "PARTY",
+    "pt": "FESTA"
+  },
+  "gEasyChatWord_Study": {
+    "en": "STUDY",
+    "pt": "ESTUDO"
+  },
+  "gEasyChatWord_Machine": {
+    "en": "MACHINE",
+    "pt": "MÁQUINA"
+  },
+  "gEasyChatWord_Mail": {
+    "en": "MAIL",
+    "pt": "CORREIO"
+  },
+  "gEasyChatWord_Message": {
+    "en": "MESSAGE",
+    "pt": "MENSAGEM"
+  },
+  "gEasyChatWord_Promise": {
+    "en": "PROMISE",
+    "pt": "PROMESSA"
+  },
+  "gEasyChatWord_Dream": {
+    "en": "DREAM",
+    "pt": "SONHO"
+  },
+  "gEasyChatWord_Kindergarten": {
+    "en": "KINDERGARTEN",
+    "pt": "JARDIM DE INFÂNCIA"
+  },
+  "gEasyChatWord_Life": {
+    "en": "LIFE",
+    "pt": "VIDA"
+  },
+  "gEasyChatWord_Radio": {
+    "en": "RADIO",
+    "pt": "RÁDIO"
+  },
+  "gEasyChatWord_Rental": {
+    "en": "RENTAL",
+    "pt": "ALUGUEL"
+  },
+  "gEasyChatWord_World": {
+    "en": "WORLD",
+    "pt": "MUNDO"
+  },
+  "gEasyChatWord_Idol": {
+    "en": "IDOL",
+    "pt": "ÍDOLO"
+  },
+  "gEasyChatWord_Anime": {
+    "en": "ANIME",
+    "pt": "ANIME"
+  },
+  "gEasyChatWord_Song": {
+    "en": "SONG",
+    "pt": "MÚSICA"
+  },
+  "gEasyChatWord_Movie": {
+    "en": "MOVIE",
+    "pt": "FILME"
+  },
+  "gEasyChatWord_Sweets": {
+    "en": "SWEETS",
+    "pt": "DOCES"
+  },
+  "gEasyChatWord_Chat": {
+    "en": "CHAT",
+    "pt": "BATE-PAPO"
+  },
+  "gEasyChatWord_ChildsPlay": {
+    "en": "CHILD'S PLAY",
+    "pt": "BRINCADEIRA"
+  },
+  "gEasyChatWord_Toys": {
+    "en": "TOYS",
+    "pt": "BRINQUEDOS"
+  },
+  "gEasyChatWord_Music": {
+    "en": "MUSIC",
+    "pt": "SOM"
+  },
+  "gEasyChatWord_Cards": {
+    "en": "CARDS",
+    "pt": "CARTAS"
+  },
+  "gEasyChatWord_Shopping": {
+    "en": "SHOPPING",
+    "pt": "COMPRAS"
+  },
+  "gEasyChatWord_Camera": {
+    "en": "CAMERA",
+    "pt": "CÂMERA"
+  },
+  "gEasyChatWord_Viewing": {
+    "en": "VIEWING",
+    "pt": "ASSISTIR"
+  },
+  "gEasyChatWord_Spectator": {
+    "en": "SPECTATOR",
+    "pt": "ESPECTADOR"
+  },
+  "gEasyChatWord_Gourmet": {
+    "en": "GOURMET",
+    "pt": "GOURMET"
+  },
+  "gEasyChatWord_Game": {
+    "en": "GAME",
+    "pt": "JOGO"
+  },
+  "gEasyChatWord_Rpg": {
+    "en": "RPG",
+    "pt": "RPG"
+  },
+  "gEasyChatWord_Collection": {
+    "en": "COLLECTION",
+    "pt": "COLEÇÃO"
+  },
+  "gEasyChatWord_Complete": {
+    "en": "COMPLETE",
+    "pt": "COMPLETO"
+  },
+  "gEasyChatWord_Magazine": {
+    "en": "MAGAZINE",
+    "pt": "REVISTA"
+  },
+  "gEasyChatWord_Walk": {
+    "en": "WALK",
+    "pt": "PASSEIO"
+  },
+  "gEasyChatWord_Bike": {
+    "en": "BIKE",
+    "pt": "BICICLETA"
+  },
+  "gEasyChatWord_Hobby": {
+    "en": "HOBBY",
+    "pt": "HOBBY"
+  },
+  "gEasyChatWord_Sports": {
+    "en": "SPORTS",
+    "pt": "ESPORTES"
+  },
+  "gEasyChatWord_Software": {
+    "en": "SOFTWARE",
+    "pt": "SOFTWARE"
+  },
+  "gEasyChatWord_Songs": {
+    "en": "SONGS",
+    "pt": "CANÇÕES"
+  },
+  "gEasyChatWord_Diet": {
+    "en": "DIET",
+    "pt": "DIETA"
+  },
+  "gEasyChatWord_Treasure": {
+    "en": "TREASURE",
+    "pt": "TESOURO"
+  },
+  "gEasyChatWord_Travel": {
+    "en": "TRAVEL",
+    "pt": "VIAGEM"
+  },
+  "gEasyChatWord_Dance": {
+    "en": "DANCE",
+    "pt": "DANÇA"
+  },
+  "gEasyChatWord_Channel": {
+    "en": "CHANNEL",
+    "pt": "CANAL"
+  },
+  "gEasyChatWord_Making": {
+    "en": "MAKING",
+    "pt": "CRIAR"
+  },
+  "gEasyChatWord_Fishing": {
+    "en": "FISHING",
+    "pt": "PESCARIA"
+  },
+  "gEasyChatWord_Date": {
+    "en": "DATE",
+    "pt": "ENCONTRO"
+  },
+  "gEasyChatWord_Design": {
+    "en": "DESIGN",
+    "pt": "DESIGN"
+  },
+  "gEasyChatWord_Locomotive": {
+    "en": "LOCOMOTIVE",
+    "pt": "LOCOMOTIVA"
+  },
+  "gEasyChatWord_PlushDoll": {
+    "en": "PLUSH DOLL",
+    "pt": "PELÚCIA"
+  },
+  "gEasyChatWord_Pc": {
+    "en": "PC",
+    "pt": "PC"
+  },
+  "gEasyChatWord_Flowers": {
+    "en": "FLOWERS",
+    "pt": "FLORES"
+  },
+  "gEasyChatWord_Hero": {
+    "en": "HERO",
+    "pt": "HERÓI"
+  },
+  "gEasyChatWord_Nap": {
+    "en": "NAP",
+    "pt": "SONECA"
+  },
+  "gEasyChatWord_Heroine": {
+    "en": "HEROINE",
+    "pt": "HEROÍNA"
+  },
+  "gEasyChatWord_Fashion": {
+    "en": "FASHION",
+    "pt": "MODA"
+  },
+  "gEasyChatWord_Adventure": {
+    "en": "ADVENTURE",
+    "pt": "AVENTURA"
+  },
+  "gEasyChatWord_Board": {
+    "en": "BOARD",
+    "pt": "TABULEIRO"
+  },
+  "gEasyChatWord_Ball": {
+    "en": "BALL",
+    "pt": "BOLA"
+  },
+  "gEasyChatWord_Book": {
+    "en": "BOOK",
+    "pt": "LIVRO"
+  },
+  "gEasyChatWord_Festival": {
+    "en": "FESTIVAL",
+    "pt": "FESTIVAL"
+  },
+  "gEasyChatWord_Comics": {
+    "en": "COMICS",
+    "pt": "QUADRINHOS"
+  },
+  "gEasyChatWord_Holiday": {
+    "en": "HOLIDAY",
+    "pt": "FERIADO"
+  },
+  "gEasyChatWord_Plans": {
+    "en": "PLANS",
+    "pt": "PLANOS"
+  },
+  "gEasyChatWord_Trendy": {
+    "en": "TRENDY",
+    "pt": "DA MODA"
+  },
+  "gEasyChatWord_Vacation": {
+    "en": "VACATION",
+    "pt": "FÉRIAS"
+  },
+  "gEasyChatWord_Look": {
+    "en": "LOOK",
+    "pt": "VISUAL"
+  },
+  "gEasyChatWord_Fall": {
+    "en": "FALL",
+    "pt": "OUTONO"
+  },
+  "gEasyChatWord_Morning": {
+    "en": "MORNING",
+    "pt": "MANHÃ"
+  },
+  "gEasyChatWord_Tomorrow": {
+    "en": "TOMORROW",
+    "pt": "AMANHÃ"
+  },
+  "gEasyChatWord_Last": {
+    "en": "LAST",
+    "pt": "ÚLTIMO"
+  },
+  "gEasyChatWord_Day": {
+    "en": "DAY",
+    "pt": "DIA"
+  },
+  "gEasyChatWord_Sometime": {
+    "en": "SOMETIME",
+    "pt": "QUALQUER DIA"
+  },
+  "gEasyChatWord_Always": {
+    "en": "ALWAYS",
+    "pt": "SEMPRE"
+  },
+  "gEasyChatWord_Current": {
+    "en": "CURRENT",
+    "pt": "ATUAL"
+  },
+  "gEasyChatWord_Forever": {
+    "en": "FOREVER",
+    "pt": "PARA SEMPRE"
+  },
+  "gEasyChatWord_Days": {
+    "en": "DAYS",
+    "pt": "DIAS"
+  },
+  "gEasyChatWord_End": {
+    "en": "END",
+    "pt": "FIM"
+  },
+  "gEasyChatWord_Tuesday": {
+    "en": "TUESDAY",
+    "pt": "TERÇA"
+  },
+  "gEasyChatWord_Yesterday": {
+    "en": "YESTERDAY",
+    "pt": "ONTEM"
+  },
+  "gEasyChatWord_Today": {
+    "en": "TODAY",
+    "pt": "HOJE"
+  },
+  "gEasyChatWord_Friday": {
+    "en": "FRIDAY",
+    "pt": "SEXTA"
+  },
+  "gEasyChatWord_Monday": {
+    "en": "MONDAY",
+    "pt": "SEGUNDA"
+  },
+  "gEasyChatWord_Later": {
+    "en": "LATER",
+    "pt": "MAIS TARDE"
+  },
+  "gEasyChatWord_Earlier": {
+    "en": "EARLIER",
+    "pt": "MAIS CEDO"
+  },
+  "gEasyChatWord_Another": {
+    "en": "ANOTHER",
+    "pt": "OUTRO"
+  },
+  "gEasyChatWord_Time": {
+    "en": "TIME",
+    "pt": "TEMPO"
+  },
+  "gEasyChatWord_Finish": {
+    "en": "FINISH",
+    "pt": "TERMINAR"
+  },
+  "gEasyChatWord_Wednesday": {
+    "en": "WEDNESDAY",
+    "pt": "QUARTA"
+  },
+  "gEasyChatWord_Soon": {
+    "en": "SOON",
+    "pt": "LOGO"
+  },
+  "gEasyChatWord_Start": {
+    "en": "START",
+    "pt": "INÍCIO"
+  },
+  "gEasyChatWord_Month": {
+    "en": "MONTH",
+    "pt": "MÊS"
+  },
+  "gEasyChatWord_Stop": {
+    "en": "STOP",
+    "pt": "PARAR"
+  },
+  "gEasyChatWord_Now": {
+    "en": "NOW",
+    "pt": "AGORA"
+  },
+  "gEasyChatWord_Final": {
+    "en": "FINAL",
+    "pt": "FINAL"
+  },
+  "gEasyChatWord_Next": {
+    "en": "NEXT",
+    "pt": "PRÓXIMO"
+  },
+  "gEasyChatWord_Age": {
+    "en": "AGE",
+    "pt": "IDADE"
+  },
+  "gEasyChatWord_Saturday": {
+    "en": "SATURDAY",
+    "pt": "SÁBADO"
+  },
+  "gEasyChatWord_Summer": {
+    "en": "SUMMER",
+    "pt": "VERÃO"
+  },
+  "gEasyChatWord_Sunday": {
+    "en": "SUNDAY",
+    "pt": "DOMINGO"
+  },
+  "gEasyChatWord_Beginning": {
+    "en": "BEGINNING",
+    "pt": "COMEÇO"
+  },
+  "gEasyChatWord_Spring": {
+    "en": "SPRING",
+    "pt": "PRIMAVERA"
+  },
+  "gEasyChatWord_Daytime": {
+    "en": "DAYTIME",
+    "pt": "DE DIA"
+  },
+  "gEasyChatWord_Winter": {
+    "en": "WINTER",
+    "pt": "INVERNO"
+  },
+  "gEasyChatWord_Daily": {
+    "en": "DAILY",
+    "pt": "DIÁRIO"
+  },
+  "gEasyChatWord_Olden": {
+    "en": "OLDEN",
+    "pt": "ANTIGO"
+  },
+  "gEasyChatWord_Almost": {
+    "en": "ALMOST",
+    "pt": "QUASE"
+  },
+  "gEasyChatWord_Nearly": {
+    "en": "NEARLY",
+    "pt": "POR POUCO"
+  },
+  "gEasyChatWord_Thursday": {
+    "en": "THURSDAY",
+    "pt": "QUINTA"
+  },
+  "gEasyChatWord_Nighttime": {
+    "en": "NIGHTTIME",
+    "pt": "DE NOITE"
+  },
+  "gEasyChatWord_Night": {
+    "en": "NIGHT",
+    "pt": "NOITE"
+  },
+  "gEasyChatWord_Week": {
+    "en": "WEEK",
+    "pt": "SEMANA"
+  },
+  "gEasyChatWord_Highs": {
+    "en": "HIGHS",
+    "pt": "ALTOS"
+  },
+  "gEasyChatWord_Lows": {
+    "en": "LOWS",
+    "pt": "BAIXOS"
+  },
+  "gEasyChatWord_Um": {
+    "en": "UM",
+    "pt": "HÃ"
+  },
+  "gEasyChatWord_Rear": {
+    "en": "REAR",
+    "pt": "TRASEIRA"
+  },
+  "gEasyChatWord_Things": {
+    "en": "THINGS",
+    "pt": "COISAS"
+  },
+  "gEasyChatWord_Thing": {
+    "en": "THING",
+    "pt": "COISA"
+  },
+  "gEasyChatWord_Below": {
+    "en": "BELOW",
+    "pt": "ABAIXO"
+  },
+  "gEasyChatWord_Above": {
+    "en": "ABOVE",
+    "pt": "ACIMA"
+  },
+  "gEasyChatWord_Back": {
+    "en": "BACK",
+    "pt": "ATRÁS"
+  },
+  "gEasyChatWord_High": {
+    "en": "HIGH",
+    "pt": "ALTO"
+  },
+  "gEasyChatWord_Here": {
+    "en": "HERE",
+    "pt": "AQUI"
+  },
+  "gEasyChatWord_Inside": {
+    "en": "INSIDE",
+    "pt": "DENTRO"
+  },
+  "gEasyChatWord_Outside": {
+    "en": "OUTSIDE",
+    "pt": "FORA"
+  },
+  "gEasyChatWord_Beside": {
+    "en": "BESIDE",
+    "pt": "AO LADO"
+  },
+  "gEasyChatWord_ThisIsItExcl": {
+    "en": "THIS IS IT!",
+    "pt": "É AGORA!"
+  },
+  "gEasyChatWord_This": {
+    "en": "THIS",
+    "pt": "ISTO"
+  },
+  "gEasyChatWord_Every": {
+    "en": "EVERY",
+    "pt": "TODO"
+  },
+  "gEasyChatWord_These": {
+    "en": "THESE",
+    "pt": "ESTES"
+  },
+  "gEasyChatWord_TheseWere": {
+    "en": "THESE WERE",
+    "pt": "ESTES ERAM"
+  },
+  "gEasyChatWord_Down": {
+    "en": "DOWN",
+    "pt": "EMBAIXO"
+  },
+  "gEasyChatWord_That": {
+    "en": "THAT",
+    "pt": "AQUILO"
+  },
+  "gEasyChatWord_ThoseAre": {
+    "en": "THOSE ARE",
+    "pt": "AQUELES SÃO"
+  },
+  "gEasyChatWord_ThoseWere": {
+    "en": "THOSE WERE",
+    "pt": "AQUELES ERAM"
+  },
+  "gEasyChatWord_ThatsItExcl": {
+    "en": "THAT'S IT!",
+    "pt": "É ISSO!"
+  },
+  "gEasyChatWord_Am": {
+    "en": "AM",
+    "pt": "SOU"
+  },
+  "gEasyChatWord_ThatWas": {
+    "en": "THAT WAS",
+    "pt": "AQUILO ERA"
+  },
+  "gEasyChatWord_Front": {
+    "en": "FRONT",
+    "pt": "FRENTE"
+  },
+  "gEasyChatWord_Up": {
+    "en": "UP",
+    "pt": "PARA CIMA"
+  },
+  "gEasyChatWord_Choice": {
+    "en": "CHOICE",
+    "pt": "ESCOLHA"
+  },
+  "gEasyChatWord_Far": {
+    "en": "FAR",
+    "pt": "LONGE"
+  },
+  "gEasyChatWord_Away": {
+    "en": "AWAY",
+    "pt": "EMBORA"
+  },
+  "gEasyChatWord_Near": {
+    "en": "NEAR",
+    "pt": "PERTO"
+  },
+  "gEasyChatWord_Where": {
+    "en": "WHERE",
+    "pt": "ONDE"
+  },
+  "gEasyChatWord_When": {
+    "en": "WHEN",
+    "pt": "QUANDO"
+  },
+  "gEasyChatWord_What": {
+    "en": "WHAT",
+    "pt": "O QUE"
+  },
+  "gEasyChatWord_Deep": {
+    "en": "DEEP",
+    "pt": "FUNDO"
+  },
+  "gEasyChatWord_Shallow": {
+    "en": "SHALLOW",
+    "pt": "RASO"
+  },
+  "gEasyChatWord_Why": {
+    "en": "WHY",
+    "pt": "POR QUE"
+  },
+  "gEasyChatWord_Confused": {
+    "en": "CONFUSED",
+    "pt": "CONFUSO"
+  },
+  "gEasyChatWord_Opposite": {
+    "en": "OPPOSITE",
+    "pt": "OPOSTO"
+  },
+  "gEasyChatWord_Left": {
+    "en": "LEFT",
+    "pt": "ESQUERDA"
+  },
+  "gEasyChatWord_Right": {
+    "en": "RIGHT",
+    "pt": "DIREITA"
+  },
+  "gEasyChatWord_Wandering": {
+    "en": "WANDERING",
+    "pt": "ERRANTE"
+  },
+  "gEasyChatWord_Rickety": {
+    "en": "RICKETY",
+    "pt": "BAMBO"
+  },
+  "gEasyChatWord_RockSolid": {
+    "en": "ROCK-SOLID",
+    "pt": "DURO FEITO ROCHA"
+  },
+  "gEasyChatWord_Hungry": {
+    "en": "HUNGRY",
+    "pt": "FAMINTO"
+  },
+  "gEasyChatWord_Tight": {
+    "en": "TIGHT",
+    "pt": "APERTADO"
+  },
+  "gEasyChatWord_Ticklish": {
+    "en": "TICKLISH",
+    "pt": "COCEGUENTO"
+  },
+  "gEasyChatWord_Twirling": {
+    "en": "TWIRLING",
+    "pt": "GIRANDO"
+  },
+  "gEasyChatWord_Spiraling": {
+    "en": "SPIRALING",
+    "pt": "EM ESPIRAL"
+  },
+  "gEasyChatWord_Thirsty": {
+    "en": "THIRSTY",
+    "pt": "COM SEDE"
+  },
+  "gEasyChatWord_Lolling": {
+    "en": "LOLLING",
+    "pt": "LARGADO"
+  },
+  "gEasyChatWord_Silky": {
+    "en": "SILKY",
+    "pt": "SEDOSO"
+  },
+  "gEasyChatWord_Sadly": {
+    "en": "SADLY",
+    "pt": "TRISTEMENTE"
+  },
+  "gEasyChatWord_Hopeless": {
+    "en": "HOPELESS",
+    "pt": "SEM ESPERANÇA"
+  },
+  "gEasyChatWord_Useless": {
+    "en": "USELESS",
+    "pt": "INÚTIL"
+  },
+  "gEasyChatWord_Drooling": {
+    "en": "DROOLING",
+    "pt": "BABANDO"
+  },
+  "gEasyChatWord_Exciting": {
+    "en": "EXCITING",
+    "pt": "EMPOLGANTE"
+  },
+  "gEasyChatWord_Thick": {
+    "en": "THICK",
+    "pt": "GROSSO"
+  },
+  "gEasyChatWord_Smooth": {
+    "en": "SMOOTH",
+    "pt": "LISO"
+  },
+  "gEasyChatWord_Slimy": {
+    "en": "SLIMY",
+    "pt": "GOSMENTO"
+  },
+  "gEasyChatWord_Thin": {
+    "en": "THIN",
+    "pt": "FINO"
+  },
+  "gEasyChatWord_Break": {
+    "en": "BREAK",
+    "pt": "QUEBRAR"
+  },
+  "gEasyChatWord_Voracious": {
+    "en": "VORACIOUS",
+    "pt": "VORAZ"
+  },
+  "gEasyChatWord_Scatter": {
+    "en": "SCATTER",
+    "pt": "ESPALHAR"
+  },
+  "gEasyChatWord_Awesome": {
+    "en": "AWESOME",
+    "pt": "IRADO"
+  },
+  "gEasyChatWord_Wimpy": {
+    "en": "WIMPY",
+    "pt": "FROUXO"
+  },
+  "gEasyChatWord_Wobbly": {
+    "en": "WOBBLY",
+    "pt": "CAMBALEANTE"
+  },
+  "gEasyChatWord_Shaky": {
+    "en": "SHAKY",
+    "pt": "TRÊMULO"
+  },
+  "gEasyChatWord_Ripped": {
+    "en": "RIPPED",
+    "pt": "RASGADO"
+  },
+  "gEasyChatWord_Shredded": {
+    "en": "SHREDDED",
+    "pt": "PICOTADO"
+  },
+  "gEasyChatWord_Increasing": {
+    "en": "INCREASING",
+    "pt": "AUMENTANDO"
+  },
+  "gEasyChatWord_Yet": {
+    "en": "YET",
+    "pt": "AINDA"
+  },
+  "gEasyChatWord_Destroyed": {
+    "en": "DESTROYED",
+    "pt": "DESTRUÍDO"
+  },
+  "gEasyChatWord_Fiery": {
+    "en": "FIERY",
+    "pt": "ARDENTE"
+  },
+  "gEasyChatWord_LoveyDovey": {
+    "en": "LOVEY-DOVEY",
+    "pt": "APAIXONADINHO"
+  },
+  "gEasyChatWord_Happily": {
+    "en": "HAPPILY",
+    "pt": "FELIZMENTE"
+  },
+  "gEasyChatWord_Anticipation": {
+    "en": "ANTICIPATION",
+    "pt": "EXPECTATIVA"
+  },
+  "gEasyChatWord_Appeal": {
+    "en": "APPEAL",
+    "pt": "APELO"
+  },
+  "gEasyChatWord_Events": {
+    "en": "EVENTS",
+    "pt": "EVENTOS"
+  },
+  "gEasyChatWord_StayAtHome": {
+    "en": "STAY-AT-HOME",
+    "pt": "CASEIRO"
+  },
+  "gEasyChatWord_Berry": {
+    "en": "BERRY",
+    "pt": "BERRY"
+  },
+  "gEasyChatWord_Contest": {
+    "en": "CONTEST",
+    "pt": "CONTEST"
+  },
+  "gEasyChatWord_Mc": {
+    "en": "MC",
+    "pt": "APRESENTADOR"
+  },
+  "gEasyChatWord_Judge": {
+    "en": "JUDGE",
+    "pt": "JUIZ"
+  },
+  "gEasyChatWord_Super": {
+    "en": "SUPER",
+    "pt": "SUPER"
+  },
+  "gEasyChatWord_Stage": {
+    "en": "STAGE",
+    "pt": "PALCO"
+  },
+  "gEasyChatWord_HallOfFame": {
+    "en": "HALL OF FAME",
+    "pt": "HALL DA FAMA"
+  },
+  "gEasyChatWord_Evolution": {
+    "en": "EVOLUTION",
+    "pt": "EVOLUÇÃO"
+  },
+  "gEasyChatWord_Hyper": {
+    "en": "HYPER",
+    "pt": "HYPER"
+  },
+  "gEasyChatWord_BattleTower": {
+    "en": "BATTLE TOWER",
+    "pt": "BATTLE TOWER"
+  },
+  "gEasyChatWord_Leaders": {
+    "en": "LEADERS",
+    "pt": "LÍDERES"
+  },
+  "gEasyChatWord_BattleRoom": {
+    "en": "BATTLE ROOM",
+    "pt": "SALA DE BATALHA"
+  },
+  "gEasyChatWord_Hidden": {
+    "en": "HIDDEN",
+    "pt": "ESCONDIDO"
+  },
+  "gEasyChatWord_SecretBase": {
+    "en": "SECRET BASE",
+    "pt": "SECRET BASE"
+  },
+  "gEasyChatWord_Blend": {
+    "en": "BLEND",
+    "pt": "MISTURA"
+  },
+  "gEasyChatWord_POKEBLOCK": {
+    "en": "POKéBLOCK",
+    "pt": "POKéBLOCK"
+  },
+  "gEasyChatWord_Master": {
+    "en": "MASTER",
+    "pt": "MASTER"
+  },
+  "gEasyChatWord_Rank": {
+    "en": "RANK",
+    "pt": "RANK"
+  },
+  "gEasyChatWord_Ribbon": {
+    "en": "RIBBON",
+    "pt": "FITA"
+  },
+  "gEasyChatWord_Crush": {
+    "en": "CRUSH",
+    "pt": "ESMAGAR"
+  },
+  "gEasyChatWord_Direct": {
+    "en": "DIRECT",
+    "pt": "DIRETO"
+  },
+  "gEasyChatWord_Tower": {
+    "en": "TOWER",
+    "pt": "TORRE"
+  },
+  "gEasyChatWord_Union": {
+    "en": "UNION",
+    "pt": "UNIÃO"
+  },
+  "gEasyChatWord_Room": {
+    "en": "ROOM",
+    "pt": "SALA"
+  },
+  "gEasyChatWord_Wireless": {
+    "en": "WIRELESS",
+    "pt": "SEM FIO"
+  },
+  "gEasyChatWord_Frontier": {
+    "en": "FRONTIER",
+    "pt": "FRONTIER"
+  },
+  "gEasyChatWord_KthxBye": {
+    "en": "KTHX, BYE.",
+    "pt": "VLW, FLW."
+  },
+  "gEasyChatWord_YesSirExcl": {
+    "en": "YES, SIR!",
+    "pt": "SIM, SENHOR!"
+  },
+  "gEasyChatWord_AvantGarde": {
+    "en": "AVANT GARDE",
+    "pt": "VANGUARDA"
+  },
+  "gEasyChatWord_Couple": {
+    "en": "COUPLE",
+    "pt": "CASAL"
+  },
+  "gEasyChatWord_MuchObliged": {
+    "en": "MUCH OBLIGED",
+    "pt": "MUITO GRATO"
+  },
+  "gEasyChatWord_YeehawExcl": {
+    "en": "YEEHAW!",
+    "pt": "IHUUU!"
+  },
+  "gEasyChatWord_Mega": {
+    "en": "MEGA",
+    "pt": "MEGA"
+  },
+  "gEasyChatWord_1HitKOExcl": {
+    "en": "1-HIT KO!",
+    "pt": "NOCAUTE EM 1!"
+  },
+  "gEasyChatWord_Destiny": {
+    "en": "DESTINY",
+    "pt": "DESTINO"
+  },
+  "gEasyChatWord_Cancel": {
+    "en": "CANCEL",
+    "pt": "CANCELAR"
+  },
+  "gEasyChatWord_New": {
+    "en": "NEW",
+    "pt": "NOVO"
+  },
+  "gEasyChatWord_Flatten": {
+    "en": "FLATTEN",
+    "pt": "ACHATAR"
+  },
+  "gEasyChatWord_Kidding": {
+    "en": "KIDDING",
+    "pt": "ZOEIRA"
+  },
+  "gEasyChatWord_Loser": {
+    "en": "LOSER",
+    "pt": "PERDEDOR"
+  },
+  "gEasyChatWord_Losing": {
+    "en": "LOSING",
+    "pt": "PERDENDO"
+  },
+  "gEasyChatWord_Happening": {
+    "en": "HAPPENING",
+    "pt": "BOMBANDO"
+  },
+  "gEasyChatWord_HipAnd": {
+    "en": "HIP AND",
+    "pt": "DESCOLADO E"
+  },
+  "gEasyChatWord_Shake": {
+    "en": "SHAKE",
+    "pt": "SACUDIR"
+  },
+  "gEasyChatWord_Shady": {
+    "en": "SHADY",
+    "pt": "SUSPEITO"
+  },
+  "gEasyChatWord_Upbeat": {
+    "en": "UPBEAT",
+    "pt": "ANIMADO"
+  },
+  "gEasyChatWord_Modern": {
+    "en": "MODERN",
+    "pt": "MODERNO"
+  },
+  "gEasyChatWord_SmellYa": {
+    "en": "SMELL YA",
+    "pt": "FUI"
+  },
+  "gEasyChatWord_Bang": {
+    "en": "BANG",
+    "pt": "BANG"
+  },
+  "gEasyChatWord_Knockout": {
+    "en": "KNOCKOUT",
+    "pt": "NOCAUTE"
+  },
+  "gEasyChatWord_Hassle": {
+    "en": "HASSLE",
+    "pt": "PERRENGUE"
+  },
+  "gEasyChatWord_Winner": {
+    "en": "WINNER",
+    "pt": "VENCEDOR"
+  },
+  "gEasyChatWord_Fever": {
+    "en": "FEVER",
+    "pt": "FEBRE"
+  },
+  "gEasyChatWord_Wannabe": {
+    "en": "WANNABE",
+    "pt": "WANNABE"
+  },
+  "gEasyChatWord_Baby": {
+    "en": "BABY",
+    "pt": "BEBÊ"
+  },
+  "gEasyChatWord_Heart": {
+    "en": "HEART",
+    "pt": "CORAÇÃO"
+  },
+  "gEasyChatWord_Old": {
+    "en": "OLD",
+    "pt": "VELHO"
+  },
+  "gEasyChatWord_Young": {
+    "en": "YOUNG",
+    "pt": "JOVEM"
+  },
+  "gEasyChatWord_Ugly": {
+    "en": "UGLY",
+    "pt": "FEIO"
+  }
+}

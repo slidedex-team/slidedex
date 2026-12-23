@@ -1,0 +1,1422 @@
+{
+  "gText_MatchCallAromaLady_Rose_Strategy": {
+    "en": "Becalm fighting emotions.",
+    "pt": "Acalmar o ânimo de luta."
+  },
+  "gText_MatchCallAromaLady_Rose_Pokemon": {
+    "en": "Fragrant GRASS POKéMON.",
+    "pt": "Pokémon Planta perfumados."
+  },
+  "gText_MatchCallAromaLady_Rose_Intro1": {
+    "en": "Soothing aromas make the",
+    "pt": "Aromas suaves acalmam o"
+  },
+  "gText_MatchCallAromaLady_Rose_Intro2": {
+    "en": "body and mind healthy.",
+    "pt": "corpo e a mente."
+  },
+  "gText_MatchCallRuinManiac_Andres_Strategy": {
+    "en": "I'm not very good at this.",
+    "pt": "Não sou muito bom nisso."
+  },
+  "gText_MatchCallRuinManiac_Andres_Pokemon": {
+    "en": "Ruin-exploration partners.",
+    "pt": "Parceiros de exploração."
+  },
+  "gText_MatchCallRuinManiac_Andres_Intro1": {
+    "en": "I am searching for undersea",
+    "pt": "Estou à procura de ruínas"
+  },
+  "gText_MatchCallRuinManiac_Andres_Intro2": {
+    "en": "ruins and relics.",
+    "pt": "e relíquias submarinas."
+  },
+  "gText_MatchCallRuinManiac_Dusty_Strategy": {
+    "en": "Overwhelm with power!",
+    "pt": "Esmagar com a força!"
+  },
+  "gText_MatchCallRuinManiac_Dusty_Pokemon": {
+    "en": "Craggy ROCK POKéMON.",
+    "pt": "Pokémon Pedra brutos."
+  },
+  "gText_MatchCallRuinManiac_Dusty_Intro1": {
+    "en": "In search of ancient lore,",
+    "pt": "Atrás de saberes antigos,"
+  },
+  "gText_MatchCallRuinManiac_Dusty_Intro2": {
+    "en": "I travel the world.",
+    "pt": "eu viajo pelo mundo."
+  },
+  "gText_MatchCallTuber_Lola_Strategy": {
+    "en": "I'm going to try hard!",
+    "pt": "Vou me esforçar muito!"
+  },
+  "gText_MatchCallTuber_Lola_Pokemon": {
+    "en": "Good swimmer POKéMON.",
+    "pt": "Pokémon que nadam bem."
+  },
+  "gText_MatchCallTuber_Lola_Intro1": {
+    "en": "I wish I could swim without",
+    "pt": "Eu queria saber nadar sem"
+  },
+  "gText_MatchCallTuber_Lola_Intro2": {
+    "en": "using an inner tube.",
+    "pt": "usar uma boia."
+  },
+  "gText_MatchCallTuber_Ricky_Strategy": {
+    "en": "I don't know. I'll try hard.",
+    "pt": "Não sei. Vou me esforçar."
+  },
+  "gText_MatchCallTuber_Ricky_Pokemon": {
+    "en": "WATER POKéMON are buddies.",
+    "pt": "Pokémon Água são amigos."
+  },
+  "gText_MatchCallTuber_Ricky_Intro1": {
+    "en": "It's not like I can't swim.",
+    "pt": "Não é que eu não nade."
+  },
+  "gText_MatchCallTuber_Ricky_Intro2": {
+    "en": "I just like my inner tube.",
+    "pt": "Eu só gosto da minha boia."
+  },
+  "gText_MatchCallSisAndBro_LilaAndRoy_Strategy": {
+    "en": "We split our duties.",
+    "pt": "Nós dividimos as tarefas."
+  },
+  "gText_MatchCallSisAndBro_LilaAndRoy_Pokemon": {
+    "en": "We like friendly POKéMON.",
+    "pt": "Gostamos dos amigáveis."
+  },
+  "gText_MatchCallSisAndBro_LilaAndRoy_Intro1": {
+    "en": "We enjoy POKéMON together",
+    "pt": "Curtimos Pokémon juntos,"
+  },
+  "gText_MatchCallSisAndBro_LilaAndRoy_Intro2": {
+    "en": "as sister and brother.",
+    "pt": "como irmã e irmão."
+  },
+  "gText_MatchCallCooltrainer_Cristin_Strategy": {
+    "en": "I finish with power moves!",
+    "pt": "Termino com golpes fortes!"
+  },
+  "gText_MatchCallCooltrainer_Cristin_Pokemon": {
+    "en": "A mix of different types.",
+    "pt": "Uma mistura de tipos."
+  },
+  "gText_MatchCallCooltrainer_Cristin_Intro1": {
+    "en": "I aim to become the ultimate",
+    "pt": "Meu objetivo é ser a maior"
+  },
+  "gText_MatchCallCooltrainer_Cristin_Intro2": {
+    "en": "TRAINER!",
+    "pt": "Treinadora de todas!"
+  },
+  "gText_MatchCallCooltrainer_Brooke_Strategy": {
+    "en": "Exploit the foe's weakness.",
+    "pt": "Explorar os pontos fracos."
+  },
+  "gText_MatchCallCooltrainer_Brooke_Pokemon": {
+    "en": "Balance is crucial.",
+    "pt": "O equilíbrio é essencial."
+  },
+  "gText_MatchCallCooltrainer_Brooke_Intro1": {
+    "en": "My goal is to become the",
+    "pt": "Minha meta é me tornar"
+  },
+  "gText_MatchCallCooltrainer_Brooke_Intro2": {
+    "en": "POKéMON CHAMPION.",
+    "pt": "Campeã Pokémon."
+  },
+  "gText_MatchCallCooltrainer_Wilton_Strategy": {
+    "en": "Upset the opponent.",
+    "pt": "Desestabilizar o oponente."
+  },
+  "gText_MatchCallCooltrainer_Wilton_Pokemon": {
+    "en": "Type doesn't matter.",
+    "pt": "O tipo não importa."
+  },
+  "gText_MatchCallCooltrainer_Wilton_Intro1": {
+    "en": "I'm a top student at the",
+    "pt": "Sou um dos melhores alunos"
+  },
+  "gText_MatchCallCooltrainer_Wilton_Intro2": {
+    "en": "TRAINER'S SCHOOL.",
+    "pt": "da Escola de Treinadores."
+  },
+  "gText_MatchCallHexManiac_Valerie_Strategy": {
+    "en": "Slow, steady suffering.",
+    "pt": "Sofrimento bem lento."
+  },
+  "gText_MatchCallHexManiac_Valerie_Pokemon": {
+    "en": "Scary to meet at night.",
+    "pt": "Dão medo à noite."
+  },
+  "gText_MatchCallHexManiac_Valerie_Intro1": {
+    "en": "I see things that others",
+    "pt": "Eu vejo coisas que os"
+  },
+  "gText_MatchCallHexManiac_Valerie_Intro2": {
+    "en": "can't see...",
+    "pt": "outros não conseguem ver..."
+  },
+  "gText_MatchCallLady_Cindy_Strategy": {
+    "en": "Anything to win.",
+    "pt": "Tudo para vencer."
+  },
+  "gText_MatchCallLady_Cindy_Pokemon": {
+    "en": "Gorgeous type!",
+    "pt": "Do tipo deslumbrante!"
+  },
+  "gText_MatchCallLady_Cindy_Intro1": {
+    "en": "I have a pool specially for",
+    "pt": "Tenho em casa uma piscina"
+  },
+  "gText_MatchCallLady_Cindy_Intro2": {
+    "en": "my POKéMON at home.",
+    "pt": "só para os meus Pokémon."
+  },
+  "gText_MatchCallBeauty_Thalia_Strategy": {
+    "en": "You'll fall under my spell!",
+    "pt": "Meu charme vai pegar você!"
+  },
+  "gText_MatchCallBeauty_Thalia_Pokemon": {
+    "en": "Mature WATER type.",
+    "pt": "Tipo Água, bem maduros."
+  },
+  "gText_MatchCallBeauty_Thalia_Intro1": {
+    "en": "I dream of cruising around",
+    "pt": "Sonho em viajar pelo mundo"
+  },
+  "gText_MatchCallBeauty_Thalia_Intro2": {
+    "en": "the world on a luxury liner.",
+    "pt": "num navio de luxo."
+  },
+  "gText_MatchCallBeauty_Jessica_Strategy": {
+    "en": "I'll lead you astray.",
+    "pt": "Vou fazer você se perder."
+  },
+  "gText_MatchCallBeauty_Jessica_Pokemon": {
+    "en": "Cute, of course.",
+    "pt": "Fofos, é claro."
+  },
+  "gText_MatchCallBeauty_Jessica_Intro1": {
+    "en": "I love the SAFARI ZONE.",
+    "pt": "Eu adoro a Safari Zone."
+  },
+  "gText_MatchCallBeauty_Jessica_Intro2": {
+    "en": "I seem to end up there.",
+    "pt": "Sempre acabo indo parar lá."
+  },
+  "gText_MatchCallRichBoy_Winston_Strategy": {
+    "en": "Strategy? Who needs it?",
+    "pt": "Estratégia? Quem precisa?"
+  },
+  "gText_MatchCallRichBoy_Winston_Pokemon": {
+    "en": "I spent big money on it!",
+    "pt": "Gastei uma fortuna nele!"
+  },
+  "gText_MatchCallRichBoy_Winston_Intro1": {
+    "en": "I, being rich, sleep in a",
+    "pt": "Eu, que sou rico, durmo numa"
+  },
+  "gText_MatchCallRichBoy_Winston_Intro2": {
+    "en": "custom POKéMON bed.",
+    "pt": "cama Pokémon sob medida."
+  },
+  "gText_MatchCallPokeManiac_Steve_Strategy": {
+    "en": "Wrestle down with power.",
+    "pt": "Derrubar na força bruta."
+  },
+  "gText_MatchCallPokeManiac_Steve_Pokemon": {
+    "en": "Took all night to catch.",
+    "pt": "Levei a noite toda."
+  },
+  "gText_MatchCallPokeManiac_Steve_Intro1": {
+    "en": "Big, burly, and buff",
+    "pt": "Pokémon grandes, fortes e"
+  },
+  "gText_MatchCallPokeManiac_Steve_Intro2": {
+    "en": "POKéMON are the best...",
+    "pt": "musculosos são o máximo..."
+  },
+  "gText_MatchCallSwimmer_Tony_Strategy": {
+    "en": "Ram at full speed!",
+    "pt": "Investir a toda velocidade!"
+  },
+  "gText_MatchCallSwimmer_Tony_Pokemon": {
+    "en": "Funky WATER type!",
+    "pt": "Tipo Água, cheio de estilo!"
+  },
+  "gText_MatchCallSwimmer_Tony_Intro1": {
+    "en": "If I can't be out swimming,",
+    "pt": "Se não dá para ir nadar,"
+  },
+  "gText_MatchCallSwimmer_Tony_Intro2": {
+    "en": "I'll be pumping weights.",
+    "pt": "vou levantar peso."
+  },
+  "gText_MatchCallBlackBelt_Nob_Strategy": {
+    "en": "Grand slam pummeling!",
+    "pt": "Uma surra de golpes!"
+  },
+  "gText_MatchCallBlackBelt_Nob_Pokemon": {
+    "en": "FIGHTING type.",
+    "pt": "Tipo Lutador."
+  },
+  "gText_MatchCallBlackBelt_Nob_Intro1": {
+    "en": "Not to brag, but I can bust",
+    "pt": "Sem querer me gabar, eu"
+  },
+  "gText_MatchCallBlackBelt_Nob_Intro2": {
+    "en": "ten roof tiles!",
+    "pt": "quebro dez telhas!"
+  },
+  "gText_MatchCallBlackBelt_Koji_Strategy": {
+    "en": "Witness karate power!",
+    "pt": "Veja a força do caratê!"
+  },
+  "gText_MatchCallBlackBelt_Koji_Pokemon": {
+    "en": "My partners in training!",
+    "pt": "Meus parceiros de treino!"
+  },
+  "gText_MatchCallBlackBelt_Koji_Intro1": {
+    "en": "Let us discuss matters of",
+    "pt": "Vamos discutir os assuntos"
+  },
+  "gText_MatchCallBlackBelt_Koji_Intro2": {
+    "en": "the world with bare fists!",
+    "pt": "do mundo com os punhos!"
+  },
+  "gText_MatchCallGuitarist_Fernando_Strategy": {
+    "en": "Rock to stunning sounds!",
+    "pt": "Rock com sons de arrepiar!"
+  },
+  "gText_MatchCallGuitarist_Fernando_Pokemon": {
+    "en": "Electric-and-sound combo!",
+    "pt": "Eletricidade e som juntos!"
+  },
+  "gText_MatchCallGuitarist_Fernando_Intro1": {
+    "en": "My compositions will shock",
+    "pt": "Minhas músicas vão chocar"
+  },
+  "gText_MatchCallGuitarist_Fernando_Intro2": {
+    "en": "you and stun you!",
+    "pt": "e atordoar você!"
+  },
+  "gText_MatchCallGuitarist_Dalton_Strategy": {
+    "en": "I'll electrify you!",
+    "pt": "Vou eletrizar você!"
+  },
+  "gText_MatchCallGuitarist_Dalton_Pokemon": {
+    "en": "They're ELECTRIC!",
+    "pt": "Eles são Elétricos!"
+  },
+  "gText_MatchCallGuitarist_Dalton_Intro1": {
+    "en": "I want to make people cry",
+    "pt": "Quero fazer o povo chorar"
+  },
+  "gText_MatchCallGuitarist_Dalton_Intro2": {
+    "en": "with songs from my heart.",
+    "pt": "com canções do coração."
+  },
+  "gText_MatchCallKindler_Bernie_Strategy": {
+    "en": "Burn it all down!",
+    "pt": "Queimar tudo!"
+  },
+  "gText_MatchCallKindler_Bernie_Pokemon": {
+    "en": "Burn-inducing POKéMON.",
+    "pt": "Pokémon que queimam."
+  },
+  "gText_MatchCallKindler_Bernie_Intro1": {
+    "en": "When you light a campfire,",
+    "pt": "Ao acender uma fogueira,"
+  },
+  "gText_MatchCallKindler_Bernie_Intro2": {
+    "en": "be sure there's some water.",
+    "pt": "tenha água por perto."
+  },
+  "gText_MatchCallCamper_Ethan_Strategy": {
+    "en": "Hang in and be tenacious!",
+    "pt": "Aguentar firme e insistir!"
+  },
+  "gText_MatchCallCamper_Ethan_Pokemon": {
+    "en": "I'll raise any POKéMON.",
+    "pt": "Crio qualquer Pokémon."
+  },
+  "gText_MatchCallCamper_Ethan_Intro1": {
+    "en": "POKéMON raised in the wild",
+    "pt": "Pokémon criados ao ar livre"
+  },
+  "gText_MatchCallCamper_Ethan_Intro2": {
+    "en": "grow strong!",
+    "pt": "ficam fortes!"
+  },
+  "gText_MatchCallOldCouple_JohnAndJay_Strategy": {
+    "en": "Our love lets us prevail.",
+    "pt": "Nosso amor nos faz vencer."
+  },
+  "gText_MatchCallOldCouple_JohnAndJay_Pokemon": {
+    "en": "We've had them for years.",
+    "pt": "Estão conosco há anos."
+  },
+  "gText_MatchCallOldCouple_JohnAndJay_Intro1": {
+    "en": "Married 50 years, we've",
+    "pt": "Casados há 50 anos, criamos"
+  },
+  "gText_MatchCallOldCouple_JohnAndJay_Intro2": {
+    "en": "devotedly raised POKéMON.",
+    "pt": "Pokémon com dedicação."
+  },
+  "gText_MatchCallBugManiac_Jeffrey_Strategy": {
+    "en": "Attack in waves!",
+    "pt": "Atacar em ondas!"
+  },
+  "gText_MatchCallBugManiac_Jeffrey_Pokemon": {
+    "en": "BUG POKéMON are cool.",
+    "pt": "Pokémon Inseto são demais."
+  },
+  "gText_MatchCallBugManiac_Jeffrey_Intro1": {
+    "en": "I go into the forest every",
+    "pt": "Vou à floresta todo dia"
+  },
+  "gText_MatchCallBugManiac_Jeffrey_Intro2": {
+    "en": "day to catch BUG POKéMON.",
+    "pt": "capturar Pokémon Inseto."
+  },
+  "gText_MatchCallPsychic_Cameron_Strategy": {
+    "en": "Daze and confuse!",
+    "pt": "Atordoar e confundir!"
+  },
+  "gText_MatchCallPsychic_Cameron_Pokemon": {
+    "en": "Ones with weird powers.",
+    "pt": "Os de poderes estranhos."
+  },
+  "gText_MatchCallPsychic_Cameron_Intro1": {
+    "en": "I can see through exactly",
+    "pt": "Eu enxergo exatamente"
+  },
+  "gText_MatchCallPsychic_Cameron_Intro2": {
+    "en": "what you're thinking!",
+    "pt": "o que você está pensando!"
+  },
+  "gText_MatchCallPsychic_Jacki_Strategy": {
+    "en": "Battle at full power.",
+    "pt": "Lutar com força total."
+  },
+  "gText_MatchCallPsychic_Jacki_Pokemon": {
+    "en": "POKéMON of many mysteries.",
+    "pt": "Pokémon misteriosos."
+  },
+  "gText_MatchCallPsychic_Jacki_Intro1": {
+    "en": "When we spoke, I was really",
+    "pt": "Quando nós conversamos, eu"
+  },
+  "gText_MatchCallPsychic_Jacki_Intro2": {
+    "en": "using telepathy.",
+    "pt": "estava usando telepatia."
+  },
+  "gText_MatchCallGentleman_Walter_Strategy": {
+    "en": "Calm and collected.",
+    "pt": "Calma e compostura."
+  },
+  "gText_MatchCallGentleman_Walter_Pokemon": {
+    "en": "POKéMON of distinction.",
+    "pt": "Pokémon distintos."
+  },
+  "gText_MatchCallGentleman_Walter_Intro1": {
+    "en": "We enjoy a spot of tea",
+    "pt": "Tomamos um chazinho todos"
+  },
+  "gText_MatchCallGentleman_Walter_Intro2": {
+    "en": "every day. It's imported.",
+    "pt": "os dias. É importado."
+  },
+  "gText_MatchCallSchoolKid_Karen_Strategy": {
+    "en": "I use my head to battle.",
+    "pt": "Uso a cabeça na batalha."
+  },
+  "gText_MatchCallSchoolKid_Karen_Pokemon": {
+    "en": "I love any kind of POKéMON!",
+    "pt": "Adoro todo tipo de Pokémon!"
+  },
+  "gText_MatchCallSchoolKid_Karen_Intro1": {
+    "en": "My daddy gives me spending",
+    "pt": "Meu pai me dá mesada quando"
+  },
+  "gText_MatchCallSchoolKid_Karen_Intro2": {
+    "en": "money if I ace a test.",
+    "pt": "eu tiro nota dez."
+  },
+  "gText_MatchCallSchoolKid_Jerry_Strategy": {
+    "en": "My knowledge rules!",
+    "pt": "Meu conhecimento manda!"
+  },
+  "gText_MatchCallSchoolKid_Jerry_Pokemon": {
+    "en": "Any smart POKéMON!",
+    "pt": "Qualquer Pokémon esperto!"
+  },
+  "gText_MatchCallSchoolKid_Jerry_Intro1": {
+    "en": "I want to be a POKéMON",
+    "pt": "Quero ser pesquisador"
+  },
+  "gText_MatchCallSchoolKid_Jerry_Intro2": {
+    "en": "researcher in the future.",
+    "pt": "Pokémon no futuro."
+  },
+  "gText_MatchCallSrAndJr_AnnaAndMeg_Strategy": {
+    "en": "We talk it over first.",
+    "pt": "Primeiro a gente conversa."
+  },
+  "gText_MatchCallSrAndJr_AnnaAndMeg_Pokemon": {
+    "en": "POKéMON that we both like.",
+    "pt": "Os que nós duas gostamos."
+  },
+  "gText_MatchCallSrAndJr_AnnaAndMeg_Intro1": {
+    "en": "We're senior and junior",
+    "pt": "Somos veterana e caloura,"
+  },
+  "gText_MatchCallSrAndJr_AnnaAndMeg_Intro2": {
+    "en": "students into POKéMON!",
+    "pt": "e adoramos Pokémon!"
+  },
+  "gText_MatchCallPokefan_Isabel_Strategy": {
+    "en": "Go for it, my dears!",
+    "pt": "Vão em frente, queridos!"
+  },
+  "gText_MatchCallPokefan_Isabel_Pokemon": {
+    "en": "I have no likes or dislikes.",
+    "pt": "Não tenho preferências."
+  },
+  "gText_MatchCallPokefan_Isabel_Intro1": {
+    "en": "While out shopping for",
+    "pt": "Quando saio para comprar o"
+  },
+  "gText_MatchCallPokefan_Isabel_Intro2": {
+    "en": "supper, I battle too.",
+    "pt": "jantar, também batalho."
+  },
+  "gText_MatchCallPokefan_Miguel_Strategy": {
+    "en": "I battle with love!",
+    "pt": "Eu luto com amor!"
+  },
+  "gText_MatchCallPokefan_Miguel_Pokemon": {
+    "en": "A POKéMON raised with love!",
+    "pt": "Um Pokémon criado com amor!"
+  },
+  "gText_MatchCallPokefan_Miguel_Intro1": {
+    "en": "It's important to build",
+    "pt": "É importante confiar nos"
+  },
+  "gText_MatchCallPokefan_Miguel_Intro2": {
+    "en": "trust with your POKéMON.",
+    "pt": "seus Pokémon e eles em você."
+  },
+  "gText_MatchCallExpert_Timothy_Strategy": {
+    "en": "I see through your moves!",
+    "pt": "Eu leio os seus golpes!"
+  },
+  "gText_MatchCallExpert_Timothy_Pokemon": {
+    "en": "The essence of FIGHTING.",
+    "pt": "A essência do tipo Lutador."
+  },
+  "gText_MatchCallExpert_Timothy_Intro1": {
+    "en": "I'm not ready to give way",
+    "pt": "Ainda não estou pronto para"
+  },
+  "gText_MatchCallExpert_Timothy_Intro2": {
+    "en": "to the young yet!",
+    "pt": "dar lugar aos jovens!"
+  },
+  "gText_MatchCallExpert_Shelby_Strategy": {
+    "en": "Attack while defending.",
+    "pt": "Atacar enquanto defendo."
+  },
+  "gText_MatchCallExpert_Shelby_Pokemon": {
+    "en": "The FIGHTING type.",
+    "pt": "O tipo Lutador."
+  },
+  "gText_MatchCallExpert_Shelby_Intro1": {
+    "en": "Being old, I have my own",
+    "pt": "Com a idade que tenho, luto"
+  },
+  "gText_MatchCallExpert_Shelby_Intro2": {
+    "en": "style of battling.",
+    "pt": "do meu próprio jeito."
+  },
+  "gText_MatchCallYoungster_Calvin_Strategy": {
+    "en": "I do what I can.",
+    "pt": "Faço o que posso."
+  },
+  "gText_MatchCallYoungster_Calvin_Pokemon": {
+    "en": "I use different types.",
+    "pt": "Uso tipos diferentes."
+  },
+  "gText_MatchCallYoungster_Calvin_Intro1": {
+    "en": "I'm going to keep working",
+    "pt": "Vou seguir treinando até"
+  },
+  "gText_MatchCallYoungster_Calvin_Intro2": {
+    "en": "until I beat a GYM LEADER.",
+    "pt": "vencer um Líder de Ginásio."
+  },
+  "gText_MatchCallFisherman_Elliot_Strategy": {
+    "en": "I battle patiently.",
+    "pt": "Luto com paciência."
+  },
+  "gText_MatchCallFisherman_Elliot_Pokemon": {
+    "en": "WATER POKéMON to battle!",
+    "pt": "Pokémon Água na batalha!"
+  },
+  "gText_MatchCallFisherman_Elliot_Intro1": {
+    "en": "I'm the world's only guy to",
+    "pt": "Só eu no mundo já pesquei"
+  },
+  "gText_MatchCallFisherman_Elliot_Intro2": {
+    "en": "catch a huge POKéMON!",
+    "pt": "um Pokémon gigante!"
+  },
+  "gText_MatchCallTriathlete_Isaiah_Strategy": {
+    "en": "Exploit the environment!",
+    "pt": "Aproveitar o ambiente!"
+  },
+  "gText_MatchCallTriathlete_Isaiah_Pokemon": {
+    "en": "All hail the WATER type!",
+    "pt": "Viva o tipo Água!"
+  },
+  "gText_MatchCallTriathlete_Isaiah_Intro1": {
+    "en": "I won't be beaten by some",
+    "pt": "Não vou perder para nenhum"
+  },
+  "gText_MatchCallTriathlete_Isaiah_Intro2": {
+    "en": "beach bum SWIMMER!",
+    "pt": "Nadador de praia!"
+  },
+  "gText_MatchCallTriathlete_Maria_Strategy": {
+    "en": "Speed above all!",
+    "pt": "Velocidade acima de tudo!"
+  },
+  "gText_MatchCallTriathlete_Maria_Pokemon": {
+    "en": "I use a speedy POKéMON.",
+    "pt": "Uso um Pokémon veloz."
+  },
+  "gText_MatchCallTriathlete_Maria_Intro1": {
+    "en": "A marathon is a challenge",
+    "pt": "A maratona é um desafio"
+  },
+  "gText_MatchCallTriathlete_Maria_Intro2": {
+    "en": "against your own self.",
+    "pt": "contra você mesmo."
+  },
+  "gText_MatchCallTriathlete_Abigail_Strategy": {
+    "en": "Defense is crucial.",
+    "pt": "A defesa é essencial."
+  },
+  "gText_MatchCallTriathlete_Abigail_Pokemon": {
+    "en": "My POKéMON is solid.",
+    "pt": "Meu Pokémon é resistente."
+  },
+  "gText_MatchCallTriathlete_Abigail_Intro1": {
+    "en": "I started this for dieting,",
+    "pt": "Comecei para emagrecer,"
+  },
+  "gText_MatchCallTriathlete_Abigail_Intro2": {
+    "en": "but I got right into it.",
+    "pt": "mas acabei gostando."
+  },
+  "gText_MatchCallTriathlete_Dylan_Strategy": {
+    "en": "Strike before stricken!",
+    "pt": "Bater antes de apanhar!"
+  },
+  "gText_MatchCallTriathlete_Dylan_Pokemon": {
+    "en": "A fast-running POKéMON!",
+    "pt": "Um Pokémon que corre muito!"
+  },
+  "gText_MatchCallTriathlete_Dylan_Intro1": {
+    "en": "If you ran and ran, you'd",
+    "pt": "Correndo sem parar, você"
+  },
+  "gText_MatchCallTriathlete_Dylan_Intro2": {
+    "en": "become one with the wind.",
+    "pt": "vira um só com o vento."
+  },
+  "gText_MatchCallTriathlete_Katelyn_Strategy": {
+    "en": "All-out offensive!",
+    "pt": "Ataque total!"
+  },
+  "gText_MatchCallTriathlete_Katelyn_Pokemon": {
+    "en": "WATER POKéMON rule!",
+    "pt": "Pokémon Água mandam!"
+  },
+  "gText_MatchCallTriathlete_Katelyn_Intro1": {
+    "en": "I must swim over 6 miles",
+    "pt": "Preciso nadar mais de 10 km"
+  },
+  "gText_MatchCallTriathlete_Katelyn_Intro2": {
+    "en": "every day.",
+    "pt": "todos os dias."
+  },
+  "gText_MatchCallTriathlete_Benjamin_Strategy": {
+    "en": "Push and push again!",
+    "pt": "Pressionar sem parar!"
+  },
+  "gText_MatchCallTriathlete_Benjamin_Pokemon": {
+    "en": "The strength of STEEL.",
+    "pt": "A força do tipo Aço."
+  },
+  "gText_MatchCallTriathlete_Benjamin_Intro1": {
+    "en": "If you're sweating, get",
+    "pt": "Se você está suando, beba"
+  },
+  "gText_MatchCallTriathlete_Benjamin_Intro2": {
+    "en": "fluids into you regularly.",
+    "pt": "líquidos com frequência."
+  },
+  "gText_MatchCallTriathlete_Pablo_Strategy": {
+    "en": "Draw the power of WATER.",
+    "pt": "Usar o poder da água."
+  },
+  "gText_MatchCallTriathlete_Pablo_Pokemon": {
+    "en": "Toughened WATER POKéMON.",
+    "pt": "Pokémon Água fortalecidos."
+  },
+  "gText_MatchCallTriathlete_Pablo_Intro1": {
+    "en": "Training POKéMON is good,",
+    "pt": "Treinar Pokémon é bom, mas"
+  },
+  "gText_MatchCallTriathlete_Pablo_Intro2": {
+    "en": "but don't neglect yourself.",
+    "pt": "não se esqueça de você."
+  },
+  "gText_MatchCallDragonTamer_Nicolas_Strategy": {
+    "en": "It's about POKéMON power!",
+    "pt": "O que vale é a força!"
+  },
+  "gText_MatchCallDragonTamer_Nicolas_Pokemon": {
+    "en": "See the power of DRAGONS!",
+    "pt": "Veja o poder dos Dragões!"
+  },
+  "gText_MatchCallDragonTamer_Nicolas_Intro1": {
+    "en": "I'll become legendary as the",
+    "pt": "Um dia vou ser uma lenda:"
+  },
+  "gText_MatchCallDragonTamer_Nicolas_Intro2": {
+    "en": "strongest one day!",
+    "pt": "o mais forte de todos!"
+  },
+  "gText_MatchCallBirdKeeper_Robert_Strategy": {
+    "en": "I'll show you my technique!",
+    "pt": "Veja só a minha técnica!"
+  },
+  "gText_MatchCallBirdKeeper_Robert_Pokemon": {
+    "en": "Elegantly wheeling BIRDS.",
+    "pt": "Aves de voo elegante."
+  },
+  "gText_MatchCallBirdKeeper_Robert_Intro1": {
+    "en": "My BIRD POKéMON, deliver my",
+    "pt": "Minhas aves, levem o meu"
+  },
+  "gText_MatchCallBirdKeeper_Robert_Intro2": {
+    "en": "love to that girl!",
+    "pt": "amor até aquela garota!"
+  },
+  "gText_MatchCallNinjaBoy_Lao_Strategy": {
+    "en": "You'll suffer from poison!",
+    "pt": "Você vai sofrer com veneno!"
+  },
+  "gText_MatchCallNinjaBoy_Lao_Pokemon": {
+    "en": "Poisonous POKéMON.",
+    "pt": "Pokémon venenosos."
+  },
+  "gText_MatchCallNinjaBoy_Lao_Intro1": {
+    "en": "I undertake training so",
+    "pt": "Eu treino bastante para"
+  },
+  "gText_MatchCallNinjaBoy_Lao_Intro2": {
+    "en": "that I may become a ninja.",
+    "pt": "um dia virar ninja."
+  },
+  "gText_MatchCallBattleGirl_Cyndy_Strategy": {
+    "en": "The first strike wins!",
+    "pt": "Quem bate primeiro vence!"
+  },
+  "gText_MatchCallBattleGirl_Cyndy_Pokemon": {
+    "en": "Speedy FIGHTING type.",
+    "pt": "Tipo Lutador, velozes."
+  },
+  "gText_MatchCallBattleGirl_Cyndy_Intro1": {
+    "en": "If my POKéMON lose,",
+    "pt": "Se meus Pokémon perderem,"
+  },
+  "gText_MatchCallBattleGirl_Cyndy_Intro2": {
+    "en": "I'll carry on the fight!",
+    "pt": "eu continuo a luta!"
+  },
+  "gText_MatchCallParasolLady_Madeline_Strategy": {
+    "en": "Go, go, my POKéMON!",
+    "pt": "Vamos, meus Pokémon!"
+  },
+  "gText_MatchCallParasolLady_Madeline_Pokemon": {
+    "en": "I'll raise anything.",
+    "pt": "Crio qualquer um."
+  },
+  "gText_MatchCallParasolLady_Madeline_Intro1": {
+    "en": "UV rays are your skin's",
+    "pt": "Os raios UV são inimigos da"
+  },
+  "gText_MatchCallParasolLady_Madeline_Intro2": {
+    "en": "enemy. Get protected.",
+    "pt": "sua pele. Proteja-se."
+  },
+  "gText_MatchCallSwimmer_Jenny_Strategy": {
+    "en": "No mercy!",
+    "pt": "Sem piedade!"
+  },
+  "gText_MatchCallSwimmer_Jenny_Pokemon": {
+    "en": "Cute WATER POKéMON.",
+    "pt": "Pokémon Água fofos."
+  },
+  "gText_MatchCallSwimmer_Jenny_Intro1": {
+    "en": "I have too many fans.",
+    "pt": "Tenho fãs demais."
+  },
+  "gText_MatchCallSwimmer_Jenny_Intro2": {
+    "en": "I was interviewed on TV.",
+    "pt": "Já dei entrevista na TV."
+  },
+  "gText_MatchCallPicnicker_Diana_Strategy": {
+    "en": "I think about this & that.",
+    "pt": "Penso nisto e naquilo."
+  },
+  "gText_MatchCallPicnicker_Diana_Pokemon": {
+    "en": "I like all POKéMON.",
+    "pt": "Gosto de todos os Pokémon."
+  },
+  "gText_MatchCallPicnicker_Diana_Intro1": {
+    "en": "What lies beyond that",
+    "pt": "O que será que existe além"
+  },
+  "gText_MatchCallPicnicker_Diana_Intro2": {
+    "en": "yonder hill?",
+    "pt": "daquela colina?"
+  },
+  "gText_MatchCallTwins_AmyAndLiv_Strategy": {
+    "en": "We battle together!",
+    "pt": "Lutamos juntas!"
+  },
+  "gText_MatchCallTwins_AmyAndLiv_Pokemon": {
+    "en": "We train together!",
+    "pt": "Treinamos juntas!"
+  },
+  "gText_MatchCallTwins_AmyAndLiv_Intro1": {
+    "en": "We like the same POKéMON,",
+    "pt": "Gostamos do mesmo Pokémon,"
+  },
+  "gText_MatchCallTwins_AmyAndLiv_Intro2": {
+    "en": "but different desserts.",
+    "pt": "mas de doces diferentes."
+  },
+  "gText_MatchCallSailor_Ernest_Strategy": {
+    "en": "I force things with power!",
+    "pt": "Resolvo tudo na força!"
+  },
+  "gText_MatchCallSailor_Ernest_Pokemon": {
+    "en": "WATER and FIGHTING types.",
+    "pt": "Tipos Água e Lutador."
+  },
+  "gText_MatchCallSailor_Ernest_Intro1": {
+    "en": "Seamen are rough spirits!",
+    "pt": "Marinheiro é bicho bruto!"
+  },
+  "gText_MatchCallSailor_Ernest_Intro2": {
+    "en": "Any complaints?",
+    "pt": "Alguma reclamação?"
+  },
+  "gText_MatchCallSailor_Cory_Strategy": {
+    "en": "Up for a fight anytime!",
+    "pt": "Pronto para lutar sempre!"
+  },
+  "gText_MatchCallSailor_Cory_Pokemon": {
+    "en": "WATER POKéMON are my faves!",
+    "pt": "Prefiro os Pokémon Água!"
+  },
+  "gText_MatchCallSailor_Cory_Intro1": {
+    "en": "If you want to shout loud,",
+    "pt": "Para gritar bem alto, puxe"
+  },
+  "gText_MatchCallSailor_Cory_Intro2": {
+    "en": "suck in air with your belly!",
+    "pt": "o ar com a barriga!"
+  },
+  "gText_MatchCallCollector_Edwin_Strategy": {
+    "en": "Protect POKéMON from harm.",
+    "pt": "Proteger os Pokémon."
+  },
+  "gText_MatchCallCollector_Edwin_Pokemon": {
+    "en": "I love rare POKéMON.",
+    "pt": "Adoro Pokémon raros."
+  },
+  "gText_MatchCallCollector_Edwin_Intro1": {
+    "en": "I want to collect all the",
+    "pt": "Quero colecionar todos os"
+  },
+  "gText_MatchCallCollector_Edwin_Intro2": {
+    "en": "world's rare POKéMON.",
+    "pt": "Pokémon raros do mundo."
+  },
+  "gText_MatchCallPkmnBreeder_Lydia_Strategy": {
+    "en": "I count on power.",
+    "pt": "Conto com a força."
+  },
+  "gText_MatchCallPkmnBreeder_Lydia_Pokemon": {
+    "en": "POKéMON are my children.",
+    "pt": "Os Pokémon são meus filhos."
+  },
+  "gText_MatchCallPkmnBreeder_Lydia_Intro1": {
+    "en": "It takes knowledge and",
+    "pt": "É preciso saber e ter amor"
+  },
+  "gText_MatchCallPkmnBreeder_Lydia_Intro2": {
+    "en": "love to raise POKéMON.",
+    "pt": "para criar Pokémon."
+  },
+  "gText_MatchCallPkmnBreeder_Isaac_Strategy": {
+    "en": "Full-on attack!",
+    "pt": "Ataque com tudo!"
+  },
+  "gText_MatchCallPkmnBreeder_Isaac_Pokemon": {
+    "en": "Anything. I'll raise it.",
+    "pt": "Qualquer um. Eu crio."
+  },
+  "gText_MatchCallPkmnBreeder_Isaac_Intro1": {
+    "en": "I give them POKéBLOCKS for",
+    "pt": "Dou Pokéblocks a eles para"
+  },
+  "gText_MatchCallPkmnBreeder_Isaac_Intro2": {
+    "en": "going after CONTEST titles.",
+    "pt": "vencer nos Contests."
+  },
+  "gText_MatchCallPkmnBreeder_Gabrielle_Strategy": {
+    "en": "I raise POKéMON with care.",
+    "pt": "Crio Pokémon com carinho."
+  },
+  "gText_MatchCallPkmnBreeder_Gabrielle_Pokemon": {
+    "en": "Fun-to-raise POKéMON.",
+    "pt": "Pokémon gostosos de criar."
+  },
+  "gText_MatchCallPkmnBreeder_Gabrielle_Intro1": {
+    "en": "Treat every POKéMON you",
+    "pt": "Trate com respeito todo"
+  },
+  "gText_MatchCallPkmnBreeder_Gabrielle_Intro2": {
+    "en": "meet with respect.",
+    "pt": "Pokémon que encontrar."
+  },
+  "gText_MatchCallPkmnRanger_Catherine_Strategy": {
+    "en": "I believe in my POKéMON.",
+    "pt": "Acredito nos meus Pokémon."
+  },
+  "gText_MatchCallPkmnRanger_Catherine_Pokemon": {
+    "en": "I like strong POKéMON.",
+    "pt": "Gosto de Pokémon fortes."
+  },
+  "gText_MatchCallPkmnRanger_Catherine_Intro1": {
+    "en": "I'm training for rescue",
+    "pt": "Treino com os meus Pokémon"
+  },
+  "gText_MatchCallPkmnRanger_Catherine_Intro2": {
+    "en": "work with my POKéMON.",
+    "pt": "para trabalhar em resgates."
+  },
+  "gText_MatchCallPkmnRanger_Jackson_Strategy": {
+    "en": "Attack in waves!",
+    "pt": "Atacar em ondas!"
+  },
+  "gText_MatchCallPkmnRanger_Jackson_Pokemon": {
+    "en": "I use different types.",
+    "pt": "Uso tipos diferentes."
+  },
+  "gText_MatchCallPkmnRanger_Jackson_Intro1": {
+    "en": "Those who destroy nature",
+    "pt": "Quem destrói a natureza"
+  },
+  "gText_MatchCallPkmnRanger_Jackson_Intro2": {
+    "en": "must never be forgiven!",
+    "pt": "não merece perdão!"
+  },
+  "gText_MatchCallLass_Haley_Strategy": {
+    "en": "I'll show you some guts!",
+    "pt": "Vou mostrar a minha garra!"
+  },
+  "gText_MatchCallLass_Haley_Pokemon": {
+    "en": "Cute POKéMON are my faves!",
+    "pt": "Prefiro os Pokémon fofos!"
+  },
+  "gText_MatchCallLass_Haley_Intro1": {
+    "en": "After a battle, I always",
+    "pt": "Depois da batalha, sempre"
+  },
+  "gText_MatchCallLass_Haley_Intro2": {
+    "en": "bathe with my POKéMON.",
+    "pt": "tomo banho com os Pokémon."
+  },
+  "gText_MatchCallBugCatcher_James_Strategy": {
+    "en": "Lightning-fast attack!",
+    "pt": "Ataque relâmpago!"
+  },
+  "gText_MatchCallBugCatcher_James_Pokemon": {
+    "en": "BUG POKéMON are number 1!",
+    "pt": "Pokémon Inseto em 1º lugar!"
+  },
+  "gText_MatchCallBugCatcher_James_Intro1": {
+    "en": "If you want to catch BUG",
+    "pt": "Se quer capturar Pokémon"
+  },
+  "gText_MatchCallBugCatcher_James_Intro2": {
+    "en": "POKéMON, wake up early.",
+    "pt": "Inseto, acorde cedo."
+  },
+  "gText_MatchCallHiker_Trent_Strategy": {
+    "en": "I battle with power.",
+    "pt": "Luto com força."
+  },
+  "gText_MatchCallHiker_Trent_Pokemon": {
+    "en": "Hard-bodied POKéMON.",
+    "pt": "Pokémon de corpo duro."
+  },
+  "gText_MatchCallHiker_Trent_Intro1": {
+    "en": "I've been planning a month",
+    "pt": "Passei um mês planejando"
+  },
+  "gText_MatchCallHiker_Trent_Intro2": {
+    "en": "for today's hike.",
+    "pt": "a caminhada de hoje."
+  },
+  "gText_MatchCallHiker_Sawyer_Strategy": {
+    "en": "I like it hot!",
+    "pt": "Gosto de calor!"
+  },
+  "gText_MatchCallHiker_Sawyer_Pokemon": {
+    "en": "Hot POKéMON!",
+    "pt": "Pokémon quentes!"
+  },
+  "gText_MatchCallHiker_Sawyer_Intro1": {
+    "en": "As much as I love POKéMON,",
+    "pt": "Por mais que ame Pokémon,"
+  },
+  "gText_MatchCallHiker_Sawyer_Intro2": {
+    "en": "I surely like hiking!",
+    "pt": "eu gosto é de caminhar!"
+  },
+  "gText_MatchCallYoungCouple_LoisAndHal_Strategy": {
+    "en": "Lovey-dovey strategy!",
+    "pt": "Estratégia apaixonada!"
+  },
+  "gText_MatchCallYoungCouple_LoisAndHal_Pokemon": {
+    "en": "Lovey-dovey POKéMON!",
+    "pt": "Pokémon apaixonados!"
+  },
+  "gText_MatchCallYoungCouple_LoisAndHal_Intro1": {
+    "en": "We're lovey-dovey!",
+    "pt": "Estamos apaixonados!"
+  },
+  "gText_MatchCallYoungCouple_LoisAndHal_Intro2": {
+    "en": "Forever lovey-dovey!",
+    "pt": "Apaixonados para sempre!"
+  },
+  "gText_MatchCallPkmnTrainer_Wally_Strategy": {
+    "en": "We let it all hang out.",
+    "pt": "Damos tudo de nós."
+  },
+  "gText_MatchCallPkmnTrainer_Wally_Pokemon": {
+    "en": "The 1st POKéMON I caught.",
+    "pt": "O 1º Pokémon que capturei."
+  },
+  "gText_MatchCallPkmnTrainer_Wally_Intro1": {
+    "en": "POKéMON and I have grown",
+    "pt": "Eu e os Pokémon ficamos"
+  },
+  "gText_MatchCallPkmnTrainer_Wally_Intro2": {
+    "en": "stronger together.",
+    "pt": "mais fortes juntos."
+  },
+  "gText_MatchCallRockinWhiz_Roxanne_Strategy": {
+    "en": "ROCK-type power attack.",
+    "pt": "Ataque forte do tipo Pedra."
+  },
+  "gText_MatchCallRockinWhiz_Roxanne_Pokemon": {
+    "en": "I prefer rock-hard POKéMON.",
+    "pt": "Prefiro os bem duros."
+  },
+  "gText_MatchCallRockinWhiz_Roxanne_Intro1": {
+    "en": "A LEADER of a big GYM bears",
+    "pt": "Ser Líder de um Ginásio"
+  },
+  "gText_MatchCallRockinWhiz_Roxanne_Intro2": {
+    "en": "a lot of responsibility.",
+    "pt": "é muita responsabilidade."
+  },
+  "gText_MatchCallTheBigHit_Brawly_Strategy": {
+    "en": "Direct physical action!",
+    "pt": "Ação física direta!"
+  },
+  "gText_MatchCallTheBigHit_Brawly_Pokemon": {
+    "en": "FIGHTING POKéMON rule!",
+    "pt": "Pokémon Lutador mandam!"
+  },
+  "gText_MatchCallTheBigHit_Brawly_Intro1": {
+    "en": "The world awaits me as the",
+    "pt": "O mundo espera por mim, a"
+  },
+  "gText_MatchCallTheBigHit_Brawly_Intro2": {
+    "en": "next big wave!",
+    "pt": "próxima grande onda!"
+  },
+  "gText_MatchCallSwellShock_Wattson_Strategy": {
+    "en": "I choose to electrify.",
+    "pt": "Eu prefiro eletrizar."
+  },
+  "gText_MatchCallSwellShock_Wattson_Pokemon": {
+    "en": "Get shocked by electricity!",
+    "pt": "Leve um choque elétrico!"
+  },
+  "gText_MatchCallSwellShock_Wattson_Intro1": {
+    "en": "One must never throw a",
+    "pt": "Nunca se deve entregar uma"
+  },
+  "gText_MatchCallSwellShock_Wattson_Intro2": {
+    "en": "match. Even I must not.",
+    "pt": "luta. Nem eu posso."
+  },
+  "gText_MatchCallPassionBurn_Flannery_Strategy": {
+    "en": "Battle aggressively.",
+    "pt": "Lutar com agressividade."
+  },
+  "gText_MatchCallPassionBurn_Flannery_Pokemon": {
+    "en": "Burn with passion!",
+    "pt": "Queime de paixão!"
+  },
+  "gText_MatchCallPassionBurn_Flannery_Intro1": {
+    "en": "Completely wash away daily",
+    "pt": "Lave todo o cansaço do dia"
+  },
+  "gText_MatchCallPassionBurn_Flannery_Intro2": {
+    "en": "fatigue in hot springs!",
+    "pt": "nas fontes termais!"
+  },
+  "gText_MatchCallReliableOne_Dad_Strategy": {
+    "en": "I flexibly adapt my style.",
+    "pt": "Adapto o meu estilo."
+  },
+  "gText_MatchCallReliableOne_Dad_Pokemon": {
+    "en": "Grown in a balanced manner.",
+    "pt": "Criados com equilíbrio."
+  },
+  "gText_MatchCallReliableOne_Dad_Intro1": {
+    "en": "I walk the 30 minutes from",
+    "pt": "Ando 30 minutos de casa até"
+  },
+  "gText_MatchCallReliableOne_Dad_Intro2": {
+    "en": "home to here every day.",
+    "pt": "aqui todos os dias."
+  },
+  "gText_MatchCallSkyTamer_Winona_Strategy": {
+    "en": "I take advantage of speed.",
+    "pt": "Aproveito a velocidade."
+  },
+  "gText_MatchCallSkyTamer_Winona_Pokemon": {
+    "en": "Graceful sky dancers.",
+    "pt": "Bailarinos do céu."
+  },
+  "gText_MatchCallSkyTamer_Winona_Intro1": {
+    "en": "The ultimate would be to",
+    "pt": "O ideal seria viver em"
+  },
+  "gText_MatchCallSkyTamer_Winona_Intro2": {
+    "en": "live as one with nature.",
+    "pt": "harmonia com a natureza."
+  },
+  "gText_MatchCallMysticDuo_TateAndLiza_Strategy": {
+    "en": "We battle in cooperation.",
+    "pt": "Lutamos em cooperação."
+  },
+  "gText_MatchCallMysticDuo_TateAndLiza_Pokemon": {
+    "en": "Always friendly POKéMON.",
+    "pt": "Pokémon sempre amigos."
+  },
+  "gText_MatchCallMysticDuo_TateAndLiza_Intro1": {
+    "en": "Papa has trouble telling",
+    "pt": "O papai não consegue saber"
+  },
+  "gText_MatchCallMysticDuo_TateAndLiza_Intro2": {
+    "en": "the two of us apart!",
+    "pt": "quem é quem!"
+  },
+  "gText_MatchCallDandyCharm_Juan_Strategy": {
+    "en": "I use splendid waterpower.",
+    "pt": "Uso a força da água."
+  },
+  "gText_MatchCallDandyCharm_Juan_Pokemon": {
+    "en": "POKéMON of elegance!",
+    "pt": "Pokémon elegantes!"
+  },
+  "gText_MatchCallDandyCharm_Juan_Intro1": {
+    "en": "The adulation of beautiful",
+    "pt": "A adoração das belas damas"
+  },
+  "gText_MatchCallDandyCharm_Juan_Intro2": {
+    "en": "ladies fills me with energy!",
+    "pt": "me enche de energia!"
+  },
+  "gText_MatchCallEliteFour_Sidney_Strategy": {
+    "en": "Offense over defense!",
+    "pt": "Mais ataque do que defesa!"
+  },
+  "gText_MatchCallEliteFour_Sidney_Pokemon": {
+    "en": "The DARK side's beauties.",
+    "pt": "As belezas do lado Sombrio."
+  },
+  "gText_MatchCallEliteFour_Sidney_Intro1": {
+    "en": "They said I was a punk, but",
+    "pt": "Diziam que eu não prestava,"
+  },
+  "gText_MatchCallEliteFour_Sidney_Intro2": {
+    "en": "I'm one of the ELITE FOUR!",
+    "pt": "mas sou da Elite!"
+  },
+  "gText_MatchCallEliteFour_Phoebe_Strategy": {
+    "en": "Confuse and confound.",
+    "pt": "Confundir e desnortear."
+  },
+  "gText_MatchCallEliteFour_Phoebe_Pokemon": {
+    "en": "There's nothing definite.",
+    "pt": "Não há nada definido."
+  },
+  "gText_MatchCallEliteFour_Phoebe_Intro1": {
+    "en": "I wonder how my grandma at",
+    "pt": "Como será que está a minha"
+  },
+  "gText_MatchCallEliteFour_Phoebe_Intro2": {
+    "en": "MT. PYRE is doing?",
+    "pt": "avó no Mt. Pyre?"
+  },
+  "gText_MatchCallEliteFour_Glacia_Strategy": {
+    "en": "I use items for help.",
+    "pt": "Uso itens como ajuda."
+  },
+  "gText_MatchCallEliteFour_Glacia_Pokemon": {
+    "en": "Flaming passion in icy cold!",
+    "pt": "Paixão ardente no frio!"
+  },
+  "gText_MatchCallEliteFour_Glacia_Intro1": {
+    "en": "The ICE type can be better",
+    "pt": "O tipo Gelo treina melhor"
+  },
+  "gText_MatchCallEliteFour_Glacia_Intro2": {
+    "en": "trained in this hot land.",
+    "pt": "nesta terra quente."
+  },
+  "gText_MatchCallEliteFour_Drake_Strategy": {
+    "en": "Harness strong abilities.",
+    "pt": "Usar habilidades fortes."
+  },
+  "gText_MatchCallEliteFour_Drake_Pokemon": {
+    "en": "The raw power of DRAGONS!",
+    "pt": "A força bruta dos Dragões!"
+  },
+  "gText_MatchCallEliteFour_Drake_Intro1": {
+    "en": "I dedicate myself to the",
+    "pt": "Eu me dedico aos Pokémon"
+  },
+  "gText_MatchCallEliteFour_Drake_Intro2": {
+    "en": "POKéMON that saved me.",
+    "pt": "que me salvaram."
+  },
+  "gText_MatchCallChampion_Wallace_Strategy": {
+    "en": "Dignity and respect.",
+    "pt": "Dignidade e respeito."
+  },
+  "gText_MatchCallChampion_Wallace_Pokemon": {
+    "en": "I prefer POKéMON of grace.",
+    "pt": "Prefiro Pokémon graciosos."
+  },
+  "gText_MatchCallChampion_Wallace_Intro1": {
+    "en": "I represent beauty as",
+    "pt": "Eu represento a beleza e"
+  },
+  "gText_MatchCallChampion_Wallace_Intro2": {
+    "en": "well as intelligence.",
+    "pt": "também a inteligência."
+  },
+  "gText_ProfBirchMatchCallName": {
+    "en": "PROF. BIRCH",
+    "pt": "Prof. Birch"
+  },
+  "gText_PokenavMatchCall_Strategy": {
+    "en": "STRATEGY",
+    "pt": "ESTRATÉGIA"
+  },
+  "gText_PokenavMatchCall_TrainerPokemon": {
+    "en": "TRAINER'S POKéMON",
+    "pt": "POKÉMON DO TREINADOR"
+  },
+  "gText_PokenavMatchCall_SelfIntroduction": {
+    "en": "SELF-INTRODUCTION",
+    "pt": "APRESENTAÇÃO"
+  },
+  "gText_PokenavMatchCall_TrainerListButtons": {
+    "en": "{A_BUTTON}MENU {B_BUTTON}CANCEL",
+    "pt": "{A_BUTTON}MENU {B_BUTTON}VOLTAR"
+  },
+  "gText_PokenavMatchCall_CallMenuButtons": {
+    "en": "{A_BUTTON}OK {B_BUTTON}CANCEL",
+    "pt": "{A_BUTTON}OK {B_BUTTON}VOLTAR"
+  },
+  "gText_PokenavMatchCall_CheckTrainerButtons": {
+    "en": "{B_BUTTON}CANCEL",
+    "pt": "{B_BUTTON}VOLTAR"
+  },
+  "gText_MatchCallSteven_Strategy": {
+    "en": "Attack the weak points!",
+    "pt": "Atacar os pontos fracos!"
+  },
+  "gText_MatchCallSteven_Pokemon": {
+    "en": "Ultimate STEEL POKéMON.",
+    "pt": "O melhor do tipo Aço."
+  },
+  "gText_MatchCallSteven_Intro1_BeforeMeteorFallsBattle": {
+    "en": "I'd climb even waterfalls",
+    "pt": "Eu subiria até cachoeiras"
+  },
+  "gText_MatchCallSteven_Intro2_BeforeMeteorFallsBattle": {
+    "en": "to find a rare stone!",
+    "pt": "para achar uma pedra rara!"
+  },
+  "gText_MatchCallSteven_Intro1_AfterMeteorFallsBattle": {
+    "en": "I'm the strongest and most",
+    "pt": "Afinal, sou o mais forte"
+  },
+  "gText_MatchCallSteven_Intro2_AfterMeteorFallsBattle": {
+    "en": "energetic after all!",
+    "pt": "e o mais animado!"
+  },
+  "gText_MatchCallBrendan_Strategy": {
+    "en": "Battle with knowledge!",
+    "pt": "Lutar com conhecimento!"
+  },
+  "gText_MatchCallBrendan_Pokemon": {
+    "en": "I will use various POKéMON.",
+    "pt": "Vou usar vários Pokémon."
+  },
+  "gText_MatchCallBrendan_Intro1": {
+    "en": "I'll be a better POKéMON",
+    "pt": "Vou ser um professor"
+  },
+  "gText_MatchCallBrendan_Intro2": {
+    "en": "prof than my father is!",
+    "pt": "melhor que o meu pai!"
+  },
+  "gText_MatchCallMay_Strategy": {
+    "en": "I'm not so good at battles.",
+    "pt": "Não luto muito bem."
+  },
+  "gText_MatchCallMay_Pokemon": {
+    "en": "I'll use any POKéMON!",
+    "pt": "Uso qualquer Pokémon!"
+  },
+  "gText_MatchCallMay_Intro1": {
+    "en": "My POKéMON and I help",
+    "pt": "Com os meus Pokémon, ajudo"
+  },
+  "gText_MatchCallMay_Intro2": {
+    "en": "my father's research.",
+    "pt": "na pesquisa do meu pai."
+  },
+  "gText_MrStoneMatchCallDesc": {
+    "en": "DEVON PRES",
+    "pt": "Pres. Devon"
+  },
+  "gText_MrStoneMatchCallName": {
+    "en": "MR. STONE",
+    "pt": "Sr. Stone"
+  },
+  "gText_StevenMatchCallDesc": {
+    "en": "HARD AS ROCK",
+    "pt": "Firme e Forte"
+  },
+  "gText_StevenMatchCallName": {
+    "en": "STEVEN",
+    "pt": "Steven"
+  },
+  "gText_MayBrendanMatchCallDesc": {
+    "en": "RAD NEIGHBOR",
+    "pt": "Da Vizinhança"
+  },
+  "gText_NormanMatchCallDesc": {
+    "en": "RELIABLE ONE",
+    "pt": "Confiável"
+  },
+  "gText_MomMatchCallDesc": {
+    "en": "CALM & KIND",
+    "pt": "Calma e Gentil"
+  },
+  "gText_WallyMatchCallDesc": {
+    "en": "POKéMON LOVER",
+    "pt": "Fã de Pokémon"
+  },
+  "gText_NormanMatchCallName": {
+    "en": "DAD",
+    "pt": "Pai"
+  },
+  "gText_MomMatchCallName": {
+    "en": "MOM",
+    "pt": "Mãe"
+  },
+  "gText_ScottMatchCallDesc": {
+    "en": "ELUSIVE EYES",
+    "pt": "Olhar Esquivo"
+  },
+  "gText_ScottMatchCallName": {
+    "en": "SCOTT",
+    "pt": "Scott"
+  },
+  "gText_RoxanneMatchCallDesc": {
+    "en": "ROCKIN' WHIZ",
+    "pt": "Gênia da Rocha"
+  },
+  "gText_BrawlyMatchCallDesc": {
+    "en": "THE BIG HIT",
+    "pt": "Grande Onda"
+  },
+  "gText_WattsonMatchCallDesc": {
+    "en": "SWELL SHOCK",
+    "pt": "Choque Total"
+  },
+  "gText_FlanneryMatchCallDesc": {
+    "en": "PASSION BURN",
+    "pt": "Pura Paixão"
+  },
+  "gText_WinonaMatchCallDesc": {
+    "en": "SKY TAMER",
+    "pt": "Dona do Céu"
+  },
+  "gText_TateLizaMatchCallDesc": {
+    "en": "MYSTIC DUO",
+    "pt": "Dupla Mística"
+  },
+  "gText_JuanMatchCallDesc": {
+    "en": "DANDY CHARM",
+    "pt": "Puro Charme"
+  },
+  "gText_EliteFourMatchCallDesc": {
+    "en": "ELITE FOUR",
+    "pt": "Elite 4"
+  },
+  "gText_ChampionMatchCallDesc": {
+    "en": "CHAMPION",
+    "pt": "Campeão"
+  },
+  "gText_ProfBirchMatchCallDesc": {
+    "en": "POKéMON PROF.",
+    "pt": "Prof. Pokémon"
+  }
+}

@@ -808,7 +808,7 @@ async function finishLinkBattle(container: Container, battle: TeamBattleRow, out
   const result: LinkBattleResult = { winners: ids(winner), losers: ids(winner === "player" ? "foe" : "player"), draw: outcome.type === "draw", format: teamFormat(battle) };
   container.activity?.({ kind: "link-battle", format: FORMAT_TITLES[result.format], winners: result.winners, losers: result.losers, draw: result.draw });
   try {
-    await linkBattleHooks.record(container, result);
+    await linkBattleHooks.record(container, result, Object.fromEntries(battle.players.map((player) => [player.userId, player.name])));
   } catch (error) {
     container.logger?.warn("Falha ao registrar a batalha link", error);
   }

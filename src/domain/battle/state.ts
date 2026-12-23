@@ -8,6 +8,7 @@ import type { MultiTurnField, MultiTurnVolatile } from "./effects/multiturn-stat
 import type { AiDialect } from "./ai/constants.js";
 import type { HoldEffect } from "./data.js";
 import type { RaidState } from "./raid.js";
+import type { BattleResults } from "./results.js";
 
 export const BATTLE_STATS: readonly BattleStat[] = ["attack", "defense", "speed", "spAttack", "spDefense", "accuracy", "evasion"];
 export const MIN_STAT_STAGE = -6;
@@ -149,6 +150,8 @@ export interface FieldState {
   multiturn?: MultiTurnField;
   /** gBattleStruct->chosenMovePositions: a última posição de golpe escolhida; Struggle e golpe travado não mudam. */
   chosenSlots?: Partial<Record<BattlerId, number>>;
+  /** gBattleResults do Emerald (results.ts). */
+  results?: BattleResults;
   /** Na dupla, quem desmaiou por último em cada posição (só conta com ela vazia). */
   absent?: Partial<Record<BattlerId, AbsentBattler>>;
 }
@@ -349,6 +352,8 @@ export interface NpcState {
   trainerTower?: boolean;
   /** BATTLE_TYPE_EREADER_TRAINER: as insígnias não aumentam o dano. */
   eReader?: boolean;
+  /** BATTLE_TYPE_SECRET_BASE (Emerald): as insígnias não aumentam o dano, e o oponente também rouba e troca itens. */
+  secretBase?: boolean;
   result: NpcBattleResult | null;
 }
 
@@ -368,6 +373,11 @@ export function partySlot(state: TrainerBattleState, battler: BattlerId, partyIn
 /** BATTLE_TYPE_TRAINER_TOWER na batalha atual. */
 export function isTrainerTowerBattle(state: AnyBattleState): boolean {
   return isTrainerState(state) && Boolean(state.npc?.trainerTower);
+}
+
+/** BATTLE_TYPE_SECRET_BASE na batalha atual. */
+export function isSecretBaseBattle(state: AnyBattleState): boolean {
+  return isTrainerState(state) && Boolean(state.npc?.secretBase);
 }
 
 export type AnyBattleState = BattleState | TrainerBattleState;

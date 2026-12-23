@@ -5,6 +5,7 @@ import type { BattleCore } from "./core.js";
 import type { BattleDataSource } from "./data.js";
 import { applyFriendshipChange, friendshipTier } from "./friendship.js";
 import { abilityOf } from "../pokemon/stats.js";
+import { resultsOf } from "./results.js";
 import { isTrainerState, MAX_STAT_STAGE, sideOf } from "./state.js";
 import type { BattlerId, BattleStat } from "./types.js";
 
@@ -221,6 +222,8 @@ function healHp(
     core.partySleepTurns(user)[partyIndex] = 0;
     core.message("revived", core.isTrainer ? { partyIndex, side: user } : { partyIndex });
   }
+  const results = holder && !effect.revive && sideOf(user) === "player" ? resultsOf(core.state) : undefined;
+  if (results) results.heals = Math.min(255, results.heals + 1);
   if (holder) core.emit({ type: "heal", side: holder, amount: healed, hp: instance.hp, maxHp, cause: "item" });
   else core.message("party-healed", core.isTrainer ? { partyIndex, amount: healed, hp: instance.hp, maxHp, side: user } : { partyIndex, amount: healed, hp: instance.hp, maxHp });
   return true;

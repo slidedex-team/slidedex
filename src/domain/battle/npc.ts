@@ -73,6 +73,8 @@ export interface NpcBattleInput {
   trainerTower?: boolean;
   /** BATTLE_TYPE_EREADER_TRAINER (battle_tower.c:933): as insígnias não aumentam o dano. */
   eReader?: boolean;
+  /** BATTLE_TYPE_SECRET_BASE: o dono de uma Secret Base do Emerald. */
+  secretBase?: boolean;
   /** EXP em Dobro (evento do SlideDex): toda EXP da batalha vale isto vezes (ausente = 1). */
   expBonus?: number;
   /** GetCurrentRegionMapSectionId: o lugar da batalha (metLocation igual soma +1 nos ganhos de amizade). */
@@ -162,6 +164,7 @@ export class NpcBattle extends TrainerBattle {
       ...(input.player.badges ? { playerBadges: [...input.player.badges] } : {}),
       ...(input.trainerTower ? { trainerTower: true } : {}),
       ...(input.eReader ? { eReader: true } : {}),
+      ...(input.secretBase ? { secretBase: true } : {}),
       result: null,
     };
     if (input.weather) state.fieldWeather = input.weather;

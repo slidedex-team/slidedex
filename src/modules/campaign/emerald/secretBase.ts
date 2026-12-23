@@ -1,7 +1,10 @@
 import { behaviorName, type Destination, type Walker } from "../engine.js";
-import { dynamicWarp, getVar, hasFlag, pauseScript, setFlag, setObjectAt, snapshot, step, type MapEntry, type ScriptHost } from "../script.js";
+import { dynamicWarp, getVar, hasFlag, pauseScript, pushScriptText, setFlag, setObjectAt, snapshot, step, type MapEntry, type ScriptHost } from "../script.js";
 import type { CampaignState, SecretBase } from "../state.js";
 import { cellElevation, liveCell, mapLabel, type WorldMap } from "../world.js";
+import { mixSecretBases, registeredBases, registrationValidity, registryExit, toggleRegistry } from "./baseRegistry.js";
+import { HIGH_TV, LOW_TV, noteBattle } from "./decorEffects.js";
+import { televiseBaseSecrets } from "./tvEvents.js";
 import type { EmeraldPart } from "./parts.js";
 import { baseBehavior, baseLayer, baseTile, baseTileName, decorationOf, openEntrances, secretBaseMap, type Decoration } from "./secretBaseData.js";
 
@@ -41,6 +44,9 @@ const mapOfBase = (id: string) => "MAP_" + id.replace(/_\d+$/, "");
 
 /** GetSecretBaseOwnerType: o jeito do dono (0 a 9), pelo ID e pelo sexo. */
 export const ownerType = (base: SecretBase): number => ((base.trainerId & 0xff) % 5) + (base.female ? 5 : 0);
+
+/** constants/battle_frontier.h SPECIAL_BATTLE_SECRET_BASE */
+const isSecretBaseBattle = (value: number | string) => value === "SPECIAL_BATTLE_SECRET_BASE" || Number(value) === 1;
 
 function spotInFront({ state, world }: Pick<ScriptHost, "state" | "world">) {
   const map = world.maps[state.map]!;
@@ -159,12 +165,24 @@ export function refreshDecorations(host: ScriptHost): void {
   placeSprites(host);
 }
 
+/** CheckLeftFriendsSecretBase: fora da base de outro treinador, as variáveis da visita voltam a zero. */
+function leaveFriendsBase(host: ScriptHost): void {
+  const { state } = host;
+  if (!Number(getVar(state, "VAR_SECRET_BASE_IS_NOT_LOCAL"))) return;
+  televiseBaseSecrets(host, currentBase(state).name);
+  for (const name of ["STEP_COUNTER", "LAST_ITEM_USED", "LOW_TV_FLAGS", "HIGH_TV_FLAGS", "IS_NOT_LOCAL"]) state.vars["VAR_SECRET_BASE_" + name] = 0;
+}
+
 /** O que muda no mapa ao carregar: as entradas ocupadas abertas (SetOccupiedSecretBaseEntranceMetatiles) e a base decorada (InitSecretBaseAppearance). */
-export function loadSecretBases(host: ScriptHost, map: WorldMap): void {
+export async function loadSecretBases(host: ScriptHost, map: WorldMap): Promise<void> {
   const { state } = host;
   const spot = secretBaseMap(map.id);
   if (!spot) {
+    leaveFriendsBase(host);
     const open = openEntrances(map.id);
+    // ReceiveSecretBasesData: as bases dos outros só chegam para quem já tem o Secret Power
+    const friends = Object.keys(open).length && hasFlag(state, "FLAG_RECEIVED_SECRET_POWER") ? await host.serverBases?.() : undefined;
+    if (friends) mixSecretBases(state, friends);
     for (const bg of map.bgs) {
       const key = bg.x + "," + bg.y;
       if (bg.type === "secret_base" && open[key] && state.secretBases?.some((base) => base?.id === bg.secretBase)) (state.session.tiles ??= {})[key] = { metatile: open[key]!, collision: 1 };
@@ -200,16 +218,8 @@ function placeSprites(host: ScriptHost): void {
   state.vars.VAR_0x8004 = next;
 }
 
-/** MultichoiceList_BasePC* e MultichoiceList_RegisterMenu (script_menu.h). */
-const PC_MENUS: Record<string, string[]> = {
-  MULTI_BASE_PC_NO_REGISTRY: ["Decoração", "Desmontar", "Sair"],
-  MULTI_BASE_PC_WITH_REGISTRY: ["Decoração", "Desmontar", "Registro", "Sair"],
-  MULTI_REGISTER_MENU: ["Registrar", "Registro", "Informações", "Cancelar"],
-};
-
 export const SECRET_BASE_PART: EmeraldPart = {
   async command({ host, state, run, entry }, op, args) {
-    if (op === "multichoice" && PC_MENUS[args[2] ?? ""]) return pauseScript(host, run, { kind: "choice", options: PC_MENUS[args[2]!]!, x: Number(args[0]) || 0, y: Number(args[1]) || 0 });
     if (op === "dofieldeffect" && /^FLDEFF_USE_SECRET_POWER_/.test(args[0] ?? "")) {
       openEntrance(host);
       return "next";
@@ -223,6 +233,7 @@ export const SECRET_BASE_PART: EmeraldPart = {
     return undefined;
   },
   async special({ host, state, run, entry }, name) {
+    const { world } = host;
     switch (name) {
       case "GetSecretBaseTypeInFrontOfPlayer":
         // GetInteractedBackgroundEventScript: SetCurSecretBaseId antes de o SecretBase_EventScript_CheckEntrance começar
@@ -285,6 +296,46 @@ export const SECRET_BASE_PART: EmeraldPart = {
         state.strVars.STR_VAR_1 = currentBase(state).name;
         return "next";
       case "DoSecretBasePCTurnOffEffect":
+        return "next";
+      case "GetSecretBaseOwnerAndState":
+        if (!hasFlag(state, "FLAG_DAILY_SECRET_BASE")) {
+          for (const base of state.secretBases ?? []) if (base) delete base.battled;
+          setFlag(state, "FLAG_DAILY_SECRET_BASE");
+        }
+        state.vars.VAR_0x8004 = ownerType(currentBase(state));
+        state.vars.VAR_RESULT = currentBase(state).battled ? 1 : 0;
+        return "next";
+      case "SetBattledOwnerFromResult":
+        if (Number(getVar(state, "VAR_RESULT"))) currentBase(state).battled = true;
+        else delete currentBase(state).battled;
+        return "next";
+      case "PrepSecretBaseBattleFlags":
+        return "next";
+      case "DoSpecialTrainerBattle":
+        if (!isSecretBaseBattle(getVar(state, "VAR_0x8004"))) return undefined;
+        return pauseScript(host, run, { kind: "battle", trainer: "TRAINER_SECRET_BASE", early: false, tower: true, secretBase: true });
+      case "WonSecretBaseBattle":
+        noteBattle(state, LOW_TV.BATTLED_WON);
+        return "next";
+      case "LostSecretBaseBattle":
+        noteBattle(state, LOW_TV.BATTLED_LOST);
+        return "next";
+      case "DrewSecretBaseBattle":
+        noteBattle(state, 0, HIGH_TV.BATTLED_DRAW);
+        return "next";
+      case "DeclinedSecretBaseBattle":
+        noteBattle(state, LOW_TV.DECLINED_BATTLE);
+        return "next";
+      case "GetCurSecretBaseRegistrationValidity":
+        state.vars.VAR_RESULT = registrationValidity(state);
+        return "next";
+      case "ToggleCurSecretBaseRegistry":
+        toggleRegistry(state);
+        return "next";
+      case "ShowSecretBaseRegistryMenu":
+        if (registeredBases(state).length) return pauseScript(host, run, { kind: "registry" });
+        pushScriptText(host, world.texts.gText_NoRegistry ?? "");
+        run.stack = registryExit(state);
         return "next";
       default:
         return undefined;
