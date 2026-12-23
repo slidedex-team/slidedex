@@ -188,6 +188,14 @@ export function placeLabel(name: string): string {
     .join(" ");
 }
 
+const KIND_LABEL: Record<RegionPlace["kind"], string> = { town: "Cidade", route: "Rota", dungeon: "Caverna ou lugar" };
+
+/** As opções do select: a cidade e o lugar dentro dela (Lavender e a Pokémon Tower) dividem o quadrado, então o valor leva o índice. */
+export function placeOptions(places: RegionPlace[], at: { x: number; y: number }): { label: string; value: string; description: string; default: boolean }[] {
+  const firstHere = places.findIndex((place) => place.x === at.x && place.y === at.y);
+  return places.map((place, index) => ({ label: placeLabel(place.name).slice(0, 100), value: place.x + "." + place.y + "." + index, description: KIND_LABEL[place.kind], default: index === firstHere }));
+}
+
 /** GetPlayerPositionOnRegionMap: a casa pela posição no mapa (ou na saída guardada), dividida pelo tamanho da seção. */
 function positionOnRegionMap(world: RegionMapWorld, player: RegionMapPlayer): { x: number; y: number } {
   const current = world[player.map];

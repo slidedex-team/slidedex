@@ -4,9 +4,10 @@ import { customId, defineButton } from "../../core/interactions/types.js";
 import { newGame } from "../campaign/state.js";
 import { bagCard } from "../trainers/presentBag.js";
 import { attachment, COLORS, ephemeral, errorCard, errorNotice, gallery, text, v2, type V2Payload } from "../ui/v2.js";
-import { availableRegions, placeLabel, regionPlaces, REGIONS, renderRegionMap, SWITCH_BUTTON, type RegionKey, type RegionPlace } from "./index.js";
+import { availableRegions, placeOptions, regionPlaces, REGIONS, renderRegionMap, SWITCH_BUTTON, type RegionKey, type RegionPlace } from "./index.js";
 import { placeUnderCursor, playerOnRegionMap, regionMapScreen, type TownMapView } from "./campaignMap.js";
 
+export { placeOptions };
 export const TOWN_MAP_ITEM = "town-map";
 const PREFIX = "tmap";
 
@@ -27,8 +28,6 @@ function row(...components: (ButtonBuilder | StringSelectMenuBuilder)[]): Action
   return new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(...components);
 }
 
-const KIND_LABEL: Record<RegionPlace["kind"], string> = { town: "Cidade", route: "Rota", dungeon: "Caverna ou lugar" };
-
 /** Os lugares nos selects (até 25 por select): tudo junto se couber, senão cidades e lugares num e rotas no outro. */
 export function placeGroups(places: RegionPlace[]): { placeholder: string; places: RegionPlace[] }[] {
   if (places.length <= 25) return [{ placeholder: "Apontar um lugar", places }];
@@ -36,12 +35,6 @@ export function placeGroups(places: RegionPlace[]): { placeholder: string; place
     { placeholder: "Apontar uma cidade ou lugar", places: places.filter((place) => place.kind !== "route").slice(0, 25) },
     { placeholder: "Apontar uma rota", places: places.filter((place) => place.kind === "route").slice(0, 25) },
   ].filter((group) => group.places.length);
-}
-
-/** As opções do select: a cidade e o lugar dentro dela (Lavender e a Pokémon Tower) dividem o quadrado, então o valor leva o índice. */
-export function placeOptions(places: RegionPlace[], at: { x: number; y: number }): { label: string; value: string; description: string; default: boolean }[] {
-  const firstHere = places.findIndex((place) => place.x === at.x && place.y === at.y);
-  return places.map((place, index) => ({ label: placeLabel(place.name).slice(0, 100), value: place.x + "." + place.y + "." + index, description: KIND_LABEL[place.kind], default: index === firstHere }));
 }
 
 /**

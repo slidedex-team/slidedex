@@ -1,7 +1,7 @@
 import { expMultiplier } from "../events/service.js";
 import type { Container } from "../../core/container.js";
 import { atomic } from "../../db/atomic.js";
-import { saveIn } from "../../db/saves.js";
+import { gameOf, regionOf, saveIn } from "../../db/saves.js";
 import type { BattleRow } from "../../db/schema.js";
 import { BattleError, NpcBattle, type TrainerBattleView, type TrainerTurnResult, type TrainerView } from "../../domain/battle/index.js";
 import { MULTI_PARTY_SIZE, type AnyBattleState, type FrontierFacility, type PyramidRules } from "../../domain/battle/state.js";
@@ -17,6 +17,7 @@ import { NOTABLE_TRAINER } from "../activity/activity.js";
 import { trainerEmojiName } from "../campaign/overworldEmojis.js";
 import type { VisitingTrainer } from "../campaign/script.js";
 import type { FrontierBattle } from "../campaign/emerald/frontier.js";
+import { frontierData } from "../campaign/emerald/frontierData.js";
 import type { TowerBattle, TowerMon } from "../campaign/trainerTower.js";
 import {
   createTrainerParty,
@@ -564,7 +565,7 @@ export async function startEReaderBattle(
   const party = await container.game.party(input.userId);
   const chosen = input.partyIds.map((id) => party.find((owned) => owned.id === id && !owned.data.isEgg)).filter((owned) => owned !== undefined);
   if (!chosen.length) return { error: "Escolha os Pokémon da batalha de novo." };
-  const foes = (await container.game.party(visitor.userId)).filter((owned) => !owned.data.isEgg).slice(0, 3);
+  const foes = (await container.pokemon.party(saveIn(visitor.userId, regionOf(input.userId)))).filter((owned) => !owned.data.isEgg).slice(0, 3);
   if (!foes.length) return { error: visitor.name + " não está mais com a equipe aqui." };
   const player = (await container.trainers.find(input.userId))!;
   const bag = await container.bag.get(input.userId);
@@ -575,12 +576,17 @@ export async function startEReaderBattle(
     moves: owned.data.moves.map((slot) => ({ ...slot, pp: maxPp(container.gameData, slot.move, slot.ppUps ?? 0) })),
   }));
   const rng = input.seed === undefined ? undefined : lcgRng(input.seed);
-  const background = "link";
+  const versionGroup = gameOf(input.userId);
+  const emerald = versionGroup === "emerald";
+  // battle_bg.c: no Emerald a batalha do e-Reader usa o fundo do Battle Frontier
+  const background = emerald ? "stadium-battle-frontier" : "link";
+  const visitorClass = emerald ? frontierData().classes[visitor.facilityClass ?? ""] : undefined;
+  const name = visitorClass ? (await trainerCatalog()).className(versionGroup, { trainerClass: visitorClass.trainerClass, className: "" } as TrainerData) + " " + visitor.name : visitor.name;
   const { battle, result } = NpcBattle.create(container.gameData, {
     format: "single",
     player: { id: input.userId, name: input.playerName, party: chosen.map((owned) => owned.data), bag, otId: container.game.otId(player), ...(container.campaigns ? { badges: await container.campaigns.badges(input.userId) } : {}) },
-    trainer: { id: "EREADER", name: visitor.name, party: foeParty, aiFlags: ["AI_SCRIPT_CHECK_BAD_MOVE", "AI_SCRIPT_TRY_TO_FAINT", "AI_SCRIPT_CHECK_VIABILITY"], items: [] },
-    versionGroup: "firered-leafgreen",
+    trainer: { id: "EREADER", name, party: foeParty, aiFlags: ["AI_SCRIPT_CHECK_BAD_MOVE", "AI_SCRIPT_TRY_TO_FAINT", "AI_SCRIPT_CHECK_VIABILITY"], items: [] },
+    versionGroup,
     environment: environmentFor(background),
     prizeMoney: 0,
     trainerTower: true,
@@ -588,7 +594,7 @@ export async function startEReaderBattle(
     ...(input.battleStyle ? { battleStyle: input.battleStyle } : {}),
     ...(rng ? { seed: rng.state } : {}),
   });
-  const meta: NpcMeta = { trainerId: "EREADER", versionGroup: "firered-leafgreen", name: visitor.name, pic: visitor.female ? "leaf" : "red", background, startBag: bag, intro: true, playerName: input.playerName, introEvents: result.events as FieldEvent[], tower: { playerWon: [visitor.won.replace(/\\n/g, " ")], playerLost: [visitor.lost.replace(/\\n/g, " ")] } };
+  const meta: NpcMeta = { trainerId: "EREADER", versionGroup, name, pic: emerald ? (visitorClass?.pic ?? null) : visitor.female ? "leaf" : "red", background, startBag: bag, intro: true, playerName: input.playerName, introEvents: result.events as FieldEvent[], tower: { playerWon: [visitor.won.replace(/\\n/g, " ")], playerLost: [visitor.lost.replace(/\\n/g, " ")] } };
   const log = battleLines(container, result.events as FieldEvent[], npcTextContext(result.view, meta));
   const row: BattleRow = { userId: input.userId, guildId: input.guildId, channelId: input.channelId, messageId: null, partyIds: chosen.map((owned) => owned.id), state: serializeNpc(battle, meta), log, updatedAt: new Date() };
   await container.battles.save(row);

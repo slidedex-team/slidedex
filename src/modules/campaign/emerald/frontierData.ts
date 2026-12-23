@@ -89,6 +89,8 @@ interface FrontierData {
   monSets: number[][];
   trainers: FacilityTrainer[];
   classes: Record<string, { trainerClass: string; pic: string | null; gfx: string | null }>;
+  /** gTowerMaleFacilityClasses e gTowerFemaleFacilityClasses. */
+  towerClasses: { male: string[]; female: string[] };
   trainerRanges: [number, number][];
   trainerRangesHard: [number, number][];
   brains: FrontierBrain[];

@@ -278,6 +278,8 @@ export type ScriptPause =
   | { kind: "contest-results" }
   /** showcontestpainting: o quadro de um vencedor, até fechar. */
   | { kind: "painting"; winner: ContestWinner; place: "hall" | "museum" | "artist" }
+  /** FieldShowRegionMap: o mapa da parede dos Centros Pokémon de Hoenn; at, o lugar apontado. */
+  | { kind: "wall-map"; at?: { x: number; y: number } }
   /** TeachMoveRelearnerMove: a lista dos golpes de nível que ele já passou; com 4 golpes, qual esquecer (move escolhido). */
   | {
       kind: "relearn";

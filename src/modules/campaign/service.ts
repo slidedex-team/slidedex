@@ -8,7 +8,9 @@ import { inBattlePike } from "./emerald/pike.js";
 import { CONTEST_NAMES, contestEligibility } from "./emerald/contest.js";
 import { safariSteps } from "./emerald/safari.js";
 import { emeraldScreen } from "./emerald/screens.js";
-import { discordId, gameOf, regionOf } from "../../db/saves.js";
+import { visitorClass } from "./emerald/visitingHouse.js";
+import { discordId, gameOf, inRegion, regionOf } from "../../db/saves.js";
+import type { RegionId } from "../../domain/games.js";
 import { notTheTimeText } from "./itemAdvice.js";
 import { withCampaignLock } from "./lock.js";
 import { remember } from "../../core/boundedMap.js";
@@ -1029,7 +1031,13 @@ const dayNumber = (now = Date.now()) => Math.floor(now / 86_400_000);
  * O treinador do e-Reader de Seven Island: outro jogador deste servidor com pelo menos 3 Pokémon na equipe,
  * um por dia (como um cartão novo). O nome é o do Discord e a fala é o perfil do Easy Chat dele.
  */
-export async function visitingTrainer(container: Container, userId: string, guild: Guild | null | undefined, now = Date.now()): Promise<VisitingTrainer | undefined> {
+export function visitingTrainer(container: Container, userId: string, guild: Guild | null | undefined, now = Date.now()): Promise<VisitingTrainer | undefined> {
+  const region = regionOf(userId);
+  // o visitante traz a equipe do save desta região, esteja ele jogando qual for
+  return inRegion(region, () => visitorOf(container, userId, guild, now, region));
+}
+
+async function visitorOf(container: Container, userId: string, guild: Guild | null | undefined, now: number, region: RegionId): Promise<VisitingTrainer | undefined> {
   if (!guild) return undefined;
   const ids = (await container.campaigns.userIds().catch(() => [])).filter((id) => id !== userId).sort((a, b) => (a < b ? -1 : 1));
   if (!ids.length) return undefined;
@@ -1043,12 +1051,14 @@ export async function visitingTrainer(container: Container, userId: string, guil
     if (!name) continue;
     const row = await container.campaigns.get(id);
     if (!row) continue;
-    const female = (await container.trainers.find(id))?.gender === "female";
+    const trainer = await container.trainers.find(id);
+    const female = trainer?.gender === "female";
     const words = profileOf(row.state).filter(Boolean);
     return {
       userId: id,
       name,
       female,
+      ...(region === "hoenn" && trainer ? { facilityClass: visitorClass(female, trainer.trainerId, trainer.secretId) } : {}),
       greeting: words.length ? words.join(" ") : "Vamos batalhar! Não vou pegar leve!",
       won: "Você é forte mesmo!\\nVou treinar mais e voltar.",
       lost: "Que batalha boa!\\nVolte quando quiser uma revanche.",
