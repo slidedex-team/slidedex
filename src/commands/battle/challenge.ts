@@ -1,3 +1,4 @@
+import { gameOf } from "../../db/saves.js";
 import type { Message } from "discord.js";
 import type { Container } from "../../core/container.js";
 import { defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
@@ -71,7 +72,7 @@ export async function openChallenge(container: Container, source: Source, fromId
     : await createLobby(container, {
         guildId: source.guildId ?? "",
         channelId: source.channelId ?? "",
-        versionGroup: "firered-leafgreen",
+        versionGroup: gameOf(fromId),
         players: [
           { userId: fromId, name: from.name },
           { userId: toId, name: to.name },

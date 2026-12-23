@@ -1,3 +1,4 @@
+import { gameOf } from "../../db/saves.js";
 import { isHmMove } from "../../domain/evolution/moves.js";
 import { remember } from "../../core/boundedMap.js";
 import { expMultiplier, isOutbreakSpecies } from "../events/service.js";
@@ -699,7 +700,7 @@ export async function startRaidReward(container: Container, userId: string, clai
       activeIndex: able[0]!,
       wild: claim.pokemon,
       bag: {},
-      versionGroup: "firered-leafgreen",
+      versionGroup: gameOf(userId),
       environment: place.field.environment,
       alreadyCaught: () => false,
       playerOtId: container.game.otId(trainer),

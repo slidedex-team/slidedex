@@ -122,11 +122,12 @@ function frlgMemo({ nature, level, location, origin, notHeldByOt }: SummaryMemoI
 }
 
 // pokeemerald BufferMonTrainerMemo: natureza, nível e lugar com sMemoNatureTextColor; MAPSEC_NONE vira "Somewhere".
-function emeraldMemo({ nature, level, location, origin }: SummaryMemoInput): SummaryMemoPart[] {
+function emeraldMemo({ nature, level, location, origin, notHeldByOt }: SummaryMemoInput): SummaryMemoPart[] {
   const parts: SummaryMemoPart[] = [{ text: "Natureza " }, { text: nature, highlight: true }];
-  if (origin === "trade") return [...parts, { text: ",\nobtido em uma troca." }];
+  if (origin === "trade" || (notHeldByOt && origin !== "fateful" && location === null)) return [...parts, { text: ",\nobtido em uma troca." }];
   if (origin === "fateful") return [...parts, { text: ",\nobtido num encontro\nfatídico no nv. " }, { text: String(level), highlight: true }, { text: "." }];
-  const verb = origin === "hatched" ? "chocado" : "encontrado";
+  // gText_XNatureProbablyMetAt: quem tem outro OT
+  const verb = notHeldByOt ? "talvez encontrado" : origin === "hatched" ? "chocado" : "encontrado";
   if (location === null) return [...parts, { text: ",\n" + verb + " em algum lugar\nno nv. " }, { text: String(level), highlight: true }, { text: "." }];
   return [...parts, { text: ",\n" + verb + " no nv. " }, { text: String(level), highlight: true }, { text: ",\n" }, { text: location, highlight: true }, { text: "." }];
 }

@@ -4,7 +4,7 @@ import type { Container } from "../../core/container.js";
 import { currentStreak } from "../../modules/chat/rules.js";
 import { upcomingEvents } from "../../modules/events/rules.js";
 import { currentEvent, describeEvent, eventTitle } from "../../modules/events/service.js";
-import { guideTips, storyStep } from "../../modules/guide/rules.js";
+import { guideTips, hoennStep, storyStep } from "../../modules/guide/rules.js";
 import { currentMissions } from "../../modules/missions/service.js";
 import { seasonKey } from "../../modules/season/rules.js";
 import { COLORS, errorNotice, separator, text, v2, type V2Payload } from "../../modules/ui/v2.js";
@@ -27,7 +27,7 @@ export async function guideCard(container: Container, guild: Guild | null, userI
     currentMissions(container, userId, now),
   ]);
   const flags = new Set(campaign?.state.flags ?? []);
-  const step = storyStep(flags);
+  const step = campaign?.state.region ? hoennStep(flags) : storyStep(flags);
 
   const season = seasonKey(now);
   const rows = (await container.seasons?.season(season)) ?? [];

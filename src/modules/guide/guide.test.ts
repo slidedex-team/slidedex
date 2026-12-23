@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { GYMS, guideTips, storyStep, type GuideFacts } from "./rules.js";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { paths } from "../../shared/paths.js";
+import { GYMS, guideTips, hoennStep, nextHoennFlag, storyStep, type GuideFacts } from "./rules.js";
 
 const step = (...flags: string[]) => storyStep(new Set(flags));
 const badges = (count: number) => GYMS.slice(0, count).map((gym) => gym.flag);
@@ -37,4 +40,19 @@ test("guia: as dicas do que o jogador ainda não usou", () => {
   assert.deepEqual(ids({ chatMessages: 40, chatStreak: 3, linkBattles: 2, hasTitle: true, seasonPoints: 10 }), ["site"], "o site fica sempre por último");
   assert.ok(!ids({ hasPokemon: false, badges: 0 }).includes("link"), "sem Pokémon, nada de desafiar");
   assert.ok(guideTips(facts, "!")[0]!.text.includes("!conversa"), "com o prefixo do servidor");
+});
+
+test("o guia de Hoenn anda com a história do Emerald", () => {
+  const story = readFileSync(path.join(paths.generatedData, "hoenn/campaign-scripts.json"), "utf8");
+  const flags = new Set<string>();
+  const titles: string[] = [];
+  for (let step = hoennStep(flags); step.title !== "Você é Campeão!"; step = hoennStep(flags)) {
+    titles.push(step.title);
+    const flag = nextHoennFlag(flags)!;
+    assert.ok(flag === "FLAG_SYS_GAME_CLEAR" || story.includes('"' + flag + '"'), flag);
+    flags.add(flag);
+  }
+  assert.equal(new Set(titles).size, 26);
+  assert.equal(titles[0], "Conheça a casa nova");
+  assert.equal(titles.at(-1), "Desafie a Elite dos Quatro");
 });

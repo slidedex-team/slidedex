@@ -18,6 +18,7 @@ import { battleRenderVersionGroup } from "../battle-render/index.js";
 import { renderWallClock, type ClockMode } from "../clock-render/index.js";
 import { cryptoRng } from "../../domain/pokemon/rng.js";
 import { attachment, COLORS, errorNotice, gallery, notice, text, v2, type V2Payload, ephemeral, noticeCard, errorCard } from "../ui/v2.js";
+import { birchIntro, renderEmeraldBirchFarewell } from "../hoenn-render/birch.js";
 import { renderGenderChoice, type TrainerGender } from "./render.js";
 
 export const GENDER_LABELS: Record<TrainerGender, string> = { male: "Menino", female: "Menina" };
@@ -52,11 +53,14 @@ const timeOf = (value: string | undefined): ClockTime => advanceClock({ hours: 0
 /** Passo 1: igual ao Prof. Oak/Birch, "você é menino ou menina?". */
 export async function genderStep(container: Container, userId: string, name: string, region: RegionId): Promise<V2Payload> {
   const versionGroup = battleRenderVersionGroup(REGIONS[region].spritePriority[0]);
-  const png = await renderGenderChoice(versionGroup, "Agora me diga: você é\nmenino ou menina?").catch((error: unknown) => {
+  const failed = (error: unknown) => {
     container.logger?.warn("Falha ao desenhar o cadastro", error);
     return undefined;
-  });
-  const image = png ? attachment(png, "cadastro.png") : undefined;
+  };
+  // Hoenn: a fala inteira do Birch, que toca uma vez e para na pergunta
+  const opening = region === "hoenn" ? await birchIntro().catch(failed) : undefined;
+  const png = opening ? undefined : await renderGenderChoice(versionGroup, "Agora me diga: você é\nmenino ou menina?").catch(failed);
+  const image = opening ? attachment(opening.gif, "abertura.gif") : png ? attachment(png, "cadastro.png") : undefined;
   const card = new ContainerBuilder()
     .setAccentColor(COLORS.brand)
     .addTextDisplayComponents(text(`## Cadastro de treinador`, `Olá, **${name}**! Bem-vindo(a) ao mundo dos Pokémon. Seu nome de treinador é o seu nome aqui no Discord.`));
@@ -122,10 +126,17 @@ export function adjustClockRow(userId: string, gender: TrainerGender, offset: nu
 async function startHoenn(interaction: ComponentInteraction, container: Container, userId: string, gender: TrainerGender): Promise<void> {
   const clockOffset = (await inRegion("kanto", () => container.trainers.find(userId)))?.clockOffset ?? 0;
   await container.game.register(userId, { trainerId: cryptoRng.next32() & 0xffff, secretId: cryptoRng.next32() & 0xffff }, { gender, clockOffset });
-  await interaction.update({
-    ...noticeCard("Cadastro completo! **" + interaction.user.username + "** · " + GENDER_LABELS[gender] + ".\nUse `" + container.config.discord.prefix + "jogar` para começar: você está no caminhão da mudança, a caminho de Littleroot Town.", COLORS.success),
-    attachments: [],
+  await interaction.deferUpdate();
+  const farewell = await renderEmeraldBirchFarewell({ gender, name: interaction.user.username }, { sprites: container.sprites }).catch((error: unknown) => {
+    container.logger?.warn("Falha ao desenhar a despedida do Birch", error);
+    return undefined;
   });
+  const image = farewell ? attachment(farewell.gif, "abertura.gif") : undefined;
+  const card = new ContainerBuilder()
+    .setAccentColor(COLORS.success)
+    .addTextDisplayComponents(text("Cadastro completo! **" + interaction.user.username + "** · " + GENDER_LABELS[gender] + ".\nUse `" + container.config.discord.prefix + "jogar` para começar: você está no caminhão da mudança, a caminho de Littleroot Town."));
+  if (image) card.addMediaGalleryComponents(gallery({ url: image.url, description: "O Prof. Birch se despede" }));
+  await interaction.editReply({ ...v2(card, image ? [image.file] : []), attachments: [] });
 }
 
 export const registerGenderButton = defineButton({

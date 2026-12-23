@@ -10,7 +10,7 @@ import { TYPE_COLORS } from "../presentation/labels.js";
 import { renderSummaryScreen, type SummaryMon, type SummaryMove, type SummaryPage, type SummaryVersionGroup } from "../summary-render/index.js";
 import { attachment, COLORS, gallery, text, v2, type V2Payload } from "../ui/v2.js";
 import { originalTrainer, type OriginalTrainer } from "./originalTrainer.js";
-import { IN_GAME_TRADE, metLocationOf, summaryMetPlace } from "./metLocation.js";
+import { emeraldMetPlace, IN_GAME_TRADE, metLocationOf, summaryMetPlace } from "./metLocation.js";
 import { ivPercent, pokemonInfoCard } from "./presentPokemon.js";
 
 export const SUMMARY_BUTTON = "psum";
@@ -40,14 +40,14 @@ export interface SummaryView {
   pc?: readonly number[];
 }
 
-function metInfo(location: string, level: number): Pick<SummaryMon, "metLocation" | "origin"> {
+function metInfo(location: string, level: number, versionGroup: SummaryVersionGroup): Pick<SummaryMon, "metLocation" | "origin"> {
   if (location === "Presente") return { metLocation: null, origin: "fateful" };
   // METLOC_IN_GAME_TRADE: o OT é o NPC e o lugar fica fora de Kanto e Sevii, então o memo é o gText_PokeSum_MetInATrade
   if (location === IN_GAME_TRADE) return { metLocation: null, origin: "trade" };
   // chocado: metLevel 0 (o memo mostra nv. 5) e o lugar onde chocou
   const origin = level === 0 ? "hatched" : "met";
   if (!location || location === "unknown") return { metLocation: null, origin };
-  if (metLocationOf(location).startsWith("MAPSEC_")) return { metLocation: summaryMetPlace(location), origin };
+  if (metLocationOf(location).startsWith("MAPSEC_")) return { metLocation: versionGroup === "emerald" ? emeraldMetPlace(location) : summaryMetPlace(location), origin };
   return { metLocation: location.toUpperCase(), origin };
 }
 
@@ -98,7 +98,7 @@ export function summaryMon(container: Container, owned: OwnedPokemon, versionGro
     otGender: ot.gender,
     otId: data.otId,
     metLevel: data.metLevel,
-    ...metInfo(data.metLocation, data.metLevel),
+    ...metInfo(data.metLocation, data.metLevel, versionGroup),
     // PokeSum_BufferOtName_IsEqualToCurrentOwner: de outro treinador pelo mesmo critério do bot (isTraded, só o OT ID)
     ...(owner.otId !== undefined && data.otId !== owner.otId ? { notHeldByOt: true } : {}),
     ...(data.isEgg ? { nickname: "OVO", ball: "poke-ball", egg: { cycles: data.friendship, origin: data.metLocation === EGG_ORIGIN_GIFT ? (versionGroup === "emerald" ? "hot-springs" : "traveling-man") : "daycare" } } : {}),
