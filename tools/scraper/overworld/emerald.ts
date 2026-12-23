@@ -112,7 +112,11 @@ export async function behaviorEncounters(source: DecompSource, behaviors: Record
 const SEALED_CHAMBER_DOOR = ["METATILE_Cave_SealedChamberEntrance_TopLeft", "METATILE_Cave_SealedChamberEntrance_TopMid", "METATILE_Cave_SealedChamberEntrance_TopRight", "METATILE_Cave_SealedChamberEntrance_BottomLeft", "METATILE_Cave_SealedChamberEntrance_BottomMid", "METATILE_Cave_SealedChamberEntrance_BottomRight"];
 const CRACKED_FLOOR = ["METATILE_Cave_CrackedFloor_Hole"];
 const SKY_PILLAR_FLOOR = ["METATILE_Pacifidlog_SkyPillar_CrackedFloor_Hole"];
+/** Route110_TrickHousePuzzle_EventScript_Door: a escada atrás da porta trancada, num script chamado pelo bloco e não pelo mapa. */
+const TRICK_HOUSE_STAIRS = Object.fromEntries([2, 3, 4, 5, 6, 7, 8].map((puzzle) => ["Route110_TrickHousePuzzle" + puzzle, ["METATILE_TrickHousePuzzle_Stairs_Down"]]));
+
 export const EMERALD_CODE_METATILES: Record<string, string[]> = {
+  ...TRICK_HOUSE_STAIRS,
   InsideOfTruck: ["METATILE_InsideOfTruck_ExitLight_Top", "METATILE_InsideOfTruck_ExitLight_Mid", "METATILE_InsideOfTruck_ExitLight_Bottom", "METATILE_InsideOfTruck_DoorClosedFloor_Top", "METATILE_InsideOfTruck_DoorClosedFloor_Mid", "METATILE_InsideOfTruck_DoorClosedFloor_Bottom"],
   GraniteCave_B1F: CRACKED_FLOOR,
   MirageTower_2F: CRACKED_FLOOR,

@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { paths } from "../../../shared/paths.js";
 import type { Rng } from "../../../domain/pokemon/types.js";
-import { arrive, mapEntry, reachable, resumeScript, settle, sightLines, spottedBy, walk } from "../engine.js";
+import { arrive, mapEntry, menuRoutes, reachable, resumeScript, settle, sightLines, spottedBy, walk } from "../engine.js";
 import { hasFlag, setFlag, startScript, type FieldParty, type ScriptHost } from "../script.js";
 import "../service.js";
 import type { Session } from "../service.js";
@@ -187,6 +187,18 @@ test("Trainer Hill: os dois treinadores que veem o jogador lutam juntos, três P
   assert.equal(pauseOf(player), undefined);
   assert.ok((await talk(player, "TrainerHill_EventScript_TrainerBattle", "obj2")).includes(frontierSpeech(second!.speech[3])));
   assert.equal(pauseOf(player), undefined);
+});
+
+test("Trainer Hill: o tapete giratório devolve o jogador um bloco para trás, e ninguém atravessa (ForcedMovement_MatSpin)", async () => {
+  const player = await start(1);
+  await mapEntry.enterMap(player, floorOf(0), 5, 13, "left");
+  player.state.player = { x: 5, y: 13, facing: "left", elevation: 3 };
+  const routes = menuRoutes(player, () => true);
+  const left = routes.find((route) => route.destination.key === "e:left")!;
+  assert.deepEqual([left.goal.x, left.goal.y, left.steps], [4, 13, 1]);
+  assert.deepEqual(walk(player, left, quiet).arrival, { kind: "none" });
+  assert.deepEqual(player.state.player, { x: 5, y: 13, facing: "right", elevation: 3 });
+  assert.ok(!reachable(player).some((route) => route.path.slice(0, -1).some((node) => node.x === 4 && node.y === 13)), "o tapete não é passagem");
 });
 
 test("Trainer Hill: com um Pokémon só de pé, vem um treinador de cada vez", async () => {

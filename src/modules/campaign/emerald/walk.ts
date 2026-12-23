@@ -1,5 +1,5 @@
 import { behaviorName, isWarp, type Destination, type Node, type Walker } from "../engine.js";
-import { isSlippery, PUSHES, sideBlocked } from "../hoennTiles.js";
+import { isSlippery, isSpinMat, PUSHES, sideBlocked } from "../hoennTiles.js";
 import { getVar, loadTiles, mapScript, sceneObjects, setFlag, tableScript, type ScriptHost } from "../script.js";
 import type { CampaignState, Facing } from "../state.js";
 import { cellAt, cellCollision, cellElevation, isSurfable, liveCell, type World, type WorldMap } from "../world.js";
@@ -116,6 +116,9 @@ export function emeraldStepOnce(host: Walker, map: WorldMap, from: Node, facing:
   const falls = name === "MB_CRACKED_ICE" || name === "MB_CRACKED_FLOOR_HOLE" || (name === "MB_CRACKED_FLOOR" && bike !== "mach");
   return { node: { ...target, z }, cost: falls ? 101 : 1 };
 }
+
+/** O tapete giratório da Trainer Hill e das Secret Bases neste bloco. */
+export const spinMatAt = (host: Walker, map: WorldMap, x: number, y: number): boolean => Boolean(host.state.region) && isSpinMat(nameAt(host, map, x, y));
 
 /** ForcedMovement_*: o gelo, o chão liso, o que empurra para um lado e a rampa de lama levam o jogador até parar. */
 export function emeraldGlide(host: Walker, map: WorldMap, start: { node: Node; cost: number }, facing: Facing): { node: Node; cost: number } {

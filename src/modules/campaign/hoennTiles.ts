@@ -48,6 +48,9 @@ export const PUSHES: Record<string, Facing> = {
 /** ForcedMovement_Slip: o gelo e o chão da sala 8 da Trick House. */
 export const isSlippery = (name: string | undefined) => name === "MB_ICE" || name === "MB_TRICK_HOUSE_PUZZLE_8_FLOOR";
 
+/** ForcedMovement_MatSpin: o tapete giratório roda o jogador e o devolve um bloco para trás, então ninguém o atravessa. */
+export const isSpinMat = (name: string | undefined) => name === "MB_SECRET_BASE_SPIN_MAT";
+
 /** BattleSetup_GetEnvironmentId: o que o Emerald tem a mais que o FireRed, antes do tipo do mapa. */
 export function hoennTerrain(name: string | undefined): BattleEnvironment | undefined {
   return name === "MB_LONG_GRASS" ? "long-grass" : name === "MB_DEEP_SAND" ? "sand" : undefined;

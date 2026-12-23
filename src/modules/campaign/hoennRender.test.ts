@@ -4,7 +4,7 @@ import { composeOverworld, playerGraphics } from "./render.js";
 import { HOENN_LABELS } from "./hoennLabels.js";
 import { newHoennGame, type SceneFrame } from "./state.js";
 import { darkensMap, savedWeather, stepWeather, weatherNow } from "./weather.js";
-import { cellElevation, loadWorld, MAP_LABELS } from "./world.js";
+import { cellElevation, loadWorld, mapLabel, MAP_LABELS } from "./world.js";
 
 const world = loadWorld("hoenn");
 const scene = (map: string, x: number, y: number, extra: Partial<SceneFrame> = {}): Omit<SceneFrame, "text"> => ({ map, player: { x, y, facing: "down" }, objects: [], ...extra });
@@ -49,6 +49,16 @@ test("Hoenn: o clima vem do script, do bloco em que pisou ou do mapa", () => {
 
 test("Hoenn: todo mapa tem nome", () => {
   for (const id of Object.keys(world.maps)) assert.ok(HOENN_LABELS[id] ?? MAP_LABELS[id], id);
+});
+
+test("Hoenn: a casa do jogador é a sua casa, como em Kanto, e a do vizinho leva o nome dele", () => {
+  assert.equal(mapLabel("MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F", false), "Sua casa");
+  assert.equal(mapLabel("MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F", false), "Seu quarto");
+  assert.equal(mapLabel("MAP_LITTLEROOT_TOWN_MAYS_HOUSE_1F", false), "Casa da May");
+  assert.equal(mapLabel("MAP_LITTLEROOT_TOWN_MAYS_HOUSE_1F", true), "Sua casa");
+  assert.equal(mapLabel("MAP_LITTLEROOT_TOWN_MAYS_HOUSE_2F", true), "Seu quarto");
+  assert.equal(mapLabel("MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F", true), "Casa do Brendan");
+  assert.equal(mapLabel("MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F"), "Casa do Brendan", "sem saber quem joga, vale o nome do mapa");
 });
 
 test("Hoenn: cada clima muda a tela do mapa", async () => {

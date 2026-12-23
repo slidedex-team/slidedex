@@ -283,6 +283,7 @@ test("PokéNav no bot: o tutorial só deixa ligar para o Sr. Stone, e o menu, o 
     assert.match(last, /attachment:\/\/pokenav/);
     await press("open", "hoenn-map");
     assert.match(last, /RUSTBORO/i);
+    assert.match(last, /"label":"EVER GRANDE CITY"/, "o menu tem as cidades");
     assert.equal((await press("move", "0", "1"))?.at, "map");
     await press("zoom");
     await send(["em", "cell"], ["8,14"]);

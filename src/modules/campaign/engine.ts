@@ -52,9 +52,9 @@ import { roamerOnMapChange, tryRoamerEncounter } from "./roamer.js";
 import { questLogEnterMap } from "./questLog.js";
 import { renewableItemStep, tryRegenerateRenewableHiddenItems } from "./renewableItems.js";
 import { CARD_COLORS, isLinkRoom, seatFacing, seatLabel, seatOfScript } from "./cableClub.js";
-import { battleWeather, bridgeTerrain, doorExit, HOENN_WARP_TILES, hoennBackground, hoennTerrain, isSlippery, PUSHES, sideBlocked } from "./hoennTiles.js";
+import { battleWeather, bridgeTerrain, doorExit, HOENN_WARP_TILES, hoennBackground, hoennTerrain, isSlippery, isSpinMat, PUSHES, sideBlocked } from "./hoennTiles.js";
 import { cyclingStep } from "./emerald/cycling.js";
-import { diveTarget, emeraldDestinations, emeraldGlide, emeraldStepOnce, emeraldStepScript, emeraldTile, frameScript, RUN_NOW, stepByStep, switchAt, turnGate } from "./emerald/walk.js";
+import { diveTarget, emeraldDestinations, emeraldGlide, emeraldStepOnce, emeraldStepScript, emeraldTile, frameScript, RUN_NOW, spinMatAt, stepByStep, switchAt, turnGate } from "./emerald/walk.js";
 import { incomingCall, receiveCall } from "./emerald/matchCall.js";
 import { countRematchStep, updateRematchesOnMap } from "./emerald/rematches.js";
 import { BERRY_TREE_GFX, berryTreeLabel, seeTrees } from "./emerald/berryTrees.js";
@@ -346,7 +346,7 @@ export interface Node {
  * O que o caminho precisa saber além do mapa: o que o jogador pode usar (Surf, Waterfall). objects guarda as pessoas
  * do mapa já calculadas (a viagem olha muitos mapas de uma vez e não pode recalcular a cada passo).
  */
-export type Walker = { world: World; state: CampaignState; abilities?: FieldAbilities; objects?: ReturnType<typeof sceneObjects>; closed?: ReadonlyMap<string, string> };
+export type Walker = { world: World; state: CampaignState; abilities?: FieldAbilities; objects?: ReturnType<typeof sceneObjects>; closed?: ReadonlyMap<string, string>; female?: boolean };
 
 interface Goal {
   x: number;
@@ -501,7 +501,7 @@ function behaviorNameAt(host: Walker, map: WorldMap, x: number, y: number): stri
  */
 export function isForcedMovementTile(world: World, cell: number): boolean {
   const name = behaviorName(world, cell);
-  return name !== undefined && (name === "MB_ICE" || name === "MB_WATERFALL" || name in SPINS || name in CURRENTS || name in PUSHES || isSlippery(name) || name === "MB_CRACKED_FLOOR");
+  return name !== undefined && (name === "MB_ICE" || name === "MB_WATERFALL" || name in SPINS || name in CURRENTS || name in PUSHES || isSlippery(name) || isSpinMat(name) || name === "MB_SECRET_BASE_JUMP_MAT" || name === "MB_CRACKED_FLOOR");
 }
 
 /**
@@ -687,7 +687,7 @@ export function search(host: Walker): Search {
     queue.sort((a, b) => dist.get(keys.get(a)!)! - dist.get(keys.get(b)!)!);
     const current = queue.shift()!;
     const base = dist.get(keys.get(current)!)!;
-    if (current !== start && (isWarp(map, current.x, current.y, host) || switchAt(host, map, current.x, current.y))) continue;
+    if (current !== start && (isWarp(map, current.x, current.y, host) || switchAt(host, map, current.x, current.y) || spinMatAt(host, map, current.x, current.y))) continue;
     for (const facing of FACINGS) {
       const next = move(host, map, current, facing);
       if (!next) continue;
@@ -1135,7 +1135,7 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
       result.push({ key: "w:" + key, label: "Pular no buraco", emoji: "🕳️", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(target ? {} : { soon: true }) });
       continue;
     }
-    const label = ship ? ship.label : flight ? (flight === "up" ? "Subir para " : "Descer para ") + mapLabel(dest) : ladder ? (ladder === "up" ? "Subir a escada" : "Descer a escada") : stairs ? (/_2F$/.test(dest) ? "Subir a escada" : "Descer a escada") : indoor || map.type === "MAP_TYPE_UNDERGROUND" ? (back ? "Sair pelos fundos para " : "Sair para ") + mapLabel(dest) : (back ? "Entrar pelos fundos: " : "Entrar: ") + mapLabel(dest);
+    const label = ship ? ship.label : flight ? (flight === "up" ? "Subir para " : "Descer para ") + mapLabel(dest) : ladder ? (ladder === "up" ? "Subir a escada" : "Descer a escada") : stairs ? (/_2F$/.test(dest) ? "Subir a escada" : "Descer a escada") : indoor || map.type === "MAP_TYPE_UNDERGROUND" ? (back ? "Sair pelos fundos para " : "Sair para ") + mapLabel(dest) : (back ? "Entrar pelos fundos: " : "Entrar: ") + mapLabel(dest, host.female);
     const place = !indoor && !back && !ship && !stairs && !ladder ? placeOf(dest, target?.type) : undefined;
     result.push({ key: "w:" + key, label, emoji: ship?.emoji ?? (stairs || ladder || flight ? "🪜" : place ? placeEmoji(place) : "🚪"), goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(target ? {} : { soon: true }) });
   }
@@ -1311,10 +1311,12 @@ function labelDuplicates(routes: Route[]): Route[] {
 
 /** Caminho mais curto até algum dos objetivos do destino. */
 export function routeTo(host: { world: World; state: CampaignState }, destination: Destination, found = search(host)): Route | null {
+  const map = currentMap(host);
   let best: { goal: Goal; dist: number } | null = null;
   for (const goal of destination.goals) {
     const dist = found.dist.get(keyOf(goal));
-    if (dist === undefined) continue;
+    // no tapete giratório o jogador não para: só a seta leva até ele
+    if (dist === undefined || (dist > 0 && !destination.key.startsWith("e:") && spinMatAt(host, map, goal.x, goal.y))) continue;
     if (!best || (goal.reach ?? 0) > (best.goal.reach ?? 0) || ((goal.reach ?? 0) === (best.goal.reach ?? 0) && dist < best.dist)) best = { goal, dist };
   }
   if (!best) return null;
@@ -1365,10 +1367,11 @@ function exploreDestinations(host: { world: World; state: CampaignState }, found
       if (isWarp(map, node.x, node.y, host)) continue;
       const progress = progressOf(node);
       const straight = single || lost(px) || lost(node.x);
-      if (progress < (straight ? 1 : 2) || progress > option.reach || sideOf(node) > (straight ? 0 : 3)) continue;
+      const mat = spinMatAt(host, map, node.x, node.y);
+      if (progress < (straight || mat ? 1 : 2) || progress > option.reach || sideOf(node) > (straight ? 0 : 3)) continue;
       const dist = found.dist.get(key)!;
       if (straight && !single && dist !== progress) continue;
-      if (dist > option.reach * 3) continue;
+      if (dist > option.reach * 3 || (mat && dist > 1)) continue;
       if (!best || progress > best.progress || (progress === best.progress && dist < best.dist)) best = { node, progress, dist };
     }
     const through = forwardPassage(found, passages, option, progressOf, sideOf, best ? { progress: best.progress, side: sideOf(best.node) } : null, (x, y) => arrowWarp(host.world, map, x, y));
@@ -1823,7 +1826,9 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
     const here = liveCell(map, state.session.tiles, node.x, node.y);
     if (state.region) {
       emeraldTile(host, map, node, facing);
-      if (frameScript(host, map)) return { steps, arrival: { kind: "none" }, label: route.destination.label };
+      const spun = spinMatAt(host, map, node.x, node.y);
+      if (spun) state.player = { x: before.x, y: before.y, facing: opposite(facing), elevation: before.z };
+      if (frameScript(host, map) || spun) return { steps, arrival: { kind: "none" }, label: route.destination.label };
     }
     if (here !== undefined && isForcedMovementTile(host.world, here) && index < route.path.length - 1) continue;
     // IcefallCaveIcePerStepCallback: o gelo fino racha; pisar no gelo rachado abre o buraco (VAR_TEMP_1 e o ON_FRAME do mapa)

@@ -2,7 +2,7 @@ import { ButtonStyle, type ButtonBuilder } from "discord.js";
 import type { PokemonInstance } from "../../../domain/pokemon/types.js";
 import type { OwnedPokemon } from "../../../db/repositories/PokemonRepository.js";
 import { composeEmeraldPokenavScreen, POKENAV_SEARCH_OPTIONS, POKENAV_TEXT, RIBBONS, ribbonGrid, type EmeraldPokenavScreen, type PokenavCondition, type RibbonId } from "../../hoenn-render/pokenav.js";
-import { HOENN_MAP_HEIGHT, HOENN_MAP_WIDTH, hoennPlaceNames, hoennRegion, hoennSection, hoennSectionName } from "../../hoenn-render/region.js";
+import { HOENN_MAP_HEIGHT, HOENN_MAP_WIDTH, hoennPlaceNames, hoennSectionName, hoennTowns } from "../../hoenn-render/region.js";
 import { encodePng } from "../../battle-render/image.js";
 import { pageButtons, pagedSelect, row, selectMenu, type PickOption, type Row } from "../../ui/picker.js";
 import { hoennMapScreen } from "../../region-map-render/campaignMap.js";
@@ -93,10 +93,7 @@ async function mapPage(session: Session, view: ViewAt<"map">): Promise<Page> {
   const cursor = player && { x: view.x ?? player.x, y: view.y ?? player.y };
   const zoom = Boolean(state.pokenavZoom);
   const arrow = (label: string, x: number, y: number) => press(session, label, ["move", x, y], ButtonStyle.Secondary, !cursor || cursor.x + x < 0 || cursor.x + x >= HOENN_MAP_WIDTH || cursor.y + y < 0 || cursor.y + y >= HOENN_MAP_HEIGHT);
-  const towns = hoennRegion().groups.towns.flatMap((id) => {
-    const town = hoennSection(id);
-    return town ? [{ label: town.name, value: town.x + "," + town.y }] : [];
-  });
+  const towns = hoennTowns().map((town) => ({ label: town.name, value: town.x + "," + town.y }));
   const names = cursor ? hoennPlaceNames(cursor.x, cursor.y, state.flags) : [];
   return {
     screen: { mode: "map", zoom, gender: host.female ? "female" : "male", flags: state.flags, ...(cursor ? { cursor, player } : { away: mapsecOf(host.world, state.map) }) },

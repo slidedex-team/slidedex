@@ -716,6 +716,14 @@ export function caveLadder(world: World, from: WorldMap, dest: string): "up" | "
   return there > here ? "up" : "down";
 }
 
-export function mapLabel(id: string): string {
-  return MAP_LABELS[id] ?? HOENN_LABELS[id] ?? id.replace(/^MAP_/, "").toLowerCase().replace(/(^|_)(\w)/g, (_, space: string, letter: string) => (space ? " " : "") + letter.toUpperCase());
+/** A casa do jogador em Littleroot Town: a do Brendan para ele e a da May para ela. A do vizinho segue com o nome dele. */
+const OWN_HOUSE: Record<"male" | "female", Record<string, string>> = {
+  male: { MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F: MAP_LABELS.MAP_PALLET_TOWN_PLAYERS_HOUSE_1F!, MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F: MAP_LABELS.MAP_PALLET_TOWN_PLAYERS_HOUSE_2F! },
+  female: { MAP_LITTLEROOT_TOWN_MAYS_HOUSE_1F: MAP_LABELS.MAP_PALLET_TOWN_PLAYERS_HOUSE_1F!, MAP_LITTLEROOT_TOWN_MAYS_HOUSE_2F: MAP_LABELS.MAP_PALLET_TOWN_PLAYERS_HOUSE_2F! },
+};
+
+/** O nome do lugar na tela. female: quem está jogando, para a casa dele virar "Sua casa"; sem isso, o nome vale para qualquer um. */
+export function mapLabel(id: string, female?: boolean): string {
+  const own = female === undefined ? undefined : OWN_HOUSE[female ? "female" : "male"][id];
+  return own ?? MAP_LABELS[id] ?? HOENN_LABELS[id] ?? id.replace(/^MAP_/, "").toLowerCase().replace(/(^|_)(\w)/g, (_, space: string, letter: string) => (space ? " " : "") + letter.toUpperCase());
 }

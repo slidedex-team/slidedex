@@ -1437,7 +1437,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const files = [];
   const shownMap = state.frames[0]?.map ?? state.map;
   const place = placeOf(shownMap, session.host.world.maps[shownMap]?.type);
-  const header = "### " + (place ? resolveEmoji(container, placeEmoji(place)) : "📍") + " " + (pyramidPlace(state, shownMap) ?? mapLabel(shownMap));
+  const header = "### " + (place ? resolveEmoji(container, placeEmoji(place)) : "📍") + " " + (pyramidPlace(state, shownMap) ?? mapLabel(shownMap, session.host.female));
   if (state.journey?.until !== undefined && !state.frames.length && !state.script) return journeyScreen(session, header, options.notice);
   if (state.travel?.hold && !state.frames.length) return holdScreen(session, header);
   if (state.travel && Date.now() < state.travel.until) {
@@ -1959,7 +1959,7 @@ export async function journeyStatus(session: Session, notice?: string): Promise<
   if (preview) {
     if (preview.trainers.length) ahead.push("⚔️ " + preview.trainers.length + (preview.trainers.length === 1 ? " treinador vê" : " treinadores veem") + " o caminho (" + [...new Set(preview.trainers.map((trainer) => mapLabel(trainer.map)))].join(", ") + ")");
     if (preview.scenes.length) ahead.push("🎬 " + (preview.scenes.length === 1 ? "uma cena" : preview.scenes.length + " cenas") + " da história (" + [...new Set(preview.scenes.map((scene) => mapLabel(scene.map)))].join(", ") + ")");
-    if (preview.wildSteps) ahead.push("🌿 " + preview.wildSteps.toLocaleString("pt-BR") + " passos com Pokémon selvagem (" + preview.wildMaps.map(mapLabel).join(", ") + ")");
+    if (preview.wildSteps) ahead.push("🌿 " + preview.wildSteps.toLocaleString("pt-BR") + " passos com Pokémon selvagem (" + preview.wildMaps.map((id) => mapLabel(id)).join(", ") + ")");
     if (preview.caves.length) ahead.push("⛰️ " + preview.caves.join(", "));
     if (preview.centers.length) ahead.push("🏥 " + preview.centers.join(", "));
   }
@@ -2971,6 +2971,8 @@ const PC_FIELD_MENUS = {
     ["ATÉ MAIS!", "Até mais!"],
   ],
   player: ["ITENS GUARDADOS", "CAIXA DE CORREIO", "DESLIGAR"],
+  // sBedroomPC_OptionOrder (player_pc.c do Emerald)
+  hoennBedroom: ["ITENS GUARDADOS", "CAIXA DE CORREIO", "DECORAÇÃO", "DESLIGAR"],
   // sem o CANCELAR do jogo: volta-se no botão Menu do PC
   items: [
     ["RETIRAR ITEM", "Retirar itens do PC."],
@@ -3067,11 +3069,12 @@ async function pcScreenImage(session: Session, view: PcView) {
     return field(options, "Acessar qual PC?");
   }
   if (screen === "bill") return field(PC_FIELD_MENUS.bill.map(([label]) => label), PC_FIELD_MENUS.bill[0][1], 0, 17);
-  if (screen === "player") return field(PC_FIELD_MENUS.player, "O que você gostaria de fazer?");
+  const playerMenu = PC_FIELD_MENUS[state.region && state.script?.pause?.kind === "pc" && state.script.pause.where === "bedroom" ? "hoennBedroom" : "player"];
+  if (screen === "player") return field(playerMenu, "O que você gostaria de fazer?");
   // a lista de quem escreveu (Task_DrawMailboxPcMenu) ou o SIM/NÃO do MANDAR P/ MOCHILA (gText_MessageWillBeLost)
   if (screen === "mail" && box.length && view.mailStep === "bag") return draw(() => renderPcFieldScreen({ ...gameArt(session), base, message: MAIL_TEXT.messageWillBeLost, menu: { left: 21, top: 9, width: 6, options: ["SIM", "NÃO"], cursor: 0 } }));
   if (screen === "mail" && box.length) return draw(() => renderMailboxScreen({ ...gameArt(session), base, authors: box.map((mail) => mail.author), cursor: mailAt }));
-  if (screen === "mail") return field(PC_FIELD_MENUS.player, MAIL_TEXT.noMailHere, 1);
+  if (screen === "mail") return field(playerMenu, MAIL_TEXT.noMailHere, 1);
   const withdrawEmpty = screen === "withdraw";
   return field(PC_FIELD_MENUS[state.region ? "hoennItems" : "items"].map(([label]) => label), withdrawEmpty ? "Não há nenhum item." : PC_FIELD_MENUS.items[0][1], 0, 14);
 }
