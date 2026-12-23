@@ -54,6 +54,7 @@ import { martPrice } from "./emerald/tvEvents.js";
 import { noteBagItem } from "./emerald/decorEffects.js";
 import type { TrainerRecords } from "./emerald/tvMix.js";
 import { televisedOutbreak } from "./emerald/tv.js";
+import { friendsOf, isWaldaUnlocked } from "./emerald/walda.js";
 import { chosenDecoration, decorText, type DecorPause } from "./emerald/decorating.js";
 import { DECOR_ACTIONS, decorCategories, decorDescription, decorItems, renderDecorating, renderDecorShop } from "./emerald/decorScreen.js";
 import { decorationOf } from "./emerald/secretBaseData.js";
@@ -2582,7 +2583,7 @@ async function pcImage(session: Session, view: PcView) {
   const pc = await pcState(session, view);
   const mons = pc.slots.map((owned) => (owned ? pcMon(container, owned) : null));
   const png = await renderPcScreen({
-    box: { name: pcBoxName(session.state, pc.box), wallpaper: view.wallpaper ?? pcBoxWallpaper(session.state, pc.box), mons },
+    box: { name: pcBoxName(session.state, pc.box), wallpaper: view.wallpaper ?? pcBoxWallpaper(session.state, pc.box), friends: friendsOf(session.state), mons },
     party: pc.party.map((owned) => pcMon(container, owned)),
     showParty: pc.showParty,
     cursor: pc.cursor,
@@ -2616,6 +2617,9 @@ export function pcBoxWallpaper(state: CampaignState, box: number): number {
   return state.pcBoxes?.[box]?.wallpaper ?? pcDefaultWallpaper(box);
 }
 
+/** AddWallpaperSetsMenu: "Amigos" (WALLPAPER_FRIENDS) só aparece enquanto a Walda ri da frase. */
+const pcWallpapers = (state: CampaignState): readonly string[] => (isWaldaUnlocked(state) ? [...PC_WALLPAPERS, "Amigos"] : PC_WALLPAPERS);
+
 /** Troca o nome (vazio volta para CAIXA n) ou o papel de parede de uma caixa. */
 export function setPcBox(state: CampaignState, box: number, change: { name?: string; wallpaper?: number }): void {
   if (!Number.isInteger(box) || box < 0 || box > 999) return;
@@ -2626,7 +2630,7 @@ export function setPcBox(state: CampaignState, box: number, change: { name?: str
     if (name && name.toUpperCase() !== PC_TEXT.box(box + 1)) next.name = name;
     else delete next.name;
   }
-  if (change.wallpaper !== undefined && Number.isInteger(change.wallpaper) && change.wallpaper >= 0 && change.wallpaper < PC_WALLPAPERS.length) {
+  if (change.wallpaper !== undefined && Number.isInteger(change.wallpaper) && change.wallpaper >= 0 && change.wallpaper < pcWallpapers(state).length) {
     if (change.wallpaper === pcDefaultWallpaper(box)) delete next.wallpaper;
     else next.wallpaper = change.wallpaper;
   }
@@ -3032,7 +3036,7 @@ async function storageControls(session: Session, card: ContainerBuilder, view: P
     const current = pcBoxWallpaper(session.state, pc.box);
     card.addTextDisplayComponents(text("🖼️ Papel de parede da " + pcBoxPhrase(session.state, pc.box) + ": escolha um para ver na caixa e aperte **Usar este**."));
     card.addActionRowComponents(
-      row(selectMenu(customId(PREFIX, userId, "pcwpsel", pc.box), "Papel de parede", PC_WALLPAPERS.map((name, index) => ({ label: name + (index === current ? " (atual)" : ""), value: String(index) })), String(view.wallpaper))),
+      row(selectMenu(customId(PREFIX, userId, "pcwpsel", pc.box), "Papel de parede", pcWallpapers(session.state).map((name, index) => ({ label: name + (index === current ? " (atual)" : ""), value: String(index) })), String(view.wallpaper))),
     );
     card.addActionRowComponents(row(button(userId, "Usar este", ["pcwpset", pc.box, view.wallpaper], ButtonStyle.Primary, "🖼️").setDisabled(view.wallpaper === current), button(userId, "Voltar para a caixa", ["pcbox", pc.box], ButtonStyle.Secondary, "🗃️")));
     return;

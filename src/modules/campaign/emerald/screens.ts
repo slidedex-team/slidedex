@@ -5,6 +5,7 @@ import type { ScriptPause } from "../state.js";
 import { berryScreen, sayingScreen } from "./berryScreens.js";
 import { registryScreen } from "./registryScreen.js";
 import { wordsScreen } from "./easyChatScreen.js";
+import { waldaScreen } from "./waldaScreen.js";
 import { pokenavScreen } from "./pokenavScreen.js";
 import { giveItemScreen, offerDecorScreen } from "./giveScreens.js";
 import { contestResultsScreen, contestScreen, paintingScreen } from "./contestScreens.js";
@@ -19,6 +20,7 @@ const SCREENS: { [K in ScriptPause["kind"]]?: EmeraldScreen<K> } = {
   blender: blenderScreen,
   registry: registryScreen,
   words: wordsScreen,
+  walda: waldaScreen,
   pokenav: pokenavScreen,
   "give-item": giveItemScreen,
   "offer-decor": offerDecorScreen,

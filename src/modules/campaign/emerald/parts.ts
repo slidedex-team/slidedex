@@ -22,6 +22,7 @@ import { pokeblockPart } from "./pokeblocks.js";
 import { rotatingTilesPart } from "./rotatingTiles.js";
 import { LILYCOVE_LADY_PART } from "./lilycoveLady.js";
 import { MAUVILLE_MAN_PART } from "./mauvilleMan.js";
+import { WALDA_PART } from "./walda.js";
 
 /** O que um comando ou special recebe: quem joga, o save, o script rodando e como trocar de mapa. */
 export interface EmeraldContext {
@@ -66,5 +67,6 @@ export const emeraldParts = (): readonly EmeraldPart[] => [
   REMATCH_PART,
   POKENAV_PART,
   MAUVILLE_MAN_PART,
+  WALDA_PART,
   storyPart,
 ];

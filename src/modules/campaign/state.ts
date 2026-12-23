@@ -18,6 +18,7 @@ import type { Trend } from './emerald/trend.js';
 import type { TvState } from './emerald/tv.js';
 import type { Lady } from './emerald/lilycoveLady.js';
 import type { OldMan } from './emerald/mauvilleMan.js';
+import type { Walda } from "./emerald/walda.js";
 import type { MatchCallState } from "./emerald/rematches.js";
 import type { PokenavView } from "./emerald/pokenav.js";
 import type { LeafLook, RedLook } from '../look/catalog.js';
@@ -206,6 +207,8 @@ export type ScriptPause =
   | { kind: "easychat" }
   /** Hoenn: as outras telas do Easy Chat (EASY_CHAT_TYPE_*); at é a primeira palavra da frase guardada que esta tela escreve. */
   | { kind: "words"; type: number; at: number }
+  /** A frase para a Walda (NAMING_SCREEN_WALDA). */
+  | { kind: "walda" }
   /** FavorLadyOpenBagMenu e QuizLadyOpenBagMenu: a mochila aberta para dar um item ou escolher o prêmio do quiz (VAR_ITEM_ID). */
   | { kind: "give-item"; to: "favor" | "quiz"; item?: string; pocket?: string }
   /** TraderShowDecorationMenu: a decoração que o jogador dá para o Trader (a posição entre todas as dele). */
@@ -619,6 +622,8 @@ export interface CampaignState {
   oldMan?: OldMan;
   /** Hoenn: unlockedTrendySayings, o que o Hipster já ensinou (gEasyChatWord_*). */
   sayings?: string[];
+  /** Hoenn: gSaveBlock1Ptr->waldaPhrase, a frase da Walda e o papel de parede que ela liberou. */
+  walda?: Walda;
   /** Hoenn: trainerRematches e os contadores do Match Call (emerald/rematches.ts). */
   matchCall?: MatchCallState;
   /** regionMapZoom: o mapa do PokéNav abre com zoom. */
