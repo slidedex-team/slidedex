@@ -832,6 +832,8 @@ export class Transpiler {
           if (d.storage.extern) {
             continue;
           }
+          // u16 copia[ARRAY_COUNT(tabela)]: o tamanho só se sabe com a tabela já lida
+          if (d.type.k === "array" && d.type.len === undefined && d.type.lenExpr) d.type.len = evalConstExpr(d.type.lenExpr, this.ctx) ?? this.expr(d.type.lenExpr).constant;
           const boxed = this.addressTaken.has(d.name) && (isScalar(d.type) || d.type.k === "ptr");
           const init = d.init ? this.initValue(d.type, d.init) : zeroValue(d.type, this);
           const sym = this.declareLocal(d.name, d.type, boxed);

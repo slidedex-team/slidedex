@@ -192,6 +192,7 @@ export class Memory {
     let v = cache.get(key);
     if (!v) {
       v = makeView(this, a.buffer, byte, layout);
+      Object.defineProperty(v, "$at", { value: (i: number) => this.structView(new Ptr(this.view(a.buffer, "u8"), byte + i * layout.size), layout), enumerable: false });
       cache.set(key, v);
     }
     return v;
@@ -437,6 +438,7 @@ export function coreOps(mem: Memory) {
     padd: (p: any, n: number) => {
       if (p instanceof Ptr) return new Ptr(p.a, p.o + n);
       if (p && typeof p === "object" && p.$arr) return p.$arr[p.$i + n];
+      if (p && typeof p === "object" && p.$at) return p.$at(n);
       if (n === 0) return p;
       if (typeof p === "number") return p + n;
       throw new Error("Aritmética de ponteiro inválida");
@@ -455,6 +457,7 @@ export function coreOps(mem: Memory) {
       if (i === 0) return p instanceof Ptr ? p.a[p.o] : p;
       if (p instanceof Ptr) return p.a[p.o + i] ?? OUT_OF_BOUNDS;
       if (p && p.$arr) return p.$arr[p.$i + i] ?? OUT_OF_BOUNDS;
+      if (p && p.$at) return p.$at(i);
       throw new Error("Índice em ponteiro de struct sem array");
     },
     obj: (p: any) => (p instanceof Ptr ? p.a[p.o] : p),

@@ -3,6 +3,7 @@ import type { TrainerTowerState } from './trainerTower.js';
 import type { FrontierBattle, FrontierState } from './emerald/frontier.js';
 import type { SlotMachine } from './slots.js';
 import type { RouletteBoard, RouletteResult } from "../hoenn-scenes/roulette.js";
+import type { SlotsMoment, SlotsResult, SlotsRound, SlotsState } from "../hoenn-scenes/slots.js";
 import type { RoamerState } from './roamer.js';
 import type { MailState } from '../mail/mail.js';
 import type { Pokeblock, PokeblockColor } from '../../domain/battle/types.js';
@@ -272,6 +273,11 @@ export type ScriptPause =
   | { kind: "wild"; species: number; level: number; item?: string; legendary?: boolean; marowak?: boolean; /** setwildbattle: CreateMon sem o sorteio de natureza do encontro aleatório */ scripted?: boolean; /** BATTLE_TYPE_FIRST_BATTLE: o Zigzagoon da Route 101 (não dá para fugir, e perder não faz desmaiar). */ first?: true }
   /** playslotmachine: a slot machine do Game Corner aberta até o jogador sair. */
   | { kind: "slots"; machine: SlotMachine; /** A tabela de combinações (◀▶ COMBOS) aberta. */ help?: boolean }
+  /**
+   * playslotmachine em Mauville. bet: as fichas já postas; round e moment: a rodada com os rolos girando; last: a que
+   * acabou (ou deu Replay, com os rolos girando de novo); help: a tela do SELECT.
+   */
+  | { kind: "mauville-slots"; slots: SlotsState; bet: number; round?: SlotsRound; moment?: SlotsMoment; last?: { round: SlotsRound; result: SlotsResult }; help?: boolean }
   /** PlayRoulette: a mesa de Mauville aberta. hits: as casas que já saíram; last: a bola que acabou de rolar. */
   | { kind: "roulette"; board: RouletteBoard; hits: number[]; last?: { board: RouletteBoard; result: RouletteResult } }
   /** Batalha que o jogador só assiste (StartOldManTutorialBattle e StartWallyTutorialBattle): o GIF e "Continuar" segue o script. */

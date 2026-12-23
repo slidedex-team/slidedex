@@ -8,6 +8,7 @@ import { frontierScreen } from "./frontierScreens.js";
 import { blenderScreen, caseScreen } from "./pokeblockScreens.js";
 import { registryScreen } from "./registryScreen.js";
 import { rouletteScreen } from "./rouletteScreen.js";
+import { slotsScreen } from "./slotsScreen.js";
 import { wordsScreen } from "./easyChatScreen.js";
 import { pokenavScreen } from "./pokenavScreen.js";
 import type { EmeraldAnswer, EmeraldScreen } from "./screen.js";
@@ -25,6 +26,7 @@ const SCREENS: { [K in ScriptPause["kind"]]?: EmeraldScreen<K> } = {
   words: wordsScreen,
   pokenav: pokenavScreen,
   roulette: rouletteScreen,
+  "mauville-slots": slotsScreen,
 };
 
 const screenOf = (pause: ScriptPause | undefined) => (pause ? (SCREENS[pause.kind] as EmeraldScreen<ScriptPause["kind"]> | undefined) : undefined);
@@ -44,7 +46,7 @@ export async function emeraldScreen(session: Session, header: string, notice?: s
     return v2(card, image ? [image.file] : []);
   };
   const { image, still } = view;
-  if (image && still) session.still = { payload: build(still.text, still.png, image.name.replace(/\.gif$/, ".png")), delayMs: still.delayMs };
+  if (image && still) session.still = { payload: build(still.text, still.png, still.name ?? image.name.replace(/\.gif$/, ".png")), delayMs: still.delayMs };
   return build(view.text, image?.png, image?.name ?? "");
 }
 

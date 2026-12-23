@@ -9,8 +9,8 @@ import { drawWindow, emeraldKit, print, windowInk, type TileWindow } from "./kit
 /** sWindowTemplates */
 const MESSAGE: TileWindow = { left: 3, top: 15, width: 24, height: 4 };
 const FRAME_STEP = 3;
-/** Quanto o último quadro fica antes de a imagem parada entrar. */
-const END_HOLD = 60;
+/** A parada no último quadro, que gifEnding desconta. */
+const END_HOLD = 180;
 
 export interface RouletteScene {
   board: RouletteBoard;
