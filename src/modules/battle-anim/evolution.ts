@@ -11,6 +11,8 @@
  *    volta revelando as cores da evolução;
  * 7. o cenário volta e aparece "Parabéns! Seu X evoluiu para Y!".
  * Os sons (choro, música) não existem no GIF: as esperas por eles viram tempos fixos.
+ * No Emerald a cena é a mesma, mas cada Pokémon faz a própria entrada junto do choro (EvoScene_DoMonAnimAndCry) e a
+ * penúltima linha de sBgAnim_PalIndexes é toda preta.
  */
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -18,6 +20,8 @@ import { paths } from "../../shared/paths.js";
 import type { Gender } from "../../domain/personality.js";
 import type { BattleRenderVersionGroup } from "../battle-render/assets.js";
 import { blit, createImage, cropImage, type RgbaImage } from "../battle-render/image.js";
+import { drawAffineSprite, monEntrance, secondPicture, STILL, type MonEntrance, type MonPose } from "../hoenn-render/monAnim.js";
+import { blendImage } from "../hoenn-render/palette.js";
 import { createRenderContext, drawTextbox, loadDefaultBattleAssets, loadDefaultSprites, monSprite, type RenderBattleOptions } from "../battle-render/scene.js";
 
 export interface EvolutionMon {
@@ -252,6 +256,12 @@ export async function evolutionAnimation(step: EvolutionAnimationInput, options:
   const blank = createImage(64, 64);
   const prePic = (await monSprite(ctx, sprites, asSceneMon(step.from), "front")) ?? blank;
   const postPic = (await monSprite(ctx, sprites, asSceneMon(step.to), "front")) ?? blank;
+  const emerald = step.versionGroup === "emerald";
+  const second = emerald ? { pre: await secondPicture(step.from.species, step.from.shiny), post: await secondPicture(step.to.species, step.to.shiny) } : {};
+  /** EvoScene_DoMonAnimAndCry: a entrada que está rodando. */
+  const entrance: { mon: "pre" | "post"; anim: MonEntrance; frame: number } = { mon: "pre", anim: { frames: 0, pose: () => STILL }, frame: -1 };
+  const startEntrance = (mon: "pre" | "post", species: number) => Object.assign(entrance, { mon, anim: monEntrance(species), frame: -1 });
+  const poseOf = (mon: "pre" | "post"): MonPose => (entrance.mon === mon && entrance.frame >= 0 && entrance.frame < entrance.anim.frames ? entrance.anim.pose(entrance.frame) : STILL);
 
   // BG3 em gBattle_BG3_X = 256: metade direita do cenário "plain" (BATTLE_TERRAIN_PLAIN), sem as plataformas
   const field = ctx.set.intro?.plain?.field;
@@ -543,7 +553,7 @@ export async function evolutionAnimation(step: EvolutionAnimationInput, options:
   // ---- fundo animado (StartBgAnimation, Task_UpdateBgPalette, Task_AnimateBg) ----
   let background: "terrain" | "moving" = "terrain";
   const scroll = { innerX: 0, innerY: 0, outerX: 0, outerY: 0 };
-  const bgPalettes: Rgb[][] = BG_PAL_INDEXES.map((row) => row.map((i) => scene.transition[i] ?? BLACK));
+  const bgPalettes: Rgb[][] = BG_PAL_INDEXES.map((row, at) => row.map((i) => (emerald && at === BG_PAL_INDEXES.length - 2 ? BLACK : (scene.transition[i] ?? BLACK))));
   const bgPaletteTask: Task = { data: Array<number>(16).fill(0), func: () => undefined, active: false };
   const startBgAnimation = () => {
     loadMovingBgPalette(Array.from({ length: 16 }, () => BLACK));
@@ -611,7 +621,7 @@ export async function evolutionAnimation(step: EvolutionAnimationInput, options:
         break;
       case 2:
         if (--wait <= 0) {
-          wait = CRY_FRAMES;
+          wait = emerald ? startEntrance("pre", step.from.species).anim.frames : CRY_FRAMES;
           state++;
         }
         break;
@@ -675,7 +685,7 @@ export async function evolutionAnimation(step: EvolutionAnimationInput, options:
         break;
       case 13:
         if (!fade.active) {
-          wait = CRY_FRAMES;
+          wait = emerald ? startEntrance("post", step.to.species).anim.frames : CRY_FRAMES;
           state++;
         }
         break;
@@ -742,7 +752,11 @@ export async function evolutionAnimation(step: EvolutionAnimationInput, options:
       const mon = mons[which];
       if (!mon.visible) continue;
       const image = cachedFade(which, which === "pre" ? prePic : postPic, faded[which]);
-      if (mon.matrix) drawAffine(screen, image, MON_X, MON_Y, mon.matrix);
+      const pose = poseOf(which);
+      if (pose !== STILL) {
+        const picture = pose.picture ? (second[which] ?? image) : image;
+        if (!pose.hidden) drawAffineSprite(screen, pose.blend ? blendImage(picture, pose.blend.level, pose.blend.color) : picture, MON_X + pose.x, MON_Y + pose.y, pose.matrix ?? [256, 0, 0, 256]);
+      } else if (mon.matrix) drawAffine(screen, image, MON_X, MON_Y, mon.matrix);
       else blit(screen, image, MON_X - image.width / 2, MON_Y - image.height / 2);
     }
     const sparkleFaded = cachedFade("sparkle", sparkleImage, faded.sparkle);
@@ -760,6 +774,7 @@ export async function evolutionAnimation(step: EvolutionAnimationInput, options:
   let n = 0;
   while (!finished && n < MAX_FRAMES) {
     main();
+    entrance.frame++;
     for (const task of [...tasks]) if (task.active) task.func(task);
     for (let i = tasks.length - 1; i >= 0; i--) if (!tasks[i]!.active && tasks[i] !== bgPaletteTask) tasks.splice(i, 1);
     for (const sprite of sparkles) if (!sprite.dead) sprite.callback(sprite);
