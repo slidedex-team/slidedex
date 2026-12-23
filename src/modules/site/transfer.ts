@@ -36,9 +36,11 @@ export const pcFull = (layout: { slots: readonly unknown[]; overflow: readonly u
  * Por que ele não pode ir. Como no Trade Center (CanTradeSelectedMon): quem está fora da Pokédex da região, ou é um Ovo,
  * só entra num save com a National Dex, e a equipe não fica sem ninguém que lute; a carta não vai (gText_MailCantBeStored).
  */
-export function transferBlock(container: Pick<Container, "gameData">, owned: OwnedPokemon, party: readonly OwnedPokemon[], to: TransferTarget): string | undefined {
+export function transferBlock(container: Pick<Container, "gameData">, owned: OwnedPokemon, party: readonly OwnedPokemon[], from: CampaignState, to: TransferTarget): string | undefined {
   const { data } = owned;
   const place = REGIONS[to.region].label;
+  const { frontier } = from;
+  if ((frontier?.team || frontier?.resting) && frontier.selected.includes(owned.id)) return "Ele está num desafio do Battle Frontier. Termine o desafio antes.";
   if (isMail(data.heldItem)) return "Ele segura uma carta. Retire a carta antes.";
   if (owned.partySlot !== null && !party.some((member) => member.id !== owned.id && !member.data.isEgg && member.data.hp !== 0)) return "Sem ele, não sobra nenhum Pokémon que aguente batalhar na equipe.";
   if (!to.state.flags.includes("FLAG_SYS_NATIONAL_DEX")) {
@@ -80,7 +82,7 @@ export async function transferPokemon(container: Container, userId: string, owne
     const matches = [...source.party, ...source.layout.slots.filter((owned) => owned !== null), ...source.layout.overflow].filter((owned) => pcRef(owned.ownerId, owned.id) === request.ref);
     const owned = matches[0];
     if (!owned || matches.length > 1) return { recusa: "Esse Pokémon não está mais no seu PC de " + REGIONS[from].label + "." };
-    const block = transferBlock(container, owned, source.party, { region: to, state: target.state, full: pcFull(target.layout) });
+    const block = transferBlock(container, owned, source.party, source.state, { region: to, state: target.state, full: pcFull(target.layout) });
     if (block) return { recusa: block };
 
     // o treinador original viaja com ele, e a caixa enche o HP e tira o status (MonToBoxMon)

@@ -20,6 +20,7 @@ import { seededRng } from "../../domain/pokemon/rng.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import { parsePc } from "../../site/pc.js";
 import { resumeJourneys, siteJourney } from "../campaign/journeyService.js";
+import { frontierState } from "../campaign/emerald/frontier.js";
 import { newGame, newHoennGame, type CampaignState } from "../campaign/state.js";
 import { EmojiRegistry } from "../emojis/EmojiRegistry.js";
 import { GameData } from "../gamedata/GameData.js";
@@ -165,6 +166,20 @@ test("transferência: a carta, o último que luta na equipe, quem está na Day-C
   const count = (await all()).flat().length;
   assert.match((await send("kanto", full.pc, full.pc.equipe[0]!)).recusa!, /está cheio/);
   assert.equal((await all()).flat().length, count);
+});
+
+test("transferência: quem está num desafio do Battle Frontier fica até o fim dele", async () => {
+  const { container, add, look, send, change } = await setup({ kanto: [NATIONAL], hoenn: [NATIONAL] });
+  const inside = await add("hoenn", TREECKO);
+  await add("hoenn", POOCHYENA);
+  const state = (await inRegion("hoenn", () => container.campaigns.get(OWNER)))!.state;
+  const frontier = { ...frontierState(state), selected: [inside.id] };
+  await change("hoenn", { frontier: { ...frontier, team: [inside.data] } });
+  const { hoenn } = await look();
+  assert.deepEqual(hoenn.equipe.map((entry) => Boolean(entry.preso)), [true, false]);
+  assert.match((await send("hoenn", hoenn, hoenn.equipe[0]!)).recusa!, /Battle Frontier/);
+  await change("hoenn", { frontier });
+  assert.match((await send("hoenn", hoenn, hoenn.equipe[0]!)).aviso!, /foi para Kanto/);
 });
 
 test("transferência: não sai no meio de uma batalha, viagem, cena ou troca em nenhum dos dois saves, nem para quem não joga em Hoenn", async () => {
