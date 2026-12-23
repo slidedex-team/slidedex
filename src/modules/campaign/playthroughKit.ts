@@ -164,7 +164,7 @@ export async function resolve(p: Player, answers: Answers = {}): Promise<void> {
         await settle(p);
         break;
       case "choice": {
-        const index = answers.choice ? pause.options.findIndex((option) => answers.choice!.test(option)) : 0;
+        const index = answers.choice ? pause.options.findIndex((option) => answers.choice!.test(option)) : Math.max(0, pause.options.indexOf("PokéNav"));
         assert.ok(index >= 0, "opção " + answers.choice + " não está em " + pause.options.join(", "));
         await answerScript(p, index, mapEntry);
         await settle(p);
@@ -459,7 +459,7 @@ export async function route(p: Player, maps: string[]): Promise<void> {
 }
 
 /** Fala com uma pessoa (ou objeto) do mapa atual pelo id do objeto. */
-export const talk = (p: Player, object: string) => goKey(p, (key) => key === "o:" + object, object);
+export const talk = (p: Player, object: string, answers: Answers = {}) => goKey(p, (key) => key === "o:" + object, object, answers);
 
 /** Chega onde a coisa (chave do menu) está ao alcance no mapa, passando por portas de outros mapas se for preciso. */
 export async function reach(p: Player, map: string, key: string): Promise<void> {
@@ -473,13 +473,13 @@ export async function reach(p: Player, map: string, key: string): Promise<void> 
 }
 
 /** Fala com quem tem esse script no mapa atual (se não está ao alcance, vai pelas portas até onde está). */
-export async function talkTo(p: Player, script: string): Promise<void> {
+export async function talkTo(p: Player, script: string, answers: Answers = {}): Promise<void> {
   const object = currentMap(p).objects.find((entry) => entry.script === script);
   assert.ok(object, script + " não está em " + p.state.map);
   const near = () => reachable(p).some((entry) => entry.destination.key === "o:" + object.id);
   if (!near()) await clearObstacles(p);
   if (!near()) await reach(p, p.state.map, "o:" + object.id);
-  await talk(p, object.id);
+  await talk(p, object.id, answers);
 }
 
 export const has = (p: Player, flag: string) => p.state.flags.includes(flag);
