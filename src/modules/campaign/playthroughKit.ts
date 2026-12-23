@@ -260,6 +260,7 @@ export async function clearObstacles(p: Player): Promise<boolean> {
     const obstacle = reachable(p)
       .filter(usable)
       .find((route) => {
+        if (/^t:[A-Z]/.test(route.destination.key)) return true;
         const id = /^o:(.+)$/.exec(route.destination.key)?.[1];
         const object = id && currentMap(p).objects.find((entry) => entry.id === id);
         return object && ((isCutTree(object.gfx) && p.abilities.moves.cut) || (isSmashRock(object.gfx) && p.abilities.moves["rock-smash"]));
@@ -434,7 +435,7 @@ export async function travel(p: Player, target: string, tries = 150): Promise<vo
       if (await clearObstacles(p)) options = exits();
     }
     wander++;
-    assert.ok(wander <= 30, "sem plano para " + target + " depois de " + wander + " saídas a esmo; caminho:\n" + p.trail.slice(-12).join("\n"));
+    assert.ok(wander <= Number(process.env.SLIDEDEX_WANDER ?? 30), "sem plano para " + target + " depois de " + wander + " saídas a esmo; caminho:\n" + p.trail.slice(-12).join("\n"));
     assert.ok(options.length, "preso em " + here + " (" + p.state.player.x + "," + p.state.player.y + ") indo para " + target + ": " + reachable(p).map((entry) => entry.destination.key).join(" "));
     await step(p, options[0]!.route, "saída para " + target);
   }
