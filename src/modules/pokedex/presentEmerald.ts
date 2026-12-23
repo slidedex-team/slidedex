@@ -142,7 +142,7 @@ export async function emeraldDexCard(container: Container, userId: string, owner
       row(
         button(userId, "◀ Anteriores", encodeEmeraldView(at(cursor - LIST_STEP)), ButtonStyle.Secondary, cursor === 0),
         button(userId, "Próximos ▶", encodeEmeraldView(at(cursor + LIST_STEP)), ButtonStyle.Secondary, cursor >= rows.length - 1),
-        button(userId, "Buscar", encodeEmeraldView(search("search")), ButtonStyle.Secondary, false, "🔎"),
+        button(userId, "Buscar", encodeEmeraldView(search("search")), ButtonStyle.Secondary, false, "🔍"),
         filter.results ? button(userId, "Lista completa", encodeEmeraldView({ screen: "list", filter: { ...emeraldFilter(flags), mode: filter.mode }, cursor: 0 }), ButtonStyle.Secondary, false, "📋") : button(userId, "Trocar a lista", encodeEmeraldView(search("shift")), ButtonStyle.Secondary, false, "🔀"),
       ),
     );
@@ -159,7 +159,7 @@ export async function emeraldDexCard(container: Container, userId: string, owner
       row(select(userId, "option:" + state, FIELD_LABELS[field], OPTIONS[field].map(({ title }, index) => ({ label: title, value: String(index), default: index === filter[field] })))),
       row(
         tab === "search"
-          ? button(userId, "Fazer a busca", encodeEmeraldView({ screen: "list", filter: { ...filter, results: true }, cursor: 0 }), ButtonStyle.Success, false, "🔎")
+          ? button(userId, "Fazer a busca", encodeEmeraldView({ screen: "list", filter: { ...filter, results: true }, cursor: 0 }), ButtonStyle.Success, false, "🔍")
           : button(userId, "Trocar a lista", encodeEmeraldView({ screen: "list", filter: { ...filter, results: false }, cursor: 0 }), ButtonStyle.Success, false, "🔀"),
         button(userId, "Voltar à lista", encodeEmeraldView({ screen: "list", filter: current.back, cursor: current.backCursor }), ButtonStyle.Secondary, false, "📋"),
       ),
@@ -191,7 +191,7 @@ export async function emeraldDexCard(container: Container, userId: string, owner
     } else if (view.screen === "cry") actions.push(row(button(userId, "Ouvir o grito", ["cry", dex], ButtonStyle.Success, false, "🔊")));
     const shown = view.screen;
     const tab = (name: keyof typeof PAGES, label: string, emoji: string, off = false) => button(userId, label, page(name), shown === name ? ButtonStyle.Primary : ButtonStyle.Secondary, shown === name || off, emoji);
-    actions.push(row(tab("entry", "Ficha", "📄"), tab("area", "Área", "🗺️"), tab("cry", "Grito", "🔊"), tab("size", "Tamanho", "📏", !caught)));
+    actions.push(row(tab("entry", "Ficha", "📄"), tab("area", "Área", "🗺️"), tab("cry", "Grito", "🔊"), tab("size", "Tamanho", "📊", !caught)));
   }
 
   const image = attachment(await renderEmeraldDexScreen(screen), "pokedex.png");

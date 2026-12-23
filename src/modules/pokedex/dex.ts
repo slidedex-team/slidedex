@@ -54,8 +54,8 @@ export async function hasPokedex(container: Container, userId: string): Promise<
   return Boolean((await container.campaigns?.get(userId))?.state.flags.includes("FLAG_SYS_POKEDEX_GET"));
 }
 
-/** O aviso de quem ainda não tem a Pokédex: em Hoenn o Prof. Birch entrega depois da batalha com o rival na Rota 103. */
-export const noPokedex = (userId: string): string => (gameOf(userId) === "emerald" ? "Você ainda não tem uma Pokédex. Vença seu rival na Rota 103 e volte ao laboratório do Prof. Birch, que te entrega uma." : NO_POKEDEX);
+/** O aviso de quem ainda não tem a Pokédex: em Hoenn o Prof. Birch entrega depois da batalha com o rival na Route 103. */
+export const noPokedex = (userId: string): string => (gameOf(userId) === "emerald" ? "Você ainda não tem uma Pokédex. Vença seu rival na Route 103 e volte ao laboratório do Prof. Birch, que te entrega uma." : NO_POKEDEX);
 
 export const NO_POKEDEX = "Você ainda não tem uma Pokédex. Leve o Oak's Parcel do Poké Mart de Viridian City ao Prof. Oak e ele te entrega uma.";
 
