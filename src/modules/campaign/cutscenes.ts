@@ -1,3 +1,6 @@
+import { readFile } from "node:fs/promises";
+import { belialData } from "../../domain/belial.js";
+import { paths } from "../../shared/paths.js";
 import type { Container } from "../../core/container.js";
 import { WildBattle } from "../../domain/battle/index.js";
 import type { BattleEvent, BattleView } from "../../domain/battle/types.js";
@@ -12,7 +15,7 @@ import { gifEnding, playbackStartDelay, turnAnimationSteps } from "../battle/tur
 import type { TextContext } from "../battle/battleText.js";
 
 /** Cenas de batalha dos scripts que o jogador só assiste (o jogo controla tudo). */
-export type CutsceneId = "old-man-catch" | "wally-catch";
+export type CutsceneId = "old-man-catch" | "wally-catch" | "belial";
 
 export interface CutsceneFrame {
   gif: Buffer;
@@ -119,7 +122,7 @@ export function wallyCatchSteps(container: Container): AnimationStep[] {
   return [...steps, ...thrown, ...(last?.kind === "still" ? [{ ...last, frames: HOLD }] : [])];
 }
 
-const SCENES: Record<CutsceneId, (container: Container) => AnimationStep[]> = { "old-man-catch": oldManCatchSteps, "wally-catch": wallyCatchSteps };
+const SCENES: Record<Exclude<CutsceneId, "belial">, (container: Container) => AnimationStep[]> = { "old-man-catch": oldManCatchSteps, "wally-catch": wallyCatchSteps };
 
 const cache = new Map<CutsceneId, Promise<CutsceneFrame>>();
 
@@ -128,6 +131,11 @@ export function cutsceneFrame(container: Container, id: CutsceneId): Promise<Cut
   let frame = cache.get(id);
   if (!frame) {
     frame = (async () => {
+      if (id === "belial") {
+        const { scene } = belialData();
+        const [gif, png] = await Promise.all([readFile(paths.resolve(scene.gif)), readFile(paths.resolve(scene.png))]);
+        return { gif, png, swapAfterMs: scene.ms + playbackStartDelay(gif.length) };
+      }
       const gif = await renderSequenceOffThread(SCENES[id](container), { scale: 3, loop: 1 });
       const ending = await gifEnding(gif);
       return { gif, png: ending.png, swapAfterMs: ending.durationMs + playbackStartDelay(gif.length) };

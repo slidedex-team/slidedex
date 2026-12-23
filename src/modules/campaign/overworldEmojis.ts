@@ -26,7 +26,7 @@ export function npcEmoji(gfx: string, fallback: string): string {
  * do treinador no registro da batalha. As que não estão aqui usam o próprio nome ("leader-brock" -> BROCK).
  */
 const TRAINER_PIC_GFX: Record<string, string> = {
-  "aroma-lady": "WOMAN_2", "bird-keeper": "ROCKER", burglar: "POKE_MANIAC", "cool-couple": "COOLTRAINER_M", "cool-trainer-f": "COOLTRAINER_F",
+  "collector-belial": "TRAINER_TOWER_DUDE", "aroma-lady": "WOMAN_2", "bird-keeper": "ROCKER", burglar: "POKE_MANIAC", "cool-couple": "COOLTRAINER_M", "cool-trainer-f": "COOLTRAINER_F",
   "cool-trainer-m": "COOLTRAINER_M", "crush-kin": "BLACK_BELT", "cue-ball": "BIKER", engineer: "BALDING_MAN", fisherman: "FISHER", gamer: "OLD_MAN_1",
   juggler: "ROCKER", lady: "WOMAN_2", painter: "LASS", "pokemon-breeder": "WOMAN_2", "pokemon-ranger-f": "PICNICKER", "pokemon-ranger-m": "CAMPER",
   "psychic-f": "WOMAN_1", "psychic-m": "BOY", "rocket-grunt-f": "ROCKET_F", "rocket-grunt-m": "ROCKET_M", "ruin-maniac": "HIKER",

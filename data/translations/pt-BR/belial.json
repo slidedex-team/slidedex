@@ -1,0 +1,22 @@
+{
+  "SlideDex_Text_BelialIntro": {
+    "en": "Da mihi anima tua...\\nI...\\lwant...\\lyour... soul...",
+    "pt": "Da mihi anima tua…\\nEu…\\lquero…\\la sua… alma…"
+  },
+  "SlideDex_Text_BelialDefeat": {
+    "en": "How is... posible....\\pGet out.... NOW!",
+    "pt": "Como isso é… possível…\\pSaia daqui… AGORA!"
+  },
+  "SlideDex_Text_BelialPostBattle": {
+    "en": "Animam tuam mea est...\\nI...\\lwill...see...you\\lin hell...",
+    "pt": "Animam tuam mea est…\\nEu…\\lvou… te… ver…\\lno inferno…"
+  },
+  "SlideDex_Text_BelialNotEnoughMons": {
+    "en": "",
+    "pt": "… … …\\nEle olha através de você.\\pVocê precisa de pelo menos 2 Pokémon\\nem condição de lutar."
+  },
+  "SlideDex_Text_BelialSign": {
+    "en": "Quomodo cecidisti de caelo, Lucifer \\nfili Aurorae! Proin scelerisque porttitor\\lbeen dominatorem terrae gentes!\\lNam tu dixisti in corde tuo, Ascendam \\lsuper astra Dei Levabo ad caelum sedis \\lmea et sedebit in monte conventus, in \\lNortem absit. Ascendam super excelsa \\lnubis, et similis altissimo.",
+    "pt": "Quomodo cecidisti de caelo, Lucifer\\nfili Aurorae! Proin scelerisque porttitor\\lbeen dominatorem terrae gentes!\\lNam tu dixisti in corde tuo, Ascendam\\lsuper astra Dei Levabo ad caelum sedis\\lmea et sedebit in monte conventus, in\\lNortem absit. Ascendam super excelsa\\lnubis, et similis altissimo.\\pEm português:\\pComo caíste do céu, Lúcifer,\\nfilho da aurora, tu que dominavas\\las nações da terra!\\pPois disseste no teu coração:\\nsubirei acima das estrelas de Deus,\\lerguerei o meu trono até o céu\\le me sentarei no monte da assembleia,\\lno extremo norte.\\pSubirei acima das nuvens mais altas\\ne serei igual ao Altíssimo."
+  }
+}

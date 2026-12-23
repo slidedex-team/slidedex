@@ -31,7 +31,7 @@ export type Activity =
   | { kind: "achievement"; userId: string; title: string; emoji: string };
 
 /** Vitórias que valem aviso no canal (os líderes já aparecem pela insígnia). */
-export const NOTABLE_TRAINER = /^TRAINER_(RIVAL_|CHAMPION_|ELITE_FOUR_|BOSS_|TEAM_ROCKET_ADMIN)|^EREADER$/;
+export const NOTABLE_TRAINER = /^TRAINER_(RIVAL_|CHAMPION_|ELITE_FOUR_|BOSS_|TEAM_ROCKET_ADMIN|COLLECTOR_BELIAL)|^EREADER$/;
 
 /** Shiny ou lendário: o encontro vale aviso. */
 export function isRareWild(pokemon: Pick<PokemonInstance, "species" | "shiny">): boolean {

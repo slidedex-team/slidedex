@@ -1,3 +1,4 @@
+import { MAROGHOST_DEX } from "../../domain/belial.js";
 import { readFile } from "node:fs/promises";
 import {
   DEFAULT_REGION,
@@ -56,6 +57,16 @@ export class SpriteRepository {
     }
   }
 
+  /** O Maroghost do Belial (domain/belial.ts): só a batalha pede, pelo número; nenhuma busca acha. */
+  private static readonly maroghost: SpritePokemonEntry = {
+    dex: MAROGHOST_DEX,
+    species: "maroghost",
+    displayName: "Maroghost",
+    slug: "maroghost",
+    genderRate: 8,
+    forms: [{ key: "default", pokemonId: MAROGHOST_DEX, name: "maroghost", isDefault: true, introducedIn: "firered-leafgreen", hasIcon: false, sprites: { "firered-leafgreen": ["front", "front-shiny", "back", "back-shiny"] } }],
+  };
+
   static async load(manifestPath = paths.spriteManifest): Promise<SpriteRepository> {
     let raw: string;
     try {
@@ -71,7 +82,7 @@ export class SpriteRepository {
   }
 
   getPokemon(query: string | number): SpritePokemonEntry | undefined {
-    if (typeof query === "number") return this.byDex.get(query);
+    if (typeof query === "number") return this.byDex.get(query) ?? (query === MAROGHOST_DEX ? SpriteRepository.maroghost : undefined);
     const trimmed = query.trim().replace(/^#/, "");
     if (/^\d+$/.test(trimmed)) return this.byDex.get(Number(trimmed));
     return this.bySpecies.get(normalizeName(trimmed));

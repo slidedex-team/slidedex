@@ -24,7 +24,7 @@ export function journeyStepMs(map: WorldMap, state: CampaignState, water = Boole
 /** Portarias das rotas e a Underground Path: são prédios, mas ficam no caminho entre dois lugares. */
 const GATE = /^MAP_ROUTE\d+_[A-Z0-9_]*(ENTRANCE|BUILDING)(_1F)?$|^MAP_UNDERGROUND_PATH_/;
 /** Onde a viagem não entra: a Safari Zone (passos contados), o prédio da Trainer Tower e as ilhas do navio (os arredores da torre são rota). */
-const CLOSED = /SAFARI_ZONE|^MAP_TRAINER_TOWER|NAVEL_ROCK|BIRTH_ISLAND/;
+const CLOSED = /SAFARI_ZONE|^MAP_TRAINER_TOWER|NAVEL_ROCK|BIRTH_ISLAND|SLIDEDEX_BELIAL_CAVE/;
 
 /** Casa com porta na frente e nos fundos (a casa assaltada de Cerulean): atalho entre dois pontos da cidade. */
 function throughHouse(world: World, map: WorldMap): boolean {
@@ -153,7 +153,7 @@ function pointPlace(host: { world: World; state: CampaignState; abilities?: Fiel
   const map = world.maps[id];
   const x = Number(match[2]);
   const y = Number(match[3]);
-  if (!map || x >= map.width || y >= map.height) return undefined;
+  if (!map || x >= map.width || y >= map.height || (map.maze && x >= map.maze.x)) return undefined;
   if (!journeyMap(world, state, host.abilities, id)) return undefined;
   return { key, label: mapLabel(id) + " (ponto marcado)", map: id, x, y, emoji: "📍" };
 }

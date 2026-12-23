@@ -98,6 +98,17 @@ Como na versão de Switch:
 - No terraço, o dono entrega o prêmio do desafio (Up-Grade, Dragon Scale, Metal Coat ou King's Rock) uma vez, para o relógio e grava o recorde no quadro de tempos da recepção.
 - A **Cerulean Cave** abre quando o Celio liga a máquina da One Island, com o Mewtwo nível 70 no B1F.
 
+## Collector Belial
+
+O Belial vem da ROM hack *Satanic Lavender Town*, de 7G06 (2012), e não existe no FireRed original.
+
+- **Quando abre:** depois do Hall da Fama, a parede de pedra encostada no Poké Mart de Lavender (à direita do telhado) deixa passar. Lá dentro as pedras parecem todas iguais e só um caminho leva à porta: as setas andam em linha reta, e a porta só entra no menu quando você chega perto.
+- **A caverna:** não dá para voltar por onde entrou. A saída fica atrás do Belial e leva à Route 10, em cima de Lavender. A placa mostra o texto em latim da hack e a tradução.
+- **A batalha:** dupla, contra Houndoom, Entei, Maroghost, Gengar, Charizard e Mewtwo, todos no nível 100 com Leftovers, e três Full Restores. Com um Pokémon só em condição de lutar ele não desafia. O Maroghost (o Marowak fantasma da hack, com 255 em todos os atributos) só existe nessa batalha: não entra na Pokédex e não pode ser capturado.
+- **Uma vez por dia:** depois da batalha, ganhando ou perdendo, uma pedra fecha a passagem até a meia-noite de Brasília.
+- **Perder não custa nada:** aparece a cena dele no escuro, a equipe é curada e você acorda no Centro Pokémon de Lavender, com o mesmo dinheiro, os mesmos itens e os mesmos Pokémon. Na história original o save era perdido; aqui isso nunca acontece.
+- Os dados ficam em `data/generated/belial.json` e entram por cima do mundo de Kanto em `src/modules/campaign/belial.ts`. Para tirar tudo da ROM de novo (ela não fica no repositório): `BELIAL_ROM=<arquivo.gba> BELIAL_SYM=<pokefirered.sym> npx tsx tools/scraper/cli.ts belial`.
+
 ## Braille
 
 - As inscrições em braille do Ruby Path (Mt. Ember), da Ruin Valley e do Dotted Hole, com o poema da Sapphire Room, aparecem traduzidas na fala.

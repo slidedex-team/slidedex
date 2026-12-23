@@ -321,7 +321,7 @@ export type ScriptPause =
   /** PlayRoulette: a mesa de Mauville aberta. hits: as casas que já saíram; last: a bola que acabou de rolar. */
   | { kind: "roulette"; board: RouletteBoard; hits: number[]; last?: { board: RouletteBoard; result: RouletteResult } }
   /** Batalha que o jogador só assiste (StartOldManTutorialBattle e StartWallyTutorialBattle): o GIF e "Continuar" segue o script. */
-  | { kind: "cutscene"; scene: "old-man-catch" | "wally-catch" }
+  | { kind: "cutscene"; scene: "old-man-catch" | "wally-catch" | "belial" }
   /** ShowDiploma: o diploma da Pokédex (o da Nacional com HasAllMons) até o jogador apertar A. */
   | { kind: "diploma"; national?: boolean }
   /** EnterHallOfFame: a tela do Hall of Fame com o time que acabou de entrar. */

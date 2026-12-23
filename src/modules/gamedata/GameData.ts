@@ -1,3 +1,4 @@
+import { MAROGHOST_DEX, belialData } from "../../domain/belial.js";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { SpriteVersionGroup } from "../../domain/games.js";
@@ -114,6 +115,8 @@ export class GameData {
   }
 
   species(query: string | number): SpeciesData | undefined {
+    // o Maroghost do Belial só existe pelo número, para a batalha: nenhuma busca nem lista mostra ele
+    if (query === MAROGHOST_DEX) return belialData().species;
     return lookup(this.speciesIndex, query);
   }
 
@@ -143,7 +146,8 @@ export class GameData {
   }
 
   learnset(species: string, versionGroup: SpriteVersionGroup): VersionLearnset | undefined {
-    return (this.bundle.learnsets as Learnsets)[species]?.[versionGroup];
+    // o Maroghost é um Marowak (os golpes dele vêm todos da equipe do Belial)
+    return (this.bundle.learnsets as Learnsets)[species === "maroghost" ? "marowak" : species]?.[versionGroup];
   }
 
   machines(versionGroup: SpriteVersionGroup): readonly MachineData[] {

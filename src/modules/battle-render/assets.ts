@@ -1,3 +1,4 @@
+import { BELIAL_PIC, MAROGHOST_DEX, belialData } from "../../domain/belial.js";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { paths } from "../../shared/paths.js";
@@ -90,6 +91,15 @@ export interface LoadedFonts {
   faces: Record<string, FontFace>;
 }
 
+/** O Belial e o Maroghost (domain/belial.ts) usam os gráficos do FireRed. */
+function withBelial(set: BattleAssetSetRef | undefined): void {
+  if (!set) return;
+  const { front, picCoords } = belialData();
+  set.trainerFronts[BELIAL_PIC] = front.file;
+  set.trainerFrontCoords[BELIAL_PIC] = { size: front.size, yOffset: front.yOffset };
+  for (const side of ["front", "back", "elevation"] as const) set.picCoords[side][MAROGHOST_DEX] = picCoords[side];
+}
+
 export class BattleAssets {
   private readonly images = new Map<string, Promise<RgbaImage>>();
   private readonly fonts = new Map<BattleRenderVersionGroup, Promise<LoadedFonts>>();
@@ -103,7 +113,9 @@ export class BattleAssets {
     } catch {
       throw new Error(`Manifesto de batalha não encontrado em ${manifestPath}. Rode "npm run scrape:battle".`);
     }
-    return new BattleAssets(JSON.parse(raw) as BattleAssetManifestRef);
+    const manifest = JSON.parse(raw) as BattleAssetManifestRef;
+    withBelial(manifest.versionGroups["firered-leafgreen"]);
+    return new BattleAssets(manifest);
   }
 
   set(versionGroup: BattleRenderVersionGroup): BattleAssetSetRef {

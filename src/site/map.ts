@@ -388,6 +388,8 @@ function markersFor(catalog: Catalog, placed: Placed, locate: (map: string) => P
   });
   const groups = new Map<string, { x: number; y: number }[]>();
   for (const warp of map.warps) {
+    // a porta escondida na parede de Lavender: o site não conta onde ela leva
+    if (warp.dest === map.maze?.dest) continue;
     const key = warp.dest + "#" + warp.destWarp;
     groups.set(key, [...(groups.get(key) ?? []), { x: warp.x, y: warp.y }]);
   }

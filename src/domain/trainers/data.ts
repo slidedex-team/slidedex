@@ -1,3 +1,4 @@
+import { BELIAL_TRAINER, belialTexts, belialTrainer } from "../belial.js";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { paths } from "../../shared/paths.js";
@@ -37,6 +38,8 @@ export class TrainerCatalog {
       }
       this.byMap.set(versionGroup, maps);
     }
+    // o Belial só é achado pelo id, na batalha dele: não entra nas listas de treinadores
+    this.byId.get("firered-leafgreen")?.set(BELIAL_TRAINER, belialTrainer());
   }
 
   version(versionGroup: TrainerVersionGroup): VersionTrainers {
@@ -70,6 +73,7 @@ export class TrainerCatalog {
   text(versionGroup: TrainerVersionGroup, trainer: TrainerData, kind: TrainerTextKind, locale: "en" | "pt" = "pt"): string | undefined {
     const label = trainer.texts[kind];
     if (!label) return undefined;
+    if (trainer.id === BELIAL_TRAINER) return belialTexts()[label]?.[locale];
     const en = this.version(versionGroup).texts[label];
     if (locale === "en") return en;
     const translated = this.translations[trainerTextKey(versionGroup, label)];

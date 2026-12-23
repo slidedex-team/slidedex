@@ -1,3 +1,4 @@
+import { BELIAL_WAKE, belialFought, belialPassage, belialReturns } from "./belial.js";
 import type { TrainerRecords } from "./emerald/tvMix.js";
 import type { CampaignState, HallOfFameTeam, Facing, FieldAbilities, Position, ScriptPause, ScriptRun, SceneFrame, SecretBase, Speaker } from "./state.js";
 import { battleStartCounters, DIR_VALUES } from "./state.js";
@@ -1634,6 +1635,8 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, name: 
       }
       trainerFacesPlayer(host, args[0]!, true);
       if (collectText && args[1]) pushText(host, textOf(host, args[1]));
+      // o Belial: ganhando ou perdendo o script segue, sem perder dinheiro
+      if (args[5] === "SLIDEDEX_KEEP_GOING") return pause(host, run, { kind: "battle", trainer: args[0]!, early: true });
       const after = args[4] && args[4] !== "FALSE" ? args[4] : undefined;
       return pause(host, run, { kind: "battle", trainer: args[0]!, early: false, single: true, ...(after ? { after } : {}) });
     }
@@ -2350,6 +2353,23 @@ async function special(host: ScriptHost, run: ScriptRun, called: string, resultV
     }
     case "BedroomPC":
       return pause(host, run, { kind: "pc", where: "bedroom" });
+    case "SlideDexBelialPassage":
+      result(belialPassage(state, host.clock?.()));
+      return "next";
+    case "SlideDexBelialReturns":
+      belialReturns(state);
+      return "next";
+    case "SlideDexBelialFought":
+      belialFought(state, host.clock?.());
+      return "next";
+    case "SlideDexBelialScene":
+      return pause(host, run, { kind: "cutscene", scene: "belial" });
+    case "SlideDexBelialWakeUp":
+      await entry.enterMap(host, BELIAL_WAKE.map, BELIAL_WAKE.x, BELIAL_WAKE.y, "up");
+      delete run.speaker;
+      pushText(host, "… … … {PLAYER} acordou no Centro Pokémon de Lavender. Os seus Pokémon estão curados e o seu dinheiro continua com você.");
+      pushText(host, "Lá fora, uma pedra fechou o caminho ao lado do Poké Mart. Amanhã ele se abre de novo.");
+      return "end";
     case "SlideDexPCMenu":
       return pause(host, run, { kind: "pc" });
     case "StartOldManTutorialBattle":
@@ -2936,6 +2956,7 @@ function changesTiles(world: World, map: WorldMap, labels: string[]): boolean {
 /** Os special que os scripts de entrada usam para decidir o layout e que dá para responder sem o jogo rodando. */
 const LOAD_SPECIALS: Record<string, (state: CampaignState) => number> = {
   IsNationalPokedexEnabled: (state) => (hasFlag(state, "FLAG_SYS_NATIONAL_DEX") ? 1 : 0),
+  SlideDexBelialPassage: (state) => belialPassage(state),
 };
 
 /**

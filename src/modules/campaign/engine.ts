@@ -1,3 +1,4 @@
+import { BELIAL_GFX } from "../../domain/belial.js";
 import type { Rng } from "../../domain/pokemon/types.js";
 import { cryptoRng, random16, randomCall } from "../../domain/pokemon/rng.js";
 import { rollOffspringPersonality } from "../../domain/pokemon/egg.js";
@@ -795,6 +796,7 @@ const GFX_LABELS: Record<string, [string, string]> = {
   OBJ_EVENT_GFX_LINK_RECEPTIONIST: ["Atendente", "🧑‍💼"],
   OBJ_EVENT_GFX_TEALA: ["Atendente", "🧑‍💼"],
   OBJ_EVENT_GFX_TRAINER_TOWER_DUDE: ["Atendente", "🧑‍💼"],
+  [BELIAL_GFX]: ["Belial", npcEmoji("OBJ_EVENT_GFX_TRAINER_TOWER_DUDE", "👹")],
   OBJ_EVENT_GFX_MG_DELIVERYMAN: ["Entregador", "📦"],
   OBJ_EVENT_GFX_CELIO: ["Celio", "🧑‍💻"],
   OBJ_EVENT_GFX_RUBY: ["Ruby", "item:ruby"],
@@ -1352,6 +1354,8 @@ function exploreDestinations(host: { world: World; state: CampaignState }, found
   const { x: px, y: py } = host.state.player;
   const result: Destination[] = [];
   const single = stepByStep(host.world, map);
+  // dentro da parede de Lavender a seta só segue em linha reta: o caminho quem acha é o jogador
+  const lost = (x: number) => map.maze !== undefined && x >= map.maze.x;
   for (const { reach, ...way } of EXPLORE) {
     const option = { ...way, reach: single ? 1 : reach };
     const progressOf = (node: { x: number; y: number }) => (option.facing === "up" ? py - node.y : option.facing === "down" ? node.y - py : option.facing === "left" ? px - node.x : node.x - px);
@@ -1360,8 +1364,10 @@ function exploreDestinations(host: { world: World; state: CampaignState }, found
     for (const [key, node] of found.nodes) {
       if (isWarp(map, node.x, node.y, host)) continue;
       const progress = progressOf(node);
-      if (progress < (single ? 1 : 2) || progress > option.reach || sideOf(node) > (single ? 0 : 3)) continue;
+      const straight = single || lost(px) || lost(node.x);
+      if (progress < (straight ? 1 : 2) || progress > option.reach || sideOf(node) > (straight ? 0 : 3)) continue;
       const dist = found.dist.get(key)!;
+      if (straight && !single && dist !== progress) continue;
       if (dist > option.reach * 3) continue;
       if (!best || progress > best.progress || (progress === best.progress && dist < best.dist)) best = { node, progress, dist };
     }
@@ -1422,13 +1428,18 @@ function forwardPassage(
   return best;
 }
 
+/** A quantos passos a porta escondida entra no menu. */
+const MAZE_SIGHT = 6;
+
 /**
  * O menu do mapa: só o que aparece na tela (pessoas, placas, portas, saídas) e, para ver o resto,
  * andar meia tela em cada direção.
  */
 export function menuRoutes(host: { world: World; state: CampaignState; rivalName: string }, visible: (x: number, y: number) => boolean): Route[] {
   const found = search(host);
-  const places = destinations(host);
+  const { maze } = currentMap(host);
+  // a porta escondida de Lavender só aparece para quem chegou perto dela
+  const places = destinations(host).filter((place) => !maze || !place.key.startsWith("w:" + maze.dest + "#") || place.goals.some((goal) => (found.dist.get(keyOf(goal)) ?? Infinity) <= MAZE_SIGHT));
   const all = places.map((destination) => routeTo(host, destination, found)).filter((route): route is Route => route !== null);
   const isSeen = (route: Route) => route.destination.targets.some((target) => visible(target.x, target.y));
   // "da esquerda"/"da direita" entre os que estão na tela (os de fora não contam para a posição)

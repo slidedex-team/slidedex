@@ -2303,6 +2303,7 @@ async function clockScreen(session: Session, header: string, pause: Extract<Scri
 
 const CUTSCENE_TEXT: Record<CutsceneId, { title: string; fallback: string }> = {
   "old-man-catch": { title: "O velhinho mostra como capturar Pokémon", fallback: "O velhinho jogou uma Poké Ball no Weedle selvagem e o capturou." },
+  belial: { title: "O Belial, no escuro", fallback: "Tudo fica escuro. Só dá para ver os olhos dele." },
   "wally-catch": { title: "O Wally captura o primeiro Pokémon dele", fallback: "O Wally jogou uma Poké Ball no Ralts selvagem e o capturou." },
 };
 
@@ -2320,6 +2321,7 @@ async function cutsceneScreen(session: Session, header: string, scene: CutsceneI
       card.addMediaGalleryComponents(gallery({ url: image.url, description: CUTSCENE_TEXT[scene].title }));
       files.push(image.file);
     } else card.addTextDisplayComponents(text(CUTSCENE_TEXT[scene].fallback));
+    if (scene === "belial") card.addTextDisplayComponents(text("*“" + formatText(session.host, session.host.world.texts.SlideDex_Text_BelialPostBattle ?? "") + "”*"));
     card.addActionRowComponents(row(button(userId, "Continuar", ["cut"], ButtonStyle.Primary, "▶️")));
     return v2(card, files);
   };

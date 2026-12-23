@@ -184,7 +184,7 @@ export function trainerSpeech(text: string | undefined, playerName: string): str
     .replace(/\{PLAYER\}/g, playerName)
     .replace(/\{RIVAL\}/g, RIVAL_NAME)
     .replace(/\{STR_VAR_\d\}/g, "")
-    .replace(/\\[np]|\n/g, " ")
+    .replace(/\\[npl]|\n/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }

@@ -6,6 +6,7 @@ import { addSecretBases } from "./emerald/secretBaseData.js";
 import { addTelevisions } from "./emerald/tvData.js";
 import { addMatchCallTexts } from "./emerald/matchCallData.js";
 import { addVocabulary } from "./emerald/vocabulary.js";
+import { addBelial } from "./belial.js";
 import { HOENN_LABELS } from "./hoennLabels.js";
 
 /** Dados extraídos do pokefirered (Kanto) e do pokeemerald (Hoenn) por tools/scraper/overworld (npm run assets). */
@@ -71,6 +72,8 @@ export interface WorldMap {
   metatiles?: Record<string, { below: string; above: string; cell: number }>;
   /** setmaplayoutindex: os blocos que mudam em cada layout alternativo. */
   layouts?: Record<string, { x: number; y: number; metatile: string; collision: number }[]>;
+  /** O caminho escondido na parede de pedra de Lavender (belial.ts): de x em diante o jogador acha o caminho sozinho. */
+  maze?: { x: number; dest: string };
 }
 
 export interface EncounterTable {
@@ -224,6 +227,7 @@ export function loadWorld(region: RegionId = DEFAULT_REGION): World {
   if (region === "kanto") {
     Object.assign(scripts.scripts, OAKS_PC_SCRIPTS);
     Object.assign(texts, OAKS_PC_TEXTS, RATING_TEXTS);
+    addBelial(maps, scripts, texts, manifest.graphics);
   } else {
     Object.assign(scripts.scripts, PYRAMID_SCRIPTS);
     addSecretBases(maps, texts, translated);
@@ -447,6 +451,7 @@ export const MAP_LABELS: Record<string, string> = {
   MAP_POKEMON_TOWER_7F: "Pokémon Tower (7º andar)",
   MAP_POWER_PLANT: "Power Plant",
   MAP_LAVENDER_TOWN: "Lavender Town",
+  MAP_SLIDEDEX_BELIAL_CAVE: "???",
   MAP_CELADON_CITY: "Celadon City",
   MAP_FUCHSIA_CITY: "Fuchsia City",
   MAP_CINNABAR_ISLAND: "Cinnabar Island",
