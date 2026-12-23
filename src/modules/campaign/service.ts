@@ -8,7 +8,9 @@ import { inBattlePike } from "./emerald/pike.js";
 import { CONTEST_NAMES, contestEligibility } from "./emerald/contest.js";
 import { safariSteps } from "./emerald/safari.js";
 import { emeraldScreen } from "./emerald/screens.js";
-import { discordId, gameOf, regionOf } from "../../db/saves.js";
+import { visitorClass } from "./emerald/visitingHouse.js";
+import { discordId, gameOf, inRegion, regionOf } from "../../db/saves.js";
+import type { RegionId } from "../../domain/games.js";
 import { notTheTimeText } from "./itemAdvice.js";
 import { withCampaignLock } from "./lock.js";
 import { remember } from "../../core/boundedMap.js";
@@ -84,7 +86,8 @@ import { renderDiplomaScreen } from "../diploma-render/index.js";
 import { renderHofAnimation, renderHofPcScreen, type HofMon } from "../hall-of-fame-render/index.js";
 import { renderCredits, renderEmeraldCredits } from "../credits-render/index.js";
 import { renderEmeraldStarterClip, renderEmeraldStarterScreen } from "../hoenn-render/starter.js";
-import type { GameArt } from "../hoenn-render/kit.js";
+import { renderOptionScreen } from "../hoenn-render/field.js";
+import { WINDOW_FRAMES, type GameArt } from "../hoenn-render/kit.js";
 import { gifEnding } from "../battle/turnAnimation.js";
 import { Icon, ICON_NAMES, LINES, MAX_BET, Payout, PAYOUTS, visibleIcons, type SlotMachine } from "./slots.js";
 import { layoutPc, pcVersion } from "../trainers/pcSlots.js";
@@ -1029,7 +1032,13 @@ const dayNumber = (now = Date.now()) => Math.floor(now / 86_400_000);
  * O treinador do e-Reader de Seven Island: outro jogador deste servidor com pelo menos 3 Pokémon na equipe,
  * um por dia (como um cartão novo). O nome é o do Discord e a fala é o perfil do Easy Chat dele.
  */
-export async function visitingTrainer(container: Container, userId: string, guild: Guild | null | undefined, now = Date.now()): Promise<VisitingTrainer | undefined> {
+export function visitingTrainer(container: Container, userId: string, guild: Guild | null | undefined, now = Date.now()): Promise<VisitingTrainer | undefined> {
+  const region = regionOf(userId);
+  // o visitante traz a equipe do save desta região, esteja ele jogando qual for
+  return inRegion(region, () => visitorOf(container, userId, guild, now, region));
+}
+
+async function visitorOf(container: Container, userId: string, guild: Guild | null | undefined, now: number, region: RegionId): Promise<VisitingTrainer | undefined> {
   if (!guild) return undefined;
   const ids = (await container.campaigns.userIds().catch(() => [])).filter((id) => id !== userId).sort((a, b) => (a < b ? -1 : 1));
   if (!ids.length) return undefined;
@@ -1043,12 +1052,14 @@ export async function visitingTrainer(container: Container, userId: string, guil
     if (!name) continue;
     const row = await container.campaigns.get(id);
     if (!row) continue;
-    const female = (await container.trainers.find(id))?.gender === "female";
+    const trainer = await container.trainers.find(id);
+    const female = trainer?.gender === "female";
     const words = profileOf(row.state).filter(Boolean);
     return {
       userId: id,
       name,
       female,
+      ...(region === "hoenn" && trainer ? { facilityClass: visitorClass(female, trainer.trainerId, trainer.secretId) } : {}),
       greeting: words.length ? words.join(" ") : "Vamos batalhar! Não vou pegar leve!",
       won: "Você é forte mesmo!\\nVou treinar mais e voltar.",
       lost: "Que batalha boa!\\nVolte quando quiser uma revanche.",
@@ -1205,7 +1216,7 @@ async function sceneImage(session: Session, base: Omit<SceneFrame, "text">, rout
   const scene = others.objects.length ? { ...base, objects: [...base.objects, ...others.objects] } : base;
   const labels = [...(routeTags ?? []), ...others.labels];
   const look = lookCode(session.host.female, session.state.look);
-  const png = await renderOverworld(session.host.world, scene, { female: session.host.female, versionGroup: gameOf(session.userId), ...(look ? { look } : {}), ...(labels.length ? { labels } : {}), ...(menu ? { menu } : {}) }).catch((error: unknown) => {
+  const png = await renderOverworld(session.host.world, scene, { female: session.host.female, ...gameArt(session), ...(look ? { look } : {}), ...(labels.length ? { labels } : {}), ...(menu ? { menu } : {}) }).catch((error: unknown) => {
     session.container.logger?.warn("Falha ao desenhar o mapa", error);
     return undefined;
   });
@@ -1271,7 +1282,18 @@ async function forgetMoveImage(session: Session, pokemonId: number, cursor: numb
 }
 
 /** A arte das telas do jogo do save. */
-const gameArt = (session: Session): GameArt => ({ versionGroup: gameOf(session.userId) });
+const gameArt = (session: Session): GameArt => ({ versionGroup: gameOf(session.userId), ...(session.state.options?.windowFrame ? { frame: session.state.options.windowFrame } : {}) });
+
+/** A janela OPTION do Emerald, com o cursor na linha que o jogador acabou de mudar. Em Kanto as Opções continuam por cima do mapa. */
+async function optionImage(session: Session, cursor: number) {
+  if (gameOf(session.userId) !== "emerald") return undefined;
+  const { battleStyle = "shift", battleSceneOff, windowFrame = 1 } = session.state.options ?? {};
+  const png = await renderOptionScreen({ battleScene: battleSceneOff ? "off" : "on", battleStyle, frame: windowFrame, cursor }).catch((error: unknown) => {
+    session.container.logger?.warn("Falha ao desenhar as Opções", error);
+    return undefined;
+  });
+  return png ? attachment(png, "opcoes.png") : undefined;
+}
 
 /** A tela de compra do Poké Mart (shop.c): o balcão, a caixa de dinheiro, a lista com preços e a descrição. */
 async function shopImage(session: Session, items: string[], wallet: number, selected: string | undefined) {
@@ -1349,8 +1371,8 @@ export interface ScreenOptions {
   union?: string;
   /** Outro jogador do mapa com quem o jogador foi falar (meet.ts): a lista de batalhar, trocar e ver o cartão. */
   meet?: string;
-  /** A janela OPTION do jogo. */
-  settings?: true;
+  /** A janela OPTION do jogo; o número é a linha dela em que o cursor fica. */
+  settings?: true | number;
 }
 
 /** CB2_StartWallClock: tHours = 10, tMinutes = 0. */
@@ -1483,13 +1505,14 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const buying = pause?.kind === "mart" && options.mart?.mode !== "sell";
   const selling = pause?.kind === "mart" && options.mart?.mode === "sell";
   const idleRoutes = pause ? undefined : await visibleRoutes(session);
-  const image = buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : selling ? await sellImage(session, trainer.money, options.mart) : pause?.kind === "party" ? await partyPickImage(session, options.party ?? 0, pause) : pause?.kind === "tutor" ? (pause.pokemonId === undefined ? await tutorPartyImage(session, pause.move, options.party ?? 0) : await forgetMoveImage(session, pause.pokemonId, options.move ?? 0)) : pause?.kind === "forget-move" ? await forgetMoveImage(session, pause.pokemonId, options.move ?? 0) : pause?.kind === "pc" ? await pcScreenImage(session, options.pc ?? {}) : pause?.kind === "slots" ? await slotImage(session, pause) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes), false, pause?.kind === "choice" ? choiceWindow(pause, options.choice) : undefined);
+  const optionScreen = !pause && options.settings !== undefined ? await optionImage(session, Number(options.settings === true ? 0 : options.settings)) : undefined;
+  const image = optionScreen ?? (buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : selling ? await sellImage(session, trainer.money, options.mart) : pause?.kind === "party" ? await partyPickImage(session, options.party ?? 0, pause) : pause?.kind === "tutor" ? (pause.pokemonId === undefined ? await tutorPartyImage(session, pause.move, options.party ?? 0) : await forgetMoveImage(session, pause.pokemonId, options.move ?? 0)) : pause?.kind === "forget-move" ? await forgetMoveImage(session, pause.pokemonId, options.move ?? 0) : pause?.kind === "pc" ? await pcScreenImage(session, options.pc ?? {}) : pause?.kind === "slots" ? await slotImage(session, pause) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes), false, pause?.kind === "choice" ? choiceWindow(pause, options.choice) : undefined));
   const event = currentEvent();
   const sighting = sightingIn(session.guild?.id);
   const raid = raidIn(session.guild?.id);
   card.addTextDisplayComponents(text(header, event ? "-# " + eventTitle(container, event) + " até <t:" + Math.floor(event.end / 1000) + ":t>: " + describeEvent(container, event) : null, sighting && sighting.map !== state.map ? "-# " + sightingLine(container, sighting) + "." : null, raid && raid.map !== state.map ? "-# " + raidLine(container, raid) + "." : null));
   if (image) {
-    card.addMediaGalleryComponents(gallery({ url: image.url, description: buying ? "Poké Mart" : pause?.kind === "party" || (pause?.kind === "tutor" && pause.pokemonId === undefined) ? "Equipe" : pause?.kind === "tutor" ? "Golpes" : pause?.kind === "forget-move" ? "Golpes" : pause?.kind === "pc" ? "PC" : pause?.kind === "slots" ? "Slot machine" : mapLabel(state.map) }));
+    card.addMediaGalleryComponents(gallery({ url: image.url, description: optionScreen ? "Opções" : buying ? "Poké Mart" : pause?.kind === "party" || (pause?.kind === "tutor" && pause.pokemonId === undefined) ? "Equipe" : pause?.kind === "tutor" ? "Golpes" : pause?.kind === "forget-move" ? "Golpes" : pause?.kind === "pc" ? "PC" : pause?.kind === "slots" ? "Slot machine" : mapLabel(state.map) }));
     files.push(image.file);
   }
   if (options.notice) card.addTextDisplayComponents(text(options.notice));
@@ -1572,7 +1595,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     return v2(card, files);
   }
   const routes = idleRoutes ?? (await visibleRoutes(session));
-  if (options.settings) {
+  if (options.settings !== undefined) {
     optionControls(session, card);
     return v2(card, files);
   }
@@ -2041,6 +2064,16 @@ function optionControls(session: Session, card: ContainerBuilder): void {
         .setCustomId(customId(PREFIX, userId, "opt", "notify"))
         .setPlaceholder("🔔 Avisos do jogo: " + NOTIFY_MODES[notify].label)
         .addOptions((Object.keys(NOTIFY_MODES) as NotifyMode[]).map((mode) => ({ label: NOTIFY_MODES[mode].label, value: mode, description: NOTIFY_MODES[mode].description, emoji: NOTIFY_MODES[mode].emoji, default: mode === notify }))),
+    ),
+  );
+  if (gameOf(userId) !== "emerald") return;
+  const frame = state.options?.windowFrame ?? 1;
+  card.addActionRowComponents(
+    row(
+      new StringSelectMenuBuilder()
+        .setCustomId(customId(PREFIX, userId, "opt", "frame"))
+        .setPlaceholder("Moldura das janelas: tipo " + frame)
+        .addOptions(Array.from({ length: WINDOW_FRAMES }, (_, index) => ({ label: "Moldura: tipo " + (index + 1), value: String(index + 1), default: index + 1 === frame }))),
     ),
   );
 }

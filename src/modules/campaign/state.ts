@@ -279,6 +279,8 @@ export type ScriptPause =
   | { kind: "contest-results" }
   /** showcontestpainting: o quadro de um vencedor, até fechar. */
   | { kind: "painting"; winner: ContestWinner; place: "hall" | "museum" | "artist" }
+  /** FieldShowRegionMap: o mapa da parede dos Centros Pokémon de Hoenn; at, o lugar apontado. */
+  | { kind: "wall-map"; at?: { x: number; y: number } }
   /** TeachMoveRelearnerMove: a lista dos golpes de nível que ele já passou; com 4 golpes, qual esquecer (move escolhido). */
   | {
       kind: "relearn";
@@ -304,6 +306,10 @@ export type ScriptPause =
    * acabou (ou deu Replay, com os rolos girando de novo); help: a tela do SELECT.
    */
   | { kind: "mauville-slots"; slots: SlotsState; bet: number; round?: SlotsRound; moment?: SlotsMoment; last?: { round: SlotsRound; result: SlotsResult }; help?: boolean }
+  /** Uma cena do Emerald que só passa (emerald/films.ts), e "Continuar" segue o script. orb: o gSpecialVar_Result do DoOrbEffect; steps: os passos do navio enquanto se olha pela escotilha. */
+  | { kind: "film"; film: "groudon-kyogre" | "rayquaza" | "ceiling" | "tower" }
+  | { kind: "film"; film: "orb"; orb: number }
+  | { kind: "film"; film: "porthole"; steps: number }
   /** PlayRoulette: a mesa de Mauville aberta. hits: as casas que já saíram; last: a bola que acabou de rolar. */
   | { kind: "roulette"; board: RouletteBoard; hits: number[]; last?: { board: RouletteBoard; result: RouletteResult } }
   /** Batalha que o jogador só assiste (StartOldManTutorialBattle e StartWallyTutorialBattle): o GIF e "Continuar" segue o script. */
@@ -543,6 +549,8 @@ export interface CampaignState {
     dodgeTrainers?: boolean;
     /** Onde chegam os avisos do jogo (paradas da viagem, lembretes, o cabo ligado): no tópico (padrão), por DM ou nenhum. */
     notify?: "thread" | "dm" | "off";
+    /** gSaveBlock2Ptr->optionsWindowFrameType, de 1 a 20: a moldura das janelas em Hoenn. */
+    windowFrame?: number;
   };
   /**
    * O visual escolhido no site (look/catalog.ts): o da Leaf (peças e cores) ou o do Red (só as cores). Saves antigos
