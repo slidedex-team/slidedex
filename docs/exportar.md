@@ -16,6 +16,7 @@ Espécie, apelido, nível (pela EXP), golpes com PP e PP Up, IVs, EVs, natureza,
 
 - **Personalidade:** no jogo, o brilho, a natureza, o gênero, a habilidade e a letra do Unown saem do número de personalidade. Um Pokémon que brilha por fora dela (os de evento) ganha no arquivo outro número, com todo o resto igual. O bot avisa quando isso acontece; no bot nada muda.
 - **Letras:** o jogo só escreve as letras dele. Um acento que ele não tem sai sem o acento, e emoji sai do nome.
+- **Verificador do PKHeX:** o arquivo abre e funciona, mas o verificador de legalidade pode marcar "Invalid". Ele confere se a personalidade, os IVs e o lugar saíram de um encontro do cartucho, e os Pokémon de evento, do chat e das raids do bot não saíram. Isso não impede de pôr num save, mas trocas online e o Pokémon HOME costumam recusar.
 - **Lugar:** quem apareceu no chat não tem lugar no jogo e sai como encontro do destino.
 
 O arquivo é uma cópia: o Pokémon continua no bot e nada do que acontecer com o arquivo volta para cá.
