@@ -37,6 +37,7 @@ import {
   type TrainerSlotState,
 } from "./state.js";
 import { activePartyIndexes, clearFaintedReferences, switchBattler } from "./switching.js";
+import type { PyramidRules } from "./state.js";
 import type { BattleEnvironment, BattlerId, BattlerViewOf, BattleView, FieldEvent, Side } from "./types.js";
 import { battlerView, displayName } from "./view.js";
 
@@ -145,6 +146,7 @@ export interface NpcViewInfo {
   /** awaiting "move-learn": golpe que um Pokémon do jogador quer aprender. */
   pendingMove: { partyIndex: number; move: string; known: string[] } | null;
   result: NpcBattleResult | null;
+  pyramid?: PyramidRules;
 }
 
 export interface TrainerTurnResult {

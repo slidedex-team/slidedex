@@ -166,7 +166,7 @@ export async function composeEmeraldHofFrames(screen: HofScreen, sprites?: Sprit
     print(last, kit, "normal", value, PLAYER_WINDOW.left * 8 + rightX(kit, "normal", value, 0x70), PLAYER_WINDOW.top * 8 + 1 + row * 16, colors);
   });
   await drawDialogue(last, kit, HOF_TEXT.champion);
-  frames.push({ image: last, duration: 60 });
+  frames.push({ image: last, duration: 180 });
   return frames;
 }
 

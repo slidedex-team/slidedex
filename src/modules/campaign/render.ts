@@ -7,7 +7,7 @@ import { loadDefaultBattleAssets, loadDefaultSprites } from "../battle-render/sc
 import { cropImage, fillRect, upscale } from "../battle-render/image.js";
 import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { drawMultichoice, type MultichoiceWindow } from "../pc-render/menus.js";
-import { drawEmeraldCoinsBox, drawEmeraldMonPic, drawEmeraldMoneyBox, drawEmeraldMultichoice, drawEmeraldPowderBox } from "../hoenn-render/field.js";
+import { drawEmeraldBattlePointsBox, drawEmeraldCoinsBox, drawEmeraldFloorBox, drawEmeraldMonPic, drawEmeraldMoneyBox, drawEmeraldMultichoice, drawEmeraldPowderBox } from "../hoenn-render/field.js";
 import { emeraldKit } from "../hoenn-render/kit.js";
 import { drawCallWindow } from "../hoenn-render/pokenav.js";
 import type { BattleRenderVersionGroup } from "../battle-render/assets.js";
@@ -45,10 +45,12 @@ export function image(file: string): Promise<RgbaImage> {
     images.set(file, cached);
     return cached.image;
   }
+  // "pyramid-floor-0-below.png#0,3,…:4,7;12,3;…": o andar da Battle Pyramid, com os pedaços dele e os blocos de saída cobertos
+  const [strip, floor] = file.split("#") as [string, string | undefined];
   const [base, code] = file.split("@") as [string, string | undefined];
   // "foto.png@código": a foto de frente da Leaf com o visual do site; "green_normal.png@código": o boneco do mapa
   const dressed = code !== undefined ? (dressedPhoto(file) ?? dressedMapSheet(file)) : undefined;
-  const loaded = code !== undefined ? (dressed ? Promise.resolve(dressed) : image(base)) : readFile(paths.resolve(file)).then(async (buffer) => localizeImage(file, await decodeRgba(buffer)));
+  const loaded = floor !== undefined ? image(strip).then((pieces) => pyramidFloorImage(pieces, floor)) : code !== undefined ? (dressed ? Promise.resolve(dressed) : image(base)) : readFile(paths.resolve(file)).then(async (buffer) => localizeImage(file, await decodeRgba(buffer)));
   const entry = { image: loaded, bytes: 0 };
   images.set(file, entry);
   entry.image.then(
@@ -66,6 +68,19 @@ export function image(file: string): Promise<RgbaImage> {
     },
   );
   return entry.image;
+}
+
+/** Os 16 pedaços da Battle Pyramid no lugar de cada um; na tira eles estão lado a lado e, no fim, o bloco que cobre a saída dos outros. */
+function pyramidFloorImage(strip: RgbaImage, layout: string): RgbaImage {
+  const [squares, covered] = layout.split(":") as [string, string];
+  const floor = createImage(512, 512);
+  squares.split(",").forEach((offset, square) => blit(floor, strip, (square % 4) * 128, Math.floor(square / 4) * 128, { sx: Number(offset) * 128, sy: 0, width: 128, height: 128 }));
+  for (const tile of covered.split(";")) {
+    const [x, y] = tile.split(",").map(Number) as [number, number];
+    fillRect(floor, x * 16, y * 16, 16, 16, null);
+    blit(floor, strip, x * 16, y * 16, { sx: strip.width - 16, sy: 0, width: 16, height: 16 });
+  }
+  return floor;
 }
 
 /**
@@ -102,7 +117,8 @@ export async function sprite(world: World, gfx: string, facing: Facing, step: 0 
   const [name, stage] = who.split("/") as [string, string | undefined];
   const info = world.graphics[name];
   if (!info) return undefined;
-  const sheet = await image(stage ? treeSheet(name) : code ? info.file + "@" + code : info.file);
+  const rock = name === "OBJ_EVENT_GFX_DEOXYS_TRIANGLE" && code ? await image("assets/hoenn/films/rock-" + code + ".png").catch(() => undefined) : undefined;
+  const sheet = rock ?? (await image(stage ? treeSheet(name) : code ? info.file + "@" + code : info.file));
   // a Arvorezinha e a pedra rachada não viram: os outros quadros são a animação do Cut e do Rock Smash
   const { index, flip } = stage ? { index: TREE_FRAMES[Number(stage)] ?? 0, flip: false } : STILL.has(name) ? { index: 0, flip: false } : name.endsWith("_FISHING") ? fishingFrame(facing) : name.endsWith("_FIELD_MOVE") ? { index: 4, flip: false } : frameFor(facing, info.frames, step, running);
   const frame = createImage(info.width, info.height);
@@ -199,6 +215,8 @@ export async function renderOverworld(world: World, scene: Omit<SceneFrame, "tex
     if (scene.boxes?.money !== undefined) await drawEmeraldMoneyBox(canvas, scene.boxes.money, scene.boxes.moneyAt, options.frame);
     if (scene.boxes?.coins !== undefined) await drawEmeraldCoinsBox(canvas, scene.boxes.coins, scene.boxes.coinsAt, options.frame);
     if (scene.boxes?.powder !== undefined) await drawEmeraldPowderBox(canvas, scene.boxes.powder, options.frame);
+    if (scene.boxes?.floor !== undefined) await drawEmeraldFloorBox(canvas, scene.boxes.floor, options.frame);
+    if (scene.boxes?.battlePoints !== undefined) await drawEmeraldBattlePointsBox(canvas, scene.boxes.battlePoints, options.frame);
     if (options.menu) await drawEmeraldMultichoice(canvas, options.menu, options.frame);
     if (scene.call) await drawCallWindow(canvas, await emeraldKit(), scene.call, 15);
   } else {
@@ -512,7 +530,7 @@ export async function composeOverworld(world: World, scene: Omit<SceneFrame, "te
     if (person) blit(canvas, await image("assets/hoenn/contest/heart.png"), person.x * 16 - originX, person.y * 16 - 24 - originY);
   }
   await drawWeather(canvas, world, weather, originX, originY, image);
-  if (scene.dark) darken(canvas, scene.player.x * 16 + 8 - originX, scene.player.y * 16 + 8 - originY);
+  if (scene.dark || scene.light !== undefined) darken(canvas, scene.player.x * 16 + 8 - originX, scene.player.y * 16 + 8 - originY, scene.light ?? DARK_RADIUS);
   return canvas;
 }
 
@@ -533,10 +551,10 @@ export function shaded(source: RgbaImage): RgbaImage {
 /** Caverna sem Flash (sFlashLevelToRadius): tudo preto menos um círculo pequeno em volta do jogador. */
 export const DARK_RADIUS = 28;
 
-function darken(canvas: RgbaImage, cx: number, cy: number): void {
+function darken(canvas: RgbaImage, cx: number, cy: number, radius: number): void {
   for (let y = 0; y < canvas.height; y++) {
     for (let x = 0; x < canvas.width; x++) {
-      if ((x - cx) ** 2 + (y - cy) ** 2 <= DARK_RADIUS ** 2) continue;
+      if ((x - cx) ** 2 + (y - cy) ** 2 <= radius ** 2) continue;
       const i = (y * canvas.width + x) * 4;
       canvas.data[i] = canvas.data[i + 1] = canvas.data[i + 2] = 0;
     }

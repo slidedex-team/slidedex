@@ -13,14 +13,27 @@ import { SECRET_BASE_PART } from "./secretBase.js";
 import { TV_PART } from "./tvPart.js";
 import type { MapEntry, Outcome, ScriptHost } from "../script.js";
 import { berryPart } from "./berries.js";
+import { TENT_PART } from "./battleTents.js";
 import { domePart } from "./dome.js";
+import { filmPart } from "./films.js";
 import { frontierPart } from "./frontier.js";
 import { pikePart } from "./pike.js";
+import { pyramidPart } from "./pyramid.js";
 import { contestPart } from "./contest.js";
 import { contestLadyPart } from "./contestLady.js";
 import { pokeblockPart } from "./pokeblocks.js";
 import { RIBBON_PART } from "./ribbons.js";
+import { CYCLING_PART } from "./cycling.js";
+import { FRONTIER_SERVICES_PART } from "./frontierServices.js";
+import { TOWNSFOLK_PART } from "./townsfolk.js";
 import { rotatingTilesPart } from "./rotatingTiles.js";
+import { LILYCOVE_LADY_PART } from "./lilycoveLady.js";
+import { MAUVILLE_MAN_PART } from "./mauvilleMan.js";
+import { WALDA_PART } from "./walda.js";
+import { RECORD_CORNER_PART } from "./recordCorner.js";
+import { roulettePart } from "./roulette.js";
+import { slotsPart } from "./slots.js";
+import { VISITING_HOUSE_PART } from "./visitingHouse.js";
 
 /** O que um comando ou special recebe: quem joga, o save, o script rodando e como trocar de mapa. */
 export interface EmeraldContext {
@@ -44,15 +57,19 @@ export interface EmeraldPart {
 
 /** Montada no uso: os sistemas e o script.ts se importam, e um deles pode ainda não ter carregado aqui. */
 export const emeraldParts = (): readonly EmeraldPart[] => [
+  // antes do frontierPart: no nível das tendas alguns comandos dele usam outras tabelas
+  TENT_PART,
   domePart,
   frontierPart,
   pikePart,
+  pyramidPart,
   battles,
   berryPart,
   pokeblockPart,
   SECRET_BASE_PART,
   DECORATION_PART,
   rotatingTilesPart,
+  LILYCOVE_LADY_PART,
   contestLadyPart,
   contestPart,
   RIBBON_PART,
@@ -64,5 +81,15 @@ export const emeraldParts = (): readonly EmeraldPart[] => [
   TV_PART,
   REMATCH_PART,
   POKENAV_PART,
+  CYCLING_PART,
+  TOWNSFOLK_PART,
+  FRONTIER_SERVICES_PART,
+  MAUVILLE_MAN_PART,
+  WALDA_PART,
+  RECORD_CORNER_PART,
+  roulettePart,
+  slotsPart,
+  VISITING_HOUSE_PART,
+  filmPart,
   storyPart,
 ];

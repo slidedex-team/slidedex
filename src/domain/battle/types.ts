@@ -3,6 +3,7 @@ import type { MajorStatus, PokemonInstance } from "../pokemon/types.js";
 import type { Nature, StatBlock } from "../stats.js";
 import type { PokemonType } from "../types.js";
 import type { RaidState } from "./raid.js";
+import type { PyramidRules } from "./state.js";
 
 /** Lado da batalha (B_SIDE_PLAYER / B_SIDE_OPPONENT). */
 export type Side = "player" | "foe";
@@ -83,6 +84,7 @@ export interface WildBattleInput {
   weather?: FieldWeather;
   /** O selvagem da Battle Pike ou da Battle Pyramid. */
   frontier?: "pike" | "pyramid";
+  pyramid?: PyramidRules;
   /** Aparição do servidor (SlideDex): o id; o HP e o status com que ele sai da batalha voltam para ela. */
   sighting?: string;
   /** Raid do servidor (SlideDex): o chefe com várias barras de HP, que não pode ser capturado. */
@@ -136,6 +138,8 @@ export interface BattleView {
   safari?: { balls: number; pokeblocks?: Pokeblock[] };
   /** o selvagem do Battle Frontier; na Pike a mochila não abre */
   frontier?: "pike" | "pyramid";
+  /** Na Battle Pyramid a mochila é a Battle Bag do nível do desafio. */
+  battleBag?: "50" | "open";
   /** Raid do servidor: o id e as barras que ainda vêm depois da que está na tela */
   raid?: { id: string; bars: number };
 }

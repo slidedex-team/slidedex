@@ -1,7 +1,7 @@
 import { randomCall } from "../../../domain/pokemon/rng.js";
 import type { Rng } from "../../../domain/pokemon/types.js";
 import type { TowerMon } from "../trainerTower.js";
-import { frontierData } from "./frontierData.js";
+import { frontierData, type FacilityMon } from "./frontierData.js";
 import { FRONTIER_LVL, FRONTIER_MONS_HIGH_TIER, FRONTIER_STAGES_PER_CHALLENGE, personalityFor, spreadEvs } from "./frontierParty.js";
 
 /** A Battle Factory (battle_factory.c): os Pokémon alugados, a equipe do adversário e o que o atendente conta dela. */
@@ -47,13 +47,17 @@ export const rentalRank = (swaps: number): number => (swaps < 15 ? 0 : Math.min(
 
 /** GenerateInitialRentalMons: os seis oferecidos; por causa do currSpecies, uma espécie pode sair duas vezes. */
 export function initialRentals(rng: Rng, lvl: number, streak: number, swaps: number): number[] {
-  const { mons } = frontierData();
   const challenge = Math.floor(streak / FRONTIER_STAGES_PER_CHALLENGE);
   const rank = rentalRank(swaps);
+  return drawRentals(frontierData().mons, (index) => monId(rng, lvl, challenge, index < rank));
+}
+
+/** O sorteio dos seis, igual na Factory e na Battle Tent de Slateport. */
+export function drawRentals(mons: readonly FacilityMon[], draw: (index: number) => number): number[] {
   const ids: number[] = [];
   let twice = 0;
   while (ids.length < RENTALS) {
-    const id = monId(rng, lvl, challenge, ids.length < rank);
+    const id = draw(ids.length);
     const { species, item } = mons[id]!;
     if (species === UNOWN) continue;
     const repeated = ids.some((other) => {
@@ -78,8 +82,8 @@ const randomIvs = (rng: Rng): number[] => {
   return [first, first >> 5, first >> 10, second, second >> 5, second >> 10].map((value) => value & MAX_IV);
 };
 
-function rental(rng: Rng, id: number, iv: number | undefined): Rental {
-  const { nature } = frontierData().mons[id]!;
+export function rental(rng: Rng, id: number, iv: number | undefined, mons: readonly FacilityMon[] = frontierData().mons): Rental {
+  const { nature } = mons[id]!;
   const personality = personalityFor(rng, (value) => value % 25 === nature);
   return { id, personality, ivs: iv === undefined ? randomIvs(rng) : Array<number>(6).fill(iv) };
 }
@@ -134,8 +138,8 @@ export function nolandRentals(rng: Rng, lvl: number, streak: number, rentals: re
 }
 
 /** SetMonMoveAvoidReturn: com amizade 0, o Return vira Frustration. */
-export function rentalMon({ id, ivs, personality }: Rental, otId: number): TowerMon {
-  const { species, item, moves, evs } = frontierData().mons[id]!;
+export function rentalMon({ id, ivs, personality }: Rental, otId: number, mons: readonly FacilityMon[] = frontierData().mons): TowerMon {
+  const { species, item, moves, evs } = mons[id]!;
   return { species, heldItem: item, moves: moves.map((move) => (move === "return" ? "frustration" : move)), evs: spreadEvs(evs), ivs, abilityNum: personality & 1, personality, otId, nickname: "", friendship: 0 };
 }
 
@@ -189,5 +193,5 @@ export function toggleRental(chosen: readonly number[], position: number): numbe
 }
 
 /** Select_AreSpeciesValid. */
-export const sameSpecies = (rentals: readonly Rental[], positions: readonly number[], position: number): boolean =>
-  positions.some((other) => other !== position && frontierData().mons[rentals[other]!.id]!.species === frontierData().mons[rentals[position]!.id]!.species);
+export const sameSpecies = (mons: readonly FacilityMon[], rentals: readonly Rental[], positions: readonly number[], position: number): boolean =>
+  positions.some((other) => other !== position && mons[rentals[other]!.id]!.species === mons[rentals[position]!.id]!.species);

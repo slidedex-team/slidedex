@@ -9,7 +9,10 @@ import { initRoamer, ROAMER_LEVEL, roamerSpeciesName } from "./roamer.js";
 import { savedWeather } from "./weather.js";
 import { BERRY_TREE_GFX, berryTreeGfx } from "./emerald/berryTrees.js";
 import { bikeOf } from "./emerald/walk.js";
+import { pickFromOldMan } from "./emerald/mauvilleMan.js";
+import { countStat } from "./emerald/tv.js";
 import { frontierBattleEnd } from "./emerald/frontier.js";
+import { inBattlePyramid, PYRAMID_FLOOR, pyramidLight } from "./emerald/pyramid.js";
 import { cellElevation, isOutdoors, liveCell, type TileOverrides, type World, type WorldMap, type WorldObject } from "./world.js";
 import { hasRematches, rematchTrainer, wantsRematch } from "./vsSeeker.js";
 import { afterTrainerWin, readyForRematch, rematchTeam } from "./emerald/rematches.js";
@@ -37,6 +40,8 @@ export interface VisitingTrainer {
   userId: string;
   name: string;
   female: boolean;
+  /** Em Hoenn, a classe do cartão (FillEReaderTrainerWithPlayerData), que dá o desenho e o título dele. */
+  facilityClass?: string;
   greeting: string;
   /** farewellPlayerWon: o que ele diz quando o jogador vence. */
   won: string;
@@ -149,6 +154,12 @@ export interface ScriptHost {
   massage?(pokemonId: number): Promise<void>;
   /** SetMonData(MON_DATA_*_RIBBON): a fita que ele ganhou. */
   giveRibbon?(pokemonId: number, ribbon: string): Promise<void>;
+  /** AnyStorageMonWithMove: algum Pokémon do PC sabe este golpe. */
+  storageKnows?(move: string): Promise<boolean>;
+  /** O nome do golpe que esta TM ou HM ensina (ItemIdToBattleMoveId). */
+  machineMove?(constant: string): string | undefined;
+  /** O que a tela do tutor escreve sobre o golpe (gMoveDescriptionPointers). */
+  moveText?(constant: string): string | undefined;
   /** Nome do golpe (MOVE_CUT -> "Cut"). */
   moveName?(constant: string): string;
   /** Troca com NPC: o Pokémon da equipe vira o que o NPC dá (mesmo nível, apelido e treinador original dele). */
@@ -472,10 +483,10 @@ export const STD_STRINGS: Record<string, string> = {
 /** sDeoxysCoords (field_specials.c): onde o triângulo da Birth Island aparece a cada toque. */
 const DEOXYS_COORDS: [number, number][] = [[15, 12], [11, 14], [15, 8], [19, 14], [12, 11], [18, 11], [15, 14], [11, 14], [19, 14], [15, 15], [15, 10]];
 /** sDeoxysStepCaps: quantos passos o jogador pode dar até o próximo toque. */
-const DEOXYS_STEP_CAPS = [4, 8, 8, 8, 4, 4, 4, 6, 3, 3];
+export const DEOXYS_STEP_CAPS = [4, 8, 8, 8, 4, 4, 4, 6, 3, 3];
 
 /** MoveDeoxysObject: o triângulo (LOCALID_BIRTH_ISLAND_EXTERIOR_ROCK) vai para a posição da vez (SetObjEventTemplateCoords). */
-function moveDeoxysTriangle(host: ScriptHost, num: number): void {
+export function moveDeoxysTriangle(host: ScriptHost, num: number): void {
   const object = findObject(host, "LOCALID_BIRTH_ISLAND_EXTERIOR_ROCK");
   const [x, y] = DEOXYS_COORDS[num]!;
   if (!object) return;
@@ -591,6 +602,12 @@ export function sceneObjects(world: World, state: CampaignState): SceneObject[] 
     ...map.objects.filter((object) => objectVisible(state, object)).map((object) => ({ id: object.id, gfx: objectGfx(state, object), ...objectPosition(state, object) })),
     ...Object.entries(state.session.audience ?? {}).map(([id, person]) => ({ id: "audience-" + id, ...person })),
   ];
+}
+
+/** SetDeoxysRockPalette (Emerald): a pedra da Birth Island muda de cor a cada toque certo. */
+function deoxysRock(state: CampaignState, objects: SceneObject[]): SceneObject[] {
+  if (!state.region || state.map !== "MAP_BIRTH_ISLAND_EXTERIOR") return objects;
+  return objects.map((object) => (object.gfx === "OBJ_EVENT_GFX_DEOXYS_TRIANGLE" ? { ...object, gfx: object.gfx + "@" + (Number(getVar(state, "VAR_DEOXYS_ROCK_LEVEL")) || 0) } : object));
 }
 
 /** \n e \l quebram linha na caixa do jogo, \p troca de caixa. */
@@ -730,6 +747,15 @@ export function isDark(map: WorldMap, state: CampaignState): boolean {
   return Boolean(map.requiresFlash) && !hasFlag(state, flashFlag(state));
 }
 
+/** Até onde se enxerga no escuro, em pixels a partir do meio do bloco do jogador; undefined onde não é escuro. */
+export function lightReach(map: WorldMap, state: CampaignState): number | undefined {
+  const light = pyramidLight(state);
+  if (light !== undefined) return light + 4;
+  return isDark(map, state) ? DARK_SIGHT * 16 : undefined;
+}
+
+export const inLight = (reach: number, a: { x: number; y: number }, b: { x: number; y: number }): boolean => Math.hypot(a.x - b.x, a.y - b.y) * 16 <= reach;
+
 /** Como o jogador aparece: debaixo d'água (PLAYER_AVATAR_FLAG_UNDERWATER), surfando, de Bicycle ou a pé. */
 export function avatarAt(map: WorldMap | undefined, state: CampaignState): SceneFrame["avatar"] {
   if (map?.type === "MAP_TYPE_UNDERWATER") return "dive";
@@ -742,18 +768,20 @@ export function snapshot(host: { world: World; state: CampaignState; localTime?:
   const map = host.world.maps[state.map];
   const avatar = avatarAt(map, state);
   const weather = savedWeather(host.world, state, host.localTime?.().days ?? 0);
+  const light = pyramidLight(state);
   return {
     text: textValue,
     map: state.map,
     player: { x: state.player.x, y: state.player.y, facing: state.player.facing, ...(host.world.region === "hoenn" ? { elevation: state.player.elevation } : {}) },
-    objects: sceneObjects(host.world, state),
+    objects: deoxysRock(state, sceneObjects(host.world, state)),
     ...(monPic ? { monPic } : {}),
     ...(playerHidden ? { playerHidden } : {}),
-    ...(boxes && (boxes.money !== undefined || boxes.coins !== undefined || boxes.powder !== undefined) ? { boxes: { ...boxes } } : {}),
+    ...(boxes && (boxes.money !== undefined || boxes.coins !== undefined || boxes.powder !== undefined || boxes.floor !== undefined || boxes.battlePoints !== undefined) ? { boxes: { ...boxes } } : {}),
     ...(tiles && Object.keys(tiles).length ? { tiles: { ...tiles } } : {}),
     ...(avatar ? { avatar } : {}),
     ...(weather ? { weather } : {}),
     ...(map && isDark(map, state) ? { dark: true } : {}),
+    ...(light !== undefined ? { light } : {}),
   };
 }
 
@@ -2784,8 +2812,21 @@ export async function continueScript(host: ScriptHost, entry: MapEntry): Promise
   }
   // trainerbattle_no_intro (Miguel no Mt. Moon): venceu, o treinador fica derrotado e o script segue
   // CB2_EndTrainerTowerBattle: o script segue com o resultado (vitória, derrota ou empate) em VAR_RESULT
-  if (paused?.kind === "battle" && paused.frontier) frontierBattleEnd(host.state);
-  if (paused?.kind === "battle" && (paused.tower || paused.partner)) host.state.vars.VAR_RESULT = Number(getVar(host.state, "SLIDEDEX_BATTLE_OUTCOME")) || 0;
+  const outcome = Number(getVar(host.state, "SLIDEDEX_BATTLE_OUTCOME")) || 0;
+  if (paused?.kind === "battle" && paused.frontier) {
+    const { map } = host.state;
+    if (map !== PYRAMID_FLOOR) frontierBattleEnd(host.state);
+    if (inBattlePyramid(map)) {
+      // o ON_RESUME da Pyramid leva quem perdeu ao saguão; vencendo no andar, a luz cresce e a batalha acaba ali
+      const resume = mapScript(host.world, currentMap(host), "MAP_SCRIPT_ON_RESUME");
+      if (resume) await runSilently(host, resume, entry);
+      if (map === PYRAMID_FLOOR || host.state.map !== map) {
+        host.state.script = undefined;
+        return;
+      }
+    }
+  }
+  if (paused?.kind === "battle" && (paused.tower || paused.partner)) host.state.vars.VAR_RESULT = outcome;
   // PrintEReaderTrainerFarewellMessage: a despedida do visitante (nada no empate) para o ShowFieldMessageStringVar4
   if (paused?.kind === "battle" && paused.ereader) {
     const visitor = visitingTrainerOf(host.state);
@@ -2821,7 +2862,11 @@ export async function answerScript(host: ScriptHost, answer: number, entry: MapE
   const run = host.state.script;
   if (!run?.pause) return;
   host.state.vars.VAR_RESULT = answer;
-  if (run.pause.kind === "yesno" && run.pause.save && answer === 1) pushText(host, host.playerName + " salvou o jogo.");
+  if (run.pause.kind === "yesno" && run.pause.save && answer === 1) {
+    countStat(host.state, "SAVED_GAME");
+    pushText(host, host.playerName + " salvou o jogo.");
+  }
+  if (run.pause.kind === "choice" && run.pause.pick) pickFromOldMan(host, run.pause.pick, answer);
   await continueScript(host, entry);
 }
 

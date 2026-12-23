@@ -19,9 +19,10 @@ import { row as pickRow, selectMenu } from "../ui/picker.js";
 import { attachment, COLORS, componentEmoji, gallery, text, v2, type V2Payload } from "../ui/v2.js";
 import { bumpEvolutionCard, newReplayId, renderEvolutionClip, replayButton, storeEvolutionReplay } from "../evolution/evolutionClip.js";
 import { nationalDexEnabled } from "../pokedex/dex.js";
+import { notTheTimeText } from "../campaign/itemAdvice.js";
 import { loadWorld } from "../campaign/world.js";
 import { noteBagItem } from "../campaign/emerald/decorEffects.js";
-import { lockedCampaign } from "../campaign/gameStats.js";
+import { countInTurn, lockedCampaign } from "../campaign/gameStats.js";
 import { currentMapsec } from "../pokemon/metLocation.js";
 import { adjustFriendship } from "../../domain/battle/friendship.js";
 
@@ -279,7 +280,7 @@ async function applyItem(container: Container, userId: string, item: string, slo
   const currentLocation = await locationOf(container, userId);
   const result = useItem(container.gameData, owned.data, itemData.name, { moveIndex, ...(currentLocation ? { currentLocation } : {}), evolution: { hour: currentHour(), nationalDex: await nationalDexEnabled(container, userId) } });
   if (result.reason === "needs-move") return movePicker(container, userId, itemData.name, slot, owned);
-  if (!result.ok) return card([FAILURES[result.reason ?? "no-effect"]], COLORS.error);
+  if (!result.ok) return card([result.reason === "cannot-use" ? notTheTimeText(userId) : FAILURES[result.reason ?? "no-effect"]], COLORS.error);
   if (result.consumed && !(await container.bag.take(userId, itemData.name, 1))) return card([`Você não tem **${itemData.displayName}**.`], COLORS.error);
   if (result.consumed) await noteSecretBaseItem(container, userId, itemData.name);
   await container.pokemon.update(owned.id, result.pokemon);
@@ -360,6 +361,8 @@ async function applyEvolution(container: Container, owned: OwnedPokemon, evoluti
   await container.pokemon.update(owned.id, result.pokemon);
   // EVOSTATE_SET_MON_EVOLVED: GetSetPokedexFlag(FLAG_SET_SEEN) e (FLAG_SET_CAUGHT) da espécie nova
   await container.pokedex?.markCaught(owned.ownerId, [result.to]);
+  // só o Storyteller de Mauville conta as evoluções
+  if (gameOf(owned.ownerId) === "emerald") await countInTurn(container, owned.ownerId, "SLIDEDEX_STAT_EVOLVED_POKEMON");
   flow.evolved = { before: owned.data, after: result.pokemon };
   afterCommit(() => container.activity?.({ kind: "evolved", userId: owned.ownerId, from: owned.data, to: result.pokemon }));
   const target = container.gameData.species(result.to)!;

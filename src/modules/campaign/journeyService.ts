@@ -8,6 +8,7 @@ import { arrive, gfxLabel, settle } from "./engine.js";
 import { flyDestinations } from "./field.js";
 import { advanceJourney, canJourney, JOURNEY_QUEUE, journeyBlocker, journeyStartBlocker, placeByKey, planJourney, pointKey, predictJourney, reachedJourney, type JourneyStop, type JourneyVia } from "./journey.js";
 import { currentMap, snapshot } from "./script.js";
+import { notTheTimeText } from "./itemAdvice.js";
 import { durationLabel, fieldAbilities, fieldParty, journeyDiary, openSession, REPELS, resolveEmoji, saveFieldParty, saveSession, teamHealth, withCampaignLock, type Session } from "./service.js";
 import type { Arrival, CampaignState, Journey } from "./state.js";
 import type { SiteRequest, SiteResult } from "../site/SiteRequests.js";
@@ -55,7 +56,7 @@ function repelSteps(container: Container, item: string): number | undefined {
  */
 export async function applyRepel(container: Container, userId: string, state: CampaignState, item: string): Promise<string | undefined> {
   const data = container.gameData.item(item);
-  if (!data || !REPELS.has(item)) return "O Prof. Oak avisa: não é hora de usar isso!";
+  if (!data || !REPELS.has(item)) return notTheTimeText(userId);
   if (Number(state.vars.VAR_REPEL_STEP_COUNT ?? 0) > 0) return undefined;
   if (!(await container.bag.take(userId, item, 1))) return "Você não tem **" + data.displayName + "**.";
   state.vars.VAR_REPEL_STEP_COUNT = data.holdEffectParam;

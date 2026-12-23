@@ -11,7 +11,7 @@ import { CampaignRepository } from "./repositories/CampaignRepository.js";
 import { PokedexRepository } from "./repositories/PokedexRepository.js";
 import { PokemonRepository } from "./repositories/PokemonRepository.js";
 import { TrainerRepository } from "./repositories/TrainerRepository.js";
-import { discordId, inRegion, regionOf, SaveRepository, saveKey, saveOwner } from "./saves.js";
+import { discordId, inRegion, regionOf, saveIn, SaveRepository, saveKey, saveOwner } from "./saves.js";
 
 const data = await GameData.load();
 const USER = "123456789012345678";
@@ -35,6 +35,7 @@ test("saves: a chave é o ID do Discord em Kanto e o ID com a região nas outras
   assert.equal(saveOwner(USER), USER + ".kanto", "a linha de Kanto não passa por dona do save de Hoenn");
   assert.equal(saveKey(USER + ".kanto"), USER, "o nome inteiro pede aquele save");
   assert.equal(discordId(USER + ".kanto"), USER);
+  assert.deepEqual([saveIn(OTHER, "hoenn"), saveKey(saveIn(OTHER, "hoenn")), saveKey(saveIn(USER, "kanto"))], [OTHER + ".hoenn", OTHER + ".hoenn", USER], "o save de uma região, seja qual for o ativo");
   assert.equal(saveKey(OTHER), OTHER, "cada pessoa tem o seu ativo");
   assert.deepEqual(inRegion("kanto", () => [regionOf(USER), saveKey(USER), saveOwner(USER)]), ["kanto", USER, USER]);
   // o bot reiniciou: o ativo volta do banco

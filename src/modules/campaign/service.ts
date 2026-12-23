@@ -8,7 +8,10 @@ import { inBattlePike } from "./emerald/pike.js";
 import { CONTEST_NAMES, contestEligibility } from "./emerald/contest.js";
 import { safariSteps } from "./emerald/safari.js";
 import { emeraldScreen } from "./emerald/screens.js";
-import { discordId, gameOf, regionOf } from "../../db/saves.js";
+import { visitorClass } from "./emerald/visitingHouse.js";
+import { discordId, gameOf, inRegion, regionOf } from "../../db/saves.js";
+import type { RegionId } from "../../domain/games.js";
+import { notTheTimeText } from "./itemAdvice.js";
 import { withCampaignLock } from "./lock.js";
 import { remember } from "../../core/boundedMap.js";
 import { currentEvent, currentOutbreak, describeEvent, eventTitle } from "../events/service.js";
@@ -54,16 +57,18 @@ import { martPrice } from "./emerald/tvEvents.js";
 import { noteBagItem } from "./emerald/decorEffects.js";
 import type { TrainerRecords } from "./emerald/tvMix.js";
 import { televisedOutbreak } from "./emerald/tv.js";
+import { friendsOf, isWaldaUnlocked } from "./emerald/walda.js";
 import { chosenDecoration, decorText, type DecorPause } from "./emerald/decorating.js";
 import { DECOR_ACTIONS, decorCategories, decorDescription, decorItems, renderDecorating, renderDecorShop } from "./emerald/decorScreen.js";
 import { decorationOf } from "./emerald/secretBaseData.js";
 import { cameraFor, composeOverworld, onScreen, playerGraphics, renderOverworld, shortLabel, type MapLabel } from "./render.js";
 import { isHmMove } from "../../domain/evolution/index.js";
-import { DARK_SIGHT, enteredHallOfFame, formatText, giveEventTickets, hasFlag, type VisitingTrainer, isDark, moveId, profileOf, runSilently, SAFARI_FLAG, sceneObjects, setFlag, snapshot, type FieldParty, type ScriptHost } from "./script.js";
+import { inLight, lightReach, enteredHallOfFame, formatText, giveEventTickets, hasFlag, type VisitingTrainer, moveId, profileOf, runSilently, SAFARI_FLAG, sceneObjects, setFlag, snapshot, type FieldParty, type ScriptHost } from "./script.js";
 import { closedText } from "../moderation/moderation.js";
 import { originalTrainer } from "../pokemon/originalTrainer.js";
 import { daycareIds, newGame, newHoennGame, upgradeState, type CampaignState, type HallOfFameTeam, type Facing, type Position, type FieldAbilities, type FieldMove, type HpShare, type Journey, type SceneFrame, type ScriptPause, type SecretBase } from "./state.js";
 import { cleanNickname } from "../../domain/pokemon/nickname.js";
+import { pyramidPlace, withPyramid } from "./emerald/pyramid.js";
 import { fieldActions, fieldMoveBadges, flyMapDestinations, useFieldAction } from "./field.js";
 import { needsForget, relearnableMoves, tutorCheck } from "./tutor.js";
 import { lookCode } from "../look/catalog.js";
@@ -81,7 +86,8 @@ import { renderDiplomaScreen } from "../diploma-render/index.js";
 import { renderHofAnimation, renderHofPcScreen, type HofMon } from "../hall-of-fame-render/index.js";
 import { renderCredits, renderEmeraldCredits } from "../credits-render/index.js";
 import { renderEmeraldStarterClip, renderEmeraldStarterScreen } from "../hoenn-render/starter.js";
-import type { GameArt } from "../hoenn-render/kit.js";
+import { renderOptionScreen } from "../hoenn-render/field.js";
+import { WINDOW_FRAMES, type GameArt } from "../hoenn-render/kit.js";
 import { gifEnding } from "../battle/turnAnimation.js";
 import { Icon, ICON_NAMES, LINES, MAX_BET, Payout, PAYOUTS, visibleIcons, type SlotMachine } from "./slots.js";
 import { layoutPc, pcVersion } from "../trainers/pcSlots.js";
@@ -292,9 +298,6 @@ export const VS_SEEKER_ITEM = "vs-seeker";
 /** Valor da opção do menu que liga o VS Seeker. */
 export const VS_SEEKER_KEY = "vs-seeker";
 
-/** gText_OakForbidsUseOfItemHere; no Emerald, gText_DadsAdvice. */
-const notTheTimeText = (userId: string): string => (regionOf(userId) === "hoenn" ? "Conselho do papai: há hora e lugar para tudo!" : "O Prof. Oak avisa: não é hora de usar isso!");
-
 /** FieldUseFunc_Repel: só funciona se o anterior já acabou; os passos vêm do holdEffectParam (100, 200, 250). */
 export async function useRepel(container: Container, userId: string, item: string): Promise<string> {
   return withCampaignLock(userId, async () => {
@@ -393,7 +396,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
   const userId = trainer.userId;
   const rng = syncGameRng(state);
   const playerOt = { name: playerName, gender: trainer.gender === "female" ? ("female" as const) : ("male" as const) };
-  const world = loadWorld(state.region);
+  const world = withPyramid(loadWorld(state.region), state);
   const versionGroup = gameOf(userId);
   const female = trainer.gender === "female";
   // BufferRivalName do Emerald: o rival é a outra criança (May para o Brendan, Brendan para a May)
@@ -498,6 +501,17 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       return { days: Math.max(0, day(Date.now()) - day(trainer.createdAt.getTime())), ...gameTime(trainer.clockOffset ?? 0) };
     },
     trainerId: trainer.trainerId,
+    async storageKnows(move) {
+      return (await container.pokemon.boxed(userId)).some((owned) => !owned.data.isEgg && owned.data.moves.some((slot) => slot.move === move));
+    },
+    machineMove(constant) {
+      const move = data.machines(versionGroup).find((machine) => machine.item === itemNameOf(constant))?.move;
+      return move && (data.move(move)?.displayName ?? move);
+    },
+    moveText(constant) {
+      const move = data.move(moveId(constant));
+      return move && (container.text.moveDescription(move) ?? move.shortEffect);
+    },
     async lotteryEntries() {
       const entry = (owned: OwnedPokemon, boxed: boolean) => (owned.data.isEgg ? [] : [{ name: pokemonName(container, owned.data), otId: owned.data.otId, boxed }]);
       return [...(await container.pokemon.party(userId)).flatMap((owned) => entry(owned, false)), ...(await container.pokemon.boxed(userId)).flatMap((owned) => entry(owned, true))];
@@ -800,9 +814,8 @@ export async function visibleRoutes(session: Session): Promise<Route[]> {
   session.host.abilities = await fieldAbilities(session);
   const camera = await cameraFor(session.host.world, { map: session.state.map, player: session.state.player });
   // caverna escura: só dá para ver (e escolher) o que está a dois blocos do jogador
-  const dark = isDark(session.host.world.maps[session.state.map]!, session.state);
-  const { x: px, y: py } = session.state.player;
-  const visible = (x: number, y: number) => onScreen(camera, x, y) && (!dark || Math.abs(x - px) + Math.abs(y - py) <= DARK_SIGHT);
+  const reach = lightReach(session.host.world.maps[session.state.map]!, session.state);
+  const visible = (x: number, y: number) => onScreen(camera, x, y) && (reach === undefined || inLight(reach, { x, y }, session.state.player));
   const routes = menuRoutes(session.host, visible);
   const meet = await meetRoutes(session, visible).catch(() => []);
   return meet.length ? [...meet, ...routes] : routes;
@@ -815,8 +828,9 @@ export async function visibleRoutes(session: Session): Promise<Route[]> {
 export function stopAtLight(host: Session["host"], route: Route): Route {
   const { world, state } = host;
   const map = world.maps[state.map];
-  if (!map || !isDark(map, state) || route.path.length < 3) return route;
-  const near = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) <= DARK_SIGHT;
+  const reach = map && lightReach(map, state);
+  if (reach === undefined || route.path.length < 3) return route;
+  const near = (a: { x: number; y: number }, b: { x: number; y: number }) => inLight(reach, a, b);
   const start = route.path[0]!;
   const targets = reachable(host)
     .filter((entry) => entry.destination.key !== route.destination.key && !entry.destination.key.startsWith("e:"))
@@ -1018,7 +1032,13 @@ const dayNumber = (now = Date.now()) => Math.floor(now / 86_400_000);
  * O treinador do e-Reader de Seven Island: outro jogador deste servidor com pelo menos 3 Pokémon na equipe,
  * um por dia (como um cartão novo). O nome é o do Discord e a fala é o perfil do Easy Chat dele.
  */
-export async function visitingTrainer(container: Container, userId: string, guild: Guild | null | undefined, now = Date.now()): Promise<VisitingTrainer | undefined> {
+export function visitingTrainer(container: Container, userId: string, guild: Guild | null | undefined, now = Date.now()): Promise<VisitingTrainer | undefined> {
+  const region = regionOf(userId);
+  // o visitante traz a equipe do save desta região, esteja ele jogando qual for
+  return inRegion(region, () => visitorOf(container, userId, guild, now, region));
+}
+
+async function visitorOf(container: Container, userId: string, guild: Guild | null | undefined, now: number, region: RegionId): Promise<VisitingTrainer | undefined> {
   if (!guild) return undefined;
   const ids = (await container.campaigns.userIds().catch(() => [])).filter((id) => id !== userId).sort((a, b) => (a < b ? -1 : 1));
   if (!ids.length) return undefined;
@@ -1032,12 +1052,14 @@ export async function visitingTrainer(container: Container, userId: string, guil
     if (!name) continue;
     const row = await container.campaigns.get(id);
     if (!row) continue;
-    const female = (await container.trainers.find(id))?.gender === "female";
+    const trainer = await container.trainers.find(id);
+    const female = trainer?.gender === "female";
     const words = profileOf(row.state).filter(Boolean);
     return {
       userId: id,
       name,
       female,
+      ...(region === "hoenn" && trainer ? { facilityClass: visitorClass(female, trainer.trainerId, trainer.secretId) } : {}),
       greeting: words.length ? words.join(" ") : "Vamos batalhar! Não vou pegar leve!",
       won: "Você é forte mesmo!\\nVou treinar mais e voltar.",
       lost: "Que batalha boa!\\nVolte quando quiser uma revanche.",
@@ -1074,7 +1096,7 @@ export async function serverRecords(container: Container, userId: string, guild:
   for (const row of [...rows.slice(start), ...rows.slice(0, start)]) {
     const name = await memberName(guild, row.userId);
     const fresh = now - row.updatedAt.getTime() < FRESH_SAVE_MS;
-    if (name) records.push({ userId: row.userId, name, shows: row.shows, news: fresh ? row.news : [], trends: fresh ? row.trends : [] });
+    if (name) records.push({ userId: row.userId, name, shows: row.shows, news: fresh ? row.news : [], trends: fresh ? row.trends : [], frontier: row.frontier, ...(row.lady ? { lady: row.lady } : {}), ...(row.oldMan ? { oldMan: row.oldMan } : {}) });
   }
   return records;
 }
@@ -1194,7 +1216,7 @@ async function sceneImage(session: Session, base: Omit<SceneFrame, "text">, rout
   const scene = others.objects.length ? { ...base, objects: [...base.objects, ...others.objects] } : base;
   const labels = [...(routeTags ?? []), ...others.labels];
   const look = lookCode(session.host.female, session.state.look);
-  const png = await renderOverworld(session.host.world, scene, { female: session.host.female, versionGroup: gameOf(session.userId), ...(look ? { look } : {}), ...(labels.length ? { labels } : {}), ...(menu ? { menu } : {}) }).catch((error: unknown) => {
+  const png = await renderOverworld(session.host.world, scene, { female: session.host.female, ...gameArt(session), ...(look ? { look } : {}), ...(labels.length ? { labels } : {}), ...(menu ? { menu } : {}) }).catch((error: unknown) => {
     session.container.logger?.warn("Falha ao desenhar o mapa", error);
     return undefined;
   });
@@ -1260,7 +1282,18 @@ async function forgetMoveImage(session: Session, pokemonId: number, cursor: numb
 }
 
 /** A arte das telas do jogo do save. */
-const gameArt = (session: Session): GameArt => ({ versionGroup: gameOf(session.userId) });
+const gameArt = (session: Session): GameArt => ({ versionGroup: gameOf(session.userId), ...(session.state.options?.windowFrame ? { frame: session.state.options.windowFrame } : {}) });
+
+/** A janela OPTION do Emerald, com o cursor na linha que o jogador acabou de mudar. Em Kanto as Opções continuam por cima do mapa. */
+async function optionImage(session: Session, cursor: number) {
+  if (gameOf(session.userId) !== "emerald") return undefined;
+  const { battleStyle = "shift", battleSceneOff, windowFrame = 1 } = session.state.options ?? {};
+  const png = await renderOptionScreen({ battleScene: battleSceneOff ? "off" : "on", battleStyle, frame: windowFrame, cursor }).catch((error: unknown) => {
+    session.container.logger?.warn("Falha ao desenhar as Opções", error);
+    return undefined;
+  });
+  return png ? attachment(png, "opcoes.png") : undefined;
+}
 
 /** A tela de compra do Poké Mart (shop.c): o balcão, a caixa de dinheiro, a lista com preços e a descrição. */
 async function shopImage(session: Session, items: string[], wallet: number, selected: string | undefined) {
@@ -1338,8 +1371,8 @@ export interface ScreenOptions {
   union?: string;
   /** Outro jogador do mapa com quem o jogador foi falar (meet.ts): a lista de batalhar, trocar e ver o cartão. */
   meet?: string;
-  /** A janela OPTION do jogo. */
-  settings?: true;
+  /** A janela OPTION do jogo; o número é a linha dela em que o cursor fica. */
+  settings?: true | number;
 }
 
 /** CB2_StartWallClock: tHours = 10, tMinutes = 0. */
@@ -1355,9 +1388,9 @@ function choiceWindow(pause: ChoicePause, cursor: number | undefined): Multichoi
 }
 
 /** As respostas do multichoice: até 5 viram um botão cada (responde num clique); mais que isso, um select que responde direto. */
-function choiceRows(userId: string, menu: MultichoiceWindow) {
+function choiceRows(userId: string, menu: MultichoiceWindow, about: readonly string[] = []) {
   if (menu.options.length <= 5) return [row(...menu.options.map((label, index) => button(userId, label.slice(0, 80), ["ans", index], index === menu.cursor ? ButtonStyle.Primary : ButtonStyle.Secondary)))];
-  return [row(selectMenu(customId(PREFIX, userId, "choice"), "Escolha…", menu.options.map((label, index) => ({ label, value: String(index) }))))];
+  return [row(selectMenu(customId(PREFIX, userId, "choice"), "Escolha…", menu.options.map((label, index) => ({ label, value: String(index), ...(about[index] ? { description: about[index] } : {}) }))))];
 }
 
 export interface PcView {
@@ -1397,7 +1430,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const files = [];
   const shownMap = state.frames[0]?.map ?? state.map;
   const place = placeOf(shownMap, session.host.world.maps[shownMap]?.type);
-  const header = "### " + (place ? resolveEmoji(container, placeEmoji(place)) : "📍") + " " + mapLabel(shownMap);
+  const header = "### " + (place ? resolveEmoji(container, placeEmoji(place)) : "📍") + " " + (pyramidPlace(state, shownMap) ?? mapLabel(shownMap));
   if (state.journey?.until !== undefined && !state.frames.length && !state.script) return journeyScreen(session, header, options.notice);
   if (state.travel?.hold && !state.frames.length) return holdScreen(session, header);
   if (state.travel && Date.now() < state.travel.until) {
@@ -1472,13 +1505,14 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const buying = pause?.kind === "mart" && options.mart?.mode !== "sell";
   const selling = pause?.kind === "mart" && options.mart?.mode === "sell";
   const idleRoutes = pause ? undefined : await visibleRoutes(session);
-  const image = buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : selling ? await sellImage(session, trainer.money, options.mart) : pause?.kind === "party" ? await partyPickImage(session, options.party ?? 0, pause) : pause?.kind === "tutor" ? (pause.pokemonId === undefined ? await tutorPartyImage(session, pause.move, options.party ?? 0) : await forgetMoveImage(session, pause.pokemonId, options.move ?? 0)) : pause?.kind === "forget-move" ? await forgetMoveImage(session, pause.pokemonId, options.move ?? 0) : pause?.kind === "pc" ? await pcScreenImage(session, options.pc ?? {}) : pause?.kind === "slots" ? await slotImage(session, pause) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes), false, pause?.kind === "choice" ? choiceWindow(pause, options.choice) : undefined);
+  const optionScreen = !pause && options.settings !== undefined ? await optionImage(session, Number(options.settings === true ? 0 : options.settings)) : undefined;
+  const image = optionScreen ?? (buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : selling ? await sellImage(session, trainer.money, options.mart) : pause?.kind === "party" ? await partyPickImage(session, options.party ?? 0, pause) : pause?.kind === "tutor" ? (pause.pokemonId === undefined ? await tutorPartyImage(session, pause.move, options.party ?? 0) : await forgetMoveImage(session, pause.pokemonId, options.move ?? 0)) : pause?.kind === "forget-move" ? await forgetMoveImage(session, pause.pokemonId, options.move ?? 0) : pause?.kind === "pc" ? await pcScreenImage(session, options.pc ?? {}) : pause?.kind === "slots" ? await slotImage(session, pause) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes), false, pause?.kind === "choice" ? choiceWindow(pause, options.choice) : undefined));
   const event = currentEvent();
   const sighting = sightingIn(session.guild?.id);
   const raid = raidIn(session.guild?.id);
   card.addTextDisplayComponents(text(header, event ? "-# " + eventTitle(container, event) + " até <t:" + Math.floor(event.end / 1000) + ":t>: " + describeEvent(container, event) : null, sighting && sighting.map !== state.map ? "-# " + sightingLine(container, sighting) + "." : null, raid && raid.map !== state.map ? "-# " + raidLine(container, raid) + "." : null));
   if (image) {
-    card.addMediaGalleryComponents(gallery({ url: image.url, description: buying ? "Poké Mart" : pause?.kind === "party" || (pause?.kind === "tutor" && pause.pokemonId === undefined) ? "Equipe" : pause?.kind === "tutor" ? "Golpes" : pause?.kind === "forget-move" ? "Golpes" : pause?.kind === "pc" ? "PC" : pause?.kind === "slots" ? "Slot machine" : mapLabel(state.map) }));
+    card.addMediaGalleryComponents(gallery({ url: image.url, description: optionScreen ? "Opções" : buying ? "Poké Mart" : pause?.kind === "party" || (pause?.kind === "tutor" && pause.pokemonId === undefined) ? "Equipe" : pause?.kind === "tutor" ? "Golpes" : pause?.kind === "forget-move" ? "Golpes" : pause?.kind === "pc" ? "PC" : pause?.kind === "slots" ? "Slot machine" : mapLabel(state.map) }));
     files.push(image.file);
   }
   if (options.notice) card.addTextDisplayComponents(text(options.notice));
@@ -1488,7 +1522,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
         card.addActionRowComponents(row(button(userId, "Sim", ["ans", 1], ButtonStyle.Success), button(userId, "Não", ["ans", 0], ButtonStyle.Danger)));
         break;
       case "choice":
-        card.addActionRowComponents(...choiceRows(userId, choiceWindow(pause, options.choice)));
+        card.addActionRowComponents(...choiceRows(userId, choiceWindow(pause, options.choice), pause.about));
         break;
       case "battle":
       case "wild":
@@ -1561,7 +1595,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     return v2(card, files);
   }
   const routes = idleRoutes ?? (await visibleRoutes(session));
-  if (options.settings) {
+  if (options.settings !== undefined) {
     optionControls(session, card);
     return v2(card, files);
   }
@@ -2030,6 +2064,16 @@ function optionControls(session: Session, card: ContainerBuilder): void {
         .setCustomId(customId(PREFIX, userId, "opt", "notify"))
         .setPlaceholder("🔔 Avisos do jogo: " + NOTIFY_MODES[notify].label)
         .addOptions((Object.keys(NOTIFY_MODES) as NotifyMode[]).map((mode) => ({ label: NOTIFY_MODES[mode].label, value: mode, description: NOTIFY_MODES[mode].description, emoji: NOTIFY_MODES[mode].emoji, default: mode === notify }))),
+    ),
+  );
+  if (gameOf(userId) !== "emerald") return;
+  const frame = state.options?.windowFrame ?? 1;
+  card.addActionRowComponents(
+    row(
+      new StringSelectMenuBuilder()
+        .setCustomId(customId(PREFIX, userId, "opt", "frame"))
+        .setPlaceholder("Moldura das janelas: tipo " + frame)
+        .addOptions(Array.from({ length: WINDOW_FRAMES }, (_, index) => ({ label: "Moldura: tipo " + (index + 1), value: String(index + 1), default: index + 1 === frame }))),
     ),
   );
 }
@@ -2583,7 +2627,7 @@ async function pcImage(session: Session, view: PcView) {
   const pc = await pcState(session, view);
   const mons = pc.slots.map((owned) => (owned ? pcMon(container, owned) : null));
   const png = await renderPcScreen({
-    box: { name: pcBoxName(session.state, pc.box), wallpaper: view.wallpaper ?? pcBoxWallpaper(session.state, pc.box), mons },
+    box: { name: pcBoxName(session.state, pc.box), wallpaper: view.wallpaper ?? pcBoxWallpaper(session.state, pc.box), friends: friendsOf(session.state), mons },
     party: pc.party.map((owned) => pcMon(container, owned)),
     showParty: pc.showParty,
     cursor: pc.cursor,
@@ -2617,6 +2661,9 @@ export function pcBoxWallpaper(state: CampaignState, box: number): number {
   return state.pcBoxes?.[box]?.wallpaper ?? pcDefaultWallpaper(box);
 }
 
+/** AddWallpaperSetsMenu: "Amigos" (WALLPAPER_FRIENDS) só aparece enquanto a Walda ri da frase. */
+const pcWallpapers = (state: CampaignState): readonly string[] => (isWaldaUnlocked(state) ? [...PC_WALLPAPERS, "Amigos"] : PC_WALLPAPERS);
+
 /** Troca o nome (vazio volta para CAIXA n) ou o papel de parede de uma caixa. */
 export function setPcBox(state: CampaignState, box: number, change: { name?: string; wallpaper?: number }): void {
   if (!Number.isInteger(box) || box < 0 || box > 999) return;
@@ -2627,7 +2674,7 @@ export function setPcBox(state: CampaignState, box: number, change: { name?: str
     if (name && name.toUpperCase() !== PC_TEXT.box(box + 1)) next.name = name;
     else delete next.name;
   }
-  if (change.wallpaper !== undefined && Number.isInteger(change.wallpaper) && change.wallpaper >= 0 && change.wallpaper < PC_WALLPAPERS.length) {
+  if (change.wallpaper !== undefined && Number.isInteger(change.wallpaper) && change.wallpaper >= 0 && change.wallpaper < pcWallpapers(state).length) {
     if (change.wallpaper === pcDefaultWallpaper(box)) delete next.wallpaper;
     else next.wallpaper = change.wallpaper;
   }
@@ -3033,7 +3080,7 @@ async function storageControls(session: Session, card: ContainerBuilder, view: P
     const current = pcBoxWallpaper(session.state, pc.box);
     card.addTextDisplayComponents(text("🖼️ Papel de parede da " + pcBoxPhrase(session.state, pc.box) + ": escolha um para ver na caixa e aperte **Usar este**."));
     card.addActionRowComponents(
-      row(selectMenu(customId(PREFIX, userId, "pcwpsel", pc.box), "Papel de parede", PC_WALLPAPERS.map((name, index) => ({ label: name + (index === current ? " (atual)" : ""), value: String(index) })), String(view.wallpaper))),
+      row(selectMenu(customId(PREFIX, userId, "pcwpsel", pc.box), "Papel de parede", pcWallpapers(session.state).map((name, index) => ({ label: name + (index === current ? " (atual)" : ""), value: String(index) })), String(view.wallpaper))),
     );
     card.addActionRowComponents(row(button(userId, "Usar este", ["pcwpset", pc.box, view.wallpaper], ButtonStyle.Primary, "🖼️").setDisabled(view.wallpaper === current), button(userId, "Voltar para a caixa", ["pcbox", pc.box], ButtonStyle.Secondary, "🗃️")));
     return;

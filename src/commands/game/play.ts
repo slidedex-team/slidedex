@@ -21,10 +21,12 @@ import { openMinigameRoom } from "./minigame.js";
 import { activeRoomOf, type RoomInput } from "../../modules/minigames/MinigameService.js";
 import { TITLES as MINIGAME_TITLES } from "../../modules/minigames/info.js";
 import { createLobby, lobbyCard } from "../../modules/multibattle/MultiBattleService.js";
-import type { FieldMove } from "../../modules/campaign/state.js";
+import type { CampaignState, FieldMove } from "../../modules/campaign/state.js";
 import { towerBattle } from "../../modules/campaign/trainerTower.js";
 import { canEnter, entryProblem } from "../../modules/campaign/emerald/frontier.js";
 import { pikeWildMon } from "../../modules/campaign/emerald/pike.js";
+import { inBattlePyramid, pyramidRules, pyramidWildMon } from "../../modules/campaign/emerald/pyramid.js";
+import { pyramidBagItems, removePyramidItem } from "../../modules/campaign/emerald/pyramidBag.js";
 import { feederNature } from "../../modules/campaign/emerald/safari.js";
 import { emeraldAct } from "../../modules/campaign/emerald/screens.js";
 import { countBattle } from "../../modules/campaign/emerald/rematches.js";
@@ -33,8 +35,8 @@ import { arrive, battleField, finishCredits, finishHallOfFame, GRASS_SEARCH_MS, 
 import { answerScript, halfPartyOf, hasFlag, profileOf, SAFARI_FLAG, snapshot, startScript, submitEasyChat, visitingTrainerOf } from "../../modules/campaign/script.js";
 import { secretBaseOwner } from "../../modules/campaign/emerald/baseRegistry.js";
 import { decorInput } from "../../modules/campaign/emerald/decorating.js";
-import { countDaily } from "../../modules/campaign/emerald/tv.js";
-import { countGamble, martPrice, recordPurchase, stopGambling, televiseBattle, televiseNickname, televiseRival, televiseShopping } from "../../modules/campaign/emerald/tvEvents.js";
+import { countDaily, countStat } from "../../modules/campaign/emerald/tv.js";
+import { countBattleStats, countGamble, martPrice, recordPurchase, stopGambling, televiseBattle, televiseNickname, televiseRival, televiseShopping } from "../../modules/campaign/emerald/tvEvents.js";
 import { addDecoration, hasDecorationSpace } from "../../modules/campaign/emerald/decorations.js";
 import { decorationOf } from "../../modules/campaign/emerald/secretBaseData.js";
 import { useVsSeeker, vsSeekerText } from "../../modules/campaign/vsSeeker.js";
@@ -75,6 +77,7 @@ import { openMysteryGift } from "../../modules/mysteryGift/player.js";
 import { chatLink, chatOpened, startUnionChat } from "../../modules/unionRoomChat/service.js";
 import { profileCard } from "../trainer/profile.js";
 import { claimSighting, releaseSighting } from "../../modules/sighting/service.js";
+import { WINDOW_FRAMES } from "../../modules/hoenn-render/kit.js";
 import type { Sighting } from "../../modules/sighting/rules.js";
 import { enterRaid, raidChanged, raidClaims, raidsReady } from "../../modules/raid/service.js";
 import type { Raid } from "../../modules/raid/rules.js";
@@ -239,6 +242,8 @@ function fieldOf(session: Session, legendary?: number): BattleField {
   return battleField(session.host.world, session.state, { days: session.host.localTime?.().days ?? 0, ...(legendary ? { legendary } : {}) });
 }
 
+const pyramidBattle = (state: CampaignState) => ({ bag: pyramidBagItems(state), pyramid: pyramidRules(state) });
+
 /** Começa a batalha selvagem na própria mensagem do jogo. */
 async function startWild(session: Session, interaction: { channelId: string; guildId: string | null }, encounter: { species: number; level: number; marowak?: boolean; legendary?: boolean; scripted?: boolean; roamer?: boolean; first?: boolean; letter?: number; moves?: readonly string[]; sighting?: Sighting; raid?: Raid }, respond: Respond): Promise<boolean> {
   const { container, userId } = session;
@@ -265,11 +270,12 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   const pokemon = shared
     ? { ...shared.pokemon, metLocation }
     : createWildMon(container.gameData, { species, level: encounter.level, versionGroup: gameOf(userId), otId, metLocation, ...(encounter.marowak ? { marowak: true, mother: ghost === "unveiled" } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.scripted ? { scripted: true } : {}), ...(roamer ? { roamer: roamer.pokemon } : {}), ...(encounter.letter !== undefined ? { letter: encounter.letter } : {}), ...(nature ? { nature } : {}), ...(encounter.moves ? { moves: encounter.moves } : {}), rolls: shinyRolls() }, rng);
-  const wild = team ? pikeWildMon(session.state, container.gameData, pokemon, rng) : pokemon;
+  const pyramid = team && inBattlePyramid(session.state.map) ? pyramidBattle(session.state) : undefined;
+  const wild = team ? (pyramid ? pyramidWildMon : pikeWildMon)(session.state, container.gameData, pokemon, rng) : pokemon;
   const field = fieldOf(session, encounter.legendary ? species.dex : undefined);
   // a batalha continua do gRngValue do jogador (o jogo não troca de gerador ao entrar na batalha)
   const seed = gameRngState(session.host.rng);
-  const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: regionOf(userId), versionGroup: gameOf(userId), species, pokemon: wild, spawnedAt: Date.now() }, interaction.channelId, { ...(team ? { frontier: { facility: "pike" as const, team } } : {}), ...(ghost ? { ghost } : {}), ...(safari ? { safari } : {}), ...(seed !== undefined ? { seed } : {}), ...(roamer ? { roamer: true } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.first ? { firstBattle: true } : {}), ...(encounter.sighting ? { sighting: encounter.sighting.id } : {}), ...(raid ? { raid: { id: raid.id, bars: raid.bars, dealt: raid.fighters[userId]?.damage ?? 0 } } : {}), field: team ? { ...field, background: "stadium-battle-frontier" } : field, location: currentMapsec(session.host.world, session.state.map) });
+  const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: regionOf(userId), versionGroup: gameOf(userId), species, pokemon: wild, spawnedAt: Date.now() }, interaction.channelId, { ...(team ? { frontier: { facility: pyramid ? ("pyramid" as const) : ("pike" as const), team, ...pyramid } } : {}), ...(ghost ? { ghost } : {}), ...(safari ? { safari } : {}), ...(seed !== undefined ? { seed } : {}), ...(roamer ? { roamer: true } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.first ? { firstBattle: true } : {}), ...(encounter.sighting ? { sighting: encounter.sighting.id } : {}), ...(raid ? { raid: { id: raid.id, bars: raid.bars, dealt: raid.fighters[userId]?.damage ?? 0 } } : {}), field: team ? { ...field, background: "stadium-battle-frontier" } : field, location: currentMapsec(session.host.world, session.state.map) });
   if ("error" in started) return false;
   session.state.battle = { kind: "wild", early: false, species: species.dex, ...(roamer ? { roamer: true } : {}) };
   // IncrementDailyWildBattles
@@ -378,7 +384,7 @@ async function startTower(session: Session, interaction: { channelId: string; gu
   }
   const place = { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, ...seedOf(session) };
   const started = frontier
-    ? await startFrontierBattle(container, { ...place, battle: frontier, team: state.frontier?.team ?? [] })
+    ? await startFrontierBattle(container, { ...place, battle: frontier, team: state.frontier?.team ?? [], ...(frontier.facility === "pyramid" ? pyramidBattle(state) : {}) })
     : await startTowerBattle(container, { ...place, battle: battle!, battleStyle: state.options?.battleStyle ?? "shift" });
   if ("error" in started) return started.error;
   state.battle = { kind: "trainer", early: false };
@@ -696,8 +702,11 @@ async function settleBattle(session: Session): Promise<void> {
   state.battle = undefined;
   state.battleResult = undefined;
   if (result?.outcome !== undefined) state.vars.SLIDEDEX_BATTLE_OUTCOME = result.outcome;
+  if (result) countBattleStats(state, result);
   if (state.region && result?.report) televiseBattle(session.host, result.report, result.outcome ?? 0, result.caught);
   if (result?.team && state.frontier) state.frontier.team = result.team;
+  if (result?.lastSpecies && state.frontier) state.frontier.lastSpecies = result.lastSpecies;
+  if (inBattlePyramid(state.map)) for (const [item, quantity] of Object.entries(result?.used ?? {})) removePyramidItem(state, item, quantity);
   if (result?.lastMoves && state.frontier?.dome) state.frontier.dome.lastMoves = result.lastMoves;
   await noteQuestLogBattle(session, battle, result);
   if (battle?.roamer && result?.outcome !== undefined) roamerAfterBattle(state, result.outcome, result.foe, rngOf(session));
@@ -859,7 +868,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
           // OPTION: BATTLE SCENE ON/OFF (vale a partir do próximo turno)
           const off = !state.options?.battleSceneOff;
           state.options = { ...state.options, battleSceneOff: off };
-          return present(session, interaction, { settings: true, notice: off ? "🎬 Cena de batalha **desligada**: os turnos vêm sem as animações dos golpes e dos status, como no jogo." : "🎬 Cena de batalha **ligada**: os golpes voltam a ser animados." });
+          return present(session, interaction, { settings: 0, notice: off ? "🎬 Cena de batalha **desligada**: os turnos vêm sem as animações dos golpes e dos status, como no jogo." : "🎬 Cena de batalha **ligada**: os golpes voltam a ser animados." });
         }
         if (rest[0] === "dodge") {
           const on = !state.options?.dodgeTrainers;
@@ -867,10 +876,16 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
           if (state.journey) await refreshJourney(session);
           return present(session, interaction, { settings: true, notice: on ? "🙈 Evitar treinadores **ligado**: a viagem desvia da visão dos treinadores que você ainda não enfrentou e só passa na frente quando não há outro caminho." : "🙈 Evitar treinadores **desligado**: a viagem vai pelo caminho mais rápido." });
         }
+        if (rest[0] === "frame") {
+          // OPTION: FRAME, a moldura das janelas (só Hoenn tem o select)
+          const picked = Number(interaction.isStringSelectMenu() ? interaction.values[0] : rest[1]);
+          if (picked >= 1 && picked <= WINDOW_FRAMES) state.options = { ...state.options, windowFrame: picked };
+          return present(session, interaction, { settings: 2 });
+        }
         // OPTION: o estilo de batalha (vale nas próximas batalhas contra treinador)
         const style = rest[0] === "set" ? "set" : "shift";
         state.options = { ...state.options, battleStyle: style };
-        return present(session, interaction, { settings: true, notice: style === "set" ? "📌 Estilo de batalha: **FIXO (Set)**. O jogo não pergunta mais se você quer trocar quando o treinador manda o próximo Pokémon." : "🔄 Estilo de batalha: **TROCAR (Shift)**. O jogo pergunta se você quer trocar quando o treinador manda o próximo Pokémon." });
+        return present(session, interaction, { settings: 1, notice: style === "set" ? "📌 Estilo de batalha: **FIXO (Set)**. O jogo não pergunta mais se você quer trocar quando o treinador manda o próximo Pokémon." : "🔄 Estilo de batalha: **TROCAR (Shift)**. O jogo pergunta se você quer trocar quando o treinador manda o próximo Pokémon." });
       }
       case "jgo":
       case "jrepel":
@@ -1429,7 +1444,9 @@ async function buyDecoration(session: Session, interaction: ComponentInteraction
   let paid = false;
   await kept(session, async () => {
     paid = await container.trainers.spend(userId, item.price);
-    if (paid) addDecoration(state, item);
+    if (!paid) return;
+    addDecoration(state, item);
+    countStat(state, "SHOPPED");
   });
   return present(session, interaction, { notice: paid ? "🛒 **" + item.name + "**: obrigado! Vou mandar para o PC da sua casa." : "Você não tem dinheiro suficiente.", mart });
 }

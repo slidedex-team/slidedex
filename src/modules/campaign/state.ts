@@ -2,11 +2,13 @@ import type { TileOverrides } from './world.js';
 import type { TrainerTowerState } from './trainerTower.js';
 import type { FrontierBattle, FrontierState } from './emerald/frontier.js';
 import type { SlotMachine } from './slots.js';
+import type { RouletteBoard, RouletteResult } from "../hoenn-scenes/roulette.js";
+import type { SlotsMoment, SlotsResult, SlotsRound, SlotsState } from "../hoenn-scenes/slots.js";
 import type { RoamerState } from './roamer.js';
 import type { MailState } from '../mail/mail.js';
 import type { Pokeblock, PokeblockColor } from '../../domain/battle/types.js';
-import type { PokemonCondition } from '../../domain/pokemon/condition.js';
 import type { BattleReport } from '../../domain/battle/results.js';
+import type { PokemonCondition } from '../../domain/pokemon/condition.js';
 import type { PokemonInstance } from '../../domain/pokemon/types.js';
 import type { SummaryPage } from '../summary-render/index.js';
 import type { BlenderNpc } from '../minigames/berryBlender.js';
@@ -16,6 +18,9 @@ import type { CableLink } from './cableClub.js';
 import type { LinkRecord } from './emerald/fanClub.js';
 import type { Trend } from './emerald/trend.js';
 import type { TvState } from './emerald/tv.js';
+import type { Lady } from './emerald/lilycoveLady.js';
+import type { OldMan } from './emerald/mauvilleMan.js';
+import type { Walda } from "./emerald/walda.js";
 import type { MatchCallState } from "./emerald/rematches.js";
 import type { PokenavView } from "./emerald/pokenav.js";
 import type { LeafLook, RedLook } from '../look/catalog.js';
@@ -82,6 +87,8 @@ export interface SceneFrame {
   weather?: string;
   /** Caverna escura sem Flash: só o pedacinho em volta do jogador aparece. */
   dark?: boolean;
+  /** pyramidLightRadius: o raio, em pixels, do que aparece num andar da Battle Pyramid. */
+  light?: number;
   /** showmoneybox / showcoinsbox: as caixas de dinheiro e de fichas na tela. */
   boxes?: Boxes;
   /** Hoenn: a primeira página da ligação, na janela do PokéNav por cima do mapa. */
@@ -96,6 +103,10 @@ export interface Boxes {
   coinsAt?: { x: number; y: number };
   /** DisplayBerryPowderVendorMenu: a janela do Berry Powder do homem de Cerulean. */
   powder?: number;
+  /** ShowDeptStoreElevatorFloorSelect: em que andar o elevador está. */
+  floor?: string;
+  /** ShowBattlePointsWindow */
+  battlePoints?: number;
 }
 
 /** Os minijogos sem fio: Berry Crush (Direct Corner), Pokémon Jump e Dodrio Berry Picking (Joyful Game Corner). */
@@ -125,6 +136,10 @@ export type ScriptPause =
       cursor?: number;
       /** multichoicegrid: as opções em colunas. */
       columns?: number;
+      /** O que o jogo escreve sobre a opção em que o cursor está. */
+      about?: string[];
+      /** As listas dos velhinhos de Mauville: a história do Storyteller e a decoração do Trader. */
+      pick?: "tale" | "offer";
     }
   | {
       kind: "battle";
@@ -202,6 +217,12 @@ export type ScriptPause =
   | { kind: "easychat" }
   /** Hoenn: as outras telas do Easy Chat (EASY_CHAT_TYPE_*); at é a primeira palavra da frase guardada que esta tela escreve. */
   | { kind: "words"; type: number; at: number }
+  /** A frase para a Walda (NAMING_SCREEN_WALDA). */
+  | { kind: "walda" }
+  /** FavorLadyOpenBagMenu e QuizLadyOpenBagMenu: a mochila aberta para dar um item ou escolher o prêmio do quiz (VAR_ITEM_ID). */
+  | { kind: "give-item"; to: "favor" | "quiz"; item?: string; pocket?: string }
+  /** TraderShowDecorationMenu: a decoração que o jogador dá para o Trader (a posição entre todas as dele). */
+  | { kind: "offer-decor"; index: number }
   /**
    * TryTradeLinkup / TryBattleLinkup: o cabo do Cable Club. O jogador escolhe com quem ligar (no Colosseum, o adversário;
    * na multi, o parceiro e os 2 adversários) e espera (waiting) que eles falem com a atendente e escolham o mesmo; quem
@@ -245,12 +266,20 @@ export type ScriptPause =
    * ficha aberta e em que lado dela (sInfoCard->pos); still, a chave que só mostra a rodada; previous, a do computador do saguão.
    */
   | { kind: "frontier"; screen: "dome"; cursor: number; card?: "opponent" | "trainer" | "match"; pos?: number; still?: boolean; previous?: boolean }
+  /**
+   * A Battle Bag da Battle Pyramid. choose: o saguão cheio, em que só dá para jogar fora (ChooseItemsToTossFromPyramidBag);
+   * step, o que se faz com o item do cursor, ou a tela da equipe (mon, o Pokémon dela);
+   * held, a equipe que ainda segura itens no saguão (BattlePyramidChooseMonHeldItems).
+   */
+  | { kind: "frontier"; screen: "bag"; cursor: number; choose?: true; held?: true; step?: "use" | "give" | "toss" | "toss-held" | "move" | "slot" | "team"; mon?: number; amount?: number }
   /** StartContest: as cinco rodadas de apresentações. played: a rodada que acabou de passar na tela. */
   | { kind: "contest"; /** O golpe marcado. */ move?: number; played?: ContestStep[]; /** Como estava antes dela. */ before?: Contest }
   /** ShowContestResults: a tela com as duas avaliações e quem venceu. */
   | { kind: "contest-results" }
   /** showcontestpainting: o quadro de um vencedor, até fechar. */
   | { kind: "painting"; winner: ContestWinner; place: "hall" | "museum" | "artist" }
+  /** FieldShowRegionMap: o mapa da parede dos Centros Pokémon de Hoenn; at, o lugar apontado. */
+  | { kind: "wall-map"; at?: { x: number; y: number } }
   /** TeachMoveRelearnerMove: a lista dos golpes de nível que ele já passou; com 4 golpes, qual esquecer (move escolhido). */
   | {
       kind: "relearn";
@@ -271,6 +300,17 @@ export type ScriptPause =
   | { kind: "wild"; species: number; level: number; item?: string; legendary?: boolean; marowak?: boolean; /** setwildbattle: CreateMon sem o sorteio de natureza do encontro aleatório */ scripted?: boolean; /** BATTLE_TYPE_FIRST_BATTLE: o Zigzagoon da Route 101 (não dá para fugir, e perder não faz desmaiar). */ first?: true }
   /** playslotmachine: a slot machine do Game Corner aberta até o jogador sair. */
   | { kind: "slots"; machine: SlotMachine; /** A tabela de combinações (◀▶ COMBOS) aberta. */ help?: boolean }
+  /**
+   * playslotmachine em Mauville. bet: as fichas já postas; round e moment: a rodada com os rolos girando; last: a que
+   * acabou (ou deu Replay, com os rolos girando de novo); help: a tela do SELECT.
+   */
+  | { kind: "mauville-slots"; slots: SlotsState; bet: number; round?: SlotsRound; moment?: SlotsMoment; last?: { round: SlotsRound; result: SlotsResult }; help?: boolean }
+  /** Uma cena do Emerald que só passa (emerald/films.ts), e "Continuar" segue o script. orb: o gSpecialVar_Result do DoOrbEffect; steps: os passos do navio enquanto se olha pela escotilha. */
+  | { kind: "film"; film: "groudon-kyogre" | "rayquaza" | "ceiling" | "tower" }
+  | { kind: "film"; film: "orb"; orb: number }
+  | { kind: "film"; film: "porthole"; steps: number }
+  /** PlayRoulette: a mesa de Mauville aberta. hits: as casas que já saíram; last: a bola que acabou de rolar. */
+  | { kind: "roulette"; board: RouletteBoard; hits: number[]; last?: { board: RouletteBoard; result: RouletteResult } }
   /** Batalha que o jogador só assiste (StartOldManTutorialBattle e StartWallyTutorialBattle): o GIF e "Continuar" segue o script. */
   | { kind: "cutscene"; scene: "old-man-catch" | "wally-catch" }
   /** ShowDiploma: o diploma da Pokédex (o da Nacional com HasAllMons) até o jogador apertar A. */
@@ -508,6 +548,8 @@ export interface CampaignState {
     dodgeTrainers?: boolean;
     /** Onde chegam os avisos do jogo (paradas da viagem, lembretes, o cabo ligado): no tópico (padrão), por DM ou nenhum. */
     notify?: "thread" | "dm" | "off";
+    /** gSaveBlock2Ptr->optionsWindowFrameType, de 1 a 20: a moldura das janelas em Hoenn. */
+    windowFrame?: number;
   };
   /**
    * O visual escolhido no site (look/catalog.ts): o da Leaf (peças e cores) ou o do Red (só as cores). Saves antigos
@@ -554,7 +596,7 @@ export interface CampaignState {
   /** Resultado da última batalha, gravado pelo fim da batalha. */
   /** gRngValue: o LCG do jogador e o último quadro em que ele foi sincronizado (gameRng.ts). */
   rng?: { value: number; frame: number };
-  battleResult?: { victory: boolean; blackout: boolean; /** Pokémon capturado na batalha (para o apelido). */ caught?: number; /** B_OUTCOME_*: 1 venceu, 2 perdeu, 4 fugiu, 5 o jogador acabou com Teleport ou Roar, 6 o selvagem fugiu, 7 capturou, 8 acabaram as Safari Balls, 10 o selvagem acabou com Teleport ou Roar. */ outcome?: number; /** Safari Balls que sobraram */ safariBalls?: number; /** Safari de Hoenn: os Pokéblocks que sobraram no estojo */ pokeblocks?: Pokeblock[]; /** HP e status do cão lendário no fim */ foe?: { hp: number; status: PokemonInstance["status"]; sleepTurns?: number | null }; /** Hoenn: gBattleResults, para a TV. */ report?: BattleReport; /** Battle Frontier: como a equipe do desafio ficou. */ team?: PokemonInstance[]; /** gBattleResults.lastUsedMovePlayer e lastUsedMoveOpponent, para o Battle Dome */ lastMoves?: { player?: string; foe?: string } };
+  battleResult?: { victory: boolean; blackout: boolean; /** Pokémon capturado na batalha (para o apelido). */ caught?: number; /** B_OUTCOME_*: 1 venceu, 2 perdeu, 4 fugiu, 5 o jogador acabou com Teleport ou Roar, 6 o selvagem fugiu, 7 capturou, 8 acabaram as Safari Balls, 10 o selvagem acabou com Teleport ou Roar. */ outcome?: number; /** Safari Balls que sobraram */ safariBalls?: number; /** Safari de Hoenn: os Pokéblocks que sobraram no estojo */ pokeblocks?: Pokeblock[]; /** HP e status do cão lendário no fim */ foe?: { hp: number; status: PokemonInstance["status"]; sleepTurns?: number | null }; /** Hoenn: gBattleResults, para a TV. */ report?: BattleReport; /** Battle Frontier: como a equipe do desafio ficou. */ team?: PokemonInstance[]; /** O que saiu da Battle Bag da Battle Pyramid. */ used?: Record<string, number>; /** gBattleResults.lastUsedMovePlayer e lastUsedMoveOpponent, para o Battle Dome */ lastMoves?: { player?: string; foe?: string }; /** Os últimos Pokémon em campo, para o repórter da Battle Tower */ lastSpecies?: { player?: number; foe?: number } };
   /** Último Pokémon recebido por givemon (para o apelido). */
   lastGiven?: number;
   /** Os recordes do Berry Crush, do Pokémon Jump e do Dodrio Berry Picking. */
@@ -604,6 +646,13 @@ export interface CampaignState {
   tv?: TvState;
   /** Hoenn: dewfordTrends, da frase mais na moda para a menos. */
   trends?: Trend[];
+  /** Hoenn: gSaveBlock1Ptr->lilycoveLady e oldMan, quem está nos Centros Pokémon de Lilycove e de Mauville. */
+  lady?: Lady;
+  oldMan?: OldMan;
+  /** Hoenn: unlockedTrendySayings, o que o Hipster já ensinou (gEasyChatWord_*). */
+  sayings?: string[];
+  /** Hoenn: gSaveBlock1Ptr->waldaPhrase, a frase da Walda e o papel de parede que ela liberou. */
+  walda?: Walda;
   /** Hoenn: trainerRematches e os contadores do Match Call (emerald/rematches.ts). */
   matchCall?: MatchCallState;
   /** regionMapZoom: o mapa do PokéNav abre com zoom. */

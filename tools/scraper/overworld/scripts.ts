@@ -129,7 +129,8 @@ export function parseScriptFile(source: string, into: CampaignScripts, defined =
     if (!name || (name.startsWith(".") && name !== ".2byte") || SKIP_DIRECTIVES.has(name)) continue;
     const args = splitArgs(rest.join(" ")).map((arg) => {
       while (equ.has(arg)) arg = equ.get(arg)!;
-      return arg;
+      // também dentro de uma conta: (BET_AMOUNT_5 * 2)
+      return arg.includes("(") ? arg.replace(/\w+/g, (word) => equ.get(word) ?? word) : arg;
     });
     (into.scripts[label] ??= []).push([name, ...args]);
   }

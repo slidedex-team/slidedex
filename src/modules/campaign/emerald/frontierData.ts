@@ -59,11 +59,44 @@ export interface DomeData {
   lines: [number, number, number][][][];
 }
 
+export interface PyramidData {
+  /** sLevel50WildMonPointers e sOpenLevelWildMonPointers: os selvagens de cada rodada; ability null é sorteada. */
+  level50: { species: number; level: number; ability: number | null; moves: string[] }[][];
+  open: { species: number; level: number; ability: number | null; moves: string[] }[][];
+  /** sPyramidFloorTemplates: quantos itens e treinadores, como se espalham (OBJ_POSITIONS_*), a fuga e os pedaços do andar. */
+  templates: { items: number; trainers: number; itemPositions: number; trainerPositions: number; run: number; squares: number[] }[];
+  /** sPyramidFloorTemplateOptions: [até quanto em 100, modelo], a partir do optionOffsets do andar. */
+  options: number[][];
+  optionOffsets: number[];
+  /** sBorderedSquareIds: os pedaços vizinhos de cada um. */
+  bordered: number[][];
+  /** sPickupItemsLvl50 e sPickupItemsLvlOpen: [nível][rodada], e os espaços e chances de cada andar e da habilidade Pickup. */
+  pickup: string[][][];
+  pickupSlots: number[][];
+  pickupOffsets: number[];
+  pickupChances: number[];
+  /** sTrainerTextGroups, sHintTextTypes e sPostBattleTexts: [grupo][dica]. */
+  textGroups: Record<string, number>;
+  hints: number[];
+  hintTexts: string[][][];
+  /** gBattlePyramidWildMonHeaders: a taxa e o que está em cada espaço do mato, por andar. */
+  wildRates: number[];
+  wildSlots: number[][];
+}
+
+/** g*BattleTentTrainers e g*BattleTentMons; o set dos treinadores também é um índice em monSets, e lá os números são destes mons. */
+export interface TentData {
+  mons: FacilityMon[];
+  trainers: FacilityTrainer[];
+}
+
 interface FrontierData {
   mons: FacilityMon[];
   monSets: number[][];
   trainers: FacilityTrainer[];
   classes: Record<string, { trainerClass: string; pic: string | null; gfx: string | null }>;
+  /** gTowerMaleFacilityClasses e gTowerFemaleFacilityClasses. */
+  towerClasses: { male: string[]; female: string[] };
   trainerRanges: [number, number][];
   trainerRangesHard: [number, number][];
   brains: FrontierBrain[];
@@ -71,6 +104,8 @@ interface FrontierData {
   banned: number[];
   pike: PikeData;
   dome: DomeData;
+  pyramid: PyramidData;
+  tents: Record<"slateport" | "verdanturf" | "fallarbor", TentData>;
 }
 
 let data: FrontierData | undefined;

@@ -289,6 +289,11 @@ export function updateTelevisionPerDay(host: Who, days: number): void {
 
 export const gameStat = (state: CampaignState, name: string): number => Number(state.vars["SLIDEDEX_STAT_" + name]) || 0;
 
+/** IncrementGameStat (só em Hoenn: é o que o Storyteller conta) */
+export function countStat(state: CampaignState, name: string, delta = 1): void {
+  if (state.region) state.vars["SLIDEDEX_STAT_" + name] = Math.min(0xffffff, gameStat(state, name) + delta);
+}
+
 /** IncrementDaily*: as contagens do dia para o programa dos números 1. */
 export function countDaily(state: CampaignState, name: "SLOTS" | "ROULETTE" | "WILDS" | "BLENDER" | "BP", delta = 1): void {
   state.vars["VAR_DAILY_" + name] = (Number(state.vars["VAR_DAILY_" + name]) || 0) + delta;
