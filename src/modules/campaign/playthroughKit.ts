@@ -703,3 +703,12 @@ export async function spinTo(p: Player, key: string, limit = 20000): Promise<voi
   }
   assert.fail(key + ": muitas voltas em " + p.state.map);
 }
+
+/** Entra pela porta para o mapa vizinho; se ela não está ao alcance, quebra as pedras e empurra as do Strength até estar. */
+export async function through(p: Player, next: string): Promise<void> {
+  const door = (key: string) => key.startsWith("w:" + next + "#");
+  const open = () => reachable(p).some((route) => usable(route) && door(route.destination.key));
+  if (!open()) await clearObstacles(p);
+  if (!open()) assert.ok(await pushBoulders(p, door), "sem passagem de " + p.state.map + " para " + next);
+  await goKey(p, door, next);
+}
