@@ -70,6 +70,7 @@ async function play(container: Container): Promise<string[]> {
     assert.notEqual(view.awaiting, "move-learn");
     let payload;
     if (npc?.meta.intro) payload = await continueIntro(container, "u1");
+    else if (npc?.double?.watching) payload = await battleAction(container, "u1", { kind: "watch" });
     else if (view.awaiting === "switch") payload = await battleAction(container, "u1", { kind: "send", partyIndex: view.party.find((entry) => !entry.fainted && !entry.active)!.partyIndex });
     else {
       const index = Math.max(0, view.player.moves.findIndex((slot) => slot.pp > 0 && !slot.disabled));
@@ -222,6 +223,64 @@ test("Battle Pike: na dupla são dois treinadores com um Pokémon cada, e quem j
   assert.match(final, /Boa luta! Também gostei!/);
   assert.equal(notes[0]!.outcome, 1);
   assert.equal(notes[0]!.team![0]!.hp, 0);
+});
+
+const multi = (partner: [number, string[]], foes: [number, string[]]): FrontierBattle => {
+  const [foe] = battle(1).foes;
+  const pair = ([species, moves]: [number, string[]], names: number[]) => names.map((offset) => ({ ...foe!.party[0]!, species: species + offset, moves, heldItem: null }));
+  return battle(2, {
+    foes: [{ ...foe!, party: pair(foes, [0, 1]) }, { ...foe!, name: "OUTRO", party: pair(foes, [0, 1]) }],
+    partner: { name: "JOANA", trainerClass: foe!.trainerClass, pic: "lass", party: pair(partner, [0, 1]) },
+    playerWon: ["Boa luta!", "Também gostei!"],
+    playerLost: ["Ganhei!", "Ganhamos!"],
+  });
+};
+
+test("Battle Tower Multi: quando os Pokémon do jogador caem, o parceiro segue sozinho, um turno por vez, e ainda pode vencer", async () => {
+  const { container, notes } = await setup();
+  const team = [member(101, 50, ["memento"]), member(101, 50, ["memento"])];
+  const started = await startFrontierBattle(container, { ...place, team, battle: multi([150, ["psychic", "thunderbolt"]], [10, ["tackle"]]) });
+  assert.ok("row" in started);
+  const { npc } = currentBattleView(container, started.row);
+  assert.deepEqual(npc!.meta.partner!.back, { front: "lass" });
+  assert.match(npc!.meta.partner!.name, /Joana$/);
+  assert.equal(npc!.meta.background, "link");
+  let alone = 0;
+  for (let step = 0; step < 100; step++) {
+    const row = await container.battles.get("u1");
+    if (!row) break;
+    const { view, npc: info } = currentBattleView(container, row);
+    if (!info!.double!.watching) {
+      if (info!.meta.intro) await continueIntro(container, "u1");
+      else if (view.awaiting === "switch") await battleAction(container, "u1", { kind: "send", partyIndex: 1 });
+      else {
+        const { targets } = info!.double!.view.requests[0]!.moves[0]!;
+        await battleAction(container, "u1", targets.length > 1 ? { kind: "target", index: 0, target: targets.find((target) => target.startsWith("foe"))! } : { kind: "move", index: 0 });
+      }
+      continue;
+    }
+    alone++;
+    assert.ok(view.party.every((entry) => entry.fainted));
+    const card = textOf((await battleMenu(container, "u1", { kind: "main" }))!);
+    assert.match(card, /"label":"Continuar"/);
+    assert.doesNotMatch(card, /"label":"(Lutar|Mochila|Desistir)"/);
+    await battleAction(container, "u1", { kind: "watch" });
+    const after = await container.battles.get("u1");
+    if (after) assert.equal(currentBattleView(container, after).view.turn, view.turn + 1);
+  }
+  assert.ok(alone > 0);
+  assert.equal(notes[0]!.outcome, 1);
+  assert.deepEqual(notes[0]!.team!.map((entry) => [entry.species, entry.hp]), [[101, 0], [101, 0]]);
+});
+
+test("Battle Tower Multi: a derrota só vem quando os quatro caem, com a fala dos dois adversários", async () => {
+  const { container, notes } = await setup();
+  const team = [member(129, 1, ["splash"]), member(129, 1, ["splash"])];
+  await startFrontierBattle(container, { ...place, team, battle: multi([10, ["tackle"]], [150, ["psychic", "thunderbolt"]]) });
+  const final = (await play(container)).at(-1)!;
+  assert.match(final, /Ganhei!/);
+  assert.match(final, /Ganhamos!/);
+  assert.equal(notes[0]!.outcome, 2);
 });
 
 const pyramid = (run = 128): PyramidRules => ({ run, pickup: { items: ["hyper-potion", "fluffy-tail", "cheri-berry", "ether", "lum-berry", "revive", "bright-powder", "shell-bell", "max-revive", "sacred-ash"], chances: [30, 40, 50, 60, 70, 80, 85, 90, 95, 100] }, open: true });

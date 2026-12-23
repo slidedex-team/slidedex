@@ -50,8 +50,8 @@ export interface FontFaceAsset {
 
 export interface BattleAssetSetRef {
   backgrounds: Record<string, string>;
-  /** battle_intro.c: BG3 com 512 px de largura, camada de entrada do BG1 e o terreno que escolhe a BattleIntroSlide */
-  intro?: Record<string, { field: string; entry: string; terrain: number }>;
+  /** battle_intro.c: BG3 com 512 px de largura, camada de entrada do BG1 e o terreno que escolhe a BattleIntroSlide; multi é o da Battle Tower */
+  intro?: Record<string, { field: string; entry: string; terrain: number; multi?: { opponent: string; player: string } }>;
   textbox: { message: string; action: string; moves: string; y: number };
   healthbox: Record<"player" | "opponent", { file: string; x: number; y: number }>;
   hpBar: { label: string; leftBorder: string; green: TileStripAsset; yellow: TileStripAsset; red: TileStripAsset; tiles: number };

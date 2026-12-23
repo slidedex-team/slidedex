@@ -4,7 +4,7 @@ import { loadDefaultSprites } from "../battle-render/scene.js";
 import type { MonPic } from "../campaign/state.js";
 import type { MultichoiceWindow } from "../pc-render/menus.js";
 import { spindaPic } from "../sprites/spinda.js";
-import { drawDialogue, drawMenu, drawWindow, emeraldKit, fitFont, ink, print, rightX, textWidth, windowBox, windowInk, type EmeraldKit, type TileWindow } from "./kit.js";
+import { drawArrows, drawDialogue, drawMenu, drawWindow, emeraldKit, fitFont, ink, listTop, print, rightX, textWidth, windowBox, windowInk, type EmeraldKit, type TileWindow } from "./kit.js";
 
 /**
  * As janelas do campo no Emerald: o menu START (start_menu.c), o OPTION (option_menu.c), o multichoice dos scripts
@@ -181,7 +181,11 @@ export async function drawEmeraldMultichoice(target: RgbaImage, menu: Multichoic
   }
   const width = Math.min(MAX_MULTICHOICE_WIDTH, Math.floor((widest + 9) / 8) + 1);
   const left = menu.x + width > MAX_MULTICHOICE_WIDTH ? Math.max(0, MAX_MULTICHOICE_WIDTH - width) : menu.x;
-  await drawMenu(target, kit, { left: left + 1, top: menu.y + 1, width, options: menu.options, cursor: menu.cursor }, frame);
+  const rows = Math.min(menu.rows ?? menu.options.length, menu.options.length);
+  const first = listTop(menu.cursor, menu.options.length, rows);
+  await drawMenu(target, kit, { left: left + 1, top: menu.y + 1, width, options: menu.options.slice(first, first + rows), cursor: menu.cursor - first }, frame);
+  // ScrollableMultichoice_UpdateScrollArrows
+  await drawArrows(target, first > 0, first + rows < menu.options.length, { x: Math.floor(width / 2) * 8 + 12 + left * 8, top: menu.y * 8 + 8, bottom: (menu.y + rows * 2) * 8 + 10 });
 }
 
 /** DrawMoneyBox: 10x2 tiles em (x + 1, y + 1), o valor em 38 com {SPACER} até 6 dígitos e o rótulo (sprite 32x16). */

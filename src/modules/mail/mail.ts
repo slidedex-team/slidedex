@@ -254,4 +254,8 @@ export async function moveMailWithTrade(container: Container, fromUserId: string
  */
 export const IN_GAME_TRADE_MAIL: Record<string, string[]> = {
   SPECIES_JYNX: ["QUE", "JYNX", "SAUDÁVEL!", "SEJA", "GENTIL", "COM", "ELE", "", ""],
+  // sIngameTradeMail do Emerald: a Wood Mail do ROMAN, a Wave Mail do SKYLAR e a Retro Mail da ISIS
+  SPECIES_PLUSLE: ["SEJA", "GENTIL", "COM", "PLUSLE", "!", "VOLBEAT", "VAI SER", "FANTÁSTICO", ""],
+  SPECIES_HORSEA: ["EU", "VOU", "DEIXAR", "BAGON", "FORTE", "POR FAVOR", "TREINE", "HORSEA", "BEM"],
+  SPECIES_MEOWTH: ["OBRIGADA", "POR", "SKITTY", "MEOWTH", "CHORA", "DE", "UM", "JEITO", "FOFO"],
 };

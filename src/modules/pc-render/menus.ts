@@ -139,6 +139,8 @@ export interface MultichoiceWindow {
   cursor: number;
   /** multichoicegrid: as opções em colunas (2 tiles por linha). */
   columns?: number;
+  /** ShowScrollableMultichoice do Emerald: quantas opções aparecem por vez, com as setas para o resto. */
+  rows?: number;
 }
 
 /**

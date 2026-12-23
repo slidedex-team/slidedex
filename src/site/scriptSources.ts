@@ -1,5 +1,5 @@
 import type { ScriptBundle } from "../modules/campaign/world.js";
-import { INGAME_TRADES } from "../modules/campaign/ingameTrades.js";
+import { tradeNamed } from "../modules/campaign/ingameTrades.js";
 import { ROAMER_LEVEL, ROAMER_LOCATIONS, roamerSpeciesName } from "../modules/campaign/roamer.js";
 
 /** Um Pokémon que um script do FireRed entrega ou põe para lutar: presente, compra, prêmio, ovo, encontro único, troca ou o cão que vaga. */
@@ -134,7 +134,7 @@ export function scriptMons(bundle: ScriptBundle): ScriptMon[] {
         result.push({ kind: "static", script: label, species: args[0], level: Number(args[1]) });
       }
       if (command === "setvar" && args[0] === "VAR_0x8008" && args[1]?.startsWith("INGAME_TRADE_")) {
-        const trade = INGAME_TRADES[args[1]];
+        const trade = tradeNamed(args[1]);
         if (trade && reaches(bundle, label, ([next, name]) => next === "special" && name === "CreateInGameTradePokemon")) {
           result.push({ kind: "trade", script: label, species: trade.given, level: null, trade: { wanted: trade.wanted, nickname: trade.nickname, ot: trade.ot } });
         }

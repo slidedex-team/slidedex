@@ -1,0 +1,30 @@
+{
+  "gText_TimeBoard": {
+    "en": "TIME BOARD",
+    "pt": "QUADRO DE TEMPOS"
+  },
+  "gText_TimeCleared": {
+    "en": "TIME CLEARED ",
+    "pt": "TEMPO DA SUBIDA "
+  },
+  "gText_XMinYDotZSec": {
+    "en": "{STR_VAR_1} min. {STR_VAR_2}.{STR_VAR_3} sec.",
+    "pt": "{STR_VAR_1} min {STR_VAR_2},{STR_VAR_3} s"
+  },
+  "gText_NormalTagMatch": {
+    "en": "NORMAL TAG MATCH",
+    "pt": "DUPLA NORMAL"
+  },
+  "gText_VarietyTagMatch": {
+    "en": "VARIETY TAG MATCH",
+    "pt": "DUPLA VARIADA"
+  },
+  "gText_UniqueTagMatch": {
+    "en": "UNIQUE TAG MATCH",
+    "pt": "DUPLA ÚNICA"
+  },
+  "gText_ExpertTagMatch": {
+    "en": "EXPERT TAG MATCH",
+    "pt": "DUPLA EXPERT"
+  }
+}

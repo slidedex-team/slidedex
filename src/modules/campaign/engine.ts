@@ -45,7 +45,7 @@ import type { FieldMon, FieldParty } from "./script.js";
 import type { BattleEnvironment, BattleField } from "../../domain/battle/types.js";
 import { vsSeekerStep } from "./vsSeeker.js";
 import { addCoins, MAX_COINS } from "./slots.js";
-import { hoennGfxLabel, HOENN_LOOK, HOENN_SIGNS } from "./hoennPeople.js";
+import { hoennGfxLabel, HOENN_LOOK, HOENN_SIGNS, hoennNamed } from "./hoennPeople.js";
 import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { roamerOnMapChange, tryRoamerEncounter } from "./roamer.js";
 import { questLogEnterMap } from "./questLog.js";
@@ -61,6 +61,7 @@ import { hoennWhiteOut } from "./emerald/moves.js";
 import { feebasBite } from "./emerald/feebas.js";
 import { inBattlePike, PIKE_WILD_ROOM, pikeEncounter } from "./emerald/pike.js";
 import { enterPyramidFloor, inBattlePyramid, joinPyramidBattle, PYRAMID_FLOOR, PYRAMID_RETIRE, pyramidEncounter, pyramidTrainerBeaten } from "./emerald/pyramid.js";
+import { hillTrainerBeaten, inHillChallenge, joinHillBattle } from "./emerald/trainerHill.js";
 import { stepFeeders } from "./emerald/safari.js";
 import { loadSecretBases } from "./emerald/secretBase.js";
 import { countStat, loadTelevisions } from "./emerald/tv.js";
@@ -125,7 +126,7 @@ export function* sightLines(host: { world: World; state: CampaignState }, usable
     const buried = object.trainerType === "TRAINER_TYPE_BURIED";
     if ((object.trainerType !== "TRAINER_TYPE_NORMAL" && !buried) || range <= 0 || !objectVisible(state, object)) continue;
     const trainer = scriptTrainer(world, object.script);
-    if (pyramidTrainerBeaten(state, object) ?? (!trainer || hasFlag(state, trainerFlag(trainer)))) continue;
+    if (pyramidTrainerBeaten(state, object) ?? hillTrainerBeaten(state, object) ?? (!trainer || hasFlag(state, trainerFlag(trainer)))) continue;
     // CheckTrainer: o treinador de dupla não vem atrás de quem tem menos de dois Pokémon de pé
     if (usable < 2 && isDoubleTrainerScript(world, object.script)) continue;
     const position = objectPosition(state, object);
@@ -283,7 +284,7 @@ async function trainerApproach(host: ScriptHost, objectId: string): Promise<void
   await startScript(host, object.script, mapEntry, speaker);
   if (!second) return;
   const other = trainerWalksUp(host, second);
-  const speech = joinPyramidBattle(host, second);
+  const speech = joinPyramidBattle(host, second) ?? joinHillBattle(host, second);
   if (speech === undefined) joinTrainerBattle(host, second.script, facesFirst, other);
   else pushScriptText(host, speech, other);
 }
@@ -842,7 +843,7 @@ const OBJECT_LABELS: Record<string, [string, string]> = {
 function bgLabel(script: string, region?: string): [RegExp | null, string, string] {
   for (const [pattern, label, emoji] of region === "hoenn" ? [...HOENN_SIGNS, ...BG_LABELS] : BG_LABELS) {
     const match = pattern.exec(script);
-    if (match) return [pattern, label.replace("$1", match[1] ?? ""), emoji];
+    if (match) return [pattern, label.replace("$1+1", String(Number(match[1]) + 1)).replace("$1", match[1] ?? ""), emoji];
   }
   return [null, "Examinar", "🔍"];
 }
@@ -995,12 +996,12 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
       same.targets.push({ x: object.x, y: object.y });
       continue;
     }
-    const [label, emoji] = object.gfx === "OBJ_EVENT_GFX_BLUE" ? [host.rivalName, RIVAL_EMOJI] : /_BALL$/.test(object.id) && map.id === "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB" ? ["Poké Ball na mesa", "item:poke-ball"] : (OBJECT_LABELS[object.id] ?? gfxLabel(object.gfx, state.region));
+    const [label, emoji] = object.gfx === "OBJ_EVENT_GFX_BLUE" ? [host.rivalName, RIVAL_EMOJI] : /_BALL$/.test(object.id) && map.id === "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB" ? ["Poké Ball na mesa", "item:poke-ball"] : (OBJECT_LABELS[object.id] ?? (state.region && hoennNamed(object.gfx, template.script)) ?? gfxLabel(object.gfx, state.region));
     if (tree) {
       result.push({ key: "o:" + object.id, label: "Ver: " + tree[0], emoji: tree[1], goals, x: object.x, targets: [{ x: object.x, y: object.y }] });
       continue;
     }
-    const verb = (state.region ? HOENN_LOOK : /ITEM_BALL|POKEDEX|TOWN_MAP|CUT_TREE|FOSSIL|CLIPBOARD|BOULDER|ROCK_SMASH/).test(object.gfx) ? "Ver: " : "Falar com ";
+    const verb = (state.region ? HOENN_LOOK : /ITEM_BALL|POKEDEX|TOWN_MAP|CUT_TREE|FOSSIL|CLIPBOARD|BOULDER|ROCK_SMASH/).test(object.gfx) || emoji === "✉️" ? "Ver: " : "Falar com ";
     const rematch = state.session.rematches?.[object.id] ? " ‼️" : "";
     const destination: Destination = { key: "o:" + object.id, label: verb + label + rematch, emoji, goals, x: object.x, targets: [{ x: object.x, y: object.y }] };
     scripted.set(template.script, destination);
@@ -1154,7 +1155,7 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
     };
     if (facing === "up" || facing === "down") for (let x = 0; x < map.width; x++) edge(x, facing === "up" ? 0 : map.height - 1);
     else for (let y = 0; y < map.height; y++) edge(facing === "left" ? 0 : map.width - 1, y);
-    result.push({ key: "c:" + connection.map, label: "Ir para " + mapLabel(connection.map) + " (" + DIRECTION_LABELS[facing] + ")", emoji: "🧭", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(target ? {} : { soon: true }) });
+    result.push({ key: "c:" + connection.map, label: "Ir para " + mapLabel(connection.map).replace(" (" + DIRECTION_LABELS[facing] + ")", "") + " (" + DIRECTION_LABELS[facing] + ")", emoji: "🧭", goals, targets: goals.map(({ x, y }) => ({ x, y })), ...(target ? {} : { soon: true }) });
   }
   return result;
 }
@@ -1988,7 +1989,8 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
       if (!object) break;
       state.vars.VAR_LAST_TALKED = object.id;
       const gfx = sceneObjects(world, state).find((entry) => entry.id === object.id)?.gfx ?? object.gfx;
-      await startScript(host, object.script, mapEntry, speakerOf(gfx, host.rivalName, state.region));
+      const named = state.region && hoennNamed(gfx, object.script);
+      await startScript(host, object.script, mapEntry, named ? { name: named[0], emoji: named[1] } : speakerOf(gfx, host.rivalName, state.region));
       break;
     }
     case "trainer":
@@ -2123,10 +2125,10 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
     case "poison": {
       for (const name of arrival.fainted) state.frames.push(snapshot(host, name + " desmaiou!"));
       if (!arrival.blackout) return {};
-      // EventScript_FrontierFieldWhiteOut: na Battle Pike e na Battle Pyramid o desafio acaba, sem perder dinheiro
-      if (inBattlePike(map.id) || inBattlePyramid(map.id)) {
+      // EventScript_FrontierFieldWhiteOut: na Battle Pike, na Battle Pyramid e no Trainer Hill o desafio acaba, sem perder dinheiro
+      if (inBattlePike(map.id) || inBattlePyramid(map.id) || inHillChallenge(state)) {
         state.frames.push(snapshot(host, formatText(host, world.texts.gText_PlayerWhitedOut ?? "{PLAYER} apagou!")));
-        await startScript(host, inBattlePike(map.id) ? "BattleFrontier_BattlePike_EventScript_Retire" : PYRAMID_RETIRE, mapEntry);
+        await startScript(host, inBattlePike(map.id) ? "BattleFrontier_BattlePike_EventScript_Retire" : inBattlePyramid(map.id) ? PYRAMID_RETIRE : "TrainerHill_1F_EventScript_Lost", mapEntry);
         break;
       }
       // EventScript_FieldWhiteOut: perde o dinheiro e volta para o último Centro Pokémon

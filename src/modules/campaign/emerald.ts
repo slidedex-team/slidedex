@@ -264,7 +264,7 @@ export async function emeraldSpecial(host: ScriptHost, run: ScriptRun, name: str
       if (state.map === home) state.vars.VAR_TEMP_3 = 1;
       else if (!Number(getVar(state, "VAR_TEMP_3"))) state.vars.VAR_TEMP_3 = randomCall(host.rng ?? cryptoRng) % 2 ? 1 : 2;
       const which = Number(getVar(state, "VAR_TEMP_3"));
-      state.strVars.STR_VAR_1 = which === 1 || (which > 2 && which % 2 === 0) ? "MÃE" : "PAI";
+      state.strVars.STR_VAR_1 = which === 1 || (which > 2 && which % 2 === 0) ? "a sua mãe" : "o seu pai";
       return "next";
     }
     default:

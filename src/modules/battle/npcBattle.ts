@@ -18,7 +18,9 @@ import { hoennTrainerEmojiName } from "../campaign/hoennPeople.js";
 import { trainerEmojiName } from "../campaign/overworldEmojis.js";
 import type { VisitingTrainer } from "../campaign/script.js";
 import type { FrontierBattle } from "../campaign/emerald/frontier.js";
-import { frontierData } from "../campaign/emerald/frontierData.js";
+import type { HillBattle } from "../campaign/emerald/trainerHill.js";
+import { frontierData, titleName } from "../campaign/emerald/frontierData.js";
+import type { PartnerTrainer } from "../battle-render/trainer.js";
 import type { TowerBattle, TowerMon } from "../campaign/trainerTower.js";
 import {
   createTrainerParty,
@@ -57,10 +59,21 @@ export interface NpcMeta {
   secretBase?: true;
   /** BATTLE_TYPE_FRONTIER: luta a equipe do desafio, que volta para o save da campanha, e dá para desistir. O prédio diz as regras. */
   frontier?: FrontierFacility;
+  /** BATTLE_TYPE_TRAINER_HILL: a equipe e a mochila de verdade, sem EXP nem dinheiro, e dá para desistir. */
+  hill?: true;
   /** gTrainerBattleOpponent_B (Emerald, BATTLE_TYPE_TWO_OPPONENTS). */
   trainer2?: { id: string; name: string; pic: string | null };
   /** gPartnerTrainerId (Emerald): o nome e o treinador de costas. */
-  partner?: { name: string; back: string };
+  partner?: { name: string; back: PartnerTrainer };
+}
+
+/** BATTLE_TYPE_FRONTIER | BATTLE_TYPE_TRAINER_HILL: Fugir vira desistir, e quem aparece não entra na Pokédex. */
+export const inFacility = (meta: Pick<NpcMeta, "frontier" | "hill">): boolean => Boolean(meta.frontier ?? meta.hill);
+
+/** Contra dois treinadores, a Trainer Tower e o Battle Frontier juntam as falas; no Trainer Hill, sem ponto no fim, cada uma fica na sua linha. */
+function facilitySpeeches(meta: Pick<NpcMeta, "hill">, speeches: string[]): string[] {
+  const said = speeches.filter(Boolean);
+  return meta.hill || !said.length ? said : [said.join(" ")];
 }
 
 /** "Líder Magma Maxie e Admin. Magma Tabitha" */
@@ -274,6 +287,8 @@ export interface NpcDoubleInfo {
   acting: BattlerId | null;
   /** O 1º Pokémon já escolheu e o 2º pode voltar para mudar a escolha (botão B do jogo). */
   canUndo: boolean;
+  /** Os Pokémon do jogador caíram e o parceiro luta sozinho: só resta ver o próximo turno. */
+  watching: boolean;
 }
 
 /** Posição do jogador que precisa escolher agora (ação ou troca); na dupla, a da esquerda primeiro. */
@@ -327,7 +342,7 @@ export function npcBattleView(battle: NpcBattle, state: string): { view: BattleV
       foeBalls: sideBalls(tv.trainers.filter((trainer) => trainer.side === "foe"), (member) => ({ hp: member.fainted ? 0 : 1, status: member.status })),
       double:
         tv.format !== "single"
-          ? { view: tv, acting, canUndo: acting === "player2" && tv.awaiting === "action" && (JSON.parse(state) as { choices?: Record<string, unknown> }).choices?.player !== undefined }
+          ? { view: tv, acting, canUndo: acting === "player2" && tv.awaiting === "action" && (JSON.parse(state) as { choices?: Record<string, unknown> }).choices?.player !== undefined, watching: tv.awaiting === "action" && !acting }
           : null,
     },
   };
@@ -377,6 +392,7 @@ export type NpcCommand =
   | { kind: "send"; partyIndex: number }
   | { kind: "noshift" }
   | { kind: "undo" }
+  | { kind: "watch" }
   | { kind: "item"; item: string; partyIndex?: number; moveIndex?: number }
   | { kind: "run" }
   | { kind: "learn"; slot: number | null }
@@ -512,11 +528,6 @@ export function towerPokemon(container: Container, mon: TowerMon, level: number,
   };
 }
 
-/** "ALBERTO" -> "Alberto" */
-function towerName(name: string): string {
-  return name.toLowerCase().replace(/(^|[\s&.-])(\p{L})/gu, (_, before: string, letter: string) => before + letter.toUpperCase());
-}
-
 /** DoTrainerTowerBattle: a batalha do andar, com a equipe no nível mais alto da equipe do jogador e o fundo de link. */
 export async function startTowerBattle(
   container: Container,
@@ -530,7 +541,7 @@ export async function startTowerBattle(
   const bag = await container.bag.get(input.userId);
   const cat = await trainerCatalog();
   const className = cat.className("firered-leafgreen", { trainerClass: tower.trainer.trainerClass, className: "" } as TrainerData);
-  const title = (className + " " + towerName(tower.trainer.name)).trim();
+  const title = (className + " " + titleName(tower.trainer.name)).trim();
   const party = tower.mons.map((mon) => towerPokemon(container, mon, tower.level));
   const rng = input.seed === undefined ? undefined : lcgRng(input.seed);
   const background = "link";
@@ -580,7 +591,7 @@ export async function startEReaderBattle(
   const versionGroup = gameOf(input.userId);
   const emerald = versionGroup === "emerald";
   // battle_bg.c: no Emerald a batalha do e-Reader usa o fundo do Battle Frontier
-  const background = emerald ? "stadium-battle-frontier" : "link";
+  const background = "link";
   const visitorClass = emerald ? frontierData().classes[visitor.facilityClass ?? ""] : undefined;
   const name = visitorClass ? (await trainerCatalog()).className(versionGroup, { trainerClass: visitorClass.trainerClass, className: "" } as TrainerData) + " " + visitor.name : visitor.name;
   const { battle, result } = NpcBattle.create(container.gameData, {
@@ -656,6 +667,68 @@ export async function startSecretBaseBattle(
   return { row };
 }
 
+/** Os adversários do Battle Frontier e do Trainer Hill, com o nome da classe e a equipe no nível do desafio. */
+async function facilityFoes(container: Container, battle: HillBattle, id: string) {
+  const versionGroup = "emerald";
+  const cat = await trainerCatalog();
+  return battle.foes.map((foe, index) => {
+    const brain = foe.brain ? cat.trainer(versionGroup, foe.brain) : undefined;
+    const data = brain ?? ({ trainerClass: foe.trainerClass, className: "" } as TrainerData);
+    return {
+      id: foe.brain ?? (index ? id + "_2" : id),
+      name: (cat.className(versionGroup, data) + " " + titleName(foe.name)).trim(),
+      pic: brain?.picFile ?? foe.pic,
+      party: foe.party.map((mon) => towerPokemon(container, mon, battle.level, versionGroup)),
+      // BattleAI_SetupFlags: aqui a IA é sempre esta (menos na Factory), e ninguém tem itens
+      aiFlags: battle.aiFlags ?? ["AI_SCRIPT_CHECK_BAD_MOVE", "AI_SCRIPT_TRY_TO_FAINT", "AI_SCRIPT_CHECK_VIABILITY"],
+    };
+  });
+}
+
+/** BATTLE_TYPE_TRAINER_HILL: a equipe e a mochila do jogador contra um treinador do andar, ou os dois juntos. */
+export async function startHillBattle(
+  container: Container,
+  input: { userId: string; playerName: string; guildId: string; channelId: string; battle: HillBattle; seed?: number; battleStyle?: "shift" | "set"; field: BattleField; location?: string },
+): Promise<{ error: string } | { row: BattleRow }> {
+  const { battle: hill, field } = input;
+  const owned = (await container.game.party(input.userId)).filter((member) => !member.data.isEgg);
+  const [first, second] = await facilityFoes(container, hill, "TRAINER_HILL");
+  if (!owned.length || !first) return { error: "Você não tem Pokémon na equipe." };
+  const player = (await container.trainers.find(input.userId))!;
+  const bag = await container.bag.get(input.userId);
+  const { battle, result } = NpcBattle.create(container.gameData, {
+    format: second ? "double" : "single",
+    player: { id: input.userId, name: input.playerName, party: owned.map((member) => member.data), bag, otId: container.game.otId(player), ...(container.campaigns ? { badges: await container.campaigns.badges(input.userId) } : {}) },
+    trainer: { ...first, items: [] },
+    ...(second ? { trainer2: second } : {}),
+    versionGroup: "emerald",
+    environment: field.environment,
+    prizeMoney: 0,
+    trainerTower: true,
+    ...(input.battleStyle ? { battleStyle: input.battleStyle } : {}),
+    ...(input.seed === undefined ? {} : { seed: lcgRng(input.seed).state }),
+    ...(input.location ? { location: input.location } : {}),
+  });
+  const meta: NpcMeta = {
+    trainerId: first.id,
+    versionGroup: "emerald",
+    name: first.name,
+    pic: first.pic,
+    background: field.background,
+    startBag: bag,
+    intro: true,
+    playerName: input.playerName,
+    introEvents: result.events as FieldEvent[],
+    tower: { playerWon: hill.playerWon, playerLost: hill.playerLost },
+    hill: true,
+    ...(second ? { trainer2: { id: second.id, name: second.name, pic: second.pic } } : {}),
+  };
+  const log = battleLines(container, result.events as FieldEvent[], npcTextContext(result.view, meta));
+  const row: BattleRow = { userId: input.userId, guildId: input.guildId, channelId: input.channelId, messageId: null, partyIds: owned.map((member) => member.id), state: serializeNpc(battle, meta), log, updatedAt: new Date() };
+  await container.battles.save(row);
+  return { row };
+}
+
 /** DoSpecialTrainerBattle: a batalha do Battle Frontier, com a equipe do desafio e a do adversário já sorteada. */
 export async function startFrontierBattle(
   container: Container,
@@ -666,27 +739,22 @@ export async function startFrontierBattle(
   const versionGroup = "emerald";
   const player = (await container.trainers.find(input.userId))!;
   const cat = await trainerCatalog();
-  const foes = frontier.foes.map((foe, index) => {
-    const brain = foe.brain ? cat.trainer(versionGroup, foe.brain) : undefined;
-    const data = brain ?? ({ trainerClass: foe.trainerClass, className: "" } as TrainerData);
-    return {
-      id: foe.brain ?? (index ? "FRONTIER_2" : "FRONTIER"),
-      name: (cat.className(versionGroup, data) + " " + towerName(foe.name)).trim(),
-      pic: brain?.picFile ?? foe.pic,
-      party: foe.party.map((mon) => towerPokemon(container, mon, frontier.level, versionGroup)),
-      // BattleAI_SetupFlags: no Battle Frontier a IA é sempre esta (menos na Factory), e ninguém tem itens
-      aiFlags: frontier.aiFlags ?? ["AI_SCRIPT_CHECK_BAD_MOVE", "AI_SCRIPT_TRY_TO_FAINT", "AI_SCRIPT_CHECK_VIABILITY"],
-    };
-  });
-  const [first, second] = foes;
+  const [first, second] = await facilityFoes(container, frontier, "FRONTIER");
   if (!first) return { error: "O adversário não apareceu." };
-  const background = "stadium-battle-frontier";
+  const partner = frontier.partner && {
+    id: "FRONTIER_PARTNER",
+    name: (cat.className(versionGroup, { trainerClass: frontier.partner.trainerClass, className: "" } as TrainerData) + " " + titleName(frontier.partner.name)).trim(),
+    party: frontier.partner.party.map((mon) => towerPokemon(container, mon, frontier.level, versionGroup)),
+  };
+  // DrawMainBattleBackground: BATTLE_TYPE_FRONTIER é o prédio com a paleta do Battle Frontier, sem olhar o mapa
+  const background = "link";
   const { battle, result } = NpcBattle.create(container.gameData, {
     format: frontier.double || second ? "double" : "single",
     // ShouldGetStatBadgeBoost e IsMonDisobedient: as insígnias não contam, e todos obedecem
     player: { id: input.userId, name: input.playerName, party: team.map((mon) => ({ ...mon })), bag: input.bag ?? {}, otId: container.game.otId(player) },
     trainer: { ...first, items: [] },
     ...(second ? { trainer2: second } : {}),
+    ...(partner ? { partner } : {}),
     versionGroup,
     environment: environmentFor(background),
     prizeMoney: 0,
@@ -707,6 +775,7 @@ export async function startFrontierBattle(
     tower: { playerWon: frontier.playerWon, playerLost: frontier.playerLost },
     frontier: frontier.facility,
     ...(second ? { trainer2: { id: second.id, name: second.name, pic: second.pic } } : {}),
+    ...(partner ? { partner: { name: partner.name, back: { front: frontier.partner!.pic! } } } : {}),
   };
   const log = battleLines(container, result.events as FieldEvent[], npcTextContext(result.view, meta));
   const row: BattleRow = { userId: input.userId, guildId: input.guildId, channelId: input.channelId, messageId: null, partyIds: [], state: serializeNpc(battle, meta), log, updatedAt: new Date() };
@@ -760,12 +829,15 @@ export async function npcAction(container: Container, row: BattleRow, command: N
       case "undo":
         result = battle.cancel("player", userId);
         break;
+      case "watch":
+        result = battle.watch();
+        break;
       case "item":
         result = battle.submit(position, { type: "item", item: command.item, ...(command.partyIndex !== undefined ? { partyIndex: command.partyIndex } : {}), ...(command.moveIndex !== undefined ? { moveIndex: command.moveIndex } : {}) }, userId);
         break;
       case "run":
         // B_OUTCOME_FORFEITED: no Battle Frontier, desistir (já confirmado na tela) acaba a batalha na hora
-        result = meta.frontier ? battle.forfeit(userId) : battle.submit(position, { type: "forfeit" }, userId);
+        result = inFacility(meta) ? battle.forfeit(userId) : battle.submit(position, { type: "forfeit" }, userId);
         break;
       case "learn":
         result = battle.resolveMoveLearn(command.slot, userId);
@@ -787,7 +859,7 @@ export async function npcAction(container: Container, row: BattleRow, command: N
     // GetTrainerTowerOpponentLoseText: na dupla, as falas dos dois treinadores
     const trainer2 = meta.trainer2 && cat.trainer(meta.versionGroup, meta.trainer2.id);
     // STRINGID_TRAINER1LOSETEXT e, contra dois treinadores, STRINGID_TRAINER2LOSETEXT
-    const speeches = meta.tower ? [meta.tower.playerWon.filter(Boolean).join(" ")] : [trainer, trainer2].map((entry) => entry && trainerSpeech(cat.text(meta.versionGroup, entry, "defeat"), meta.playerName));
+    const speeches = meta.tower ? facilitySpeeches(meta, meta.tower.playerWon) : [trainer, trainer2].map((entry) => entry && trainerSpeech(cat.text(meta.versionGroup, entry, "defeat"), meta.playerName));
     lines.splice(defeated + 1, lines.length - defeated - 1, ...lines.slice(defeated + 1).map((line) => "-# 💰 " + line), ...[]);
     lines.splice(defeated + 1, 0, ...speeches.flatMap((speech) => (speech ? ["*“" + highlightNames(container, speech) + "”*"] : [])));
   }
@@ -836,14 +908,13 @@ async function settleNpc(container: Container, row: BattleRow, battle: NpcBattle
   if (!meta.frontier) await container.bag.consume(row.userId, consumed);
   const extra: string[] = [];
   const result = battle.npcResult;
-  const forfeited = Boolean(meta.frontier && tv.outcome?.type === "won" && tv.outcome.reason === "forfeit");
+  const forfeited = Boolean(inFacility(meta) && tv.outcome?.type === "won" && tv.outcome.reason === "forfeit");
   if (result?.victory) {
     const money = result.prizeMoney + result.paydayMoney;
     if (money > 0) await container.trainers.earn(row.userId, money);
   } else if (meta.tower) {
     // a Trainer Tower não tira dinheiro: o script cura a equipe e leva de volta à recepção
-    const speech = forfeited ? "" : meta.tower.playerLost.filter(Boolean).join(" ");
-    if (speech) extra.push("*“" + highlightNames(container, speech) + "”*");
+    if (!forfeited) extra.push(...facilitySpeeches(meta, meta.tower.playerLost).map((speech) => "*“" + highlightNames(container, speech) + "”*"));
   } else if (meta.early) {
     await container.game.healParty(row.userId);
   } else {
@@ -863,6 +934,6 @@ async function settleNpc(container: Container, row: BattleRow, battle: NpcBattle
   await container.battles.delete(row.userId);
   // B_OUTCOME_WON (1), B_OUTCOME_LOST (2), B_OUTCOME_DREW (3) ou B_OUTCOME_FORFEITED (9): o script decide pelo resultado
   const outcome = result?.victory ? 1 : result?.drew ? 3 : forfeited ? 9 : 2;
-  await container.campaigns?.noteBattle(row.userId, { victory: Boolean(result?.victory), blackout: !result?.victory && !meta.early && !meta.tower, outcome, ...(meta.frontier ? { team: party, used: consumed } : {}), ...(meta.frontier === "dome" ? { lastMoves: battle.lastUsedMoves } : {}), ...(meta.frontier === "tower" ? { lastSpecies: battle.lastSpecies } : {}), ...battleRng(row.state), ...(meta.tower && !meta.secretBase ? {} : reportOf(row.state)) });
+  await container.campaigns?.noteBattle(row.userId, { victory: Boolean(result?.victory), blackout: !result?.victory && !meta.early && !meta.tower, outcome, ...(meta.frontier ? { team: party, used: consumed } : {}), ...(meta.frontier === "dome" ? { lastMoves: battle.lastUsedMoves } : {}), ...(meta.frontier === "tower" ? { lastSpecies: battle.lastSpecies } : {}), ...battleRng(row.state), ...(meta.tower && !meta.secretBase && !meta.hill ? {} : reportOf(row.state)) });
   return extra;
 }

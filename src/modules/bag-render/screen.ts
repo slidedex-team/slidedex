@@ -3,6 +3,7 @@ import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { rightAlign } from "../battle-render/healthbox.js";
 import { blit, cloneImage, encodePng, fillRect, type Rgb, type RgbaImage } from "../battle-render/image.js";
 import { loadDefaultBattleAssets, wrapBattleText } from "../battle-render/scene.js";
+import { describe } from "../hoenn-render/describe.js";
 import { BagAssets, type BagAssetSetRef, type BagGender, type BagPocket } from "./assets.js";
 import { composeCaseScreen } from "./cases.js";
 import { drawScrollArrows, flip, sheetFrame } from "./draw.js";
@@ -238,8 +239,9 @@ export async function composeBagScreen(screen: BagScreen, options: RenderBagOpti
   if (description) {
     const { description: box } = layout;
     const available = box.width - box.textX;
-    const wrapped = wrapBattleText(description, (line) => width(ctx, box.font, line) <= available, box.maxLines);
-    print(target, ctx, box, box.font, wrapped, box.textX, box.textY, box.colors);
+    const fits = (font: string, line: string) => width(ctx, font, line) <= available;
+    const shown = ctx.versionGroup === "emerald" ? describe(description, [box.font, "narrow"], fits, box.maxLines) : { font: box.font, text: wrapBattleText(description, (line) => fits(box.font, line), box.maxLines) };
+    print(target, ctx, box, shown.font, shown.text, box.textX, box.textY, box.colors);
   }
 
   // Sprites: bolsa, ícone do item e setas.

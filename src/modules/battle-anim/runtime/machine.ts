@@ -248,7 +248,7 @@ export class BattleAnimMachine {
 
   private bg0: BgOverlay;
   private readonly bg3: BgOverlay;
-  private intro: { bg1: BgOverlay | null; bg3: BgOverlay } | null = null;
+  private intro: { bg1: BgOverlay | null; bg2?: BgOverlay | null; bg3: BgOverlay } | null = null;
   private skipped: { io: Uint16Array; hblank: number[] } | null = null;
   private readonly bg0Palette: Uint16Array;
   private readonly bg3Palette: Uint16Array;
@@ -647,9 +647,26 @@ export class BattleAnimMachine {
     this.intro = { bg1: wrapOverlay(entry, 256, 512), bg3: wrapOverlay(field, 512, 256) };
   }
 
+  /**
+   * Abertura do Multi da Battle Tower (DrawBattleEntryBackground): os adversários no BG1 e o jogador no BG2, em mapas de
+   * 512x256 por cima do cenário parado; a caixa de texto sobe junto (gBattle_BG0_Y).
+   */
+  multiIntroLayers(field: RgbaImage, opponent: RgbaImage, player: RgbaImage): void {
+    this.intro = { bg1: wrapOverlay(opponent, 512, 256), bg2: wrapOverlay(player, 512, 256), bg3: wrapOverlay(field, 512, 256) };
+    const { color, paletteIndex } = this.bg0;
+    const text: BgOverlay = { color: new Int32Array(256 * 256).fill(-1), paletteIndex: new Int16Array(256 * 256).fill(-1), scroll: true, wrap: { width: 256, height: 256 } };
+    for (let y = 0; y < 160; y++) {
+      for (let x = 0; x < 240; x++) {
+        text.color[y * 256 + x] = color[y * 240 + x]!;
+        text.paletteIndex[y * 256 + x] = paletteIndex[y * 240 + x]!;
+      }
+    }
+    this.bg0 = text;
+  }
+
   /** BattleIntroSlide*: CpuFill32(0, BG_SCREEN_ADDR(28)) apaga a camada de entrada no fim do deslize. */
   clearIntroEntry(): void {
-    if (this.intro) this.intro.bg1 = null;
+    if (this.intro) this.intro = { bg1: null, bg3: this.intro.bg3 };
   }
 
   /** DrawMainBattleBackground: cenário da cena de volta ao BG3 (mapa zerado = overlay ativo de novo). */
@@ -760,7 +777,7 @@ export class BattleAnimMachine {
 
   render(): RgbaImage {
     this.checkBg3();
-    if (this.intro) return this.ppu.render(this.R.gMain.oamBuffer, [this.bg0, this.intro.bg1, null, this.intro.bg3]);
+    if (this.intro) return this.ppu.render(this.R.gMain.oamBuffer, [this.bg0, this.intro.bg1, this.intro.bg2 ?? null, this.intro.bg3]);
     return this.ppu.render(this.R.gMain.oamBuffer, [this.bg0, null, null, this.bg3Replaced ? null : this.bg3]);
   }
 }

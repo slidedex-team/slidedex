@@ -1150,13 +1150,5 @@
   "gText_ApprenticeWinSpeechThanks15": {
     "en": "{STR_VAR_1}\\p… … … … … …\\nWhen I win a match…\\p{STR_VAR_1}\\p…Are you serious?\\pI see. If you are serious, that's fine.\\nI thank you for your time.\\pI do hope even I will be able to\\nput that saying to good use.\\pI seem to have run dry on what advice\\nI need.\\pI do believe it's high time I bid you\\nfarewell and strike out on my own.\\pThank you, my mentor!\\nI apologize for my skepticism!",
     "pt": "{STR_VAR_1}\\p… … … … … …\\nQuando eu ganhar uma luta…\\p{STR_VAR_1}\\p…Está falando sério?\\pEntendo. Se for sério, está tudo\\nbem.\\lObrigado pelo seu tempo.\\pEspero mesmo que até eu consiga\\nfazer bom uso dessa frase.\\pParece que já não me falta conselho\\nnenhum.\\pCreio que chegou a hora de me\\ndespedir e seguir por conta própria.\\pObrigado, meu mestre!\\nPeço desculpas por ter duvidado!"
-  },
-  "gText_Give": {
-    "en": "Give",
-    "pt": "Dar"
-  },
-  "gText_NoNeed": {
-    "en": "No need",
-    "pt": "Não precisa"
   }
 }

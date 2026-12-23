@@ -16,6 +16,8 @@ export const MAP_TOP = 2;
 
 export interface HoennSection {
   id: string;
+  /** O número da seção no jogo (o byte do metLocation). */
+  value: number;
   name: string;
   x: number;
   y: number;

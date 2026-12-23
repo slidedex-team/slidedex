@@ -32,9 +32,11 @@ import { LILYCOVE_LADY_PART } from "./lilycoveLady.js";
 import { MAUVILLE_MAN_PART } from "./mauvilleMan.js";
 import { WALDA_PART } from "./walda.js";
 import { RECORD_CORNER_PART } from "./recordCorner.js";
+import { TRAINER_HILL_PART } from "./trainerHill.js";
 import { roulettePart } from "./roulette.js";
 import { slotsPart } from "./slots.js";
 import { VISITING_HOUSE_PART } from "./visitingHouse.js";
+import { partnerPart } from "./towerPartners.js";
 
 /** O que um comando ou special recebe: quem joga, o save, o script rodando e como trocar de mapa. */
 export interface EmeraldContext {
@@ -64,7 +66,9 @@ export const emeraldParts = (): readonly EmeraldPart[] => [
   frontierPart,
   pikePart,
   pyramidPart,
+  TRAINER_HILL_PART,
   apprenticePart,
+  partnerPart,
   battles,
   berryPart,
   pokeblockPart,

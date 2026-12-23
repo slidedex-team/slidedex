@@ -105,11 +105,13 @@ interface FrontierData {
   pike: PikeData;
   dome: DomeData;
   pyramid: PyramidData;
-  tents: Record<"slateport" | "verdanturf" | "fallarbor", TentData>;
+  /** sPartnerTrainerTextTables: o nome da classe nos textos da sala dos parceiros. */
+  partnerTexts: Record<string, string>;
   /** gApprentices */
   apprentices: { name: string; otId: number; facilityClass: string; species: number[]; speechLost: string }[];
   /** sValidApprenticeMoves */
   apprenticeMoves: string[];
+  tents: Record<"slateport" | "verdanturf" | "fallarbor", TentData>;
 }
 
 let data: FrontierData | undefined;
@@ -118,6 +120,11 @@ let speeches: Record<string, string> | undefined;
 export function frontierData(): FrontierData {
   data ??= JSON.parse(readFileSync(path.join(paths.generatedData, "hoenn", "frontier.json"), "utf8")) as FrontierData;
   return data;
+}
+
+/** "ALBERTO" -> "Alberto" */
+export function titleName(name: string): string {
+  return name.toLowerCase().replace(/(^|[\s&.-])(\p{L})/gu, (_, before: string, letter: string) => before + letter.toUpperCase());
 }
 
 /** A fala do Easy Chat em português; sem tradução fica a original. */

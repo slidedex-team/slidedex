@@ -60,8 +60,9 @@ export interface NpcBattleInput {
    */
   trainer2?: NpcTrainerInput;
   /**
-   * gPartnerTrainerId (BATTLE_TYPE_INGAME_PARTNER, só no Emerald): o Steven no Centro Espacial, com até três Pokémon, que a
-   * IA controla. O jogador leva até três; quando eles caem, a batalha está perdida mesmo com o Steven de pé.
+   * gPartnerTrainerId (BATTLE_TYPE_INGAME_PARTNER, só no Emerald): o Steven no Centro Espacial ou o parceiro do Multi da
+   * Battle Tower, com até três Pokémon, que a IA controla. O jogador leva até três; quando eles caem, com o Steven a
+   * batalha está perdida, e na Battle Tower o parceiro continua sozinho.
    */
   partner?: Omit<NpcTrainerInput, "aiFlags" | "items">;
   versionGroup: SpriteVersionGroup;
@@ -71,7 +72,7 @@ export interface NpcBattleInput {
   /** OPTIONS_BATTLE_STYLE: "shift" (padrão) pergunta se o jogador quer trocar quando o NPC vai mandar outro Pokémon. */
   battleStyle?: "shift" | "set";
   seed?: number;
-  /** BATTLE_TYPE_TRAINER_TOWER (trainer_tower.c DoTrainerTowerBattle). */
+  /** BATTLE_TYPE_TRAINER_TOWER (trainer_tower.c DoTrainerTowerBattle); no Emerald, BATTLE_TYPE_TRAINER_HILL. */
   trainerTower?: boolean;
   /** BATTLE_TYPE_EREADER_TRAINER (battle_tower.c:933): as insígnias não aumentam o dano. */
   eReader?: boolean;
@@ -396,6 +397,23 @@ export class NpcBattle extends TrainerBattle {
   protected override allChosen(core: BattleCore): boolean {
     const state = this.state;
     return core.battlers().every((battler) => this.isNpcBattler(battler) || core.hp(battler) === 0 || state.choices[battler] !== undefined || lockedAction(core, battler) !== null);
+  }
+
+  /** Os Pokémon do jogador caíram e o parceiro segue sozinho: os turnos rodam um por vez (watch). */
+  protected override runsAlone(core: BattleCore): boolean {
+    return super.runsAlone(core) && !this.partnerAlone(core);
+  }
+
+  private partnerAlone(core: BattleCore): boolean {
+    return this.npc.partner !== undefined && this.state.awaiting === "action" && core.hp("player") === 0;
+  }
+
+  /** O próximo turno do parceiro que ficou sozinho. */
+  watch(): TrainerTurnResult {
+    const core = this.core();
+    if (!this.partnerAlone(core)) throw new BattleError("O parceiro não está lutando sozinho.");
+    this.runTurn(core);
+    return this.result(core);
   }
 
   /** "forfeit" vira a tentativa de fuga: BattleScript_PrintCantRunFromTrainer, sem gastar o turno. */
@@ -780,16 +798,12 @@ export class NpcBattle extends TrainerBattle {
     );
   }
 
-  /** Cmd_checkteamslost: B_OUTCOME_LOST / WON / DREW (empate conta como derrota em HandleEndTurn_BattleLost). Os do Steven não contam. */
+  /** Cmd_checkteamslost: B_OUTCOME_LOST / WON / DREW (empate conta como derrota em HandleEndTurn_BattleLost). */
   private checkTeamsLost(core: BattleCore): boolean {
-    const state = this.state;
-    const npc = this.npc;
-    const out = (trainer: number) => state.trainers[trainer]!.party.every((instance) => currentHp(this.data, instance) === 0);
-    const foesOut = () => out(npc.trainer) && (npc.trainer2 === undefined || out(npc.trainer2));
-    if (!out(npc.player) && !foesOut()) return false;
+    if (!core.teamsLost()) return false;
     this.finishDecidedTurn(core);
-    const playerLost = out(npc.player);
-    const foeLost = foesOut();
+    const playerLost = core.teamLost("player");
+    const foeLost = core.teamLost("foe");
     let outcome: TrainerBattleOutcome;
     if (playerLost && foeLost) outcome = { type: "draw", reason: "knockout" };
     else outcome = { type: "won", winner: playerLost ? "foe" : "player", reason: "knockout" };
@@ -813,6 +827,10 @@ export class NpcBattle extends TrainerBattle {
       if (victory && npc.trainer2 !== undefined) core.message("two-trainers-defeated", { trainer: trainer.name, trainer2: state.trainers[npc.trainer2]!.name });
       else if (victory) core.message("npc-trainer-defeated", { trainer: trainer.name });
       if (victory && npc.frontier === "pyramid") pickup(core, state.trainers[npc.player]!.party);
+    } else if (npc.trainerTower && state.versionGroup === "emerald") {
+      // BATTLE_TYPE_TRAINER_HILL: as mesmas falas do Battle Frontier, sem o Pickup
+      if (victory && npc.trainer2 !== undefined) core.message("two-trainers-defeated", { trainer: trainer.name, trainer2: state.trainers[npc.trainer2]!.name });
+      else if (victory) core.message("npc-trainer-defeated", { trainer: trainer.name });
     } else if (victory && npc.trainerTower) {
       // BattleScript_BattleTowerTrainerBattleWon: só a mensagem e o Pickup (sem getmoneyreward nem givepaydaymoney)
       core.message("npc-trainer-defeated", { trainer: trainer.name });

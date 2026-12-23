@@ -5,6 +5,7 @@ import { DECOMP_COMMITS } from "../battle/scrapeBattleAssets.js";
 import { arrayBody, evaluate, parseCString, parseDesignatedArray, parseList, parseStaticStrings, parseStruct, splitTopLevel, unwrapBraces, type Defines } from "../decomp/cparse.js";
 import { DecompSource } from "../decomp/source.js";
 import { pyramidTables } from "./pyramid.js";
+import { HILL_MODES, hillAttributes, hillCells, hillPlaces } from "./trainerHill.js";
 import { writeFileAtomic } from "../lib/fs.js";
 import { loadDefines, parseTrainerPicFiles, tmHmAliases } from "../trainers/parseTrainers.js";
 
@@ -17,7 +18,6 @@ import { loadDefines, parseTrainerPicFiles, tmHmAliases } from "../trainers/pars
 const EASY_CHAT_FILES = ["trainer", "status", "battle", "greetings", "people", "voices", "speech", "endings", "feelings", "conditions", "actions", "lifestyle", "hobbies", "time", "misc", "adjectives", "events", "trendy_saying"];
 const HEADERS = ["battle_dome", "battle_frontier", "battle_frontier_mons", "battle_frontier_trainers", "battle_tent", "battle_tent_mons", "battle_tent_trainers", "battle_pyramid", "trainer_hill", "pokemon"];
 const TENTS = ["Slateport", "Verdanturf", "Fallarbor"];
-const HILL_MODES = ["Normal", "Variety", "Unique", "Expert"];
 const EV_FIELDS = ["hpEV", "attackEV", "defenseEV", "speedEV", "spAttackEV", "spDefenseEV"];
 const IV_FIELDS = ["hpIV", "attackIV", "defenseIV", "speedIV", "spAttackIV", "spDefenseIV"];
 
@@ -314,6 +314,8 @@ export async function scrapeHoennFrontier(): Promise<void> {
   });
   const validMoves = [...parseDesignatedArray(rawApprentices, "sValidApprenticeMoves")].filter(([, valid]) => valid === "TRUE").map(([move]) => reader.move(move).name);
 
+  const partnerTexts = Object.fromEntries(splitTopLevel(arrayBody(tower, "sPartnerTrainerTextTables")).map((raw) => parseList(raw)).map(([facilityClass, texts]) => [facilityClass!, texts!.replace(/^sPartnerTexts/, "")]));
+
   const out = path.join(paths.generatedData, "hoenn");
   const data = {
     mons,
@@ -338,10 +340,12 @@ export async function scrapeHoennFrontier(): Promise<void> {
     pyramid: { level50: wildMons(pyramid50, "sLevel50WildMons"), open: wildMons(pyramidOpen, "sOpenLevelWildMons"), ...pyramidTables(pyramidCode, reader, groups.find((group) => group.label === "gBattlePyramidWildMonHeaders")!.encounters) },
     apprentices,
     apprenticeMoves: validMoves,
+    partnerTexts,
   };
   await writeFileAtomic(path.join(out, "frontier.json"), JSON.stringify(data) + "\n");
 
   const prizeLists = (name: string) => splitTopLevel(arrayBody(hillCode, name)).map((list) => reader.items(hillCode, list));
+  const attributes = await hillAttributes(source);
   const hill = {
     prizes: [prizeLists("sPrizeLists1"), prizeLists("sPrizeLists2")],
     modes: await Promise.all(
@@ -350,18 +354,15 @@ export async function scrapeHoennFrontier(): Promise<void> {
           [...parseDesignatedArray(rawHill, "sFloors_" + mode).values()].map(async (raw) => {
             const floor = parseStruct(raw);
             const map = parseStruct(floor.map!);
-            const bin = (field: string) => source.readBinary(/"([^"]+)"/.exec(map[field]!)![1]!);
-            const collision = await bin("collisionData");
-            const nibbles = (value: string) => parseList(value).map((entry) => /\(([^)]*)\)/.exec(entry)![1]!.split(",").map((part) => part.trim()));
-            const [directions] = nibbles(map.trainerDirections!);
-            const [sight] = nibbles(map.trainerRanges!);
+            const places = hillPlaces(map, unwrapBraces);
             return {
               trainerNums: [Number(floor.trainerNum1), Number(floor.trainerNum2)],
-              trainers: parseList(floor.trainers!).map((entry) => {
+              trainers: parseList(floor.trainers!).map((entry, index) => {
                 const trainer = parseStruct(entry.replace(/^\[\d+\]\s*=\s*/, ""));
                 return {
                   name: parseCString(trainer.name!),
                   facilityClass: trainer.facilityClass!,
+                  ...places[index]!,
                   speech: [reader.speech(trainer.speechBefore), reader.speech(trainer.speechWin), reader.speech(trainer.speechLose), reader.speech(trainer.speechAfter)],
                   mons: parseList(trainer.mons!).map((value) => {
                     const mon = parseStruct(value.replace(/^\[\d+\]\s*=\s*/, ""));
@@ -378,12 +379,7 @@ export async function scrapeHoennFrontier(): Promise<void> {
                   }),
                 };
               }),
-              metatiles: [...(await bin("metatileData"))],
-              /** Um u16 por linha: o bit 15 - x diz se a coluna x bloqueia. */
-              collision: Array.from({ length: collision.length / 2 }, (_, i) => collision[i * 2]! | (collision[i * 2 + 1]! << 8)),
-              coords: nibbles(unwrapBraces(map.trainerCoords!)).map((pair) => pair.map(Number)),
-              directions: directions!,
-              sight: sight!.map(Number),
+              cells: await hillCells(source, attributes, map),
             };
           }),
         ),

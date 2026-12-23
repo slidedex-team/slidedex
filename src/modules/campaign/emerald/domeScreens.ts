@@ -154,7 +154,7 @@ export async function domeView(session: Session, pause: DomePause): Promise<Emer
 
   const tree = await draw({ tree: treeOf(session, dome, pause) }, "A chave do torneio");
   if (pause.still) return { ...tree, rows: [row(press(session, "Continuar", ["close"], ButtonStyle.Primary))] };
-  const trainers = TREE_ORDER.map((id, position) => ({ label: domeName(session.host, dome, id), value: String(position), description: dome.trainers[id]!.out === undefined ? "Ainda no torneio" : "Fora do torneio" }));
+  const trainers = TREE_ORDER.map((id, position) => ({ label: domeName(session.host, dome, id), value: String(position), description: dome.trainers[id]!.out !== undefined ? "Fora do torneio" : dome.trainers.filter((trainer) => trainer.out === undefined).length === 1 ? "Campeão do torneio" : "Ainda no torneio" }));
   const matches = Array.from({ length: lastMatch(session) - TRAINERS + 1 }, (_, match) => ({
     label: domeText(session, MATCH_TEXTS[match]!),
     value: String(TRAINERS + match),

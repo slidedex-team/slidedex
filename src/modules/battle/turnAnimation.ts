@@ -5,7 +5,7 @@ import type { MajorStatus } from "../../domain/pokemon/types.js";
 import { ballItemId, castformFormIndex, type AnimationStep, type PartySummaryInput, type StatName, type StatusAnimation } from "../battle-anim/index.js";
 import { renderSequenceOffThread } from "../battle-anim/pool.js";
 import type { BattleScene, DoubleBattleScene, SceneMon } from "../battle-render/index.js";
-import type { BallStatus, SceneTrainer } from "../battle-render/trainer.js";
+import type { BallStatus, PartnerTrainer, SceneTrainer } from "../battle-render/trainer.js";
 import { battleLines, type TextContext } from "./battleText.js";
 
 type AnyScene = BattleScene | DoubleBattleScene;
@@ -141,7 +141,7 @@ export interface TurnAnimationInput {
   intro?: {
     back: string;
     /** batalha multi: o parceiro de costas ao lado do jogador */
-    partner?: string;
+    partner?: PartnerTrainer;
     fronts?: SceneTrainer[];
     partyStatus?: { player?: BallStatus[]; foe?: BallStatus[] };
     /** contra treinador, a abertura (HandleIntroSlide) e as barras entrando também vão no GIF (sem card de desafio) */
@@ -645,7 +645,7 @@ function summariesOf(scene: AnyScene, fronts: SceneTrainer[], multiPlayer = fals
  * Card do desafio de um treinador: a abertura (HandleIntroSlide) traz o treinador e o jogador, e o GIF para na cena
  * com a mensagem e as Poké Balls de cada lado.
  */
-export function renderTrainerIntroAnimation(input: { slide: AnyScene; still: AnyScene; back: string; partnerBack?: string; fronts: SceneTrainer[] }): Promise<Buffer> {
+export function renderTrainerIntroAnimation(input: { slide: AnyScene; still: AnyScene; back: string; partnerBack?: PartnerTrainer; fronts: SceneTrainer[] }): Promise<Buffer> {
   return renderSequenceOffThread(
     [
       { kind: "intro-slide", scene: input.slide, back: input.back, ...(input.partnerBack ? { partnerBack: input.partnerBack } : {}), fronts: input.fronts },

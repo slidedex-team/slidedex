@@ -13,7 +13,7 @@ const read = (state: CampaignState, name: string): number => Number(getVar(state
 
 /** sBattleFrontier_TutorMoves1 e 2 */
 const TUTORS = [
-  ["SOFTBOILED", "SEISMIC_TOSS", "DREAM_EATER", "MEGA_PUNCH", "MEGA_KICK", "BODY_SLAM", "ROCK_SLIDE", "COUNTER", "THUNDER_WAVE", "SWORDS_DANCE"],
+  ["SOFT_BOILED", "SEISMIC_TOSS", "DREAM_EATER", "MEGA_PUNCH", "MEGA_KICK", "BODY_SLAM", "ROCK_SLIDE", "COUNTER", "THUNDER_WAVE", "SWORDS_DANCE"],
   ["DEFENSE_CURL", "SNORE", "MUD_SLAP", "SWIFT", "ICY_WIND", "ENDURE", "PSYCH_UP", "ICE_PUNCH", "THUNDER_PUNCH", "FIRE_PUNCH"],
 ];
 
@@ -71,7 +71,7 @@ async function hallRecords(host: ScriptHost, hall: number, lvl: number): Promise
   // no empate o jogador fica na frente
   const best = [own, ...others].filter((entry) => entry.streak > 0).sort((a, b) => b.streak - a.streak);
   const lines = Array.from({ length: HALL_ROWS }, (_, index) => index + 1 + ". " + (best[index] ? best[index].name + ": " + Math.min(MAX_POINTS, best[index].streak) + " " + unit : "---"));
-  return title + " (" + (lvl ? "Nível Livre" : "Nível 50") + ")\\n" + lines.join("\\n");
+  return title + " (" + (lvl ? "Nível Livre" : "Nível 50") + ")\\p" + lines.join("\\p");
 }
 
 /** ShowFrontierManiacMessage: o conselho muda conforme a sequência atual do jogador no prédio do dia. */
@@ -106,7 +106,7 @@ export const FRONTIER_SERVICES_PART: EmeraldPart = {
         const tutor = TUTOR_MENUS[value];
         if (!shop && tutor === undefined) return undefined;
         const about = shop ? shop.map((item) => scriptText(host, SHOP + item + "Desc")) : TUTORS[tutor!]!.map((move) => host.moveText?.("MOVE_" + move) ?? "");
-        return pauseScript(host, run, { kind: "choice", options: hoennScrollMenu(value), about: about.map((line) => line.replace(/\\[nlp]/g, " ")) });
+        return pauseScript(host, run, { kind: "choice", ...hoennScrollMenu(value), about: about.map((line) => line.replace(/\\[nlp]/g, " ")) });
       }
       case "ShowBattlePointsWindow":
         state.session.boxes = { ...state.session.boxes, battlePoints: frontierState(state).points };

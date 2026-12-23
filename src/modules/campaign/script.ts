@@ -27,7 +27,7 @@ import { POKEMON_JUMP_SPECIES } from "../minigames/pokemonJump.js";
 import { pressingSpeedText } from "../minigames/berryCrush.js";
 import { runWonderCardScript, validateSavedWonderCard, wonderNewsRewardInfo, type MysteryGiftHost } from "../mysteryGift/script.js";
 import { isLinkRoom, linkRoom, seatFacing, USING } from "./cableClub.js";
-import { INGAME_TRADES, type InGameTrade } from "./ingameTrades.js";
+import { tradeNamed, type InGameTrade } from "./ingameTrades.js";
 import { emeraldCommand, emeraldCommandName, emeraldSpecial, emeraldSpecialName, giveStarter } from "./emerald.js";
 import { championRibbons } from "./emerald/champion.js";
 import { UNOWN_FORMS, unownFormFromPersonality } from "../../domain/personality.js";
@@ -618,6 +618,8 @@ export function formatText(host: Pick<ScriptHost, "playerName" | "rivalName" | "
     .replace(/\{RIVAL\}/g, host.rivalName)
     .replace(/\{(STR_VAR_\d)\}/g, (_, name: string) => host.state.strVars[name] ?? "")
     .replace(/\{PKMN\}/g, "Pokémon")
+    .replace(/\{POKEBLOCK\}/g, "Pokéblock")
+    .replace(/\{(LEFT|UP|RIGHT|DOWN)_ARROW\}/g, (_, side: "LEFT" | "UP" | "RIGHT" | "DOWN") => ({ LEFT: "←", UP: "↑", RIGHT: "→", DOWN: "↓" })[side])
     // os códigos de controle do charmap, também os com argumento em hexadecimal ({PAUSE 0x60} da Route 23)
     .replace(/\{[A-Z_][A-Z_0-9]*(?: [A-Za-z0-9_ ]*)?\}/g, "")
     .replace(/\\p/g, "\n")
@@ -2397,7 +2399,7 @@ async function special(host: ScriptHost, run: ScriptRun, called: string, resultV
     case "ShowDiploma":
       return collectText ? pause(host, run, { kind: "diploma", national: Boolean((await host.pokedex()).all) }) : "next";
     case "GetInGameTradeSpeciesInfo": {
-      const trade = INGAME_TRADES[String(getVar(state, "VAR_0x8004"))];
+      const trade = tradeNamed(String(getVar(state, "VAR_0x8004")));
       const wanted = trade ? host.speciesDex(trade.wanted) : undefined;
       const given = trade ? host.speciesDex(trade.given) : undefined;
       if (wanted) state.strVars.STR_VAR_1 = host.speciesName(wanted);
@@ -2421,7 +2423,7 @@ async function special(host: ScriptHost, run: ScriptRun, called: string, resultV
       return "next";
     }
     case "DoInGameTradeScene": {
-      const trade = INGAME_TRADES[String(getVar(state, "VAR_0x8008"))];
+      const trade = tradeNamed(String(getVar(state, "VAR_0x8008")));
       const member = (await host.party())[Number(getVar(state, "VAR_0x800A"))];
       const given = trade ? host.speciesDex(trade.given) : undefined;
       if (!trade || !member || !given) return "next";
@@ -2826,6 +2828,13 @@ export async function continueScript(host: ScriptHost, entry: MapEntry): Promise
         return;
       }
     }
+  }
+  if (paused?.kind === "battle" && paused.hill) {
+    // EventScript_EndTrainerBattle: o ON_RESUME do andar vê o resultado, e o script do treinador acaba ali
+    const resume = mapScript(host.world, currentMap(host), "MAP_SCRIPT_ON_RESUME");
+    if (resume) await runSilently(host, resume, entry);
+    host.state.script = undefined;
+    return;
   }
   if (paused?.kind === "battle" && (paused.tower || paused.partner)) host.state.vars.VAR_RESULT = outcome;
   // PrintEReaderTrainerFarewellMessage: a despedida do visitante (nada no empate) para o ShowFieldMessageStringVar4

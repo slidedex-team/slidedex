@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T16:44:46.752Z",
+  "generatedAt": "2026-12-23T15:43:52.306Z",
   "versionGroups": {
     "firered-leafgreen": {
       "source": {
@@ -2634,7 +2634,11 @@
         "link": {
           "field": "assets/battle/emerald/backgrounds/intro/link-field.png",
           "entry": "assets/battle/emerald/backgrounds/intro/link-entry.png",
-          "terrain": 8
+          "terrain": 8,
+          "multi": {
+            "opponent": "assets/battle/emerald/backgrounds/intro/link-multi-opponent.png",
+            "player": "assets/battle/emerald/backgrounds/intro/link-multi-player.png"
+          }
         },
         "stadium-battle-frontier": {
           "field": "assets/battle/emerald/backgrounds/intro/stadium-battle-frontier-field.png",

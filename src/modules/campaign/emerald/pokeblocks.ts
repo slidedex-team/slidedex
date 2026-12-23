@@ -41,7 +41,7 @@ export const pokeblockPart: EmeraldPart = {
         return pauseScript(host, run, { kind: "minigame", game: "berry-blender" });
       case "ShowBerryBlenderRecordWindow": {
         const records = state.minigames?.berryBlender ?? [0, 0, 0];
-        if (collectText) pushScriptText(host, "BERRY BLENDER\\nRECORDE DE VELOCIDADE MÁXIMA!\\p" + records.map((rpm, index) => index + 2 + " JOGADORES: " + blenderRpm(rpm)).join("\\n"));
+        if (collectText) pushScriptText(host, "BERRY BLENDER\\pRECORDE DE VELOCIDADE MÁXIMA!\\p" + records.map((rpm, index) => index + 2 + " JOGADORES: " + blenderRpm(rpm)).join("\\p"));
         return "next";
       }
       default:
