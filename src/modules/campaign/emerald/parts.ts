@@ -13,6 +13,7 @@ import { SECRET_BASE_PART } from "./secretBase.js";
 import { TV_PART } from "./tvPart.js";
 import type { MapEntry, Outcome, ScriptHost } from "../script.js";
 import { berryPart } from "./berries.js";
+import { TENT_PART } from "./battleTents.js";
 import { domePart } from "./dome.js";
 import { filmPart } from "./films.js";
 import { frontierPart } from "./frontier.js";
@@ -32,6 +33,7 @@ import { WALDA_PART } from "./walda.js";
 import { RECORD_CORNER_PART } from "./recordCorner.js";
 import { roulettePart } from "./roulette.js";
 import { slotsPart } from "./slots.js";
+import { VISITING_HOUSE_PART } from "./visitingHouse.js";
 
 /** O que um comando ou special recebe: quem joga, o save, o script rodando e como trocar de mapa. */
 export interface EmeraldContext {
@@ -55,6 +57,8 @@ export interface EmeraldPart {
 
 /** Montada no uso: os sistemas e o script.ts se importam, e um deles pode ainda não ter carregado aqui. */
 export const emeraldParts = (): readonly EmeraldPart[] => [
+  // antes do frontierPart: no nível das tendas alguns comandos dele usam outras tabelas
+  TENT_PART,
   domePart,
   frontierPart,
   pikePart,
@@ -85,6 +89,7 @@ export const emeraldParts = (): readonly EmeraldPart[] => [
   RECORD_CORNER_PART,
   roulettePart,
   slotsPart,
+  VISITING_HOUSE_PART,
   filmPart,
   storyPart,
 ];

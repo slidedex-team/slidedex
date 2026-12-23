@@ -84,11 +84,19 @@ export interface PyramidData {
   wildSlots: number[][];
 }
 
+/** g*BattleTentTrainers e g*BattleTentMons; o set dos treinadores também é um índice em monSets, e lá os números são destes mons. */
+export interface TentData {
+  mons: FacilityMon[];
+  trainers: FacilityTrainer[];
+}
+
 interface FrontierData {
   mons: FacilityMon[];
   monSets: number[][];
   trainers: FacilityTrainer[];
   classes: Record<string, { trainerClass: string; pic: string | null; gfx: string | null }>;
+  /** gTowerMaleFacilityClasses e gTowerFemaleFacilityClasses. */
+  towerClasses: { male: string[]; female: string[] };
   trainerRanges: [number, number][];
   trainerRangesHard: [number, number][];
   brains: FrontierBrain[];
@@ -97,6 +105,7 @@ interface FrontierData {
   pike: PikeData;
   dome: DomeData;
   pyramid: PyramidData;
+  tents: Record<"slateport" | "verdanturf" | "fallarbor", TentData>;
 }
 
 let data: FrontierData | undefined;

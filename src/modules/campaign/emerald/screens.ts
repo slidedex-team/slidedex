@@ -6,6 +6,7 @@ import { berryScreen, sayingScreen } from "./berryScreens.js";
 import { registryScreen } from "./registryScreen.js";
 import { rouletteScreen } from "./rouletteScreen.js";
 import { slotsScreen } from "./slotsScreen.js";
+import { wallMapScreen } from "./wallMapScreen.js";
 import { wordsScreen } from "./easyChatScreen.js";
 import { waldaScreen } from "./waldaScreen.js";
 import { pokenavScreen } from "./pokenavScreen.js";
@@ -33,6 +34,7 @@ const SCREENS: { [K in ScriptPause["kind"]]?: EmeraldScreen<K> } = {
   painting: paintingScreen,
   roulette: rouletteScreen,
   "mauville-slots": slotsScreen,
+  "wall-map": wallMapScreen,
   film: filmScreen,
 };
 

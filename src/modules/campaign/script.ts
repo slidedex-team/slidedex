@@ -40,6 +40,8 @@ export interface VisitingTrainer {
   userId: string;
   name: string;
   female: boolean;
+  /** Em Hoenn, a classe do cartão (FillEReaderTrainerWithPlayerData), que dá o desenho e o título dele. */
+  facilityClass?: string;
   greeting: string;
   /** farewellPlayerWon: o que ele diz quando o jogador vence. */
   won: string;
