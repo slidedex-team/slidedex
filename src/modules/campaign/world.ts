@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { DEFAULT_REGION, type RegionId } from "../../domain/games.js";
 import { paths } from "../../shared/paths.js";
+import { HOENN_LABELS } from "./hoennLabels.js";
 
 /** Dados extraídos do pokefirered (Kanto) e do pokeemerald (Hoenn) por tools/scraper/overworld (npm run assets). */
 export interface WorldObject {
@@ -692,5 +693,5 @@ export function caveLadder(world: World, from: WorldMap, dest: string): "up" | "
 }
 
 export function mapLabel(id: string): string {
-  return MAP_LABELS[id] ?? id.replace(/^MAP_/, "").toLowerCase().replace(/(^|_)(\w)/g, (_, space: string, letter: string) => (space ? " " : "") + letter.toUpperCase());
+  return MAP_LABELS[id] ?? HOENN_LABELS[id] ?? id.replace(/^MAP_/, "").toLowerCase().replace(/(^|_)(\w)/g, (_, space: string, letter: string) => (space ? " " : "") + letter.toUpperCase());
 }

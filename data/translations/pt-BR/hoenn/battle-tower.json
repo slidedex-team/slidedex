@@ -1,0 +1,450 @@
+{
+  "BattleFrontier_BattleTowerBattleRoom_Text_RestoreMonsToFullHealth": {
+    "en": "We will restore your POKéMON to\\nfull health.",
+    "pt": "Vamos restaurar totalmente os PS dos\\nseus Pokémon."
+  },
+  "BattleFrontier_BattleTowerBattleRoom_Text_ReadyForOpponent": {
+    "en": "You will be facing opponent no. {STR_VAR_1}.\\nAre you ready?",
+    "pt": "Você vai enfrentar o oponente nº\\n{STR_VAR_1}.\\lTudo pronto?"
+  },
+  "BattleFrontier_BattleTowerBattleRoom_Text_ReadyFor2ndOpponent": {
+    "en": "You will be facing opponent no. 2.\\nAre you ready?",
+    "pt": "Você vai enfrentar o oponente nº 2.\\nTudo pronto?"
+  },
+  "BattleFrontier_BattleTowerBattleRoom_Text_ReadyFor3rdOpponent": {
+    "en": "You will be facing opponent no. 3.\\nAre you ready?",
+    "pt": "Você vai enfrentar o oponente nº 3.\\nTudo pronto?"
+  },
+  "BattleFrontier_BattleTowerBattleRoom_Text_ReadyFor4thOpponent": {
+    "en": "You will be facing opponent no. 4.\\nAre you ready?",
+    "pt": "Você vai enfrentar o oponente nº 4.\\nTudo pronto?"
+  },
+  "BattleFrontier_BattleTowerBattleRoom_Text_ReadyFor5thOpponent": {
+    "en": "You will be facing opponent no. 5.\\nAre you ready?",
+    "pt": "Você vai enfrentar o oponente nº 5.\\nTudo pronto?"
+  },
+  "BattleFrontier_BattleTowerBattleRoom_Text_ReadyFor6thOpponent": {
+    "en": "You will be facing opponent no. 6.\\nAre you ready?",
+    "pt": "Você vai enfrentar o oponente nº 6.\\nTudo pronto?"
+  },
+  "BattleFrontier_BattleTowerBattleRoom_Text_ReadyFor7thOpponent": {
+    "en": "You will be facing opponent no. 7.\\nAre you ready?",
+    "pt": "Você vai enfrentar o oponente nº 7.\\nTudo pronto?"
+  },
+  "BattleFrontier_BattleTowerBattleRoom_Text_RecordYourBattle": {
+    "en": "Record your battle on your\\nFRONTIER PASS?",
+    "pt": "Gravar a sua batalha no Frontier\\nPass?"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_BattleRecordedOnPass": {
+    "en": "{PLAYER}'s battle was recorded\\non the FRONTIER PASS.",
+    "pt": "A batalha de {PLAYER} foi gravada no\\nFrontier Pass."
+  },
+  "BattleFrontier_BattleTowerBattleRoom_Text_SaveAndQuitGame": {
+    "en": "Would you like to save and\\nquit the game?",
+    "pt": "Quer salvar e sair do jogo?"
+  },
+  "BattleFrontier_BattleTowerBattleRoom_Text_SavingPleaseWait": {
+    "en": "Saving your battle data.\\nPlease wait.",
+    "pt": "Salvando os dados da sua batalha.\\nAguarde, por favor."
+  },
+  "BattleFrontier_BattleTowerBattleRoom_Text_CancelYourChallenge": {
+    "en": "Would you like to cancel your BATTLE\\nROOM challenge?",
+    "pt": "Quer cancelar o seu desafio na sala\\nde batalha?"
+  },
+  "BattleFrontier_BattleTowerBattleRoom_Text_RecordCouldntBeSaved": {
+    "en": "There was an error of some sort.\\nYour record could not be saved.",
+    "pt": "Ocorreu algum tipo de erro.\\nNão foi possível salvar a sua\\lgravação."
+  },
+  "BattleFrontier_BattleTowerBattleRoom_Text_SalonMaidenOnHerWay": {
+    "en": "Excuse me, but…\\pOur leader, the SALON MAIDEN, is on\\nher way here in hopes of battling you.\\pShe should be arriving very shortly.",
+    "pt": "Com licença, mas…\\pA nossa líder, a Dama do Salão, está\\na caminho daqui, na esperança de\\lbatalhar com você.\\pEla deve chegar daqui a pouquinho."
+  },
+  "BattleFrontier_BattleTowerBattleRoom_Text_ReadyForSalonMaiden": {
+    "en": "You will be facing the SALON MAIDEN.\\nAre you prepared?",
+    "pt": "Você vai enfrentar a Dama do Salão.\\nTudo pronto?"
+  },
+  "BattleFrontier_BattleTowerBattleRoom_Text_GreetingsImAnabel": {
+    "en": "Greetings…\\nMy name is ANABEL.\\pI am the SALON MAIDEN, and I am in\\ncharge of running the BATTLE TOWER…\\pI have heard several rumors\\nabout you…\\pIn all honesty, what I have heard does\\nnot seem attractive in any way…\\pThe reason I've come to see you…\\nWell, there is but one reason…",
+    "pt": "Saudações…\\nO meu nome é Anabel.\\pEu sou a Dama do Salão, e sou\\nresponsável pela Battle Tower…\\pOuvi vários rumores sobre você…\\pCom toda a sinceridade, o que ouvi\\nnão me parece nem um pouco atraente…\\pO motivo de eu ter vindo ver você…\\nBem, só existe um motivo…"
+  },
+  "BattleFrontier_BattleTowerBattleRoom_Text_LetMeSeeYourTalent": {
+    "en": "Let me see your talent in\\nits entirety…",
+    "pt": "Mostre-me todo o seu talento…"
+  },
+  "BattleFrontier_BattleTowerBattleRoom_Text_AnabelTalentShallBeRecognized": {
+    "en": "ANABEL: Fufufu, nicely done…\\pYour FRONTIER PASS, please…\\nYour talent shall be recognized.",
+    "pt": "Anabel: Fufufu, muito bem…\\pO seu Frontier Pass, por favor…\\nO seu talento será reconhecido."
+  },
+  "BattleFrontier_BattleTowerBattleRoom_Text_ReceivedAbilitySymbol": {
+    "en": "The Ability Symbol was embossed on\\nthe FRONTIER PASS!",
+    "pt": "O Símbolo Ability foi gravado em\\nrelevo no Frontier Pass!"
+  },
+  "BattleFrontier_BattleTowerBattleRoom_Text_UntilNextTime": {
+    "en": "… … … … … …\\pYou have confidence in your POKéMON\\nbattling talent, don't you?\\pI urge you to keep battling and\\nkeep on winning.\\pI will be waiting for you.\\nUntil the next time we meet…",
+    "pt": "… … … … … …\\pVocê confia no talento dos seus\\nPokémon para batalhar, não é?\\pPeço que continue batalhando e\\ncontinue vencendo.\\pEstarei esperando por você.\\nAté o nosso próximo encontro…"
+  },
+  "BattleFrontier_BattleTowerBattleRoom_Text_AnabelYouCameBack": {
+    "en": "ANABEL: You really did come back to\\nsee me…\\p… … … … … …\\pYou've won straight matches to see me…\\nI won't have to hold back against you…\\pIt's been too long now…\\pToo long since I've been able to battle\\nwithout thinking about anything…",
+    "pt": "Anabel: Você voltou mesmo para me\\nver…\\p… … … … … …\\pVocê venceu uma luta após a outra\\npara me ver…\\lNão vou precisar me conter contra\\lvocê…\\pJá faz tempo demais…\\pTempo demais desde que pude batalhar\\nsem pensar em nada…"
+  },
+  "BattleFrontier_BattleTowerBattleRoom_Text_LetsBeginShallWe": {
+    "en": "Let's begin, shall we?",
+    "pt": "Vamos começar?"
+  },
+  "BattleFrontier_BattleTowerBattleRoom_Text_AnabelCongratsYourPassPlease": {
+    "en": "ANABEL: Fufu, congratulations…\\nYour FRONTIER PASS, please…",
+    "pt": "Anabel: Fufu, parabéns…\\nO seu Frontier Pass, por favor…"
+  },
+  "BattleFrontier_BattleTowerBattleRoom_Text_AbilitySymbolTookGoldenShine": {
+    "en": "The Ability Symbol took on\\na golden shine!",
+    "pt": "O Símbolo Ability ganhou um brilho\\ndourado!"
+  },
+  "BattleFrontier_BattleTowerBattleRoom_Text_WishICouldBattleYouAgain": {
+    "en": "That was fun…\\pI have never had a POKéMON battle\\nso enjoyable before…\\pI wish I could battle with you again…",
+    "pt": "Foi divertido…\\pNunca tinha tido uma batalha Pokémon\\ntão agradável…\\pEu queria poder batalhar com você de\\nnovo…"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_DirectYouToBattleRoom": {
+    "en": "I'll direct you to your BATTLE ROOM now.",
+    "pt": "Agora vou levar você à sua sala de\\nbatalha."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_DidntSaveBeforeQuitting": {
+    "en": "Excuse me!\\pYou didn't save before you quit your\\nchallenge last time.\\pBecause of that, your challenge so far\\nhas been disqualified. Sorry!",
+    "pt": "Com licença!\\pVocê não salvou antes de parar o seu\\ndesafio da última vez.\\pPor isso, o desafio que você tinha\\nem andamento foi desclassificado.\\lDesculpe!"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_CongratsBeatenSeven": {
+    "en": "Congratulations!\\nYou've beaten all seven TRAINERS!\\p",
+    "pt": "Parabéns!\\nVocê venceu todos os sete\\lTreinadores!\\p"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_EarnedFabulousPrize": {
+    "en": "For beating seven TRAINERS in a row,\\nyou have earned this fabulous prize!\\p",
+    "pt": "Por vencer sete Treinadores\\nseguidos, você ganhou este prêmio\\lfabuloso!\\p"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_ReceivedPrize": {
+    "en": "{PLAYER} received the prize\\n{STR_VAR_1}.",
+    "pt": "{PLAYER} recebeu o prêmio: {STR_VAR_1}."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_BagFullMakeRoom": {
+    "en": "Oh, your BAG appears to be full.\\pPlease make room in your BAG, then come\\nsee me.",
+    "pt": "Oh, a sua Mochila parece estar\\ncheia.\\pAbra espaço na Mochila e depois fale\\ncomigo, por favor."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_ThankYouForPlaying": {
+    "en": "Thank you for playing!\\p",
+    "pt": "Obrigada por jogar!\\p"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_RecordWillBeSaved": {
+    "en": "Your record will be saved.\\nPlease wait.",
+    "pt": "O seu registro será salvo.\\nAguarde, por favor."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_WeveBeenWaitingForYou": {
+    "en": "We've been waiting for you!\\p",
+    "pt": "Estávamos esperando você!\\p"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_ProgressWillBeSaved": {
+    "en": "Before entering a BATTLE ROOM, your\\nprogress will be saved. Please wait.",
+    "pt": "Antes de entrar numa sala de\\nbatalha, o seu progresso será salvo.\\lAguarde, por favor."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_AboutToFace50thTrainer": {
+    "en": "You're finally about to face the\\n50th TRAINER.\\pFrom here on, every time you beat seven\\nTRAINERS in a row, your POKéMON will\\lreceive a commemorative RIBBON.\\pGood luck!",
+    "pt": "Você finalmente vai enfrentar o 50º\\nTreinador.\\pDaqui em diante, cada vez que você\\nvencer sete Treinadores seguidos, os\\lseus Pokémon vão receber uma Fita\\lcomemorativa.\\pBoa sorte!"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_HereAreSomeRibbons": {
+    "en": "Here are some RIBBONS for beating\\nseven tough TRAINERS in a row.\\p{PLAYER} received some RIBBONS!",
+    "pt": "Aqui estão algumas Fitas por vencer\\nsete Treinadores fortes seguidos.\\p{PLAYER} recebeu algumas Fitas!"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_PutRibbonOnMons": {
+    "en": "{PLAYER} put the RIBBONS on\\nthe challenger POKéMON.",
+    "pt": "{PLAYER} colocou as Fitas nos Pokémon\\ndo desafio."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_DescribeFeelingsAboutBattleTower": {
+    "en": "Excuse me, do you have a moment?\\pCan you describe your feelings when\\nyou're about to begin a BATTLE TOWER\\lmatch, or when you've either won or\\llost a match?",
+    "pt": "Com licença, tem um momento?\\pVocê poderia descrever o que sente\\nquando está prestes a começar uma\\lluta na Battle Tower, ou quando\\lacabou de ganhar ou perder uma luta?"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_FeelWhatWhenYouBegin": {
+    "en": "Okay, what are your feelings when\\nyou're about to begin a match?",
+    "pt": "Certo, o que você sente quando está\\nprestes a começar uma luta?"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_FeelWhatWhenYouveWon": {
+    "en": "What do you feel when you've won\\na match?",
+    "pt": "O que você sente quando ganha uma\\nluta?"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_FeelWhatWhenYouveLost": {
+    "en": "Can I hear about your feelings when\\nyou have lost a match?",
+    "pt": "Posso saber o que você sente quando\\nperde uma luta?"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_DontThinkMuchAboutIt": {
+    "en": "Oh, so you don't think much about it?\\nYou're one cool customer.",
+    "pt": "Oh, então você não pensa muito\\nnisso?\\lQue sangue-frio o seu!"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_ChangedYourMind": {
+    "en": "Hunh? You changed your mind?\\nI guess you're fickle.",
+    "pt": "Hã? Mudou de ideia?\\nParece que você muda de opinião\\lfácil."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_ThatsHowYouFeel": {
+    "en": "Okay, so that's how you feel?\\nThat's quite original.\\pThanks!",
+    "pt": "Certo, então é isso que você sente?\\nÉ bem original.\\pObrigado!"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_WinsInRowRecorded": {
+    "en": "The number of matches you win in a row\\nis recorded.\\pI'd better not get beaten in\\nan embarrassing way!",
+    "pt": "O número de lutas que você ganha\\nseguidas fica registrado.\\pÉ melhor eu não perder de um jeito\\nvergonhoso!"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_CanLeaveUntilLossOrSevenWins": {
+    "en": "Once you've entered the BATTLE TOWER,\\nyou can't leave until you either lose\\lor you beat seven TRAINERS in a row.\\pYou'd best be certain that you're up\\nto the challenge.",
+    "pt": "Depois de entrar na Battle Tower,\\nvocê só pode sair quando perder ou\\lvencer sete Treinadores seguidos.\\pÉ bom ter certeza de que está à\\naltura do desafio."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_DoubleBattleRoomConstruction": {
+    "en": "Welcome to the BATTLE TOWER\\nDOUBLE BATTLE CORNER!\\pUnfortunately, the BATTLE ROOMS\\nare still under construction.\\pPlease come back when the work\\nis completed.",
+    "pt": "Boas-vindas ao balcão de Batalha\\nDupla da Battle Tower!\\pInfelizmente, as salas de batalha\\nainda estão em construção.\\pVolte quando a obra estiver\\nconcluída, por favor."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_MultiBattleRoomConstruction": {
+    "en": "Welcome to the BATTLE TOWER\\nMULTI BATTLE CORNER!\\pUnfortunately, the BATTLE ROOMS\\nare still under construction.\\pPlease come back when the work\\nis completed.",
+    "pt": "Boas-vindas ao balcão de Batalha\\nMulti da Battle Tower!\\pInfelizmente, as salas de batalha\\nainda estão em construção.\\pVolte quando a obra estiver\\nconcluída, por favor."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_LookForwardToAnotherChallenge": {
+    "en": "We look forward to seeing you on\\nanother challenge!",
+    "pt": "Esperamos ver você em outro desafio!"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_WhichLevelMode": {
+    "en": "The BATTLE ROOM offers two levels\\nof challenge, Level 50 and Open Level.\\lWhich is your choice?",
+    "pt": "A sala de batalha oferece dois\\nníveis de desafio: Nível 50 e Nível\\lLivre.\\lQual você escolhe?"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_PleaseSelectMons": {
+    "en": "Please select the POKéMON you wish\\nto enter.",
+    "pt": "Escolha os Pokémon que deseja\\ninscrever, por favor."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_OkayToSaveBeforeEntering": {
+    "en": "Before entering a BATTLE ROOM, your\\nprogress must be saved. Is that okay?",
+    "pt": "Antes de entrar numa sala de\\nbatalha, o seu progresso precisa ser\\lsalvo. Tudo bem?"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_ShowYouToBattleRoom": {
+    "en": "I will now show you to the\\n{STR_VAR_1} BATTLE ROOM.",
+    "pt": "Agora vou levar você à sala de\\nbatalha: {STR_VAR_1}."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_RecordLastMatch": {
+    "en": "Shall I record your last BATTLE TOWER\\nmatch on your FRONTIER PASS?",
+    "pt": "Devo gravar a sua última luta na\\nBattle Tower no Frontier Pass?"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_NotEnoughValidMonsLv50": {
+    "en": "Excuse me!\\pYou don't have {STR_VAR_2} eligible POKéMON.\\pYou must have {STR_VAR_2} different POKéMON\\nof Level 50 or less to enter.\\pThey also must be holding different\\nkinds of items.\\pEGGS{STR_VAR_1} ineligible.\\pPlease come see me when you are ready.",
+    "pt": "Com licença!\\pVocê não tem {STR_VAR_2} Pokémon que\\npossam participar.\\pPara participar, você precisa ter\\n{STR_VAR_2} Pokémon diferentes, do\\lNível 50 ou abaixo.\\pEles também devem segurar itens\\ndiferentes.\\pOvos{STR_VAR_1} não podem participar.\\pFale comigo quando tudo estiver\\npronto, por favor."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_NotEnoughValidMonsLvOpen": {
+    "en": "Excuse me!\\pYou don't have {STR_VAR_2} eligible POKéMON.\\pYou must have {STR_VAR_2} different POKéMON\\nto enter.\\pThey also must be holding different\\nkinds of items.\\pEGGS{STR_VAR_1} ineligible.\\pPlease come see me when you are ready.",
+    "pt": "Com licença!\\pVocê não tem {STR_VAR_2} Pokémon que\\npossam participar.\\pPara participar, você precisa ter\\n{STR_VAR_2} Pokémon diferentes.\\pEles também devem segurar itens\\ndiferentes.\\pOvos{STR_VAR_1} não podem participar.\\pFale comigo quando tudo estiver\\npronto, por favor."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_NotEnoughValidMonsLv50Singles": {
+    "en": "Excuse me!\\pYou don't have three eligible POKéMON.\\pYou must have three different POKéMON\\nof Level 50 or less to enter.\\pThey also must be holding different\\nkinds of items.\\pEGGS{STR_VAR_1} ineligible.\\pPlease come see me when you are ready.",
+    "pt": "Com licença!\\pVocê não tem três Pokémon que possam\\nparticipar.\\pPara participar, você precisa ter\\ntrês Pokémon diferentes, do Nível 50\\lou abaixo.\\pEles também devem segurar itens\\ndiferentes.\\pOvos{STR_VAR_1} não podem participar.\\pFale comigo quando tudo estiver\\npronto, por favor."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_NotEnoughValidMonsLvOpenSingles": {
+    "en": "Excuse me!\\pYou don't have three eligible POKéMON.\\pYou must have three different POKéMON\\nto enter.\\pThey also must be holding different\\nkinds of items.\\pEGGS{STR_VAR_1} ineligible.\\pPlease come see me when you are ready.",
+    "pt": "Com licença!\\pVocê não tem três Pokémon que possam\\nparticipar.\\pPara participar, você precisa ter\\ntrês Pokémon diferentes.\\pEles também devem segurar itens\\ndiferentes.\\pOvos{STR_VAR_1} não podem participar.\\pFale comigo quando tudo estiver\\npronto, por favor."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_NotEnoughValidMonsLv50Doubles": {
+    "en": "Excuse me!\\pYou don't have four eligible POKéMON.\\pYou must have four different POKéMON\\nof Level 50 or less to enter.\\pThey also must be holding different\\nkinds of items.\\pEGGS{STR_VAR_1} ineligible.\\pPlease come see me when you are ready.",
+    "pt": "Com licença!\\pVocê não tem quatro Pokémon que\\npossam participar.\\pPara participar, você precisa ter\\nquatro Pokémon diferentes, do Nível\\l50 ou abaixo.\\pEles também devem segurar itens\\ndiferentes.\\pOvos{STR_VAR_1} não podem participar.\\pFale comigo quando tudo estiver\\npronto, por favor."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_NotEnoughValidMonsLvOpenDoubles": {
+    "en": "Excuse me!\\pYou don't have four eligible POKéMON.\\pYou must have four different POKéMON\\nto enter.\\pThey also must be holding different\\nkinds of items.\\pEGGS{STR_VAR_1} ineligible.\\pPlease come see me when you are ready.",
+    "pt": "Com licença!\\pVocê não tem quatro Pokémon que\\npossam participar.\\pPara participar, você precisa ter\\nquatro Pokémon diferentes.\\pEles também devem segurar itens\\ndiferentes.\\pOvos{STR_VAR_1} não podem participar.\\pFale comigo quando tudo estiver\\npronto, por favor."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_NotEnoughValidMonsLv50Multis": {
+    "en": "Excuse me!\\pYou don't have two eligible POKéMON.\\pYou must have two different POKéMON\\nof Level 50 or less to enter.\\pThey also must be holding different\\nkinds of items.\\pEGGS{STR_VAR_1} ineligible.\\pPlease come see me when you are ready.",
+    "pt": "Com licença!\\pVocê não tem dois Pokémon que possam\\nparticipar.\\pPara participar, você precisa ter\\ndois Pokémon diferentes, do Nível 50\\lou abaixo.\\pEles também devem segurar itens\\ndiferentes.\\pOvos{STR_VAR_1} não podem participar.\\pFale comigo quando tudo estiver\\npronto, por favor."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_NotEnoughValidMonsLvOpenMultis": {
+    "en": "Excuse me!\\pYou don't have two eligible POKéMON.\\pYou must have two different POKéMON\\nto enter.\\pThey also must be holding different\\nkinds of items.\\pEGGS{STR_VAR_1} ineligible.\\pPlease come see me when you are ready.",
+    "pt": "Com licença!\\pVocê não tem dois Pokémon que possam\\nparticipar.\\pPara participar, você precisa ter\\ndois Pokémon diferentes.\\pEles também devem segurar itens\\ndiferentes.\\pOvos{STR_VAR_1} não podem participar.\\pFale comigo quando tudo estiver\\npronto, por favor."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_WelcomSingleBattle": {
+    "en": "Where the talents of TRAINERS\\nare put to the test!\\pWelcome to the BATTLE TOWER!\\pI am your guide to the SINGLE\\nBATTLE ROOMS.",
+    "pt": "Onde os talentos dos Treinadores são\\npostos à prova!\\pBoas-vindas à Battle Tower!\\pEu sou a sua guia nas salas de\\nBatalha Simples."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_TakeSinglesChallenge": {
+    "en": "Would you like to take the SINGLE\\nBATTLE ROOM challenge?",
+    "pt": "Quer encarar o desafio da sala de\\nBatalha Simples?"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_ExplainSinglesChallenge": {
+    "en": "The BATTLE TOWER's SINGLE BATTLE\\nROOMS are facilities for conducting\\lSINGLE BATTLES with three POKéMON.\\pThere are many SINGLE BATTLE ROOMS\\nin the BATTLE TOWER for team battles.\\pIn each of the SINGLE BATTLE ROOMS,\\nseven TRAINERS await your challenge.\\pIf you manage to defeat all seven,\\nyou will earn Battle Points.\\pIf you want to interrupt your\\nchallenge, please save the game.\\pIf you don't save before interrupting,\\nyou will be disqualified.",
+    "pt": "As salas de Batalha Simples da\\nBattle Tower são instalações para\\lBatalhas Simples com três Pokémon.\\pHá muitas salas de Batalha Simples\\nna Battle Tower para batalhas em\\lequipe.\\pEm cada uma das salas de Batalha\\nSimples, sete Treinadores aguardam o\\lseu desafio.\\pSe conseguir derrotar todos os sete,\\nvocê ganha Battle Points.\\pSe quiser interromper o seu desafio,\\nsalve o jogo, por favor.\\pSe não salvar antes de interromper,\\nhaverá desclassificação."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_SelectThreeMons": {
+    "en": "Now please select the three POKéMON\\nthat are to be entered.",
+    "pt": "Agora escolha os três Pokémon que\\nvão participar, por favor."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_WelcomeDoubleBattle": {
+    "en": "Where the talents of TRAINERS\\nare put to the test!\\pWelcome to the BATTLE TOWER!\\pI am your guide to the DOUBLE\\nBATTLE ROOMS.",
+    "pt": "Onde os talentos dos Treinadores são\\npostos à prova!\\pBoas-vindas à Battle Tower!\\pEu sou a sua guia nas salas de\\nBatalha Dupla."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_TakeDoublesChallenge": {
+    "en": "Would you like to take the DOUBLE\\nBATTLE ROOM challenge?",
+    "pt": "Quer encarar o desafio da sala de\\nBatalha Dupla?"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_ExplainDoublesChallenge": {
+    "en": "The BATTLE TOWER's DOUBLE BATTLE\\nROOMS are facilities for conducting\\lDOUBLE BATTLES with four POKéMON.\\pThere are many DOUBLE BATTLE ROOMS\\nin the BATTLE TOWER for team battles.\\pIn each of the DOUBLE BATTLE ROOMS,\\nseven TRAINERS await your challenge.\\pIf you manage to defeat all seven,\\nyou will earn Battle Points.\\pIf you want to interrupt your\\nchallenge, please save the game.\\pIf you don't save before interrupting,\\nyou will be disqualified.",
+    "pt": "As salas de Batalha Dupla da Battle\\nTower são instalações para Batalhas\\lDuplas com quatro Pokémon.\\pHá muitas salas de Batalha Dupla na\\nBattle Tower para batalhas em\\lequipe.\\pEm cada uma das salas de Batalha\\nDupla, sete Treinadores aguardam o\\lseu desafio.\\pSe conseguir derrotar todos os sete,\\nvocê ganha Battle Points.\\pSe quiser interromper o seu desafio,\\nsalve o jogo, por favor.\\pSe não salvar antes de interromper,\\nhaverá desclassificação."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_PleaseSelectFourMons": {
+    "en": "Now please select the four POKéMON\\nthat are to be entered.",
+    "pt": "Agora escolha os quatro Pokémon que\\nvão participar, por favor."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_WelcomeMultiBattle": {
+    "en": "Where the talents of TRAINERS\\nare put to the test!\\pWelcome to the BATTLE TOWER!\\pI am your guide to the MULTI\\nBATTLE ROOMS.",
+    "pt": "Onde os talentos dos Treinadores são\\npostos à prova!\\pBoas-vindas à Battle Tower!\\pEu sou a sua guia nas salas de\\nBatalha Multi."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_TakeMultisChallenge": {
+    "en": "Would you like to take the MULTI\\nBATTLE ROOM challenge?",
+    "pt": "Quer encarar o desafio da sala de\\nBatalha Multi?"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_ExplainMultisChallenge": {
+    "en": "The BATTLE TOWER's MULTI BATTLE\\nROOMS are facilities for conducting\\lMULTI BATTLES.\\pFor MULTI BATTLES, you must partner\\nwith a TRAINER in the TOWER and enter\\lwith two POKéMON each.\\pInside the TOWER is a room named\\nthe BATTLE SALON where you may meet\\lother TRAINERS.\\pThere, you must find a TRAINER to act\\nas your partner in MULTI BATTLES.\\pOnce you have partnered up, you will\\nbe shown to a MULTI BATTLE ROOM.\\pIn the MULTI BATTLE ROOM, seven\\ntag teams await your challenge.\\pIf you manage to defeat all seven\\nteams, you will earn Battle Points.\\pIf you want to interrupt your\\nchallenge, please save the game.\\pIf you don't save before interrupting,\\nyou will be disqualified.",
+    "pt": "As salas de Batalha Multi da Battle\\nTower são instalações para Batalhas\\lMulti.\\pNas Batalhas Multi, você deve fazer\\ndupla com um Treinador da Tower, e\\lcada um entra com dois Pokémon.\\pDentro da Tower há uma sala chamada\\nBattle Salon, onde você pode\\lconhecer outros Treinadores.\\pLá, você deve encontrar um Treinador\\npara ser o seu parceiro nas Batalhas\\lMulti.\\pDepois de formar a dupla, levamos\\nvocês a uma sala de Batalha Multi.\\pNa sala de Batalha Multi, sete\\nduplas aguardam o seu desafio.\\pSe conseguir derrotar todas as sete\\nduplas, você ganha Battle Points.\\pSe quiser interromper o seu desafio,\\nsalve o jogo, por favor.\\pSe não salvar antes de interromper,\\nhaverá desclassificação."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_PleaseSelectTwoMons": {
+    "en": "Now please select the two POKéMON\\nthat are to be entered.",
+    "pt": "Agora escolha os dois Pokémon que\\nvão participar, por favor."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_WelcomeLinkMultiBattle": {
+    "en": "Where the talents of TRAINERS\\nare put to the test!\\pWelcome to the BATTLE TOWER!\\pI am your guide to the LINK MULTI\\nBATTLE ROOMS.",
+    "pt": "Onde os talentos dos Treinadores são\\npostos à prova!\\pBoas-vindas à Battle Tower!\\pEu sou a sua guia nas salas de\\nBatalha Multi em conexão."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_TakeLinkMultisChallenge": {
+    "en": "Would you like to take the LINK MULTI\\nBATTLE ROOM challenge?",
+    "pt": "Quer encarar o desafio da sala de\\nBatalha Multi em conexão?"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_ExplainLinkMultisChallenge": {
+    "en": "The BATTLE TOWER's MULTI BATTLE\\nROOMS are facilities for conducting\\lMULTI BATTLES with a friend.\\pYou must link with your friend using\\nWireless Adapters or a Game Boy\\lAdvance Game Link cable.\\pYou must partner with your friend and\\nenter two different kinds of POKéMON.\\pThere are many MULTI BATTLE ROOMS\\nin the BATTLE TOWER for team battles.\\pIn a MULTI BATTLE ROOM, seven\\ntag teams await you and your friend\\lto make a tag-team challenge.\\pIf you manage to defeat all seven\\nteams, you will earn Battle Points.\\pPlease beware that unlike other ROOMS,\\nyou may not interrupt your challenge.\\pOnce you start, you must battle seven\\nMULTI BATTLES in a row nonstop.",
+    "pt": "As salas de Batalha Multi da Battle\\nTower são instalações para Batalhas\\lMulti com um amigo.\\pVocê deve se conectar com o seu\\namigo usando Wireless Adapters ou um\\lcabo Game Link do Game Boy Advance.\\pVocê deve fazer dupla com o seu\\namigo e inscrever dois Pokémon de\\lespécies diferentes.\\pHá muitas salas de Batalha Multi na\\nBattle Tower para batalhas em\\lequipe.\\pNuma sala de Batalha Multi, sete\\nduplas aguardam o desafio da sua\\ldupla com o seu amigo.\\pSe conseguir derrotar todas as sete\\nduplas, você ganha Battle Points.\\pAtenção, por favor: ao contrário das\\noutras salas, aqui não dá para\\linterromper o desafio.\\pDepois de começar, você deve travar\\nsete Batalhas Multi seguidas, sem\\lparar."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_PleaseSelectTwoMons2": {
+    "en": "Now please select the two POKéMON\\nthat are to be entered.",
+    "pt": "Agora escolha os dois Pokémon que\\nvão participar, por favor."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_ChoseSameMonAsFriend": {
+    "en": "You have chosen the same kind of\\nPOKéMON as your friend.\\pPlease choose two POKéMON different\\nfrom your friend's, match the level\\lyou wish to enter, and register again.",
+    "pt": "Você escolheu um Pokémon da mesma\\nespécie que o do seu amigo.\\pEscolha dois Pokémon diferentes dos\\ndo seu amigo, acerte com ele o nível\\lem que querem entrar e se inscreva\\lde novo, por favor."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_LinkMultiOnlyForTwoPlayers": {
+    "en": "The LINK MULTI BATTLE ROOM challenge\\nis only for two linked players.",
+    "pt": "O desafio da sala de Batalha Multi\\nem conexão é só para dois jogadores\\lconectados."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_FriendAlsoSelectedMon": {
+    "en": "Your friend has also selected\\nthe POKéMON {STR_VAR_1}.",
+    "pt": "O seu amigo também escolheu o\\nPokémon {STR_VAR_1}."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_FriendAlsoSelectedMons": {
+    "en": "Your friend has also selected the\\nPOKéMON {STR_VAR_1} and {STR_VAR_2}.",
+    "pt": "O seu amigo também escolheu os\\nPokémon {STR_VAR_1} e {STR_VAR_2}."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_FriendChoseDifferentLvlMode": {
+    "en": "Your friend has chosen a different\\nbattle level.",
+    "pt": "O seu amigo escolheu um nível de\\nbatalha diferente."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_FriendChoseDifferentLvlModeSameMon": {
+    "en": "Your friend has chosen a different\\nbattle level.\\pYour friend has also selected\\nthe POKéMON {STR_VAR_1}.",
+    "pt": "O seu amigo escolheu um nível de\\nbatalha diferente.\\pO seu amigo também escolheu o\\nPokémon {STR_VAR_1}."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_FriendChoseDifferentLvlModeSameMons": {
+    "en": "Your friend has chosen a different\\nbattle level.\\pYour friend has also selected the\\nPOKéMON {STR_VAR_1} and {STR_VAR_2}.",
+    "pt": "O seu amigo escolheu um nível de\\nbatalha diferente.\\pO seu amigo também escolheu os\\nPokémon {STR_VAR_1} e {STR_VAR_2}."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_ChooseDifferentMonsMatchLvlMode": {
+    "en": "Please choose two POKéMON different\\nfrom your friend's, match the level\\lyou wish to enter, and register again.",
+    "pt": "Escolha dois Pokémon diferentes dos\\ndo seu amigo, acerte com ele o nível\\lem que querem entrar e se inscreva\\lde novo, por favor."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_SaveGameBeforeShowingIn": {
+    "en": "I will save the game before\\nshowing you in. Please wait.",
+    "pt": "Vou salvar o jogo antes de levar\\nvocê para dentro. Aguarde, por\\lfavor."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_CongratsDefeatedMaiden": {
+    "en": "Congratulations!\\nYou have defeated the SALON MAIDEN\\land swept seven TRAINERS!",
+    "pt": "Parabéns!\\nVocê derrotou a Dama do Salão e\\lvarreu sete Treinadores!"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_AwardYouTheseBattlePoints": {
+    "en": "In recognition of your infinite talent,\\nwe award you these Battle Point(s).",
+    "pt": "Em reconhecimento ao seu talento\\ninfinito, você recebe estes Battle\\lPoint(s)."
+  },
+  "BattleFrontier_Text_ObtainedXBattlePoints": {
+    "en": "{PLAYER} obtained {STR_VAR_1} Battle Point(s).",
+    "pt": "{PLAYER} conseguiu {STR_VAR_1} Battle\\nPoint(s)."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_RulesAreListed": {
+    "en": "The BATTLE TOWER rules are listed.",
+    "pt": "Aqui estão as regras da Battle\\nTower."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_ReadWhichHeading": {
+    "en": "Which heading do you want to read?",
+    "pt": "Qual tópico você quer ler?"
+  },
+  "BattleFrontier_BattleTowerLobby_Text_ExplainTowerRules": {
+    "en": "The BATTLE TOWER is a facility where\\nfour types of battles are waged--\\lSINGLE BATTLE, DOUBLE BATTLE, MULTI\\lBATTLE, and LINK MULTI BATTLE.\\pFor each of these types, there are\\nseparate BATTLE ROOMS.\\pPlease speak with a guide offering\\nthe type of battle you wish to enter.",
+    "pt": "A Battle Tower é uma instalação onde\\nsão travados quatro tipos de\\lbatalha: Batalha Simples, Batalha\\lDupla, Batalha Multi e Batalha Multi\\lem conexão.\\pPara cada um desses tipos, há salas\\nde batalha separadas.\\pFale com a guia do tipo de batalha\\nde que deseja participar, por favor."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_ExplainMonRules": {
+    "en": "Depending on the BATTLE ROOM you are\\nentering, you will be required to take\\la certain number of POKéMON.\\pThe SINGLE BATTLE mode requires\\nthree POKéMON.\\pThe DOUBLE BATTLE mode requires four,\\nand the MULTI modes both require two.",
+    "pt": "Dependendo da sala de batalha em que\\nvai entrar, você precisará levar um\\lcerto número de Pokémon.\\pO modo de Batalha Simples exige três\\nPokémon.\\pO modo de Batalha Dupla exige\\nquatro, e os dois modos Multi exigem\\ldois."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_ExplainSalonRules": {
+    "en": "The BATTLE SALON is where you must\\nfind a partner to form a tag team for\\lthe MULTI BATTLE ROOM challenge.\\pChoose the best partner for you by\\nexamining other TRAINERS'\\lPOKéMON and their moves.\\pYou may choose a new tag partner\\nafter winning seven straight matches.",
+    "pt": "O Battle Salon é onde você deve\\nencontrar um parceiro para formar\\luma dupla para o desafio da sala de\\lBatalha Multi.\\pEscolha o melhor parceiro para você\\nexaminando os Pokémon dos outros\\lTreinadores e os golpes deles.\\pVocê pode escolher um novo parceiro\\ndepois de vencer sete lutas\\lseguidas."
+  },
+  "BattleFrontier_BattleTowerLobby_Text_ExplainMultiLinkRules": {
+    "en": "The LINK MULTI BATTLE Mode is for two\\nfriends to mount a challenge together.\\pYou and your friend must be linked with\\nWireless Adapters or a GBA Game Link\\lcable.\\pYou must choose two POKéMON at\\nthe registration counter.\\pThese POKéMON must be different\\nfrom those of your friend.\\pYou may not interrupt this challenge\\nin the middle, unlike other modes.",
+    "pt": "O modo de Batalha Multi em conexão é\\npara dois amigos encararem um\\ldesafio juntos.\\pVocê e o seu amigo devem estar\\nconectados com Wireless Adapters ou\\lum cabo Game Link do GBA.\\pVocê deve escolher dois Pokémon no\\nbalcão de inscrição.\\pEsses Pokémon devem ser diferentes\\ndos do seu amigo.\\pAo contrário dos outros modos, não\\ndá para interromper este desafio no\\lmeio."
+  },
+  "BattleFrontier_BattleTowerMultiBattleRoom_Text_ReadyFor2ndOpponentSet": {
+    "en": "The 2nd set of opponents is next.\\nAre you ready?",
+    "pt": "A seguir, a 2ª dupla de oponentes.\\nTudo pronto?"
+  },
+  "BattleFrontier_BattleTowerMultiBattleRoom_Text_ReadyFor3rdOpponentSet": {
+    "en": "The 3rd set of opponents is next.\\nAre you ready?",
+    "pt": "A seguir, a 3ª dupla de oponentes.\\nTudo pronto?"
+  },
+  "BattleFrontier_BattleTowerMultiBattleRoom_Text_ReadyFor4thOpponentSet": {
+    "en": "The 4th set of opponents is next.\\nAre you ready?",
+    "pt": "A seguir, a 4ª dupla de oponentes.\\nTudo pronto?"
+  },
+  "BattleFrontier_BattleTowerMultiBattleRoom_Text_ReadyFor5thOpponentSet": {
+    "en": "The 5th set of opponents is next.\\nAre you ready?",
+    "pt": "A seguir, a 5ª dupla de oponentes.\\nTudo pronto?"
+  },
+  "BattleFrontier_BattleTowerMultiBattleRoom_Text_ReadyFor6thOpponentSet": {
+    "en": "The 6th set of opponents is next.\\nAre you ready?",
+    "pt": "A seguir, a 6ª dupla de oponentes.\\nTudo pronto?"
+  },
+  "BattleFrontier_BattleTowerMultiBattleRoom_Text_ReadyFor7thOpponentSet": {
+    "en": "The 7th set of opponents is next.\\nAre you ready?",
+    "pt": "A seguir, a 7ª dupla de oponentes.\\nTudo pronto?"
+  },
+  "BattleFrontier_BattleTowerMultiBattleRoom_Text_2ndOpponentSetNext": {
+    "en": "The 2nd set of opponents is next.\\nDo your best!",
+    "pt": "A seguir, a 2ª dupla de oponentes.\\nDê o seu melhor!"
+  },
+  "BattleFrontier_BattleTowerMultiBattleRoom_Text_3rdOpponentSetNext": {
+    "en": "The 3rd set of opponents is next.\\nDo your best!",
+    "pt": "A seguir, a 3ª dupla de oponentes.\\nDê o seu melhor!"
+  },
+  "BattleFrontier_BattleTowerMultiBattleRoom_Text_4thOpponentSetNext": {
+    "en": "The 4th set of opponents is next.\\nDo your best!",
+    "pt": "A seguir, a 4ª dupla de oponentes.\\nDê o seu melhor!"
+  },
+  "BattleFrontier_BattleTowerMultiBattleRoom_Text_5thOpponentSetNext": {
+    "en": "The 5th set of opponents is next.\\nDo your best!",
+    "pt": "A seguir, a 5ª dupla de oponentes.\\nDê o seu melhor!"
+  },
+  "BattleFrontier_BattleTowerMultiBattleRoom_Text_6thOpponentSetNext": {
+    "en": "The 6th set of opponents is next.\\nDo your best!",
+    "pt": "A seguir, a 6ª dupla de oponentes.\\nDê o seu melhor!"
+  },
+  "BattleFrontier_BattleTowerMultiBattleRoom_Text_7thOpponentSetNext": {
+    "en": "The 7th set of opponents is next.\\nDo your best!",
+    "pt": "A seguir, a 7ª dupla de oponentes.\\nDê o seu melhor!"
+  },
+  "gText_LinkStandby3": {
+    "en": "Link standby…",
+    "pt": "Aguardando a conexão…"
+  },
+  "gText_YourPartnerHasRetired": {
+    "en": "Your partner has retired.\\pYour BATTLE ROOM challenge\\nwill be canceled.",
+    "pt": "O seu parceiro abandonou.\\pO seu desafio na sala de batalha\\nserá cancelado."
+  }
+}

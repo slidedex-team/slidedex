@@ -7,7 +7,7 @@ import type { SpriteVersionGroup } from "../games.js";
 import type { MoveSlot, PokemonInstance } from "../pokemon/types.js";
 import { battleData } from "./data.js";
 import { BattleError, pokeblockGain, WildBattle } from "./engine.js";
-import { NpcBattle } from "./npc.js";
+import { NpcBattle, type NpcBattleInput } from "./npc.js";
 import type { BattleState, TrainerBattleState } from "./state.js";
 import type { BattleAction, FieldEvent, Pokeblock, WildBattleInput } from "./types.js";
 
@@ -227,4 +227,126 @@ test("Batalha do Prof. Birch: não dá para fugir, ninguém acerta crítico e o 
   }
   const max = start(1, 1).view().player.maxHp;
   assert.deepEqual(start(Math.floor(max / 5), 2).submit({ type: "move", moveIndex: 0 }).outcome?.type, "foe-fled");
+});
+
+function twoTrainers(player: PokemonInstance[], a: PokemonInstance[], b: PokemonInstance[], partner?: PokemonInstance[], overrides: Partial<NpcBattleInput> = {}, seed = 5) {
+  return NpcBattle.create(data, {
+    format: "double",
+    player: { id: "u1", name: "Ana", party: player, otId: 1 },
+    trainer: { id: "maxie", name: "Maxie", party: a, aiFlags: ["AI_SCRIPT_CHECK_BAD_MOVE"], items: ["potion"] },
+    trainer2: { id: "tabitha", name: "Tabitha", party: b, aiFlags: ["AI_SCRIPT_TRY_TO_FAINT"], items: ["super-potion"] },
+    ...(partner ? { partner: { id: "steven", name: "Steven", party: partner } } : {}),
+    versionGroup: "emerald",
+    environment: "building",
+    prizeMoney: 300,
+    seed,
+    ...overrides,
+  });
+}
+
+const npcStateOf = (battle: NpcBattle) => JSON.parse(battle.serialize()) as TrainerBattleState;
+
+/** Joga até o fim com o primeiro golpe em quem estiver de pé e o primeiro substituto. */
+function playOut(battle: NpcBattle, events: FieldEvent[] = []): FieldEvent[] {
+  for (let step = 0; step < 200 && battle.awaiting !== "finished"; step++) {
+    const request = battle.requests()[0];
+    if (battle.awaiting === "move-learn") events.push(...battle.resolveMoveLearn(null).events);
+    else if (request!.kind === "switch") events.push(...battle.chooseSwitch(request!.position, request!.switchTo[0]!).events);
+    else {
+      const target = request!.moves[0]!.targets.find((position) => position.startsWith("foe"));
+      events.push(...battle.submit(request!.position, { type: "move", moveIndex: 0, ...(target ? { target } : {}) }).events);
+    }
+  }
+  assert.equal(battle.awaiting, "finished");
+  return events;
+}
+
+test("Dois treinadores no Emerald: um Pokémon de cada, até três por treinador, IA somada, itens só do primeiro (battle_main.c:1982, battle_ai_script_commands.c:283 e 373)", () => {
+  const team = () => [mon(261, 10, { moves: moves("splash") }), mon(263, 10, { moves: moves("splash") }), mon(265, 10, { moves: moves("splash") }), mon(270, 10, { moves: moves("splash") })];
+  const { battle, result } = twoTrainers([mon(258, 40, { moves: moves("water-gun") }), mon(255, 40, { moves: moves("ember") })], team(), team());
+  assert.deepEqual(result.events.flatMap((event) => (event.type === "message" && event.key === "two-trainers-battle-start" ? [event.params] : [])), [{ trainer: "Maxie", trainer2: "Tabitha" }]);
+  const state = npcStateOf(battle);
+  assert.equal(state.format, "double");
+  assert.deepEqual(state.trainers.map((trainer) => trainer.party.length), [2, 3, 3]);
+  assert.deepEqual(state.positions.foe2, { trainer: 2, partyIndex: 0 });
+  assert.equal(state.npc!.aiFlags, npcStateOf(double("emerald", [mon(258, 5), mon(255, 5)], [mon(261, 5)])).npc!.aiFlags | 2);
+  assert.deepEqual(state.npc!.history.trainerItems, ["potion", null, null, null]);
+  assert.throws(() => twoTrainers([mon(258, 5), mon(255, 5)], team(), team(), undefined, { versionGroup: "firered-leafgreen" }), BattleError);
+  assert.throws(() => twoTrainers([mon(258, 5)], team(), team(), undefined, { format: "single" }), BattleError);
+});
+
+test("Dois treinadores no Emerald: cada um só manda os seus, os dois primeiros dão EXP e o prêmio sai uma vez (battle_script_commands.c:3252, battle_scripts_1.s:2924)", () => {
+  const weak = (species: number) => mon(species, 5, { moves: moves("splash") });
+  const { battle } = twoTrainers([mon(258, 60, { moves: moves("water-gun") }), mon(255, 60, { moves: moves("ember") })], [weak(261), weak(263)], [weak(265), weak(270)]);
+  const events = playOut(battle);
+  const sent = events.flatMap((event) => (event.type === "send-out" ? [event.side + ":" + event.partyIndex] : []));
+  assert.deepEqual([...sent].sort(), ["foe2:1", "foe:1"]);
+  // quatro derrotados (os dois índices 0 de cada treinador inclusive), cada um com EXP para os dois
+  assert.equal(events.filter((event) => event.type === "exp-gained").length, 8);
+  assert.deepEqual(npcStateOf(battle).npc!.expGiven.sort(), [0, 1, 3, 4]);
+  assert.equal(battle.npcResult!.victory, true);
+  assert.equal(battle.npcResult!.prizeMoney, 300);
+  assert.deepEqual(keys(events).filter((key) => key.endsWith("defeated")), ["two-trainers-defeated"]);
+});
+
+test("Dois treinadores no Emerald: o Roar puxa só da metade do dono (battle_script_commands.c:7258)", () => {
+  const foe = (species: number) => mon(species, 20, { moves: moves("splash") });
+  const roar = (b: PokemonInstance[], seed: number) => {
+    const { battle } = twoTrainers([mon(258, 60, { moves: moves("roar") }), mon(255, 60, { moves: moves("splash") })], [foe(261)], b, undefined, {}, seed);
+    battle.submit("player", { type: "move", moveIndex: 0, target: "foe" });
+    const alone = battle.submit("player2", { type: "move", moveIndex: 0 }).events;
+    battle.submit("player", { type: "move", moveIndex: 0, target: "foe2" });
+    return [alone, battle.submit("player2", { type: "move", moveIndex: 0 }).events] as const;
+  };
+  for (let seed = 1; seed <= 10; seed++) {
+    const [alone, reserve] = roar([foe(263), foe(265)], seed);
+    // o primeiro treinador só tem um: falha mesmo com a reserva do outro
+    assert.ok(!alone.some((event) => event.type === "send-out"), "semente " + seed);
+    assert.deepEqual(reserve.flatMap((event) => (event.type === "send-out" ? [[event.side, event.partyIndex]] : [])), [["foe2", 1]]);
+  }
+});
+
+test("Heal Bell com dois treinadores cura as duas equipes do lado (battle_script_commands.c:8417)", () => {
+  const { battle } = twoTrainers(
+    [mon(258, 20, { moves: moves("splash") }), mon(255, 20, { moves: moves("splash") })],
+    [mon(300, 20, { moves: moves("heal-bell"), status: "poison" }), mon(261, 20, { status: "burn" })],
+    [mon(263, 20, { moves: moves("splash") }), mon(265, 20, { status: "paralysis" })],
+  );
+  battle.submit("player", { type: "move", moveIndex: 0 });
+  battle.submit("player2", { type: "move", moveIndex: 0 });
+  assert.deepEqual(npcStateOf(battle).trainers.slice(1).map((trainer) => trainer.party.map((member) => member.status)), [[null, null], [null, null]]);
+});
+
+test("Com o Steven: ele manda primeiro, joga pela IA e ganha EXP; o jogador só escolhe o dele (battle_controller_player_partner.c:1500, battle_script_commands.c:3225)", () => {
+  const foe = (species: number) => mon(species, 20, { moves: moves("splash") });
+  const steven = [mon(375, 42, { moves: moves("psychic"), otId: 61226 }), mon(227, 43, { moves: moves("steel-wing"), otId: 61226 })];
+  const { battle, result } = twoTrainers([mon(258, 40, { moves: moves("splash") })], [foe(261), foe(263)], [foe(265), foe(270)], steven);
+  assert.equal(npcStateOf(battle).format, "multi");
+  assert.deepEqual(npcStateOf(battle).npc!.history.itemsNo, 0);
+  assert.deepEqual(result.events.flatMap((event) => (event.type === "send-out" ? [event.side] : [])), ["foe", "foe2", "player2", "player"]);
+  assert.deepEqual(battle.requests().map((request) => request.position), ["player"]);
+  const events = playOut(battle);
+  assert.ok(used(events, "player2").length >= 4);
+  assert.equal(battle.npcResult!.victory, true);
+  // índices de gPlayerParty: 0 é o do jogador e 3 o primeiro do Steven, sem o bônus de Pokémon trocado
+  const gained = events.flatMap((event) => (event.type === "exp-gained" ? [[event.partyIndex, event.amount] as const] : []));
+  assert.deepEqual([...new Set(gained.map(([index]) => index))].sort(), [0, 3]);
+  assert.equal(gained.find(([index]) => index === 0)![1], gained.find(([index]) => index === 3)![1]);
+  assert.ok(!keys(events).includes("exp-boosted"));
+  assert.ok(battle.parties().steven![0]!.experience > steven[0]!.experience);
+});
+
+test("Com o Steven: a batalha acaba quando os do jogador caem, e ele troca sozinho quando o dele cai (Cmd_checkteamslost, battle_script_commands.c:3543)", () => {
+  const strong = (species: number) => mon(species, 60, { moves: moves("tackle") });
+  const lost = twoTrainers([{ ...mon(258, 5, { moves: moves("splash") }), hp: 1 }], [strong(262)], [strong(264)], [mon(376, 100, { moves: moves("splash") })]).battle;
+  playOut(lost);
+  assert.equal(lost.outcome!.type, "won");
+  assert.equal(lost.npcResult!.victory, false);
+  assert.ok(lost.view().positions.player2!.hp > 0);
+  const replaced = twoTrainers([mon(376, 100, { moves: moves("splash") })], [strong(262)], [strong(264)], [{ ...mon(375, 5, { moves: moves("splash") }), hp: 1 }, mon(227, 100, { moves: moves("splash") })]).battle;
+  const events: FieldEvent[] = [];
+  for (let turn = 0; turn < 20 && !events.some((event) => event.type === "send-out"); turn++) events.push(...replaced.submit("player", { type: "move", moveIndex: 0 }).events);
+  assert.deepEqual(events.flatMap((event) => (event.type === "send-out" ? [[event.side, event.partyIndex]] : [])), [["player2", 1]]);
+  assert.equal(replaced.awaiting, "action");
+  assert.throws(() => twoTrainers([mon(258, 5), mon(258, 5), mon(258, 5), mon(258, 5)], [strong(262)], [strong(264)], [strong(376)]), BattleError);
 });

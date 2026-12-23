@@ -1,0 +1,530 @@
+{
+  "BattleFrontier_Mart_Text_ChaperonGrandson": {
+    "en": "We came here to chaperon our\\ngrandson.\\pBut since we're here, we thought\\nwe should get some souvenirs.",
+    "pt": "Viemos aqui para acompanhar o nosso\\nneto.\\pMas, já que estamos aqui, achamos\\nbom levar umas lembrancinhas."
+  },
+  "BattleFrontier_Mart_Text_ProteinMakeNiceGift": {
+    "en": "Dear, what do you think of this?\\nWouldn't this make a nice gift?\\pIt's…PRO…TE…IN?\\nIt sounds delicious, doesn't it?",
+    "pt": "Querido, o que você acha disto?\\nNão daria um belo presente?\\pÉ… Pro… te… in?\\nParece delicioso, não parece?"
+  },
+  "BattleFrontier_Mart_Text_FacilitiesDontAllowItems": {
+    "en": "A lot of the BATTLE FRONTIER's\\nfacilities don't allow the use of items\\lduring battles.\\pThat rule makes things tougher than\\nthey already are!",
+    "pt": "Muitas das instalações da Battle\\nFrontier não permitem usar itens\\ldurante as batalhas.\\pEssa regra deixa tudo ainda mais\\ndifícil do que já é!"
+  },
+  "BattleFrontier_OutsideEast_Text_BattleTowerSign": {
+    "en": "This is the BATTLE TOWER!\\nKeep the win streak as the toughest\\lTRAINER!",
+    "pt": "Esta é a Battle Tower!\\nMantenha a sequência de vitórias e\\lseja o Treinador mais forte!"
+  },
+  "BattleFrontier_OutsideEast_Text_BattlePalaceSign": {
+    "en": "This is the BATTLE PALACE!\\nKeep your eyes on POKéMON battles!",
+    "pt": "Este é o Battle Palace!\\nFique de olho nas batalhas dos\\lPokémon!"
+  },
+  "BattleFrontier_OutsideEast_Text_BattleArenaSign": {
+    "en": "This is the BATTLE ARENA!\\nLet the toughest teams gather!",
+    "pt": "Esta é a Battle Arena!\\nQue as equipes mais fortes se\\lreúnam!"
+  },
+  "BattleFrontier_OutsideEast_Text_BattlePyramidSign": {
+    "en": "This is the BATTLE PYRAMID!\\nAdvance through the Battle Quest!",
+    "pt": "Esta é a Battle Pyramid!\\nAvance pela Battle Quest!"
+  },
+  "BattleFrontier_OutsideEast_Text_RankingHallSign": {
+    "en": "BATTLE FRONTIER RANKING HALL\\nSet your sights on new records!",
+    "pt": "Ranking Hall da Battle Frontier\\nMire em novos recordes!"
+  },
+  "BattleFrontier_OutsideEast_Text_ExchangeCornerSign": {
+    "en": "BATTLE POINT EXCHANGE SERVICE CORNER\\nExchange your Battle Points!",
+    "pt": "Exchange Service Corner\\nTroque os seus Battle Points!"
+  },
+  "BattleFrontier_OutsideEast_Text_BattleTowerFeelsSpecial": {
+    "en": "Wow!\\nIt's huge!\\pThe BATTLE TOWER feels special.\\nIt's different from the others.",
+    "pt": "Uau!\\nÉ enorme!\\pA Battle Tower parece especial.\\nEla é diferente das outras."
+  },
+  "BattleFrontier_OutsideEast_Text_ConquerLeagueAndFrontier": {
+    "en": "My grand ambition is to conquer both\\nthe BATTLE FRONTIER and the POKéMON\\lLEAGUE.\\pAnd if my dream comes true…\\pI… I'm going to ask MIMI next door\\nif she will be friends with me!",
+    "pt": "A minha grande ambição é conquistar\\ntanto a Battle Frontier quanto a\\lLiga Pokémon.\\pE, se o meu sonho se realizar…\\pE-eu vou perguntar à Mimi, a minha\\nvizinha, se ela quer ser minha\\lamiga!"
+  },
+  "BattleFrontier_OutsideEast_Text_PyramidTooHarsh": {
+    "en": "The BATTLE PYRAMID's too harsh!\\nI just can't make it to the top!\\pSince I'm out of options, maybe I can\\nclimb the outside…",
+    "pt": "A Battle Pyramid é dura demais!\\nNão consigo de jeito nenhum chegar\\lao topo!\\pJá que não tenho mais opções, talvez\\neu possa escalar por fora…"
+  },
+  "BattleFrontier_OutsideEast_Text_ThriveInDarkness": {
+    "en": "I thrive in darkness…\\nYes… What is worthy of me?\\lNone other than the BATTLE PYRAMID…\\pWhat say you to wandering in darkness\\nand in utter and total desperation?",
+    "pt": "Eu floresço na escuridão…\\nSim… O que é digno de mim?\\lNada menos que a Battle Pyramid…\\pO que me diz de vagar na escuridão,\\nno mais completo e total desespero?"
+  },
+  "BattleFrontier_OutsideEast_Text_PutTogetherUltimateTeam": {
+    "en": "I didn't sleep for a week, but then\\nI put together the ultimate team!\\pI can't see myself losing, no joke.\\nWe're storming the BATTLE ARENA!",
+    "pt": "Fiquei uma semana sem dormir, mas\\nconsegui montar a equipe definitiva!\\pNão me vejo perdendo, sem\\nbrincadeira.\\lVamos invadir a Battle Arena!"
+  },
+  "BattleFrontier_OutsideEast_Text_DidScottBringYouHere": {
+    "en": "Did SCOTT bring you here, too?\\nWhat is it with that guy?\\pIt sounds like he really does know\\nhow to spot talented TRAINERS, but…\\pI've never seen him battling in person\\never.",
+    "pt": "O Scott também trouxe você aqui?\\nQual é a daquele cara?\\pParece que ele sabe mesmo achar\\nTreinadores talentosos, mas…\\pEu nunca o vi batalhar pessoalmente."
+  },
+  "BattleFrontier_OutsideEast_Text_BelieveInYouBuddy": {
+    "en": "ZIGG!\\nI believe in you, little buddy!\\pI'll make my little ZIGG any favorite\\ntasty treats you like if you win!",
+    "pt": "Zigg!\\nEu acredito em você, amiguinho!\\pSe você ganhar, eu faço os petiscos\\nque você mais gosta, meu pequeno\\lZigg!"
+  },
+  "BattleFrontier_OutsideEast_Text_ZigzagoonLooksVacant": {
+    "en": "ZIGZAGOON looks vacant…",
+    "pt": "Zigzagoon está com um olhar vago…"
+  },
+  "BattleFrontier_OutsideEast_Text_PeopleCallMeBusybody": {
+    "en": "People call me a busybody,\\nbut I can't help it.\\pYour hat's on crooked!\\nOh, no, trash on the ground!\\lOops, it's almost dinnertime!\\pI don't know if I can stand to just\\nwatch at the BATTLE PALACE…",
+    "pt": "As pessoas me chamam de intrometido,\\nmas não consigo evitar.\\pO seu boné está torto!\\nOh, não, lixo no chão!\\lOpa, já é quase hora do jantar!\\pNão sei se eu aguento só ficar\\nolhando no Battle Palace…"
+  },
+  "BattleFrontier_OutsideEast_Text_OnceBeatGymLeader": {
+    "en": "I may not look that impressive now,\\nbut I once beat a GYM LEADER.\\pWho knows, maybe I should give it\\nanother shot at glory.",
+    "pt": "Posso não parecer grande coisa\\nagora, mas já derrotei um Líder de\\lGinásio.\\pQuem sabe eu devesse tentar a glória\\noutra vez."
+  },
+  "BattleFrontier_OutsideEast_Text_FastOnBikeAndBattles": {
+    "en": "I'm fast on my BIKE, and that goes for\\nthe way I battle, too.\\pI win matches in the blink of\\nan eye!",
+    "pt": "Sou rápida na minha bicicleta, e o\\nmeu jeito de batalhar também é\\lassim.\\pGanho as lutas num piscar de olhos!"
+  },
+  "BattleFrontier_OutsideEast_Text_BetterThanDaddyAtPokemon": {
+    "en": "I'm better than my daddy\\nat POKéMON.",
+    "pt": "Sou melhor que o meu papai em\\nPokémon."
+  },
+  "BattleFrontier_OutsideEast_Text_GoRackUpSomeWinsForDaddy": {
+    "en": "Go on, my baby sweetie!\\nGo rack up some wins for Daddy!\\pYou're just like your mother,\\nso you'll be dominating!",
+    "pt": "Vai lá, meu docinho!\\nVai ganhar umas batalhas para o\\lpapai!\\pVocê é igualzinha à sua mãe, então\\nvai dominar tudo!"
+  },
+  "BattleFrontier_OutsideEast_Text_HeardPrettyGirlAtBattleArena": {
+    "en": "It wasn't easy getting here,\\nbut I'd heard about this knockout\\lpretty girl at the BATTLE ARENA.\\pInstead of her, do you know what\\nI found?\\pA whole teeming mob of sweaty,\\nstinky, and primitive martial artists!",
+    "pt": "Não foi fácil chegar aqui, mas ouvi\\nfalar de uma garota lindíssima na\\lBattle Arena.\\pEm vez dela, sabe o que eu\\nencontrei?\\pUm bando enorme de lutadores suados,\\nfedidos e primitivos!"
+  },
+  "BattleFrontier_OutsideEast_Text_SometimesImportantOldManInThere": {
+    "en": "I sometimes see this really important-\\nlooking old man going in there.\\pHe has these really awesome POKéMON.\\nHe seems really nice, though.",
+    "pt": "Às vezes eu vejo um velhinho com\\ncara de muito importante entrando\\lali.\\pEle tem uns Pokémon incríveis.\\nMas ele parece ser muito bonzinho."
+  },
+  "BattleFrontier_OutsideEast_Text_LegendOfBattlePyramid": {
+    "en": "Do you know it?\\nThe legend of the BATTLE PYRAMID?\\pWhen there comes a confident TRAINER\\nreaching for the golden pinnacle,\\lthere shall appear a man among men.\\pDon't know that legend?\\nWell, of course not!\\lI just made it up!\\pWhat's it supposed to mean?\\nThat, my friend, I can't say!",
+    "pt": "Você a conhece?\\nA lenda da Battle Pyramid?\\pQuando vier um Treinador confiante,\\nem busca do cume dourado, surgirá um\\lhomem entre os homens.\\pNão conhece essa lenda?\\nBom, claro que não!\\lAcabei de inventar!\\pO que ela quer dizer?\\nIsso, meu amigo, eu não posso\\lcontar!"
+  },
+  "BattleFrontier_OutsideEast_Text_GotWipedOut": {
+    "en": "Man! Oh man!\\nI've never lost once before!\\pBut I got wiped out with no saving\\ngrace at all!\\pAnd then I'm told I don't have any\\ntalent?! Man!",
+    "pt": "Cara! Oh, cara!\\nEu nunca tinha perdido uma única\\lvez!\\pMas fui massacrado, sem nada que\\nsalvasse!\\pE ainda me dizem que eu não tenho\\ntalento?! Cara!"
+  },
+  "BattleFrontier_OutsideEast_Text_ToughTrainerInBattleTower": {
+    "en": "This guy ran into a horribly tough\\nTRAINER while he was on the BATTLE\\lTOWER challenge.\\pNow look at him…\\pYou need to be cautious if you ever\\ndecide to go to the BATTLE TOWER.",
+    "pt": "Este cara encontrou um Treinador\\nterrivelmente forte durante o\\ldesafio da Battle Tower.\\pAgora olha só para ele…\\pTome cuidado se um dia resolver ir à\\nBattle Tower."
+  },
+  "BattleFrontier_OutsideEast_Text_EnoughBattlePointsForDoll": {
+    "en": "Yes!\\nI've finally got enough Battle Points!\\pI guess I'll trade for another giant\\nplush DOLL!",
+    "pt": "Isso!\\nFinalmente tenho Battle Points\\lsuficientes!\\pAcho que vou trocar por mais um\\nboneco de pelúcia gigante!"
+  },
+  "BattleFrontier_OutsideEast_Text_LikeToHaveNameRecordedHere": {
+    "en": "Oh, yeah, okay!\\nSo this is the RANKING HALL!\\pI'd like to go down in history as\\na super champ and have my name\\lrecorded here for posterity.",
+    "pt": "Oh, é, certo!\\nEntão este é o Ranking Hall!\\pEu queria entrar para a história\\ncomo supercampeão e ter o meu nome\\lregistrado aqui para a posteridade."
+  },
+  "BattleFrontier_OutsideEast_Text_CanDoAnythingWithYou": {
+    "en": "With you by my side, I can do anything.",
+    "pt": "Com você ao meu lado, eu posso fazer\\nqualquer coisa."
+  },
+  "BattleFrontier_OutsideEast_Text_PowerOfOurLoveWillOvercome": {
+    "en": "Ooh, darling, you are so wonderful!\\pOoh, I just can't wait anymore!\\pLet's go to a MULTI BATTLE ROOM\\nright this instant!\\pIf we get together in the BATTLE SALON,\\nthe power of our love will overcome\\leveryone we meet.\\pWhy, before us, darling, everything\\nwill topple like dominoes!",
+    "pt": "Uhh, querido, você é tão\\nmaravilhoso!\\pUhh, não aguento mais esperar!\\pVamos a uma sala de Batalha Multi\\nneste instante!\\pSe a gente se juntar no Battle\\nSalon, o poder do nosso amor vai\\lsuperar todos os que encontrarmos.\\pOra, diante de nós, querido, tudo\\nvai cair feito dominó!"
+  },
+  "BattleFrontier_OutsideEast_Text_FrontierNotExclusivelyForToughTrainers": {
+    "en": "The BATTLE FRONTIER isn't exclusively\\nfor tough TRAINERS.\\pMany people with special abilities\\nhave been invited, it seems.\\pThat man SCOTT…\\pHe may have built this place to serve\\na bigger objective…",
+    "pt": "A Battle Frontier não é só para\\nTreinadores fortes.\\pParece que muitas pessoas com\\nhabilidades especiais foram\\lconvidadas.\\pAquele homem, o Scott…\\pTalvez ele tenha construído este\\nlugar com um objetivo maior…"
+  },
+  "BattleFrontier_OutsideEast_Text_OddTreeHereSeemsToWiggle": {
+    "en": "Excuse me, young one.\\nHave you good eyesight?\\pThere is an odd tree past here, and to\\nmy tired eyes it seems to wiggle.",
+    "pt": "Com licença, juventude.\\nVocê enxerga bem?\\pHá uma árvore esquisita mais adiante\\ne, para os meus olhos cansados, ela\\lparece se remexer."
+  },
+  "BattleFrontier_OutsideEast_Text_OnceAnOddTreePastHere": {
+    "en": "Excuse me, young one.\\nHave you a good memory?\\pI have this feeling there once was\\nan odd tree past here.",
+    "pt": "Com licença, juventude.\\nVocê tem boa memória?\\pTenho a impressão de que antes havia\\numa árvore esquisita mais adiante."
+  },
+  "BattleFrontier_OutsideEast_Text_StickyMonWithLongTail": {
+    "en": "I…\\nI saw it!\\pThere was a sticky sort of a POKéMON\\nwith a long tail up ahead!\\pIt was hiding under a boulder, and\\nit kept staring at me!",
+    "pt": "Eu…\\nEu vi!\\pTinha um Pokémon meio grudento, de\\ncauda comprida, lá na frente!\\pEle estava escondido embaixo de uma\\npedra e não parava de me encarar!"
+  },
+  "BattleFrontier_OutsideWest_Text_BattleDomeSign": {
+    "en": "This is the BATTLE DOME!\\nYour path to the invincible superstar!",
+    "pt": "Este é o Battle Dome!\\nO seu caminho para ser um superastro\\linvencível!"
+  },
+  "BattleFrontier_OutsideWest_Text_BattleFactorySign": {
+    "en": "This is the BATTLE FACTORY!\\nSeek out the toughest POKéMON!",
+    "pt": "Esta é a Battle Factory!\\nProcure os Pokémon mais fortes!"
+  },
+  "BattleFrontier_OutsideWest_Text_BattlePikeSign": {
+    "en": "This is the BATTLE PIKE!\\nChoose one of three paths!",
+    "pt": "Esta é a Battle Pike!\\nEscolha um dos três caminhos!"
+  },
+  "BattleFrontier_OutsideWest_Text_ThisIsBattleTower": {
+    "en": "This is the BATTLE TOWER.\\pTRAINERS bring their best-raised\\nPOKéMON for elimination-style matches.",
+    "pt": "Esta é a Battle Tower.\\pOs Treinadores trazem os seus\\nPokémon mais bem criados para lutas\\leliminatórias."
+  },
+  "BattleFrontier_OutsideWest_Text_MayISeeYourTicket": {
+    "en": "Hello, are you here for the ferry?\\nMay I see your TICKET?",
+    "pt": "Olá, veio para a balsa?\\nPosso ver o seu Ticket?"
+  },
+  "BattleFrontier_OutsideWest_Text_MustHaveTicketToBoard": {
+    "en": "{PLAYER} doesn't have the TICKET…\\pI'm terribly sorry.\\pYou must have a TICKET to board\\nthe ferry.",
+    "pt": "{PLAYER} não tem o Ticket…\\pSinto muitíssimo.\\pÉ preciso ter um Ticket para\\nembarcar na balsa."
+  },
+  "BattleFrontier_OutsideWest_Text_WhereWouldYouLikeToGo": {
+    "en": "{PLAYER} flashed the TICKET.\\pPerfect! That's all you need!\\pAnd where would you like to go?",
+    "pt": "{PLAYER} mostrou o Ticket.\\pPerfeito! É só disso que você\\nprecisa!\\pE para onde gostaria de ir?"
+  },
+  "BattleFrontier_OutsideWest_Text_SlateportItIs": {
+    "en": "SLATEPORT CITY it is, then!",
+    "pt": "Então é Slateport City!"
+  },
+  "BattleFrontier_OutsideWest_Text_LilycoveItIs": {
+    "en": "LILYCOVE CITY it is, then!",
+    "pt": "Então é Lilycove City!"
+  },
+  "BattleFrontier_OutsideWest_Text_SailWithUsAnotherTime": {
+    "en": "Please sail with us another time!",
+    "pt": "Navegue com a gente em outra\\nocasião, por favor!"
+  },
+  "BattleFrontier_OutsideWest_Text_PleaseBoardFerry": {
+    "en": "Please board the ferry and wait for\\ndeparture.",
+    "pt": "Por favor, embarque na balsa e\\naguarde a partida."
+  },
+  "BattleFrontier_OutsideWest_Text_ThenWhereWouldYouLikeToGo": {
+    "en": "Then, where would you like to go?",
+    "pt": "Então, para onde gostaria de ir?"
+  },
+  "BattleFrontier_OutsideWest_Text_BestOutOfAllMyFriends": {
+    "en": "I'm the best out of all my friends.\\nBut here…\\lI've been useless!",
+    "pt": "Eu sou o melhor de todos os meus\\namigos.\\lMas aqui…\\lNão sirvo para nada!"
+  },
+  "BattleFrontier_OutsideWest_Text_CantFindBattleTower": {
+    "en": "I want to go to the BATTLE TOWER,\\nbut I can't find it even though I have\\la map of the BATTLE FRONTIER.\\pThis place is just too big!",
+    "pt": "Quero ir à Battle Tower, mas não\\nconsigo achar, mesmo tendo um mapa\\lda Battle Frontier.\\pEste lugar é grande demais!"
+  },
+  "BattleFrontier_OutsideWest_Text_GotSeasickOnWayHere": {
+    "en": "I wanted to take a challenge as soon\\nas I arrived here.\\pBut on the way, I got seasick…\\nUrrrrp…",
+    "pt": "Eu queria encarar um desafio assim\\nque chegasse aqui.\\pMas, no caminho, fiquei enjoado com\\no mar…\\lUrrrrp…"
+  },
+  "BattleFrontier_OutsideWest_Text_OnlyToughTrainersBroughtHere": {
+    "en": "It's not as if just anyone can come\\nhere, you know?\\pOnly those TRAINERS who've been\\nrecognized as tough are brought here.\\pThat's why many TRAINERS don't even\\nknow about the BATTLE FRONTIER.",
+    "pt": "Não é qualquer um que pode vir aqui,\\nsabia?\\pSó os Treinadores reconhecidos como\\nfortes são trazidos para cá.\\pÉ por isso que muitos Treinadores\\nnem sabem que a Battle Frontier\\lexiste."
+  },
+  "BattleFrontier_OutsideWest_Text_SureWeCanChallengeWithNoMons": {
+    "en": "Hey, bro…\\pAre you sure we can make challenges\\neven if we don't have any POKéMON?",
+    "pt": "Ei, mano…\\pTem certeza de que a gente pode\\nencarar os desafios mesmo sem ter\\lnenhum Pokémon?"
+  },
+  "BattleFrontier_OutsideWest_Text_BigGuySaidIllLendYouMons": {
+    "en": "Uh…\\nI'm sure it'll be okay.\\pI think…\\pBut remember that big scary guy?\\nHe said, “I'll lend you POKéMON!”",
+    "pt": "Ér…\\nTenho certeza de que vai dar certo.\\pEu acho…\\pMas lembra daquele grandalhão\\nassustador?\\lEle disse: \"Eu empresto uns Pokémon\\lpara vocês!\""
+  },
+  "BattleFrontier_OutsideWest_Text_WhosRaisingThoseRentalMons": {
+    "en": "That's the BATTLE FACTORY.\\nYou can rent strong POKéMON there.\\pBut it makes me wonder.\\nWho's raising those rental POKéMON?",
+    "pt": "Aquela é a Battle Factory.\\nLá dá para alugar Pokémon fortes.\\pMas fico pensando.\\nQuem será que cria aqueles Pokémon\\lalugados?"
+  },
+  "BattleFrontier_OutsideWest_Text_ScaredOfPikeBecauseSeviper": {
+    "en": "I'm scared of going into the BATTLE\\nPIKE because of SEVIPER…\\pB-but I came all the way here, so I will\\ntry to conquer everything!\\l…Shudder…",
+    "pt": "Tenho medo de entrar na Battle Pike\\npor causa do Seviper…\\pM-mas eu vim até aqui, então vou\\ntentar conquistar tudo!\\l…Brrr…"
+  },
+  "BattleFrontier_OutsideWest_Text_LetsPlayRockPaperScissors": {
+    "en": "Let's play rock, paper, scissors!\\nOne, two, three!\\p… … … … … …",
+    "pt": "Vamos jogar pedra, papel e tesoura!\\nUm, dois, três!\\p… … … … … …"
+  },
+  "BattleFrontier_OutsideWest_Text_WonIllTakePikeChallenge": {
+    "en": "Yay! I won!\\nI will take the BATTLE PIKE challenge!",
+    "pt": "Oba! Ganhei!\\nVou encarar o desafio da Battle\\lPike!"
+  },
+  "BattleFrontier_OutsideWest_Text_LostIllPutOffPikeChallenge": {
+    "en": "Oh, no…\\nI lost.\\pI guess I'm not very lucky today.\\nI'll put off my BATTLE PIKE challenge\\luntil tomorrow.",
+    "pt": "Oh, não…\\nPerdi.\\pAcho que hoje não estou com muita\\nsorte.\\lVou deixar o desafio da Battle Pike\\lpara amanhã."
+  },
+  "BattleFrontier_OutsideWest_Text_ChooseFishingOverBattling": {
+    "en": "I believe I'm the only person here who,\\nfor some unknown reason, would choose\\lfishing over battling.\\pHuh? You can't catch anything here?\\nThat's disappointing…",
+    "pt": "Acho que sou a única pessoa aqui\\nque, por algum motivo desconhecido,\\lprefere pescar a batalhar.\\pHã? Não dá para pescar nada aqui?\\nQue decepção…"
+  },
+  "BattleFrontier_OutsideWest_Text_KeepBattlingUntilIGetSymbol": {
+    "en": "Today, I'm going to keep battling, no\\nmatter what, until I get a Symbol.",
+    "pt": "Hoje vou continuar batalhando,\\naconteça o que acontecer, até\\lconseguir um Símbolo."
+  },
+  "BattleFrontier_OutsideWest_Text_YoureOffToChallengeDome": {
+    "en": "Oh? You're off to challenge\\nthe BATTLE DOME?\\pI'll wish you the best of luck.\\nLet us both win our way up and meet\\lin challenges.",
+    "pt": "Oh? Está indo desafiar o Battle\\nDome?\\pDesejo-lhe toda a sorte.\\nVamos os dois vencer até o topo e\\lnos encontrar nos desafios."
+  },
+  "BattleFrontier_OutsideWest_Text_DomeIsHereGrandpa": {
+    "en": "Grandpa, over here!\\nThe BATTLE DOME is here!\\lGo get 'em, Grandpa!",
+    "pt": "Vovô, aqui!\\nO Battle Dome é aqui!\\lAcaba com eles, vovô!"
+  },
+  "BattleFrontier_OutsideWest_Text_WontLetGentlemenBeatMe": {
+    "en": "Ah, so this here is the BATTLE DOME?\\nI won't let GENTLEMEN beat me!\\pBut where is the entrance?",
+    "pt": "Ah, então este aqui é o Battle Dome?\\nNão vou deixar os Cavalheiros me\\lvencerem!\\pMas onde fica a entrada?"
+  },
+  "BattleFrontier_OutsideWest_Text_NothingHereNotLongAgo": {
+    "en": "There used to be nothing here not all\\nthat long ago.\\pBut, now look at this place! Amazing!\\nI'll bring my mother out to see this.",
+    "pt": "Até pouco tempo atrás, não havia\\nnada aqui.\\pMas agora olha só este lugar!\\nIncrível!\\lVou trazer a minha mãe para ver."
+  },
+  "BattleFrontier_OutsideWest_Text_FinallyArrivedAtFrontier": {
+    "en": "I've finally arrived at the BATTLE\\nFRONTIER!\\pI'm sure to grab attention with\\nmy looks and ability!",
+    "pt": "Finalmente cheguei à Battle\\nFrontier!\\pCom certeza vou chamar a atenção com\\na minha beleza e a minha habilidade!"
+  },
+  "BattleFrontier_OutsideWest_Text_SquareFilledWithToughPeople": {
+    "en": "Munch, munch…\\pIt looks like this square's filled with\\ntough people.\\pMunch, munch…",
+    "pt": "Nhoc, nhoc…\\pParece que esta praça está cheia de\\ngente forte.\\pNhoc, nhoc…"
+  },
+  "BattleFrontier_OutsideWest_Text_MetOlderGirlAtPike": {
+    "en": "Crunch, munch…\\pA while back, I met this older girl\\nat the BATTLE PIKE.\\pShe had these eyes that were scary\\nin a real ornery way.\\pCrunch, munch…\\pShe got all furious: “Will you quit\\neating!” Then she whaled on me.\\pIt was a hair-raising kind of\\nscary experience, sure enough.\\pCrunch, munch…",
+    "pt": "Croc, nhoc…\\pUm tempo atrás, encontrei uma garota\\nmais velha na Battle Pike.\\pEla tinha uns olhos que davam medo,\\nde tão mal-humorados.\\pCroc, nhoc…\\pEla ficou furiosa: \"Quer parar de\\ncomer?!\" E aí me deu uma surra.\\pFoi uma experiência de arrepiar os\\ncabelos, com certeza.\\pCroc, nhoc…"
+  },
+  "BattleFrontier_OutsideWest_Text_LastTimeOurEyesMet": {
+    "en": "Huh? Will you listen to yourself?\\nThat's nothing!\\pWhy, the last time I cheered for him,\\nour eyes met and sparks flew!",
+    "pt": "Hã? Você está se ouvindo?\\nIsso não é nada!\\pOra, da última vez que torci por\\nele, os nossos olhos se cruzaram e\\lsaíram faíscas!"
+  },
+  "BattleFrontier_OutsideWest_Text_DomeAceLookedBecauseOfMyCheering": {
+    "en": "Whaaaaaat?!\\nPfft!\\pThat only happened because\\nI happened to be sitting next to you!\\pThe DOME ACE only looked our way\\nbecause my cheering was so loud!",
+    "pt": "O quêêêêê?!\\nPfft!\\pIsso só aconteceu porque por acaso\\neu estava sentado do seu lado!\\pO Ás do Domo só olhou para a gente\\nporque a minha torcida era alta\\ldemais!"
+  },
+  "BattleFrontier_OutsideWest_Text_DomeAceIsMine": {
+    "en": "Oh, shush!\\nKeep that racket down!\\pYou fair-weather fans should stick\\nto cheering for some GYM LEADER!\\pThe DOME ACE is mine!\\nThe only idol for me!",
+    "pt": "Oh, silêncio!\\nParem com essa barulheira!\\pVocês, torcedores de ocasião, deviam\\nse contentar em torcer por algum\\lLíder de Ginásio!\\pO Ás do Domo é meu!\\nÉ o único ídolo para mim!"
+  },
+  "BattleFrontier_OutsideWest_Text_FansOverThereUsedToBeTrainers": {
+    "en": "Those people squabbling over there…\\pIt's hard to believe, but they once\\nwere TRAINERS, and good ones, too.\\pThey used to be incredibly tough,\\nand they were famous, too.\\pBut they were obliterated by this\\ncertain TRAINER at a tournament.\\pThey were so thoroughly whipped,\\nthey became smitten by the TRAINER.\\pNow they're just fans of the TRAINER.\\nThey go cheer for their idol at the\\lBATTLE DOME every day now.",
+    "pt": "Aquelas pessoas discutindo ali…\\pÉ difícil de acreditar, mas elas já\\nforam Treinadores, e dos bons.\\pEram incrivelmente fortes, e famosas\\ntambém.\\pMas foram arrasadas por um certo\\nTreinador num torneio.\\pLevaram uma surra tão completa que\\nficaram caidinhas por ele.\\pAgora são só fãs desse Treinador.\\nTodo dia vão ao Battle Dome torcer\\lpelo ídolo."
+  },
+  "BattleFrontier_OutsideWest_Text_MonWithLongTailInFrontier": {
+    "en": "I heard a rumor that someone saw\\na POKéMON with an unusually long tail\\lsomewhere in the BATTLE FRONTIER.\\pIt must be adorable. I'm sure of it…\\pOh, challenges can wait. I feel driven\\nto find the delightful creature!",
+    "pt": "Ouvi um boato de que alguém viu um\\nPokémon de cauda comprida demais em\\lalgum lugar da Battle Frontier.\\pDeve ser adorável. Tenho certeza…\\pOh, os desafios podem esperar. Sinto\\nque preciso encontrar essa criatura\\lencantadora!"
+  },
+  "BattleFrontier_PokemonCenter_1F_Text_NeverSeenPokemon": {
+    "en": "There was someone here using a \\nPOKéMON I've never seen before.\\pI never learned about it at\\nTRAINER'S SCHOOL at least.\\pI wonder where you can catch POKéMON\\nlike that.",
+    "pt": "Tinha alguém aqui usando um Pokémon\\nque eu nunca tinha visto.\\pPelo menos na Escola de Treinadores,\\neu nunca aprendi sobre ele.\\pOnde será que dá para capturar\\nPokémon assim?"
+  },
+  "BattleFrontier_PokemonCenter_1F_Text_NextStopBattleArena": {
+    "en": "Okay! Next stop, the BATTLE ARENA!\\nI'd better get the right POKéMON from\\lthe PC Storage System.",
+    "pt": "Certo! Próxima parada: a Battle\\nArena!\\lÉ melhor eu pegar os Pokémon certos\\lno Sistema de Armazenamento do PC."
+  },
+  "BattleFrontier_PokemonCenter_1F_Text_GoingThroughEveryChallenge": {
+    "en": "Giggle… I'm going to go through every\\nchallenge with just this baby!",
+    "pt": "Hihihi… Vou passar por todos os\\ndesafios só com este bebê aqui!"
+  },
+  "BattleFrontier_PokemonCenter_1F_Text_Skitty": {
+    "en": "SKITTY: Mya myaaah!",
+    "pt": "Skitty: Mya myaaah!"
+  },
+  "BattleFrontier_RankingHall_Text_ExplainRankingHall": {
+    "en": "This is the RANKING HALL.\\pThis is where we recognize the immortal\\nTRAINERS who left great records in\\lBATTLE FRONTIER events.",
+    "pt": "Este é o Ranking Hall.\\pÉ aqui que reconhecemos os\\nTreinadores imortais que deixaram\\lgrandes recordes nos eventos da\\lBattle Frontier."
+  },
+  "BattleFrontier_RankingHall_Text_DomePikeFactoryRecords": {
+    "en": "BATTLE DOME, BATTLE PIKE,\\nand BATTLE FACTORY Records",
+    "pt": "Recordes do Battle Dome, da Battle\\nPike e da Battle Factory"
+  },
+  "BattleFrontier_RankingHall_Text_PalaceArenaPyramidRecords": {
+    "en": "BATTLE PALACE, BATTLE ARENA,\\nand BATTLE PYRAMID Records",
+    "pt": "Recordes do Battle Palace, da Battle\\nArena e da Battle Pyramid"
+  },
+  "BattleFrontier_RankingHall_Text_IsYourNameOnThisList": {
+    "en": "Hi, is your name on this list?",
+    "pt": "Oi, o seu nome está nesta lista?"
+  },
+  "BattleFrontier_RankingHall_Text_WowThatsSuper": {
+    "en": "Wow, that's super!\\nI'll have to try harder, too!",
+    "pt": "Uau, que demais!\\nEu também vou ter que me esforçar\\lmais!"
+  },
+  "BattleFrontier_RankingHall_Text_WorkHarderIfYouSawFriendsName": {
+    "en": "Oh, is that right?\\pIf you saw your friend's name up here,\\nI bet it would make you work harder!",
+    "pt": "Oh, é mesmo?\\pSe você visse o nome do seu amigo\\naqui, aposto que ia se esforçar\\lmais!"
+  },
+  "BattleFrontier_RankingHall_Text_MyNamesNotUpThere": {
+    "en": "Hmm…\\nMy name's not up there…\\pWell, it's only natural since I haven't\\ntaken any challenges yet.",
+    "pt": "Hmm…\\nO meu nome não está aí…\\pBom, é natural, já que ainda não\\nencarei nenhum desafio."
+  },
+  "BattleFrontier_ReceptionGate_Text_FirstTimeHereThisWay": {
+    "en": "Is it your first time here?\\nPlease step this way!",
+    "pt": "É a sua primeira vez aqui?\\nPor aqui, por favor!"
+  },
+  "BattleFrontier_ReceptionGate_Text_WelcomeToBattleFrontier": {
+    "en": "The front lines of POKéMON battling!\\nWelcome to the BATTLE FRONTIER!",
+    "pt": "A linha de frente das batalhas\\nPokémon!\\lBoas-vindas à Battle Frontier!"
+  },
+  "BattleFrontier_ReceptionGate_Text_IssueFrontierPass": {
+    "en": "For a first-time visitor, we issue\\nthe FRONTIER PASS.\\pIt's for use at all the facilities\\nin the BATTLE FRONTIER.\\pHere you are!",
+    "pt": "Para quem visita pela primeira vez,\\nemitimos o Frontier Pass.\\pEle é usado em todas as instalações\\nda Battle Frontier.\\pAqui está!"
+  },
+  "BattleFrontier_ReceptionGate_Text_ObtainedFrontierPass": {
+    "en": "{PLAYER} obtained\\nthe FRONTIER PASS.",
+    "pt": "{PLAYER} conseguiu o Frontier Pass."
+  },
+  "BattleFrontier_ReceptionGate_Text_PlacedTrainerCardInFrontierPass": {
+    "en": "{PLAYER} placed the TRAINER CARD\\nin the FRONTIER PASS.",
+    "pt": "{PLAYER} colocou o Cartão de\\nTreinador no Frontier Pass."
+  },
+  "BattleFrontier_ReceptionGate_Text_EnjoyBattleFrontier": {
+    "en": "We hope you enjoy all that the BATTLE\\nFRONTIER has to offer!",
+    "pt": "Esperamos que aproveite tudo o que a\\nBattle Frontier tem a oferecer!"
+  },
+  "BattleFrontier_ReceptionGate_Text_IfItIsntPlayerYouCame": {
+    "en": "???: Well, if it isn't {PLAYER}{KUN}!\\nYou came out here!",
+    "pt": "???: Ora, se não é {PLAYER}{KUN}!\\nVocê veio até aqui!"
+  },
+  "BattleFrontier_ReceptionGate_Text_OhMrScottGoodDay": {
+    "en": "GUIDE: Oh! MR. SCOTT, sir!\\nGood day to you, sir!",
+    "pt": "Guia: Oh! Sr. Scott!\\nBom dia, senhor!"
+  },
+  "BattleFrontier_ReceptionGate_Text_ScottGreatToSeeYouHere": {
+    "en": "SCOTT: It's great to see you here,\\nit really is!\\pI hope you'll take your time and\\nexplore everywhere.\\pNaturally, I hope you'll also experience\\nthe pure essence of battling.\\pI also have my quarters here, so feel\\nfree to visit if you have time.",
+    "pt": "Scott: Que bom te ver aqui, que bom\\nmesmo!\\pEspero que você explore tudo com\\ncalma.\\pNaturalmente, também espero que você\\nsinta a mais pura essência das\\lbatalhas.\\pEu também tenho os meus aposentos\\naqui, então fique à vontade para me\\lvisitar quando tiver tempo."
+  },
+  "BattleFrontier_ReceptionGate_Text_YourGuideToFacilities": {
+    "en": "I'm your guide to the various facilities\\nhere in the BATTLE FRONTIER.",
+    "pt": "Eu sou a sua guia das várias\\ninstalações daqui da Battle\\lFrontier."
+  },
+  "BattleFrontier_ReceptionGate_Text_LearnAboutWhich2": {
+    "en": "Which would you like to learn about?",
+    "pt": "Sobre qual você gostaria de saber?"
+  },
+  "BattleFrontier_ReceptionGate_Text_BattleTowerInfo": {
+    "en": "It is the gigantic tower considered\\nto be the BATTLE FRONTIER's symbol.\\pThere are four kinds of BATTLE ROOMS\\nin the tower for SINGLE, DOUBLE, MULTI,\\land LINK MULTI BATTLES.",
+    "pt": "É a torre gigantesca considerada o\\nsímbolo da Battle Frontier.\\pHá quatro tipos de salas de batalha\\nna torre: Batalha Simples, Dupla,\\lMulti e Multi em conexão."
+  },
+  "BattleFrontier_ReceptionGate_Text_BattleDomeInfo": {
+    "en": "The BATTLE DOME is the large building\\nshaped like a huge egg.\\pEvents named Battle Tourneys are held\\nin this facility.\\pThe Battle Tourneys are offered in\\ntwo courses--for SINGLE and DOUBLE\\lBATTLES.",
+    "pt": "O Battle Dome é o prédio grande em\\nforma de um ovo enorme.\\pNessa instalação são realizados\\neventos chamados Torneios de\\lBatalha.\\pOs Torneios de Batalha têm dois\\npercursos: Batalha Simples e Batalha\\lDupla."
+  },
+  "BattleFrontier_ReceptionGate_Text_BattlePalaceInfo": {
+    "en": "The BATTLE PALACE is the red building\\non the right of the BATTLE FRONTIER.\\pThere are two kinds of BATTLE HALLS\\nfor SINGLE and DOUBLE BATTLES.",
+    "pt": "O Battle Palace é o prédio vermelho\\nà direita da Battle Frontier.\\pHá dois tipos de salão de batalha:\\nBatalha Simples e Batalha Dupla."
+  },
+  "BattleFrontier_ReceptionGate_Text_BattleArenaInfo": {
+    "en": "The BATTLE ARENA is the dojo-like\\nbuilding at the center-right of\\lthe BATTLE FRONTIER.\\pAn event called the Set KO Tourney\\ntakes place at the BATTLE ARENA.",
+    "pt": "A Battle Arena é o prédio parecido\\ncom um dojo no centro-direita da\\lBattle Frontier.\\pUm evento chamado Set KO Tourney\\nacontece na Battle Arena."
+  },
+  "BattleFrontier_ReceptionGate_Text_BattleFactoryInfo": {
+    "en": "The BATTLE FACTORY is the large\\nbuilding that is the closest to us.\\pAn event called the Battle Swap\\nis conducted there.\\pThe Battle Swap event is offered in\\ntwo courses for SINGLE and DOUBLE\\lBATTLES.",
+    "pt": "A Battle Factory é o prédio grande\\nmais próximo de nós.\\pLá é realizado um evento chamado\\nBattle Swap.\\pO Battle Swap tem dois percursos:\\nBatalha Simples e Batalha Dupla."
+  },
+  "BattleFrontier_ReceptionGate_Text_BattlePikeInfo": {
+    "en": "The BATTLE PIKE is the building shaped\\nlike a POKéMON at the center-left of\\lthe BATTLE FRONTIER.\\pAn event called the Battle Choice\\nis conducted there.",
+    "pt": "A Battle Pike é o prédio em forma de\\nPokémon no centro-esquerda da Battle\\lFrontier.\\pLá é realizado um evento chamado\\nBattle Choice."
+  },
+  "BattleFrontier_ReceptionGate_Text_BattlePyramidInfo": {
+    "en": "The BATTLE PYRAMID is the enormous\\npyramid.\\pAn event called the Battle Quest\\nis conducted there.",
+    "pt": "A Battle Pyramid é a pirâmide\\nenorme.\\pLá é realizado um evento chamado\\nBattle Quest."
+  },
+  "BattleFrontier_ReceptionGate_Text_RankingHallInfo": {
+    "en": "The RANKING HALL is located near\\nthe BATTLE TOWER.\\pThere, you may see the most fantastic\\nrecords left by the TRAINERS that\\ltook on the many challenges of\\lthe BATTLE FRONTIER.",
+    "pt": "O Ranking Hall fica perto da Battle\\nTower.\\pLá, você pode ver os recordes mais\\nfantásticos deixados pelos\\lTreinadores que encararam os muitos\\ldesafios da Battle Frontier."
+  },
+  "BattleFrontier_ReceptionGate_Text_ExchangeCornerInfo": {
+    "en": "The EXCHANGE SERVICE CORNER is near\\nthe BATTLE TOWER.\\pThe Battle Points you have earned in\\nthe BATTLE FRONTIER may be exchanged\\lfor fabulous prizes there.",
+    "pt": "O Exchange Service Corner fica perto\\nda Battle Tower.\\pLá, os Battle Points que você ganhou\\nna Battle Frontier podem ser\\ltrocados por prêmios fabulosos."
+  },
+  "BattleFrontier_ReceptionGate_Text_YourGuideToRules": {
+    "en": "I'm your guide to the basic rules that\\nare common to all the challenges\\loffered by the facilities in the BATTLE\\lFRONTIER.",
+    "pt": "Eu sou o seu guia das regras\\nbásicas, comuns a todos os desafios\\ldas instalações da Battle Frontier."
+  },
+  "BattleFrontier_ReceptionGate_Text_LearnAboutWhat": {
+    "en": "What would you like to learn about?",
+    "pt": "Sobre o que você gostaria de saber?"
+  },
+  "BattleFrontier_ReceptionGate_Text_LevelModeInfo": {
+    "en": "All the challenges at the BATTLE\\nFRONTIER's facilities come in\\ltwo courses--Level 50 and Open Level.",
+    "pt": "Todos os desafios das instalações da\\nBattle Frontier têm dois percursos:\\lNível 50 e Nível Livre."
+  },
+  "BattleFrontier_ReceptionGate_Text_Level50Info": {
+    "en": "The Level 50 course is open to POKéMON\\nup to and including Level 50.\\pPlease keep in mind, however, that\\nno TRAINER you face will have any\\lPOKéMON below Level 50.\\pThis course is the entry level for\\nbattles at the BATTLE FRONTIER.\\pTo begin, we hope you will challenge\\nthis course.",
+    "pt": "O percurso do Nível 50 é aberto a\\nPokémon até o Nível 50, inclusive.\\pMas lembre-se, por favor, de que\\nnenhum Treinador que você enfrentar\\lterá Pokémon abaixo do Nível 50.\\pEste percurso é a porta de entrada\\ndas batalhas da Battle Frontier.\\pPara começar, esperamos que você\\ndesafie este percurso."
+  },
+  "BattleFrontier_ReceptionGate_Text_OpenLevelInfo": {
+    "en": "The Open Level course places no limit\\non the levels of POKéMON entering\\lchallenges.\\pThe levels of your opponents will\\nbe adjusted to match the levels of\\lyour POKéMON.\\pHowever, no TRAINER you face will\\nhave any POKéMON below Level 60.",
+    "pt": "O percurso do Nível Livre não põe\\nlimite nos níveis dos Pokémon que\\lentram nos desafios.\\pOs níveis dos seus oponentes são\\najustados aos níveis dos seus\\lPokémon.\\pMas nenhum Treinador que você\\nenfrentar terá Pokémon abaixo do\\lNível 60."
+  },
+  "BattleFrontier_ReceptionGate_Text_MonEntryInfo": {
+    "en": "Virtually any kind of POKéMON may take\\non the challenges at all facilities.\\pEGGS and certain kinds of POKéMON,\\nhowever, are not permitted.\\pThe numbers of POKéMON required for\\nchallenges will depend on the facility.\\pAt all facilities, however, two or more\\nof the same kind of POKéMON are not\\lpermitted.",
+    "pt": "Praticamente qualquer Pokémon pode\\nencarar os desafios em todas as\\linstalações.\\pMas ovos e certas espécies de\\nPokémon não são permitidos.\\pO número de Pokémon exigido nos\\ndesafios depende da instalação.\\pMas, em todas as instalações, não\\nsão permitidos dois ou mais Pokémon\\lda mesma espécie."
+  },
+  "BattleFrontier_ReceptionGate_Text_HoldItemsInfo": {
+    "en": "When entering a challenge at a BATTLE\\nFRONTIER facility, POKéMON may not\\lbe holding the same kind of item.\\pPlease make sure that all POKéMON\\nentering a challenge are holding\\ldifferent items.",
+    "pt": "Ao entrar num desafio de uma\\ninstalação da Battle Frontier, os\\lPokémon não podem segurar itens\\liguais.\\pConfira se todos os Pokémon que vão\\nentrar no desafio estão segurando\\litens diferentes, por favor."
+  },
+  "BattleFrontier_ReceptionGate_Text_YourGuideToFrontierPass": {
+    "en": "I'm your guide to the FRONTIER PASS.",
+    "pt": "Eu sou o seu guia do Frontier Pass."
+  },
+  "BattleFrontier_ReceptionGate_Text_LearnAboutWhich1": {
+    "en": "Which would you like to learn about?",
+    "pt": "Sobre qual você gostaria de saber?"
+  },
+  "BattleFrontier_ReceptionGate_Text_SymbolsInfo": {
+    "en": "There are seven facilities at\\nthe BATTLE FRONTIER.\\pTRAINERS who gain recognition for\\ntheir abilities may be rewarded with\\lsymbols from each of the facilities.\\pTo earn a symbol, TRAINERS may need\\nto defeat other TRAINERS in a row,\\land may need to win events repeatedly.\\pIt's certainly not easy to win symbols.\\nI wish you the best of luck!",
+    "pt": "Há sete instalações na Battle\\nFrontier.\\pOs Treinadores que têm a habilidade\\nreconhecida podem receber um Símbolo\\lde cada uma das instalações.\\pPara ganhar um Símbolo, pode ser\\npreciso derrotar vários Treinadores\\lseguidos ou vencer eventos repetidas\\lvezes.\\pCom certeza não é fácil ganhar os\\nSímbolos.\\lDesejo-lhe toda a sorte!"
+  },
+  "BattleFrontier_ReceptionGate_Text_RecordedBattleInfo": {
+    "en": "It is possible to record one battle\\non your FRONTIER PASS.\\pYou may record a battle you had with\\na friend or friends.\\pOr you may record a battle conducted\\nat the BATTLE FRONTIER excluding\\lmatches at the BATTLE PIKE or\\lthe BATTLE PYRAMID.\\pYou may choose to record your match\\nat the end of a battle.",
+    "pt": "É possível gravar uma batalha no seu\\nFrontier Pass.\\pVocê pode gravar uma batalha que\\nteve com um ou mais amigos.\\pOu pode gravar uma batalha da Battle\\nFrontier, exceto as lutas da Battle\\lPike e da Battle Pyramid.\\pVocê pode escolher gravar a sua luta\\nno fim de uma batalha."
+  },
+  "BattleFrontier_ReceptionGate_Text_BattlePointsInfo": {
+    "en": "Battle Points are rewards given to\\nTRAINERS who battled outstandingly\\lat the BATTLE FRONTIER.\\pYou may trade in your Battle Points\\nfor prizes at the EXCHANGE SERVICE\\lCORNER.",
+    "pt": "Os Battle Points são recompensas\\ndadas aos Treinadores que se\\ldestacam nas batalhas da Battle\\lFrontier.\\pVocê pode trocar os seus Battle\\nPoints por prêmios no Exchange\\lService Corner."
+  },
+  "BattleFrontier_ScottsHouse_Text_WelcomeToBattleFrontier": {
+    "en": "SCOTT: Well, hello and welcome!\\nHeheh… Sorry about the cramped space.\\pAnyway, {PLAYER}{KUN}, let me formally\\nwelcome you to the BATTLE FRONTIER.\\pThis is my dream come true.\\nIt took me years and years, but I've\\lfinally given shape to my dream.",
+    "pt": "Scott: Ora, olá, e boas-vindas!\\nHeheh… Desculpe o espaço apertado.\\pEnfim, {PLAYER}{KUN}, quero dar\\noficialmente as boas-vindas à Battle\\lFrontier.\\pEste é o meu sonho realizado.\\nLevei anos e anos, mas finalmente\\ldei forma ao meu sonho."
+  },
+  "BattleFrontier_ScottsHouse_Text_HowMuchEffortItTookToMakeReal": {
+    "en": "On reflection, it was a terribly long\\njourney…\\pI left home alone on a quest to find\\nstrong TRAINERS.\\pNo one can imagine how much effort\\nor time it took to make this real.",
+    "pt": "Pensando bem, foi uma jornada\\nterrivelmente longa…\\pSaí de casa sozinho, em busca de\\nTreinadores fortes.\\pNinguém imagina quanto esforço e\\nquanto tempo foi preciso para tornar\\listo real."
+  },
+  "BattleFrontier_ScottsHouse_Text_HaveThisAsMementoOfOurPathsCrossing": {
+    "en": "But that's all in the past.\\nNo point dwelling on that!\\pAll I want for you is to enjoy battling\\nto your heart's content here.\\p{PLAYER}{KUN}, I want you to have this\\nas a memento for all the time our\\lpaths crossed on our journeys.",
+    "pt": "Mas tudo isso já passou.\\nNão adianta ficar remoendo!\\pTudo o que eu quero é que você\\naproveite para batalhar aqui até\\ldizer chega.\\p{PLAYER}{KUN}, quero que você fique com\\nisto, como lembrança de todas as\\lvezes em que os nossos caminhos se\\lcruzaram nas nossas jornadas."
+  },
+  "BattleFrontier_ScottsHouse_Text_ObtainedXBattlePoints": {
+    "en": "{PLAYER} obtained\\n{STR_VAR_1} Battle Point(s).",
+    "pt": "{PLAYER} conseguiu {STR_VAR_1} Battle\\nPoint(s)."
+  },
+  "BattleFrontier_ScottsHouse_Text_ExplainBattlePoints": {
+    "en": "SCOTT: You can check your Battle\\nPoints on your FRONTIER PASS.\\pThe more success you have here at\\nthe BATTLE FRONTIER, the more Battle\\lPoints you will collect.\\pUse your Battle Points the way you\\nsee fit, like trading them for items.",
+    "pt": "Scott: Você pode ver os seus Battle\\nPoints no Frontier Pass.\\pQuanto mais sucesso você tiver aqui\\nna Battle Frontier, mais Battle\\lPoints vai juntar.\\pUse os seus Battle Points como achar\\nmelhor, por exemplo, trocando por\\litens."
+  },
+  "BattleFrontier_ScottsHouse_Text_ExpectingGreatThings": {
+    "en": "I'm expecting great things from you!",
+    "pt": "Espero grandes coisas de você!"
+  },
+  "BattleFrontier_ScottsHouse_Text_WhyIGoSeekingTrainers": {
+    "en": "SCOTT: Every TRAINER is an individual.\\nThey all lead lives of their own.\\pBut when they're in a battle,\\nit doesn't matter who they are.\\pThey're all the same!\\pI love the purity of battle,\\nwhere everyone is equal.\\pThat's why I go everywhere seeking\\nTRAINERS who are serious about\\lbattling, and invite them here.",
+    "pt": "Scott: Cada Treinador é um\\nindivíduo.\\lCada um leva a sua própria vida.\\pMas, quando estão numa batalha, não\\nimporta quem eles são.\\pSão todos iguais!\\pEu amo a pureza da batalha, em que\\ntodos são iguais.\\pÉ por isso que vou a toda parte, em\\nbusca de Treinadores que levem as\\lbatalhas a sério, e os convido para\\lvir aqui."
+  },
+  "BattleFrontier_ScottsHouse_Text_HaveYouMetFrontierBrain": {
+    "en": "SCOTT: Have you met any of\\nthe FRONTIER BRAINS?\\pBetter yet, have you obtained any\\nsymbols from them?\\pI handpicked the FRONTIER BRAINS\\nas the toughest TRAINERS anywhere.\\pBut I'm sure that seeing how tough\\nyou are will startle even them!",
+    "pt": "Scott: Você já conheceu algum dos\\nFrontier Brains?\\pMelhor ainda: já conseguiu algum\\nSímbolo deles?\\pEscolhi os Frontier Brains a dedo,\\ncomo os Treinadores mais fortes que\\lexistem.\\pMas tenho certeza de que até eles\\nvão se assustar ao ver a sua força!"
+  },
+  "BattleFrontier_ScottsHouse_Text_MayFindWildMonsInFrontier": {
+    "en": "SCOTT: You don't just train for battle,\\nright?\\pI think I remember you working on\\na POKéDEX as well.\\pWell, guess what?\\pYou may run into wild POKéMON in\\nthe BATTLE FRONTIER somewhere…\\lFufufu!",
+    "pt": "Scott: Você não treina só para\\nbatalhar, né?\\pAcho que me lembro de você cuidando\\nde uma Pokédex também.\\pBom, adivinha só!\\pVocê pode encontrar Pokémon\\nselvagens em algum lugar da Battle\\lFrontier…\\lFufufu!"
+  },
+  "BattleFrontier_ScottsHouse_Text_YouveCollectedAllSilverSymbols": {
+    "en": "SCOTT: Are you enjoying things in\\nthe BATTLE FRONTIER?\\p…Wait a second…\\nOh!\\pYour FRONTIER PASS!\\nYou've collected the full set\\lof silver symbols!\\pThat's more than impressive!\\nYou are tough, just as I suspected!\\pNormally, I wouldn't do something\\nlike this, but this is a special time!\\pI want you to have this.\\nI'm sure you can put it to proper use.",
+    "pt": "Scott: Está gostando da Battle\\nFrontier?\\p…Espera um segundo…\\nOh!\\pO seu Frontier Pass!\\nVocê juntou todos os Símbolos de\\lPrata!\\pIsso é mais do que impressionante!\\nVocê é forte, bem como eu\\lsuspeitava!\\pNormalmente, eu não faria uma coisa\\ndessas, mas este é um momento\\lespecial!\\pQuero que você fique com isto.\\nTenho certeza de que vai fazer bom\\luso."
+  },
+  "BattleFrontier_ScottsHouse_Text_YouveCollectedAllGoldSymbols": {
+    "en": "SCOTT: I hope you're enjoying\\neverything in the BATTLE FRONTIER.\\p…Wait a second…\\nOh, my disbelieving eyes!\\pYour FRONTIER PASS!\\nYou've gathered up the full set\\lof gold symbols!\\pThat's more than stupendous!\\nYou're incredible, just as I suspected!\\p… … … … … …\\p{PLAYER}, you've got to accept this!\\pI think you will be able to\\nappreciate the value of my gift!",
+    "pt": "Scott: Espero que esteja gostando de\\ntudo na Battle Frontier.\\p…Espera um segundo…\\nOh, não acredito nos meus olhos!\\pO seu Frontier Pass!\\nVocê reuniu todos os Símbolos de\\lOuro!\\pIsso é mais do que estupendo!\\nVocê é incrível, bem como eu\\lsuspeitava!\\p… … … … … …\\p{PLAYER}, você tem que aceitar isto!\\pAcho que você vai saber apreciar o\\nvalor do meu presente!"
+  },
+  "BattleFrontier_ScottsHouse_Text_SoGladIBroughtYouHere": {
+    "en": "I must say I have the gift of knowing\\na good TRAINER when I see one.\\pI'm so glad I had the foresight to\\nbring you here!",
+    "pt": "Devo dizer que tenho o dom de\\nreconhecer um bom Treinador quando\\lvejo um.\\pQue bom que tive a visão de trazer\\nvocê para cá!"
+  },
+  "BattleFrontier_ScottsHouse_Text_BerryPocketStuffed": {
+    "en": "Your BERRY POCKET seems to\\nbe stuffed.",
+    "pt": "Parece que o seu bolso de Berries\\nestá abarrotado."
+  },
+  "BattleFrontier_ScottsHouse_Text_Beat50TrainersInARow": {
+    "en": "SCOTT: Oh, I heard about you!\\nHow you ruled the BATTLE TOWER!\\lYou beat over 50 TRAINERS in a row?\\pThat's fantastic!\\nI want you to have this!",
+    "pt": "Scott: Oh, fiquei sabendo!\\nVocê dominou a Battle Tower!\\lVenceu mais de 50 Treinadores\\lseguidos?\\pQue fantástico!\\nQuero que você fique com isto!"
+  },
+  "BattleFrontier_ScottsHouse_Text_Beat100TrainersInARow": {
+    "en": "SCOTT: Oh, my! I heard about you!\\nHow you overwhelmed the BATTLE TOWER!\\lYou beat over 100 TRAINERS in a row?\\pThat's ridiculously spectacular!\\nYou've got to have this!",
+    "pt": "Scott: Oh, minha nossa! Fiquei\\nsabendo!\\lVocê arrasou na Battle Tower!\\lVenceu mais de 100 Treinadores\\lseguidos?\\pIsso é absurdamente espetacular!\\nVocê tem que ficar com isto!"
+  },
+  "BattleFrontier_ScottsHouse_Text_ExpectingToHearEvenGreaterThings": {
+    "en": "I'll be expecting to hear even greater\\nthings about you now!",
+    "pt": "Agora vou esperar ouvir coisas ainda\\nmaiores sobre você!"
+  },
+  "BattleFrontier_ScottsHouse_Text_ComeBackForThisLater": {
+    "en": "Oops, well, if you have too much\\nstuff, come back for this later.",
+    "pt": "Opa, bom, se você está com coisas\\ndemais, volte mais tarde para buscar\\listo."
+  }
+}

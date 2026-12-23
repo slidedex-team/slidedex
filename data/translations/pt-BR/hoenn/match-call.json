@@ -981,7 +981,7 @@
   },
   "MatchCall_Text_May3": {
     "en": "MAY: Hi, {PLAYER}{KUN}!\\pDo you remember a man named\\nthe CUTTER in RUSTBORO?\\lHe had a house there, remember?\\pWell, I found out his younger\\nbrother lives in MAUVILLE.\\pCan you guess his name?\\p… … … … … …\\n… … … … … …\\pThe ROCK SMASH GUY!",
-    "pt": "May: Oi, {PLAYER}{KUN}!\\pVocê se lembra de um homem chamado\\nde Cutter, em Rustboro?\\lEle tinha uma casa lá, lembra?\\pPois eu descobri que o irmão mais\\nnovo dele mora em Mauville.\\pConsegue adivinhar o nome dele?\\p… … … … … …\\n… … … … … …\\pO Rock Smash Guy!"
+    "pt": "May: Oi, {PLAYER}{KUN}!\\pVocê se lembra de um homem chamado\\nde Cortador, em Rustboro?\\lEle tinha uma casa lá, lembra?\\pPois eu descobri que o irmão mais\\nnovo dele mora em Mauville.\\pConsegue adivinhar o nome dele?\\p… … … … … …\\n… … … … … …\\pO Sujeito do Rock Smash!"
   },
   "MatchCall_Text_May4": {
     "en": "MAY: {PLAYER}{KUN}?\\pRUSTURF TUNNEL…\\nThey named it that because it\\ljoins RUSTBORO and VERDANTURF.",
@@ -1041,7 +1041,7 @@
   },
   "MatchCall_Text_Brendan3": {
     "en": "BRENDAN: Yo, {PLAYER}!\\pDo you remember a guy named\\nthe CUTTER in RUSTBORO?\\lHe had a house there, right?\\pWell, it turns out his little\\nbrother lives in MAUVILLE.\\pCan you guess his name?\\p… … … … … …\\n… … … … … …\\pThe ROCK SMASH GUY!",
-    "pt": "Brendan: Fala, {PLAYER}!\\pVocê se lembra de um cara chamado de\\nCutter, em Rustboro?\\lEle tinha uma casa lá, certo?\\pPois parece que o irmão mais novo\\ndele mora em Mauville.\\pConsegue adivinhar o nome dele?\\p… … … … … …\\n… … … … … …\\pO Rock Smash Guy!"
+    "pt": "Brendan: Fala, {PLAYER}!\\pVocê se lembra de um cara chamado de\\nCortador, em Rustboro?\\lEle tinha uma casa lá, certo?\\pPois parece que o irmão mais novo\\ndele mora em Mauville.\\pConsegue adivinhar o nome dele?\\p… … … … … …\\n… … … … … …\\pO Sujeito do Rock Smash!"
   },
   "MatchCall_Text_Brendan4": {
     "en": "BRENDAN: This voice… {PLAYER}?\\pThey gave RUSTURF TUNNEL its name\\nbecause it joins RUSTBORO and\\lVERDANTURF.\\pDid you know that?",
@@ -1149,7 +1149,7 @@
   },
   "MatchCall_Text_Norman1": {
     "en": "DAD: In RUSTBORO, there's a man\\nthat goes by the odd name of\\lthe CUTTER.\\pIf you're in the area, you should\\npay him a visit.",
-    "pt": "Pai: Em Rustboro, há um homem que\\natende pelo nome esquisito de\\lCutter.\\pSe estiver por perto, faça uma\\nvisita a ele."
+    "pt": "Pai: Em Rustboro, há um homem que\\natende pelo nome esquisito de\\lCortador.\\pSe estiver por perto, faça uma\\nvisita a ele."
   },
   "MatchCall_Text_Norman2": {
     "en": "DAD: Hm… Little by little, but also\\nvery surely, you're getting\\ltougher, {PLAYER}.\\pThe stronger you get, the farther\\nand higher you soar from Mother\\land me…\\pThis feeling is hard to explain.",

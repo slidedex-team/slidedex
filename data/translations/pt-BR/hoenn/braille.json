@@ -1,0 +1,90 @@
+{
+  "Underwater_SealedChamber_Braille_GoUpHere": {
+    "en": "GO UP HERE.",
+    "pt": "SUBA AQUI."
+  },
+  "SealedChamber_OuterRoom_Braille_ABC": {
+    "en": "ABC",
+    "pt": "ABC"
+  },
+  "SealedChamber_OuterRoom_Braille_GHI": {
+    "en": "GHI",
+    "pt": "GHI"
+  },
+  "SealedChamber_OuterRoom_Braille_MNO": {
+    "en": "MNO",
+    "pt": "MNO"
+  },
+  "SealedChamber_OuterRoom_Braille_TUV": {
+    "en": "TUV",
+    "pt": "TUV"
+  },
+  "SealedChamber_OuterRoom_Braille_DEF": {
+    "en": "DEF",
+    "pt": "DEF"
+  },
+  "SealedChamber_OuterRoom_Braille_JKL": {
+    "en": "JKL",
+    "pt": "JKL"
+  },
+  "SealedChamber_OuterRoom_Braille_PQRS": {
+    "en": "PQRS",
+    "pt": "PQRS"
+  },
+  "SealedChamber_OuterRoom_Braille_Period": {
+    "en": ".",
+    "pt": "."
+  },
+  "SealedChamber_OuterRoom_Braille_WXYZ": {
+    "en": "WXYZ",
+    "pt": "WXYZ"
+  },
+  "SealedChamber_OuterRoom_Braille_Comma": {
+    "en": ",",
+    "pt": ","
+  },
+  "SealedChamber_OuterRoom_Braille_DigHere": {
+    "en": "DIG HERE.",
+    "pt": "CAVE AQUI."
+  },
+  "SealedChamber_InnerRoom_Braille_FirstWailordLastRelicanth": {
+    "en": "FIRST COMES\\nWAILORD.\\nLAST COMES\\nRELICANTH.",
+    "pt": "PRIMEIRO VEM\\nWAILORD.\\lPOR ÚLTIMO VEM\\lRELICANTH."
+  },
+  "SealedChamber_InnerRoom_Braille_InThisCaveWeHaveLived": {
+    "en": "IN THIS\\nCAVE WE\\nHAVE\\nLIVED.",
+    "pt": "NESTA\\nCAVERNA\\lNÓS\\lVIVEMOS."
+  },
+  "SealedChamber_InnerRoom_Braille_WeOweAllToThePokemon": {
+    "en": "WE OWE ALL\\nTO THE\\nPOKEMON.",
+    "pt": "DEVEMOS TUDO\\nAO POKÉMON."
+  },
+  "SealedChamber_InnerRoom_Braille_ButWeSealedThePokemonAway": {
+    "en": "BUT, WE\\nSEALED THE\\nPOKEMON\\nAWAY.",
+    "pt": "MAS NÓS\\nSELAMOS\\lO POKÉMON."
+  },
+  "SealedChamber_InnerRoom_Braille_WeFearedIt": {
+    "en": "WE FEARED IT.",
+    "pt": "NÓS O TEMÍAMOS."
+  },
+  "SealedChamber_InnerRoom_Braille_ThoseWithCourageHope": {
+    "en": "THOSE WITH\\nCOURAGE,\\nTHOSE WITH\\nHOPE.",
+    "pt": "QUEM TEM\\nCORAGEM,\\lQUEM TEM\\lESPERANÇA."
+  },
+  "SealedChamber_InnerRoom_Braille_OpenDoorEternalPokemonWaits": {
+    "en": "OPEN A DOOR.\\nAN ETERNAL\\nPOKEMON\\nWAITS.",
+    "pt": "ABRA UMA PORTA.\\nUM POKÉMON\\lETERNO\\lESPERA."
+  },
+  "DesertRuins_Braille_UseRockSmash": {
+    "en": "LEFT, LEFT,\\nDOWN, DOWN.\\nTHEN, USE\\nROCK SMASH.",
+    "pt": "ESQUERDA, ESQUERDA,\\nBAIXO, BAIXO.\\lENTÃO USE\\lROCK SMASH."
+  },
+  "IslandCave_Braille_RunLapAroundWall": {
+    "en": "STAY CLOSE\\nTO THE WALL.\\nRUN AROUND\\nONE LAP.",
+    "pt": "FIQUE PERTO\\nDA PAREDE.\\lCORRA EM VOLTA\\lUMA VEZ."
+  },
+  "AncientTomb_Braille_ShineInTheMiddle": {
+    "en": "THOSE WHO\\nINHERIT OUR\\nWILL, SHINE\\nIN THE MIDDLE.",
+    "pt": "QUEM HERDA\\nA NOSSA VONTADE,\\lBRILHE\\lNO MEIO."
+  }
+}

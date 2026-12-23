@@ -296,6 +296,10 @@ export interface NpcState {
   /** Índices em trainers: o jogador e o NPC. */
   player: number;
   trainer: number;
+  /** gTrainerBattleOpponent_B (BATTLE_TYPE_TWO_OPPONENTS, só no Emerald): dono do Pokémon da direita do oponente. */
+  trainer2?: number;
+  /** gPartnerTrainerId (BATTLE_TYPE_INGAME_PARTNER, só no Emerald): o Steven, dono do Pokémon da direita do jogador, controlado pela IA. */
+  partner?: number;
   dialect: AiDialect;
   /** gTrainers[].aiFlags já convertido para os bits do dialeto. */
   aiFlags: number;
@@ -313,7 +317,7 @@ export interface NpcState {
   lastActor: BattlerId | null;
   /** gSentPokesToOpponent[flanco]: bits da equipe do jogador que enfrentaram cada flanco inimigo. */
   sentPokes: [number, number];
-  /** gBattleStruct->givenExpMons: índices da equipe do NPC que já deram EXP. */
+  /** gBattleStruct->givenExpMons: índices (partySlot) da equipe do NPC que já deram EXP. */
   expGiven: number[];
   /** HITMARKER_PLAYER_FAINTED */
   playerFainted: boolean;
@@ -344,6 +348,19 @@ export interface NpcState {
   /** BATTLE_TYPE_EREADER_TRAINER: as insígnias não aumentam o dano. */
   eReader?: boolean;
   result: NpcBattleResult | null;
+}
+
+/** MULTI_PARTY_SIZE: quantos Pokémon cada treinador leva quando dois dividem um lado. */
+export const MULTI_PARTY_SIZE = 3;
+
+/** Dois treinadores no lado do batalhador (BATTLE_TYPE_MULTI, TWO_OPPONENTS ou INGAME_PARTNER). */
+export function sharesSide(state: TrainerBattleState, battler: BattlerId): boolean {
+  return sideOf(battler) === "player" ? state.owners.player !== state.owners.player2 : state.owners.foe !== state.owners.foe2;
+}
+
+/** Índice em gPlayerParty/gEnemyParty: o segundo treinador de um lado ocupa a metade de trás. */
+export function partySlot(state: TrainerBattleState, battler: BattlerId, partyIndex: number): number {
+  return state.owners[battler] === state.owners[sideOf(battler)] ? partyIndex : partyIndex + MULTI_PARTY_SIZE;
 }
 
 /** BATTLE_TYPE_TRAINER_TOWER na batalha atual. */

@@ -2,7 +2,7 @@ import { PLAY_GAP_MS } from "../../db/repositories/TrainerRepository.js";
 import type { MultichoiceWindow } from "../pc-render/menus.js";
 import { isWarp, type Destination } from "./engine.js";
 import { journeyTrail, planJourney } from "./journey.js";
-import { biking, facingBetween, opposite, step } from "./script.js";
+import { avatarAt, biking, facingBetween, opposite, step } from "./script.js";
 import type { Arrival, CampaignState, Facing, FieldAbilities, Position, SceneFrame } from "./state.js";
 import { cellCollision, isSurfable, liveCell, type World } from "./world.js";
 
@@ -58,8 +58,7 @@ export function playerSpot(state: Pick<CampaignState, "map" | "player" | "travel
 export function avatarOf(world: World, state: CampaignState, now = Date.now()): SceneFrame["avatar"] {
   const travel = state.travel;
   if (travel && now < travel.until) return travel.scene.avatar;
-  const map = world.maps[state.map];
-  return state.surfing ? "surf" : map && biking(map, state) ? "bike" : undefined;
+  return avatarAt(world.maps[state.map], state);
 }
 
 /** Um outro jogador na tela: onde está, para que lado olha e como aparece. */
@@ -104,7 +103,7 @@ export function travelerSpot(world: World, userId: string, state: CampaignState,
   const before = cached.trail[at - 1];
   const facing = before && before.map === point.map && (before.x !== point.x || before.y !== point.y) ? facingBetween(before, point) : state.player.facing;
   const map = world.maps[point.map];
-  const ride = point.water ? "surf" : map && biking(map, { ...state, map: point.map, surfing: false }) ? "bike" : undefined;
+  const ride = map?.type === "MAP_TYPE_UNDERWATER" ? "dive" : point.water ? "surf" : map && biking(map, { ...state, map: point.map, surfing: false }) ? "bike" : undefined;
   return { map: point.map, player: { x: point.x, y: point.y, facing }, ...(ride ? { avatar: ride } : {}) };
 }
 

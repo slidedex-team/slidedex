@@ -46,6 +46,14 @@ function monToSwitchInto(world: AiWorld, battler: number): number {
   return world.npc.monToSwitchInto[world.battlerId(battler)] ?? PARTY_SIZE;
 }
 
+/** O membro i da equipe do dono de active está em campo ou já foi escolhido para entrar no lugar de battlerIn (índices de gEnemyParty). */
+function takenBy(world: AiWorld, active: number, i: number, battlerIn: number): boolean {
+  const slot = world.slotOf(active, i);
+  if (slot === world.fieldSlot(battlerIn)) return true;
+  const chosen = monToSwitchInto(world, battlerIn);
+  return chosen !== PARTY_SIZE && slot === world.slotOf(battlerIn, chosen);
+}
+
 /** Contexto de AI_TrySwitchOrUseItem para gActiveBattler. */
 class SwitchItemAi {
   /** gBattleStruct->AI_monToSwitchIntoId[gActiveBattler] */
@@ -114,9 +122,7 @@ class SwitchItemAi {
     const world = this.world;
     const mon = this.party()[i];
     if (!mon || mon.hp === 0) return false;
-    if (i === world.partyIndex(battlerIn1) || i === world.partyIndex(battlerIn2)) return false;
-    if (i === monToSwitchInto(world, battlerIn1) || i === monToSwitchInto(world, battlerIn2)) return false;
-    return true;
+    return !takenBy(world, this.active, i, battlerIn1) && !takenBy(world, this.active, i, battlerIn2);
   }
 
   /** FindMonThatAbsorbsOpponentsMove */
@@ -263,7 +269,7 @@ class SwitchItemAi {
     const history = world.npc.history;
     const mon = world.mon(this.active);
     let validMons = 0;
-    for (const member of this.party()) if (member.hp !== 0) validMons++;
+    for (const { mon: member } of world.sideParty(this.active)) if (member.hp !== 0) validMons++;
     for (let i = 0; i < 4; i++) {
       if (i !== 0 && validMons > history.itemsNo - i + 1) continue;
       const name = history.trainerItems[i] ?? null;
@@ -397,14 +403,7 @@ export function getMostSuitableMonToSwitchInto(world: AiWorld, active: number, c
   const party = world.party(active);
   const valid = (i: number) => {
     const mon = party[i];
-    return (
-      !!mon &&
-      mon.hp !== 0 &&
-      world.partyIndex(battlerIn1) !== i &&
-      world.partyIndex(battlerIn2) !== i &&
-      i !== monToSwitchInto(world, battlerIn1) &&
-      i !== monToSwitchInto(world, battlerIn2)
-    );
+    return !!mon && mon.hp !== 0 && !takenBy(world, active, i, battlerIn1) && !takenBy(world, active, i, battlerIn2);
   };
   const opposingTypes = world.mon(opposing).typeNames;
   let invalid = 0;
@@ -464,8 +463,9 @@ function firstAvailable(world: AiWorld, active: number, includeChosen: boolean):
   for (; i < PARTY_SIZE; i++) {
     const mon = party[i];
     if (!mon || mon.hp === 0) continue;
-    if (i === world.partyIndex(battler1) || i === world.partyIndex(battler2)) continue;
-    if (includeChosen && (i === monToSwitchInto(world, battler1) || i === monToSwitchInto(world, battler2))) continue;
+    const slot = world.slotOf(active, i);
+    if (slot === world.fieldSlot(battler1) || slot === world.fieldSlot(battler2)) continue;
+    if (includeChosen && (takenBy(world, active, i, battler1) || takenBy(world, active, i, battler2))) continue;
     break;
   }
   return i;

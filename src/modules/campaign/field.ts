@@ -1,9 +1,11 @@
 import type { Rng } from "../../domain/pokemon/types.js";
 import { mapEntry, resetStateAfterWarpOut, settle, sweetScentEncounter, type WildEncounter } from "./engine.js";
-import { currentMap, formatText, hasFlag, isDark, SAFARI_FLAG, sceneObjects, snapshot, startScript, step, type ScriptHost } from "./script.js";
-import { battleStartCounters, type FieldMove } from "./state.js";
+import { currentMap, flashFlag, formatText, hasFlag, isCutTree, isDark, isSmashRock, runSilently, SAFARI_FLAG, sceneObjects, snapshot, startScript, step, type ScriptHost } from "./script.js";
+import { battleStartCounters, type CampaignState, type FieldMove } from "./state.js";
+import { HOENN_FIELD_MOVE_BADGES, openTomb, tombHere } from "./emerald/moves.js";
 import { vsSeekerUsable } from "./vsSeeker.js";
 import { isOutdoors, mapLabel, type HealLocation, type World } from "./world.js";
+import { hoennFlyHealLocations } from "../region-map-render/hoenn.js";
 import { regionOfMapsec } from "../region-map-render/index.js";
 
 /** Uma opção do menu de itens e golpes de campo. */
@@ -15,7 +17,7 @@ export interface FieldAction {
 }
 
 /** Golpes de campo e a insígnia que libera cada um fora da batalha (FRLG). */
-export const FIELD_MOVE_BADGES: Record<FieldMove, string | null> = {
+const FIELD_MOVE_BADGES: Partial<Record<FieldMove, string | null>> = {
   flash: "FLAG_BADGE01_GET",
   cut: "FLAG_BADGE02_GET",
   fly: "FLAG_BADGE03_GET",
@@ -28,7 +30,9 @@ export const FIELD_MOVE_BADGES: Record<FieldMove, string | null> = {
   "sweet-scent": null,
 };
 
-const MOVE_NAMES: Record<FieldMove, string> = { flash: "Flash", cut: "Cut", fly: "Fly", strength: "Strength", surf: "Surf", "rock-smash": "Rock Smash", waterfall: "Waterfall", dig: "Dig", teleport: "Teleport", "sweet-scent": "Sweet Scent" };
+export const fieldMoveBadges = (state: Pick<CampaignState, "region">): Partial<Record<FieldMove, string | null>> => (state.region ? HOENN_FIELD_MOVE_BADGES : FIELD_MOVE_BADGES);
+
+const MOVE_NAMES: Record<FieldMove, string> = { flash: "Flash", cut: "Cut", fly: "Fly", strength: "Strength", surf: "Surf", "rock-smash": "Rock Smash", waterfall: "Waterfall", dive: "Dive", "secret-power": "Secret Power", dig: "Dig", teleport: "Teleport", "sweet-scent": "Sweet Scent" };
 const SHARE_HP_NAMES = { "soft-boiled": "Soft-Boiled", "milk-drink": "Milk Drink" } as const;
 const SHARE_HP_KEY = /^f:(soft-boiled|milk-drink):(\d+):(\d+)$/;
 
@@ -41,8 +45,17 @@ function flyFlag(location: HealLocation): string {
   return "FLAG_WORLD_MAP_" + place.replace(/^MAP_/, "");
 }
 
+type FlyHost = Pick<ScriptHost, "world" | "state" | "closed"> & Partial<Pick<ScriptHost, "female">>;
+
 /** Para onde o Fly leva: as cidades (e Centros de rota) já visitadas que existem no bot. */
-export function flyDestinations(host: Pick<ScriptHost, "world" | "state" | "closed">): { id: string; label: string }[] {
+export function flyDestinations(host: FlyHost): { id: string; label: string }[] {
+  if (host.world.region === "hoenn") {
+    return hoennFlyHealLocations(host.state.flags, host.female ?? false).flatMap((id) => {
+      const location = host.world.healLocations.find((entry) => entry.id === id);
+      if (!location || host.closed?.has(location.map)) return [];
+      return [{ id, label: mapLabel(location.map) + (id === "HEAL_LOCATION_EVER_GRANDE_CITY_POKEMON_LEAGUE" ? " (Liga Pokémon)" : "") }];
+    });
+  }
   return host.world.healLocations
     .filter((location) => host.world.maps[location.map] && hasFlag(host.state, flyFlag(location)) && !host.closed?.has(location.map))
     .map((location) => ({ id: location.id, label: /^MAP_ROUTE\d+$/.test(location.map) ? mapLabel(location.map) + " (Centro Pokémon)" : mapLabel(location.map) }));
@@ -54,7 +67,8 @@ const mapsecOf = (world: World, map: string) => (world.maps[map] as { mapsec?: s
  * As cidades do mapa do Fly: o CB2_OpenFlyMap abre o mapa da região onde o jogador está (Kanto, Sevii 1-3, 4-5 ou 6-7) e o
  * REGIONMAP_TYPE_FLY não tem o botão de trocar de mapa (MAPPERM_HAS_SWITCH_BUTTON), então entre Kanto e as ilhas só de barco.
  */
-export function flyMapDestinations(host: Pick<ScriptHost, "world" | "state" | "closed">): { id: string; label: string }[] {
+export function flyMapDestinations(host: FlyHost): { id: string; label: string }[] {
+  if (host.world.region === "hoenn") return flyDestinations(host);
   const region = regionOfMapsec(mapsecOf(host.world, host.state.map));
   return flyDestinations(host).filter(({ id }) => {
     const location = host.world.healLocations.find((entry) => entry.id === id);
@@ -68,10 +82,10 @@ function cutsDottedHoleDoor(state: ScriptHost["state"]): boolean {
   return !hasFlag(state, DOTTED_HOLE_FLAG) && state.map === "MAP_SIX_ISLAND_RUIN_VALLEY" && state.player.x === 24 && state.player.y === 25 && state.player.facing === "up";
 }
 
-/** CheckObjectGraphicsInFrontOfPlayer: o objeto do mapa logo na frente do jogador, se tiver esse desenho. */
-function objectInFront(host: Pick<ScriptHost, "world" | "state">, gfx: string) {
+/** CheckObjectGraphicsInFrontOfPlayer: o objeto do mapa logo na frente do jogador, se for desse tipo. */
+function objectInFront(host: Pick<ScriptHost, "world" | "state">, is: (gfx: string) => boolean) {
   const front = step(host.state.player, host.state.player.facing);
-  return sceneObjects(host.world, host.state).find((object) => object.gfx === gfx && object.x === front.x && object.y === front.y);
+  return sceneObjects(host.world, host.state).find((object) => is(object.gfx) && object.x === front.x && object.y === front.y);
 }
 
 function hiddenItemsNear(host: Pick<ScriptHost, "world" | "state">): number[] {
@@ -103,14 +117,18 @@ export function fieldActions(host: ScriptHost): FieldAction[] {
   if (items.has("itemfinder")) result.push({ key: "f:itemfinder", label: "Usar o Itemfinder", description: "Procura itens escondidos aqui por perto", emoji: "item:dowsing-machine" });
   const escape = map.allowEscaping && state.escapeWarp && world.maps[state.escapeWarp.map];
   if (escape && items.has("escape-rope")) result.push({ key: "f:escape-rope", label: "Usar o Escape Rope", description: "Volta para a entrada: " + mapLabel(state.escapeWarp!.map), emoji: "item:escape-rope" });
-  if (moves.flash && isDark(map, state)) move("flash", "Ilumina a caverna escura");
+  const tomb = (name: FieldMove) => (moves[name] && state.region ? tombHere(state, name) : undefined);
+  if (tomb("flash")) move("flash", "Ilumina a sala da tumba");
+  else if (moves.flash && isDark(map, state)) move("flash", "Ilumina a caverna escura");
   // SetUpFieldMove_Strength: a pé e com a pedra grande logo na frente
-  if (moves.strength && !hasFlag(state, "FLAG_SYS_USE_STRENGTH") && !state.surfing && objectInFront(host, "OBJ_EVENT_GFX_PUSHABLE_BOULDER")) move("strength", "Deixa empurrar as pedras grandes deste lugar");
+  if (moves.strength && !hasFlag(state, "FLAG_SYS_USE_STRENGTH") && !state.surfing && objectInFront(host, (gfx) => gfx === "OBJ_EVENT_GFX_PUSHABLE_BOULDER")) move("strength", "Deixa empurrar as pedras grandes deste lugar");
   // SetUpFieldMove_Cut: a porta do Dotted Hole ou a árvore logo na frente; SetUpFieldMove_RockSmash: a pedra rachada logo na frente
   if (moves.cut && cutsDottedHoleDoor(state)) move("cut", "Usa o Cut na porta com os pontinhos em braile");
-  else if (moves.cut && objectInFront(host, "OBJ_EVENT_GFX_CUT_TREE")) move("cut", "Corta a árvore da frente");
-  if (moves["rock-smash"] && objectInFront(host, "OBJ_EVENT_GFX_ROCK_SMASH_ROCK")) move("rock-smash", "Quebra a pedra rachada da frente");
-  if (moves.dig && escape) move("dig", "Cava um túnel até a entrada: " + mapLabel(state.escapeWarp!.map));
+  else if (moves.cut && objectInFront(host, isCutTree)) move("cut", "Corta a árvore da frente");
+  if (tomb("rock-smash")) move("rock-smash", "Quebra a parede da ruína");
+  else if (moves["rock-smash"] && objectInFront(host, isSmashRock)) move("rock-smash", "Quebra a pedra rachada da frente");
+  if (tomb("dig")) move("dig", "Cava a parede da câmara");
+  else if (moves.dig && escape) move("dig", "Cava um túnel até a entrada: " + mapLabel(state.escapeWarp!.map));
   if (moves["sweet-scent"]) move("sweet-scent", "Atrai um Pokémon selvagem na hora");
   // SetUpFieldMove_SoftBoiled: quem dá tem mais de 1/5 do HP; Task_TryUseSoftboiledOnPartyMon: quem recebe está de pé e sem o HP cheio
   if (!unionRoom) {
@@ -144,6 +162,12 @@ export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): P
   const name = key.slice(2) as FieldMove | "itemfinder" | "escape-rope" | "vs-seeker" | "safari-retire";
   const user = host.abilities?.moves[name as FieldMove];
   const used = (move: FieldMove) => state.frames.push(snapshot(host, (user ?? host.playerName) + " usou " + MOVE_NAMES[move] + "!"));
+  const tomb = state.region && user ? tombHere(state, name as FieldMove) : undefined;
+  if (tomb) {
+    used(tomb.move);
+    openTomb(host, tomb);
+    return {};
+  }
   switch (name) {
     case "safari-retire":
       await startScript(host, "SafariZone_EventScript_RetirePrompt", mapEntry);
@@ -177,11 +201,11 @@ export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): P
     }
     case "flash":
       used("flash");
-      state.flags.push("FLAG_SYS_FLASH_ACTIVE");
+      state.flags.push(flashFlag(state));
       state.frames.push(snapshot(host, "A caverna ficou iluminada!"));
       return {};
     case "cut": {
-      const tree = cutsDottedHoleDoor(state) ? undefined : objectInFront(host, "OBJ_EVENT_GFX_CUT_TREE");
+      const tree = cutsDottedHoleDoor(state) ? undefined : objectInFront(host, isCutTree);
       if (tree) {
         // FieldCallback_CutTree: gSpecialVar_LastTalked é a árvore; o EventScript_FldEffCut (lockall e o efeito) segue no EventScript_CutTreeDown
         used("cut");
@@ -198,7 +222,7 @@ export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): P
     case "rock-smash": {
       // FieldCallback_UseRockSmash: o EventScript_FldEffRockSmash (lockall e o efeito) segue no EventScript_UseRockSmash, que
       // quebra a pedra da frente e pode trazer um Pokémon
-      state.vars.VAR_LAST_TALKED = objectInFront(host, "OBJ_EVENT_GFX_ROCK_SMASH_ROCK")!.id;
+      state.vars.VAR_LAST_TALKED = objectInFront(host, isSmashRock)!.id;
       used("rock-smash");
       await startScript(host, "EventScript_UseRockSmash", mapEntry);
       return {};
@@ -223,6 +247,8 @@ export async function useFieldAction(host: ScriptHost, key: string, rng: Rng): P
       const home = world.healLocations.find((location) => location.id === state.respawn)!;
       used("teleport");
       resetStateAfterWarpOut(state);
+      // Overworld_ResetStateAfterTeleport: o Sr. Briney volta para onde o barco está
+      if (state.region) await runSilently(host, "EventScript_ResetMrBriney", mapEntry);
       await mapEntry.enterMap(host, home.map, home.x, home.y, "down");
       await settle(host);
       return {};

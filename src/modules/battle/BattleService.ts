@@ -13,7 +13,7 @@ import type { BattleRow } from "../../db/schema.js";
 import { itemKind, WildBattle, BattleError, type BattleState } from "../../domain/battle/index.js";
 import { lockedMoveOf } from "../../domain/battle/effects/multiturn-state.js";
 import { itemNeedsMove } from "../../domain/battle/items.js";
-import type { BattleEnvironment, BattleOutcome, BattlerId, BattleView, BattlerView, FieldEvent, Ghost, SafariAction, TurnResult } from "../../domain/battle/types.js";
+import type { BattleEnvironment, BattleOutcome, BattlerId, BattleView, BattlerView, FieldEvent, Ghost, Pokeblock, SafariAction, TurnResult } from "../../domain/battle/types.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import { applyLeadEncounterAbility } from "../../domain/pokemon/encounter.js";
 import { cryptoRng } from "../../domain/pokemon/rng.js";
@@ -31,7 +31,7 @@ import {
   type DoubleBattleScene,
   type SceneTextbox,
 } from "../battle-render/index.js";
-import { battleRng, dismissIntro, isNpcState, npcAction, npcMeta, npcBattleView, npcTextContext, npcTrainerEmojis, restoreNpc, whiteOutLoss, type NpcCardInfo, type NpcCommand, type NpcDoubleInfo } from "./npcBattle.js";
+import { battleRng, dismissIntro, isNpcState, npcAction, npcMeta, npcBattleView, npcTextContext, npcTrainerEmojis, restoreNpc, WHITE_OUT_TEXT, whiteOutLoss, whiteOutMoneyLine, type NpcCardInfo, type NpcCommand, type NpcDoubleInfo } from "./npcBattle.js";
 import { leveledUp, rememberLevelUps } from "../evolution/afterBattle.js";
 import { scheduleSwap } from "../ui/stillSwaps.js";
 import { gifEnding, playbackStartDelay, renderTrainerIntroAnimation, renderTurnAnimation, type TurnAnimationInput } from "./turnAnimation.js";
@@ -39,7 +39,7 @@ import { bagPicker, bagTextFallback, bagView, type Pocket } from "../trainers/pr
 import { row as pickRow, selectMenu } from "../ui/picker.js";
 import { renderPartyScreen } from "../party-render/index.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
-import { battleLines, formatBattleLog, withTrainerEmojis, type TextContext } from "./battleText.js";
+import { battleLines, formatBattleLog, pokeblockName, withTrainerEmojis, type TextContext } from "./battleText.js";
 import { monMention, withMonEmojis } from "../pokemon/monEmoji.js";
 import { helpOpenButton } from "../help/index.js";
 import { settleSightingBattle } from "../sighting/service.js";
@@ -59,7 +59,12 @@ export type BattleMenu =
   | { kind: "item-target"; item: string; cursor?: number }
   | { kind: "item-move"; item: string; partyIndex: number }
   /** Cmd_yesnoboxstoplearningmove: "Parar de aprender X?" antes de desistir do golpe novo. */
-  | { kind: "stop-learn" };
+  | { kind: "stop-learn" }
+  /** O estojo de Pokéblocks aberto na Safari Zone de Hoenn. */
+  | { kind: "pokeblock" };
+
+const FLAVOR_LABELS = { spicy: "Ardido", dry: "Seco", sweet: "Doce", bitter: "Amargo", sour: "Azedo" } as const;
+const FLAVORS = ["spicy", "dry", "sweet", "bitter", "sour"] as const;
 
 export const withBattleLock = playerQueue();
 
@@ -140,8 +145,20 @@ function menuRows(container: Container, userId: string, view: BattleView, menu: 
       return [row(back)];
     case "item-move":
       return [row(...view.player.moves.map((slot, index) => withEmoji(button(userId, `${moveName(slot.move)} ${slot.pp}/${slot.maxPp}`, ["use", menu.item, menu.partyIndex, index]), moveEmoji(slot.move)))), row(back)];
+    case "pokeblock":
+      return [...pokeblockRows(userId, view.safari?.pokeblocks ?? []), row(back)];
     case "stop-learn":
     case "main":
+      // Safari Zone do Emerald (gText_SafariZoneMenu): BALL, POKéBLOCK, GO NEAR e RUN
+      if (view.safari?.pokeblocks)
+        return [
+          row(
+            button(userId, `Safari Ball (${view.safari.balls})`, ["safari", "ball"], ButtonStyle.Primary).setEmoji("⚾"),
+            button(userId, `Pokéblock (${view.safari.pokeblocks.length})`, ["menu", "pokeblock"], ButtonStyle.Success, !view.safari.pokeblocks.length).setEmoji("🍬"),
+            button(userId, "Chegar perto", ["safari", "near"], ButtonStyle.Danger).setEmoji("👣"),
+            button(userId, "Fugir", ["run"], ButtonStyle.Secondary).setEmoji("🏃"),
+          ),
+        ];
       // Safari Zone (HandleInputChooseAction da Safari): BALL, ISCA, PEDRA e FUGIR
       if (view.safari)
         return [
@@ -164,6 +181,24 @@ function menuRows(container: Container, userId: string, view: BattleView, menu: 
         ),
       ];
   }
+}
+
+/** Os Pokéblocks do estojo (até 40, PBLOCK_MAX): a cor, o nível (o maior sabor) e os sabores. */
+function pokeblockRows(userId: string, pokeblocks: readonly Pokeblock[]): ActionRowBuilder<MessageActionRowComponentBuilder>[] {
+  const rows: ActionRowBuilder<MessageActionRowComponentBuilder>[] = [];
+  for (let start = 0; start < pokeblocks.length; start += 25) {
+    const options = pokeblocks.slice(start, start + 25).map((pokeblock, offset) => ({
+      label: pokeblockName(pokeblock.color) + " · Nv. " + Math.max(...FLAVORS.map((flavor) => pokeblock[flavor])),
+      description: FLAVORS.filter((flavor) => pokeblock[flavor] > 0).map((flavor) => `${FLAVOR_LABELS[flavor]} ${pokeblock[flavor]}`).join(" · ") || "Sem sabor",
+      value: String(start + offset),
+    }));
+    rows.push(
+      new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
+        new StringSelectMenuBuilder().setCustomId(customId("bt", userId, "pokeblock", start)).setPlaceholder("Qual Pokéblock você vai jogar?").addOptions(options),
+      ),
+    );
+  }
+  return rows;
 }
 
 function plain(line: string): string {
@@ -497,7 +532,9 @@ function roamerFoe(state: string): { foe?: { hp: number; status: PokemonInstance
   return parsed.roamer && parsed.wild ? { foe: { hp: parsed.wild.hp ?? 0, status: parsed.wild.status, sleepTurns: parsed.wild.sleepTurns ?? null } } : {};
 }
 
-async function finalize(container: Container, row: BattleRow, outcome: BattleOutcome, party: PokemonInstance[], consumed: Record<string, number>, log: string[], safari?: { balls: number }, finalState = row.state, together?: () => Promise<void>): Promise<string[]> {
+type SafariLeft = NonNullable<BattleView["safari"]>;
+
+async function finalize(container: Container, row: BattleRow, outcome: BattleOutcome, party: PokemonInstance[], consumed: Record<string, number>, log: string[], safari?: SafariLeft, finalState = row.state, together?: () => Promise<void>): Promise<string[]> {
   // a equipe, a mochila, a captura, o dinheiro, o fim da batalha e o recado para o jogo valem juntos: se o bot cai no
   // meio, a batalha continua de onde estava e nada foi gasto nem capturado duas vezes
   const extra = await atomic(container, async () => {
@@ -529,7 +566,7 @@ export function outcomeCode(outcome: BattleOutcome, state: string): number {
 }
 
 /** O que o fim da batalha selvagem grava (dentro de atomic); devolve as linhas para o jogador. */
-async function settleWild(container: Container, row: BattleRow, outcome: BattleOutcome, party: PokemonInstance[], consumed: Record<string, number>, safari: { balls: number } | undefined, finalState: string): Promise<string[]> {
+async function settleWild(container: Container, row: BattleRow, outcome: BattleOutcome, party: PokemonInstance[], consumed: Record<string, number>, safari: SafariLeft | undefined, finalState: string): Promise<string[]> {
   const extra: string[] = [];
   let caught: number | undefined;
   const levelsBefore = await Promise.all(row.partyIds.map(async (id) => (await container.pokemon.findById(id))?.data.level));
@@ -552,7 +589,10 @@ async function settleWild(container: Container, row: BattleRow, outcome: BattleO
     else extra.push(`${monMention(container, outcome.pokemon.species, name)} foi transferido para o PC de alguém.`, `-# 📥 #${owned.index} no PC.`);
   }
   if (outcome.type === "foe-fainted" && outcome.money) await container.trainers.earn(row.userId, outcome.money);
-  if (outcome.type === "blackout") {
+  // CB2_EndFirstBattle (pokeemerald battle_setup.c:950): perder a batalha do Prof. Birch não tira dinheiro nem leva ao Centro Pokémon; o script segue
+  const firstBattle = (JSON.parse(row.state) as Pick<BattleState, "firstBattle">).firstBattle === true;
+  if (outcome.type === "blackout" && firstBattle) extra.push(WHITE_OUT_TEXT);
+  else if (outcome.type === "blackout") {
     const trainer = await container.trainers.find(row.userId);
     const money = trainer?.money ?? 0;
     const badges = ((await container.campaigns?.badges(row.userId)) ?? []).filter(Boolean).length;
@@ -560,15 +600,16 @@ async function settleWild(container: Container, row: BattleRow, outcome: BattleO
     const loss = raidOfState(row.state) ? 0 : whiteOutLoss(versionGroupOf(row.state), money, party, badges);
     if (loss > 0) await container.trainers.spend(row.userId, loss);
     await container.game.healParty(row.userId);
-    // FRLG (sText_PlayerPanicked): entrou em pânico, perdeu o dinheiro e apagou; o Emerald corre para o Centro Pokémon
+    // FRLG (sText_PlayerPanicked): entrou em pânico, perdeu o dinheiro e apagou. O Emerald só diz que apagou (BattleScript_LocalBattleLostPrintWhiteOut) e tira o dinheiro calado
     extra.push(
       versionGroupOf(row.state) === "firered-leafgreen"
         ? "Você não tem mais Pokémon em condição de lutar! " + (loss > 0 ? `Você entrou em pânico e perdeu ₽${loss.toLocaleString("pt-BR")}… … … … ` : "") + "Você apagou!"
-        : `Você não tem mais Pokémon em condição de lutar! Você perdeu ₽${loss.toLocaleString("pt-BR")} e correu para o Centro Pokémon.`,
+        : WHITE_OUT_TEXT,
+      ...(versionGroupOf(row.state) !== "firered-leafgreen" && loss > 0 ? [whiteOutMoneyLine(loss)] : []),
     );
   }
   await container.battles.delete(row.userId);
-  await container.campaigns?.noteBattle(row.userId, { victory: outcome.type !== "blackout", blackout: outcome.type === "blackout", outcome: outcomeCode(outcome, finalState), ...(caught !== undefined ? { caught } : {}), ...(safari ? { safariBalls: safari.balls } : {}), ...battleRng(finalState), ...roamerFoe(finalState) });
+  await container.campaigns?.noteBattle(row.userId, { victory: outcome.type !== "blackout", blackout: outcome.type === "blackout" && !firstBattle, outcome: outcomeCode(outcome, finalState), ...(caught !== undefined ? { caught } : {}), ...(safari ? { safariBalls: safari.balls } : {}), ...(safari?.pokeblocks ? { pokeblocks: safari.pokeblocks } : {}), ...battleRng(finalState), ...roamerFoe(finalState) });
   return extra;
 }
 
@@ -675,7 +716,7 @@ export async function expireIfIdle(container: Container, userId: string, now = D
     await npcAction(container, row, { kind: "forfeit" });
     return true;
   }
-  const state = JSON.parse(row.state) as { party: PokemonInstance[]; consumed: Record<string, number>; safari?: { balls: number } };
+  const state = JSON.parse(row.state) as { party: PokemonInstance[]; consumed: Record<string, number>; safari?: SafariLeft };
   const raidId = raidUnderway(row);
   const raid = raidId ? liveRaid(raidId) : undefined;
   if (raid) leaveRaid(raid, userId, foughtIds(row, WildBattle.restore(container.gameData, row.state)));
@@ -691,7 +732,7 @@ export async function inBattle(container: Container, userId: string): Promise<bo
 
 export const IN_BATTLE_MESSAGE = "Você está numa batalha agora. Termine ela primeiro (`batalha` mostra de novo).";
 
-export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string, options: { ghost?: Ghost; safari?: { balls: number }; seed?: number; roamer?: boolean; /** BATTLE_TYPE_LEGENDARY (StartLegendaryBattle) */ legendary?: boolean; sighting?: string; /** a raid do servidor, com as barras de agora e o HP que ele já tirou */ raid?: { id: string; bars: number; dealt: number }; /** o terreno (efeitos) e o fundo da cena de onde a batalha começou; sem ele, mato */ field?: { environment: BattleEnvironment; background: string }; /** GetCurrentRegionMapSectionId: o lugar da batalha (amizade) */ location?: string } = {}): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
+export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string, options: { ghost?: Ghost; safari?: { balls: number; pokeblocks?: Pokeblock[] }; /** BATTLE_TYPE_FIRST_BATTLE: o Zigzagoon atrás do Prof. Birch */ firstBattle?: boolean; seed?: number; roamer?: boolean; /** BATTLE_TYPE_LEGENDARY (StartLegendaryBattle) */ legendary?: boolean; sighting?: string; /** a raid do servidor, com as barras de agora e o HP que ele já tirou */ raid?: { id: string; bars: number; dealt: number }; /** o terreno (efeitos) e o fundo da cena de onde a batalha começou; sem ele, mato */ field?: { environment: BattleEnvironment; background: string }; /** GetCurrentRegionMapSectionId: o lugar da batalha (amizade) */ location?: string } = {}): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
   // ovos não entram na batalha
   const party = (await container.game.party(userId)).filter((member) => !member.data.isEgg);
   if (!party.length) return { error: "Você não tem Pokémon na equipe." };
@@ -713,6 +754,7 @@ export async function startBattle(container: Container, userId: string, spawn: A
     ...((await container.game.partyAndStorageFull(userId)) ? { boxFull: true } : {}),
     ...(options.seed !== undefined ? { seed: options.seed } : {}),
     ...(options.roamer ? { roamer: true } : {}),
+    ...(options.firstBattle ? { firstBattle: true } : {}),
     ...(options.sighting ? { sighting: options.sighting } : {}),
     ...(options.raid ? { raid: options.raid } : {}),
     ...(options.location ? { location: options.location } : {}),
@@ -745,6 +787,7 @@ export type BattleCommand =
   | { kind: "item"; item: string; partyIndex?: number; moveIndex?: number }
   | { kind: "run" }
   | { kind: "safari"; action: SafariAction }
+  | { kind: "pokeblock"; index: number }
   | { kind: "learn"; slot: number | null }
   | { kind: "noshift" }
   | { kind: "target"; index: number; target: BattlerId }
@@ -789,7 +832,7 @@ export async function continueIntro(container: Container, userId: string): Promi
 
 async function npcBattleAction(container: Container, row: BattleRow, command: BattleCommand): Promise<V2Payload | undefined> {
   const userId = row.userId;
-  if (command.kind === "safari") return undefined;
+  if (command.kind === "safari" || command.kind === "pokeblock") return undefined;
   if (command.kind === "move") {
     // Dupla: golpe de alvo único com mais de um alvo possível pergunta em quem usar (HandleInputChooseTarget).
     const { view, npc } = currentBattleView(container, row);
@@ -967,6 +1010,9 @@ export async function battleAction(container: Container, userId: string, command
         break;
       case "safari":
         result = battle.submit({ type: "safari", action: command.action });
+        break;
+      case "pokeblock":
+        result = battle.submit({ type: "safari", action: "pokeblock", index: command.index });
         break;
       case "learn":
         result = battle.resolveMoveLearn(command.slot);

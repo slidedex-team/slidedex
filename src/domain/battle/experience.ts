@@ -7,17 +7,24 @@ import type { BattleCore } from "./core.js";
 import { holdEffectOf } from "./data.js";
 import { adjustFriendship } from "./friendship.js";
 import { raidExpMultiplier } from "./raid.js";
-import type { PendingMoveLearn } from "./state.js";
+import { MULTI_PARTY_SIZE, type PendingMoveLearn } from "./state.js";
 import type { SpeciesData } from "../gamedata.js";
 import type { BattlerId } from "./types.js";
 
 /** Quem recebe EXP: a equipe do jogador, a fila de golpes a aprender e o OT dele. */
 export interface ExpRecipient {
   party: PokemonInstance[];
+  /** BATTLE_TYPE_INGAME_PARTNER: a metade de trás de gPlayerParty (índices a partir de MULTI_PARTY_SIZE), que também ganha EXP. */
+  partner?: PokemonInstance[];
   pendingMoves: PendingMoveLearn[];
   playerOtId: number | null;
   /** EXP em Dobro (evento do SlideDex): toda EXP da batalha vale isto vezes (ausente = 1). */
   expBonus?: number;
+}
+
+/** Membro de gPlayerParty pelo índice (partySlot). */
+export function expMember(recipient: Pick<ExpRecipient, "party" | "partner">, index: number): PokemonInstance {
+  return recipient.partner && index >= MULTI_PARTY_SIZE ? recipient.partner[index - MULTI_PARTY_SIZE]! : recipient.party[index]!;
 }
 
 export const MAX_TOTAL_EVS = 510;
@@ -111,16 +118,18 @@ export function distributeExperience(
   const alive = (instance: PokemonInstance) => currentHp(core.data, instance) > 0;
   const holdsExpShare = (instance: PokemonInstance) => holdEffectOf(core.data, instance.heldItem).effect === "EXP_SHARE";
 
+  const members = [...recipient.party.map((instance, index) => ({ instance, index })), ...(recipient.partner ?? []).map((instance, index) => ({ instance, index: index + MULTI_PARTY_SIZE }))];
+
   let viaSentIn = 0;
   let viaExpShare = 0;
-  recipient.party.forEach((instance, index) => {
+  members.forEach(({ instance, index }) => {
     if (!alive(instance)) return;
     if (participants.includes(index)) viaSentIn++;
     if (holdsExpShare(instance)) viaExpShare++;
   });
   const share = splitExperience(baseExperience(foeSpecies.expYield, foeLevel), viaSentIn, viaExpShare);
 
-  recipient.party.forEach((instance, index) => {
+  members.forEach(({ instance, index }) => {
     const participant = participants.includes(index);
     const expShare = holdsExpShare(instance);
     if (!participant && !expShare) return;
@@ -129,7 +138,7 @@ export function distributeExperience(
     if (expShare) amount += share.expShare;
     if (holdEffectOf(core.data, instance.heldItem).effect === "LUCKY_EGG") amount = Math.trunc((amount * 150) / 100);
     if (trainer) amount = Math.trunc((amount * 150) / 100);
-    const boosted = isTraded(instance, recipient.playerOtId);
+    const boosted = !recipient.partner?.includes(instance) && isTraded(instance, recipient.playerOtId);
     if (boosted) amount = Math.trunc((amount * 150) / 100);
     if (recipient.expBonus && recipient.expBonus > 1) amount = Math.trunc(amount * recipient.expBonus);
     core.emit({ type: "exp-gained", partyIndex: index, amount });
@@ -141,9 +150,9 @@ export function distributeExperience(
 }
 
 export function grantExperience(core: BattleCore, partyIndex: number, amount: number, recipient: ExpRecipient = core.wildState): void {
-  const instance = recipient.party[partyIndex]!;
+  const instance = expMember(recipient, partyIndex);
   const species = speciesOf(core.data, instance);
-  const side = core.battlerHolding("player", partyIndex);
+  const side = recipient.partner && partyIndex >= MULTI_PARTY_SIZE ? core.battlerHolding("player2", partyIndex - MULTI_PARTY_SIZE) : core.battlerHolding("player", partyIndex);
   const gain = gainExperience(core.data, instance, amount);
   const fromLevel = instance.level;
   instance.experience = gain.pokemon.experience;
@@ -165,7 +174,7 @@ export function grantExperience(core: BattleCore, partyIndex: number, amount: nu
 }
 
 export function tryLearnMove(core: BattleCore, partyIndex: number, move: string, recipient: ExpRecipient = core.wildState): void {
-  const instance = recipient.party[partyIndex]!;
+  const instance = expMember(recipient, partyIndex);
   if (instance.moves.some((slot) => slot.move === move)) return;
   if (recipient.pendingMoves.some((pending) => pending.partyIndex === partyIndex && pending.move === move)) return;
   const data = core.data.move(move);

@@ -357,12 +357,10 @@ const mirrorMove: EffectHandler = (ctx) => {
 
 const assist: EffectHandler = (ctx) => {
   const state = ctx.core.state;
-  const party = ctx.core.party(ctx.attacker);
-  const own = battlerPartyIndex(state, ctx.attacker);
   const valid: string[] = [];
-  party.forEach((member, index) => {
-    if (index === own) return;
-    for (const slot of member.moves) {
+  ctx.core.sideParty(ctx.attacker).forEach(({ instance, battler }) => {
+    if (battler === ctx.attacker) return;
+    for (const slot of instance.moves) {
       if (!slot.move || SLEEP_TALK_ASSIST_INVALID.has(slot.move) || METRONOME_FORBIDDEN.has(slot.move)) continue;
       valid.push(slot.move);
     }
@@ -724,13 +722,10 @@ const batonPass: EffectHandler = (ctx) => {
 const beatUp: EffectHandler = (ctx) => {
   if (!ctx.accuracyCheck()) return ctx.reportMiss();
   const core = ctx.core;
-  const state = core.state;
-  const party = core.party(ctx.attacker);
   let hits = 0;
-  for (let index = 0; index < party.length; index++) {
+  for (const { instance: member, battler } of core.sideParty(ctx.attacker)) {
     if (ctx.foe.hp === 0) break;
-    const member = party[index]!;
-    const hp = index === battlerPartyIndex(state, ctx.attacker) ? core.hp(ctx.attacker) : (member.hp ?? 1);
+    const hp = battler === ctx.attacker ? core.hp(ctx.attacker) : (member.hp ?? 1);
     if (hp === 0 || member.status) continue;
     ctx.flags = { ...ctx.flags, missed: false, doesntAffect: false, failed: false, superEffective: false, notVeryEffective: false, endured: false, hungOn: false };
     ctx.critical = false;

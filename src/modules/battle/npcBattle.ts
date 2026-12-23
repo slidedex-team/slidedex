@@ -95,6 +95,13 @@ export function whiteOutLoss(versionGroup: SpriteVersionGroup, money: number, pa
   return versionGroup === "firered-leafgreen" ? Math.min(money, topLevel * 4 * WHITE_OUT_MULTIPLIERS[Math.min(badges, 8)]!) : Math.floor(money / 2);
 }
 
+/** STRINGID_PLAYERWHITEOUT e STRINGID_PLAYERWHITEOUT2 (Emerald): os mesmos contra selvagem e contra treinador. */
+export const WHITE_OUT_TEXT = "Você não tem mais Pokémon em condição de lutar! Você apagou!";
+
+export function whiteOutMoneyLine(loss: number): string {
+  return "-# 💰 Você perdeu ₽" + loss.toLocaleString("pt-BR") + ".";
+}
+
 /** Fundo da cena conforme a classe e o lugar do treinador. */
 export function backgroundFor(versionGroup: TrainerVersionGroup, trainer: TrainerData): string {
   const cls = trainer.trainerClass;
@@ -611,7 +618,8 @@ async function settleNpc(container: Container, row: BattleRow, battle: NpcBattle
       // BattleScript_LocalBattleLostEnd: perdeu para o treinador, pagou o prêmio (sem dinheiro, só o "apagou!")
       meta.versionGroup === "firered-leafgreen"
         ? "Você perdeu para " + meta.name + "! " + (loss > 0 ? "Você pagou ₽" + loss.toLocaleString("pt-BR") + " ao vencedor… … … … " : "") + "Você apagou!"
-        : "Você perdeu ₽" + loss.toLocaleString("pt-BR") + " e correu para o Centro Pokémon.",
+        : "Você apagou!",
+      ...(meta.versionGroup !== "firered-leafgreen" && loss > 0 ? [whiteOutMoneyLine(loss)] : []),
     );
   }
   await container.battles.delete(row.userId);

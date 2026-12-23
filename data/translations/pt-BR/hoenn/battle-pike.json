@@ -1,0 +1,390 @@
+{
+  "BattleFrontier_BattlePikeCorridor_Text_YourChallengeHasBegun": {
+    "en": "Your Battle Choice challenge\\nhas now begun…",
+    "pt": "O seu desafio no Battle Choice acaba\\nde começar…"
+  },
+  "BattleFrontier_BattlePikeLobby_Text_WelcomeToBattlePike": {
+    "en": "Where the luck of TRAINERS\\nis put to the test…\\pWelcome to the BATTLE PIKE…\\pI am your guide to the BATTLE PIKE…",
+    "pt": "Onde a sorte dos Treinadores é posta\\nà prova…\\pBoas-vindas à Battle Pike…\\pEu sou a sua guia na Battle Pike…"
+  },
+  "BattleFrontier_BattlePikeLobby_Text_TakeChallenge": {
+    "en": "Would you like to take the Battle\\nChoice challenge?",
+    "pt": "Quer encarar o desafio do Battle\\nChoice?"
+  },
+  "BattleFrontier_BattlePikeLobby_Text_ExplainBattlePike": {
+    "en": "Here we conduct an event we call\\nthe Battle Choice.\\pThe Battle Choice rules are very\\nsimple…\\pChoose one of three paths and make\\nyour way to the goal room at the end\\lof the BATTLE PIKE. It's that simple.\\pHowever, what happens on the chosen\\npath depends entirely on the luck\\lof the challenger…\\pIf you reach the goal, you will be\\nrewarded with Battle Points.\\pIf you want to interrupt your\\nchallenge, please have a word with\\lour staff in the big rooms on the way.\\pIf you don't save before interrupting,\\nyou will be disqualified.",
+    "pt": "Aqui realizamos um evento que\\nchamamos de Battle Choice.\\pAs regras do Battle Choice são muito\\nsimples…\\pEscolha um de três caminhos e siga\\naté a sala de chegada, no fim da\\lBattle Pike. É simples assim.\\pPorém, o que acontece no caminho\\nescolhido depende inteiramente da\\lsorte de quem desafia…\\pSe chegar ao fim, você ganha Battle\\nPoints como recompensa.\\pSe quiser interromper o seu desafio,\\nfale com o nosso pessoal nas salas\\lgrandes do caminho, por favor.\\pSe não salvar antes de interromper,\\nhaverá desclassificação."
+  },
+  "BattleFrontier_BattlePikeLobby_Text_LookForwardToSeeingYou": {
+    "en": "We look forward to seeing you\\non another occasion…",
+    "pt": "Esperamos ver você em outra ocasião…"
+  },
+  "BattleFrontier_BattlePikeLobby_Text_WhichChallengeMode": {
+    "en": "You have the choice of two courses,\\nLevel 50 and Open Level.\\lWhich will you challenge?",
+    "pt": "Você pode escolher entre dois\\npercursos: Nível 50 e Nível Livre.\\lQual você vai desafiar?"
+  },
+  "BattleFrontier_BattlePikeLobby_Text_NotEnoughValidMonsLv50": {
+    "en": "I beg your pardon, but…\\pYou do not have three eligible\\nPOKéMON for the Battle Choice event.\\pYou must have three different POKéMON\\nof Level 50 or less to enter.\\pThey also must be holding different\\nkinds of items.\\pEGGS{STR_VAR_1} ineligible.\\pPlease come see me when\\nyou are ready…",
+    "pt": "Peço desculpas, mas…\\pVocê não tem três Pokémon que possam\\nparticipar do Battle Choice.\\pPara participar, você precisa ter\\ntrês Pokémon diferentes, do Nível 50\\lou abaixo.\\pEles também devem segurar itens\\ndiferentes.\\pOvos{STR_VAR_1} não podem participar.\\pFale comigo quando tudo estiver\\npronto, por favor…"
+  },
+  "BattleFrontier_BattlePikeLobby_Text_NotEnoughValidMonsLvOpen": {
+    "en": "I beg your pardon, but…\\pYou do not have three eligible\\nPOKéMON for the Battle Choice event.\\pYou must have three different\\nPOKéMON to enter.\\pThey also must be holding different\\nkinds of items.\\pEGGS{STR_VAR_1} ineligible.\\pPlease come see me when\\nyou are ready…",
+    "pt": "Peço desculpas, mas…\\pVocê não tem três Pokémon que possam\\nparticipar do Battle Choice.\\pPara participar, você precisa ter\\ntrês Pokémon diferentes.\\pEles também devem segurar itens\\ndiferentes.\\pOvos{STR_VAR_1} não podem participar.\\pFale comigo quando tudo estiver\\npronto, por favor…"
+  },
+  "BattleFrontier_BattlePikeLobby_Text_PleaseChooseThreeMons": {
+    "en": "Please choose the three POKéMON\\nyou wish to enter in the challenge…",
+    "pt": "Escolha os três Pokémon que deseja\\ninscrever no desafio, por favor…"
+  },
+  "BattleFrontier_BattlePikeLobby_Text_SaveBeforeChallenge": {
+    "en": "Before starting your Battle Choice\\nchallenge, I must save the game.\\lIs that acceptable?",
+    "pt": "Antes de começar o seu desafio no\\nBattle Choice, preciso salvar o\\ljogo.\\lTudo bem?"
+  },
+  "BattleFrontier_BattlePikeLobby_Text_StepThisWay": {
+    "en": "Please step this way…",
+    "pt": "Por aqui, por favor…"
+  },
+  "BattleFrontier_BattlePikeLobby_Text_ChallengeEndedRecordResults": {
+    "en": "Your challenge has ended…\\pI shall record your results.\\nPlease wait…",
+    "pt": "O seu desafio terminou…\\pVou registrar os seus resultados.\\nAguarde, por favor…"
+  },
+  "BattleFrontier_BattlePikeLobby_Text_PossessLuckInAbundance": {
+    "en": "You have completed the challenge…\\pI must say… You seem to possess luck\\nin abundance…",
+    "pt": "Você completou o desafio…\\pDevo dizer… Parece que sorte não lhe\\nfalta…"
+  },
+  "BattleFrontier_BattlePikeLobby_Text_ShallRecordResults": {
+    "en": "I shall record your results.\\nPlease wait…",
+    "pt": "Vou registrar os seus resultados.\\nAguarde, por favor…"
+  },
+  "BattleFrontier_BattlePikeLobby_Text_AwardYouTheseBattlePoints2": {
+    "en": "To commemorate your completion of\\nthe Battle Choice challenge, we award\\lyou these Battle Point(s)…",
+    "pt": "Em comemoração à conclusão do seu\\ndesafio no Battle Choice, você\\lrecebe estes Battle Point(s)…"
+  },
+  "BattleFrontier_BattlePikeLobby_Text_ReachedBattlePointLimit": {
+    "en": "You appear to have reached the limit\\nfor Battle Points…\\pPlease exchange some Battle Points\\nfor prizes, then return…",
+    "pt": "Parece que você chegou ao limite de\\nBattle Points…\\pTroque alguns Battle Points por\\nprêmios e depois volte, por favor…"
+  },
+  "BattleFrontier_BattlePikeLobby_Text_FailedToSaveBeforeQuitting": {
+    "en": "I beg your pardon, but…\\pYou failed to save before you quit\\nyour challenge the last time.\\pBecause of that, your challenge so far\\nhas been disqualified. I am sorry…",
+    "pt": "Peço desculpas, mas…\\pVocê não salvou antes de parar o seu\\ndesafio da última vez.\\pPor isso, o desafio que você tinha\\nem andamento foi desclassificado.\\lSinto muito…"
+  },
+  "BattleFrontier_BattlePikeLobby_Text_SnatchedVictoryFromQueen": {
+    "en": "Congratulations…\\pYou have snatched victory from the\\nPIKE QUEEN and cleared the event…",
+    "pt": "Parabéns…\\pVocê arrancou a vitória da Rainha do\\nPike e concluiu o evento…"
+  },
+  "BattleFrontier_BattlePikeLobby_Text_AwardYouTheseBattlePoints": {
+    "en": "In recognition of your amazing luck,\\nwe award you these Battle Point(s)…",
+    "pt": "Em reconhecimento à sua sorte\\nincrível, você recebe estes Battle\\lPoint(s)…"
+  },
+  "BattleFrontier_BattlePikeLobby_Text_OneRoomAwayFromGoal": {
+    "en": "Arrgh! I blew my chance!\\nI was one room away from the goal!\\pIn this place, you'd better watch out\\nfor poison, freezing, and so on.",
+    "pt": "Arrgh! Perdi a minha chance!\\nFaltava só uma sala para a chegada!\\pNeste lugar, é melhor tomar cuidado\\ncom veneno, congelamento e coisas\\lassim."
+  },
+  "BattleFrontier_BattlePikeLobby_Text_NeverHadToBattleTrainer": {
+    "en": "I've completed the challenge 10 times\\nnow, but I've never had to battle\\la TRAINER once.",
+    "pt": "Eu já completei o desafio 10 vezes,\\nmas nunca precisei batalhar com um\\lTreinador."
+  },
+  "BattleFrontier_BattlePikeLobby_Text_ThinkAbilitiesUsefulHere": {
+    "en": "Listen! Listen!\\pDon't you think that the special\\nabilities of POKéMON will be useful\\lhere?",
+    "pt": "Escuta! Escuta!\\pVocê não acha que as habilidades\\nespeciais dos Pokémon são úteis\\laqui?"
+  },
+  "BattleFrontier_BattlePikeLobby_Text_TrainersWhicheverPathIChoose": {
+    "en": "What is this weird place?\\nI can't figure it out at all!\\pI've taken the challenge a bunch\\nof times, but all I ever do is run into\\lTRAINERS whichever path I choose.",
+    "pt": "Que lugar esquisito é este?\\nNão entendo nada!\\pJá encarei o desafio um montão de\\nvezes, mas só dou de cara com\\lTreinadores, não importa o caminho\\lque eu escolha."
+  },
+  "BattleFrontier_BattlePikeLobby_Text_RulesAreListed": {
+    "en": "The Battle Choice's rules are listed.",
+    "pt": "Aqui estão as regras do Battle\\nChoice."
+  },
+  "BattleFrontier_BattlePikeLobby_Text_ReadWhichHeading": {
+    "en": "Which heading do you want to read?",
+    "pt": "Qual tópico você quer ler?"
+  },
+  "BattleFrontier_BattlePikeLobby_Text_ExplainPokenavBagRules": {
+    "en": "The BAG and POKéNAV may not be used\\nduring a Battle Choice challenge.",
+    "pt": "Não é permitido usar a Mochila nem o\\nPokéNav durante um desafio no Battle\\lChoice."
+  },
+  "BattleFrontier_BattlePikeLobby_Text_ExplainHeldItemRules": {
+    "en": "During a Battle Choice challenge,\\nany BERRY or HERB held by POKéMON\\lwill be effective only once.",
+    "pt": "Durante um desafio no Battle Choice,\\nqualquer Berry ou erva que um\\lPokémon segure só faz efeito uma\\lvez."
+  },
+  "BattleFrontier_BattlePikeLobby_Text_ExplainMonOrderRules": {
+    "en": "During a Battle Choice challenge,\\nthe sequence of POKéMON cannot be\\lchanged.\\pThe sequence must be set before\\nstarting your challenge.",
+    "pt": "Durante um desafio no Battle Choice,\\na ordem dos Pokémon não pode ser\\lmudada.\\pA ordem deve ser definida antes de\\ncomeçar o desafio."
+  },
+  "BattleFrontier_BattlePikeRoomFinal_Text_CongratsThisWayPlease": {
+    "en": "Congratulations…\\nNow, this way, please…",
+    "pt": "Parabéns…\\nAgora, por aqui, por favor…"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_WillRestoreToFullHealth": {
+    "en": "Welcome…\\nYou must be commended for your luck…\\pYour POKéMON shall be restored\\nto full health…",
+    "pt": "Boas-vindas…\\nA sua sorte merece elogios…\\pOs PS dos seus Pokémon serão\\ntotalmente restaurados…"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_EnjoyRestOfChallenge": {
+    "en": "I urge you to enjoy the rest of your\\nBattle Choice challenge…",
+    "pt": "Espero que aproveite o resto do seu\\ndesafio no Battle Choice…"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_WillRestoreOneMon": {
+    "en": "Ah, you're a lucky one.\\nI'm in somewhat-good spirits now.\\pI will restore one of your POKéMON\\nto full health.",
+    "pt": "Ah, você está com sorte.\\nHoje estou de relativo bom humor.\\pVou restaurar totalmente os PS de um\\ndos seus Pokémon."
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_BestOfLuckFarewell": {
+    "en": "The best of luck to you.\\nFarewell.",
+    "pt": "Muito boa sorte para você.\\nAdeus."
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_CareForBattleWillRestoreMons": {
+    "en": "Excuse me…\\pWould you care for a battle?\\nI'll restore your POKéMON if you win.",
+    "pt": "Com licença…\\pAceita uma batalha?\\nSe ganhar, eu restauro os seus\\lPokémon."
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_NowShallWe": {
+    "en": "Very well…\\nNow, shall we?",
+    "pt": "Muito bem…\\nAgora, vamos lá?"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_HowUnsportingOfYou": {
+    "en": "I see…\\nHow unsporting of you…",
+    "pt": "Entendo…\\nQue falta de espírito esportivo…"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_WillRestoreMonsAsPromised": {
+    "en": "Magnificent…\\pAs promised, I shall restore your\\nPOKéMON to full health.",
+    "pt": "Magnífico…\\pComo prometido, vou restaurar\\ntotalmente os PS dos seus Pokémon."
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_BestOfLuckFarewell2": {
+    "en": "The best of luck to you.\\nFarewell.",
+    "pt": "Muito boa sorte para você.\\nAdeus."
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_WatchOut": {
+    "en": "Oh, my!\\pWatch out!",
+    "pt": "Oh, puxa!\\pCuidado!"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_KirliaStop": {
+    "en": "Now, now!\\nKIRLIA, stop that!",
+    "pt": "Ei, ei!\\nKirlia, pare com isso!"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_DusclopsStop": {
+    "en": "Now, now!\\nDUSCLOPS, stop that!",
+    "pt": "Ei, ei!\\nDusclops, pare com isso!"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_KirliaUsedToxic": {
+    "en": "KIRLIA used TOXIC!",
+    "pt": "Kirlia usou Toxic!"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_KirliaUsedHypnosis": {
+    "en": "KIRLIA used HYPNOSIS!",
+    "pt": "Kirlia usou Hypnosis!"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_KirliaUsedThunderWave": {
+    "en": "KIRLIA used THUNDER WAVE!",
+    "pt": "Kirlia usou Thunder Wave!"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_KirliaUsedWillOWisp": {
+    "en": "KIRLIA used WILL-O-WISP!",
+    "pt": "Kirlia usou Will-O-Wisp!"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_DusclopsUsedWillOWisp": {
+    "en": "DUSCLOPS used WILL-O-WISP!",
+    "pt": "Dusclops usou Will-O-Wisp!"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_DusclopsUsedIceBeam": {
+    "en": "DUSCLOPS used ICE BEAM!",
+    "pt": "Dusclops usou Ice Beam!"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_ThatsEnough": {
+    "en": "Look here!\\nThat's quite enough!",
+    "pt": "Olhe aqui!\\nJá chega!"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_ApologizeForKirlia": {
+    "en": "I must apologize to you…\\pMy KIRLIA has a TIMID nature…",
+    "pt": "Devo lhe pedir desculpas…\\pO meu Kirlia tem natureza Timid…"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_ApologizeForDusclops": {
+    "en": "I must apologize to you…\\pMy DUSCLOPS has a TIMID nature…",
+    "pt": "Devo lhe pedir desculpas…\\pO meu Dusclops tem natureza Timid…"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_AttacksWhenStartled": {
+    "en": "It attacks without warning if it is\\nstartled by another person…\\pAre you and your POKéMON all right?",
+    "pt": "Ele ataca sem aviso quando leva um\\nsusto de outra pessoa…\\pEstá tudo bem com você e com os seus\\nPokémon?"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_ApologizeHopeMonsAreFine": {
+    "en": "I do apologize for what happened…\\nI do hope your POKéMON are fine.",
+    "pt": "Peço mesmo desculpas pelo que\\naconteceu…\\lEspero que os seus Pokémon estejam\\lbem."
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_Silence": {
+    "en": "… … … … … …\\n… … … … … …",
+    "pt": "… … … … … …\\n… … … … … …"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_BattleSomewhatToughTrainer": {
+    "en": "Welcome…\\pHere, we will have you battle\\na somewhat-tough TRAINER…",
+    "pt": "Boas-vindas…\\pAqui, você vai batalhar com um\\nTreinador relativamente forte…"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_RestoreToFullHealth": {
+    "en": "How wonderful…\\pTo honor your victory, your POKéMON\\nshall be restored to full health…",
+    "pt": "Que maravilha…\\pEm honra à sua vitória, os PS dos\\nseus Pokémon serão totalmente\\lrestaurados…"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_EnjoyRestOfChallenge2": {
+    "en": "I urge you to enjoy the rest of your\\nBattle Choice challenge…",
+    "pt": "Espero que aproveite o resto do seu\\ndesafio no Battle Choice…"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_ImThePikeQueen": {
+    "en": "I am LUCY…\\nI am the law here…\\lFor I am the PIKE QUEEN…\\pYou already know it, but to advance,\\nyou must defeat me…\\p…I'm not one for idle chatter.\\nHurry. Come on…",
+    "pt": "Eu sou a Lucy…\\nAqui, a lei sou eu…\\lPois eu sou a Rainha do Pike…\\pVocê já sabe, mas, para avançar, tem\\nque me derrotar…\\p…Não sou de conversa fiada.\\nDepressa. Venha…"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_HopeYouDidntUseUpLuck": {
+    "en": "Your luck…\\nI hope you didn't use it all up here…",
+    "pt": "A sua sorte…\\nEspero que não tenha gastado toda\\lela aqui…"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_LucyShowMeFrontierPass": {
+    "en": "LUCY: … … … … … …\\nShow me your FRONTIER PASS…",
+    "pt": "Lucy: … … … … … …\\nMostre o seu Frontier Pass…"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_ReceivedLuckSymbol": {
+    "en": "The Luck Symbol was embossed on\\nthe FRONTIER PASS!",
+    "pt": "O Símbolo Luck foi gravado em relevo\\nno Frontier Pass!"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_AllThereIsDisappear": {
+    "en": "…That's all there is…\\nDisappear already…",
+    "pt": "…É só isso…\\nSuma daqui logo…"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_LucyYouAgain": {
+    "en": "LUCY: …You again…\\p… … … … … …\\p…I've trampled flowers and braved\\nstorms to get to where I am…\\pI don't feel any compulsion to keep\\nlosing to the same opponent…\\p… … … … … …\\nFine… I'll do it…",
+    "pt": "Lucy: …Você de novo…\\p… … … … … …\\p…Eu pisei em flores e enfrentei\\ntempestades para chegar aonde estou…\\pNão sinto a menor vontade de\\ncontinuar perdendo para a mesma\\lpessoa…\\p… … … … … …\\nTudo bem… Eu vou lutar…"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_NowComeOn": {
+    "en": "Now!\\nCome on!",
+    "pt": "Agora!\\nVenha!"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_LucyFrontierPass": {
+    "en": "LUCY: … … … … … …\\p…FRONTIER PASS…",
+    "pt": "Lucy: … … … … … …\\p…Frontier Pass…"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_LuckSymbolTookGoldenShine": {
+    "en": "The Luck Symbol took on\\na golden shine!",
+    "pt": "O Símbolo Luck ganhou um brilho\\ndourado!"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_IWontForget": {
+    "en": "…You, I won't forget…\\n…Ever…",
+    "pt": "…De você, eu não vou me esquecer…\\n…Nunca…"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_ChoseRoomNoHeal": {
+    "en": "I welcome you…\\pGiggle…\\nYou seem to be bereft of luck…\\pIf only you hadn't chosen this room,\\nyour POKéMON could have been healed…",
+    "pt": "Boas-vindas…\\pHihihi…\\nParece que a sorte abandonou você…\\pSe ao menos não tivesse escolhido\\nesta sala, os seus Pokémon poderiam\\lter sido curados…"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_ChoseRoomHealOne": {
+    "en": "I welcome you…\\pSince you have chosen this room, I will\\nrestore one POKéMON to full health…",
+    "pt": "Boas-vindas…\\pJá que você escolheu esta sala, vou\\nrestaurar totalmente os PS de um\\lPokémon…"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_ChoseRoomHealTwo": {
+    "en": "I welcome you…\\pSince you have chosen this room, I will\\nrestore two POKéMON to full health…",
+    "pt": "Boas-vindas…\\pJá que você escolheu esta sala, vou\\nrestaurar totalmente os PS de dois\\lPokémon…"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_WillRestoreAllMons": {
+    "en": "I welcome you…\\pGiggle…\\nYou should thank your lucky stars…\\pSince you have chosen this room,\\nall your POKéMON will be restored…",
+    "pt": "Boas-vindas…\\pHihihi…\\nAgradeça à sua boa estrela…\\pJá que você escolheu esta sala,\\ntodos os seus Pokémon serão\\lrestaurados…"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_ShallFetchOurMaster": {
+    "en": "I shall go fetch our master…",
+    "pt": "Vou buscar a nossa mestra…"
+  },
+  "BattleFrontier_BattlePikeRoomNormal_Text_WillRestoreTwoMons": {
+    "en": "Ah, you're a lucky one!\\nI'm in good spirits now.\\pI will restore two of your POKéMON\\nto full health!",
+    "pt": "Ah, você está com sorte!\\nHoje estou de bom humor.\\pVou restaurar totalmente os PS de\\ndois dos seus Pokémon!"
+  },
+  "BattleFrontier_BattlePikeThreePathRoom_Text_CurrentlyInRoom1": {
+    "en": "You are currently in\\nthe 1st room…",
+    "pt": "Você está agora na 1ª sala…"
+  },
+  "BattleFrontier_BattlePikeThreePathRoom_Text_CurrentlyInRoom3": {
+    "en": "You are currently in\\nthe 3rd room…",
+    "pt": "Você está agora na 3ª sala…"
+  },
+  "BattleFrontier_BattlePikeThreePathRoom_Text_CurrentlyInRoom5": {
+    "en": "You are currently in\\nthe 5th room…",
+    "pt": "Você está agora na 5ª sala…"
+  },
+  "BattleFrontier_BattlePikeThreePathRoom_Text_CurrentlyInRoom7": {
+    "en": "You are currently in\\nthe 7th room…",
+    "pt": "Você está agora na 7ª sala…"
+  },
+  "BattleFrontier_BattlePikeThreePathRoom_Text_CurrentlyInRoom9": {
+    "en": "You are currently in\\nthe 9th room…",
+    "pt": "Você está agora na 9ª sala…"
+  },
+  "BattleFrontier_BattlePikeThreePathRoom_Text_CurrentlyInRoom11": {
+    "en": "You are currently in\\nthe 11th room…",
+    "pt": "Você está agora na 11ª sala…"
+  },
+  "BattleFrontier_BattlePikeThreePathRoom_Text_CurrentlyInRoom13": {
+    "en": "You are currently in\\nthe 13th room…",
+    "pt": "Você está agora na 13ª sala…"
+  },
+  "BattleFrontier_BattlePikeThreePathRoom_Text_ContinueWithChallenge": {
+    "en": "Will you continue with\\nyour challenge?",
+    "pt": "Vai continuar o seu desafio?"
+  },
+  "BattleFrontier_BattlePikeThreePathRoom_Text_SaveChallengeAndQuit": {
+    "en": "Would you like to save your challenge\\nand quit the game for now?",
+    "pt": "Quer salvar o seu desafio e sair do\\njogo por enquanto?"
+  },
+  "BattleFrontier_BattlePikeThreePathRoom_Text_RetireFromChallenge": {
+    "en": "Do you wish to retire from your\\nBattle Choice challenge?",
+    "pt": "Deseja abandonar o seu desafio no\\nBattle Choice?"
+  },
+  "BattleFrontier_BattlePikeThreePathRoom_Text_AwaitingReturnSaveBeforeResume": {
+    "en": "We've been awaiting your return…\\pBefore resuming your Battle Choice\\nchallenge, let me save the game…",
+    "pt": "Estávamos aguardando a sua volta…\\pAntes de retomar o seu desafio no\\nBattle Choice, vou salvar o jogo…"
+  },
+  "BattleFrontier_BattlePikeThreePathRoom_Text_PleaseEnjoyChallenge": {
+    "en": "Please do enjoy your Battle Choice\\nchallenge…",
+    "pt": "Aproveite o seu desafio no Battle\\nChoice, por favor…"
+  },
+  "BattleFrontier_BattlePikeThreePathRoom_Text_SavingYourData": {
+    "en": "I am saving your data…\\nA little time, please…",
+    "pt": "Estou salvando os seus dados…\\nUm momentinho, por favor…"
+  },
+  "BattleFrontier_BattlePike_Text_PathBlockedNoTurningBack": {
+    "en": "The path is blocked!\\nAnd there is no turning back…",
+    "pt": "O caminho está bloqueado!\\nE não dá para voltar atrás…"
+  },
+  "BattleFrontier_BattlePikeThreePathRoom_Text_FindingItDifficultToChoose": {
+    "en": "I beg your pardon, but…\\pAre you perhaps finding it difficult\\nto choose your path?",
+    "pt": "Peço desculpas, mas…\\pSerá que você está com dificuldade\\npara escolher o seu caminho?"
+  },
+  "BattleFrontier_BattlePikeThreePathRoom_Text_ApologizeForImpertinence": {
+    "en": "I see…\\nI apologize for my impertinence…",
+    "pt": "Entendo…\\nPeço desculpas pela minha\\limpertinência…"
+  },
+  "BattleFrontier_BattlePikeThreePathRoom_Text_SomethingAboutRightPath": {
+    "en": "Ah, let me see… There is something\\nabout the path on the right…",
+    "pt": "Ah, deixe-me ver… Há alguma coisa no\\ncaminho da direita…"
+  },
+  "BattleFrontier_BattlePikeThreePathRoom_Text_SomethingAboutCenterPath": {
+    "en": "Ah, let me see… There is something\\nabout the path in the center…",
+    "pt": "Ah, deixe-me ver… Há alguma coisa no\\ncaminho do meio…"
+  },
+  "BattleFrontier_BattlePikeThreePathRoom_Text_SomethingAboutLeftPath": {
+    "en": "Ah, let me see… There is something\\nabout the path on the left…",
+    "pt": "Ah, deixe-me ver… Há alguma coisa no\\ncaminho da esquerda…"
+  },
+  "BattleFrontier_BattlePikeThreePathRoom_Text_AromaOfPokemon": {
+    "en": "It seems to have the distinct aroma\\nof POKéMON wafting around it…",
+    "pt": "Parece que paira em volta dele um\\ninconfundível aroma de Pokémon…"
+  },
+  "BattleFrontier_BattlePikeThreePathRoom_Text_PresenceOfPeople": {
+    "en": "Is it… A TRAINER?\\nI sense the presence of people…",
+    "pt": "Será… um Treinador?\\nSinto a presença de pessoas…"
+  },
+  "BattleFrontier_BattlePikeThreePathRoom_Text_HeardWhispering": {
+    "en": "I seem to have heard something…\\nIt may have been whispering…",
+    "pt": "Tive a impressão de ouvir algo…\\nTalvez fossem sussurros…"
+  },
+  "BattleFrontier_BattlePikeThreePathRoom_Text_WaveOfNostaliga": {
+    "en": "For some odd reason, I felt a wave\\nof nostalgia coming from it…",
+    "pt": "Por algum motivo estranho, senti uma\\nonda de nostalgia vindo dele…"
+  },
+  "BattleFrontier_BattlePikeThreePathRoom_Text_TerrifyingEvent": {
+    "en": "I am sorry to say…\\pA terrifying event, yes, a horrible one,\\nis about to befall you…\\pI urge you to pay the utmost care\\nand prepare for the worst…",
+    "pt": "Lamento dizer…\\pAlgo aterrorizante, sim, algo\\nhorrível, está prestes a lhe\\lacontecer…\\pPeço que tome o máximo de cuidado e\\nse prepare para o pior…"
+  },
+  "BattleFrontier_BattlePikeThreePathRoom_Text_DreadfulPresence": {
+    "en": "From every path I sense a dreadful\\npresence…",
+    "pt": "De todos os caminhos, sinto uma\\npresença pavorosa…"
+  }
+}
