@@ -9,10 +9,11 @@ export const FRONTIER_LVL = { LEVEL_50: 0, OPEN: 1, TENT: 2 } as const;
 export const FRONTIER_MODE = { SINGLES: 0, DOUBLES: 1, MULTIS: 2, LINK_MULTIS: 3 } as const;
 export const FRONTIER_STAGES_PER_CHALLENGE = 7;
 export const TRAINER_FRONTIER_BRAIN = 1022;
-const FRONTIER_MAX_LEVEL_50 = 50;
+export const FRONTIER_MAX_LEVEL_50 = 50;
+export const FRONTIER_MAX_LEVEL_OPEN = 100;
 const FRONTIER_MIN_LEVEL_OPEN = 60;
 /** Acima dele, só no nível livre. */
-const FRONTIER_MONS_HIGH_TIER = 849;
+export const FRONTIER_MONS_HIGH_TIER = 849;
 const FRONTIER_BRAIN_OTID = 61226;
 const MAX_FRIENDSHIP = 255;
 const MAX_TOTAL_EVS = 510;
@@ -43,7 +44,7 @@ export function spreadEvs(bits: number): number[] {
   return stats.map((stat) => stat * amount);
 }
 
-function personalityFor(rng: Rng, accepts: (personality: number) => boolean): number {
+export function personalityFor(rng: Rng, accepts: (personality: number) => boolean): number {
   for (;;) {
     const personality = rng.next32() >>> 0;
     if (accepts(personality)) return personality;

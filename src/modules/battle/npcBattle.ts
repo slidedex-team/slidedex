@@ -602,8 +602,8 @@ export async function startFrontierBattle(
       name: (cat.className(versionGroup, data) + " " + towerName(foe.name)).trim(),
       pic: brain?.picFile ?? foe.pic,
       party: foe.party.map((mon) => towerPokemon(container, mon, frontier.level, versionGroup)),
-      // BattleAI_SetupFlags: no Battle Frontier a IA é sempre esta, e ninguém tem itens
-      aiFlags: ["AI_SCRIPT_CHECK_BAD_MOVE", "AI_SCRIPT_TRY_TO_FAINT", "AI_SCRIPT_CHECK_VIABILITY"],
+      // BattleAI_SetupFlags: no Battle Frontier a IA é sempre esta (menos na Factory), e ninguém tem itens
+      aiFlags: frontier.aiFlags ?? ["AI_SCRIPT_CHECK_BAD_MOVE", "AI_SCRIPT_TRY_TO_FAINT", "AI_SCRIPT_CHECK_VIABILITY"],
     };
   });
   const [first, second] = foes;

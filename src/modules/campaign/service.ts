@@ -33,7 +33,7 @@ import { natureFromPersonality } from "../../domain/stats.js";
 import { busyImage } from "../../core/interactions/busy.js";
 import { gainExperience } from "../../domain/pokemon/experience.js";
 import { boxMonToMon, healed, maxPp, PARTY_SIZE } from "../trainers/TrainerService.js";
-import { RIVAL_NAME, trainerCatalog, whiteOutLoss } from "../battle/npcBattle.js";
+import { RIVAL_NAME, towerPokemon, trainerCatalog, whiteOutLoss } from "../battle/npcBattle.js";
 import { adjustFriendship } from "../../domain/battle/friendship.js";
 import { monSizeHash } from "./sizeRecord.js";
 import { currentHpOf } from "../../domain/evolution/stats.js";
@@ -460,6 +460,8 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     async partyPokemon() {
       return (await container.pokemon.party(userId)).map(({ id, data: pokemon }) => ({ id, data: pokemon }));
     },
+    otId: container.game.otId(trainer),
+    towerPokemon: (mon, level) => towerPokemon(container, mon, level, versionGroup),
     healedPokemon: (pokemon) => healed(data, pokemon),
     async seenSpecies() {
       return (await pokedexFlags(container, userId)).seen;

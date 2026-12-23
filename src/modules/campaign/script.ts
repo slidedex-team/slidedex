@@ -107,6 +107,10 @@ export interface ScriptHost {
   caughtSpecies?(): Promise<Set<number>>;
   /** A equipe inteira, com tudo de cada Pokémon (a cópia que luta no Battle Frontier). */
   partyPokemon?(): Promise<{ id: number; data: PokemonInstance }[]>;
+  /** gSaveBlock2Ptr->playerTrainerId inteiro (o OT ID dos Pokémon alugados na Battle Factory). */
+  otId?: number;
+  /** CreateBattleTowerMon: o Pokémon inteiro a partir do que o prédio sorteou. */
+  towerPokemon?(mon: tower.TowerMon, level: number): PokemonInstance;
   /** HealPlayerParty num Pokémon que não está guardado (o da cópia). */
   healedPokemon?(pokemon: PokemonInstance): PokemonInstance;
   /** SetSeenMon: marca a espécie como vista na Pokédex. */

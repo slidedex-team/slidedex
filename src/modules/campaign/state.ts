@@ -6,6 +6,7 @@ import type { RoamerState } from './roamer.js';
 import type { MailState } from '../mail/mail.js';
 import type { Pokeblock } from '../../domain/battle/types.js';
 import type { PokemonInstance } from '../../domain/pokemon/types.js';
+import type { SummaryPage } from '../summary-render/index.js';
 import type { BlenderNpc } from '../minigames/berryBlender.js';
 import type { QuestLogState } from './questLog.js';
 import type { CableLink } from './cableClub.js';
@@ -174,6 +175,10 @@ export type ScriptPause =
   /** Battle Frontier: rest, o desafio salvo depois do Descansar; results, o quadro das sequências (ShowFacilityResultsWindow). */
   | { kind: "frontier"; screen: "rest" }
   | { kind: "frontier"; screen: "results"; facility: number; mode: number }
+  /** DoBattleFactorySelectScreen: open, o Pokémon do cursor fora da Poké Ball; summary, a página do resumo dele. */
+  | { kind: "frontier"; screen: "rent"; cursor: number; chosen: number[]; open?: boolean; same?: boolean; summary?: { page: SummaryPage; move?: number } }
+  /** DoBattleFactorySwapScreen: give, o que sai (e aí a tela mostra os do último adversário). */
+  | { kind: "frontier"; screen: "swap"; cursor: number; open?: boolean; give?: number; same?: boolean; quit?: boolean; summary?: { page: SummaryPage; move?: number } }
   /** TeachMoveRelearnerMove: a lista dos golpes de nível que ele já passou; com 4 golpes, qual esquecer (move escolhido). */
   | {
       kind: "relearn";
