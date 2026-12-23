@@ -141,6 +141,8 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
     if (!hoenn || Date.now() - hoennUsed < restMs || live.some((userId) => ctx.regionOf(userId) === "hoenn")) return;
     hoenn = opening = undefined;
     forgetWorld("hoenn");
+    // com o site parado o V8 não limparia tão cedo (--expose-gc, no START do site)
+    globalThis.gc?.();
   }, Math.min(restMs, 60_000)).unref();
   const api = apiRoutes(ctx, views, community, data);
   const pages = pageRoutes(ctx, data, api, statics);
