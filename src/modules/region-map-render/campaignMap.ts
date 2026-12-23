@@ -1,7 +1,8 @@
 import type { CampaignState } from "../campaign/state.js";
 import { loadWorld } from "../campaign/world.js";
 import { attachment } from "../ui/v2.js";
-import { hoennPlayerPosition, isOffHoennMap, renderHoennMap, type HoennMapScreen } from "./hoenn.js";
+import { hoennPlayerPosition, isOffHoennMap } from "../hoenn-render/region.js";
+import { renderHoennMap, type HoennMapScreen } from "./hoenn.js";
 import { dungeonUnderCursor, mapsecName, mapsecUnderCursor, placeLabel, playerPosition, regionOfMapsec, renderRegionMap, type RegionKey, type RegionMapPlayer, type RegionMapScreen, type RegionMapWorld } from "./index.js";
 
 /** Para onde o cursor aponta: um dos mapas e uma casa. Sem nada, o mapa e a casa do jogador (como o jogo abre). */
@@ -38,7 +39,7 @@ export function placeUnderCursor(state: CampaignState, region: RegionKey, x: num
 export function hoennMapScreen(state: CampaignState, gender: "male" | "female", mode: HoennMapScreen["mode"], view?: { x: number; y: number }): HoennMapScreen {
   const maps = loadWorld("hoenn").maps as unknown as RegionMapWorld;
   const { mapsec, ...here } = hoennPlayerPosition(maps, { ...regionMapPlayer(state), vars: state.vars });
-  return { mode, cursor: view ?? here, ...(view ? {} : { mapsec }), ...(isOffHoennMap(maps[state.map]?.mapsec) ? {} : { player: here }), gender, flags: state.flags };
+  return { mode, cursor: view ?? here, ...(view ? {} : { mapsec }), ...(isOffHoennMap(maps[state.map]?.mapsec) ? {} : { player: here }), gender, flags: state.flags, frame: state.options?.windowFrame };
 }
 
 /** O mapa do Fly (CB2_OpenFlyMap, REGIONMAP_TYPE_FLY): o mapa onde o jogador está, com as asas nas cidades visitadas. */
