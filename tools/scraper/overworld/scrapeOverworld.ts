@@ -655,7 +655,7 @@ export async function scrapeOverworld(region: RegionId = "kanto"): Promise<Overw
     // sem a guarda do arquivo: a linha dela emendava no primeiro #define, que se perdia (SECRET_BASE_RED_CAVE, WEATHER_NONE)
     const file = await source.read("include/constants/" + header).catch(() => "");
     const text = hoenn ? file.replace(/^#define GUARD_\w+\s*$/m, "") : file;
-    for (const match of text.matchAll(/^#define\s+([A-Z][A-Z0-9_]+)\s+([^\n/]+?)\s*(?:\/\/.*|\/\*.*)?$/gm)) if (!raw.has(match[1]!)) raw.set(match[1]!, match[2]!.trim());
+    for (const match of text.matchAll(/^#define\s+([A-Z][A-Z0-9_]+)\s+((?:[^\n/]|\/(?![/*]))+?)\s*(?:\/\/.*|\/\*.*)?$/gm)) if (!raw.has(match[1]!)) raw.set(match[1]!, match[2]!.trim());
     if (hoenn) for (const [name, value] of Object.entries(enumValues(text))) if (!raw.has(name)) raw.set(name, String(value));
   }
   const resolved = new Map<string, number>();
@@ -666,8 +666,8 @@ export async function scrapeOverworld(region: RegionId = "kanto"): Promise<Overw
     const expression = raw.get(name);
     if (expression === undefined || depth > 8) return undefined;
     const replaced = expression.replace(new RegExp(token, "g"), (inner) => String(evaluate(inner, depth + 1) ?? "NaN"));
-    if (!/^[\d\sxa-fA-F()<>|+\-*]+$/.test(replaced)) return undefined;
-    const result = Number(new Function("return (" + replaced + ")")());
+    if (!/^[\d\sxa-fA-F()<>|+\-*/]+$/.test(replaced)) return undefined;
+    const result = Math.trunc(new Function("return (" + replaced + ")")() as number);
     if (!Number.isFinite(result)) return undefined;
     resolved.set(name, result);
     return result;

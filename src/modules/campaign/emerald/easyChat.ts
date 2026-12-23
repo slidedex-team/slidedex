@@ -1,5 +1,6 @@
 import { getVar, pauseScript, pushScriptText, type ScriptHost } from "../script.js";
 import type { CampaignState, ScriptPause } from "../state.js";
+import { apprenticeOf, winSpeechOf } from "./apprentice.js";
 import type { EmeraldPart } from "./parts.js";
 import { random16 } from "./random.js";
 import { setTrendyPhrase, trendIsBoring, trendsOf } from "./trend.js";
@@ -110,6 +111,22 @@ const TYPES: Record<number, EasyChatType> = {
   },
   11: interview(1, FEELINGS, { required: true }),
   12: interview(1, FEELINGS),
+  19: {
+    title: "A frase do aprendiz",
+    prompt: "Encontre palavras que combinem com a imagem do treinador.",
+    // seis palavras em três linhas de duas
+    count: 3,
+    fields: [
+      { label: "1ª linha", length: 25 },
+      { label: "2ª linha", length: 25 },
+      { label: "3ª linha", length: 25 },
+    ],
+    required: true,
+    read: winSpeechOf,
+    write: (host, lines) => {
+      apprenticeOf(host).speech = lines;
+    },
+  },
   14: interview(1, "Encontre palavras que combinem com a imagem do treinador.", { title: "Pergunta do fã" }),
 };
 

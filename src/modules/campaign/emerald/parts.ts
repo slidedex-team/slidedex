@@ -1,4 +1,5 @@
 import { storyPart } from "./story.js";
+import { apprenticePart } from "./apprentice.js";
 import { battles } from "./battles.js";
 import type { CampaignState, ScriptRun } from "../state.js";
 import { DECOR_EFFECTS_PART } from "./decorEffects.js";
@@ -58,6 +59,7 @@ export const emeraldParts = (): readonly EmeraldPart[] => [
   frontierPart,
   pikePart,
   pyramidPart,
+  apprenticePart,
   battles,
   berryPart,
   pokeblockPart,

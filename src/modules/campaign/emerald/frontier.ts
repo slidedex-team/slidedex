@@ -7,6 +7,7 @@ import type { TowerMon } from "../trainerTower.js";
 import { frontierData, frontierSpeech } from "./frontierData.js";
 import { brainParty, fillTrainerParty, FRONTIER_LVL, FRONTIER_MAX_LEVEL_50, FRONTIER_MAX_LEVEL_OPEN, FRONTIER_MODE, FRONTIER_STAGES_PER_CHALLENGE, frontierLevel, scaledTrainerId, TRAINER_FRONTIER_BRAIN } from "./frontierParty.js";
 import { battleStyle, commonType, FACTORY_PARTY_SIZE, factoryAi, initialRentals, nolandRentals, opponentMons, opponentRentals, rentalMon, rentalsFor, type Rental } from "./factory.js";
+import { apprenticeMons, apprenticeSpeeches, challengeText, savedApprentice, savedApprentices } from "./apprentice.js";
 import type { EmeraldContext, EmeraldPart } from "./parts.js";
 import { domeFoes, type DomeState } from "./dome.js";
 import { noteTowerInterview } from "./interviews.js";
@@ -24,6 +25,7 @@ import { awardRibbon, countRibbon } from "./ribbons.js";
 /** VAR_FRONTIER_FACILITY, na ordem de FRONTIER_FACILITY_*. */
 export const FACILITIES: readonly FrontierFacility[] = ["tower", "dome", "palace", "arena", "factory", "pike", "pyramid"];
 const ONE_MODE = new Set([3, 5, 6]);
+const TOWER = 0;
 const DOME = 1;
 const FACTORY = 4;
 
@@ -237,16 +239,35 @@ export async function resetSketch(context: EmeraldContext): Promise<void> {
   });
 }
 
-export const trainerGfx = (trainerId: number): string => {
-  const { trainers, classes } = frontierData();
-  return classes[trainers[trainerId]?.facilityClass ?? ""]?.gfx ?? "OBJ_EVENT_GFX_BOY_1";
-};
+/** GetFrontierTrainerName e GetFrontierTrainerFacilityClass: os da tabela e, na Battle Tower, os aprendizes já formados. */
+function facilityTrainer(state: CampaignState, trainerId: number): { name: string; facilityClass: string } | undefined {
+  const saved = savedApprentice(state, trainerId);
+  return saved ? frontierData().apprentices[saved.id] : frontierData().trainers[trainerId];
+}
+
+const classGfx = (facilityClass: string | undefined): string => frontierData().classes[facilityClass ?? ""]?.gfx ?? "OBJ_EVENT_GFX_BOY_1";
+export const trainerGfx = (trainerId: number): string => classGfx(frontierData().trainers[trainerId]?.facilityClass);
+
+/** ChooseSpecialBattleTowerTrainer: na batalha simples, o aprendiz formado aparece numa sequência certa, conforme as perguntas que respondeu. */
+function specialTrainer({ host, state }: EmeraldContext): number | undefined {
+  if (facilityOf(state) !== TOWER || modeOf(state) !== FRONTIER_MODE.SINGLES) return undefined;
+  const ready = savedApprentices(state, frontierState(state).lvl).filter(({ threshold }) => threshold === winStreak(state));
+  return ready.length ? ready[randomCall(host.rng ?? cryptoRng) % ready.length]!.trainer : undefined;
+}
 
 /** SetNextFacilityOpponent. */
-function nextOpponent({ host, state }: EmeraldContext): void {
+function nextOpponent(context: EmeraldContext): void {
+  const { host, state } = context;
   const frontier = frontierState(state);
   const rng = host.rng ?? cryptoRng;
   const challenge = Math.floor(winStreak(state) / FRONTIER_STAGES_PER_CHALLENGE);
+  const special = specialTrainer(context);
+  if (special !== undefined) {
+    frontier.opponent = special;
+    state.vars.VAR_OBJ_GFX_ID_0 = classGfx(facilityTrainer(state, special)?.facilityClass);
+    frontier.trainers[frontier.battle] = special;
+    return;
+  }
   let id: number;
   do id = scaledTrainerId(rng, challenge, frontier.battle);
   while (frontier.trainers.slice(0, frontier.battle).includes(id));
@@ -301,7 +322,10 @@ export function frontierName(trainerId: number, facility: number): string {
 }
 
 /** O adversário atual, que pode ser o Frontier Brain do prédio. */
-const opponentName = (state: CampaignState): string => frontierName(frontierState(state).opponent, facilityOf(state));
+const opponentName = (state: CampaignState): string => {
+  const { opponent } = frontierState(state);
+  return opponent === TRAINER_FRONTIER_BRAIN ? frontierName(opponent, facilityOf(state)) : (facilityTrainer(state, opponent)?.name ?? "");
+};
 
 /** DoSpecialTrainerBattle: a equipe do adversário no nível do desafio. */
 export function frontierBattle(host: ScriptHost, facility: FrontierFacility, count: number, two = false): FrontierBattle {
@@ -320,9 +344,15 @@ export function frontierBattle(host: ScriptHost, facility: FrontierFacility, cou
     return { facility, ...double, ...ai, level, foes: [{ brain: brain.trainer, name, trainerClass: "", pic: null, party: ready ?? brainParty(rng, brain.mons[symbol]!) }], playerWon: [text("Defeat")], playerLost: [text("Won")] };
   }
   const foes = [frontier.opponent, ...(two ? [frontier.opponentB!] : [])].map((trainerId) => {
+    const saved = savedApprentice(state, trainerId);
+    if (saved) {
+      const { name, facilityClass } = facilityTrainer(state, trainerId)!;
+      const { trainerClass, pic } = classes[facilityClass]!;
+      return { ...apprenticeSpeeches(saved), foe: { name, trainerClass, pic, party: apprenticeMons(host, saved) } };
+    }
     const trainer = trainers[trainerId]!;
     const { trainerClass, pic } = classes[trainer.facilityClass]!;
-    return { speech: trainer.speech, foe: { name: trainer.name, trainerClass, pic, party: ready ?? fillTrainerParty(rng, { trainerId, count, level }) } };
+    return { playerWon: frontierSpeech(trainer.speech[2]), playerLost: frontierSpeech(trainer.speech[1]), foe: { name: trainer.name, trainerClass, pic, party: ready ?? fillTrainerParty(rng, { trainerId, count, level }) } };
   });
   return {
     facility,
@@ -330,8 +360,8 @@ export function frontierBattle(host: ScriptHost, facility: FrontierFacility, cou
     ...ai,
     level,
     foes: foes.map(({ foe }) => foe),
-    playerWon: foes.map(({ speech }) => frontierSpeech(speech[2])),
-    playerLost: foes.map(({ speech }) => frontierSpeech(speech[1])),
+    playerWon: foes.map(({ playerWon }) => playerWon),
+    playerLost: foes.map(({ playerLost }) => playerLost),
   };
 }
 
@@ -593,7 +623,8 @@ export const frontierPart: EmeraldPart = {
       case "palace_getopponentintro":
       case "pike_gettrainerintro": {
         const id = Number(scriptValue(host, args[0])) ? frontier.opponentB : frontier.opponent;
-        state.strVars.gStringVar4 = frontierSpeech(frontierData().trainers[id ?? 0]?.speech[0] ?? "");
+        const saved = savedApprentice(state, id ?? 0);
+        state.strVars.gStringVar4 = saved ? challengeText(host, saved) : frontierSpeech(frontierData().trainers[id ?? 0]?.speech[0] ?? "");
         return "next";
       }
       case "palace_getcomment":

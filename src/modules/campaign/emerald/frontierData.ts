@@ -97,6 +97,10 @@ interface FrontierData {
   pike: PikeData;
   dome: DomeData;
   pyramid: PyramidData;
+  /** gApprentices */
+  apprentices: { name: string; otId: number; facilityClass: string; species: number[]; speechLost: string }[];
+  /** sValidApprenticeMoves */
+  apprenticeMoves: string[];
 }
 
 let data: FrontierData | undefined;
