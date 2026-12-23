@@ -102,7 +102,7 @@ Como na versão de Switch:
 
 O Belial vem da ROM hack *Satanic Lavender Town*, de 7G06 (2012), e não existe no FireRed original.
 
-- **Quando abre:** depois do Hall da Fama, a parede de pedra encostada no Poké Mart de Lavender (à direita do telhado) deixa passar. Lá dentro as pedras parecem todas iguais e só um caminho leva à porta: as setas andam em linha reta, e a porta só entra no menu quando você chega perto.
+- **Onde fica:** a parede de pedra encostada no Poké Mart de Lavender (à direita do telhado) deixa passar, desde a primeira visita, como na hack. Lá dentro as pedras parecem todas iguais e só um caminho leva à porta: as setas andam em linha reta, e a porta só entra no menu quando você chega perto.
 - **A caverna:** não dá para voltar por onde entrou. A saída fica atrás do Belial e leva à Route 10, em cima de Lavender. A placa mostra o texto em latim da hack e a tradução.
 - **A batalha:** dupla, contra Houndoom, Entei, Maroghost, Gengar, Charizard e Mewtwo, todos no nível 100 com Leftovers, e três Full Restores. Com um Pokémon só em condição de lutar ele não desafia. O Maroghost (o Marowak fantasma da hack, com 255 em todos os atributos) só existe nessa batalha: não entra na Pokédex e não pode ser capturado.
 - **Uma vez por dia:** depois da batalha, ganhando ou perdendo, uma pedra fecha a passagem até a meia-noite de Brasília.

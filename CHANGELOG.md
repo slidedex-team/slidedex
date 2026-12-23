@@ -6,7 +6,7 @@
 - **Começo de Hoenn igual ao de Kanto:** menino ou menina, o relógio e pronto, sem animação para esperar.
 - **Site com as duas regiões:** quem joga em Hoenn vê o mapa de lá, e a Pokémon Box mostra os dois PCs e leva Pokémon de um save para o outro.
 - **Site gastando menos memória.**
-- **O Collector Belial chegou a Lavender Town:** quem já venceu a Elite dos Quatro encontra uma passagem escondida na parede de pedra ao lado do Poké Mart. O caminho por dentro dela não aparece: é preciso achar. No fim há uma caverna com neblina, sem volta, e o Belial espera lá com seis Pokémon de nível 100 numa batalha dupla. É uma tentativa por dia. Perder não tira dinheiro, itens nem Pokémon: você só leva o susto e acorda no Centro Pokémon. A passagem, a caverna, as falas em latim, a equipe e os desenhos vêm da ROM hack *Satanic Lavender Town*, de **7G06** (2012).
+- **O Collector Belial chegou a Lavender Town:** há uma passagem escondida na parede de pedra ao lado do Poké Mart, aberta desde a primeira visita. O caminho por dentro dela não aparece: é preciso achar. No fim há uma caverna com neblina, sem volta, e o Belial espera lá com seis Pokémon de nível 100 numa batalha dupla. É uma tentativa por dia. Perder não tira dinheiro, itens nem Pokémon: você só leva o susto e acorda no Centro Pokémon. A passagem, a caverna, as falas em latim, a equipe e os desenhos vêm da ROM hack *Satanic Lavender Town*, de **7G06** (2012).
 
 ## 22 de dezembro de 2026
 

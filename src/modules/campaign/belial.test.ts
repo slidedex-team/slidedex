@@ -32,9 +32,8 @@ const LAVENDER = "MAP_LAVENDER_TOWN";
 const DAY = 24 * 60 * 60 * 1000;
 const NOON = Date.parse("2026-12-23T15:00:00Z");
 
-function host(options: { champion?: boolean; mons?: number; now?: { at: number } } = {}): ScriptHost {
+function host(options: { mons?: number; now?: { at: number } } = {}): ScriptHost {
   const state = newGame();
-  if (options.champion ?? true) state.flags.push("FLAG_SYS_GAME_CLEAR");
   return {
     world,
     state,
@@ -75,19 +74,20 @@ async function meet(player: ScriptHost): Promise<void> {
   await go(player, "o:LOCALID_SLIDEDEX_BELIAL");
 }
 
-test("Lavender: só o que a hack mudou na parede de pedra é diferente, e sem o Hall da Fama nada abre", async () => {
+test("Lavender: só a parede de pedra é diferente, e com a pedra na frente ninguém passa", async () => {
   const town = world.maps[LAVENDER]!;
   assert.deepEqual([town.width, town.height, town.warps.length], [35, 20, 7]);
-  const player = host({ champion: false });
+  const player = host();
+  player.state.vars.SLIDEDEX_BELIAL_DAY = "2026-12-23";
   await enterLavender(player);
   assert.equal(open(player), false);
   const found = search(player);
-  assert.ok([...found.nodes.values()].every((node) => node.x < passage.x), "ninguém passa da parede antes da hora");
-  assert.equal(belialPassage(player.state, NOON), 0);
-  assert.equal(loadTiles(world, player.state, town)?.[passage.x + "," + passage.y], undefined);
+  assert.ok([...found.nodes.values()].every((node) => node.x < passage.x), "ninguém passa da pedra");
+  assert.equal(belialPassage(player.state, NOON), 2);
+  assert.equal(loadTiles(world, newGame(), town)?.[passage.x + "," + passage.y]?.collision, 0, "vista de longe (rotas vizinhas), a parede aberta");
 });
 
-test("Lavender depois da Elite dos Quatro: a parede deixa entrar, e o caminho da hack leva à porta escondida", async () => {
+test("Lavender desde a primeira visita: a parede deixa entrar, e o caminho da hack leva à porta escondida", async () => {
   const player = host();
   await enterLavender(player);
   assert.equal(open(player), true);

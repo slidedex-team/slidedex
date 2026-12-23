@@ -4,8 +4,8 @@ import type { CampaignState } from "./state.js";
 import type { ScriptBundle, WorldGraphics, WorldMap } from "./world.js";
 
 /**
- * O Collector Belial (ROM hack "Satanic Lavender Town", 7G06, 2012): depois da Elite dos Quatro, a parede de pedra ao
- * lado do Poké Mart de Lavender dá passagem, uma vez por dia. Perder não custa nada: só o susto e a volta ao Centro.
+ * O Collector Belial (ROM hack "Satanic Lavender Town", 7G06, 2012): a parede de pedra ao lado do Poké Mart de
+ * Lavender dá passagem desde a primeira visita, como na hack, uma vez por dia. Perder não custa nada: só o susto e a volta ao Centro.
  */
 const LAVENDER = "MAP_LAVENDER_TOWN";
 const CENTER = "MAP_LAVENDER_TOWN_POKEMON_CENTER_1F";
@@ -15,11 +15,10 @@ const WALL = "SLIDEDEX_BELIAL_WALL";
 const ROCKS = "SLIDEDEX_BELIAL_ROCKS";
 const FLAG = "FLAG_" + BELIAL_TRAINER;
 
-const PASSAGE = { shut: 0, open: 1, rocks: 2 } as const;
+const PASSAGE = { open: 1, rocks: 2 } as const;
 
-/** Fechada antes do Hall da Fama; aberta uma vez por dia; com as pedras na frente depois da batalha do dia. */
-export function belialPassage(state: Pick<CampaignState, "flags" | "vars">, now = Date.now()): number {
-  if (!state.flags.includes("FLAG_SYS_GAME_CLEAR")) return PASSAGE.shut;
+/** Aberta uma vez por dia; com a pedra na frente depois da batalha do dia. */
+export function belialPassage(state: Pick<CampaignState, "vars">, now = Date.now()): number {
   return state.vars[DAY_VAR] === dayKey(now) ? PASSAGE.rocks : PASSAGE.open;
 }
 
