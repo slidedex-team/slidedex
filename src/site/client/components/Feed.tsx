@@ -30,7 +30,7 @@ function Art({ entry }: { entry: FeedEntry }) {
         <PokemonSprite slug={image.pokemon} kind="icon" size={48} />
       </Link>
     );
-  if ("insignia" in image) return <span className={box + " bg-amber-soft"}><BadgeIcon index={image.insignia} /></span>;
+  if ("insignia" in image) return <span className={box + " bg-amber-soft"}><BadgeIcon index={image.insignia} hoenn={Boolean(image.regiao)} /></span>;
   const tone = entry.grupo === "batalha" ? "bg-red-soft text-red" : entry.grupo === "insignia" ? "bg-amber-soft text-amber" : "text-ink-2";
   return <span className={box + " " + tone}><Icon name={"icone" in image ? image.icone : "star"} className="size-5!" /></span>;
 }

@@ -1,7 +1,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { isJourneyVia } from "../modules/campaign/journey.js";
-import { newGame, type CampaignState, type Journey } from "../modules/campaign/state.js";
+import { newGame, newHoennGame, type CampaignState, type Journey } from "../modules/campaign/state.js";
+import type { RegionId } from "../domain/games.js";
 import { lookCode, parseLook, parseRedLook, type LeafLook, type RedLook } from "../modules/look/catalog.js";
 import type { SiteActivity, SiteMon, SiteProfile, SiteScene, SiteState, SiteTravel } from "../modules/site/SiteSync.js";
 import type { Condition } from "../modules/campaign/condition.js";
@@ -23,17 +24,22 @@ export interface PlayerRecord {
   travel?: SiteTravel;
   /** O perfil público e os números do ranking. */
   profile?: SiteProfile;
+  /** O save de Hoenn (sem isso, o de Kanto): cada região tem os jogadores dela. */
+  region?: "hoenn";
+  /** Joga em Hoenn agora: o mapa dessa pessoa no site é o de lá. */
+  active?: "hoenn";
   updatedAt: number;
 }
 
 /** A foto de frente de quem joga (a do cartão de treinador): a da Leaf vem com o visual escolhido no site. */
-export function photoOf(record: Pick<PlayerRecord, "female" | "state">): string {
+export function photoOf(record: Pick<PlayerRecord, "female" | "state" | "region">): string {
+  if (record.region) return "/img/foto/" + (record.female ? "may" : "brendan") + "-frente.png";
   const code = lookCode(record.female, record.state.look);
   return "/img/foto/" + (record.female ? "leaf" : "red") + "-frente" + (code ? "-" + code : "") + ".png";
 }
 
 /** O código do visual da Leaf (o boneco do mapa e a foto montados com ele), ou undefined no visual padrão e no Red. */
-export const visualOf = (record: Pick<PlayerRecord, "female" | "state">): string | undefined => lookCode(record.female, record.state.look);
+export const visualOf = (record: Pick<PlayerRecord, "female" | "state" | "region">): string | undefined => (record.region ? undefined : lookCode(record.female, record.state.look));
 
 /** O visual da Leaf ou as cores do Red (só o que confere com as listas). */
 function savedLook(female: boolean, value: unknown): { look?: LeafLook | RedLook } {
@@ -225,7 +231,10 @@ export class PlayerStore {
   /** Quem mudou em cada envio do bot (o site avisa na hora quem está com o mapa aberto). */
   onChange: ((records: PlayerRecord[]) => void) | undefined;
 
-  constructor(private readonly file: string | undefined) {
+  constructor(
+    private readonly file: string | undefined,
+    readonly region: RegionId = "kanto",
+  ) {
     if (!file) return;
     try {
       const saved = JSON.parse(readFileSync(file, "utf8")) as PlayerRecord[];
@@ -268,7 +277,7 @@ export class PlayerStore {
 
   /** Estado completo da campanha (o que não vem do bot fica como no começo do jogo; a cena é a do mapa em que ele está). */
   stateOf(record: PlayerRecord): CampaignState {
-    return { ...newGame(), ...record.state, session: { objects: {}, hidden: [], shown: [], ...record.state.session } } as CampaignState;
+    return { ...(this.region === "hoenn" ? newHoennGame() : newGame()), ...record.state, session: { objects: {}, hidden: [], shown: [], ...record.state.session } } as CampaignState;
   }
 
   private persist(): void {
@@ -281,6 +290,17 @@ export class PlayerStore {
     }, 2000);
     this.timer.unref();
   }
+}
+
+/** O que só o save de Hoenn tem: a bicicleta do Rydel e as árvores de Berry. */
+function parseHoenn(state: Partial<CampaignState>): Pick<SiteState, "region" | "bike" | "bikeOff" | "berryTrees"> {
+  const trees = Object.entries((state.berryTrees ?? {}) as NonNullable<SiteState["berryTrees"]>).slice(0, 200).flatMap(([id, tree]) => (/^\w{1,60}$/.test(id) && /^[a-z]{1,12}-berry$/.test(tree?.berry ?? "") && Number.isInteger(tree.stage) && tree.stage >= 1 && tree.stage <= 5 ? [[id, { berry: tree.berry, stage: tree.stage }]] : []));
+  return {
+    region: "hoenn",
+    ...(state.bike === "mach" || state.bike === "acro" ? { bike: state.bike } : {}),
+    ...(state.bikeOff ? { bikeOff: true as const } : {}),
+    ...(trees.length ? { berryTrees: Object.fromEntries(trees) } : {}),
+  };
 }
 
 /** Confere e limpa o que chegou do bot. */
@@ -314,10 +334,13 @@ export function parsePlayers(body: unknown): PlayerRecord[] {
           ...(state.options?.dodgeTrainers === true ? { options: { dodgeTrainers: true } } : {}),
           ...savedLook(Boolean(record.female), state.look),
           ...(scene ? { session: scene } : {}),
+          ...(state.region === "hoenn" ? parseHoenn(state) : {}),
         },
         ...(ACTIVITIES.has(record.activity as SiteActivity) ? { activity: record.activity } : {}),
         ...(travel ? { travel } : {}),
         ...(profile ? { profile } : {}),
+        ...(state.region === "hoenn" ? { region: "hoenn" as const } : {}),
+        ...(record.active === "hoenn" ? { active: "hoenn" as const } : {}),
       },
     ];
   });

@@ -1,3 +1,4 @@
+import { HOENN_BADGES } from "../domain/badges.js";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { SiteFeedEvent, SiteSighting, SiteTournament } from "../modules/site/SiteSync.js";
@@ -22,7 +23,7 @@ export interface FeedEntry {
   /** HTML já escapado (nomes em links para o perfil, o principal em negrito). */
   texto: string;
   detalhe: string;
-  imagem: { pokemon: string } | { insignia: number } | { icone: string };
+  imagem: { pokemon: string } | { insignia: number; regiao?: "hoenn" } | { icone: string };
   /** O começo de um evento ou de uma aparição: o site avisa na hora (aviso: o texto pronto) e o mapa marca o lugar. */
   evento?: { nome: string; emoji: string; fim: number; mapa?: string; aviso?: string };
   /** O aviso na hora que leva a uma página (o torneio: abriu, começou uma rodada, acabou). */
@@ -131,7 +132,7 @@ export function parseFeedEvents(body: unknown): SiteFeedEvent[] {
       case "insignia": {
         const who = userId(e.userId);
         const insignia = Number(e.insignia);
-        return who && insignia >= 1 && insignia <= 8 ? [{ at, tipo: "insignia", userId: who, insignia }] : [];
+        return who && insignia >= 1 && insignia <= 8 ? [{ at, tipo: "insignia", userId: who, insignia, ...(e.regiao === "hoenn" ? { regiao: "hoenn" as const } : {}) }] : [];
       }
       case "campeao": {
         const who = userId(e.userId);
@@ -340,8 +341,8 @@ export function feedEntry(catalog: Catalog, record: FeedRecord, name: (userId: s
     case "evolucao":
       return { ...base, grupo: "captura", texto: html`O ${monLink(record.de, false)} de ${who(record.userId)} evoluiu para ${monLink(record.para)}`.value, detalhe: "Evolução", imagem: { pokemon: slug(record.para) } };
     case "insignia": {
-      const badge = BADGES[record.insignia - 1] ?? ["insígnia " + record.insignia, "o líder"];
-      return { ...base, grupo: "insignia", texto: html`${who(record.userId, true)} venceu ${badge[1]} e ganhou a <b>${badge[0]}</b>`.value, detalhe: record.insignia + "ª insígnia", imagem: { insignia: record.insignia } };
+      const badge = (record.regiao ? HOENN_BADGES : BADGES)[record.insignia - 1] ?? ["insígnia " + record.insignia, "o líder"];
+      return { ...base, grupo: "insignia", texto: html`${who(record.userId, true)} venceu ${badge[1]} e ganhou a <b>${badge[0]}</b>`.value, detalhe: record.insignia + "ª insígnia", imagem: { insignia: record.insignia, ...(record.regiao ? { regiao: record.regiao } : {}) } };
     }
     case "campeao":
       return { ...base, grupo: "insignia", texto: html`${who(record.userId, true)} entrou no <b>Hall da Fama</b>`.value, detalhe: record.vezes > 1 ? "Pela " + record.vezes + "ª vez" : "Liga Pokémon vencida", imagem: { icone: "crown" } };

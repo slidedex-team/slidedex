@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { boot } from "../boot.js";
 import { EmptyState } from "../components/EmptyState.js";
 import { AccountMenu } from "../components/Header.js";
 import { openSearch } from "../components/Search.js";
@@ -19,6 +20,9 @@ import { Link, useLocation } from "../router.js";
 import { useQuery } from "../hooks/useQuery.js";
 import { setMapMarks, showPlaceOnMap, startMap } from "../map/index.js";
 import { CARD_OPENED, NOW_OPENED } from "../map/corner.js";
+
+/** O mapa inteiro, com a versão no endereço (o mesmo que a casca já manda baixar). */
+const MAP_URL = "/api/mapa" + (boot.config.mapa ? "?v=" + boot.config.mapa : "");
 
 const LAYERS: [string, string, string][] = [
   ["players", "users", "Jogadores"],
@@ -458,7 +462,7 @@ function NowSlot() {
 /** O mapa em tela cheia: os blocos de Kanto, quem está jogando, os lugares e a viagem pelo site. */
 export default function Mapa() {
   useTitle("Mapa");
-  const { data, error, reload } = useQuery<unknown>("/api/mapa");
+  const { data, error, reload } = useQuery<unknown>(MAP_URL);
   // o mapa nasce uma vez com os dados que vieram primeiro (conferir de novo por trás não pode recomeçar o mapa)
   const kept = useRef<unknown>(undefined);
   if (data && !kept.current) kept.current = data;

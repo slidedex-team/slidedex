@@ -41,10 +41,17 @@ const SVG = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor
 export const iconHtml = (name: IconName | string, className = "") => (className ? SVG.replace('class="i"', 'class="i ' + className + '"') : SVG) + ((ICONS as Record<string, string>)[name] ?? "") + "</svg>";
 
 const template = document.createElement("template");
+/** Cada ícone já lido uma vez: o mapa tem centenas de marcadores com os mesmos poucos desenhos. */
+const icons = new Map<string, SVGElement>();
 /** O ícone do Lucide como nó. */
 export function icon(name: IconName | string, className = ""): SVGElement {
-  template.innerHTML = iconHtml(name, className);
-  return template.content.firstElementChild as SVGElement;
+  const key = name + " " + className;
+  let made = icons.get(key);
+  if (!made) {
+    template.innerHTML = iconHtml(name, className);
+    icons.set(key, (made = template.content.firstElementChild as SVGElement));
+  }
+  return made.cloneNode(true) as SVGElement;
 }
 
 /** GET de JSON da API (null se não deu). */

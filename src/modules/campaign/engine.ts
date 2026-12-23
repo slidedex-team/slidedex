@@ -58,6 +58,7 @@ import { incomingCall, receiveCall } from "./emerald/matchCall.js";
 import { countRematchStep, updateRematchesOnMap } from "./emerald/rematches.js";
 import { BERRY_TREE_GFX, berryTreeLabel, seeTrees } from "./emerald/berryTrees.js";
 import { hoennWhiteOut } from "./emerald/moves.js";
+import { feebasBite } from "./emerald/feebas.js";
 import { inBattlePike, PIKE_WILD_ROOM, pikeEncounter } from "./emerald/pike.js";
 import { enterPyramidFloor, inBattlePyramid, joinPyramidBattle, PYRAMID_FLOOR, PYRAMID_RETIRE, pyramidEncounter, pyramidTrainerBeaten } from "./emerald/pyramid.js";
 import { stepFeeders } from "./emerald/safari.js";
@@ -823,7 +824,7 @@ const GFX_LABELS: Record<string, [string, string]> = {
 
 /** Nome e emoji de um personagem do mapa: o sprite dele como app emoji quando existe. */
 export function gfxLabel(gfx: string, region?: string): [string, string] {
-  if (region) return hoennGfxLabel(gfx);
+  if (region === "hoenn") return hoennGfxLabel(gfx);
   const [name, emoji] = GFX_LABELS[gfx] ?? ["Pessoa", "🧑"];
   return [name, npcEmoji(gfx, emoji)];
 }
@@ -839,7 +840,7 @@ const OBJECT_LABELS: Record<string, [string, string]> = {
 
 /** Nome de uma placa ou coisa do cenário pelo script ("$1" vira o número do script, como nas lixeiras do Ginásio de Vermilion). */
 function bgLabel(script: string, region?: string): [RegExp | null, string, string] {
-  for (const [pattern, label, emoji] of region ? [...HOENN_SIGNS, ...BG_LABELS] : BG_LABELS) {
+  for (const [pattern, label, emoji] of region === "hoenn" ? [...HOENN_SIGNS, ...BG_LABELS] : BG_LABELS) {
     const match = pattern.exec(script);
     if (match) return [pattern, label.replace("$1", match[1] ?? ""), emoji];
   }
@@ -2075,7 +2076,8 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
     }
     case "fish": {
       const rod = { "old-rod": "Old Rod", "good-rod": "Good Rod", "super-rod": "Super Rod" }[arrival.rod];
-      const bite = fishBite(map, arrival.rod, host.rng ?? cryptoRng);
+      const fished = fishBite(map, arrival.rod, host.rng ?? cryptoRng);
+      const bite = (state.region && fished && feebasBite(host, map)) || fished;
       const species = bite ? host.speciesDex(bite.species) : undefined;
       if (state.region) televiseFishing(host, species);
       if (!bite || !species) {

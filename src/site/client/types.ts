@@ -2,7 +2,7 @@ import type { AnimMeta } from "./map/actors.js";
 /** O que o servidor manda para o navegador (src/site/views.ts, community.ts e feed.ts). */
 
 export type Facing = "down" | "up" | "left" | "right";
-export type Form = "bike" | "surf";
+export type Form = "bike" | "surf" | "acro" | "dive";
 
 export interface TrailPoint {
   v: string;
@@ -10,7 +10,7 @@ export interface TrailPoint {
   y: number;
   /** ms desde a saída */
   t: number;
-  /** a forma do boneco a partir daqui: b de Bicycle, s surfando */
+  /** a forma do boneco a partir daqui: b de Bicycle, a de Acro Bike, s surfando */
   a?: string;
   /** passos até aqui (o navegador conta) */
   s?: number;
@@ -42,6 +42,8 @@ export interface Player {
   foto?: string;
   /** O código do visual da Leaf ou das cores do Red (o boneco do mapa com ele); sem ele, o boneco do jogo. */
   visual?: string;
+  /** Joga em Hoenn: o boneco é o Brendan ou a May. */
+  regiao?: "hoenn";
   /** Numa caverna escura: o círculo aceso em volta dele (a imagem e o canto dela na vista); fora dele, a caverna é preta. */
   luz?: { src: string; x: number; y: number; raio: number };
 }
@@ -72,9 +74,11 @@ export interface Me {
   perfil?: string | null;
   /** O convite do servidor do Discord, só para quem foi liberado e ainda não joga. */
   convite?: string;
-  /** A versão do seu mapa (o do seu jogo) no endereço das imagens. */
+  /** A versão das imagens do seu mapa (o do seu jogo): só muda quando o desenho muda. */
   mapa?: string;
-  jogo?: { lugar: string; atualizado: number; menina: boolean; visual?: string; forma?: Form; estado?: string; balao?: string } | null;
+  /** A versão da sua história (as pessoas, as situações): muda mais que as imagens. */
+  versao?: string;
+  jogo?: { lugar: string; atualizado: number; menina: boolean; visual?: string; regiao?: "hoenn"; forma?: Form; estado?: string; balao?: string } | null;
 }
 
 export interface FeedEntry {
@@ -83,7 +87,7 @@ export interface FeedEntry {
   grupo: "captura" | "insignia" | "batalha" | "outro";
   texto: string;
   detalhe: string;
-  imagem: { pokemon: string } | { insignia: number } | { icone: string };
+  imagem: { pokemon: string } | { insignia: number; regiao?: "hoenn" } | { icone: string };
   evento?: { nome: string; emoji: string; fim: number; mapa?: string; aviso?: string };
   /** O aviso na hora que leva a uma página (o torneio). */
   alerta?: { aviso: string; link: string; botao: string };
