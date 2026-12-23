@@ -27,12 +27,12 @@ const RECEIVED_MAX = 300;
 /** Um programa que o próprio treinador fez (os recebidos têm "<jogador>:<número>"). */
 const isOwn = (show: TvShow) => !show.id.includes(":");
 
-/** ReceiveTvShowsData, ReceivePokeNewsData, ReceiveDewfordTrendData, ReceiveOldManData e ReceiveLilycoveLadyData. */
-export async function mixRecords(host: ScriptHost): Promise<void> {
+/** ReceiveTvShowsData, ReceivePokeNewsData, ReceiveDewfordTrendData, ReceiveOldManData e ReceiveLilycoveLadyData. Fora do Record Corner (atCorner), no máximo uma vez por hora. */
+export async function mixRecords(host: ScriptHost, atCorner = false): Promise<void> {
   const { state } = host;
   const tv = tvOf(state);
   const now = host.clock?.() ?? Date.now();
-  if (tv.mixedAt !== undefined && now - tv.mixedAt < MIX_EVERY_MS) return;
+  if (!atCorner && tv.mixedAt !== undefined && now - tv.mixedAt < MIX_EVERY_MS) return;
   const friends = await host.serverRecords?.();
   if (!friends) return;
   tv.mixedAt = now;

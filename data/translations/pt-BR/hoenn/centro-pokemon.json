@@ -201,7 +201,7 @@
   },
   "CableClub_Text_CantMixWithJapaneseGame": {
     "en": "Sorry, there is a transmission error.\\pYou may not mix records with  \\nJapanese Ruby or Sapphire games.\\pAlso, you can't mix records with\\nJapanese Emerald and overseas Ruby\\lor Sapphire games at the same time.",
-    "pt": "Desculpe, houve um erro de\\ntransmissão.\\pNão dá para misturar recordes com os\\njogos Ruby e Sapphire japoneses.\\pTambém não dá para misturar recordes\\ncom o Emerald japonês e com o Ruby\\lou o Sapphire de outros países ao\\lmesmo tempo."
+    "pt": "Desculpe, houve um erro de\\ntransmissão.\\pNão dá para misturar registros com os\\njogos Ruby e Sapphire japoneses.\\pTambém não dá para misturar registros\\ncom o Emerald japonês e com o Ruby\\lou o Sapphire de outros países ao\\lmesmo tempo."
   },
   "CableClub_Text_AdapterNotConnected": {
     "en": "The Wireless Adapter is not\\nconnected properly.",
@@ -233,7 +233,7 @@
   },
   "CableClub_Text_CanMixRecords": {
     "en": "The records of two to four players\\ncan be mixed together.",
-    "pt": "Dá para misturar os recordes de dois\\na quatro jogadores."
+    "pt": "Dá para misturar os registros de dois\\na quatro jogadores."
   },
   "CableClub_Text_GuideToVariousServices": {
     "en": "A guide to the WIRELESS CLUB's\\nvarious services.",
