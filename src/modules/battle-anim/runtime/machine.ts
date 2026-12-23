@@ -60,6 +60,25 @@ export interface MachineScene {
   /** cenário 240x160 sem Pokémon nem healthboxes; linhas >= textboxY são a caixa de texto (BG0) */
   background: RgbaImage;
   textboxY: number;
+  /** Contest (contest.c): um Pokémon só, de costas e espelhado, com o cenário no lugar da plateia. */
+  contest?: MachineContest;
+}
+
+export interface MachineContest {
+  /** As caixas dos competidores e a de texto (BG0 e BG2), por cima de tudo que não tem prioridade 0. */
+  front: RgbaImage;
+  /** A paleta 1 do fundo (BGR555), que os golpes clareiam e escurecem. */
+  palette: Uint16Array;
+  judge: RgbaImage;
+  mon: ContestMachineMon;
+  /** contestantAnimTarget: quem o Transform e o Role Play imitam. */
+  target?: ContestMachineMon;
+}
+
+export interface ContestMachineMon {
+  species: number;
+  personality: number;
+  pic: RgbaImage;
 }
 
 export interface MachinePacks {
@@ -75,6 +94,15 @@ const BG_TEMPLATES = [
   { bg: 2, charBaseIndex: 1, mapBaseIndex: 30, screenSize: 1, paletteMode: 0, priority: 1, baseTile: 0 },
   { bg: 3, charBaseIndex: 2, mapBaseIndex: 26, screenSize: 1, paletteMode: 0, priority: 3, baseTile: 0 },
 ];
+/** contest.c sContestBgTemplates, com o BG1 como UpdateContestantBoxOrder o deixa durante as apresentações. */
+const CONTEST_BG_TEMPLATES = [
+  { bg: 0, charBaseIndex: 0, mapBaseIndex: 24, screenSize: 2, paletteMode: 0, priority: 0, baseTile: 0 },
+  { bg: 1, charBaseIndex: 2, mapBaseIndex: 30, screenSize: 0, paletteMode: 0, priority: 1, baseTile: 0 },
+  { bg: 2, charBaseIndex: 0, mapBaseIndex: 28, screenSize: 2, paletteMode: 0, priority: 0, baseTile: 0 },
+  { bg: 3, charBaseIndex: 0, mapBaseIndex: 26, screenSize: 0, paletteMode: 0, priority: 3, baseTile: 0 },
+];
+/** Quem se apresenta é o batalhador 2, na posição 3; o alvo invisível é o 3, na posição 2. */
+const CONTEST_ATTACKER = 2, CONTEST_TARGET = 3;
 /** BG3: screen base 26, tamanho 1 (512x256 = 2 blocos de 0x800) */
 const BG3_MAP = (26 * 0x800) / 2;
 const BG3_MAP_HALFWORDS = 0x800;
@@ -82,8 +110,8 @@ const BG3_MAP_HALFWORDS = 0x800;
 // include/gba/io_reg.h
 const REG_DISPCNT = 0x00, REG_BG0HOFS = 0x10, REG_WIN0H = 0x40, REG_WIN1H = 0x42, REG_WIN0V = 0x44, REG_WIN1V = 0x46;
 const REG_WININ = 0x48, REG_WINOUT = 0x4a, REG_BLDCNT = 0x50, REG_BLDALPHA = 0x52, REG_BLDY = 0x54;
-const DISPCNT_OBJ_1D_MAP = 0x40, DISPCNT_OBJ_ON = 0x1000, DISPCNT_WIN0_ON = 0x2000, DISPCNT_OBJWIN_ON = 0x8000;
-const REG_BG1CNT = 0x0a, REG_BG2CNT = 0x0c;
+const DISPCNT_OBJ_1D_MAP = 0x40, DISPCNT_OBJ_ON = 0x1000, DISPCNT_WIN0_ON = 0x2000, DISPCNT_WIN1_ON = 0x4000, DISPCNT_OBJWIN_ON = 0x8000;
+const REG_BG0CNT = 0x08, REG_BG1CNT = 0x0a, REG_BG2CNT = 0x0c;
 const BG_ATTR_CHARBASEINDEX = 1;
 const BATTLER_COORD_X_2 = 2;
 const TAG_NONE = 0xffff;
@@ -186,6 +214,19 @@ function makeOverlay(image: RgbaImage, rows: [number, number], first: number, co
   return { overlay: { color, paletteIndex, scroll }, palette };
 }
 
+/** Imagem 240x160 com cada cor ligada ao índice dela na paleta que começa em first (-1 = cor fixa). */
+function paletteOverlay(image: RgbaImage, palette: Uint16Array, first: number): BgOverlay {
+  const color = new Int32Array(240 * 160).fill(-1);
+  const paletteIndex = new Int16Array(240 * 160).fill(-1);
+  for (let p = 0; p < 240 * 160; p++) {
+    if (image.data[p * 4 + 3]! < 128) continue;
+    color[p] = rgb555(image.data, p * 4);
+    const slot = palette.indexOf(color[p]!);
+    if (slot >= 0) paletteIndex[p] = first + slot;
+  }
+  return { color, paletteIndex, scroll: true };
+}
+
 /** SPECIES_CASTFORM (include/constants/species.h). */
 const SPECIES_CASTFORM = 385;
 
@@ -205,7 +246,7 @@ export class BattleAnimMachine {
   /** Tiles 4bpp da pic de cada batalhador (gMonSpritesGfxPtr->sprites[battler]); o desmaio do oponente apaga linhas. */
   readonly battlerTiles = new Map<number, Uint8Array>();
 
-  private readonly bg0: BgOverlay;
+  private bg0: BgOverlay;
   private readonly bg3: BgOverlay;
   private intro: { bg1: BgOverlay | null; bg3: BgOverlay } | null = null;
   private skipped: { io: Uint16Array; hblank: number[] } | null = null;
@@ -240,6 +281,16 @@ export class BattleAnimMachine {
 
     // overlays do cenário: BG3 usa as paletas 2-4 (DrawMainBattleBackground: BG_PLTT_ID(2), 3 paletas) e a
     // caixa de texto as paletas 0-1 (gBattleTextboxPalette em BG_PLTT_ID(0)); o slot 0 é a cor de fundo
+    if (scene.contest) {
+      const { contest } = scene;
+      this.bg0 = paletteOverlay(contest.front, new Uint16Array(0), 0);
+      this.bg0Palette = new Uint16Array(0);
+      this.bg3 = paletteOverlay(scene.background, contest.palette, 0x10);
+      this.bg3Palette = contest.palette;
+      if (contest.target) this.installExtraPics([{ species: contest.target.species, front: false, pic: contest.target.pic }]);
+      this.setupContest(contest);
+      return;
+    }
     const bg3 = makeOverlay(scene.background, [0, scene.textboxY], 0x20, 48, true);
     const bg0 = makeOverlay(scene.background, [scene.textboxY, 160], 0x01, 31, false);
     this.bg3 = bg3.overlay;
@@ -373,6 +424,124 @@ export class BattleAnimMachine {
     this.vblank();
   }
 
+  /** contest.c CB2_StartContest e SetupContestGraphics: o palco com quem se apresenta já no lugar. */
+  private setupContest({ mon, target, judge }: MachineContest): void {
+    const { R, S, G } = this;
+    const struct = (tag: string) => this.structs[tag]!();
+    R.gMain = struct("Main");
+    R.gMain.inBattle = 0; // IsContest()
+    R.gContestResources = { moveAnim: { contestant: 0, species: 0, targetSpecies: 0, hasTargetAnim: 0, personality: 0, otId: 0, targetPersonality: 0 } };
+    R.LoadContestBgAfterMoveAnim = () => this.restoreBackground();
+    S.ResetSpriteData();
+    S.ResetTasks();
+    S.ResetPaletteFade();
+    S.FreeAllSpritePalettes();
+    S.ScanlineEffect_Clear();
+    G.gReservedSpritePaletteCount = 4;
+    S.InitBgsFromTemplates(0, sarr(CONTEST_BG_TEMPLATES.map((t) => ({ ...t })))[0], CONTEST_BG_TEMPLATES.length);
+    for (let bg = 0; bg < 4; bg++) S.ShowBg(bg);
+    CONTEST_BG_TEMPLATES.forEach((t) => R.SetGpuReg(REG_BG0CNT + t.bg * 2, t.priority | (t.charBaseIndex << 2) | (t.mapBaseIndex << 8) | (t.screenSize << 14)));
+    S.SetBgTilemapBuffer(1, R.gBattleAnimBgTilemapBuffer);
+    S.SetBgTilemapBuffer(2, new Ptr(new Uint16Array(0x800), 0));
+    R.SetGpuRegBits(REG_DISPCNT, DISPCNT_OBJ_1D_MAP | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON);
+    R.SetGpuReg(REG_WININ, 0x3f3f);
+    R.SetGpuReg(REG_WINOUT, 0x3f3f);
+    this.loadPalette(this.bg3Palette, 0x10);
+
+    R.gBattleSpritesDataPtr = {
+      battlerData: sarr(Array.from({ length: 4 }, () => struct("BattleSpriteInfo")))[0],
+      healthBoxesData: sarr(Array.from({ length: 4 }, () => struct("BattleHealthboxInfo")))[0],
+      animationData: struct("BattleAnimationInfo"),
+      battleBars: null,
+    };
+    R.gMonSpritesGfxPtr = struct("MonSpritesGfx");
+    R.gPlayerParty = sarr(Array.from({ length: 6 }, () => struct("Pokemon")));
+    R.gEnemyParty = sarr(Array.from({ length: 6 }, () => struct("Pokemon")));
+    while (G.gSprites.length < 256) G.gSprites.push(struct("Sprite"));
+    sarr(G.gSprites);
+    [0, 1, 3, 2].forEach((position, battler) => (R.gBattlerPositions[battler] = position));
+    R.gBattlerSpriteIds.fill(MAX_SPRITES);
+    R.gHealthboxSpriteIds.fill(MAX_SPRITES);
+
+    const { tiles, palette } = picToTiles(mon.pic);
+    this.palettes.set(mon.species, palette);
+    this.battlerTiles.set(CONTEST_ATTACKER, tiles);
+    if (target) this.palettes.set(target.species, picToTiles(target.pic).palette);
+    // CreateContestantSprite: a figura fica no espaço de B_POSITION_PLAYER_LEFT
+    for (let position = 0; position < 4; position++) R.gMonSpritesGfxPtr.sprites.ptr[position] = R.gMonSpritesGfxPtr.sprites.byte[position] = new Ptr(position ? new Uint8Array(0x2000) : tiles, 0);
+    const moveAnim = R.gContestResources.moveAnim;
+    moveAnim.species = mon.species;
+    moveAnim.personality = mon.personality;
+    const images = sarr(Array.from({ length: 4 }, (_, i) => ({ data: new Ptr(tiles, i * 0x800), size: 0x800 })));
+    const template = {
+      tileTag: TAG_NONE,
+      paletteTag: 0,
+      oam: this.battlerOam(true),
+      anims: S.gAnims_MonPic,
+      images: images[0],
+      affineAnims: R.IsSpeciesNotUnown(mon.species) ? S.gAffineAnims_BattleSpriteContest : S.gAffineAnims_BattleSpriteOpponentSide,
+      callback: S.SpriteCallbackDummy,
+    };
+    this.loadPalette(palette, 0x100 + CONTEST_ATTACKER * 16);
+    const id = S.CreateSprite(template, S.GetBattlerSpriteCoord(CONTEST_ATTACKER, BATTLER_COORD_X_2), S.GetBattlerSpriteDefault_Y(CONTEST_ATTACKER), S.GetBattlerSpriteSubpriority(CONTEST_ATTACKER));
+    const sprite = G.gSprites[id];
+    sprite.oam.paletteNum = CONTEST_ATTACKER;
+    sprite.oam.priority = 2;
+    sprite.data[0] = CONTEST_ATTACKER;
+    sprite.data[2] = mon.species;
+    S.StartSpriteAffineAnim(sprite, 0);
+    R.gBattlerSpriteIds[CONTEST_ATTACKER] = id;
+
+    const invisible = S.CreateInvisibleSpriteWithCallback(S.SpriteCallbackDummy);
+    R.gBattlerSpriteIds[CONTEST_TARGET] = invisible;
+    S.InitSpriteAffineAnim(G.gSprites[invisible]);
+    // CreateJudgeSprite: 64x64 em (112, 36), atrás de todos
+    const official = G.gSprites[this.imageSprite(judge, 112 - 32, 36 - 32)];
+    official.oam.priority = 3;
+    official.subpriority = 30;
+    S.AnimateSprites();
+    S.BuildOamBuffer();
+    S.UpdatePaletteFade();
+    this.vblank();
+  }
+
+  /** SetMoveSpecificAnimData, SetMoveAnimAttackerData e SetMoveTargetPosition: o golpe de uma apresentação. */
+  launchContestMove(move: number, options: { self: boolean; turn: number; friendship: number }): void {
+    const { R, S, G } = this;
+    const { mon, target } = this.scene.contest!;
+    S.ClearBattleAnimationVars();
+    G.gAnimDisableStructPtr = this.structs.DisableStruct!();
+    R.gBattleMonForms.fill(0);
+    Object.assign(R.gContestResources.moveAnim, { species: mon.species, personality: mon.personality, targetSpecies: target?.species ?? 0, targetPersonality: target?.personality ?? 0, hasTargetAnim: target ? 1 : 0 });
+    const spot = G.gSprites[R.gBattlerSpriteIds[CONTEST_TARGET]];
+    Object.assign(spot, { x2: 0, y2: 0, x: S.GetBattlerSpriteCoord(CONTEST_TARGET, 0), y: S.GetBattlerSpriteCoord(CONTEST_TARGET, 1), invisible: 1 });
+    this.launchMove(move, CONTEST_ATTACKER, options.self ? CONTEST_ATTACKER : CONTEST_TARGET, { turn: options.turn, friendship: options.friendship });
+  }
+
+  /** As caixas e o texto mudam durante o golpe (o olho do juiz pisca). */
+  setContestFront(front: RgbaImage): void {
+    this.bg0 = paletteOverlay(front, new Uint16Array(0), 0);
+  }
+
+  /** Como quem se apresentou ficou depois do golpe (o Transform troca a figura); undefined se ele sumiu. */
+  contestMon(): { image: RgbaImage; x: number; y: number } | undefined {
+    const sprite = this.G.gSprites[this.R.gBattlerSpriteIds[CONTEST_ATTACKER]];
+    if (sprite.invisible) return undefined;
+    const image = createImage(64, 64);
+    const { vram8, pltt16 } = this.mem;
+    const flipped = this.R.IsSpeciesNotUnown(this.scene.contest!.mon.species);
+    for (let y = 0; y < 64; y++) {
+      for (let x = 0; x < 64; x++) {
+        const byte = vram8[0x10000 + (sprite.oam.tileNum + (y >> 3) * 8 + (x >> 3)) * 32 + (y & 7) * 4 + ((x & 7) >> 1)]!;
+        const index = x & 1 ? byte >> 4 : byte & 0xf;
+        if (!index) continue;
+        const color = pltt16[256 + sprite.oam.paletteNum * 16 + index]!;
+        image.data.set([(color & 31) << 3, ((color >> 5) & 31) << 3, ((color >> 10) & 31) << 3, 255], (y * 64 + (flipped ? 63 - x : x)) * 4);
+      }
+    }
+    return { image, x: sprite.x + sprite.x2, y: sprite.y + sprite.y2 };
+  }
+
   private createBattler(b: MachineBattler): void {
     const { R, S, G } = this;
     const party = b.battler & 1 ? R.gEnemyParty : R.gPlayerParty;
@@ -487,7 +656,7 @@ export class BattleAnimMachine {
   restoreBackground(): void {
     this.mem.vram16.fill(0, BG3_MAP, BG3_MAP + BG3_MAP_HALFWORDS);
     this.bg3Replaced = false;
-    this.loadPalette(this.bg3Palette, 0x20);
+    this.loadPalette(this.bg3Palette, this.scene.contest ? 0x10 : 0x20);
   }
 
   private vblank(): void {

@@ -1,4 +1,5 @@
 import { bigint, boolean, index, integer, json, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import type { PokemonCondition } from "../domain/pokemon/condition.js";
 import type { MoveSlot } from "../domain/pokemon/types.js";
 import type { StatBlock } from "../domain/stats.js";
 
@@ -71,6 +72,9 @@ export const pokemon = pgTable(
     /** Treinador original (MON_DATA_OT_NAME e MON_DATA_OT_GENDER); vazio nos Pokémon de antes: o resumo deduz pelo OT ID. */
     otName: text("ot_name"),
     otGender: text("ot_gender"),
+    /** As condições de concurso com o SHEEN e as fitas; vazio: nunca comeu Pokéblock, nenhuma fita. */
+    condition: json("condition").$type<PokemonCondition>(),
+    ribbons: json("ribbons").$type<string[]>(),
     partySlot: integer("party_slot"),
     guildId: text("guild_id"),
     caughtAt: timestamp("caught_at", ms).notNull(),

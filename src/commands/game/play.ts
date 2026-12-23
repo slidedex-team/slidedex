@@ -24,6 +24,7 @@ import type { FieldMove } from "../../modules/campaign/state.js";
 import { towerBattle } from "../../modules/campaign/trainerTower.js";
 import { canEnter, entryProblem } from "../../modules/campaign/emerald/frontier.js";
 import { pikeWildMon } from "../../modules/campaign/emerald/pike.js";
+import { feederNature } from "../../modules/campaign/emerald/safari.js";
 import { emeraldAct } from "../../modules/campaign/emerald/screens.js";
 import type { EmeraldAnswer } from "../../modules/campaign/emerald/screen.js";
 import { arrive, battleField, finishCredits, finishHallOfFame, GRASS_SEARCH_MS, grassRoute, mapEntry, resumeScript, returnToField, safariOutOfBallsMidBattle, settle, stepMs, travelMs, walk, whiteOut, type Route, type WildEncounter } from "../../modules/campaign/engine.js";
@@ -238,7 +239,7 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   const scope = await session.host.hasItem("ITEM_SILPH_SCOPE", 1);
   const ghost = encounter.marowak ? (scope ? "unveiled" : "hidden") : /^MAP_POKEMON_TOWER_[1-7]F$/.test(session.state.map) && !scope ? "hidden" : undefined;
   // StartWildBattle: no jogo Safari é a batalha da Safari Zone (DoSafariBattle)
-  const safari = hasFlag(session.state, SAFARI_FLAG) ? { balls: Number(session.state.vars.SLIDEDEX_SAFARI_BALLS ?? 0), ...(session.state.pokeblocks ? { pokeblocks: session.state.pokeblocks } : {}) } : undefined;
+  const safari = hasFlag(session.state, SAFARI_FLAG) ? { balls: Number(session.state.vars.SLIDEDEX_SAFARI_BALLS ?? 0), ...(session.state.region === "hoenn" ? { pokeblocks: session.state.pokeblocks ?? [] } : {}) } : undefined;
   const species = container.gameData.species(encounter.species);
   const team = session.state.frontier?.team;
   const party = team ?? (await container.game.party(userId)).map((owned) => owned.data);
@@ -253,9 +254,10 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   // (e o chefe da raid, o mesmo na batalha de cada um)
   const { raid } = encounter;
   const shared = encounter.sighting ?? raid;
+  const nature = safari && session.state.region && !shared ? feederNature(session.state, rng) : undefined;
   const pokemon = shared
     ? { ...shared.pokemon, metLocation }
-    : createWildMon(container.gameData, { species, level: encounter.level, otId, metLocation, ...(encounter.marowak ? { marowak: true, mother: ghost === "unveiled" } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.scripted ? { scripted: true } : {}), ...(roamer ? { roamer: roamer.pokemon } : {}), ...(encounter.letter !== undefined ? { letter: encounter.letter } : {}), rolls: shinyRolls() }, rng);
+    : createWildMon(container.gameData, { species, level: encounter.level, otId, metLocation, ...(encounter.marowak ? { marowak: true, mother: ghost === "unveiled" } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.scripted ? { scripted: true } : {}), ...(roamer ? { roamer: roamer.pokemon } : {}), ...(encounter.letter !== undefined ? { letter: encounter.letter } : {}), ...(nature ? { nature } : {}), rolls: shinyRolls() }, rng);
   const wild = team ? pikeWildMon(session.state, container.gameData, pokemon, rng) : pokemon;
   const field = fieldOf(session, encounter.legendary ? species.dex : undefined);
   // a batalha continua do gRngValue do jogador (o jogo não troca de gerador ao entrar na batalha)
@@ -1249,7 +1251,9 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         if (state.script?.pause?.kind !== "party") return present(session, interaction);
         const picked = interaction.isStringSelectMenu() ? Number(interaction.values[0]) : Number(rest[0]);
         if (state.script.pause.purpose === "daycare" && (await container.game.party(session.userId))[picked]?.data.isEgg) return present(session, interaction, { party: picked, notice: "🥚 Um Ovo não pode ficar na Day-Care." });
-        state.vars.VAR_0x8004 = Number.isInteger(picked) && picked >= 0 && picked < PARTY_SIZE ? picked : PARTY_SIZE;
+        // PARTY_NOTHING_CHOSEN
+        const none = state.script.pause.purpose === "contest" ? 0xff : PARTY_SIZE;
+        state.vars.VAR_0x8004 = Number.isInteger(picked) && picked >= 0 && picked < PARTY_SIZE ? picked : none;
         state.frames = [];
         await kept(session, () => resumeScript(session.host));
         return present(session, interaction);

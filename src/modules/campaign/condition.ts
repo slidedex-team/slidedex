@@ -38,7 +38,7 @@ export interface Condition {
   /** O próximo passo em que quem está envenenado perde 1 HP. */
   poisonNext: number;
   party: ConditionMon[];
-  safari?: { balls: number; steps: number };
+  safari?: { balls: number; steps: number; /** Hoenn: os passos que ainda faltam dos 500 */ left?: number };
   surf?: string;
   daycare: { place: "route5" | "four-island"; species: number; name: string; level: number; steps: number }[];
   /** O velhinho da Day-Care de Four Island está com um Ovo para você. */
@@ -57,7 +57,7 @@ export async function conditionOf(container: Container, userId: string, state: C
     }),
     daycare: [],
   };
-  if (hasFlag(state, SAFARI_FLAG)) condition.safari = { balls: Number(state.vars.SLIDEDEX_SAFARI_BALLS ?? 0), steps: Number(state.vars.SLIDEDEX_SAFARI_STEPS ?? 0) };
+  if (hasFlag(state, SAFARI_FLAG)) condition.safari = { balls: Number(state.vars.SLIDEDEX_SAFARI_BALLS ?? 0), steps: Number(state.vars.SLIDEDEX_SAFARI_STEPS ?? 0), ...(state.region === "hoenn" ? { left: Number(state.vars.SLIDEDEX_SAFARI_STEPS ?? 0) } : {}) };
   if (state.surfing && surfer) condition.surf = surfer;
   const away: { place: "route5" | "four-island"; id: number; steps: number }[] = [
     ...(state.daycare ? [{ place: "route5" as const, id: state.daycare.pokemonId, steps: state.daycare.steps }] : []),

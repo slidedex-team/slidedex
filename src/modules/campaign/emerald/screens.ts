@@ -3,8 +3,9 @@ import { attachment, COLORS, gallery, text, v2, type V2Payload } from "../../ui/
 import type { Session } from "../service.js";
 import type { ScriptPause } from "../state.js";
 import { berryScreen, sayingScreen } from "./berryScreens.js";
+import { contestResultsScreen, contestScreen, paintingScreen } from "./contestScreens.js";
 import { frontierScreen } from "./frontierScreens.js";
-import { blenderScreen } from "./pokeblockScreens.js";
+import { blenderScreen, caseScreen } from "./pokeblockScreens.js";
 import type { EmeraldAnswer, EmeraldScreen } from "./screen.js";
 
 const SCREENS: { [K in ScriptPause["kind"]]?: EmeraldScreen<K> } = {
@@ -12,6 +13,10 @@ const SCREENS: { [K in ScriptPause["kind"]]?: EmeraldScreen<K> } = {
   saying: sayingScreen,
   frontier: frontierScreen,
   blender: blenderScreen,
+  pokeblocks: caseScreen,
+  contest: contestScreen,
+  "contest-results": contestResultsScreen,
+  painting: paintingScreen,
 };
 
 const screenOf = (pause: ScriptPause | undefined) => (pause ? (SCREENS[pause.kind] as EmeraldScreen<ScriptPause["kind"]> | undefined) : undefined);
@@ -22,12 +27,17 @@ export async function emeraldScreen(session: Session, header: string, notice?: s
   const screen = screenOf(pause);
   if (!pause || !screen) return undefined;
   const view = await screen.view(session, pause);
-  const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(header, view.text));
-  const image = view.image && attachment(view.image.png, view.image.name);
-  if (image) card.addMediaGalleryComponents(gallery({ url: image.url, description: view.image!.description }));
-  if (notice) card.addTextDisplayComponents(text(notice));
-  if (view.rows.length) card.addActionRowComponents(...view.rows);
-  return v2(card, image ? [image.file] : []);
+  const build = (body: string | undefined, png: Buffer | undefined, name: string) => {
+    const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(header, body));
+    const image = png && attachment(png, name);
+    if (image) card.addMediaGalleryComponents(gallery({ url: image.url, description: view.image!.description }));
+    if (notice) card.addTextDisplayComponents(text(notice));
+    if (view.rows.length) card.addActionRowComponents(...view.rows);
+    return v2(card, image ? [image.file] : []);
+  };
+  const { image, still } = view;
+  if (image && still) session.still = { payload: build(still.text, still.png, image.name.replace(/\.gif$/, ".png")), delayMs: still.delayMs };
+  return build(view.text, image?.png, image?.name ?? "");
 }
 
 /** O clique (ou a janela respondida) da tela. */

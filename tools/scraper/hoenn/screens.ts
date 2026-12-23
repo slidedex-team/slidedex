@@ -1,4 +1,5 @@
 import { scrapeHoennBerries } from "./berries.js";
+import { scrapeHoennContests } from "./contests.js";
 import { scrapeHoennDex } from "./dex.js";
 import { scrapeHoennEnding } from "./ending.js";
 import { scrapeHoennFrontierScreens } from "./frontier-screens.js";
@@ -29,6 +30,7 @@ export const HOENN_SCREENS: Record<string, () => Promise<void>> = {
   "new-game": scrapeHoennNewGame,
   berries: scrapeHoennBerries,
   pokeblock: scrapeHoennPokeblock,
+  contest: scrapeHoennContests,
   "secret-base": scrapeHoennSecretBase,
   frontier: scrapeHoennFrontierScreens,
 };

@@ -54,6 +54,7 @@ import { diveTarget, emeraldDestinations, emeraldGlide, emeraldStepOnce, emerald
 import { BERRY_TREE_GFX, berryTreeLabel, seeTrees } from "./emerald/berryTrees.js";
 import { hoennWhiteOut } from "./emerald/moves.js";
 import { inBattlePike, PIKE_WILD_ROOM, pikeEncounter } from "./emerald/pike.js";
+import { stepFeeders } from "./emerald/safari.js";
 import { loadSecretBases } from "./emerald/secretBase.js";
 import { savedWeather, stepWeather } from "./weather.js";
 import { caveLadder, cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, isOutdoors, isSurfable, liveCell, mapLabel, type EncounterTable, type World, type WorldMap, type WorldObject } from "./world.js";
@@ -1642,9 +1643,10 @@ function quietTrigger(host: ScriptHost, label: string): boolean {
   return true;
 }
 
-/** SafariZoneTakeStep: no jogo Safari cada passo gasta um dos 600; no último o tempo acaba. */
+/** SafariZoneTakeStep: no jogo Safari cada passo gasta um dos 600 (500 em Hoenn, com os comedouros); no último o tempo acaba. */
 function safariStep(state: CampaignState, steps: number): boolean {
   if (!hasFlag(state, SAFARI_FLAG)) return false;
+  stepFeeders(state, steps);
   const left = Math.max(0, Number(state.vars.SLIDEDEX_SAFARI_STEPS ?? 0) - steps);
   state.vars.SLIDEDEX_SAFARI_STEPS = left;
   return left === 0;

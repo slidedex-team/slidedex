@@ -8,6 +8,8 @@ import { berryPart } from "./berries.js";
 import { domePart } from "./dome.js";
 import { frontierPart } from "./frontier.js";
 import { pikePart } from "./pike.js";
+import { contestPart } from "./contest.js";
+import { contestLadyPart } from "./contestLady.js";
 import { pokeblockPart } from "./pokeblocks.js";
 import { rotatingTilesPart } from "./rotatingTiles.js";
 
@@ -31,4 +33,17 @@ export interface EmeraldPart {
   special?(context: EmeraldContext, name: string, result: (value: number) => void): Promise<Outcome | undefined>;
 }
 
-export const EMERALD_PARTS: readonly EmeraldPart[] = [domePart, frontierPart, pikePart, battles, berryPart, pokeblockPart, SECRET_BASE_PART, DECORATION_PART, rotatingTilesPart, storyPart];
+export const EMERALD_PARTS: readonly EmeraldPart[] = [
+  domePart,
+  frontierPart,
+  pikePart,
+  battles,
+  berryPart,
+  pokeblockPart,
+  SECRET_BASE_PART,
+  DECORATION_PART,
+  rotatingTilesPart,
+  contestLadyPart,
+  contestPart,
+  storyPart,
+];

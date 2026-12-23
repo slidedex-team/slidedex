@@ -620,7 +620,7 @@ function sceneSteps({ container, before, after, roster, events, context, intro }
  * acaba: soma dos delays dos quadros menos a parada final.
  */
 export async function gifEnding(gif: Buffer): Promise<{ png: Buffer; durationMs: number }> {
-  const { delay, pages } = await sharp(gif, { pages: -1 }).metadata();
+  const { delay, pages } = await sharp(gif, { pages: -1, limitInputPixels: false }).metadata();
   const png = await sharp(gif, { page: Math.max(0, (pages ?? 1) - 1) }).png().toBuffer();
   const total = (delay ?? []).reduce((sum, ms) => sum + ms, 0);
   return { png, durationMs: Math.max(0, total - TURN_GIF_HOLD_MS) };

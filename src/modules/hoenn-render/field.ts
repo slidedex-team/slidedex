@@ -1,7 +1,9 @@
 import { blit, createImage, cropImage, encodePng, fillRect, type RgbaImage } from "../battle-render/image.js";
 import { loadDefaultBagAssets } from "../bag-render/index.js";
 import { loadDefaultSprites } from "../battle-render/scene.js";
+import type { MonPic } from "../campaign/state.js";
 import type { MultichoiceWindow } from "../pc-render/menus.js";
+import { spindaPic } from "../sprites/spinda.js";
 import { drawDialogue, drawMenu, drawWindow, emeraldKit, fitFont, ink, print, rightX, textWidth, windowBox, windowInk, type EmeraldKit, type TileWindow } from "./kit.js";
 
 /**
@@ -213,15 +215,15 @@ export async function drawEmeraldPowderBox(target: RgbaImage, powder: number, fr
 }
 
 /** ScriptMenu_ShowPokemonPic: a janela de 8x8 tiles em (x + 1, y + 1) com o sprite de frente no meio. */
-export async function drawEmeraldMonPic(target: RgbaImage, species: number, at: { x: number; y: number }, frame?: number): Promise<void> {
+export async function drawEmeraldMonPic(target: RgbaImage, species: number, at: { x: number; y: number }, frame?: number, look?: MonPic["look"]): Promise<void> {
   const kit = await emeraldKit();
   const window = { left: at.x + 1, top: at.y + 1, width: 8, height: 8 };
   await drawWindow(target, kit, window, frame);
   const sprites = await loadDefaultSprites();
   const pokemon = sprites.getPokemon(species);
-  const form = pokemon ? sprites.findForm(pokemon) : undefined;
-  const resolved = pokemon && form ? sprites.resolve({ pokemon, form }, { facing: "front", shiny: false, gender: "male", animated: false, versionGroup: "emerald" }) : undefined;
-  if (resolved) blit(target, cropImage(await kit.battle.image(resolved.path), 0, 0, 64, 64), window.left * 8, window.top * 8);
+  const form = pokemon ? ((look?.form ? sprites.findForm(pokemon, look.form) : undefined) ?? sprites.findForm(pokemon)) : undefined;
+  const resolved = pokemon && form ? sprites.resolve({ pokemon, form }, { facing: "front", shiny: look?.shiny ?? false, gender: "male", animated: false, versionGroup: "emerald" }) : undefined;
+  if (resolved) blit(target, cropImage(await kit.battle.image(look ? spindaPic(resolved.path, { species, ...look }, "front") : resolved.path), 0, 0, 64, 64), window.left * 8, window.top * 8);
 }
 
 /** A fala do Emerald por cima do campo, com a janela SIM/NÃO (sYesNo_WindowTemplates) se for uma pergunta. */

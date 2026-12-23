@@ -1,6 +1,6 @@
 import { behaviorName, isWarp, type Destination, type Node, type Walker } from "../engine.js";
 import { isSlippery, PUSHES, sideBlocked } from "../hoennTiles.js";
-import { getVar, mapScript, sceneObjects, setFlag, tableScript, type ScriptHost } from "../script.js";
+import { getVar, loadTiles, mapScript, sceneObjects, setFlag, tableScript, type ScriptHost } from "../script.js";
 import type { CampaignState, Facing } from "../state.js";
 import { cellAt, cellCollision, cellElevation, isSurfable, liveCell, type World, type WorldMap } from "../world.js";
 import { BACK_OF, FACINGS_ALL } from "./facing.js";
@@ -319,7 +319,7 @@ export function emeraldDestinations(host: Walker): Destination[] {
   }
   if (dive.length) result.push({ key: "dive", label: under ? "Voltar à superfície" : "Mergulhar", emoji: under ? "🌊" : "🤿", goals: dive, targets: dive.map(({ x, y }) => ({ x, y })) });
   if (GATE_PUZZLES[map.id]) result.push(...gateDestinations(host, map));
-  result.push(...switchDestinations(host, map), ...sceneDestinations(host, map));
+  result.push(...switchDestinations(host, map), ...sceneDestinations(host, map), ...fallDestinations(host, map));
   result.push(...secretBaseDestinations(host), ...pikeDestinations(host));
   return result;
 }
@@ -346,6 +346,44 @@ function sceneDestinations(host: Walker, map: WorldMap): Destination[] {
     scenes.set(script, scene);
   }
   return [...scenes.values()];
+}
+
+/** O chão rachado: a pé, ou parando a Mach Bike em cima dele, cai no andar de baixo no mesmo lugar. Um destino por pedaço do andar de baixo, que é o que muda para o jogador. */
+function fallDestinations(host: Walker, map: WorldMap): Destination[] {
+  const { world, state } = host;
+  const below = state.holeWarp ? world.maps[state.holeWarp.map] : undefined;
+  if (!below) return [];
+  const tiles = loadTiles(world, state, below);
+  const open = (x: number, y: number) => {
+    const cell = liveCell(below, tiles, x, y);
+    return cell !== undefined && !cellCollision(cell);
+  };
+  const areas = new Map<string, Destination>();
+  const areaOf = new Map<string, Destination>();
+  for (let y = 0; y < map.height; y++) {
+    for (let x = 0; x < map.width; x++) {
+      const name = nameAt(host, map, x, y);
+      if ((name !== "MB_CRACKED_FLOOR" && name !== "MB_CRACKED_FLOOR_HOLE") || !open(x, y)) continue;
+      let area = areaOf.get(x + "," + y);
+      if (!area) {
+        area = { key: "fall:" + x + "," + y, label: "Cair pelo chão rachado", emoji: "🕳️", goals: [], targets: [] };
+        areas.set(area.key, area);
+        const queue = [{ x, y }];
+        areaOf.set(x + "," + y, area);
+        for (let at = queue.pop(); at; at = queue.pop()) {
+          for (const facing of FACINGS_ALL) {
+            const next = beyond(at, facing);
+            if (!open(next.x, next.y) || areaOf.has(next.x + "," + next.y)) continue;
+            areaOf.set(next.x + "," + next.y, area);
+            queue.push(next);
+          }
+        }
+      }
+      area.goals.push({ x, y, facing: state.player.facing, arrival: { kind: "script", label: "EventScript_FallDownHole" } });
+      area.targets.push({ x, y });
+    }
+  }
+  return [...areas.values()];
 }
 
 /** Os interruptores do chão (Mauville, Mossdeep, New Mauville e a Trick House): um coord_event que só vale ainda solto. */

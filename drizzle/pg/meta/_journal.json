@@ -64,6 +64,13 @@
       "when": 1797979243407,
       "tag": "0008_saves_por_regiao",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797989910485,
+      "tag": "0009_condicao_e_fitas",
+      "breakpoints": true
     }
   ]
 }

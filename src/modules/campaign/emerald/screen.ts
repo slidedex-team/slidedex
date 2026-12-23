@@ -10,6 +10,8 @@ import type { BlenderNpc } from "../../minigames/berryBlender.js";
 export interface EmeraldView {
   text?: string;
   image?: { png: Buffer; name: string; description: string };
+  /** A imagem é um GIF que toca uma vez: quando acaba, a tela troca para esta. */
+  still?: { png: Buffer; text: string; delayMs: number };
   rows: Row[];
 }
 

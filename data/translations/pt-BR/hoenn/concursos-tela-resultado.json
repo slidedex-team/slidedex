@@ -1,0 +1,18 @@
+{
+  "gText_AnnouncingResults": {
+    "en": "Announcing the results!",
+    "pt": "Vamos anunciar os resultados!"
+  },
+  "gText_PreliminaryResults": {
+    "en": "The preliminary results!",
+    "pt": "O resultado da primeira avaliação!"
+  },
+  "gText_Round2Results": {
+    "en": "Round 2 results!",
+    "pt": "O resultado da segunda avaliação!"
+  },
+  "gText_ContestantsMonWon": {
+    "en": "{STR_VAR_1}'s {STR_VAR_2} won!",
+    "pt": "{STR_VAR_2}, de {STR_VAR_1}, venceu!"
+  }
+}

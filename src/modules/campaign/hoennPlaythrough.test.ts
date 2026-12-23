@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { mapEntry, reachable, settle } from "./engine.js";
 import { runSilently } from "./script.js";
 import { loadWorld } from "./world.js";
-import { check, clearObstacles, goKey, has, hoennPlayer, loadCheckpoint, openGates, pressTo, pushBoulders, spinTo, saveCheckpoint, talk, talkTo, travel, travelTo, type Player } from "./playthroughKit.js";
+import { check, clearObstacles, goKey, has, hoennPlayer, loadCheckpoint, openGates, pressTo, pushBoulders, spinTo, through, saveCheckpoint, talk, talkTo, travel, travelTo, type Player } from "./playthroughKit.js";
 
 /*
  * A jogada inteira de Hoenn no motor da campanha, sem Discord: do caminhão da mudança ao Hall of Fame. Roda como a de Kanto
@@ -12,6 +12,25 @@ import { check, clearObstacles, goKey, has, hoennPlayer, loadCheckpoint, openGat
  */
 
 type Phase = [name: string, run: (p: Player) => Promise<void>];
+
+const dive = (p: Player) => goKey(p, (key) => key === "dive", "o mergulho em " + p.state.map);
+
+/** Só se chega a Sootopolis pelo fundo da Route 126. */
+async function enterSootopolis(p: Player): Promise<void> {
+  await travel(p, "MAP_ROUTE126");
+  await dive(p);
+  await through(p, "MAP_UNDERWATER_SOOTOPOLIS_CITY");
+  await dive(p);
+  assert.equal(p.state.map, "MAP_SOOTOPOLIS_CITY");
+}
+
+async function leaveSootopolis(p: Player): Promise<void> {
+  await travel(p, "MAP_SOOTOPOLIS_CITY");
+  await dive(p);
+  await through(p, "MAP_UNDERWATER_ROUTE126");
+  await dive(p);
+  assert.equal(p.state.map, "MAP_ROUTE126");
+}
 
 const PHASES: Phase[] = [
   ["o caminhão, a casa nova e o relógio", async (p) => {
@@ -201,10 +220,49 @@ const PHASES: Phase[] = [
     await travel(p, "MAP_MOSSDEEP_CITY_SPACE_CENTER_1F");
     await talkTo(p, "MossdeepCity_SpaceCenter_1F_EventScript_Grunt2");
     await travel(p, "MAP_MOSSDEEP_CITY_SPACE_CENTER_2F");
+    await talkTo(p, "MossdeepCity_SpaceCenter_2F_EventScript_Steven");
     await talkTo(p, "MossdeepCity_SpaceCenter_2F_EventScript_Steven", { yes: true });
     assert.equal(Number(p.state.vars.VAR_MOSSDEEP_CITY_STATE), 3, "o Maxie foi embora");
     await travel(p, "MAP_MOSSDEEP_CITY_STEVENS_HOUSE");
     assert.ok(p.bag.has("ITEM_HM08"), "o HM do Dive");
+  }],
+  ["a Seafloor Cavern e o Kyogre", async (p) => {
+    await travel(p, "MAP_ROUTE128");
+    await goKey(p, (key) => key === "dive", "o mergulho na Route 128");
+    await through(p, "MAP_UNDERWATER_SEAFLOOR_CAVERN");
+    await goKey(p, (key) => key === "dive", "a volta à superfície na caverna");
+    assert.equal(p.state.map, "MAP_SEAFLOOR_CAVERN_ENTRANCE", "a entrada da caverna");
+    await travel(p, "MAP_SEAFLOOR_CAVERN_ROOM1");
+    for (const next of ["ROOM2", "ROOM7", "ROOM3", "ROOM8", "ROOM9"]) await through(p, "MAP_SEAFLOOR_CAVERN_" + next);
+    await travelTo(p, "MAP_SEAFLOOR_CAVERN_ROOM9", 17, 42, () => Number(p.state.vars.VAR_SEAFLOOR_CAVERN_STATE) >= 1);
+    assert.ok(has(p, "FLAG_KYOGRE_ESCAPED_SEAFLOOR_CAVERN"), "o Kyogre fugiu");
+    assert.equal(p.state.map, "MAP_ROUTE128", "a cena na Route 128");
+  }],
+  ["Sootopolis e o Wallace na Cave of Origin", async (p) => {
+    await enterSootopolis(p);
+    assert.equal(Number(p.state.vars.VAR_SOOTOPOLIS_CITY_STATE), 2, "o Groudon e o Kyogre brigando");
+    await talkTo(p, "SootopolisCity_EventScript_Steven");
+    assert.equal(p.state.map, "MAP_CAVE_OF_ORIGIN_ENTRANCE", "o Steven levou até a caverna");
+    await travel(p, "MAP_CAVE_OF_ORIGIN_B1F");
+    await talkTo(p, "CaveOfOrigin_B1F_EventScript_Wallace", { choice: /Sky Pillar/i });
+    assert.ok(has(p, "FLAG_WALLACE_GOES_TO_SKY_PILLAR"), "o Wallace foi para a Sky Pillar");
+  }],
+  ["a Sky Pillar e o Rayquaza", async (p) => {
+    await leaveSootopolis(p);
+    await travel(p, "MAP_SKY_PILLAR_OUTSIDE");
+    assert.equal(Number(p.state.vars.VAR_SOOTOPOLIS_CITY_STATE), 4, "o Wallace abriu a porta");
+    for (const floor of ["1F", "2F", "3F", "4F"]) await through(p, "MAP_SKY_PILLAR_" + floor);
+    // o caminho certo cai do 4F para o meio do 3F, que tem a outra escada
+    await goKey(p, (key) => key.startsWith("fall:"), "o chão rachado do 4F");
+    assert.equal(p.state.map, "MAP_SKY_PILLAR_3F", "caiu no 3F");
+    for (const floor of ["4F", "5F", "TOP"]) await through(p, "MAP_SKY_PILLAR_" + floor);
+    await travelTo(p, "MAP_SKY_PILLAR_TOP", 14, 9, () => Number(p.state.vars.VAR_SKY_PILLAR_STATE) >= 1);
+    // descendo, a saída do meio do 4F é outra queda, para o lado esquerdo do 3F
+    for (const floor of ["5F", "4F"]) await through(p, "MAP_SKY_PILLAR_" + floor);
+    await goKey(p, (key) => key.startsWith("fall:"), "o chão rachado do 4F");
+    for (const floor of ["2F", "1F", "OUTSIDE"]) await through(p, "MAP_SKY_PILLAR_" + floor);
+    await enterSootopolis(p);
+    assert.ok(!has(p, "FLAG_LEGENDARIES_IN_SOOTOPOLIS"), "o Rayquaza parou a briga");
   }],
 ];
 

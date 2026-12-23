@@ -35,7 +35,7 @@ export function conditionCard(container: Container, condition: Condition): V2Pay
     lines.push(name + " " + STATUS_TEXT[mon.status!] + " · " + mon.hp + "/" + mon.maxHp + " HP" + (poisoned ? " · perde 1 HP a cada " + POISON_STEPS + " passos (o próximo em " + steps1(condition.poisonNext) + ")" : ""));
   }
   if (condition.surf) lines.push("🌊 Surfando com **" + condition.surf + "**");
-  if (condition.safari) lines.push("👣 **Safari Zone:** " + condition.safari.balls + " Safari Balls · faltam " + steps1(Math.max(0, SAFARI_MAX_STEPS - condition.safari.steps)));
+  if (condition.safari) lines.push("👣 **Safari Zone:** " + condition.safari.balls + " Safari Balls · faltam " + steps1(condition.safari.left ?? Math.max(0, SAFARI_MAX_STEPS - condition.safari.steps)));
   for (const mon of condition.party) if (mon.egg !== undefined) lines.push("🥚 **Ovo:** " + EGG_HATCH_TEXT[mon.egg]);
   if (condition.eggWaiting) lines.push("🥚 O velhinho da Day-Care de Four Island tem um Ovo para você.");
   const card = new ContainerBuilder().setAccentColor(COLORS.neutral).addTextDisplayComponents(text("### Efeitos agora", ...(lines.length ? lines : ["Nada valendo agora: sem Repel e ninguém da equipe envenenado, paralisado, dormindo, queimado, congelado ou desmaiado."])));

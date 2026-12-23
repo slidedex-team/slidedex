@@ -98,7 +98,7 @@ function levelUpMatches(data: EvolutionDataSource, pokemon: PokemonInstance, evo
     case "level-cascoon":
       return reachedLevel && wurmpleValue(pokemon.personality) > 4;
     case "beauty":
-      return evolution.param <= (context.beauty ?? 0);
+      return evolution.param <= (context.beauty ?? pokemon.condition?.beauty ?? 0);
     default:
       return false;
   }
