@@ -2,6 +2,8 @@ import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { blit, createImage, encodePng, type Rgb, type RgbaImage } from "../battle-render/image.js";
 import { loadDefaultBattleAssets } from "../battle-render/scene.js";
 import { image } from "../campaign/render.js";
+import { composeEmeraldDiploma } from "../hoenn-render/diploma.js";
+import type { GameArt } from "../hoenn-render/kit.js";
 
 /**
  * O diploma (diploma.c): o fundo de graphics/diploma (a metade de Kanto, ou a da Nacional com HasAllMons), o nome do
@@ -12,12 +14,13 @@ import { image } from "../campaign/render.js";
 const WINDOW = { x: 0, y: 16, width: 232, height: 128 };
 const INK: Rgb = [0, 0, 0];
 
-export interface DiplomaScreen {
+export interface DiplomaScreen extends GameArt {
   playerName: string;
   national?: boolean;
 }
 
 export async function composeDiplomaScreen(screen: DiplomaScreen): Promise<RgbaImage> {
+  if (screen.versionGroup === "emerald") return composeEmeraldDiploma(screen);
   const target = createImage(240, 160);
   blit(target, await image("assets/diploma/" + (screen.national ? "national" : "kanto") + ".png"), 0, 0);
   const fonts = await (await loadDefaultBattleAssets()).fontSet("firered-leafgreen");

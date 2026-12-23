@@ -1,9 +1,13 @@
 import { scrapeHoennDex } from "./dex.js";
+import { scrapeHoennEnding } from "./ending.js";
 import { scrapeHoennMail } from "./mail.js";
+import { scrapeHoennMonAnims } from "./monAnims.js";
+import { scrapeHoennNewGame } from "./newGame.js";
 import { scrapeHoennPc } from "./pc.js";
 import { scrapeHoennPokenav } from "./pokenav.js";
 import { scrapeHoennRegion } from "./region.js";
 import { scrapeHoennShop } from "./shop.js";
+import { scrapeHoennTrade } from "./trade.js";
 import { scrapeHoennUi } from "./ui.js";
 
 /** As telas do Emerald, uma tarefa por área (hoenn-screens roda todas; hoenn-screens <área>, só uma). */
@@ -15,6 +19,10 @@ export const HOENN_SCREENS: Record<string, () => Promise<void>> = {
   dex: scrapeHoennDex,
   region: scrapeHoennRegion,
   pokenav: scrapeHoennPokenav,
+  "mon-anims": scrapeHoennMonAnims,
+  trade: scrapeHoennTrade,
+  ending: scrapeHoennEnding,
+  "new-game": scrapeHoennNewGame,
 };
 
 export async function scrapeHoennScreens(area?: string): Promise<void> {
