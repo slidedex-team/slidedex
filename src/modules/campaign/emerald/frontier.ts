@@ -16,6 +16,7 @@ import { inBattlePike, type PikeState } from "./pike.js";
 import { pyramidState, type PyramidState } from "./pyramid.js";
 import { resetPyramidBag } from "./pyramidBag.js";
 import { awardRibbon, countRibbon } from "./ribbons.js";
+import { putRecordMixShow } from "./tv.js";
 import { saveTowerRecord, towerFriend, towerFriends, type TowerFriend, type TowerRecord } from "./towerFriends.js";
 import { partnerFor, type TowerPartner } from "./towerPartners.js";
 
@@ -483,6 +484,17 @@ function setActive(state: CampaignState, active: boolean): void {
   if (active) frontier.active.push(key);
 }
 
+/** FRONTIER_SHOW_*: o primeiro número de cada prédio; os modos vêm em seguida. */
+const SHOWS: Record<FrontierFacility, number> = { tower: 1, dome: 5, factory: 7, pike: 9, arena: 10, palace: 11, pyramid: 13 };
+
+/** ShouldAirFrontierTVShow e TryPutFrontierTVShowOnAir: o recorde novo tira o programa do anterior, e gPlayerParty ainda é a equipe do desafio. */
+function airRecord(host: ScriptHost): void {
+  const { state } = host;
+  const facility = facilityOf(state);
+  const species = (frontierState(state).team ?? []).slice(0, partySize(state)).map((mon) => mon.species);
+  putRecordMixShow(host, "FRONTIER", () => ({ streak: winStreak(state), facility: SHOWS[FACILITIES[facility]!] + (ONE_MODE.has(facility) ? 0 : modeOf(state)), species }), true);
+}
+
 /** O que só anima a tela. */
 const QUIET_SPECIALS = new Set(["MoveElevator", "RemoveRecordsWindow"]);
 const ELEVATOR_STREAKS = [7, 14, 21, 28, 35, 49, 63, 77, 91];
@@ -563,6 +575,7 @@ export const frontierPart: EmeraldPart = {
         if (winStreak(state) > (frontier.records[currentKey(state)] ?? 0)) {
           frontier.records[currentKey(state)] = winStreak(state);
           if (facilityOf(state) === FACTORY) (frontier.recordSwaps ??= {})[currentKey(state)] = swapsOf(state);
+          if (winStreak(state) > 1) airRecord(host);
         }
         return "next";
       case "frontier_results":

@@ -5,9 +5,11 @@ import { answerScript, startScript, type ScriptHost } from "../script.js";
 import { choose, data, enterLobby, finish, foe, host, mon, pauseOf, startChallenge, texts, world } from "./frontierKit.js";
 import type { SavedApprentice } from "./apprentice.js";
 import { finishWords } from "./easyChat.js";
-import { frontierState } from "./frontier.js";
+import { currentKey, frontierPart, frontierState } from "./frontier.js";
+import type { EmeraldContext } from "./parts.js";
 import { frontierData } from "./frontierData.js";
 import type { TowerFriend } from "./towerFriends.js";
+import { tvOf } from "./tv.js";
 import { mixRecords, type TrainerRecords } from "./tvMix.js";
 import { visitorClass } from "./visitingHouse.js";
 
@@ -51,6 +53,7 @@ test("saguão da Tower: as três frases têm o padrão do jogo, e cada uma muda 
 
 test("Tower: quem para no meio do desafio deixa a equipe, a sequência e as frases para os outros", async () => {
   const player = host();
+  player.trainerId = 7;
   player.state.battleWords = { start: ["Olá", "", "você"] };
   await startChallenge(player);
   await finish(player, 2);
@@ -61,12 +64,32 @@ test("Tower: quem para no meio do desafio deixa a equipe, a sequência e as fras
   await win(player);
   await finish(player, 2);
   await settle(player);
+  const show = () => tvOf(player.state).shows.filter((entry) => entry?.kind === "FRONTIER");
+  assert.deepEqual(show().map((entry) => ({ ...entry, id: "" })), [{ kind: "FRONTIER", active: false, name: "Ash", trainerId: 7, id: "", streak: 2, facility: 1, species: [254, 257, 260] }], "o recorde vira programa para os outros");
   const record = frontierState(player.state).record!;
   const party = (await player.partyPokemon!()).slice(0, 3).map(({ data: owned }) => owned);
   assert.deepEqual([record.name, record.lvl, record.streak], ["Ash", 0, 2]);
   assert.equal(record.facilityClass, visitorClass(false, player.otId! & 0xffff, player.otId! >>> 16));
   assert.deepEqual([record.greeting, record.won, record.lost], ["Olá você", "Oba! Oba!! Eu venci!!", "Que pena… Nós perdemos…"]);
   assert.deepEqual(record.party.map(({ species, level, heldItem, personality, moves }) => ({ species, level, heldItem, personality, moves })), party.map((owned) => ({ species: owned.species, level: owned.level, heldItem: owned.heldItem, personality: owned.personality, moves: owned.moves.map(({ move }) => move) })));
+});
+
+test("TV: só um recorde novo, com mais de uma vitória, vira programa, e o novo tira o anterior", async () => {
+  const player = host();
+  const { state } = player;
+  const frontier = frontierState(state);
+  frontier.team = [mon(254, 50), mon(257, 50), mon(260, 50), mon(150, 50)];
+  const air = async (facility: number, mode: number, streak: number) => {
+    Object.assign(state.vars, { VAR_FRONTIER_FACILITY: facility, VAR_FRONTIER_BATTLE_MODE: mode });
+    frontier.streaks[currentKey(state)] = streak;
+    await frontierPart.command!({ host: player, state } as unknown as EmeraldContext, "frontier_checkairshow", []);
+    return tvOf(state).shows.flatMap((show) => (show?.kind === "FRONTIER" ? [[show.facility, show.streak, show.species.length]] : []));
+  };
+  assert.deepEqual(await air(0, 0, 1), []);
+  assert.deepEqual(await air(0, 1, 9), [[2, 9, 4]]);
+  assert.deepEqual(await air(0, 1, 9), [[2, 9, 4]], "igual ao recorde não conta");
+  // na ordem de FRONTIER_FACILITY_*: Tower Multi, Dome, Palace, Arena, Factory, Pike e Pyramid
+  for (const [facility, mode, show, size] of [[0, 2, 3, 2], [1, 1, 6, 3], [2, 1, 12, 3], [3, 0, 10, 3], [4, 0, 7, 3], [5, 0, 9, 3], [6, 0, 13, 3]] as const) assert.deepEqual(await air(facility, mode, 5), [[show, 5, size]]);
 });
 
 test("Tower: o treinador recebido espera na sequência em que parou, com a equipe, o nível e as frases dele", async () => {
