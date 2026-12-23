@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { paths } from "../../shared/paths.js";
 import { loadBattleAnimPacks } from "./assets.js";
 import sharp from "sharp";
 import { encodeGif, encodeGifFrames, frameDelays, gifContainer, mergeRepeatedFrames } from "./gif.js";
-import { hpBarFrames, renderGeneralAnimation, renderMoveAnimation, type GeneralAnimation } from "./index.js";
+import { hpBarFrames, renderAnimationSequence, renderGeneralAnimation, renderMoveAnimation, type GeneralAnimation } from "./index.js";
 import { BattleAnimMachine, picToTiles, type MachineScene } from "./runtime/machine.js";
 
 const generated =
@@ -15,6 +15,8 @@ const generated =
   existsSync(path.join(paths.generatedData, "battle-anims.json")) &&
   existsSync(path.join(paths.root, "src", "modules", "battle-anim", "generated", "firered-leafgreen.ts"));
 const skip = generated ? false : "rode npm run scrape:battle-anim (assets/battle-anim ausente)";
+/** O módulo do Emerald gerado antes de pokemon_animation.c entrar não tem a animação de entrada. */
+const oldEmerald = generated && !readFileSync(path.join(paths.root, "src", "modules", "battle-anim", "generated", "emerald.ts"), "utf8").includes("BattleAnimateFrontSprite") ? "rode npm run scrape:battle-anim (módulo do Emerald antigo)" : skip;
 
 const blank = { width: 240, height: 160, data: new Uint8Array(240 * 160 * 4).fill(255) };
 const square = { width: 64, height: 64, data: new Uint8Array(64 * 64 * 4).fill(255) };
@@ -232,4 +234,17 @@ test("Safari do Emerald: o treinador joga o Pokéblock e a bola sem sair do luga
       assert.ok(new Set(looks).size >= 4, playerTrainer + " " + animation.kind + ": os quadros do arremesso aparecem");
     }
   }
+});
+
+test("Entrada do Emerald: cada espécie se mexe ao entrar, e a natureza muda a de costas (DoMonFrontSpriteAnimation, sBackAnimNatureModTable)", { skip: oldEmerald }, async () => {
+  const mudkip = { ...charmander, species: 258, name: "Mudkip" };
+  const enter = async (versionGroup: "emerald" | "firered-leafgreen", side: "player" | "foe", nature?: "hardy" | "timid") => {
+    const scene = { versionGroup, player: { ...mudkip, ...(nature ? { nature } : {}) }, foe: pidgey, textbox: { mode: "empty" as const } };
+    return renderAnimationSequence([{ kind: "send-out", scene, side }], { scale: 1, loop: 1 });
+  };
+  const hash = (gif: Buffer) => createHash("sha1").update(gif).digest("hex");
+  const [hardy, timid, fireRed, foe, foeFireRed] = [await enter("emerald", "player", "hardy"), await enter("emerald", "player", "timid"), await enter("firered-leafgreen", "player", "hardy"), await enter("emerald", "foe"), await enter("firered-leafgreen", "foe")];
+  assert.ok(hardy.gameFrames > fireRed.gameFrames);
+  assert.ok(foe.gameFrames > foeFireRed.gameFrames);
+  assert.notEqual(hash(hardy.gif), hash(timid.gif));
 });

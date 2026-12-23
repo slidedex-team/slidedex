@@ -44,6 +44,8 @@ export interface MonInfo {
   maxHp: number;
   /** item da bola em que veio (MON_DATA_POKEBALL); a saída da bola usa os gráficos dela */
   ball?: number;
+  /** índice da natureza (GetNature) */
+  nature?: number;
 }
 
 const MON_DATA_PERSONALITY = 0;
@@ -163,8 +165,12 @@ export function createRuntime(opts: RuntimeOptions): Record<string, any> {
     // janelas/texto (só usados fora das animações de golpe)
     AddWindow: () => 0, RemoveWindow: noop, FillWindowPixelBuffer: noop, GetWindowAttribute: noop, AddTextPrinterParameterized4: noop,
     StringCompare: noop, StringCopy: (dest: unknown) => dest, StringGet_Nickname: (dest: unknown) => dest,
-    // battle_main.c SpriteCB_{Opponent,Player}MonFromBall: esperam o crescimento (BATTLER_AFFINE_EMERGE) acabar. A
-    // animação de entrada própria de cada espécie do Emerald (BattleAnimateFrontSprite, pokemon_animation.c) não roda.
+    // a natureza escolhe a variação da entrada de costas (LaunchAnimationTaskForBackSprite)
+    GetNature: (mon: object) => monInfo.get(mon)?.nature ?? 0,
+    PlayCry_Normal: noop,
+    gHitMarker: 0,
+    // battle_main.c SpriteCB_{Opponent,Player}MonFromBall do FireRed: esperam o crescimento (BATTLER_AFFINE_EMERGE)
+    // acabar. Os do Emerald, que emendam a entrada de cada espécie, vêm transpilados.
     SpriteCB_OpponentMonFromBall: monFromBall,
     SpriteCB_PlayerMonFromBall: monFromBall,
     SpriteCB_PlayerThrowInit: noop, UpdatePlayerPosInThrowAnim: noop, SpriteCB_TrainerThrowObject: noop,

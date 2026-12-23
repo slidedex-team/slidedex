@@ -219,7 +219,7 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   const scope = await session.host.hasItem("ITEM_SILPH_SCOPE", 1);
   const ghost = encounter.marowak ? (scope ? "unveiled" : "hidden") : /^MAP_POKEMON_TOWER_[1-7]F$/.test(session.state.map) && !scope ? "hidden" : undefined;
   // StartWildBattle: no jogo Safari é a batalha da Safari Zone (DoSafariBattle)
-  const safari = hasFlag(session.state, SAFARI_FLAG) ? { balls: Number(session.state.vars.SLIDEDEX_SAFARI_BALLS ?? 0) } : undefined;
+  const safari = hasFlag(session.state, SAFARI_FLAG) ? { balls: Number(session.state.vars.SLIDEDEX_SAFARI_BALLS ?? 0), ...(session.state.pokeblocks ? { pokeblocks: session.state.pokeblocks } : {}) } : undefined;
   const species = container.gameData.species(encounter.species);
   const party = await container.game.party(userId);
   if (!species || !party.some((owned) => (owned.data.hp ?? 1) > 0)) return false;
@@ -654,6 +654,7 @@ async function settleBattle(session: Session): Promise<void> {
   await noteQuestLogBattle(session, battle, result);
   if (battle?.roamer && result?.outcome !== undefined) roamerAfterBattle(state, result.outcome, result.foe, rngOf(session));
   if (result?.safariBalls !== undefined) state.vars.SLIDEDEX_SAFARI_BALLS = result.safariBalls;
+  if (result?.pokeblocks) state.pokeblocks = result.pokeblocks;
   // B_OUTCOME_NO_SAFARI_BALLS: a última Safari Ball errou e o jogo Safari acaba na hora
   if (result?.outcome === 8) await safariOutOfBallsMidBattle(session.host);
   else if (result?.blackout) {

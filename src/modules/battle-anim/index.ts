@@ -7,7 +7,9 @@
  * Fallback: se o golpe não tiver script ou usar algo que o runtime não implementa, a animação vira o piscar de
  * dano do alvo (battle_controller_*.c DoHitAnimBlinkSpriteEffect: alterna invisible a cada 4 quadros por 32).
  */
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
+import { NATURES } from "../../domain/stats.js";
 import { paths } from "../../shared/paths.js";
 import { trainerBackIdleFrame, trainerBackSheet, type BattleRenderVersionGroup } from "../battle-render/assets.js";
 import type { DoubleBattleScene, DoubleScenePosition } from "../battle-render/double.js";
@@ -141,6 +143,11 @@ async function buildMachineScene(scene: BattleScene | DoubleBattleScene, packs: 
   const gameCase = scene.gameCase ?? true;
   const toSpecies = (national: number) => packs.data.nationalToSpecies[national] || national;
   const battlers: MachineBattler[] = [];
+  const entrance = async (mon: SceneMon, position: AnimBattlerPosition): Promise<Pick<MachineBattler, "secondPic" | "nature">> => {
+    if (position.startsWith("player")) return mon.nature ? { nature: NATURES.indexOf(mon.nature) } : {};
+    const file = "assets/hoenn/mon-anims/" + String(mon.species).padStart(3, "0") + (mon.shiny ? "-shiny" : "") + ".png";
+    return scene.versionGroup === "emerald" && !mon.ghost && existsSync(paths.resolve(file)) ? { secondPic: await assets.image(file) } : {};
+  };
   const pic = (mon: SceneMon, position: AnimBattlerPosition) => monSprite(ctx, sprites, mon, position.startsWith("player") ? "back" : "front");
   const named = (mon: SceneMon) => ({ ...mon, name: displayName(mon.name, gameCase) });
   const hpPercent = (mon: SceneMon) => (mon.maxHp ? (100 * mon.hp) / mon.maxHp : 100);
@@ -161,6 +168,7 @@ async function buildMachineScene(scene: BattleScene | DoubleBattleScene, packs: 
         hpPercent: hpPercent(mon),
         ball: ballItemId(mon.ball),
         shiny: mon.shiny,
+        ...(await entrance(mon, position)),
         ...(await battlerExtras(mon, (form) => monSprite(ctx, sprites, { ...mon, form }, position.startsWith("player") ? "back" : "front"))),
       });
     }
@@ -172,12 +180,12 @@ async function buildMachineScene(scene: BattleScene | DoubleBattleScene, packs: 
     );
     if (scene.player && !scene.playerTrainer) {
       const box = boxes.player ?? true ? { image: await renderPlayerHealthbox(ctx, named(scene.player), scene.player.exp), ...ctx.set.healthbox.player } : null;
-      battlers.push({ battler: 0, species: toSpecies(scene.player.species), pic: (await pic(scene.player, "player")) ?? null, healthbox: box && { image: box.image, x: box.x, y: box.y }, level: scene.player.level, hpPercent: hpPercent(scene.player), ball: ballItemId(scene.player.ball), shiny: scene.player.shiny, ...(await battlerExtras(scene.player, (form) => monSprite(ctx, sprites, { ...scene.player!, form }, "back"))) });
+      battlers.push({ battler: 0, species: toSpecies(scene.player.species), pic: (await pic(scene.player, "player")) ?? null, healthbox: box && { image: box.image, x: box.x, y: box.y }, level: scene.player.level, hpPercent: hpPercent(scene.player), ball: ballItemId(scene.player.ball), shiny: scene.player.shiny, ...(await entrance(scene.player, "player")), ...(await battlerExtras(scene.player, (form) => monSprite(ctx, sprites, { ...scene.player!, form }, "back"))) });
     }
     if (scene.foe) {
       const caught = (scene.wild ?? true) && !!scene.foeCaught;
       const box = boxes.foe ?? true ? { image: await renderOpponentHealthbox(ctx, named(scene.foe), caught), ...ctx.set.healthbox.opponent } : null;
-      battlers.push({ battler: 1, species: toSpecies(scene.foe.species), ...(scene.foe.ghost ? { ghost: true } : {}), pic: (await pic(scene.foe, "foe")) ?? null, healthbox: box && { image: box.image, x: box.x, y: box.y }, level: scene.foe.level, hpPercent: hpPercent(scene.foe), ball: ballItemId(scene.foe.ball), shiny: scene.foe.shiny, ...(await battlerExtras(scene.foe, (form) => monSprite(ctx, sprites, { ...scene.foe!, form }, "front"))) });
+      battlers.push({ battler: 1, species: toSpecies(scene.foe.species), ...(scene.foe.ghost ? { ghost: true } : {}), pic: (await pic(scene.foe, "foe")) ?? null, healthbox: box && { image: box.image, x: box.x, y: box.y }, level: scene.foe.level, hpPercent: hpPercent(scene.foe), ball: ballItemId(scene.foe.ball), shiny: scene.foe.shiny, ...(await entrance(scene.foe, "foe")), ...(await battlerExtras(scene.foe, (form) => monSprite(ctx, sprites, { ...scene.foe!, form }, "front"))) });
     }
   }
   // Transform carrega a pic do alvo do lado do atacante: cada Pokémon em campo também com a outra face.
@@ -1165,6 +1173,9 @@ async function sendOutAnimation(step: SendOutAnimationInput, options: RenderAnim
       };
     }).filter((entry) => entry.sprite);
     if (!battlers.length) return () => false;
+    // Emerald: o Pokémon faz a animação de entrada da espécie e só depois dela o sprite volta a SpriteCallbackDummy
+    const animates = !!S.BattleAnimateFrontSprite;
+    const entered = (entry: (typeof battlers)[number]) => !!entry.slot.finishedShinyMonAnim && (!animates || entry.sprite.callback === S.SpriteCallbackDummy);
     // StartSendOutAnim: o Pokémon começa invisível e a healthbox só aparece depois da bola
     for (const entry of battlers) {
       if (!step.healthboxOnly) entry.sprite.invisible = 1;
@@ -1185,10 +1196,8 @@ async function sendOutAnimation(step: SendOutAnimationInput, options: RenderAnim
     // OpponentHandleIntroTrainerBallThrow / PlayerHandleIntroTrainerBallThrow: Task_HidePartyStatusSummary
     const leaving = summary ? exitSummary(machine, summary) : null;
     const slideIn = (entry: (typeof battlers)[number]) => {
-      if (!entry.box) {
-        entry.state = "done";
-        return;
-      }
+      entry.state = "sliding";
+      if (!entry.box) return;
       // SwitchIn_ShowHealthbox: StartHealthboxSlideIn + SetHealthboxSpriteVisible. A barra (data[5]) já faz parte
       // da imagem da healthbox, então a chamada ao callback dela vai para um sprite inerte.
       const bar = entry.box.data[5];
@@ -1199,7 +1208,6 @@ async function sendOutAnimation(step: SendOutAnimationInput, options: RenderAnim
       if (step.healthboxOnly) S.BeginNormalPaletteFade(WILD_INTRO_PALETTES, 0, 10, 0, WILD_INTRO_FADE);
       entry.box.data[5] = bar;
       entry.box.invisible = 0;
-      entry.state = "sliding";
     };
     return (n) => {
       let busy = false;
@@ -1222,7 +1230,9 @@ async function sendOutAnimation(step: SendOutAnimationInput, options: RenderAnim
           if (n < (entry.battler === BATTLER_ID.player2 ? partnerSendAt : sendAt)) continue;
           if (step.healthboxOnly) {
             S.TryShinyAnimation(entry.battler, entry.mon);
-            entry.state = "shiny";
+            // SpriteCB_WildMonShowHealthbox: a healthbox entra e, no Emerald, com a cor de volta vem a animação
+            slideIn(entry);
+            if (animates) entry.sprite.callback = S.SpriteCB_WildMonAnimate;
             continue;
           }
           R.gActiveBattler = entry.battler;
@@ -1232,16 +1242,22 @@ async function sendOutAnimation(step: SendOutAnimationInput, options: RenderAnim
           busy = true;
           // SwitchIn_TryShinyAnim: com a bola aberta, as estrelinhas do shiny (TryShinyAnimation)
           if (!entry.slot.ballAnimActive) {
-            S.TryShinyAnimation(entry.battler, entry.mon);
-            entry.state = "shiny";
+            if (!entry.slot.triedShinyMonAnim) S.TryShinyAnimation(entry.battler, entry.mon);
+            // a healthbox entra logo (Intro_TryShinyAnimShowHealthbox, com as duas bolas já abertas); só na troca do
+            // oponente ela espera as estrelinhas e, no Emerald, o Pokémon parar (SwitchIn_ShowHealthbox)
+            if (entry.battler & 1 && !step.trainer) entry.state = "shiny";
+            else if (battlers.every((other) => !other.slot.ballAnimActive)) slideIn(entry);
           }
         } else if (entry.state === "shiny") {
           busy = true;
           // SwitchIn_ShowHealthbox espera finishedShinyMonAnim
-          if (entry.slot.finishedShinyMonAnim) slideIn(entry);
+          if (entry.slot.finishedShinyMonAnim && entered(entry)) {
+            if (animates) S.StartSpriteAnim(entry.sprite, 0);
+            slideIn(entry);
+          }
         } else if (entry.state === "sliding") {
           // SwitchIn_WaitAndEnd: espera a healthbox parar
-          if (entry.box!.callback === S.SpriteCallbackDummy) entry.state = "done";
+          if ((!entry.box || entry.box.callback === S.SpriteCallbackDummy) && entered(entry)) entry.state = "done";
           else busy = true;
         }
       }

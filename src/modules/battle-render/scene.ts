@@ -1,3 +1,4 @@
+import type { Nature } from "../../domain/stats.js";
 import type { PokemonType } from "../../domain/types.js";
 import { SpriteRepository } from "../sprites/SpriteRepository.js";
 import { BattleAssets, trainerBackIdleFrame, trainerBackSheet, type BattleRenderVersionGroup } from "./assets.js";
@@ -27,6 +28,8 @@ export interface SceneMon extends HealthboxMon {
   shiny: boolean;
   /** Personalidade do Spinda: as manchas do pic de frente (DrawSpindaSpots). */
   personality?: number;
+  /** A natureza escolhe a variação da entrada de costas no Emerald (sBackAnimNatureModTable). */
+  nature?: Nature;
   /** bola (item) em que veio, para a animação de saída */
   ball?: string;
   /** posição na equipe do treinador (EXP, troca) */

@@ -47,7 +47,7 @@ const ENGINE_ROOTS = [
 ];
 
 /** Símbolos avulsos de outros arquivos da batalha (só estes viram raízes). */
-const EXTRA: Record<DecompRepo, { file: string; symbols: string[] }[]> = {
+const EXTRA: Record<DecompRepo, { file: string; symbols: string[]; /** só os símbolos da lista existem; o resto do arquivo continua externo */ only?: boolean }[]> = {
   pokeemerald: [
     { file: "src/battle_intro.c", symbols: ["DrawBattlerOnBg"] },
     { file: "src/battle_interface.c", symbols: ["UpdateOamPriorityInAllHealthboxes", "SetHealthboxSpriteInvisible", "SetHealthboxSpriteVisible"] },
@@ -55,6 +55,14 @@ const EXTRA: Record<DecompRepo, { file: string; symbols: string[] }[]> = {
     { file: "src/data.c", symbols: ["gOamData_BattleSpriteOpponentSide", "gOamData_BattleSpritePlayerSide", "gAffineAnims_BattleSpritePlayerSide", "gAffineAnims_BattleSpriteOpponentSide", "gAffineAnims_BattleSpriteContest", "gAnims_MonPic"] },
     // AnimTask_ThrowBall (battle_anim_throw.c) usa os templates e gráficos de bola de pokeball.c
     { file: "src/pokeball.c", symbols: ["gBallSpriteTemplates", "LoadBallGfx", "FreeBallGfx", "DoPokeballSendOutAnimation", "StartHealthboxSlideIn"] },
+    // a entrada própria de cada espécie (o FireRed não tem)
+    { file: "src/pokemon_animation.c", symbols: ["LaunchAnimationTaskForFrontSprite", "LaunchAnimationTaskForBackSprite", "GetSpeciesBackAnimSet"] },
+    {
+      file: "src/pokemon.c",
+      symbols: ["BattleAnimateFrontSprite", "BattleAnimateBackSprite", "DoMonFrontSpriteAnimation", "HasTwoFramesAnimation", "Task_AnimateAfterDelay", "sMonFrontAnimIdsTable", "sMonAnimationDelayTable"],
+      only: true,
+    },
+    { file: "src/battle_main.c", symbols: ["SpriteCB_OpponentMonFromBall", "SpriteCB_PlayerMonFromBall", "SpriteCB_WildMonAnimate", "SpriteCallbackDummy_2"], only: true },
   ],
   pokefirered: [
     { file: "src/battle_intro.c", symbols: ["CopyBattlerSpriteToBg", "SetAnimBgAttribute", "GetAnimBgAttribute"] },
@@ -99,7 +107,9 @@ export async function transpileBattleAnimModule(reader: DecompReader, header: st
       predefined: { NULL: "((void *)0)", ...LIMITS },
     });
     const tokens = await pp.processFile(file);
-    units.push(new Parser(tokens, ctx).parseTranslationUnit(file, (message) => parseErrors.push(file + ": " + message)));
+    const unit = new Parser(tokens, ctx).parseTranslationUnit(file, (message) => parseErrors.push(file + ": " + message));
+    const only = extras.find((e) => e.file === file && e.only)?.symbols;
+    units.push(only ? { ...unit, functions: unit.functions.filter((f) => only.includes(f.name)), globals: unit.globals.filter((g) => only.includes(g.name)) } : unit);
   }
   const tr = new Transpiler(ctx, units);
   for (const tag of RUNTIME_STRUCTS) if (ctx.structs.has(tag)) tr.requireStruct(tag);
