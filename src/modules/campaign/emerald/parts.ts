@@ -1,3 +1,4 @@
+import { battles } from "./battles.js";
 import type { CampaignState, ScriptRun } from "../state.js";
 import type { MapEntry, Outcome, ScriptHost } from "../script.js";
 
@@ -21,4 +22,4 @@ export interface EmeraldPart {
   special?(context: EmeraldContext, name: string, result: (value: number) => void): Promise<Outcome | undefined>;
 }
 
-export const EMERALD_PARTS: readonly EmeraldPart[] = [];
+export const EMERALD_PARTS: readonly EmeraldPart[] = [battles];

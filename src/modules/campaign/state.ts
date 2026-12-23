@@ -95,6 +95,12 @@ export type ScriptPause =
       tower?: boolean;
       /** StartSpecialBattle (VAR_0x8004 = 2): o treinador do e-Reader de Seven Island, 3 contra 3. */
       ereader?: boolean;
+      /** gTrainerBattleOpponent_B (Emerald): o segundo treinador que viu o jogador, ou a Tabitha no Centro Espacial. */
+      trainer2?: string;
+      /** SPECIAL_BATTLE_STEVEN: o Steven luta ao lado do jogador, que leva os Pokémon escolhidos; o script recebe o resultado em VAR_RESULT. */
+      partner?: "steven";
+      /** Para onde o jogador olha no PlayerFaceTrainerAfterBattle, quando os dois vieram e quem fala depois é o primeiro. */
+      faces?: Facing;
     }
   | { kind: "mart"; items: string[] }
   /** ChooseStarter: a mala do Prof. Birch com as três Poké Balls (VAR_RESULT = 0 Treecko, 1 Torchic, 2 Mudkip). */

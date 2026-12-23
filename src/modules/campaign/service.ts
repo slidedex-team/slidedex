@@ -2914,14 +2914,17 @@ async function halfPartyControls(session: Session, card: ContainerBuilder): Prom
   const party = await container.game.party(userId);
   const able = party.filter((owned) => !owned.data.isEgg && owned.data.hp !== 0);
   const count = Math.min(HALF_PARTY_SIZE, able.length);
-  card.addTextDisplayComponents(text("Escolha **" + count + "** Pokémon para a batalha (na ordem em que vão entrar)."));
+  // GetMinBattleEntries (Emerald): com o Steven dá para levar menos de três
+  const least = session.state.region ? Math.min(1, count) : count;
+  const amount = least < count ? "até " + count : String(count);
+  card.addTextDisplayComponents(text("Escolha **" + amount + "** Pokémon para a batalha (na ordem em que vão entrar)."));
   if (count) {
     card.addActionRowComponents(
       row(
         new StringSelectMenuBuilder()
           .setCustomId(customId(PREFIX, userId, "half"))
-          .setPlaceholder("Escolha " + count + " Pokémon da equipe")
-          .setMinValues(count)
+          .setPlaceholder("Escolha " + amount + " Pokémon da equipe")
+          .setMinValues(least)
           .setMaxValues(count)
           .addOptions(
             able.map((owned) => {
