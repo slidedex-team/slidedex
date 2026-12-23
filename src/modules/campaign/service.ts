@@ -9,6 +9,7 @@ import { CONTEST_NAMES, contestEligibility } from "./emerald/contest.js";
 import { safariSteps } from "./emerald/safari.js";
 import { emeraldScreen } from "./emerald/screens.js";
 import { discordId, gameOf, regionOf } from "../../db/saves.js";
+import { notTheTimeText } from "./itemAdvice.js";
 import { withCampaignLock } from "./lock.js";
 import { remember } from "../../core/boundedMap.js";
 import { currentEvent, currentOutbreak, describeEvent, eventTitle } from "../events/service.js";
@@ -292,9 +293,6 @@ export const VS_SEEKER_ITEM = "vs-seeker";
 /** Valor da opção do menu que liga o VS Seeker. */
 export const VS_SEEKER_KEY = "vs-seeker";
 
-/** gText_OakForbidsUseOfItemHere; no Emerald, gText_DadsAdvice. */
-const notTheTimeText = (userId: string): string => (regionOf(userId) === "hoenn" ? "Conselho do papai: há hora e lugar para tudo!" : "O Prof. Oak avisa: não é hora de usar isso!");
-
 /** FieldUseFunc_Repel: só funciona se o anterior já acabou; os passos vêm do holdEffectParam (100, 200, 250). */
 export async function useRepel(container: Container, userId: string, item: string): Promise<string> {
   return withCampaignLock(userId, async () => {
@@ -498,6 +496,17 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       return { days: Math.max(0, day(Date.now()) - day(trainer.createdAt.getTime())), ...gameTime(trainer.clockOffset ?? 0) };
     },
     trainerId: trainer.trainerId,
+    async storageKnows(move) {
+      return (await container.pokemon.boxed(userId)).some((owned) => !owned.data.isEgg && owned.data.moves.some((slot) => slot.move === move));
+    },
+    machineMove(constant) {
+      const move = data.machines(versionGroup).find((machine) => machine.item === itemNameOf(constant))?.move;
+      return move && (data.move(move)?.displayName ?? move);
+    },
+    moveText(constant) {
+      const move = data.move(moveId(constant));
+      return move && (container.text.moveDescription(move) ?? move.shortEffect);
+    },
     async lotteryEntries() {
       const entry = (owned: OwnedPokemon, boxed: boolean) => (owned.data.isEgg ? [] : [{ name: pokemonName(container, owned.data), otId: owned.data.otId, boxed }]);
       return [...(await container.pokemon.party(userId)).flatMap((owned) => entry(owned, false)), ...(await container.pokemon.boxed(userId)).flatMap((owned) => entry(owned, true))];
@@ -1074,7 +1083,7 @@ export async function serverRecords(container: Container, userId: string, guild:
   for (const row of [...rows.slice(start), ...rows.slice(0, start)]) {
     const name = await memberName(guild, row.userId);
     const fresh = now - row.updatedAt.getTime() < FRESH_SAVE_MS;
-    if (name) records.push({ userId: row.userId, name, shows: row.shows, news: fresh ? row.news : [], trends: fresh ? row.trends : [] });
+    if (name) records.push({ userId: row.userId, name, shows: row.shows, news: fresh ? row.news : [], trends: fresh ? row.trends : [], frontier: row.frontier });
   }
   return records;
 }
@@ -1355,9 +1364,9 @@ function choiceWindow(pause: ChoicePause, cursor: number | undefined): Multichoi
 }
 
 /** As respostas do multichoice: até 5 viram um botão cada (responde num clique); mais que isso, um select que responde direto. */
-function choiceRows(userId: string, menu: MultichoiceWindow) {
+function choiceRows(userId: string, menu: MultichoiceWindow, about: readonly string[] = []) {
   if (menu.options.length <= 5) return [row(...menu.options.map((label, index) => button(userId, label.slice(0, 80), ["ans", index], index === menu.cursor ? ButtonStyle.Primary : ButtonStyle.Secondary)))];
-  return [row(selectMenu(customId(PREFIX, userId, "choice"), "Escolha…", menu.options.map((label, index) => ({ label, value: String(index) }))))];
+  return [row(selectMenu(customId(PREFIX, userId, "choice"), "Escolha…", menu.options.map((label, index) => ({ label, value: String(index), ...(about[index] ? { description: about[index] } : {}) }))))];
 }
 
 export interface PcView {
@@ -1488,7 +1497,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
         card.addActionRowComponents(row(button(userId, "Sim", ["ans", 1], ButtonStyle.Success), button(userId, "Não", ["ans", 0], ButtonStyle.Danger)));
         break;
       case "choice":
-        card.addActionRowComponents(...choiceRows(userId, choiceWindow(pause, options.choice)));
+        card.addActionRowComponents(...choiceRows(userId, choiceWindow(pause, options.choice), pause.about));
         break;
       case "battle":
       case "wild":

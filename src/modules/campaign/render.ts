@@ -7,7 +7,7 @@ import { loadDefaultBattleAssets, loadDefaultSprites } from "../battle-render/sc
 import { cropImage, fillRect, upscale } from "../battle-render/image.js";
 import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { drawMultichoice, type MultichoiceWindow } from "../pc-render/menus.js";
-import { drawEmeraldCoinsBox, drawEmeraldMonPic, drawEmeraldMoneyBox, drawEmeraldMultichoice, drawEmeraldPowderBox } from "../hoenn-render/field.js";
+import { drawEmeraldBattlePointsBox, drawEmeraldCoinsBox, drawEmeraldFloorBox, drawEmeraldMonPic, drawEmeraldMoneyBox, drawEmeraldMultichoice, drawEmeraldPowderBox } from "../hoenn-render/field.js";
 import { emeraldKit } from "../hoenn-render/kit.js";
 import { drawCallWindow } from "../hoenn-render/pokenav.js";
 import type { BattleRenderVersionGroup } from "../battle-render/assets.js";
@@ -199,6 +199,8 @@ export async function renderOverworld(world: World, scene: Omit<SceneFrame, "tex
     if (scene.boxes?.money !== undefined) await drawEmeraldMoneyBox(canvas, scene.boxes.money, scene.boxes.moneyAt, options.frame);
     if (scene.boxes?.coins !== undefined) await drawEmeraldCoinsBox(canvas, scene.boxes.coins, scene.boxes.coinsAt, options.frame);
     if (scene.boxes?.powder !== undefined) await drawEmeraldPowderBox(canvas, scene.boxes.powder, options.frame);
+    if (scene.boxes?.floor !== undefined) await drawEmeraldFloorBox(canvas, scene.boxes.floor, options.frame);
+    if (scene.boxes?.battlePoints !== undefined) await drawEmeraldBattlePointsBox(canvas, scene.boxes.battlePoints, options.frame);
     if (options.menu) await drawEmeraldMultichoice(canvas, options.menu, options.frame);
     if (scene.call) await drawCallWindow(canvas, await emeraldKit(), scene.call, 15);
   } else {

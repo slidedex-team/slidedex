@@ -50,6 +50,7 @@ import { questLogEnterMap } from "./questLog.js";
 import { renewableItemStep, tryRegenerateRenewableHiddenItems } from "./renewableItems.js";
 import { CARD_COLORS, isLinkRoom, seatFacing, seatLabel, seatOfScript } from "./cableClub.js";
 import { battleWeather, bridgeTerrain, doorExit, HOENN_WARP_TILES, hoennBackground, hoennTerrain, isSlippery, PUSHES, sideBlocked } from "./hoennTiles.js";
+import { cyclingStep } from "./emerald/cycling.js";
 import { diveTarget, emeraldDestinations, emeraldGlide, emeraldStepOnce, emeraldStepScript, emeraldTile, frameScript, RUN_NOW, stepByStep, switchAt, turnGate } from "./emerald/walk.js";
 import { incomingCall, receiveCall } from "./emerald/matchCall.js";
 import { countRematchStep, updateRematchesOnMap } from "./emerald/rematches.js";
@@ -1774,6 +1775,7 @@ export function walk(host: ScriptHost, route: Route, rng: Rng, field?: FieldPart
       stepWeather(map, state);
       seeTrees(host);
       countRematchStep(state, delta);
+      cyclingStep(host, map, route.path, index);
     }
     respawnInView(host);
     // entrou na água: o Pokémon do Surf leva o jogador; pisou na margem: desce

@@ -35,6 +35,11 @@ const SPECIAL_ALIASES: Record<string, string> = {
   ScriptCheckFreePokemonStorageSpace: "IsThereRoomInAnyBoxForMorePokemon",
   Special_ShowDiploma: "ShowDiploma",
   GameClear: "EnterHallOfFame",
+  HasEnoughBerryPowder: "Script_HasEnoughBerryPowder",
+  TakeBerryPowder: "Script_TakeBerryPowder",
+  GetDaycareCostAndPrepareString: "GetDaycareCost",
+  MoveDeleterChooseMoveToForget: "SelectMoveDeleterMove",
+  ShowEasyChatProfile: "ShowEasyChatMessage",
 };
 
 export const emeraldCommandName = (op: string): string => COMMAND_ALIASES[op] ?? op;

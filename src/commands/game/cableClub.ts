@@ -13,6 +13,7 @@ import { ephemeral, errorNotice } from "../../modules/ui/v2.js";
 import { startSeatedBattle } from "../battle/colosseum.js";
 import { openTradeInvite } from "../trade/trade.js";
 import { profileCard } from "../trainer/profile.js";
+import { emeraldStars } from "../../modules/campaign/emerald/townsfolk.js";
 import { trainerCardStars } from "../../modules/trainer-card-render/stars.js";
 
 /**
@@ -141,7 +142,9 @@ export async function cableTick(session: Session, interaction: Interaction): Pro
         userId: id,
         name: await displayName(interaction, id),
         ...(other.script?.pause?.kind === "seat" ? { busy: true } : {}),
-        stars: trainerCardStars({ versionGroup: "firered-leafgreen", hallOfFame: Boolean(other.hallOfFame?.length), pokedexComplete: false, nationalDexComplete: false, ...(other.minigames?.dodrio ? { berriesPicked: other.minigames.dodrio.berriesPicked } : {}), ...(other.minigames?.pokemonJump ? { jumpsInRow: other.minigames.pokemonJump.jumpsInRow } : {}) }),
+        stars: other.region
+          ? trainerCardStars({ versionGroup: "emerald", hallOfFame: other.flags.includes("FLAG_SYS_GAME_CLEAR"), pokedexComplete: false, ...emeraldStars(other) })
+          : trainerCardStars({ versionGroup: "firered-leafgreen", hallOfFame: Boolean(other.hallOfFame?.length), pokedexComplete: false, nationalDexComplete: false, ...(other.minigames?.dodrio ? { berriesPicked: other.minigames.dodrio.berriesPicked } : {}), ...(other.minigames?.pokemonJump ? { jumpsInRow: other.minigames.pokemonJump.jumpsInRow } : {}) }),
       })),
     );
   }

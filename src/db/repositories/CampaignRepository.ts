@@ -70,7 +70,7 @@ export class CampaignRepository {
   }
 
   /** O que cada treinador de Hoenn tem para misturar com os outros: os programas de TV, as notícias e as frases da moda. */
-  async records(): Promise<{ userId: string; updatedAt: Date; shows: TvShow[]; news: PokeNews[]; trends: Trend[] }[]> {
+  async records(): Promise<{ userId: string; updatedAt: Date; shows: TvShow[]; news: PokeNews[]; trends: Trend[]; frontier: Record<string, number> }[]> {
     const rows = await this.db
       .select({
         userId: campaigns.userId,
@@ -78,11 +78,12 @@ export class CampaignRepository {
         shows: sql<string | null>`(${campaigns.state} #> '{tv,shows}')::text`,
         news: sql<string | null>`(${campaigns.state} #> '{tv,news}')::text`,
         trends: sql<string | null>`(${campaigns.state} #> '{trends}')::text`,
+        frontier: sql<string | null>`(${campaigns.state} #> '{frontier,records}')::text`,
       })
       .from(campaigns)
-      .where(sql`${campaigns.state} ->> 'region' = 'hoenn' AND (${campaigns.state} -> 'tv' IS NOT NULL OR ${campaigns.state} -> 'trends' IS NOT NULL)`);
+      .where(sql`${campaigns.state} ->> 'region' = 'hoenn' AND (${campaigns.state} -> 'tv' IS NOT NULL OR ${campaigns.state} -> 'trends' IS NOT NULL OR ${campaigns.state} -> 'frontier' IS NOT NULL)`);
     const list = <T>(raw: string | null) => ((raw ? (JSON.parse(raw) as (T | null)[] | null) : undefined) ?? []).filter((entry): entry is NonNullable<typeof entry> => entry !== null);
-    return rows.map((row) => ({ userId: discordId(row.userId), updatedAt: row.updatedAt, shows: list<TvShow>(row.shows), news: list<PokeNews>(row.news), trends: list<Trend>(row.trends) }));
+    return rows.map((row) => ({ userId: discordId(row.userId), updatedAt: row.updatedAt, shows: list<TvShow>(row.shows), news: list<PokeNews>(row.news), trends: list<Trend>(row.trends), frontier: row.frontier ? (JSON.parse(row.frontier) as Record<string, number> | null) ?? {} : {} }));
   }
 
   /** Os saves que ainda não passaram pela estimativa do tempo de jogo (playTime.ts). */

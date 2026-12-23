@@ -14,6 +14,8 @@ export interface TrainerRecords {
   /** Só de quem jogou há pouco: as contagens de um save parado não andam. */
   news: PokeNews[];
   trends: Trend[];
+  /** hallRecords: as maiores sequências no Battle Frontier. */
+  frontier?: Record<string, number>;
 }
 
 const MIX_EVERY_MS = 3_600_000;

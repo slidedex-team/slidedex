@@ -149,6 +149,12 @@ export interface ScriptHost {
   massage?(pokemonId: number): Promise<void>;
   /** SetMonData(MON_DATA_*_RIBBON): a fita que ele ganhou. */
   giveRibbon?(pokemonId: number, ribbon: string): Promise<void>;
+  /** AnyStorageMonWithMove: algum Pokémon do PC sabe este golpe. */
+  storageKnows?(move: string): Promise<boolean>;
+  /** O nome do golpe que esta TM ou HM ensina (ItemIdToBattleMoveId). */
+  machineMove?(constant: string): string | undefined;
+  /** O que a tela do tutor escreve sobre o golpe (gMoveDescriptionPointers). */
+  moveText?(constant: string): string | undefined;
   /** Nome do golpe (MOVE_CUT -> "Cut"). */
   moveName?(constant: string): string;
   /** Troca com NPC: o Pokémon da equipe vira o que o NPC dá (mesmo nível, apelido e treinador original dele). */
@@ -749,7 +755,7 @@ export function snapshot(host: { world: World; state: CampaignState; localTime?:
     objects: sceneObjects(host.world, state),
     ...(monPic ? { monPic } : {}),
     ...(playerHidden ? { playerHidden } : {}),
-    ...(boxes && (boxes.money !== undefined || boxes.coins !== undefined || boxes.powder !== undefined) ? { boxes: { ...boxes } } : {}),
+    ...(boxes && (boxes.money !== undefined || boxes.coins !== undefined || boxes.powder !== undefined || boxes.floor !== undefined || boxes.battlePoints !== undefined) ? { boxes: { ...boxes } } : {}),
     ...(tiles && Object.keys(tiles).length ? { tiles: { ...tiles } } : {}),
     ...(avatar ? { avatar } : {}),
     ...(weather ? { weather } : {}),

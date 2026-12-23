@@ -96,6 +96,10 @@ export interface Boxes {
   coinsAt?: { x: number; y: number };
   /** DisplayBerryPowderVendorMenu: a janela do Berry Powder do homem de Cerulean. */
   powder?: number;
+  /** ShowDeptStoreElevatorFloorSelect: em que andar o elevador está. */
+  floor?: string;
+  /** ShowBattlePointsWindow */
+  battlePoints?: number;
 }
 
 /** Os minijogos sem fio: Berry Crush (Direct Corner), Pokémon Jump e Dodrio Berry Picking (Joyful Game Corner). */
@@ -125,6 +129,8 @@ export type ScriptPause =
       cursor?: number;
       /** multichoicegrid: as opções em colunas. */
       columns?: number;
+      /** O que o jogo escreve sobre a opção em que o cursor está. */
+      about?: string[];
     }
   | {
       kind: "battle";

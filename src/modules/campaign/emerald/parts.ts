@@ -20,6 +20,9 @@ import { contestPart } from "./contest.js";
 import { contestLadyPart } from "./contestLady.js";
 import { pokeblockPart } from "./pokeblocks.js";
 import { RIBBON_PART } from "./ribbons.js";
+import { CYCLING_PART } from "./cycling.js";
+import { FRONTIER_SERVICES_PART } from "./frontierServices.js";
+import { TOWNSFOLK_PART } from "./townsfolk.js";
 import { rotatingTilesPart } from "./rotatingTiles.js";
 
 /** O que um comando ou special recebe: quem joga, o save, o script rodando e como trocar de mapa. */
@@ -64,5 +67,8 @@ export const emeraldParts = (): readonly EmeraldPart[] => [
   TV_PART,
   REMATCH_PART,
   POKENAV_PART,
+  CYCLING_PART,
+  TOWNSFOLK_PART,
+  FRONTIER_SERVICES_PART,
   storyPart,
 ];
