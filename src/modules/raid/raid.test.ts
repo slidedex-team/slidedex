@@ -18,6 +18,7 @@ import { seededRng } from "../../domain/pokemon/rng.js";
 import { battleAction, battleMenu, expireIfIdle } from "../battle/BattleService.js";
 import { newGame } from "../campaign/state.js";
 import { EmojiRegistry } from "../emojis/EmojiRegistry.js";
+import { expMultiplier } from "../events/service.js";
 import { GameData } from "../gamedata/GameData.js";
 import { Translations } from "../i18n/Translations.js";
 import { SpriteRepository } from "../sprites/SpriteRepository.js";
@@ -98,7 +99,8 @@ async function press(container: Container, userId: string, ...args: string[]): P
 
 const attack = (container: Container, userId: string) => battleAction(container, userId, { kind: "move", index: 0 });
 const exp = async (container: Container, userId: string, slot = 0) => (await container.pokemon.party(userId))[slot]!.data.experience;
-const reward = (raid: Raid, times: number) => Math.trunc(baseExperience(data.species(143)!.expYield, raid.pokemon.level) * times);
+/** Com o evento de EXP em Dobro (dias úteis das 19 às 23 h), a raid paga o dobro. */
+const reward = (raid: Raid, times: number) => Math.trunc(baseExperience(data.species(143)!.expYield, raid.pokemon.level) * times) * expMultiplier();
 
 /** O bot de mentira: os servidores, os canais e as mensagens que ele mandou e editou. */
 function fakeClient(members: string[] = []) {
