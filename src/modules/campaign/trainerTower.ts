@@ -128,13 +128,17 @@ export function towerSpeech(text: string): string {
   return speeches[text] ?? text;
 }
 
-/** gSaveBlock1Ptr->trainerTower[desafio]. */
-export interface TowerRecord {
-  floorsCleared: number;
+/** O relógio da Trainer Tower e do Trainer Hill. */
+export interface TowerClock {
   /** Quadros contados até o momento em que o relógio parou (ou até startFrame, se está correndo). */
   timer: number;
   /** SetVBlankCounter1Ptr: o quadro em que o relógio voltou a correr; ausente = parado. */
   startFrame?: number;
+}
+
+/** gSaveBlock1Ptr->trainerTower[desafio]. */
+export interface TowerRecord extends TowerClock {
+  floorsCleared: number;
   spokeToOwner: boolean;
   checkedFinalTime: boolean;
   receivedPrize: boolean;
@@ -179,17 +183,17 @@ export function currentFloor(state: CampaignState): TowerFloor | undefined {
 }
 
 /** O relógio da subida em quadros (VBlank counter 1), parando no máximo. */
-export function towerTimer(record: TowerRecord, now: number): number {
+export function towerTimer(record: TowerClock, now: number): number {
   const running = record.startFrame === undefined ? 0 : Math.max(0, frameAt(now) - record.startFrame);
   return Math.min(TRAINER_TOWER_MAX_TIME, record.timer + running);
 }
 
-function stopTimer(record: TowerRecord, now: number): void {
+export function stopTimer(record: TowerClock, now: number): void {
   record.timer = towerTimer(record, now);
   delete record.startFrame;
 }
 
-function startTimer(record: TowerRecord, now: number): void {
+export function startTimer(record: TowerClock, now: number): void {
   if (record.startFrame !== undefined) return;
   record.startFrame = frameAt(now);
 }

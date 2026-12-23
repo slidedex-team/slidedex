@@ -12,6 +12,7 @@ import { newGame, type CampaignState } from "../state.js";
 import type { TowerMon } from "../trainerTower.js";
 import { loadWorld } from "../world.js";
 import { withPyramid } from "./pyramid.js";
+import { withTrainerHill } from "./trainerHill.js";
 
 /** O jogador dos testes do Battle Frontier, que anda pelos scripts de verdade dos prédios. */
 export const world = loadWorld("hoenn");
@@ -25,7 +26,7 @@ export function host(party = [mon(254, 50, "leftovers"), mon(257, 48), mon(260, 
   const state: CampaignState = { ...newGame(), region: "hoenn" };
   const player = {
     heals: 0,
-    world: withPyramid(world, state),
+    world: withTrainerHill(withPyramid(world, state), state),
     state,
     playerName: "Ash",
     rivalName: "May",

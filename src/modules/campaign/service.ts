@@ -67,6 +67,7 @@ import { originalTrainer } from "../pokemon/originalTrainer.js";
 import { daycareIds, newGame, newHoennGame, upgradeState, type CampaignState, type HallOfFameTeam, type Facing, type Position, type FieldAbilities, type FieldMove, type HpShare, type Journey, type SceneFrame, type ScriptPause, type SecretBase } from "./state.js";
 import { cleanNickname } from "../../domain/pokemon/nickname.js";
 import { pyramidPlace, withPyramid } from "./emerald/pyramid.js";
+import { withTrainerHill } from "./emerald/trainerHill.js";
 import { fieldActions, fieldMoveBadges, flyMapDestinations, useFieldAction } from "./field.js";
 import { needsForget, relearnableMoves, tutorCheck } from "./tutor.js";
 import { lookCode } from "../look/catalog.js";
@@ -393,7 +394,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
   const userId = trainer.userId;
   const rng = syncGameRng(state);
   const playerOt = { name: playerName, gender: trainer.gender === "female" ? ("female" as const) : ("male" as const) };
-  const world = withPyramid(loadWorld(state.region), state);
+  const world = withTrainerHill(withPyramid(loadWorld(state.region), state), state);
   const versionGroup = gameOf(userId);
   const female = trainer.gender === "female";
   // BufferRivalName do Emerald: o rival é a outra criança (May para o Brendan, Brendan para a May)

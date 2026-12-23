@@ -677,7 +677,7 @@ export async function scrapeOverworld(region: RegionId = "kanto"): Promise<Overw
   for (const commands of Object.values(compiled.scripts)) {
     for (const [, ...args] of commands) {
       for (const arg of args) {
-        if (!/^[A-Z][A-Z0-9_]+$/.test(arg) || (skip.test(arg) && !(hoenn && arg === "TRAINER_BATTLE_SINGLE")) || arg in constants) continue;
+        if (!/^[A-Z][A-Z0-9_]+$/.test(arg) || (skip.test(arg) && !(hoenn && /^TRAINER_(BATTLE_SINGLE$|HILL_)/.test(arg))) || arg in constants) continue;
         const value = evaluate(arg);
         if (value !== undefined) constants[arg] = value;
       }

@@ -11,7 +11,7 @@ import { createWildMon } from "../../modules/campaign/wildMon.js";
 import { roamerAfterBattle } from "../../modules/campaign/roamer.js";
 import { battleAction, battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStillSwap, startBattle, startRaidReward, withBattleLock } from "../../modules/battle/BattleService.js";
 import { monMention } from "../../modules/pokemon/monEmoji.js";
-import { startEReaderBattle, startNpcBattle, startSecretBaseBattle, startFrontierBattle, startTowerBattle, stevenPartner, trainerCatalog } from "../../modules/battle/npcBattle.js";
+import { startEReaderBattle, startNpcBattle, startSecretBaseBattle, startFrontierBattle, startHillBattle, startTowerBattle, stevenPartner, trainerCatalog } from "../../modules/battle/npcBattle.js";
 import type { BattleField } from "../../domain/battle/types.js";
 import { openTradeInvite } from "../trade/trade.js";
 import { cableSelect, cableTick, seatLeave } from "./cableClub.js";
@@ -374,9 +374,10 @@ async function startTower(session: Session, interaction: { channelId: string; gu
   const { container, userId, state } = session;
   const pause = state.script?.pause;
   const frontier = pause?.kind === "battle" ? pause.frontier : undefined;
+  const hill = pause?.kind === "battle" ? pause.hill : undefined;
   const levels = (await container.game.party(userId)).filter((member) => !member.data.isEgg).map((member) => member.data.level);
-  const battle = frontier ? undefined : towerBattle(state, Math.max(0, ...levels));
-  if (!battle && !frontier) {
+  const battle = frontier || hill ? undefined : towerBattle(state, Math.max(0, ...levels));
+  if (!battle && !frontier && !hill) {
     container.logger?.warn("Trainer Tower: andar sem treinadores em " + state.map);
     await kept(session, () => resumeScript(session.host));
     return undefined;
@@ -384,9 +385,12 @@ async function startTower(session: Session, interaction: { channelId: string; gu
   const place = { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, ...seedOf(session) };
   const started = frontier
     ? await startFrontierBattle(container, { ...place, battle: frontier, team: state.frontier?.team ?? [], ...(frontier.facility === "pyramid" ? pyramidBattle(state) : {}) })
-    : await startTowerBattle(container, { ...place, battle: battle!, battleStyle: state.options?.battleStyle ?? "shift" });
+    : hill
+      ? await startHillBattle(container, { ...place, battle: hill, battleStyle: state.options?.battleStyle ?? "shift", field: fieldOf(session), location: currentMapsec(session.host.world, state.map) })
+      : await startTowerBattle(container, { ...place, battle: battle!, battleStyle: state.options?.battleStyle ?? "shift" });
   if ("error" in started) return started.error;
   state.battle = { kind: "trainer", early: false };
+  if (hill) countBattle(session.host, "TRAINER");
   state.battleResult = undefined;
   await saveSession(session);
   const { view, npc } = currentBattleView(container, started.row);

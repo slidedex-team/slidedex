@@ -71,7 +71,7 @@ export interface NpcBattleInput {
   /** OPTIONS_BATTLE_STYLE: "shift" (padrão) pergunta se o jogador quer trocar quando o NPC vai mandar outro Pokémon. */
   battleStyle?: "shift" | "set";
   seed?: number;
-  /** BATTLE_TYPE_TRAINER_TOWER (trainer_tower.c DoTrainerTowerBattle). */
+  /** BATTLE_TYPE_TRAINER_TOWER (trainer_tower.c DoTrainerTowerBattle); no Emerald, BATTLE_TYPE_TRAINER_HILL. */
   trainerTower?: boolean;
   /** BATTLE_TYPE_EREADER_TRAINER (battle_tower.c:933): as insígnias não aumentam o dano. */
   eReader?: boolean;
@@ -813,6 +813,10 @@ export class NpcBattle extends TrainerBattle {
       if (victory && npc.trainer2 !== undefined) core.message("two-trainers-defeated", { trainer: trainer.name, trainer2: state.trainers[npc.trainer2]!.name });
       else if (victory) core.message("npc-trainer-defeated", { trainer: trainer.name });
       if (victory && npc.frontier === "pyramid") pickup(core, state.trainers[npc.player]!.party);
+    } else if (npc.trainerTower && state.versionGroup === "emerald") {
+      // BATTLE_TYPE_TRAINER_HILL: as mesmas falas do Battle Frontier, sem o Pickup
+      if (victory && npc.trainer2 !== undefined) core.message("two-trainers-defeated", { trainer: trainer.name, trainer2: state.trainers[npc.trainer2]!.name });
+      else if (victory) core.message("npc-trainer-defeated", { trainer: trainer.name });
     } else if (victory && npc.trainerTower) {
       // BattleScript_BattleTowerTrainerBattleWon: só a mensagem e o Pickup (sem getmoneyreward nem givepaydaymoney)
       core.message("npc-trainer-defeated", { trainer: trainer.name });

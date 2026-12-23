@@ -30,6 +30,7 @@ import { LILYCOVE_LADY_PART } from "./lilycoveLady.js";
 import { MAUVILLE_MAN_PART } from "./mauvilleMan.js";
 import { WALDA_PART } from "./walda.js";
 import { RECORD_CORNER_PART } from "./recordCorner.js";
+import { TRAINER_HILL_PART } from "./trainerHill.js";
 import { roulettePart } from "./roulette.js";
 import { slotsPart } from "./slots.js";
 
@@ -61,6 +62,7 @@ export const emeraldParts = (): readonly EmeraldPart[] => [
   frontierPart,
   pikePart,
   pyramidPart,
+  TRAINER_HILL_PART,
   battles,
   berryPart,
   pokeblockPart,
