@@ -6,6 +6,7 @@ import type { ItemData } from "../../src/domain/gamedata.js";
 import { POKEMON_TYPES } from "../../src/domain/types.js";
 import { loadDefaultBattleAssets } from "../../src/modules/battle-render/scene.js";
 import { STATUS_PT } from "../../src/modules/battle-render/localize.js";
+import { hoennNpcEmojis } from "../../src/modules/campaign/hoennPeople.js";
 import { BADGE_COUNT, NPC_EMOJI_GFX, PLACE_EMOJIS, badgeEmojiName, npcEmojiName, placeEmojiName } from "../../src/modules/campaign/overworldEmojis.js";
 import { CONTEST_EMOJIS, itemEmojiName, pokemonEmojiName, statusEmojiName, typeEmojiName, contestEmojiName, type EmojiLayout } from "../../src/modules/emojis/EmojiRegistry.js";
 import { allHpBarEmojis } from "../../src/modules/emojis/hpBarEmojis.js";
@@ -348,6 +349,16 @@ async function overworldImages(images: Map<string, Buffer>, layout: EmojiLayout,
       continue;
     }
     const name = npcEmojiName(gfx);
+    images.set(name, await squarePng(trim(await load(graphic.file, { left: 0, top: 0, width: graphic.width, height: graphic.height })), "bottom"));
+    layout.ui.push(name);
+  }
+  const hoenn = JSON.parse(await readFile(paths.resolve("data/generated/hoenn/overworld.json"), "utf8")) as { graphics: Record<string, Graphic> };
+  for (const { name, gfx } of hoennNpcEmojis()) {
+    const graphic = hoenn.graphics[gfx];
+    if (!graphic) {
+      log("Sem sprite de Hoenn: " + gfx);
+      continue;
+    }
     images.set(name, await squarePng(trim(await load(graphic.file, { left: 0, top: 0, width: graphic.width, height: graphic.height })), "bottom"));
     layout.ui.push(name);
   }

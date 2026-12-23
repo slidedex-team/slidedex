@@ -45,6 +45,7 @@ import type { FieldMon, FieldParty } from "./script.js";
 import type { BattleEnvironment, BattleField } from "../../domain/battle/types.js";
 import { vsSeekerStep } from "./vsSeeker.js";
 import { addCoins, MAX_COINS } from "./slots.js";
+import { hoennGfxLabel, HOENN_LOOK, HOENN_SIGNS } from "./hoennPeople.js";
 import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { roamerOnMapChange, tryRoamerEncounter } from "./roamer.js";
 import { questLogEnterMap } from "./questLog.js";
@@ -305,7 +306,7 @@ function trainerWalksUp(host: ScriptHost, object: WorldObject): Speaker | undefi
   const from = objectPosition(state, object);
   const facing = facingBetween(from, state.player);
   const distance = Math.abs(state.player.x - from.x) + Math.abs(state.player.y - from.y);
-  const speaker = speakerOf(object.gfx, host.rivalName);
+  const speaker = speakerOf(object.gfx, host.rivalName, state.region);
   state.frames.push({ ...snapshot(host, "❗"), ...(speaker ? { speaker } : {}) });
   state.session.objects[object.id] = { ...step(from, facing, Math.max(0, distance - 1)), facing };
   // trainer_see.c: SetTrainerMovementType e OverrideMovementTypeForObjectEvent, o treinador fica encarando
@@ -821,7 +822,8 @@ const GFX_LABELS: Record<string, [string, string]> = {
 };
 
 /** Nome e emoji de um personagem do mapa: o sprite dele como app emoji quando existe. */
-export function gfxLabel(gfx: string): [string, string] {
+export function gfxLabel(gfx: string, region?: string): [string, string] {
+  if (region) return hoennGfxLabel(gfx);
   const [name, emoji] = GFX_LABELS[gfx] ?? ["Pessoa", "🧑"];
   return [name, npcEmoji(gfx, emoji)];
 }
@@ -836,8 +838,8 @@ const OBJECT_LABELS: Record<string, [string, string]> = {
 };
 
 /** Nome de uma placa ou coisa do cenário pelo script ("$1" vira o número do script, como nas lixeiras do Ginásio de Vermilion). */
-function bgLabel(script: string): [RegExp | null, string, string] {
-  for (const [pattern, label, emoji] of BG_LABELS) {
+function bgLabel(script: string, region?: string): [RegExp | null, string, string] {
+  for (const [pattern, label, emoji] of region ? [...HOENN_SIGNS, ...BG_LABELS] : BG_LABELS) {
     const match = pattern.exec(script);
     if (match) return [pattern, label.replace("$1", match[1] ?? ""), emoji];
   }
@@ -933,15 +935,15 @@ const BG_LABELS: [RegExp, string, string][] = [
 ];
 
 /** Quem fala quando o jogador conversa com esse personagem (as falas sem "Nome:" no texto). */
-export function speakerOf(gfx: string, rivalName: string): Speaker | undefined {
+export function speakerOf(gfx: string, rivalName: string, region?: string): Speaker | undefined {
   if (gfx === "OBJ_EVENT_GFX_BLUE") return { name: rivalName, emoji: RIVAL_EMOJI };
-  if (/ITEM_BALL|POKEDEX|TOWN_MAP|CUT_TREE/.test(gfx)) return undefined;
-  const [name, emoji] = gfxLabel(gfx);
+  if (region ? HOENN_LOOK.test(gfx) : /ITEM_BALL|POKEDEX|TOWN_MAP|CUT_TREE/.test(gfx)) return undefined;
+  const [name, emoji] = gfxLabel(gfx, region);
   return { name, emoji };
 }
 
-export function signOf(script: string): Speaker {
-  const [, name, emoji] = bgLabel(script);
+export function signOf(script: string, region?: string): Speaker {
+  const [, name, emoji] = bgLabel(script, region);
   return { name, emoji, sign: true };
 }
 
@@ -992,12 +994,12 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
       same.targets.push({ x: object.x, y: object.y });
       continue;
     }
-    const [label, emoji] = object.gfx === "OBJ_EVENT_GFX_BLUE" ? [host.rivalName, RIVAL_EMOJI] : /_BALL$/.test(object.id) && map.id === "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB" ? ["Poké Ball na mesa", "item:poke-ball"] : (OBJECT_LABELS[object.id] ?? gfxLabel(object.gfx));
+    const [label, emoji] = object.gfx === "OBJ_EVENT_GFX_BLUE" ? [host.rivalName, RIVAL_EMOJI] : /_BALL$/.test(object.id) && map.id === "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB" ? ["Poké Ball na mesa", "item:poke-ball"] : (OBJECT_LABELS[object.id] ?? gfxLabel(object.gfx, state.region));
     if (tree) {
       result.push({ key: "o:" + object.id, label: "Ver: " + tree[0], emoji: tree[1], goals, x: object.x, targets: [{ x: object.x, y: object.y }] });
       continue;
     }
-    const verb = /ITEM_BALL|POKEDEX|TOWN_MAP|CUT_TREE|FOSSIL|CLIPBOARD|BOULDER|ROCK_SMASH/.test(object.gfx) ? "Ver: " : "Falar com ";
+    const verb = (state.region ? HOENN_LOOK : /ITEM_BALL|POKEDEX|TOWN_MAP|CUT_TREE|FOSSIL|CLIPBOARD|BOULDER|ROCK_SMASH/).test(object.gfx) ? "Ver: " : "Falar com ";
     const rematch = state.session.rematches?.[object.id] ? " ‼️" : "";
     const destination: Destination = { key: "o:" + object.id, label: verb + label + rematch, emoji, goals, x: object.x, targets: [{ x: object.x, y: object.y }] };
     scripted.set(template.script, destination);
@@ -1021,7 +1023,7 @@ export function destinations(host: Walker & { rivalName: string }): Destination[
       same.targets.push({ x: bg.x, y: bg.y });
       return;
     }
-    const [, label, emoji] = bgLabel(bg.script!);
+    const [, label, emoji] = bgLabel(bg.script!, state.region);
     const destination: Destination = { key: "b:" + index, label, emoji, goals, x: bg.x, targets: [{ x: bg.x, y: bg.y }] };
     signs.set(bg.script, destination);
     result.push(destination);
@@ -1985,7 +1987,7 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
       if (!object) break;
       state.vars.VAR_LAST_TALKED = object.id;
       const gfx = sceneObjects(world, state).find((entry) => entry.id === object.id)?.gfx ?? object.gfx;
-      await startScript(host, object.script, mapEntry, speakerOf(gfx, host.rivalName));
+      await startScript(host, object.script, mapEntry, speakerOf(gfx, host.rivalName, state.region));
       break;
     }
     case "trainer":
@@ -2001,7 +2003,7 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
         if (/_PC$/.test(bg.script)) bootPC(host);
         break;
       }
-      await startScript(host, bg.script, mapEntry, signOf(bg.script));
+      await startScript(host, bg.script, mapEntry, signOf(bg.script, state.region));
       break;
     }
     case "pc":

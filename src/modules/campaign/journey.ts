@@ -625,7 +625,7 @@ export function journeyPreview(host: Walker, plan: JourneyPlan): JourneyPreview 
       const id = leg.map + ":" + ((object && scriptTrainer(world, object.script)) ?? seen.object);
       if (seenTrainers.has(id)) continue;
       seenTrainers.add(id);
-      const [label, emoji] = gfxLabel(object?.gfx ?? "");
+      const [label, emoji] = gfxLabel(object?.gfx ?? "", state.region);
       preview.trainers.push({ map: leg.map, label, emoji, x: object?.x ?? seen.x, y: object?.y ?? seen.y });
     }
     for (const coord of map.coords) {
