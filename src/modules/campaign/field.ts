@@ -3,7 +3,7 @@ import { mapEntry, resetStateAfterWarpOut, settle, sweetScentEncounter, type Wil
 import { currentMap, flashFlag, formatText, hasFlag, isCutTree, isDark, isSmashRock, runSilently, SAFARI_FLAG, sceneObjects, snapshot, startScript, step, type ScriptHost } from "./script.js";
 import { battleStartCounters, type CampaignState, type FieldMove } from "./state.js";
 import { HOENN_FIELD_MOVE_BADGES, openTomb, tombHere } from "./emerald/moves.js";
-import { waterableTree } from "./emerald/berries.js";
+import { waterableTree } from "./emerald/berryTrees.js";
 import { vsSeekerUsable } from "./vsSeeker.js";
 import { isOutdoors, mapLabel, type HealLocation, type World } from "./world.js";
 import { hoennFlyHealLocations } from "../region-map-render/hoenn.js";

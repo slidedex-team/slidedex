@@ -13,7 +13,7 @@ import { dressedMapSheet } from "../look/overworld.js";
 import { dressedPhoto } from "../look/render.js";
 import { numbered, unnumbered } from "./labels.js";
 import type { Facing, SceneFrame } from "./state.js";
-import { TREE_FRAMES } from "./emerald/berries.js";
+import { TREE_FRAMES, treeSheet } from "./emerald/berryTrees.js";
 import { darkensMap, drawWeather, overlay, weatherNow } from "./weather.js";
 import { cellBehavior, cellElevation, liveCell, type World, type WorldMap } from "./world.js";
 
@@ -100,7 +100,7 @@ export async function sprite(world: World, gfx: string, facing: Facing, step: 0 
   const [name, stage] = who.split("/") as [string, string | undefined];
   const info = world.graphics[name];
   if (!info) return undefined;
-  const sheet = await image(code ? info.file + "@" + code : info.file);
+  const sheet = await image(stage ? treeSheet(name) : code ? info.file + "@" + code : info.file);
   // a Arvorezinha e a pedra rachada não viram: os outros quadros são a animação do Cut e do Rock Smash
   const { index, flip } = stage ? { index: TREE_FRAMES[Number(stage)] ?? 0, flip: false } : STILL.has(name) ? { index: 0, flip: false } : name.endsWith("_FISHING") ? fishingFrame(facing) : name.endsWith("_FIELD_MOVE") ? { index: 4, flip: false } : frameFor(facing, info.frames, step, running);
   const frame = createImage(info.width, info.height);
