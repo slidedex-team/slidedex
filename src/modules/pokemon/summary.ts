@@ -9,6 +9,7 @@ import { KANTO_DEX_COUNT, nationalDexEnabled } from "../pokedex/dex.js";
 import { TYPE_COLORS } from "../presentation/labels.js";
 import { renderSummaryScreen, type SummaryMon, type SummaryMove, type SummaryPage, type SummaryVersionGroup } from "../summary-render/index.js";
 import { attachment, COLORS, gallery, text, v2, type V2Payload } from "../ui/v2.js";
+import { EXPORT_BUTTON } from "./exportPk3.js";
 import { originalTrainer, type OriginalTrainer } from "./originalTrainer.js";
 import { IN_GAME_TRADE, metLocationOf, summaryMetPlace } from "./metLocation.js";
 import { ivPercent, pokemonInfoCard } from "./presentPokemon.js";
@@ -161,6 +162,7 @@ export async function pokemonSummaryCard(container: Container, owned: OwnedPokem
           .setStyle(current ? ButtonStyle.Primary : ButtonStyle.Secondary)
           .setDisabled(current && entry.page === page);
       }),
+      ...(view.viewerId === owned.ownerId ? [new ButtonBuilder().setCustomId(customId(EXPORT_BUTTON, view.viewerId, owned.id)).setEmoji("📤").setLabel("Exportar").setStyle(ButtonStyle.Secondary)] : []),
     ),
   );
 

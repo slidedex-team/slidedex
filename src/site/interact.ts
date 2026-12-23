@@ -103,8 +103,30 @@ interface PathState {
 
 const LIMIT = 24;
 
+/** O começo do jogo, só para as falas (montar um por fala era quase metade do tempo do mapa de quem entrou). */
+const START = newGame();
+
+const varNow = (state: CampaignState, name: string) => Number(getVar(state, name)) || 0;
+
+/**
+ * As situações que valem agora no jogo de alguém, prontas para comparar. Cada script guarda o que leu do save (flags e
+ * vars) e o resultado: enquanto isso não muda, a resposta é a mesma, sem percorrer o script de novo.
+ */
+export function createCurrentCases(catalog: Catalog, keep = 6): (label: string, state: CampaignState) => Set<string> {
+  const known = new Map<string, { reads: Map<string, boolean | number>; cases: Set<string> }[]>();
+  return (label, state) => {
+    const list = known.get(label) ?? [];
+    const hit = list.find((entry) => [...entry.reads].every(([name, value]) => (typeof value === "boolean" ? hasFlag(state, name) : varNow(state, name)) === value));
+    if (hit) return hit.cases;
+    const reads = new Map<string, boolean | number>();
+    const cases = new Set(interaction(catalog, label, { state, reads }).cases.map((entry) => JSON.stringify(entry.steps)));
+    known.set(label, [{ reads, cases }, ...list].slice(0, keep));
+    return cases;
+  };
+}
+
 /** O que o script do personagem ou objeto faz, separado em situações (momento da história, resposta, mochila cheia…). */
-export function interaction(catalog: Catalog, label: string, options: { species?: string; state?: CampaignState } = {}): Interaction {
+export function interaction(catalog: Catalog, label: string, options: { species?: string; state?: CampaignState; reads?: Map<string, boolean | number> } = {}): Interaction {
   const { world } = catalog;
   const scripts = world.scripts.scripts;
   const setFlags = new Set<string>();
@@ -126,14 +148,21 @@ export function interaction(catalog: Catalog, label: string, options: { species?
     return { ignore: true };
   };
 
+  const flagOf = (known: CampaignState, flag: string): boolean => {
+    const set = hasFlag(known, flag);
+    options.reads?.set(flag, set);
+    return set;
+  };
+
   const classify = (command: string[], state: PathState): Condition => {
     const [op, name = "", value = ""] = command;
     if (op === "goto_if_questlog") return { never: true };
     const known = options.state;
     // com o progresso de alguém, o que depende da história já está decidido; só as respostas continuam em aberto
-    if (known && /_if_(set|unset)$/.test(op!) && !/^FLAG_TEMP_/.test(name)) return hasFlag(known, name) === /_set$/.test(op!) ? { always: true } : { never: true };
+    if (known && /_if_(set|unset)$/.test(op!) && !/^FLAG_TEMP_/.test(name)) return flagOf(known, name) === /_set$/.test(op!) ? { always: true } : { never: true };
     if (known && /^VAR_/.test(name) && name !== "VAR_RESULT" && !/^VAR_(TEMP_|FACING|0x)/.test(name) && !(name in state.vars) && /^-?\d+$/.test(value)) {
-      const current = Number(getVar(known, name)) || 0;
+      const current = varNow(known, name);
+      options.reads?.set(name, current);
       const target = Number(value);
       const holds = /_eq$/.test(op!) ? current === target : /_ne$/.test(op!) ? current !== target : /_ge$/.test(op!) ? current >= target : /_lt$/.test(op!) ? current < target : /_gt$/.test(op!) ? current > target : /_le$/.test(op!) ? current <= target : false;
       return holds ? { always: true } : { never: true };
@@ -169,7 +198,7 @@ export function interaction(catalog: Catalog, label: string, options: { species?
   const say = (state: PathState, text: string, kind: "say" | "ask") => {
     const raw = world.texts[text];
     if (raw === undefined) return;
-    const host = { playerName: "Treinador", rivalName: "Blue", state: { ...newGame(), strVars: { STR_VAR_1: "X", STR_VAR_2: "X", STR_VAR_3: "X", ...state.strVars } } };
+    const host = { playerName: "Treinador", rivalName: "Blue", state: { ...START, strVars: { STR_VAR_1: "X", STR_VAR_2: "X", STR_VAR_3: "X", ...state.strVars } } };
     const lines = formatText(host, raw).split("\n").filter((line) => line.length > 1);
     lines.forEach((line, index) => state.steps.push({ kind: kind === "ask" && index === lines.length - 1 ? "ask" : "say", text: line }));
   };
@@ -188,7 +217,7 @@ export function interaction(catalog: Catalog, label: string, options: { species?
       if (op === "end") return void paths.push(state);
       if (op === "trainerbattle_single" && args[0]) {
         // como no jogo: derrotado, segue para a fala de depois; senão a apresentação, a batalha e o que vem depois dela
-        const beaten = options.state ? hasFlag(options.state, trainerFlag(args[0])) : undefined;
+        const beaten = options.state ? flagOf(options.state, trainerFlag(args[0])) : undefined;
         if (beaten !== false) {
           const later = clone(state);
           if (beaten === undefined) later.when.push({ text: "Depois de vencer a batalha", rank: 20 });

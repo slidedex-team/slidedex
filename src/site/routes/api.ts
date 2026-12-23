@@ -9,7 +9,7 @@ import { feedEntry, feedVisible, parseFeedEvents, parseSightings, parseTournamen
 import { tournamentView } from "../tournament.js";
 import { canEncounter, missionAreasOf, missionsView, regionPoints } from "../missions.js";
 import { REGION } from "../map.js";
-import { json, type Route, type SiteRequest } from "../http.js";
+import { IMMUTABLE, json, PRIVATE, type Route, type SiteRequest } from "../http.js";
 import { npcDetail } from "../npcData.js";
 import { parsePlayers, visualOf, type PlayerRecord } from "../players.js";
 import { createSearch } from "../search.js";
@@ -114,7 +114,7 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
       if (!user) return ok({ configurado: true, logado: false });
       const record = players.get(user.id);
       const convite = record ? undefined : ctx.list?.inviteFor(user.id);
-      return ok({ configurado: true, logado: true, ...(convite ? { convite } : {}), nome: user.name, avatar: avatarUrl(user), perfil: record?.name || null, mapa: record ? stateVersion(record) : START_VERSION, jogo: record ? { lugar: mapLabel(record.state.map), atualizado: record.updatedAt, menina: record.female, ...(visualOf(record) ? { visual: visualOf(record) } : {}), ...playerStatus(catalog.world, record) } : null });
+      return ok({ configurado: true, logado: true, ...(convite ? { convite } : {}), nome: user.name, avatar: avatarUrl(user), perfil: record?.name || null, mapa: await views.groundOf(record), versao: record ? stateVersion(record) : START_VERSION, jogo: record ? { lugar: mapLabel(record.state.map), atualizado: record.updatedAt, menina: record.female, ...(visualOf(record) ? { visual: visualOf(record) } : {}), ...playerStatus(catalog.world, record) } : null });
     }
     if (slug === "eu" && extra === "missoes" && two) {
       if (!user) return fail("Entre com o Discord.", 401);
@@ -279,6 +279,11 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
       // long-poll: com ?espera=ms, a resposta sai assim que entra um pedido (o bot recebe o clique na hora)
       const wait = Math.min(30_000, Math.max(0, Number(request.search.get("espera")) || 0));
       return json({ pedidos: await requests.next(wait, request.signal) });
+    }
+    // o mapa inteiro (3,5 MB de texto) é igual para todo mundo: sai pronto e, com a versão no endereço, fica no navegador
+    if (request.pathname === "/api/mapa") {
+      const { reply, version } = data.mapFile();
+      return { ...reply, cache: request.search.get("v") === version ? IMMUTABLE : PRIVATE };
     }
     const query = request.search.toString();
     const result = await read(request.pathname + (query ? "?" + query : ""), request);

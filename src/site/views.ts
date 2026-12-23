@@ -10,11 +10,11 @@ import type { CampaignState, Facing } from "../modules/campaign/state.js";
 import { achievement } from "../modules/missions/rules.js";
 import { avatarUrl, type SiteUser } from "./auth.js";
 import type { SiteContext } from "./context.js";
-import { interaction } from "./interact.js";
+import { createCurrentCases } from "./interact.js";
 import { photoOf, visualOf, type PlayerRecord } from "./players.js";
 import { seenInDark } from "./client/map/dark.js";
 import { darkMap, litFor, startState, type Marker, type MapView } from "./map.js";
-import { darknessOf, isOnline, playerStatus, START_VERSION, stateVersion } from "./status.js";
+import { darknessOf, groundVersion, isOnline, playerStatus, START_VERSION, stateVersion } from "./status.js";
 import { storyStates } from "./story.js";
 import type { Condition } from "../modules/campaign/condition.js";
 import { hideTrail, hostOf, trail, type TrailPoint } from "./travel.js";
@@ -50,6 +50,43 @@ export function createViews(ctx: SiteContext) {
       if (stories.size > 20) stories.delete(stories.keys().next().value!);
     }
     return hit;
+  };
+
+  /**
+   * A versão das imagens do mapa no jogo de alguém: só os blocos trocados e a caverna acesa. Falar com alguém, vencer uma
+   * batalha ou pegar um item muda a história, mas não o chão: o endereço continua o mesmo e o navegador não baixa de novo.
+   */
+  const grounds = new Map<string, Promise<string>>();
+  const groundOf = (record: PlayerRecord | undefined): Promise<string> => {
+    if (!record) return Promise.resolve(START_VERSION);
+    const key = record.userId + "/" + stateVersion(record);
+    let hit = grounds.get(key);
+    if (!hit) {
+      const state = players.stateOf(record);
+      hit = storiesOf(record, state).then((story) =>
+        groundVersion(
+          [...story].flatMap(([id, there]) => {
+            const map = catalog.world.maps[id];
+            const lit = darkMap(map) && litFor(map!, state);
+            const tiles = there.session.tiles && Object.keys(there.session.tiles).length ? there.session.tiles : undefined;
+            return tiles || lit ? [[id, lit, tiles ?? null]] : [];
+          }),
+        ),
+      );
+      grounds.set(key, hit);
+      hit.catch(() => grounds.delete(key));
+      if (grounds.size > 200) grounds.delete(grounds.keys().next().value!);
+    }
+    return hit;
+  };
+
+  const currentCases = createCurrentCases(catalog);
+  /** As situações de cada marcador em texto, para comparar com as de agora (os marcadores não mudam). */
+  const markerCases = new WeakMap<Marker, string[]>();
+  const casesOf = (marker: Marker) => {
+    let list = markerCases.get(marker);
+    if (!list) markerCases.set(marker, (list = marker.info!.cases.map((entry) => JSON.stringify(entry.steps))));
+    return list;
   };
 
   /** Os itens escondidos que o Itemfinder já mostrou no mapa em que o jogador está (o bot mostra "Ver: Item escondido"). */
@@ -160,7 +197,7 @@ export function createViews(ctx: SiteContext) {
         const cutAt = new Map(atores.flatMap((actor) => (actor.parado && actor.corte ? [[actor.x + "," + actor.y, actor.corte] as const] : [])));
         const shown = atores.filter((actor) => !(actor.parado && cleared.has(actor.x + "," + actor.y)));
         for (const actor of shown) if (actor.parado && !actor.corte && cutAt.has(actor.x + "," + actor.y)) actor.corte = cutAt.get(actor.x + "," + actor.y)!;
-        return { vista: viewId, versao: version, atores: shown, mapas };
+        return { vista: viewId, versao: version, chao: await groundOf(record), atores: shown, mapas };
       })();
       actorCache.set(key, hit);
       hit.catch(() => actorCache.delete(key));
@@ -270,8 +307,8 @@ export function createViews(ctx: SiteContext) {
           }
         }
         if (!marker.script || !marker.info) return;
-        const current = interaction(catalog, marker.script, { state }).cases.map((entry) => JSON.stringify(entry.steps));
-        const matches = marker.info.cases.flatMap((entry, caseIndex) => (current.includes(JSON.stringify(entry.steps)) ? [caseIndex] : []));
+        const current = currentCases(marker.script, state);
+        const matches = casesOf(marker).flatMap((entry, caseIndex) => (current.has(entry) ? [caseIndex] : []));
         if (matches.length) (now[view.id] ??= {})[index] = matches;
       });
     }
@@ -282,6 +319,7 @@ export function createViews(ctx: SiteContext) {
       ...base,
       jogo: {
         versao: stateVersion(record),
+        chao: await groundOf(record),
         lugar: mapLabel(state.map),
         mapa: state.map,
         menina: record.female,
@@ -431,7 +469,7 @@ export function createViews(ctx: SiteContext) {
     return "erro" in added ? { status: 400, body: added } : { status: 200, body: { ok: true, pedido: added.pedido } };
   };
 
-  return { personalMap, viewActors, playerEntry, playersFor, selfUpdate, travelRequest };
+  return { groundOf, personalMap, viewActors, playerEntry, playersFor, selfUpdate, travelRequest };
 }
 
 export type SiteViews = ReturnType<typeof createViews>;

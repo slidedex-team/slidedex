@@ -3,7 +3,7 @@ import type { StaticFiles } from "../bundle.js";
 import type { SiteContext } from "../context.js";
 import type { SiteData } from "../data.js";
 import { HTML_CACHE, htmlReply, IMMUTABLE, PRIVATE, redirect, textReply, type Reply, type Route, type SiteRequest } from "../http.js";
-import { shellPage } from "../shell.js";
+import { mapFileUrl, shellPage } from "../shell.js";
 import type { SiteApi } from "./api.js";
 
 /** Uma página: o título e a descrição (o Discord mostra ao colar o link) e as leituras da API que vão dentro da casca. */
@@ -19,6 +19,8 @@ export interface PageSpec {
   status?: number;
   /** Dados que podem ir até para quem ainda não entrou (a tela de entrar: se o login está configurado). */
   open?: Record<string, unknown>;
+  /** Leituras grandes, iguais para todo mundo e com versão no endereço: baixam fora da casca e ficam no navegador. */
+  preload?: string[];
 }
 
 /** O que toda página leva: quem entrou (o cabeçalho e as saudações) e os jogadores (o "online" e o mapa pequeno). */
@@ -65,7 +67,7 @@ export function pageRoutes(ctx: SiteContext, data: SiteData, api: SiteApi, stati
       const me = (reads["/api/eu"] as { body?: { perfil?: string | null } } | undefined)?.body;
       if (me?.perfil) await readAll(request, ["/api/perfil/" + encodeURIComponent(me.perfil)], reads);
     }
-    const body = shellPage({ title: spec.title, ...(spec.description ? { description: spec.description } : {}), data: reads });
+    const body = shellPage({ title: spec.title, ...(spec.description ? { description: spec.description } : {}), data: reads, ...(spec.preload ? { preload: spec.preload } : {}) });
     return htmlReply(body, spec.status ?? 200, PRIVATE);
   }
 
@@ -98,7 +100,7 @@ export function pageRoutes(ctx: SiteContext, data: SiteData, api: SiteApi, stati
       if (section === "itens") return cached("/itens", request, { title: "Itens", description: DESCRIPTIONS.itens, reads: ["/api/itens"] });
       if (section === "npcs") return cached("/npcs", request, { title: "NPCs", description: DESCRIPTIONS.npcs, reads: ["/api/npcs"] });
       if (section === "comandos") return cached("/comandos", request, { title: "Como jogar", description: DESCRIPTIONS.comandos });
-      if (section === "mapa") return cached("/mapa", request, { title: "Mapa", description: DESCRIPTIONS.mapa, reads: ["/api/mapa"] });
+      if (section === "mapa") return cached("/mapa", request, { title: "Mapa", description: DESCRIPTIONS.mapa, preload: [mapFileUrl()] });
       if (section === "personagem") return render(request, { title: "Personagem", description: DESCRIPTIONS.personagem, reads: ["/api/eu/visual"] });
       // o PC vem do bot na hora: a casca não espera por ele (a tela pede e mostra o carregando)
       if (section === "pokemon-box") return render(request, { title: "Pokémon Box", description: DESCRIPTIONS.box });

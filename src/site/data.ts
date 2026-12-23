@@ -9,6 +9,7 @@ import { EVENT_INFO, eventAt, eventEffect, upcomingEvents, type EventKind, type 
 import type { FeedRecord } from "./feed.js";
 import { itemsList, movesList, pokedexList } from "./catalogData.js";
 import type { SiteContext } from "./context.js";
+import { textReply } from "./http.js";
 import { REGION, type MapView } from "./map.js";
 import { START_VERSION } from "./status.js";
 import { npcList } from "./npcData.js";
@@ -99,6 +100,11 @@ export function createSiteData(ctx: SiteContext) {
       }),
     ),
   }));
+  /** O mapData pronto para mandar (o texto e o comprimido, feitos uma vez) e a versão do conteúdo, que vai no endereço. */
+  const mapFile = once(() => {
+    const reply = textReply(JSON.stringify(mapData()), "application/json; charset=utf-8");
+    return { reply, version: createHash("sha1").update(reply.body).digest("hex").slice(0, 10) };
+  });
   /** Os blocos animados (tileset_anims.c): o endereço da imagem com os quadros, o tempo de cada animação e as variantes. */
   const tileAnimsData = () => {
     const { atlas, columns, anims, variants } = catalog.world.tileAnims;
@@ -128,6 +134,7 @@ export function createSiteData(ctx: SiteContext) {
     events,
     npcIndex,
     mapData,
+    mapFile,
     mapMeta: once(() => ({ ...mapMeta(views), versao: START_VERSION, animacao: tileAnimsData() })),
     placeOf: (label: string) => placeIds().get(label),
     pokedex: once(() => pokedexList(catalog)),

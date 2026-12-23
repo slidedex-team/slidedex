@@ -22,7 +22,7 @@ import { authRoutes } from "./routes/auth.js";
 import { imageRoutes } from "./routes/images.js";
 import { createLive } from "./routes/live.js";
 import { pageRoutes } from "./routes/pages.js";
-import { LOOK_RENDER } from "./shell.js";
+import { LOOK_RENDER, MAP_FILE } from "./shell.js";
 import { TravelRequests } from "./travel.js";
 import { createViews } from "./views.js";
 import { AccessStore } from "./access.js";
@@ -91,10 +91,11 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
   const views = createViews(ctx);
   const community = createCommunity(ctx, views);
   const data = createSiteData(ctx);
+  MAP_FILE.version = data.mapFile().version;
   const live = createLive(ctx, views, data.placeOf);
   const api = apiRoutes(ctx, views, community, data);
   const pages = pageRoutes(ctx, data, api, statics);
-  const routes: Route[] = [accessRoutes(ctx, pages.render), api.route, authRoutes(ctx, pages.render), imageRoutes(ctx), pages.route];
+  const routes: Route[] = [accessRoutes(ctx, pages.render), api.route, authRoutes(ctx, pages.render), imageRoutes(ctx, views), pages.route];
 
   async function handle(request: SiteRequest): Promise<Reply> {
     let parts: string[];
@@ -187,6 +188,7 @@ async function main(): Promise<void> {
   server.listen(port, () =>
     console.log("[site] SlideDex no ar na porta " + port + " (" + site.maps.views.length + " mapas, " + site.players.size + " jogadores, login " + (authConfig() ? "ligado" : "desligado") + ", pronto em " + (Date.now() - started) + " ms)."),
   );
+  void site.maps.warm().catch((error: unknown) => console.error("[site] erro ao adiantar os blocos do mapa", error));
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

@@ -8,6 +8,8 @@ export interface Boot {
     /** a versão das imagens de Pokémon e itens (?v=; o Cloudflare guarda até o 404) */
     img: string;
     tipos: Record<TypeId, { nome: string; cor: string; icone?: string }>;
+    /** a versão do mapa inteiro (?v= do /api/mapa: fica guardado no navegador até mudar) */
+    mapa: string;
   };
   dados?: Record<string, { status: number; body: unknown }>;
 }
@@ -19,7 +21,7 @@ function read(): Boot {
   } catch {
     /* sem casca (teste): os padrões */
   }
-  return { config: { look: "", img: "2", tipos: {} as Boot["config"]["tipos"] } };
+  return { config: { look: "", img: "2", tipos: {} as Boot["config"]["tipos"], mapa: "" } };
 }
 
 export const boot = read();

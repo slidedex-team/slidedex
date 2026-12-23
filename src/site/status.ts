@@ -72,12 +72,32 @@ export function darknessOf(world: World, record: PlayerRecord): { raio: number; 
 export const placeOf = (record: PlayerRecord) => mapLabel(record.state.map);
 
 /**
+ * Contadores de passos do save que mudam a cada passo e não mudam nada do que o mapa mostra (o sorteio dos itens
+ * escondidos, o Repel, o Resort Gorgeous e a pedra da Birth Island).
+ */
+const STEP_COUNTERS = ["VAR_RENEWABLE_ITEM_STEP_COUNTER", "VAR_REPEL_STEP_COUNT", "VAR_RESORT_GOREGEOUS_STEP_COUNTER", "VAR_DEOXYS_INTERACTION_STEP_COUNTER"];
+const MASSAGE = "VAR_MASSAGE_COOLDOWN_STEP_COUNTER";
+
+/** As vars da história: sem os contadores de passos (da massagem da Daisy só importa se já dá para fazer outra). */
+function storyVars(vars: PlayerRecord["state"]["vars"]): PlayerRecord["state"]["vars"] {
+  const story = { ...vars };
+  for (const name of STEP_COUNTERS) delete story[name];
+  if (story[MASSAGE] !== undefined) story[MASSAGE] = Number(story[MASSAGE]) >= 500 ? 500 : 0;
+  return story;
+}
+
+/**
  * Muda quando muda o que a imagem do mapa de quem entrou mostra (a história). Onde o jogador está, a viagem e a batalha
  * ficam de fora: o boneco é desenhado por cima, ao vivo, e um passo não faz o site desenhar o mapa todo de novo.
  */
 export function stateVersion(record: PlayerRecord): string {
   const { player: _player, journey: _journey, surfing: _surfing, ...story } = record.state;
-  return createHash("sha1").update(MAP_RENDER + JSON.stringify(story)).digest("hex").slice(0, 12);
+  return createHash("sha1").update(MAP_RENDER + JSON.stringify({ ...story, vars: storyVars(story.vars) })).digest("hex").slice(0, 12);
+}
+
+/** A versão do chão: só o que as imagens do mapa mostram (blocos trocados e a caverna acesa), igual para quem está no mesmo ponto. */
+export function groundVersion(content: unknown): string {
+  return createHash("sha1").update(MAP_RENDER + "chao:" + JSON.stringify(content)).digest("hex").slice(0, 12);
 }
 
 /**
