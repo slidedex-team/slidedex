@@ -796,7 +796,7 @@ const GFX_LABELS: Record<string, [string, string]> = {
   OBJ_EVENT_GFX_LINK_RECEPTIONIST: ["Atendente", "🧑‍💼"],
   OBJ_EVENT_GFX_TEALA: ["Atendente", "🧑‍💼"],
   OBJ_EVENT_GFX_TRAINER_TOWER_DUDE: ["Atendente", "🧑‍💼"],
-  [BELIAL_GFX]: ["Belial", npcEmoji("OBJ_EVENT_GFX_TRAINER_TOWER_DUDE", "👹")],
+  [BELIAL_GFX]: ["Belial", npcEmoji("OBJ_EVENT_GFX_TRAINER_TOWER_DUDE", "💀")],
   OBJ_EVENT_GFX_MG_DELIVERYMAN: ["Entregador", "📦"],
   OBJ_EVENT_GFX_CELIO: ["Celio", "🧑‍💻"],
   OBJ_EVENT_GFX_RUBY: ["Ruby", "item:ruby"],
