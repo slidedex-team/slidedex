@@ -19,6 +19,7 @@ import { pikePart } from "./pike.js";
 import { contestPart } from "./contest.js";
 import { contestLadyPart } from "./contestLady.js";
 import { pokeblockPart } from "./pokeblocks.js";
+import { RIBBON_PART } from "./ribbons.js";
 import { rotatingTilesPart } from "./rotatingTiles.js";
 
 /** O que um comando ou special recebe: quem joga, o save, o script rodando e como trocar de mapa. */
@@ -54,6 +55,7 @@ export const emeraldParts = (): readonly EmeraldPart[] => [
   rotatingTilesPart,
   contestLadyPart,
   contestPart,
+  RIBBON_PART,
   DECOR_EFFECTS_PART,
   EASY_CHAT_PART,
   INTERVIEW_PART,

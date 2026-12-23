@@ -1,4 +1,5 @@
 import { hasFlag, setFlag, type ScriptHost } from "../script.js";
+import { resetContestLady } from "./contestLady.js";
 import type { Trend } from "./trend.js";
 import { mixTrends, trendsOf } from "./trend.js";
 import { compactShows, hideUnseen, LAST_SLOT, NEWS_COUNT, NORMAL_SLOTS, recordMixSlot, tvOf, type PokeNews } from "./tv.js";
@@ -34,6 +35,7 @@ export async function mixRecords(host: ScriptHost): Promise<void> {
   if (!friends.length) return;
   setFlag(state, "FLAG_SYS_MIX_RECORD");
   mixShows(host, friends);
+  resetContestLady(host);
   hideUnseen(state, (await host.seenSpecies?.()) ?? new Set());
   for (const { kind, days } of friends.flatMap((friend) => friend.news)) {
     if (tv.news.length < NEWS_COUNT && !tv.news.some((news) => news.kind === kind)) tv.news.push({ kind, days, state: hasFlag(state, "FLAG_SYS_GAME_CLEAR") ? "upcoming" : "inactive" });

@@ -95,7 +95,7 @@ async function firstFans(host: ScriptHost): Promise<void> {
 }
 
 /** TryGainNewFanFromCounter: 20 pontos (Drake, batalhas na base, concursos, Battle Tower) trazem um fã a quem tem menos de 3. */
-export function countForFans(host: ScriptHost, reason: number): number {
+export function countForFans(host: Host, reason: number): number {
   const { state } = host;
   const counter = () => read(state, COUNTER) & 0x7f;
   if (read(state, STATE) === 2) {

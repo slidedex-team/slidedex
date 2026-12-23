@@ -226,6 +226,7 @@ test("Concurso em grupo de ponta a ponta com dois jogadores: o palco, os golpes 
   assert.deepEqual([ana.minigames!.linkContests![2], beto.minigames!.linkContests![2]], [[1, 0, 0, 0], [0, 0, 0, 1]]);
   assert.deepEqual([ana.vars.SLIDEDEX_STAT_WON_LINK_CONTEST, beto.vars.SLIDEDEX_STAT_WON_LINK_CONTEST, ana.vars.SLIDEDEX_STAT_ENTERED_CONTEST], [1, undefined, undefined]);
   for (const state of [ana, beto]) assert.deepEqual([state.contestWinners?.hall?.[0]?.name, state.contestWinners?.hall?.[0]?.rank], ["ZIGGY", 4], "o quadro do salão dos dois");
+  assert.deepEqual([ana, beto].map((state) => state.tv?.shows.filter((show) => show?.kind === "CONTEST_LIVE_UPDATES" && show.active && show.name === "Ana").length ?? 0), [1, 0], "o Contest Live Updates é de quem venceu");
   assert.deepEqual([ana.vars.VAR_LILYCOVE_CONTEST_LOBBY_STATE, beto.vars.VAR_LILYCOVE_CONTEST_LOBBY_STATE, beto.contest], [2, undefined, undefined]);
 
   // de volta ao saguão, o artista procura quem venceu
