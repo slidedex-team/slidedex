@@ -1,0 +1,219 @@
+import { ButtonStyle } from "discord.js";
+import { cryptoRng, random16 } from "../../../domain/pokemon/rng.js";
+import { row, selectMenu } from "../../ui/picker.js";
+import { renderContestResultsOffThread, renderContestRoundOffThread } from "../../battle-anim/pool.js";
+import { gifEnding, playbackStartDelay } from "../../battle/turnAnimation.js";
+import { renderContestChoice, type ContestMoveAnim } from "../../hoenn-render/contest.js";
+import { renderPainting } from "../../hoenn-render/painting.js";
+import { resumeScript } from "../engine.js";
+import type { ScriptHost } from "../script.js";
+import type { Session } from "../service.js";
+import type { ScriptPause } from "../state.js";
+import { CONTEST_NAMES, paintingCaption, RANK_NAMES, saveContestWinner, winnerOf } from "./contest.js";
+import { canAppeal, CONTEST_APPEALS, contestData, moveHint, PLAYER, playRound, type Contest, type ContestStep } from "./contestRules.js";
+import { press, screenId, type EmeraldScreen, type EmeraldView } from "./screen.js";
+
+type ContestPause = Extract<ScriptPause, { kind: "contest" }>;
+
+/** O Discord recusa arquivos maiores que isto (com folga); a rodada sai menor em vez de falhar. */
+const MAX_GIF_BYTES = 9_000_000;
+
+const CATEGORY_NAMES = ["Estilo", "Beleza", "Fofura", "Inteligência", "Força"] as const;
+
+const moveName = (session: Session, move: string | undefined): string => (move ? (session.container.gameData.move(move)?.displayName ?? move) : "");
+
+/** Um texto do Contest com os nomes no lugar, sem as pausas do jogo. */
+export function contestText(host: Pick<ScriptHost, "world">, label: string, words: { [key: string]: string } = {}): string {
+  const text = (host.world.texts[label] ?? label).replace(/\{(STR_VAR_\d)\}/g, (_, name: string) => words[name] ?? "").replace(/\{PAUSE[^}]*\}/g, "");
+  return text.slice(0, 1).toUpperCase() + text.slice(1);
+}
+
+/** A fala de um passo: STR_VAR_1 é o Pokémon, STR_VAR_2 o golpe dele e STR_VAR_3 a palavra que o passo traz. */
+export function stepText(session: Session, contest: Contest, step: Extract<ContestStep, { kind: "text" }>): string {
+  const { host } = session;
+  const word = !step.word ? "" : "label" in step.word ? contestText(host, step.word.label).toLowerCase() : "move" in step.word ? moveName(session, step.word.move) : contest.mons[step.word.who]!.name;
+  return contestText(host, step.label, { STR_VAR_1: step.who === undefined ? "" : contest.mons[step.who]!.name, STR_VAR_2: moveName(session, step.move), STR_VAR_3: word });
+}
+
+/** MOVE_SOLAR_BEAM, MOVE_RAZOR_WIND, MOVE_SKULL_BASH e MOVE_SKY_ATTACK: o preparo e o ataque seguidos. */
+const TWO_TURNS = new Set(["solar-beam", "razor-wind", "skull-bash", "sky-attack"]);
+
+/** Como anima o golpe de cada passo. */
+export function contestMoves({ container }: Pick<Session, "container">, contest: Contest, steps: ContestStep[]): (ContestMoveAnim | undefined)[] {
+  return steps.map((step) => {
+    const move = step.kind === "move" ? container.gameData.move(step.move) : undefined;
+    if (step.kind !== "move" || !move) return undefined;
+    const ghost = () => container.gameData.species(contest.mons[step.who]!.species)?.types.includes("ghost");
+    return {
+      id: move.id,
+      self: move.target === "USER" || move.target === "USER_OR_SELECTED",
+      turns: TWO_TURNS.has(step.move) ? [0, 1] : [step.move === "curse" && !ghost() ? 1 : 0],
+      friendship: step.move === "return" ? 255 : 0,
+    };
+  });
+}
+
+const oneLine = (text: string): string => text.replace(/\\[nlp]|\s*\n\s*/g, " ");
+const title = (contest: Contest): string => "🎀 **" + CONTEST_NAMES[contest.category] + "** · " + RANK_NAMES[contest.rank];
+const heartsOf = (points: number): string => (points === 0 ? "sem corações" : (points > 0 ? "❤️" : "🖤").repeat(Math.min(16, Math.abs(Math.trunc(points / 10)))));
+
+/** O que cada um fez na rodada, na ordem em que se apresentaram. */
+function roundSummary(session: Session, pause: ContestPause): string {
+  const before = pause.before!;
+  const lines = [0, 1, 2, 3].map((turn) => {
+    const who = before.order.indexOf(turn);
+    const mon = before.mons[who]!;
+    const hearts = pause.played!.findLast((step) => step.kind === "hearts" && step.who === who) as Extract<ContestStep, { kind: "hearts" }> | undefined;
+    const move = pause.played!.find((step) => step.kind === "move" && step.who === who) as Extract<ContestStep, { kind: "move" }> | undefined;
+    const name = who === PLAYER ? "**" + mon.name + "**" : mon.name;
+    return turn + 1 + ". " + name + ": " + (move ? moveName(session, move.move) + " " + heartsOf(hearts?.to ?? 0) : "não se apresentou");
+  });
+  const last = pause.played!.findLast((step) => step.kind === "text" && step.press) as Extract<ContestStep, { kind: "text" }> | undefined;
+  return [...lines, ...(last ? ["", oneLine(stepText(session, before, last))] : [])].join("\n");
+}
+
+/** O GIF, a imagem parada do fim dele e quando trocar uma pela outra. */
+async function contestClip(session: Session, what: string, render: (scale: number) => Promise<Buffer>): Promise<{ gif: Buffer; png: Buffer; delayMs: number } | undefined> {
+  try {
+    let gif = await render(3);
+    if (gif.length > MAX_GIF_BYTES) gif = await render(2);
+    const { png, durationMs } = await gifEnding(gif);
+    return { gif, png, delayMs: durationMs + playbackStartDelay(gif.length) };
+  } catch (error) {
+    session.container.logger?.warn("Falha ao animar " + what, error);
+    return undefined;
+  }
+}
+
+async function roundView(session: Session, pause: ContestPause, contest: Contest): Promise<EmeraldView> {
+  const over = contest.appeal === CONTEST_APPEALS;
+  const head = title(contest) + " · Apresentação " + contest.appeal + " de " + CONTEST_APPEALS;
+  const { before, played } = pause as Required<ContestPause>;
+  const scene = { contest: before, steps: played, texts: played.map((step) => (step.kind === "text" ? stepText(session, before, step) : undefined)), moves: contestMoves(session, before, played) };
+  const clip = await contestClip(session, "as apresentações do Contest", (scale) => renderContestRoundOffThread(scene, scale));
+  const summary = head + "\n\n" + roundSummary(session, pause);
+  return {
+    // com a animação, o resumo só aparece quando ela acaba
+    text: clip ? head : summary,
+    ...(clip ? { image: { png: clip.gif, name: "apresentacoes.gif", description: "As apresentações desta rodada" }, still: { png: clip.png, text: summary, delayMs: clip.delayMs } } : {}),
+    rows: [row(press(session, over ? "Voltar ao palco" : "Próxima apresentação", ["next"], ButtonStyle.Primary))],
+  };
+}
+
+/** A tela da escolha do golpe (ou a do palco, quando ele não pode se apresentar). */
+async function choiceImage(session: Session, contest: Contest, cursor: number, message?: string): Promise<Pick<EmeraldView, "image">> {
+  const { moves } = contest.mons[PLAYER]!;
+  const { appeal, jam, text } = effectOf(moves[cursor]!);
+  const png = await renderContestChoice({
+    contest,
+    message,
+    moves: moves.map((move) => ({ name: moveName(session, move), hint: moveHint(contest, move) })),
+    cursor,
+    info: { category: contestData().moves[moves[cursor]!]!.category, appeal, jam, text: contestText(session.host, text) },
+  }).catch((error: unknown) => {
+    session.container.logger?.warn("Falha ao desenhar o Contest", error);
+    return undefined;
+  });
+  return png ? { image: { png, name: "concurso.png", description: "O palco do Concurso" } } : {};
+}
+
+const effectOf = (move: string) => contestData().effects[contestData().moves[move]!.effect]!;
+
+async function chooseView(session: Session, pause: ContestPause, contest: Contest): Promise<EmeraldView> {
+  const { host } = session;
+  const me = contest.mons[PLAYER]!;
+  const able = canAppeal(contest, PLAYER);
+  const ask = contestText(host, able ? "gText_AppealNumWhichMoveWillBePlayed" : "gText_AppealNumButItCantParticipate", { STR_VAR_1: String(contest.appeal + 1) });
+  const head = [title(contest), oneLine(ask)];
+  if (!able) return { text: head.join("\n"), ...(await choiceImage(session, contest, 0, ask)), rows: [row(press(session, "Ver as apresentações", ["play"], ButtonStyle.Primary))] };
+  const cursor = me.moves[pause.move ?? 0] ? (pause.move ?? 0) : 0;
+  const move = me.moves[cursor]!;
+  const { appeal, jam, text } = effectOf(move);
+  const hint = { combo: "✨ Completa uma combinação!", repeated: "🔁 É o mesmo golpe da última apresentação." };
+  const options = me.moves.map((name, index) => {
+    const effect = effectOf(name);
+    const known = moveHint(contest, name);
+    return {
+      label: moveName(session, name) + (known === "combo" ? " ✨" : known === "repeated" ? " 🔁" : ""),
+      value: String(index),
+      description: (CATEGORY_NAMES[contestData().moves[name]!.category]! + " · Apelo " + effect.appeal / 10 + " · Atrapalha " + effect.jam / 10).slice(0, 100),
+    };
+  });
+  const known = moveHint(contest, move);
+  return {
+    ...(await choiceImage(session, contest, cursor)),
+    text: [...head, "", "**" + moveName(session, move) + "** · " + CATEGORY_NAMES[contestData().moves[move]!.category] + " · Apelo " + (heartsOf(appeal) || "0") + (jam ? " · Atrapalha " + heartsOf(-jam) : ""), oneLine(contestText(host, text)), ...(known ? [hint[known]] : [])].join("\n"),
+    rows: [row(selectMenu(screenId(session, "sel"), "Escolha o golpe", options, String(cursor))), row(press(session, ("Usar " + moveName(session, move)).slice(0, 80), ["play", contest.appeal, cursor], ButtonStyle.Success))],
+  };
+}
+
+/** StartContest: as cinco apresentações. */
+export const contestScreen: EmeraldScreen<"contest"> = {
+  async view(session, pause) {
+    const { contest } = session.state;
+    if (!contest) return { text: "O Concurso já terminou.", rows: [row(press(session, "Continuar", ["next"]))] };
+    return pause.played && pause.before ? roundView(session, pause, contest) : chooseView(session, pause, contest);
+  },
+  async act(session, pause, [verb, appeal, move], [picked]) {
+    const { contest } = session.state;
+    if (verb === "next") {
+      if (contest && !pause.played) return;
+      delete pause.played;
+      delete pause.before;
+      delete pause.move;
+      if (!contest || contest.standings) await resumeScript(session.host);
+      return;
+    }
+    if (!contest || pause.played) return;
+    if (verb === "sel") {
+      const index = Number(picked);
+      if (contest.mons[PLAYER]!.moves[index]) pause.move = index;
+      return;
+    }
+    if (verb !== "play") return;
+    const able = canAppeal(contest, PLAYER);
+    // o botão de uma apresentação que já passou
+    if (able && (Number(appeal) !== contest.appeal || !contest.mons[PLAYER]!.moves[Number(move)])) return;
+    pause.before = structuredClone(contest);
+    pause.played = playRound(contest, able ? Number(move) : undefined, session.host.rng ?? cryptoRng);
+  },
+};
+
+/** ShowContestResults: as duas avaliações e quem venceu; ao sair, o vencedor ganha o quadro do salão. */
+export const contestResultsScreen: EmeraldScreen<"contest-results"> = {
+  async view(session) {
+    const contest = session.state.contest!;
+    const { name, trainer } = contest.mons[winnerOf(contest)]!;
+    const say = (label: string) => oneLine(contestText(session.host, label, { STR_VAR_1: trainer, STR_VAR_2: name }));
+    const texts = { announcing: say("gText_AnnouncingResults"), preliminary: say("gText_PreliminaryResults"), round2: say("gText_Round2Results"), winner: say("gText_ContestantsMonWon") };
+    const clip = await contestClip(session, "o resultado do Contest", (scale) => renderContestResultsOffThread({ contest, texts, seed: random16(cryptoRng) }, scale));
+    const places = [0, 1, 2, 3].sort((a, b) => contest.standings![a]! - contest.standings![b]!);
+    const summary = [title(contest), texts.winner, "", ...places.map((who, place) => place + 1 + "º " + (who === PLAYER ? "**" + contest.mons[who]!.name + "**" : contest.mons[who]!.name) + " (" + contest.mons[who]!.trainer + ")")].join("\n");
+    return {
+      // com a animação, quem venceu só aparece quando ela acaba
+      text: clip ? title(contest) + "\n" + texts.announcing : summary,
+      ...(clip ? { image: { png: clip.gif, name: "resultado.gif", description: "O resultado do Concurso" }, still: { png: clip.png, text: summary, delayMs: clip.delayMs } } : {}),
+      rows: [row(press(session, "Continuar", ["ok"], ButtonStyle.Primary))],
+    };
+  },
+  async act(session, _pause, [verb]) {
+    if (verb !== "ok") return;
+    if (session.state.contest?.standings) saveContestWinner(session.host, session.state.contest);
+    await resumeScript(session.host);
+  },
+};
+
+/** showcontestpainting: o quadro na parede, até fechar. */
+export const paintingScreen: EmeraldScreen<"painting"> = {
+  async view(session, pause) {
+    const caption = paintingCaption(session.host, pause);
+    const png = await renderPainting({ place: pause.place, winner: pause.winner, caption }).catch((error: unknown) => {
+      session.container.logger?.warn("Falha ao desenhar o quadro do Contest", error);
+      return undefined;
+    });
+    return { text: "🖼️ " + oneLine(caption ?? "O quadro que o artista pintou."), ...(png ? { image: { png, name: "quadro.png", description: "O quadro de " + pause.winner.name } } : {}), rows: [row(press(session, "Fechar", ["ok"]))] };
+  },
+  async act(session, _pause, [verb]) {
+    if (verb === "ok") await resumeScript(session.host);
+  },
+};

@@ -4,12 +4,12 @@ import { turnGate } from "./emerald/walk.js";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Rng } from "../../domain/pokemon/types.js";
-import { arrive, behaviorName, finishCredits, finishHallOfFame, mapEntry, reachable, resumeScript, search, settle, speakerOf, walk, type Route } from "./engine.js";
+import { arrive, behaviorName, finishCredits, finishHallOfFame, mapEntry, menuRoutes, reachable, resumeScript, search, settle, speakerOf, walk, type Route } from "./engine.js";
 import { fieldMoveBadges } from "./field.js";
 import { doorExit } from "./hoennTiles.js";
 import { journeyMap, planJourney } from "./journey.js";
 import { answerScript, currentMap, isCutTree, isSmashRock, loadTiles, sceneObjects, type PartyMember, type ScriptHost } from "./script.js";
-import { newGame, newHoennGame, type FieldAbilities, type FieldMove } from "./state.js";
+import { newGame, newHoennGame, type Facing, type FieldAbilities, type FieldMove } from "./state.js";
 import { cellAt, cellBehavior, cellElevation, liveCell, type World } from "./world.js";
 
 /** Quem joga a campanha inteira no motor, sem Discord, nos testes (playthrough.test.ts e hoennPlaythrough.test.ts). */
@@ -543,6 +543,7 @@ export async function pushBoulders(p: Player, wanted?: (key: string) => boolean,
   for (const moving of [...Object.keys(stones), "*"]) {
     const queue: Spot[] = [{ x: p.state.player.x, y: p.state.player.y, stones, via: [] }];
     const seen = new Set([keyOf(queue[0]!)]);
+    const areas = new Set<string>();
     while (queue.length && seen.size < limit && !plan) {
       const spot = queue.shift()!;
       const objects = { ...p.state.session.objects };
@@ -550,6 +551,10 @@ export async function pushBoulders(p: Player, wanted?: (key: string) => boolean,
       const state = { ...p.state, player: { ...p.state.player, x: spot.x, y: spot.y }, session: { ...p.state.session, objects } };
       const view = { world: p.world, state, rivalName: p.rivalName, abilities: p.abilities };
       const routes = reachable(view);
+      // parado em outro bloco do mesmo pedaço, com as pedras iguais, dá na mesma
+      const area = routes.map((route) => route.destination.key).sort().join(" ") + keyOf(spot).slice(keyOf(spot).indexOf("|"));
+      if (areas.has(area)) continue;
+      areas.add(area);
       if (wanted && routes.some((route) => wanted(route.destination.key))) {
         plan = spot.via;
         break;
@@ -702,4 +707,69 @@ export async function spinTo(p: Player, key: string, limit = 20000): Promise<voi
     }
   }
   assert.fail(key + ": muitas voltas em " + p.state.map);
+}
+
+/** Entra pela porta para o mapa vizinho; se ela não está ao alcance, quebra as pedras e empurra as do Strength até estar. */
+export async function through(p: Player, next: string): Promise<void> {
+  const door = (key: string) => key.startsWith("w:" + next + "#");
+  const open = () => reachable(p).some((route) => usable(route) && door(route.destination.key));
+  for (let round = 0; round < 6 && !open(); round++) {
+    if (await clearObstacles(p)) continue;
+    if ((await pushBoulders(p, door)) || (!sceneObjects(p.world, p.state).some((object) => isSmashRock(object.gfx)) && (await pushBoulders(p, door, 200000)))) break;
+    // atrás das pedras do Strength pode haver uma do Rock Smash: abre caminho até ela, quebra e procura de novo
+    const rocks = new Set(sceneObjects(p.world, p.state).filter((object) => isSmashRock(object.gfx)).map((object) => "o:" + object.id));
+    assert.ok(await pushBoulders(p, (key) => rocks.has(key)), "sem passagem de " + p.state.map + " para " + next);
+  }
+  await goKey(p, door, next);
+}
+
+/** Um passo pelas setas da tela, como o jogador do Discord. */
+export async function arrow(p: Player, facing: Facing): Promise<void> {
+  const route = menuRoutes(p, () => true).find((entry) => entry.destination.key === "e:" + facing);
+  assert.ok(route, "a seta " + facing + " não anda em " + p.state.map + " " + p.state.player.x + "," + p.state.player.y);
+  const walked = walk(p, route, noEncounters);
+  await arrive(p, walked.arrival);
+  await settle(p);
+  await resolve(p);
+}
+
+/** O gelo do Ginásio de Sootopolis: pisa em cada bloco uma vez só, até a escada de cada parte abrir, e vai até o destino. */
+export async function crossIce(p: Player, key: string): Promise<void> {
+  const map = currentMap(p);
+  const ice = (x: number, y: number) => behaviorName(p.world, liveCell(map, p.state.session.tiles, x, y) ?? 0) === "MB_THIN_ICE";
+  const moves: [Facing, number, number][] = [["up", 0, -1], ["left", -1, 0], ["right", 1, 0], ["down", 0, 1]];
+  while (Array.from({ length: map.height }, (_, y) => Array.from({ length: map.width }, (_, x) => ice(x, y)).some(Boolean)).some(Boolean)) {
+    const { x: column } = map.warps[0]!;
+    if (p.state.player.x !== column) await goKey(p, (entry) => entry === "e:left" || entry === "e:right", "o meio do ginásio");
+    while (!ice(p.state.player.x, p.state.player.y - 1)) await arrow(p, "up");
+    const start = { x: p.state.player.x, y: p.state.player.y - 1 };
+    const area = new Set<string>([start.x + "," + start.y]);
+    const queue = [start];
+    for (let at = queue.pop(); at; at = queue.pop()) for (const [, dx, dy] of moves) if (ice(at.x + dx, at.y + dy) && !area.has(at.x + dx + "," + (at.y + dy))) queue.push({ x: at.x + dx, y: at.y + dy }), area.add(at.x + dx + "," + (at.y + dy));
+    const top = Math.min(...[...area].map((spot) => Number(spot.split(",")[1])));
+    const seen = new Set<string>([start.x + "," + start.y]);
+    const path: Facing[] = ["up"];
+    const visit = (x: number, y: number): boolean => {
+      if (seen.size === area.size) return x === start.x && y === top;
+      if (x === start.x && y === top) return false;
+      const next = moves
+        .map(([facing, dx, dy]) => ({ facing, x: x + dx, y: y + dy }))
+        .filter((spot) => area.has(spot.x + "," + spot.y) && !seen.has(spot.x + "," + spot.y))
+        .map((spot) => ({ ...spot, ways: moves.filter(([, dx, dy]) => area.has(spot.x + dx + "," + (spot.y + dy)) && !seen.has(spot.x + dx + "," + (spot.y + dy))).length }))
+        .sort((a, b) => a.ways - b.ways);
+      for (const spot of next) {
+        seen.add(spot.x + "," + spot.y);
+        path.push(spot.facing);
+        if (visit(spot.x, spot.y)) return true;
+        path.pop();
+        seen.delete(spot.x + "," + spot.y);
+      }
+      return false;
+    };
+    assert.ok(visit(start.x, start.y), "o gelo não tem caminho a partir de " + start.x + "," + start.y);
+    for (const facing of path) await arrow(p, facing);
+    assert.equal(p.state.map, map.id, "caiu pelo gelo");
+    await arrow(p, "up");
+  }
+  await goKey(p, (entry) => entry === key, key);
 }

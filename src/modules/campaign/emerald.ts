@@ -84,8 +84,8 @@ export async function emeraldCommand(host: ScriptHost, run: ScriptRun, op: strin
     case "warphole":
       // ScrCmd_warphole com MAP_UNDEFINED: cai no buraco que o setholewarp do andar marcou
       if (args[0] !== "MAP_UNDEFINED" || !state.holeWarp) return undefined;
-      state.setWarp = { map: state.holeWarp.map, x: state.player.x, y: state.player.y };
-      return undefined;
+      await entry.enterMap(host, state.holeWarp.map, state.player.x, state.player.y, state.player.facing);
+      return "end";
     case "setweather":
       // SetSavedWeather: vale até sair do mapa (o cabeçalho do próximo mapa traz o dele)
       state.session.weather = args[0]!;

@@ -1,5 +1,6 @@
 import type { GrowthRate, SpeciesData, VersionLearnset } from "../gamedata.js";
 import type { SpriteVersionGroup } from "../games.js";
+import type { PokemonCondition } from "./condition.js";
 import type { Gender } from "../personality.js";
 import type { Nature, StatBlock } from "../stats.js";
 
@@ -46,6 +47,10 @@ export interface PokemonInstance {
    */
   otName?: string;
   otGender?: "male" | "female";
+  /** As condições de concurso e o brilho que os Pokéblocks deram; ausente: tudo em 0. */
+  condition?: PokemonCondition;
+  /** As fitas (MON_DATA_*_RIBBON), com os nomes de RIBBONS do PokéNav. */
+  ribbons?: string[];
 }
 
 export interface PokemonDataSource {

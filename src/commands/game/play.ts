@@ -22,6 +22,7 @@ import { TITLES as MINIGAME_TITLES } from "../../modules/minigames/info.js";
 import { createLobby, lobbyCard } from "../../modules/multibattle/MultiBattleService.js";
 import type { FieldMove } from "../../modules/campaign/state.js";
 import { towerBattle } from "../../modules/campaign/trainerTower.js";
+import { feederNature } from "../../modules/campaign/emerald/safari.js";
 import { emeraldAct } from "../../modules/campaign/emerald/screens.js";
 import { countBattle } from "../../modules/campaign/emerald/rematches.js";
 import type { EmeraldAnswer } from "../../modules/campaign/emerald/screen.js";
@@ -242,7 +243,7 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   const scope = await session.host.hasItem("ITEM_SILPH_SCOPE", 1);
   const ghost = encounter.marowak ? (scope ? "unveiled" : "hidden") : /^MAP_POKEMON_TOWER_[1-7]F$/.test(session.state.map) && !scope ? "hidden" : undefined;
   // StartWildBattle: no jogo Safari é a batalha da Safari Zone (DoSafariBattle)
-  const safari = hasFlag(session.state, SAFARI_FLAG) ? { balls: Number(session.state.vars.SLIDEDEX_SAFARI_BALLS ?? 0), ...(session.state.pokeblocks ? { pokeblocks: session.state.pokeblocks } : {}) } : undefined;
+  const safari = hasFlag(session.state, SAFARI_FLAG) ? { balls: Number(session.state.vars.SLIDEDEX_SAFARI_BALLS ?? 0), ...(session.state.region === "hoenn" ? { pokeblocks: session.state.pokeblocks ?? [] } : {}) } : undefined;
   const species = container.gameData.species(encounter.species);
   const party = await container.game.party(userId);
   if (!species || !party.some((owned) => (owned.data.hp ?? 1) > 0)) return false;
@@ -256,9 +257,10 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   // (e o chefe da raid, o mesmo na batalha de cada um)
   const { raid } = encounter;
   const shared = encounter.sighting ?? raid;
+  const nature = safari && session.state.region && !shared ? feederNature(session.state, rng) : undefined;
   const pokemon = shared
     ? { ...shared.pokemon, metLocation }
-    : createWildMon(container.gameData, { species, level: encounter.level, otId, metLocation, ...(encounter.marowak ? { marowak: true, mother: ghost === "unveiled" } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.scripted ? { scripted: true } : {}), ...(roamer ? { roamer: roamer.pokemon } : {}), ...(encounter.letter !== undefined ? { letter: encounter.letter } : {}), ...(encounter.moves ? { moves: encounter.moves } : {}), rolls: shinyRolls() }, rng);
+    : createWildMon(container.gameData, { species, level: encounter.level, otId, metLocation, ...(encounter.marowak ? { marowak: true, mother: ghost === "unveiled" } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.scripted ? { scripted: true } : {}), ...(roamer ? { roamer: roamer.pokemon } : {}), ...(encounter.letter !== undefined ? { letter: encounter.letter } : {}), ...(nature ? { nature } : {}), ...(encounter.moves ? { moves: encounter.moves } : {}), rolls: shinyRolls() }, rng);
   // a batalha continua do gRngValue do jogador (o jogo não troca de gerador ao entrar na batalha)
   const seed = gameRngState(session.host.rng);
   const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: regionOf(userId), versionGroup: gameOf(userId), species, pokemon, spawnedAt: Date.now() }, interaction.channelId, { ...(ghost ? { ghost } : {}), ...(safari ? { safari } : {}), ...(seed !== undefined ? { seed } : {}), ...(roamer ? { roamer: true } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.first ? { firstBattle: true } : {}), ...(encounter.sighting ? { sighting: encounter.sighting.id } : {}), ...(raid ? { raid: { id: raid.id, bars: raid.bars, dealt: raid.fighters[userId]?.damage ?? 0 } } : {}), field: fieldOf(session, encounter.legendary ? species.dex : undefined), location: currentMapsec(session.host.world, session.state.map) });
@@ -1252,7 +1254,9 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         if (state.script?.pause?.kind !== "party") return present(session, interaction);
         const picked = interaction.isStringSelectMenu() ? Number(interaction.values[0]) : Number(rest[0]);
         if (state.script.pause.purpose === "daycare" && (await container.game.party(session.userId))[picked]?.data.isEgg) return present(session, interaction, { party: picked, notice: "🥚 Um Ovo não pode ficar na Day-Care." });
-        state.vars.VAR_0x8004 = Number.isInteger(picked) && picked >= 0 && picked < PARTY_SIZE ? picked : PARTY_SIZE;
+        // PARTY_NOTHING_CHOSEN
+        const none = state.script.pause.purpose === "contest" ? 0xff : PARTY_SIZE;
+        state.vars.VAR_0x8004 = Number.isInteger(picked) && picked >= 0 && picked < PARTY_SIZE ? picked : none;
         state.frames = [];
         await kept(session, () => resumeScript(session.host));
         return present(session, interaction);

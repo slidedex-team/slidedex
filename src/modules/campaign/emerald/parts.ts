@@ -13,6 +13,8 @@ import { SECRET_BASE_PART } from "./secretBase.js";
 import { TV_PART } from "./tvPart.js";
 import type { MapEntry, Outcome, ScriptHost } from "../script.js";
 import { berryPart } from "./berries.js";
+import { contestPart } from "./contest.js";
+import { contestLadyPart } from "./contestLady.js";
 import { pokeblockPart } from "./pokeblocks.js";
 import { rotatingTilesPart } from "./rotatingTiles.js";
 import { LILYCOVE_LADY_PART } from "./lilycoveLady.js";
@@ -39,4 +41,4 @@ export interface EmeraldPart {
 }
 
 /** Montada no uso: os sistemas e o script.ts se importam, e um deles pode ainda não ter carregado aqui. */
-export const emeraldParts = (): readonly EmeraldPart[] => [battles, berryPart, pokeblockPart, SECRET_BASE_PART, DECORATION_PART, DECOR_EFFECTS_PART, EASY_CHAT_PART, INTERVIEW_PART, FAN_CLUB_PART, LUCK_PART, TV_PART, REMATCH_PART, POKENAV_PART, LILYCOVE_LADY_PART, MAUVILLE_MAN_PART, rotatingTilesPart, storyPart];
+export const emeraldParts = (): readonly EmeraldPart[] => [battles, berryPart, pokeblockPart, SECRET_BASE_PART, DECORATION_PART, DECOR_EFFECTS_PART, EASY_CHAT_PART, INTERVIEW_PART, FAN_CLUB_PART, LUCK_PART, TV_PART, REMATCH_PART, POKENAV_PART, LILYCOVE_LADY_PART, MAUVILLE_MAN_PART, rotatingTilesPart, contestLadyPart, contestPart, storyPart];

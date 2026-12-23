@@ -11,6 +11,7 @@ import { pokemonName } from "../pokemon/presentPokemon.js";
 import { isFieldUsable, machineMove } from "../items/itemFlow.js";
 import { POCKET_LABELS } from "../presentation/labels.js";
 import { berryPowderOf } from "../campaign/script.js";
+import { regionOf } from "../../db/saves.js";
 import { isMail } from "../mail/mail.js";
 import { MAIL_PREFIX, writeMailButton } from "../mail/present.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
@@ -214,7 +215,7 @@ export async function heldBagCard(container: Container, owned: OwnedPokemon, gui
 }
 
 /** Itens que o botão Usar da mochila resolve (os de usar num Pokémon e os que abrem a própria tela ou valem na hora). */
-const USE_FROM_BAG = new Set(["repel", "super-repel", "max-repel", "teachy-tv", "fame-checker", "town-map", "poke-flute", "escape-rope", "dowsing-machine", "white-flute", "black-flute"]);
+const USE_FROM_BAG = new Set(["repel", "super-repel", "max-repel", "teachy-tv", "fame-checker", "town-map", "poke-flute", "escape-rope", "dowsing-machine", "white-flute", "black-flute", "wailmer-pail", "pokeblock-case"]);
 
 export function canUseFromBag(item: string, party: { data: { versionGroup: OwnedPokemon["data"]["versionGroup"] } }[]): boolean {
   return USE_FROM_BAG.has(item) || party.some((owned) => isFieldUsable(item, owned.data.versionGroup));
@@ -285,9 +286,11 @@ export async function bagCard(container: Container, userId: string, ownerName: s
   }
   const actions: ButtonBuilder[] = [...picker.pages];
   const taught = selected ? machineMove(container, selected.name) : undefined;
-  if (selected && (canUseFromBag(selected.name, party) || (taught && party.length))) {
+  // GetItemFieldFunc: em Hoenn toda Berry se planta na terra fofa, até a que nenhum Pokémon come
+  const plantable = selected?.item?.pocket === "berries" && regionOf(userId) === "hoenn";
+  if (selected && (canUseFromBag(selected.name, party) || plantable || (taught && party.length))) {
     const name = selected.item?.displayName ?? selected.name;
-    const label = selected.name === "teachy-tv" ? "Ligar a Teachy TV" : selected.name === "fame-checker" ? "Abrir o Fame Checker" : selected.name === "town-map" ? "Abrir o Town Map" : taught ? "Usar " + name + " (" + (container.gameData.move(taught)?.displayName ?? taught) + ")" : "Usar " + name;
+    const label = selected.name === "teachy-tv" ? "Ligar a Teachy TV" : selected.name === "fame-checker" ? "Abrir o Fame Checker" : selected.name === "town-map" ? "Abrir o Town Map" : selected.name === "pokeblock-case" ? "Abrir o Pokéblock Case" : taught ? "Usar " + name + " (" + (container.gameData.move(taught)?.displayName ?? taught) + ")" : "Usar " + name;
     actions.push(new ButtonBuilder().setCustomId(customId("baguse", userId, selected.name)).setLabel(label.slice(0, 80)).setStyle(ButtonStyle.Primary).setEmoji(componentEmoji(container.emojis.item(selected.name)) ?? "🎒"));
   }
   // FieldUseFunc_Mail: o VER da carta mostra o papel sem mensagem

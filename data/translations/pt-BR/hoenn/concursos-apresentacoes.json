@@ -29,7 +29,7 @@
   },
   "gText_UserLessLikelyStartled": {
     "en": "After this move, the user is\\nless likely to be startled.",
-    "pt": "Depois deste golpe, o usuário se\\nassusta com menos facilidade."
+    "pt": "Depois dele, o usuário se\\nassusta menos."
   },
   "gText_SlightlyStartleFrontMon": {
     "en": "Slightly startles the\\nPOKéMON in front.",
@@ -81,23 +81,23 @@
   },
   "gText_BadlyStartleCoolAppeals": {
     "en": "Badly startles POKéMON\\nthat made COOL appeals.",
-    "pt": "Assusta muito os Pokémon que fizeram\\napresentações de Estilo."
+    "pt": "Assusta muito quem fez\\numa apresentação de Estilo."
   },
   "gText_BadlyStartleBeautyAppeals": {
     "en": "Badly startles POKéMON\\nthat made BEAUTY appeals.",
-    "pt": "Assusta muito os Pokémon que fizeram\\napresentações de Beleza."
+    "pt": "Assusta muito quem fez\\numa apresentação de Beleza."
   },
   "gText_BadlyStartleCuteAppeals": {
     "en": "Badly startles POKéMON\\nthat made CUTE appeals.",
-    "pt": "Assusta muito os Pokémon que fizeram\\napresentações de Fofura."
+    "pt": "Assusta muito quem fez\\numa apresentação de Fofura."
   },
   "gText_BadlyStartleSmartAppeals": {
     "en": "Badly startles POKéMON\\nthat made SMART appeals.",
-    "pt": "Assusta muito os Pokémon que fizeram\\napresentações de Inteligência."
+    "pt": "Assusta muito quem fez uma\\napresentação de Inteligência."
   },
   "gText_BadlyStartleToughAppeals": {
     "en": "Badly startles POKéMON\\nthat made TOUGH appeals.",
-    "pt": "Assusta muito os Pokémon que fizeram\\napresentações de Força."
+    "pt": "Assusta muito quem fez\\numa apresentação de Força."
   },
   "gText_MakeMonAfterUserNervous": {
     "en": "Makes one POKéMON after\\nthe user nervous.",
@@ -105,7 +105,7 @@
   },
   "gText_MakeAllMonsAfterUserNervous": {
     "en": "Makes all POKéMON after\\nthe user nervous.",
-    "pt": "Deixa nervosos todos os Pokémon que\\nvêm depois do usuário."
+    "pt": "Deixa nervosos todos que\\nvêm depois do usuário."
   },
   "gText_WorsenConditionOfThoseMadeAppeals": {
     "en": "Worsens the condition of\\nthose that made appeals.",
@@ -157,15 +157,15 @@
   },
   "gText_AppealWorksWellIfConditionGood": {
     "en": "The appeal works well if the\\nuser's condition is good.",
-    "pt": "A apresentação rende bem se o\\nusuário estiver em boa condição."
+    "pt": "Rende bem se o usuário\\nestiver em boa condição."
   },
   "gText_NextAppealMadeEarlier": {
     "en": "The next appeal can be\\nmade earlier next turn.",
-    "pt": "A próxima apresentação pode ser\\nfeita mais cedo no próximo turno."
+    "pt": "Permite se apresentar mais\\ncedo no próximo turno."
   },
   "gText_NextAppealMadeLater": {
     "en": "The next appeal can be\\nmade later next turn.",
-    "pt": "A próxima apresentação pode ser\\nfeita mais tarde no próximo turno."
+    "pt": "Permite se apresentar mais\\ntarde no próximo turno."
   },
   "gText_TurnOrderMoreEasilyScrambled": {
     "en": "Makes the next turn's order\\nmore easily scrambled.",
@@ -173,7 +173,7 @@
   },
   "gText_ScrambleOrderOfNextAppeals": {
     "en": "Scrambles the order of\\nappeals on the next turn.",
-    "pt": "Embaralha a ordem das apresentações\\ndo próximo turno."
+    "pt": "Embaralha a ordem do\\npróximo turno."
   },
   "gText_AppealExcitesAudienceInAnyContest": {
     "en": "An appeal that excites the\\naudience in any CONTEST.",
@@ -181,11 +181,11 @@
   },
   "gText_BadlyStartlesMonsGoodAppeals": {
     "en": "Badly startles all POKéMON\\nthat made good appeals.",
-    "pt": "Assusta muito todos os Pokémon que\\nfizeram boas apresentações."
+    "pt": "Assusta muito todos que se\\napresentaram bem."
   },
   "gText_AppealBestMoreCrowdExcited": {
     "en": "The appeal works best the\\nmore the crowd is excited.",
-    "pt": "A apresentação rende mais quanto\\nmais empolgada estiver a plateia."
+    "pt": "Rende mais quanto mais\\nempolgada estiver a plateia."
   },
   "gText_TemporarilyStopCrowdExcited": {
     "en": "Temporarily stops the\\ncrowd from growing excited.",

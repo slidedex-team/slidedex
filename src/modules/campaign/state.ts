@@ -3,10 +3,12 @@ import type { TrainerTowerState } from './trainerTower.js';
 import type { SlotMachine } from './slots.js';
 import type { RoamerState } from './roamer.js';
 import type { MailState } from '../mail/mail.js';
-import type { Pokeblock } from '../../domain/battle/types.js';
+import type { Pokeblock, PokeblockColor } from '../../domain/battle/types.js';
 import type { BattleReport } from '../../domain/battle/results.js';
+import type { PokemonCondition } from '../../domain/pokemon/condition.js';
 import type { PokemonInstance } from '../../domain/pokemon/types.js';
 import type { BlenderNpc } from '../minigames/berryBlender.js';
+import type { Contest, ContestLook, ContestStep } from './emerald/contestRules.js';
 import type { QuestLogState } from './questLog.js';
 import type { CableLink } from './cableClub.js';
 import type { LinkRecord } from './emerald/fanClub.js';
@@ -30,6 +32,27 @@ export interface Position {
   facing: Facing;
 }
 
+/** showmonpic (e ShowContestEntryMonPic, com o look do Pokémon do jogador): a foto numa janela na tela. */
+export interface MonPic {
+  species: number;
+  x: number;
+  y: number;
+  fossil?: "kabutops" | "aerodactyl";
+  look?: ContestLook;
+}
+
+/** struct ContestWinner: o quadro de quem venceu um Contest. */
+export interface ContestWinner {
+  species: number;
+  name: string;
+  trainer: string;
+  category: number;
+  rank: number;
+  /** Só os do museu (e o que o artista mostra): qual das 15 legendas. */
+  caption?: number;
+  look?: ContestLook;
+}
+
 /** Um quadro da cena: o texto e como estava o mapa quando ele apareceu. */
 /** Quem fala no quadro (a pessoa com quem o jogador falou, ou a placa que ele leu). */
 export interface Speaker {
@@ -46,7 +69,11 @@ export interface SceneFrame {
   player: Position & { elevation?: number };
   objects: (Position & { id: string; gfx: string; elevation?: number })[];
   /** showmonpic: foto do Pokémon numa janela na tela (posição em tiles da tela do GBA). */
-  monPic?: { species: number; x: number; y: number; fossil?: "kabutops" | "aerodactyl" };
+  monPic?: MonPic;
+  /** Na sala do Contest: quem da plateia mostra um coração enquanto esta fala está na tela (emote_heart). */
+  hearts?: string[];
+  /** SetObjectInvisibility no jogador. */
+  playerHidden?: true;
   /** Blocos trocados por setmetatile no mapa atual. */
   tiles?: TileOverrides;
   /** Como o jogador aparece: surfando na prancha ou de Bicycle ("bike" é a Mach Bike em Hoenn); os outros são só de Hoenn. */
@@ -149,6 +176,20 @@ export type ScriptPause =
   | { kind: "berry"; purpose: "plant"; item?: string }
   /** DoBerryBlending com os NPCs do saguão: o bolso de Berries aberto para escolher a que vai no Berry Blender. */
   | { kind: "blender"; npcs: BlenderNpc[]; item?: string }
+  /**
+   * OpenPokeblockCase: o POKéBLOCK CASE aberto pela mochila (field), num comedouro da Safari Zone (feeder) ou para a
+   * Contest Lady (lady). give: a tela de dar o Pokéblock a um Pokémon (use_pokeblock.c), com o que mudou depois que ele comeu.
+   */
+  | {
+      kind: "pokeblocks";
+      where: "field" | "feeder" | "lady";
+      cursor?: number;
+      /** SELECT: o Pokéblock que está mudando de lugar. */
+      swap?: number;
+      /** "Jogar fora este Pokéblock?" */
+      toss?: true;
+      give?: { pokemonId?: number; /** "X recebe um POKéBLOCK?" */ ask?: true; /** O SHEEN dele está cheio. */ full?: true; /** O que ele comeu e as condições de antes. */ ate?: { color: PokeblockColor; gain: number; before: PokemonCondition } };
+    }
   /** EASY_CHAT_TYPE_GOOD_SAYING: as duas palavras que a mulher do Berry Master pede. */
   | { kind: "saying" }
   /** TryBecomeLinkLeader / TryJoinLinkGroup nos minijogos sem fio: o jogador chama os outros treinadores do servidor. */
@@ -190,7 +231,13 @@ export type ScriptPause =
    * Escolher um Pokémon da equipe (VAR_0x8004 = posição, PARTY_SIZE = desistiu).
    * half: ChooseHalfPartyForBattle, os 3 que lutam com o treinador do e-Reader (VAR_RESULT = 0 se desistiu).
    */
-  | { kind: "party"; purpose: "daycare" | "choose" | "relearn" | "half" }
+  | { kind: "party"; purpose: "daycare" | "choose" | "relearn" | "half" | "contest" }
+  /** StartContest: as cinco rodadas de apresentações. played: a rodada que acabou de passar na tela. */
+  | { kind: "contest"; /** O golpe marcado. */ move?: number; played?: ContestStep[]; /** Como estava antes dela. */ before?: Contest }
+  /** ShowContestResults: a tela com as duas avaliações e quem venceu. */
+  | { kind: "contest-results" }
+  /** showcontestpainting: o quadro de um vencedor, até fechar. */
+  | { kind: "painting"; winner: ContestWinner; place: "hall" | "museum" | "artist" }
   /** TeachMoveRelearnerMove: a lista dos golpes de nível que ele já passou; com 4 golpes, qual esquecer (move escolhido). */
   | {
       kind: "relearn";
@@ -433,7 +480,7 @@ export interface CampaignState {
   /** setobjectxyperm / setobjectmovementtype: posições guardadas por mapa. */
   objectPerm: Record<string, Record<string, Position>>;
   /** Estado só do mapa atual (some ao trocar de mapa). */
-  session: { /** Quantos quartos de volta cada portão giratório já deu (GATE_PUZZLES). */ gates?: number[]; /** STEP_CB_CRACKED_FLOOR: os blocos rachados pela Mach Bike e quantos passos faltam para virarem buraco. */ cracks?: { x: number; y: number; left: number }[]; /** setweather: o clima que o script pôs no mapa (WEATHER_*), até sair dele. */ weather?: string; objects: Record<string, Position>; hidden: string[]; shown: string[]; monPic?: { species: number; x: number; y: number; fossil?: "kabutops" | "aerodactyl" }; /** setmetatile: só até sair do mapa, como no jogo. */ tiles?: TileOverrides; /** gSaveBlock1Ptr->trainerRematches: quem levantou a mão para o VS Seeker (fase da revanche). */ rematches?: Record<string, number>; /** Caixas de dinheiro e fichas abertas pelo script. */ boxes?: Boxes; /** FLAG_SYS_VS_SEEKER_CHARGING: passos desde que o VS Seeker achou revanches. */ vsCharge?: number; /** Itens escondidos (índice do bg) que o Itemfinder já mostrou neste mapa. */ revealed?: number[]; /** Quem saiu com removeobject (e tinha flag): volta quando a flag é limpa e a câmera anda perto dele (TrySpawnObjectEvents). */ removed?: string[]; /** A passagem à frente que a seta perguntou se é para atravessar. */ passage?: { key: string; label: string; x: number; y: number }; /** SetUpTrainerMovement (e o trainer_see.c): os treinadores que viraram para o jogador ao começar a batalha ficam olhando para lá (MOVEMENT_TYPE_FACE_<lado>) até sair do mapa. */ facing?: string[]; /** Os últimos caminhos que as pessoas do mapa andaram nas cenas (applymovement, o treinador que vem até você, a pedra empurrada): o site mostra a pessoa andando por eles. n cresce a cada um. Ficam ao trocar de mapa (a cena que termina numa porta). */ moves?: SceneMove[] };
+  session: { /** Quantos quartos de volta cada portão giratório já deu (GATE_PUZZLES). */ gates?: number[]; /** STEP_CB_CRACKED_FLOOR: os blocos rachados pela Mach Bike e quantos passos faltam para virarem buraco. */ cracks?: { x: number; y: number; left: number }[]; /** setweather: o clima que o script pôs no mapa (WEATHER_*), até sair dele. */ weather?: string; objects: Record<string, Position>; hidden: string[]; shown: string[]; monPic?: MonPic; /** createvobject: a plateia dos Contests, que só aparece. */ audience?: Record<string, Position & { gfx: string }>; /** hideobjectat LOCALID_PLAYER */ playerHidden?: true; /** setmetatile: só até sair do mapa, como no jogo. */ tiles?: TileOverrides; /** gSaveBlock1Ptr->trainerRematches: quem levantou a mão para o VS Seeker (fase da revanche). */ rematches?: Record<string, number>; /** Caixas de dinheiro e fichas abertas pelo script. */ boxes?: Boxes; /** FLAG_SYS_VS_SEEKER_CHARGING: passos desde que o VS Seeker achou revanches. */ vsCharge?: number; /** Itens escondidos (índice do bg) que o Itemfinder já mostrou neste mapa. */ revealed?: number[]; /** Quem saiu com removeobject (e tinha flag): volta quando a flag é limpa e a câmera anda perto dele (TrySpawnObjectEvents). */ removed?: string[]; /** A passagem à frente que a seta perguntou se é para atravessar. */ passage?: { key: string; label: string; x: number; y: number }; /** SetUpTrainerMovement (e o trainer_see.c): os treinadores que viraram para o jogador ao começar a batalha ficam olhando para lá (MOVEMENT_TYPE_FACE_<lado>) até sair do mapa. */ facing?: string[]; /** Os últimos caminhos que as pessoas do mapa andaram nas cenas (applymovement, o treinador que vem até você, a pedra empurrada): o site mostra a pessoa andando por eles. n cresce a cada um. Ficam ao trocar de mapa (a cena que termina numa porta). */ moves?: SceneMove[] };
   respawn: string;
   /** gSaveBlock1Ptr->pokeblocks: a Caixa de Pokéblocks de Hoenn (até 40), usada também na Safari Zone. */
   pokeblocks?: Pokeblock[];
@@ -527,6 +574,14 @@ export interface CampaignState {
   /** gSaveBlock1Ptr->berryTrees (BERRY_TREE_*) e gSaveBlock2Ptr->lastBerryTreeUpdate, em minutos do relógio do jogador. */
   berryTrees?: Record<string, BerryTree>;
   berryClock?: number;
+  /** gSaveBlock1Ptr->lilycoveLady.contest: a categoria do Pokémon da Contest Lady e os Pokéblocks que ela recebeu. */
+  contestLady?: { category: number; good: number; other: number; given?: true };
+  /** gContestMons e gContestResources: o Contest em que o jogador se inscreveu, até ele voltar ao balcão. */
+  contest?: Contest;
+  /** gSaveBlock1Ptr->contestWinners: os do salão de Lilycove (o mais novo primeiro), os do museu por categoria e o último, do artista. */
+  contestWinners?: { hall?: ContestWinner[]; museum?: Record<number, ContestWinner>; artist?: ContestWinner };
+  /** sPokeblockFeeders: os comedouros da Safari Zone com Pokéblock e os passos que ele ainda dura. */
+  feeders?: ({ map: string; x: number; y: number; steps: number; block: Pokeblock } | null)[];
   /** Hoenn: gSaveBlock1Ptr->secretBases (a primeira é a do jogador) e os bonecos do quarto (playerRoomDecorations). */
   secretBases?: SecretBase[];
   roomDecorations?: (PlacedDecoration | null)[];

@@ -30,8 +30,7 @@ export type EvolutionMethod =
  *   (DAY_EVO_HOUR_BEGIN/END e NIGHT_EVO_HOUR_BEGIN/END em pokeemerald src/pokemon.c). Sem hora, as
  *   evoluções de dia/noite não acontecem. O FireRed/LeafGreen não tem relógio: o decomp deixa
  *   EVO_FRIENDSHIP_DAY/NIGHT comentados, então ali Eevee nunca vira Espeon/Umbreon, com ou sem hora.
- * - `beauty`: condição Beauty (concursos/Pokéblocks) para o Feebas. O PokemonInstance ainda não guarda
- *   esse campo, então o padrão é 0 e o Feebas só evolui quando o chamador informar o valor.
+ * - `beauty`: condição Beauty (Pokéblocks) para o Feebas. Padrão: a do próprio Pokémon.
  * - `nationalDex`: no FRLG, sem a National Dex, a cena de evolução cancela qualquer evolução para
  *   espécies depois do Mew (Task_EvolutionScene). Padrão: true.
  */

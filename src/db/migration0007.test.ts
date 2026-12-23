@@ -37,7 +37,7 @@ test("migração 0007 sobre os dados de hoje: nenhuma linha muda, e o bot de ant
 
     await migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
     const after = (await client.query<Record<string, unknown>>("SELECT * FROM pokemon")).rows[0]!;
-    assert.deepEqual(after, { ...before, sleep_turns: null, stat_evs: null });
+    assert.deepEqual(after, { ...before, sleep_turns: null, stat_evs: null, condition: null, ribbons: null });
 
     const pokemon = new PokemonRepository(db as unknown as Database);
     const { data } = (await pokemon.findById(1))!;
