@@ -16,6 +16,7 @@ export type LayoutField =
   | { name: string; kind: "bits"; offset: number; size: number; signed: boolean; shift: number; bits: number }
   | { name: string; kind: "array"; offset: number; len: number; elem: LayoutField; elemSize: number }
   | { name: string; kind: "struct"; offset: number; layout: LayoutDescriptor }
+  | { name: string; kind: "float"; offset: number }
   | { name: string; kind: "ptr"; offset: number; size: number };
 
 type AnyArray = { [index: number]: any; length?: number };
@@ -279,7 +280,9 @@ function defineField(mem: Memory, obj: Record<string, unknown>, dv: DataView, bu
         for (let i = 0; i < f.len; i++) {
           const holder: Record<string, unknown> = {};
           defineField(mem, holder, dv, buffer, at + i * f.elemSize, { ...f.elem, name: "v", offset: 0 } as LayoutField);
-          list.push(f.elem.kind === "struct" ? holder.v : holder);
+          // struct e matriz são o próprio valor; ponteiros e bits leem e escrevem nos bytes a cada acesso
+          if (f.elem.kind === "struct" || f.elem.kind === "array") list.push(holder.v);
+          else Object.defineProperty(list, i, { enumerable: true, configurable: true, get: () => holder.v, set: (v: unknown) => (holder.v = v) });
         }
         value = f.elem.kind === "struct" ? sarr(list as object[]) : list;
       }
@@ -291,6 +294,9 @@ function defineField(mem: Memory, obj: Record<string, unknown>, dv: DataView, bu
       Object.defineProperty(obj, f.name, { enumerable: true, value: inner, writable: false });
       return;
     }
+    case "float":
+      Object.defineProperty(obj, f.name, { enumerable: true, get: () => dv.getFloat32(at, true), set: (v: number) => dv.setFloat32(at, v, true) });
+      return;
     case "ptr":
       Object.defineProperty(obj, f.name, {
         enumerable: true,

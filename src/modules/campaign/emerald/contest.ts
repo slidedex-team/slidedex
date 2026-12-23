@@ -163,10 +163,6 @@ export const contestPart: EmeraldPart = {
         const painting = paintingOf(state, args[0]!);
         return painting ? pauseScript(host, run, { kind: "painting", ...painting }) : "next";
       }
-      case "getpokenewsactive":
-        // as notícias da TV (a do Blend Master, entre elas) ainda não existem
-        state.vars.VAR_RESULT = 0;
-        return "next";
       case "frontier_results":
         // ShowLinkContestResultsWindow
         if (args[0] !== "FACILITY_LINK_CONTEST") return undefined;

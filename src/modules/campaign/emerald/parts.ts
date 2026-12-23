@@ -20,6 +20,7 @@ import { contestPart } from "./contest.js";
 import { contestLadyPart } from "./contestLady.js";
 import { pokeblockPart } from "./pokeblocks.js";
 import { rotatingTilesPart } from "./rotatingTiles.js";
+import { roulettePart } from "./roulette.js";
 
 /** O que um comando ou special recebe: quem joga, o save, o script rodando e como trocar de mapa. */
 export interface EmeraldContext {
@@ -62,5 +63,6 @@ export const emeraldParts = (): readonly EmeraldPart[] => [
   TV_PART,
   REMATCH_PART,
   POKENAV_PART,
+  roulettePart,
   storyPart,
 ];

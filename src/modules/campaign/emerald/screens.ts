@@ -7,6 +7,7 @@ import { contestResultsScreen, contestScreen, paintingScreen } from "./contestSc
 import { frontierScreen } from "./frontierScreens.js";
 import { blenderScreen, caseScreen } from "./pokeblockScreens.js";
 import { registryScreen } from "./registryScreen.js";
+import { rouletteScreen } from "./rouletteScreen.js";
 import { wordsScreen } from "./easyChatScreen.js";
 import { pokenavScreen } from "./pokenavScreen.js";
 import type { EmeraldAnswer, EmeraldScreen } from "./screen.js";
@@ -23,6 +24,7 @@ const SCREENS: { [K in ScriptPause["kind"]]?: EmeraldScreen<K> } = {
   registry: registryScreen,
   words: wordsScreen,
   pokenav: pokenavScreen,
+  roulette: rouletteScreen,
 };
 
 const screenOf = (pause: ScriptPause | undefined) => (pause ? (SCREENS[pause.kind] as EmeraldScreen<ScriptPause["kind"]> | undefined) : undefined);

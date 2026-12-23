@@ -3,6 +3,7 @@ import { Worker } from "node:worker_threads";
 import { contestChunks, renderContestRoundBody, type ContestRoundScene } from "../hoenn-render/contest.js";
 import { contestResultsChunks, renderContestResultsBody, type ContestResultsScene } from "../hoenn-render/contestResults.js";
 import { renderEmeraldCreditsBody, type EmeraldCredits } from "../hoenn-render/credits.js";
+import { renderRouletteBody, type RouletteScene } from "../hoenn-render/roulette.js";
 import { gifContainer } from "./gif.js";
 import { renderSequenceBody, type SequenceStep } from "./index.js";
 import type { WorkerJob, WorkerReply } from "./worker.js";
@@ -107,6 +108,12 @@ export async function renderCreditsOffThread(credits: EmeraldCredits, scale: num
   const slot = pickSlot();
   const body = await (slot ? post(slot, { id: nextId++, kind: "credits", credits, scale }) : renderEmeraldCreditsBody(credits, scale));
   return gifContainer([body], scale, 1);
+}
+
+/** Uma bola da Roulette como GIF, que toca uma vez. */
+export async function renderRouletteOffThread(scene: RouletteScene, scale: number): Promise<Buffer> {
+  const slot = pickSlot();
+  return gifContainer([await (slot ? post(slot, { id: nextId++, kind: "roulette", scene, scale }) : renderRouletteBody(scene, scale))], scale, 1);
 }
 
 /** Uma rodada de apresentações do Contest como GIF, com cada competidor numa thread. */

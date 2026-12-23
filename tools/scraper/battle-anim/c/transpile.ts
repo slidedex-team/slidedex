@@ -1328,6 +1328,7 @@ export class Transpiler {
       return { name, kind: "array", offset: bitOffset / 8, len: type.len ?? 0, elem: this.layoutField("", type.of, 0), elemSize };
     }
     if (type.k === "struct") return { name, kind: "struct", offset: bitOffset / 8, layout: this.layoutDescriptor(type.tag) };
+    if (type.k === "float") return { name, kind: "float", offset: bitOffset / 8 };
     return { name, kind: "ptr", offset: bitOffset / 8, size: 4 };
   }
 
@@ -1348,6 +1349,7 @@ export type LayoutField =
   | { name: string; kind: "bits"; offset: number; size: number; signed: boolean; shift: number; bits: number }
   | { name: string; kind: "array"; offset: number; len: number; elem: LayoutField; elemSize: number }
   | { name: string; kind: "struct"; offset: number; layout: LayoutDescriptor }
+  | { name: string; kind: "float"; offset: number }
   | { name: string; kind: "ptr"; offset: number; size: number };
 
 function containsGoto(s: Stmt | undefined, label: string): boolean {
