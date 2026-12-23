@@ -9,6 +9,7 @@ import { componentEmoji } from "../../ui/v2.js";
 import { resumeScript } from "../engine.js";
 import type { Session } from "../service.js";
 import type { ScriptPause } from "../state.js";
+import { facilityMons } from "./battleTents.js";
 import { FACTORY_PARTY_SIZE, sameSpecies, toggleRental } from "./factory.js";
 import { frontierState, rentalTeam, rentTeam, swapRental } from "./frontier.js";
 import { press, screenId, type EmeraldAnswer, type EmeraldView } from "./screen.js";
@@ -103,7 +104,7 @@ export async function rentAct(session: Session, pause: RentPause, args: string[]
     pause.cursor = Number(picked);
     pause.open = true;
   } else if (verb === "rent" && pause.chosen.length < FACTORY_PARTY_SIZE) {
-    if (!pause.chosen.includes(pause.cursor) && sameSpecies(rentals, pause.chosen, pause.cursor)) {
+    if (!pause.chosen.includes(pause.cursor) && sameSpecies(facilityMons(session.state), rentals, pause.chosen, pause.cursor)) {
       Object.assign(pause, { open: true, same: true });
       return;
     }
@@ -155,7 +156,7 @@ export async function swapAct(session: Session, pause: SwapPause, args: string[]
     pause.cursor = Number(picked);
     pause.open = true;
     // Swap_AlreadyHasSameSpecies: contra os que ficam na equipe
-    if (pause.give !== undefined && sameSpecies(rentals, [0, 1, 2].filter((own) => own !== pause.give), FACTORY_PARTY_SIZE + pause.cursor)) pause.same = true;
+    if (pause.give !== undefined && sameSpecies(facilityMons(session.state), rentals, [0, 1, 2].filter((own) => own !== pause.give), FACTORY_PARTY_SIZE + pause.cursor)) pause.same = true;
   } else if (verb === "give" && pause.give === undefined) Object.assign(pause, { give: pause.cursor, cursor: 0, open: false });
   else if (verb === "own") {
     delete pause.give;
@@ -165,7 +166,7 @@ export async function swapAct(session: Session, pause: SwapPause, args: string[]
   else if (verb === "leave" && pause.quit) {
     vars.VAR_RESULT = 1;
     await resumeScript(session.host);
-  } else if (verb === "take" && pause.give !== undefined && pause.open && !sameSpecies(rentals, [0, 1, 2].filter((own) => own !== pause.give), FACTORY_PARTY_SIZE + pause.cursor)) {
+  } else if (verb === "take" && pause.give !== undefined && pause.open && !sameSpecies(facilityMons(session.state), rentals, [0, 1, 2].filter((own) => own !== pause.give), FACTORY_PARTY_SIZE + pause.cursor)) {
     swapRental(session.host, pause.give, pause.cursor);
     vars.VAR_RESULT = 0;
     await resumeScript(session.host);
