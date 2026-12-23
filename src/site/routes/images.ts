@@ -15,6 +15,7 @@ import { ASSET_CACHE, IMMUTABLE, json, png, PRIVATE, type Reply, type Route, typ
 import { routeImage } from "../routeImage.js";
 import { stateVersion } from "../status.js";
 import type { SiteViews } from "../views.js";
+import { friendsWallpaper } from "../../modules/hoenn-render/wallpaper.js";
 import { WALDA } from "../pc.js";
 import { parseTilePath, type TileSet } from "../tiles.js";
 import { uiFrame, uiText } from "../ui.js";
@@ -246,7 +247,6 @@ export function imageRoutes(ctx: SiteContext, views: Pick<SiteViews, "groundOf">
       const walda = name.startsWith("amigos-") ? WALDA.exec(name.slice(7)) : null;
       if (walda) {
         const body = await waldaPapers(name, async () => {
-          const { friendsWallpaper } = await import("../../modules/hoenn-render/wallpaper.js");
           const color = (hex: string) => [0, 2, 4].map((at) => parseInt(hex.slice(at, at + 2), 16)) as [number, number, number];
           return encodePng(await friendsWallpaper({ pattern: Number(walda[1]), icon: Number(walda[2]), colors: [color(walda[3]!), color(walda[4]!)] }));
         });

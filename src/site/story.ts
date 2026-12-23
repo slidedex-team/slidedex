@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { mapEntry, resetMapData, runMapLoadScripts } from "../modules/campaign/engine.js";
 import { mapScript, runSilently, type ScriptHost } from "../modules/campaign/script.js";
 import { newGame, newHoennGame, type CampaignState } from "../modules/campaign/state.js";
@@ -39,6 +40,16 @@ export async function beginning(world: World): Promise<CampaignState> {
 /** Os scripts que runMapLoadScripts roda ao entrar: sem nenhum deles, o mapa fica como o resetMapData deixou. */
 const ENTRY_SCRIPTS = ["MAP_SCRIPT_ON_TRANSITION", "MAP_SCRIPT_ON_LOAD", "MAP_SCRIPT_ON_RESUME", "MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE"];
 
+/** Uma cópia do save para os scripts mexerem. As flags e as vars são listas novas com os mesmos textos (o structuredClone copiaria cada um). */
+const copyOf = (state: CampaignState): CampaignState => Object.assign(structuredClone({ ...state, frames: [], flags: [], vars: {} }) as CampaignState, { flags: [...state.flags], vars: { ...state.vars } });
+
+/** O que o mapa não mudou volta a ser o do próprio save: cada pessoa tem uma cópia para cada um dos 400 mapas, e quase nada muda entre elas. */
+function sharing(state: CampaignState, there: CampaignState): CampaignState {
+  const [from, to] = [state, there] as unknown as [Record<string, unknown>, Record<string, unknown>];
+  for (const key of Object.keys(to)) if (typeof to[key] === "object" && isDeepStrictEqual(to[key], from[key])) to[key] = from[key];
+  return there;
+}
+
 /**
  * Um mapa no momento da história de alguém, como o bot mostraria agora. No mapa em que o jogador está, o próprio save
  * com a cena (o que a tela do bot desenha). Nos outros, como o bot deixaria ao entrar nele agora: o que zera na
@@ -48,18 +59,18 @@ const ENTRY_SCRIPTS = ["MAP_SCRIPT_ON_TRANSITION", "MAP_SCRIPT_ON_LOAD", "MAP_SC
  */
 export async function storyState(world: World, state: CampaignState, mapId: string): Promise<CampaignState> {
   if (mapId === state.map) return state;
-  const copy = structuredClone({ ...state, frames: [] }) as CampaignState;
+  const copy = copyOf(state);
   delete copy.script;
   copy.map = mapId;
   const map = world.maps[mapId];
   resetMapData(copy, mapId, map);
-  if (!map || !ENTRY_SCRIPTS.some((type) => mapScript(world, map, type))) return copy;
-  const entered = structuredClone(copy);
+  if (!map || !ENTRY_SCRIPTS.some((type) => mapScript(world, map, type))) return sharing(state, copy);
+  const entered = copyOf(copy);
   try {
     await runMapLoadScripts(quietHost(world, entered), map);
-    return entered;
+    return sharing(state, entered);
   } catch {
-    return copy;
+    return sharing(state, copy);
   }
 }
 

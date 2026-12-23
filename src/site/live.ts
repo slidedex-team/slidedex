@@ -118,6 +118,11 @@ export class LiveServer<Player = unknown, Result = unknown> {
     return this.sessions.size;
   }
 
+  /** Alguém com a página aberta passa no teste. */
+  some(test: (userId: string | undefined) => boolean): boolean {
+    return [...this.sessions].some((session) => test(session.userId));
+  }
+
   /** O upgrade do http para WebSocket em /api/ao-vivo (só do próprio site: o Origin tem que ser o mesmo host). */
   upgrade(request: IncomingMessage, socket: Duplex, head: Buffer): boolean {
     const url = new URL(request.url ?? "/", "http://localhost");

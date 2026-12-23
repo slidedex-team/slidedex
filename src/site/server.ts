@@ -3,6 +3,10 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { stop as stopEsbuild } from "esbuild";
+import sharp from "sharp";
+import { limitImages } from "../modules/campaign/render.js";
+import { forgetWorld } from "../modules/campaign/world.js";
 import type { SiteResult } from "../modules/site/SiteRequests.js";
 import { paths } from "../shared/paths.js";
 import { authConfig, memberGuilds, parseCookies } from "./auth.js";
@@ -58,6 +62,8 @@ export interface SiteOptions {
   feedFile?: string;
   /** O teste fechado: o arquivo da lista de quem pode entrar ("memoria": sem arquivo). Sem isso, o site abre para quem está no servidor. */
   accessFile?: string;
+  /** Depois de quanto tempo sem ninguém de Hoenn no site o mundo de lá sai da memória. */
+  hoennRestMs?: number;
 }
 
 /** Os jogadores de Hoenn ficam num arquivo ao lado do de Kanto. */
@@ -99,7 +105,9 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
   /** O mundo de Hoenn: só é montado quando alguém que joga lá abre o site (a memória do site é pouca para os dois sempre). */
   let hoenn: { views: SiteViews; place: SiteData["placeOf"]; routes: Route[] } | undefined;
   let opening: Promise<NonNullable<typeof hoenn>> | undefined;
+  let hoennUsed = 0;
   const openHoenn = () => {
+    hoennUsed = Date.now();
     opening ??= (async () => {
       const there = await loadCatalog("hoenn", catalog);
       const world = inWorld(ctx, { catalog: there, maps: await buildMapViews(there), players: hoennPlayers });
@@ -127,6 +135,13 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
     return opening;
   };
   const live = createLive(ctx, { kanto: { views, place: data.placeOf }, hoenn: () => hoenn, openHoenn, hoennPlayers });
+  // sem ninguém de Hoenn há um tempo (nem com a página aberta), o mundo de lá sai da memória e volta no próximo pedido
+  const restMs = options.hoennRestMs ?? 15 * 60_000;
+  setInterval(() => {
+    if (!hoenn || Date.now() - hoennUsed < restMs || live.some((userId) => ctx.regionOf(userId) === "hoenn")) return;
+    hoenn = opening = undefined;
+    forgetWorld("hoenn");
+  }, Math.min(restMs, 60_000)).unref();
   const api = apiRoutes(ctx, views, community, data);
   const pages = pageRoutes(ctx, data, api, statics);
   const kantoRoutes: Route[] = [accessRoutes(ctx, pages.render), api.route, authRoutes(ctx, pages.render), imageRoutes(ctx, views), pages.route];
@@ -222,10 +237,18 @@ export function createSiteServer(site: Site): Server {
   return server;
 }
 
+/** Quanto dos mapas abertos (para desenhar os blocos) o site guarda; o bot guarda 64 MB. */
+const IMAGE_BUDGET = 48 * 1024 * 1024;
+
 async function main(): Promise<void> {
   const started = Date.now();
+  // as imagens abertas já ficam na memória do site (render.ts): a cópia que o sharp guardaria é só peso
+  sharp.cache(false);
+  limitImages(IMAGE_BUDGET);
   const storage = path.join(paths.root, "storage", "site");
   const site = await createSite({ playersFile: path.join(storage, "jogadores.json"), feedFile: path.join(storage, "eventos.json"), ...(process.env.SLIDEDEX_ABERTO?.trim() === "1" ? {} : { accessFile: path.join(storage, "acesso.json") }) });
+  // o esbuild só monta o app e carrega o código na subida; o processo dele ficaria aberto com uns 50 MB
+  await stopEsbuild();
   const port = Number(process.env.PORT ?? 80);
   const server = createSiteServer(site);
   server.listen(port, () =>

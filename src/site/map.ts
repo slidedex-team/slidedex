@@ -135,6 +135,9 @@ function lru<T>(limit: number) {
   };
 }
 
+/** Os mapas com blocos trocados por setmetatile: a cópia de cada um só é montada quando um bloco dele é desenhado. */
+type Patched = Map<string, () => Promise<{ below: RgbaImage; above: RgbaImage }>>;
+
 const STRIP = 8;
 const PAD = 3;
 
@@ -505,7 +508,7 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
   const interiors = new Map<string, { map: WorldMap; box: { x: number; y: number; width: number; height: number } }>();
   // as imagens abrem várias ao mesmo tempo (o sharp decodifica fora da thread do JavaScript); a ordem fica a do mundo
   const rooms = Object.values(world.maps).filter((map) => !placed.has(map.id));
-  const boxes = await inParallel(rooms, (map) => image(map.below).then(roomBox));
+  const boxes = await inParallel(rooms, (map) => image(map.below).then(roomBox), later ? 2 : 8);
   rooms.forEach((map, index) => {
     const box = boxes[index]!;
     interiors.set(map.id, { map, box });
@@ -544,7 +547,7 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
    * site desenha cada uma por cima (paradas, andando, sumindo), entre as duas camadas do mapa.
    * patched: os mapas com blocos trocados por setmetatile no momento da história de quem entrou.
    */
-  const paintWindow = async (patched: Map<string, { below: RgbaImage; above: RgbaImage }>, dark: Set<string>, left: number, top: number, w: number, h: number): Promise<RgbaImage> => {
+  const paintWindow = async (patched: Patched, dark: Set<string>, left: number, top: number, w: number, h: number): Promise<RgbaImage> => {
     const canvas = createImage(w, h);
     for (let i = 3; i < canvas.data.length; i += 4) canvas.data[i] = 255;
     const c0 = Math.floor(left / 16), c1 = Math.min(cols, Math.ceil((left + w) / 16));
@@ -567,7 +570,7 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
       return x < left + w && x + layer.clip.w * 16 > left && y < top + h && y + layer.clip.h * 16 > top;
     });
     const drawLayer = async (layer: Layer, which: "below" | "above") =>
-      blit(canvas, patched.get(layer.id)?.[which] ?? (await image(layer.map[which])), (layer.dx + layer.clip.x - minX) * 16 - left, (layer.dy + layer.clip.y - minY) * 16 - top, { sx: layer.clip.x * 16, sy: layer.clip.y * 16, width: layer.clip.w * 16, height: layer.clip.h * 16 });
+      blit(canvas, (await patched.get(layer.id)?.())?.[which] ?? (await image(layer.map[which])), (layer.dx + layer.clip.x - minX) * 16 - left, (layer.dy + layer.clip.y - minY) * 16 - top, { sx: layer.clip.x * 16, sy: layer.clip.y * 16, width: layer.clip.w * 16, height: layer.clip.h * 16 });
     await borders("below");
     for (const layer of visible) await drawLayer(layer, "below");
     for (const layer of visible) await drawLayer(layer, "above");
@@ -589,8 +592,9 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
    * O que a região mostra no estado dado (os blocos trocados e as cavernas pretas) e uma chave desse conteúdo: quem
    * está no mesmo ponto da história divide os mesmos blocos (um jogo inteiro tem uns 25 MB deles).
    */
+  const patches = lru<{ below: RgbaImage; above: RgbaImage }>(4);
   const regionScene = async (state: CampaignState | undefined) => {
-    const patched = new Map<string, { below: RgbaImage; above: RgbaImage }>();
+    const patched: Patched = new Map();
     const tiles: Record<string, unknown> = {};
     const dark = new Set<string>();
     /** O que cada mapa tem de diferente do desenho de sempre (para dividir os blocos onde nada mudou). */
@@ -603,9 +607,10 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
       }
       const there = await mapState(catalog, layer.id, state);
       if (there.session.tiles && Object.keys(there.session.tiles).length) {
-        patched.set(layer.id, await layersOf(layer.playable!, there));
+        const change = JSON.stringify(there.session.tiles);
+        patched.set(layer.id, () => patches(layer.id + ":" + change, () => layersOf(layer.playable!, there)));
         tiles[layer.id] = there.session.tiles;
-        changes.set(layer.id, JSON.stringify(there.session.tiles));
+        changes.set(layer.id, change);
       }
     }
     return { patched, dark, changes, key: keyOf([tiles, [...dark]]) };

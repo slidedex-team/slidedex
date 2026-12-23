@@ -240,3 +240,16 @@ test("escuridão: o caminho da viagem não entra desenhado na caverna escura (s�
     for (const trainer of rota.previa.treinadores) if (trainer.lugar.startsWith("Rock Tunnel")) assert.equal(trainer.ponto, null, "o treinador da caverna não vira ponto no mapa");
   }
 });
+
+test("história: a cópia de cada mapa divide com o save o que o mapa não mudou, e o save não muda", async () => {
+  const world = loadWorld();
+  const state = at("MAP_PALLET_TOWN", 6, 8, [...newGame().flags, "FLAG_BADGE01_GET", "FLAG_TEMP_2"]);
+  const before = structuredClone(state);
+  const plain = { ...state, flags: state.flags.filter((flag) => flag !== "FLAG_TEMP_2") };
+  const [route, again] = [await storyState(world, plain, "MAP_ROUTE1"), await storyState(world, state, "MAP_ROUTE1")];
+  assert.equal(route.flags, plain.flags);
+  assert.equal(route.vars, plain.vars);
+  assert.equal(route.map, "MAP_ROUTE1");
+  assert.deepEqual(again.flags, plain.flags, "a flag temporária zera na entrada");
+  assert.deepEqual(state, before);
+});

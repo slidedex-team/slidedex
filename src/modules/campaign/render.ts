@@ -25,11 +25,15 @@ const SCREEN_H = 160;
 
 /**
  * Imagens já abertas, das usadas há mais tempo para as mais recentes. Kanto inteiro aberto passa de 300 MB, então
- * guarda só até IMAGE_BUDGET bytes e fecha as mais antigas (o site tem 512 MB).
+ * guarda só até imageBudget bytes e fecha as mais antigas (o site tem 512 MB, e guarda menos: limitImages).
  */
 const images = new Map<string, { image: Promise<RgbaImage>; bytes: number }>();
-const IMAGE_BUDGET = 64 * 1024 * 1024;
+let imageBudget = 64 * 1024 * 1024;
 let imageBytes = 0;
+
+export function limitImages(bytes: number): void {
+  imageBudget = bytes;
+}
 
 function forget(file: string): void {
   const entry = images.get(file);
@@ -59,7 +63,7 @@ export function image(file: string): Promise<RgbaImage> {
       entry.bytes = decoded.data.byteLength;
       imageBytes += entry.bytes;
       for (const [oldest] of images) {
-        if (imageBytes <= IMAGE_BUDGET || oldest === file) break;
+        if (imageBytes <= imageBudget || oldest === file) break;
         forget(oldest);
       }
     },

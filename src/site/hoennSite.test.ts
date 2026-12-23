@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { WebSocket } from "ws";
 import "../modules/campaign/emerald/parts.js";
 import { newGame, newHoennGame, type CampaignState } from "../modules/campaign/state.js";
+import { loadWorld } from "../modules/campaign/world.js";
 import { paths } from "../shared/paths.js";
 import { until } from "../testing/until.js";
 import { authConfig, parseCookies, sessionCookie } from "./auth.js";
@@ -30,8 +31,8 @@ const HOENN = { region: "hoenn", map: "MAP_ROUTE102", player: { x: 25, y: 10, fa
 let opened: ReturnType<typeof create> | undefined;
 const open = () => (opened ??= create());
 
-async function create() {
-  const site = await createSite({ env: ENV });
+async function create(hoennRestMs?: number) {
+  const site = await createSite({ env: ENV, ...(hoennRestMs ? { hoennRestMs } : {}) });
   const ask = async (id: string, url: string) => {
     const { pathname, searchParams } = new URL(url, "http://site");
     return site.handle({ method: "GET", pathname, search: searchParams, cookies: parseCookies(cookieOf(id)) } as SiteRequest);
@@ -126,6 +127,34 @@ test("o ao vivo avisa quem troca de região e não mistura os jogadores de uma c
   } finally {
     ash.socket.close();
     gary.socket.close();
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test("sem ninguém de Hoenn por um tempo o mundo de lá sai da memória, menos com a página aberta, e volta igual no próximo pedido", { skip }, async () => {
+  const { site, sync, json } = await create(200);
+  const pause = () => new Promise((resolve) => setTimeout(resolve, 900));
+  await sync(save(ASH, KANTO, "hoenn"), save(ASH, HOENN, "hoenn"), save(GARY, KANTO));
+  const server = createSiteServer(site);
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const base = "127.0.0.1:" + (server.address() as AddressInfo).port;
+  const got: string[] = [];
+  const socket = new WebSocket("ws://" + base + "/api/ao-vivo", { headers: { cookie: cookieOf(ASH), origin: "http://" + base } });
+  try {
+    socket.on("message", (data) => got.push(data.toString()));
+    await until(() => got.length > 0);
+    const map = await json(ASH, "/api/mapa");
+    const world = loadWorld("hoenn");
+    await pause();
+    assert.equal(loadWorld("hoenn"), world, "com a página aberta ele fica");
+    socket.close();
+    await until(() => site.live.size === 0);
+    await pause();
+    assert.notEqual(loadWorld("hoenn"), world, "saiu da memória");
+    assert.equal((await json(GARY, "/api/mapa")).region, "kanto");
+    assert.deepEqual(await json(ASH, "/api/mapa"), map);
+  } finally {
+    socket.terminate();
     await new Promise((resolve) => server.close(resolve));
   }
 });

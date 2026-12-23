@@ -200,6 +200,9 @@ function translations(region: RegionId): Translations {
   return Object.assign({}, ...files.map((file) => JSON.parse(readFileSync(path.join(folder, file), "utf8")) as Translations)) as Translations;
 }
 
+/** Solta o mundo de uma região (o site, quando ninguém de lá está usando): o próximo loadWorld lê os arquivos de novo. */
+export const forgetWorld = (region: RegionId): boolean => cached.delete(region);
+
 /** O mundo de uma região: os mapas, os scripts e os textos em português. */
 export function loadWorld(region: RegionId = DEFAULT_REGION): World {
   const loaded = cached.get(region);
