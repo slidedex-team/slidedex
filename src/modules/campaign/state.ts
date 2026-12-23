@@ -41,7 +41,7 @@ export interface SceneFrame {
   /** Blocos trocados por setmetatile no mapa atual. */
   tiles?: TileOverrides;
   /** Como o jogador aparece: surfando na prancha ou de Bicycle ("bike" é a Mach Bike em Hoenn); os outros são só de Hoenn. */
-  avatar?: "surf" | "bike" | "acro-bike" | "dive" | "fishing" | "field-move";
+  avatar?: "surf" | "bike" | "acro-bike" | "dive" | "fishing" | "field-move" | "watering";
   /** O clima de agora (setweather, coord de clima); sem ele, o do mapa. */
   weather?: string;
   /** Caverna escura sem Flash: só o pedacinho em volta do jogador aparece. */
@@ -101,6 +101,10 @@ export type ScriptPause =
   | { kind: "starter"; /** A Poké Ball escolhida, esperando o "Você escolhe este POKéMON?". */ pick?: number }
   /** O relógio de parede do quarto: StartWallClock (set) acerta a hora; Special_ViewWallClock só mostra. */
   | { kind: "clock"; set: boolean; /** Os ponteiros (minutos do dia; começam às 10:00) e a pergunta "A hora está certa?". */ minutes?: number; confirm?: boolean }
+  /** Bag_ChooseBerry: o bolso de Berries aberto para plantar uma (VAR_ITEM_ID = 0 se desistiu). */
+  | { kind: "berry"; purpose: "plant"; item?: string }
+  /** EASY_CHAT_TYPE_GOOD_SAYING: as duas palavras que a mulher do Berry Master pede. */
+  | { kind: "saying" }
   /** TryBecomeLinkLeader / TryJoinLinkGroup nos minijogos sem fio: o jogador chama os outros treinadores do servidor. */
   | { kind: "minigame"; game: MinigameKind }
   /** ShowEasyChatScreen (EASY_CHAT_TYPE_PROFILE): o jogador escreve as 4 palavras do perfil ou desiste. */
@@ -171,6 +175,22 @@ export interface HallOfFameTeam {
   /** Tempo de jogo na hora (GAME_STAT_FIRST_HOF_PLAY_TIME vem do primeiro). */
   playMs?: number;
   mons: { species: number; nickname: string; level: number; personality: number; otId: number; gender: "male" | "female" | "genderless"; shiny?: boolean }[];
+}
+
+/** struct BerryTree: o que está plantado num pé de Berry de Hoenn e em que fase está. */
+export interface BerryTree {
+  berry: string;
+  /** BERRY_STAGE_*: 1 plantada, 2 broto, 3 crescendo, 4 em flor, 5 com as Berries. */
+  stage: number;
+  /** minutesUntilNextStage */
+  minutes: number;
+  /** watered1 a watered4, um bit por fase regada. */
+  water?: number;
+  yield?: number;
+  /** regrowthCount: quantas vezes já brotou de novo sozinha. */
+  regrown?: number;
+  /** stopGrowth: a do começo do jogo só cresce depois que o jogador a vê. */
+  unseen?: true;
 }
 
 export interface ScriptRun {
@@ -418,6 +438,9 @@ export interface CampaignState {
   /** setdivewarp e setholewarp: para onde o Dive e o buraco do chão levam neste mapa. */
   diveWarp?: { map: string; x: number; y: number };
   holeWarp?: { map: string; x: number; y: number };
+  /** gSaveBlock1Ptr->berryTrees (BERRY_TREE_*) e gSaveBlock2Ptr->lastBerryTreeUpdate, em minutos do relógio do jogador. */
+  berryTrees?: Record<string, BerryTree>;
+  berryClock?: number;
   /** Hoenn: a bicicleta do Rydel que está na mochila, e se o jogador desceu dela. */
   bike?: "mach" | "acro";
   bikeOff?: true;
