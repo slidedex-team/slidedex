@@ -55,6 +55,23 @@ const isShiny = (otId: number, personality: number) => ((otId >>> 16) ^ (otId & 
 
 export const friendshipFor = (moves: readonly string[]) => (moves.includes("frustration") ? 0 : MAX_FRIENDSHIP);
 
+/** CreateMonWithEVSpreadNatureOTID, com os golpes, o item e a amizade da tabela. */
+export function facilityMon(rng: Rng, id: number, iv: number, otId: number): TowerMon {
+  const mon = frontierData().mons[id]!;
+  const personality = personalityFor(rng, (value) => value % 25 === mon.nature);
+  return { species: mon.species, heldItem: mon.item, moves: mon.moves, evs: spreadEvs(mon.evs), ivs: Array<number>(6).fill(iv), abilityNum: personality & 1, personality, otId, nickname: "", friendship: friendshipFor(mon.moves) };
+}
+
+/** GetRandomFrontierMonFromSet */
+export function randomSetMon(rng: Rng, trainerId: number, level50: boolean): number {
+  const { monSets, trainers } = frontierData();
+  const set = monSets[trainers[trainerId]!.set]!;
+  let id: number;
+  do id = set[randomCall(rng) % set.length]!;
+  while (level50 && id > FRONTIER_MONS_HIGH_TIER);
+  return id;
+}
+
 /**
  * FillTrainerParty: sorteia do conjunto do treinador sem repetir espécie nem item com quem já está em gEnemyParty (before).
  * setOf é gTrainerBattleOpponent_A: contra dois treinadores, o segundo também usa o conjunto do primeiro.
@@ -70,8 +87,7 @@ export function fillTrainerParty(rng: Rng, input: { trainerId: number; setOf?: n
     const mon = mons[id]!;
     if (input.level === FRONTIER_MAX_LEVEL_50 && id > FRONTIER_MONS_HIGH_TIER) continue;
     if ([...(input.before ?? []), ...party].some((other) => other.species === mon.species || (other.heldItem !== null && other.heldItem === mon.item))) continue;
-    const personality = personalityFor(rng, (value) => value % 25 === mon.nature);
-    party.push({ species: mon.species, heldItem: mon.item, moves: mon.moves, evs: spreadEvs(mon.evs), ivs: Array<number>(6).fill(iv), abilityNum: personality & 1, personality, otId, nickname: "", friendship: friendshipFor(mon.moves) });
+    party.push(facilityMon(rng, id, iv, otId));
   }
   return party;
 }

@@ -16,6 +16,7 @@ import { inBattlePike, type PikeState } from "./pike.js";
 import { pyramidState, type PyramidState } from "./pyramid.js";
 import { resetPyramidBag } from "./pyramidBag.js";
 import { awardRibbon, countRibbon } from "./ribbons.js";
+import { partnerFor, type TowerPartner } from "./towerPartners.js";
 
 /**
  * O que os sete prédios do Battle Frontier têm em comum (frontier_util.c, battle_tower.c): o desafio em andamento, as
@@ -56,6 +57,9 @@ export interface FrontierState {
   /** gTrainerBattleOpponent_A e B. */
   opponent: number;
   opponentB?: number;
+  /** Os candidatos na sala dos parceiros do Multi e o escolhido (gPartnerTrainerId), que volta depois de descansar. */
+  partners?: TowerPartner[];
+  partner?: TowerPartner;
   /**
    * gPlayerParty durante o desafio: a cópia dos escolhidos que luta (e que na Factory é alugada). A equipe de verdade
    * (gSaveBlock1Ptr->playerParty) não muda, e o LoadPlayerParty do fim joga a cópia fora.
@@ -106,6 +110,8 @@ export interface FrontierBattle {
   aiFlags?: string[];
   /** brain: o treinador do jogo (TRAINER_ANABEL...); os outros vêm da tabela do Battle Frontier. */
   foes: { brain?: string; name: string; trainerClass: string; pic: string | null; party: TowerMon[] }[];
+  /** BATTLE_TYPE_INGAME_PARTNER: quem luta ao lado do jogador no Multi. */
+  partner?: { name: string; trainerClass: string; pic: string | null; party: TowerMon[] };
   /** STRINGID_TRAINER1LOSETEXT e STRINGID_TRAINER1WINTEXT de cada um. */
   playerWon: string[];
   playerLost: string[];
@@ -243,12 +249,12 @@ export async function resetSketch(context: EmeraldContext): Promise<void> {
 }
 
 /** GetFrontierTrainerName e GetFrontierTrainerFacilityClass: os da tabela e, na Battle Tower, os aprendizes já formados. */
-function facilityTrainer(state: CampaignState, trainerId: number): { name: string; facilityClass: string } | undefined {
+export function facilityTrainer(state: CampaignState, trainerId: number): { name: string; facilityClass: string } | undefined {
   const saved = savedApprentice(state, trainerId);
   return saved ? frontierData().apprentices[saved.id] : frontierData().trainers[trainerId];
 }
 
-const classGfx = (facilityClass: string | undefined): string => frontierData().classes[facilityClass ?? ""]?.gfx ?? "OBJ_EVENT_GFX_BOY_1";
+export const classGfx = (facilityClass: string | undefined): string => frontierData().classes[facilityClass ?? ""]?.gfx ?? "OBJ_EVENT_GFX_BOY_1";
 export const trainerGfx = (trainerId: number): string => classGfx(frontierData().trainers[trainerId]?.facilityClass);
 
 /** ChooseSpecialBattleTowerTrainer: na batalha simples, o aprendiz formado aparece numa sequência certa, conforme as perguntas que respondeu. */
@@ -264,6 +270,15 @@ function nextOpponent(context: EmeraldContext): void {
   const frontier = frontierState(state);
   const rng = host.rng ?? cryptoRng;
   const challenge = Math.floor(winStreak(state) / FRONTIER_STAGES_PER_CHALLENGE);
+  if (facilityOf(state) === TOWER && modeOf(state) === FRONTIER_MODE.MULTIS) {
+    // os catorze já saíram na sala dos parceiros
+    const [first, second] = frontier.trainers.slice(frontier.battle * 2);
+    frontier.opponent = first!;
+    frontier.opponentB = second!;
+    state.vars.VAR_OBJ_GFX_ID_0 = trainerGfx(first!);
+    state.vars.VAR_OBJ_GFX_ID_1 = trainerGfx(second!);
+    return;
+  }
   const special = specialTrainer(context);
   if (special !== undefined) {
     frontier.opponent = special;
@@ -346,6 +361,7 @@ export function frontierBattle(host: ScriptHost, facility: FrontierFacility, cou
     const text = (result: "Defeat" | "Won") => host.world.texts["gText_" + name + result + (symbol ? "Gold" : "Silver")] ?? "";
     return { facility, ...double, ...ai, level, foes: [{ brain: brain.trainer, name, trainerClass: "", pic: null, party: ready ?? brainParty(rng, brain.mons[symbol]!) }], playerWon: [text("Defeat")], playerLost: [text("Won")] };
   }
+  const before: TowerMon[] = [];
   const foes = [frontier.opponent, ...(two ? [frontier.opponentB!] : [])].map((trainerId) => {
     const saved = savedApprentice(state, trainerId);
     if (saved) {
@@ -355,14 +371,19 @@ export function frontierBattle(host: ScriptHost, facility: FrontierFacility, cou
     }
     const trainer = trainers[trainerId]!;
     const { trainerClass, pic } = classes[trainer.facilityClass]!;
-    return { playerWon: frontierSpeech(trainer.speech[2]), playerLost: frontierSpeech(trainer.speech[1]), foe: { name: trainer.name, trainerClass, pic, party: ready ?? fillTrainerParty(rng, { trainerId, count, level }) } };
+    // FillFrontierTrainersParties: o segundo não repete ninguém do primeiro, e o conjunto é o do primeiro
+    const party = ready ?? fillTrainerParty(rng, { trainerId, setOf: frontier.opponent, count, level, before });
+    before.push(...party);
+    return { playerWon: frontierSpeech(trainer.speech[2]), playerLost: frontierSpeech(trainer.speech[1]), foe: { name: trainer.name, trainerClass, pic, party } };
   });
+  const partner = facility === "tower" && two ? partnerFor(host) : undefined;
   return {
     facility,
     ...double,
     ...ai,
     level,
     foes: foes.map(({ foe }) => foe),
+    ...(partner ? { partner } : {}),
     playerWon: foes.map(({ playerWon }) => playerWon),
     playerLost: foes.map(({ playerLost }) => playerLost),
   };
@@ -731,9 +752,10 @@ export const frontierPart: EmeraldPart = {
       case "DoSpecialTrainerBattle": {
         const type = variable(state, "VAR_0x8004");
         const facility = SPECIAL_BATTLES[type];
-        const two = type === SPECIAL_BATTLE_PIKE_DOUBLE;
+        const pike = type === SPECIAL_BATTLE_PIKE_DOUBLE;
+        const two = pike || (facility === "tower" && modeOf(state) === FRONTIER_MODE.MULTIS);
         if (!facility || !state.frontier?.team) return undefined;
-        const battle = frontierBattle(host, facility, two ? 1 : partySize(state), two);
+        const battle = frontierBattle(host, facility, pike ? 1 : partySize(state), two);
         return pauseScript(host, run, { kind: "battle", trainer: "FRONTIER", early: false, tower: true, frontier: battle });
       }
       default:

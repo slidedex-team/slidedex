@@ -33,6 +33,7 @@ import {
   type DoubleBattleScene,
   type SceneTextbox,
 } from "../battle-render/index.js";
+import type { PartnerTrainer } from "../battle-render/trainer.js";
 import { battleRng, reportOf, challengeText, dismissIntro, foeFronts, foeTitle, isNpcState, npcAction, npcMeta, npcBattleView, npcTextContext, npcTrainerEmojis, restoreNpc, WHITE_OUT_TEXT, whiteOutLoss, whiteOutMoneyLine, type NpcCardInfo, type NpcCommand, type NpcDoubleInfo } from "./npcBattle.js";
 import { leveledUp, rememberLevelUps } from "../evolution/afterBattle.js";
 import { scheduleSwap } from "../ui/stillSwaps.js";
@@ -123,6 +124,7 @@ function menuRows(container: Container, userId: string, view: BattleView, menu: 
     if (menu.kind === "stop-learn") return [row(button(userId, "Sim", ["learn", -1], ButtonStyle.Danger), button(userId, "Não", ["menu", "main"]))];
     return [row(...buttons), row(button(userId, `${view.pendingMoveLearn.name ?? member?.name ?? ""} não aprende ${moveName(view.pendingMoveLearn.move)}`, ["menu", "stop-learn"], ButtonStyle.Danger))];
   }
+  if (npc?.double?.watching) return [row(button(userId, "Continuar", ["watch"], ButtonStyle.Primary).setEmoji("▶️"))];
   const back = button(userId, "Voltar", ["menu", "main"]);
   switch (menu.kind) {
     case "fight":
@@ -214,12 +216,12 @@ function plain(line: string): string {
   return line.replace(/^-# /, "").replace(/\*\*/g, "").replace(/<@!?\d+>/g, "").replace(/<a?:\w+:\d+>\s?/g, "").trim();
 }
 
-function sceneTextbox(container: Container, view: BattleView, log: string[], menu: BattleMenu): SceneTextbox | { mode: "moves"; cursor?: number } {
+function sceneTextbox(container: Container, view: BattleView, log: string[], menu: BattleMenu, npc?: NpcCardInfo): SceneTextbox | { mode: "moves"; cursor?: number } {
   const learning = view.awaiting === "move-learn" && menu.kind === "stop-learn" ? view.pendingMoveLearn?.move : undefined;
   if (learning) return { mode: "message", text: `Parar de aprender ${container.gameData.move(learning)?.displayName ?? learning}?` };
   if (view.awaiting === "action" && menu.kind === "fight") return { mode: "moves", cursor: 0 };
   if (view.awaiting === "action" && menu.kind === "target") return { mode: "moves", cursor: menu.moveIndex };
-  if (view.awaiting === "action" && menu.kind === "main") return view.safari ? { mode: "message", text: "O que você vai fazer?" } : { mode: "action", cursor: 0, name: view.player.name };
+  if (view.awaiting === "action" && menu.kind === "main" && !npc?.double?.watching) return view.safari ? { mode: "message", text: "O que você vai fazer?" } : { mode: "action", cursor: 0, name: view.player.name };
   const last = [...log].reverse().filter((line) => !line.startsWith("-# ")).map(plain).find((line) => line && !/^\.+$/.test(line));
   return last ? { mode: "message", text: last } : { mode: "empty" };
 }
@@ -425,7 +427,7 @@ export async function battleCard(container: Container, userId: string, view: Bat
   }
   const npc = options.npc;
   if (npc?.meta.intro && view.awaiting === "action") return npcIntroCard(container, userId, view, log, options, npc);
-  const scene = battleScene(container, view, options, sceneTextbox(container, view, log, menu));
+  const scene = battleScene(container, view, options, sceneTextbox(container, view, log, menu, npc));
   const gif = await turnGif(container, view, options, scene).catch((error: unknown) => {
     container.logger?.warn("Falha ao animar o turno", error);
     return undefined;
@@ -449,7 +451,7 @@ export async function battleCard(container: Container, userId: string, view: Bat
  * e quando ele termina a mensagem vira a tela de Pokémon, como no jogo.
  */
 async function faintedTurnCard(container: Container, userId: string, view: BattleView, log: string[], options: BattleCardOptions, menu: BattleMenu, version: number): Promise<V2Payload> {
-  const scene = battleScene(container, view, options, sceneTextbox(container, view, log, menu));
+  const scene = battleScene(container, view, options, sceneTextbox(container, view, log, menu, options.npc));
   const gif = await turnGif(container, view, options, scene).catch((error: unknown) => {
     container.logger?.warn("Falha ao animar o turno", error);
     return undefined;
@@ -833,7 +835,8 @@ export type BattleCommand =
   | { kind: "learn"; slot: number | null }
   | { kind: "noshift" }
   | { kind: "target"; index: number; target: BattlerId }
-  | { kind: "undo" };
+  | { kind: "undo" }
+  | { kind: "watch" };
 
 export async function battleMenu(container: Container, userId: string, menu: BattleMenu): Promise<V2Payload | undefined> {
   const row = await container.battles.get(userId);
@@ -943,11 +946,11 @@ async function npcIntroCard(container: Container, userId: string, view: BattleVi
 }
 
 /** Cena dupla contra treinador: os dois Pokémon de cada lado; desmaiados somem como no jogo. */
-function renderNpcDoubleScene(container: Container, options: BattleCardOptions, npc: NpcCardInfo, double: NpcDoubleInfo, textbox: ReturnType<typeof sceneTextbox>, intro?: { playerTrainer: string; partnerTrainer?: string }): Promise<Buffer> {
+function renderNpcDoubleScene(container: Container, options: BattleCardOptions, npc: NpcCardInfo, double: NpcDoubleInfo, textbox: ReturnType<typeof sceneTextbox>, intro?: { playerTrainer: string; partnerTrainer?: PartnerTrainer }): Promise<Buffer> {
   return renderDoubleBattleScene(npcDoubleScene(container, options, npc, double, textbox, intro), { scale: 3 });
 }
 
-function npcDoubleScene(container: Container, options: BattleCardOptions, npc: NpcCardInfo, double: NpcDoubleInfo, textbox: ReturnType<typeof sceneTextbox>, intro?: { playerTrainer: string; partnerTrainer?: string }): DoubleBattleScene {
+function npcDoubleScene(container: Container, options: BattleCardOptions, npc: NpcCardInfo, double: NpcDoubleInfo, textbox: ReturnType<typeof sceneTextbox>, intro?: { playerTrainer: string; partnerTrainer?: PartnerTrainer }): DoubleBattleScene {
   const tv = double.view;
   const moves = textbox.mode === "moves" && double.acting ? { mode: "moves" as const, position: double.acting, cursor: textbox.cursor ?? 0 } : (textbox as SceneTextbox);
   const scene = doubleSceneFromTrainerView(tv, {
@@ -1025,7 +1028,7 @@ export async function battleAction(container: Container, userId: string, command
   const row = await container.battles.get(userId);
   if (!row) return undefined;
   if (isNpcState(row.state)) return npcBattleAction(container, row, command);
-  if (command.kind === "noshift" || command.kind === "target" || command.kind === "undo") return undefined;
+  if (command.kind === "noshift" || command.kind === "target" || command.kind === "undo" || command.kind === "watch") return undefined;
   const closed = await closeIfRaidOver(container, row);
   if (closed) return closed;
   const battle = WildBattle.restore(container.gameData, row.state);

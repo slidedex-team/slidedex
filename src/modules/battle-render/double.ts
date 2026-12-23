@@ -1,8 +1,8 @@
 import type { SpriteRepository } from "../sprites/SpriteRepository.js";
-import { trainerBackIdleFrame, trainerBackSheet, type BattleRenderVersionGroup, type DoublesHealthboxPosition } from "./assets.js";
+import type { BattleRenderVersionGroup, DoublesHealthboxPosition } from "./assets.js";
 import { renderDoublesHealthbox, type RenderContext } from "./healthbox.js";
 import { blit, createImage, encodePng, type RgbaImage } from "./image.js";
-import { ACTIVE_BOUNCE, DOUBLE_BATTLER_COORDS, DOUBLE_SPRITE_SUBPRIORITY, MON_PIC_SIZE, PARTY_SUMMARY, SCREEN, TRAINER_BACK_CENTER, TRAINER_BACK_MULTI_X } from "./layout.js";
+import { ACTIVE_BOUNCE, DOUBLE_BATTLER_COORDS, DOUBLE_SPRITE_SUBPRIORITY, MON_PIC_SIZE, PARTY_SUMMARY, SCREEN } from "./layout.js";
 import {
   coord,
   createRenderContext,
@@ -17,7 +17,7 @@ import {
   type ScenePartyStatus,
   type SceneTextbox,
 } from "./scene.js";
-import { drawPartySummary, drawTrainerFront, placeFoeTrainers, type SceneTrainer } from "./trainer.js";
+import { drawPartySummary, drawTrainerFront, placeFoeTrainers, placePlayerTrainers, type PartnerTrainer, type SceneTrainer } from "./trainer.js";
 
 /** Posição na tela da dupla (mesmos índices de batalhador do decomp: player=0, foe=1, player2=2, foe2=3). */
 export type DoubleScenePosition = "player" | "foe" | "player2" | "foe2";
@@ -47,8 +47,8 @@ export interface DoubleBattleScene {
   active?: "player" | "player2" | null;
   /** Abertura: treinador de costas (id de trainerBacks) no lugar dos Pokémon do jogador (que não são desenhados). */
   playerTrainer?: string | null;
-  /** Batalha multi: o parceiro de costas ao lado do jogador (o jogador vai para x 32 e o parceiro para x 90). */
-  partnerTrainer?: string | null;
+  /** Batalha multi: o parceiro ao lado do jogador; o da Battle Tower põe os dois de frente. */
+  partnerTrainer?: PartnerTrainer | null;
   /** Um treinador (Tate & Liza, dupla comum) no centro ou dois lado a lado (BATTLE_TYPE_TWO_OPPONENTS). */
   foeTrainers?: SceneTrainer[] | null;
   partyStatus?: DoublePartyStatus | null;
@@ -110,26 +110,8 @@ export async function composeDoubleBattleScene(scene: DoubleBattleScene, options
   for (const placed of placeFoeTrainers(scene.foeTrainers ?? [])) {
     draws.push({ subpriority: placed.subpriority, draw: () => drawTrainerFront(screen, ctx, placed.trainer.pic, placed.x) });
   }
-  const partnerTrainer = playerTrainer ? (scene.partnerTrainer ?? null) : null;
-  const backs: [string, number, number][] = playerTrainer
-    ? partnerTrainer
-      ? [
-          [playerTrainer, TRAINER_BACK_MULTI_X.player, DOUBLE_SPRITE_SUBPRIORITY.player],
-          [partnerTrainer, TRAINER_BACK_MULTI_X.player2, DOUBLE_SPRITE_SUBPRIORITY.player2],
-        ]
-      : [[playerTrainer, TRAINER_BACK_CENTER.x, DOUBLE_SPRITE_SUBPRIORITY.player]]
-    : [];
-  for (const [id, x, subpriority] of backs) {
-    const sheet = trainerBackSheet(ctx.set, id);
-    if (!sheet) throw new Error("Treinador de costas desconhecido: " + id);
-    draws.push({
-      subpriority,
-      draw: async () => {
-        const frame = createImage(sheet.frameWidth, sheet.frameHeight);
-        blit(frame, await assets.image(sheet.file), 0, -trainerBackIdleFrame(scene.versionGroup, id) * sheet.frameHeight);
-        blit(screen, frame, x - sheet.frameWidth / 2, TRAINER_BACK_CENTER.y - sheet.frameHeight / 2);
-      },
-    });
+  for (const placed of playerTrainer ? await placePlayerTrainers(ctx, playerTrainer, scene.partnerTrainer) : []) {
+    draws.push({ subpriority: placed.subpriority, draw: async () => blit(screen, placed.frames[placed.idle] ?? placed.frames[0]!, placed.corner.x, placed.corner.y) });
   }
   draws.sort((a, b) => b.subpriority - a.subpriority);
   for (const { draw } of draws) await draw();

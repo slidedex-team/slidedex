@@ -314,6 +314,8 @@ export async function scrapeHoennFrontier(): Promise<void> {
   });
   const validMoves = [...parseDesignatedArray(rawApprentices, "sValidApprenticeMoves")].filter(([, valid]) => valid === "TRUE").map(([move]) => reader.move(move).name);
 
+  const partnerTexts = Object.fromEntries(splitTopLevel(arrayBody(tower, "sPartnerTrainerTextTables")).map((raw) => parseList(raw)).map(([facilityClass, texts]) => [facilityClass!, texts!.replace(/^sPartnerTexts/, "")]));
+
   const out = path.join(paths.generatedData, "hoenn");
   const data = {
     mons,
@@ -338,6 +340,7 @@ export async function scrapeHoennFrontier(): Promise<void> {
     pyramid: { level50: wildMons(pyramid50, "sLevel50WildMons"), open: wildMons(pyramidOpen, "sOpenLevelWildMons"), ...pyramidTables(pyramidCode, reader, groups.find((group) => group.label === "gBattlePyramidWildMonHeaders")!.encounters) },
     apprentices,
     apprenticeMoves: validMoves,
+    partnerTexts,
   };
   await writeFileAtomic(path.join(out, "frontier.json"), JSON.stringify(data) + "\n");
 
