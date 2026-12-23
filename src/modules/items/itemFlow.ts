@@ -1,3 +1,4 @@
+import { regionOf } from "../../db/saves.js";
 import { gameOf } from "../../db/saves.js";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, StringSelectMenuBuilder, type MessageActionRowComponentBuilder } from "discord.js";
 import type { Container } from "../../core/container.js";
@@ -302,7 +303,7 @@ async function noteSecretBaseItem(container: Container, userId: string, item: st
 /** GetCurrentRegionMapSectionId: o mapa onde o jogador está na campanha (o metLocation igual soma +1 de amizade). */
 async function locationOf(container: Container, userId: string): Promise<string | undefined> {
   const map = (await container.campaigns?.get(userId))?.state.map;
-  return map ? currentMapsec(loadWorld(), map) : undefined;
+  return map ? currentMapsec(loadWorld(regionOf(userId)), map) : undefined;
 }
 
 /** O golpe da TM ou HM entrou: FRIENDSHIP_EVENT_LEARN_TMHM (party_menu.c:4287, 4306 e 4811). */

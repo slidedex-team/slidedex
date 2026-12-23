@@ -79,7 +79,9 @@ import { renderSlotScreen, type SlotPhase } from "../slots-render/index.js";
 import { cutsceneFrame, type CutsceneId } from "./cutscenes.js";
 import { renderDiplomaScreen } from "../diploma-render/index.js";
 import { renderHofAnimation, renderHofPcScreen, type HofMon } from "../hall-of-fame-render/index.js";
-import { renderCredits } from "../credits-render/index.js";
+import { renderCredits, renderEmeraldCredits } from "../credits-render/index.js";
+import { renderEmeraldStarterClip, renderEmeraldStarterScreen } from "../hoenn-render/starter.js";
+import type { GameArt } from "../hoenn-render/kit.js";
 import { gifEnding } from "../battle/turnAnimation.js";
 import { Icon, ICON_NAMES, LINES, MAX_BET, Payout, PAYOUTS, visibleIcons, type SlotMachine } from "./slots.js";
 import { layoutPc, pcVersion } from "../trainers/pcSlots.js";
@@ -96,7 +98,7 @@ import { mailScreen } from "../mail/present.js";
 import { renderMailboxScreen, renderMailScreen } from "../mail-render/index.js";
 import { pokemonName } from "../pokemon/presentPokemon.js";
 import { monMention } from "../pokemon/monEmoji.js";
-import { hoennCount, HOENN_DEX_COMPLETE, kantoCount, nationalCount, pokedexFlags } from "../pokedex/dex.js";
+import { hoennCount, HOENN_DEX_COMPLETE, KANTO_DEX_COUNT, kantoCount, nationalCount, pokedexFlags } from "../pokedex/dex.js";
 import { helpOpenButton, mapHelpContext, screenHelpContext } from "../help/index.js";
 import { highlightNames } from "../presentation/highlightNames.js";
 import { guildChats } from "../unionRoomChat/service.js";
@@ -290,12 +292,15 @@ export const VS_SEEKER_ITEM = "vs-seeker";
 /** Valor da opção do menu que liga o VS Seeker. */
 export const VS_SEEKER_KEY = "vs-seeker";
 
+/** gText_OakForbidsUseOfItemHere; no Emerald, gText_DadsAdvice. */
+const notTheTimeText = (userId: string): string => (regionOf(userId) === "hoenn" ? "Conselho do papai: há hora e lugar para tudo!" : "O Prof. Oak avisa: não é hora de usar isso!");
+
 /** FieldUseFunc_Repel: só funciona se o anterior já acabou; os passos vêm do holdEffectParam (100, 200, 250). */
 export async function useRepel(container: Container, userId: string, item: string): Promise<string> {
   return withCampaignLock(userId, async () => {
     const data = container.gameData.item(item);
     const row = await container.campaigns.get(userId);
-    if (!data || !row) return "O Prof. Oak avisa: não é hora de usar isso!";
+    if (!data || !row) return notTheTimeText(userId);
     const state = row.state;
     if (Number(state.vars.VAR_REPEL_STEP_COUNT ?? 0) > 0) return "Mas o efeito de um Repel usado antes ainda continua.";
     const used = await atomic(container, async () => {
@@ -321,7 +326,7 @@ export async function useGlassFlute(container: Container, userId: string, item: 
   return withCampaignLock(userId, async () => {
     const data = container.gameData.item(item);
     const row = await container.campaigns.get(userId);
-    if (!data || !row || !GLASS_FLUTES.has(data.name)) return "O Prof. Oak avisa: não é hora de usar isso!";
+    if (!data || !row || !GLASS_FLUTES.has(data.name)) return notTheTimeText(userId);
     const state = row.state;
     const white = data.name === "white-flute";
     state.flags = state.flags.filter((flag) => flag !== WHITE_FLUTE_FLAG && flag !== BLACK_FLUTE_FLAG);
@@ -353,7 +358,7 @@ export interface FieldItemScreen {
  * tela do jogo nova, para quem chamou editar a mensagem do jogo.
  */
 export async function useFieldItemFromBag(container: Container, userId: string, playerName: string, guildId: string | null, guild: Guild | null, item: string): Promise<{ notice: string; screen?: FieldItemScreen; refused?: true }> {
-  const notTheTime = { notice: "O Prof. Oak avisa: não é hora de usar isso!", refused: true as const };
+  const notTheTime = { notice: notTheTimeText(userId), refused: true as const };
   return withCampaignLock(userId, async () => {
     const row = await container.campaigns.get(userId);
     if (!row || (await container.battles.get(userId))) return notTheTime;
@@ -679,14 +684,14 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
       async giveDaycareEgg([first, second], offspring) {
         const [a, b] = await Promise.all([container.pokemon.findById(first), container.pokemon.findById(second)]);
         if (!a || !b || !(await container.game.roomFor(userId))) return;
-        const egg = createDaycareEgg(data, [a.data, b.data], offspring, container.game.otId(trainer), rng);
+        const egg = createDaycareEgg(data, [a.data, b.data], offspring, container.game.otId(trainer), rng, versionGroup);
         await container.game.addPokemon(userId, egg, guildId);
         container.activity?.({ kind: "received", userId, pokemon: egg });
       },
       async giveEgg(dex) {
         // ScriptGiveEgg -> GiveMonToPlayer: sem lugar na equipe nem no PC o ovo não vem
         if (!(await container.game.roomFor(userId))) return false;
-        const egg = createGiftEgg(data, dex, container.game.otId(trainer), rng);
+        const egg = createGiftEgg(data, dex, container.game.otId(trainer), rng, versionGroup);
         await container.game.addPokemon(userId, egg, guildId);
         container.activity?.({ kind: "received", userId, pokemon: egg });
         return true;
@@ -1254,6 +1259,9 @@ async function forgetMoveImage(session: Session, pokemonId: number, cursor: numb
   return png ? attachment(png, "golpes.png") : undefined;
 }
 
+/** A arte das telas do jogo do save. */
+const gameArt = (session: Session): GameArt => ({ versionGroup: gameOf(session.userId) });
+
 /** A tela de compra do Poké Mart (shop.c): o balcão, a caixa de dinheiro, a lista com preços e a descrição. */
 async function shopImage(session: Session, items: string[], wallet: number, selected: string | undefined) {
   const { container } = session;
@@ -1268,6 +1276,7 @@ async function shopImage(session: Session, items: string[], wallet: number, sele
     money: wallet,
     items: goods.map((item) => ({ name: item.name, displayName: item.displayName, price: martPrice(session.host, item.price), description: container.text.itemDescription(item) ?? item.shortEffect ?? "" })),
     cursor,
+    ...gameArt(session),
   }).catch((error: unknown) => {
     container.logger?.warn("Falha ao desenhar a loja", error);
     return undefined;
@@ -1360,7 +1369,9 @@ export interface PcView {
   /** Item escolhido na lista (retirar ou guardar). */
   item?: string;
   /** Retirar: a janela RETIRAR/DAR/CANCELAR, a quantidade ou a escolha de quem vai segurar. */
-  step?: "menu" | "amount" | "give";
+  step?: "menu" | "amount" | "give" | "toss";
+  /** TOSS ITEM do Emerald: a quantidade que falta confirmar. */
+  toss?: number;
   /** Guardar: o bolso da mochila aberto. */
   pocket?: string;
   /** Primeiro item da página do select (quando passa de 25). */
@@ -2135,12 +2146,27 @@ async function starterScreen(session: Session, header: string, pick: number | un
   const species = HOENN_STARTERS.map((constant) => container.gameData.species(host.speciesDex(constant)!)!);
   const chosen = pick === undefined ? undefined : species[pick];
   const label = (index: number) => container.emojis.pokemon(species[index]!.dex) + " **" + species[index]!.displayName + "**";
-  const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(header, "O PROF. BIRCH está em apuros! Escolha um POKéMON e salve ele!"));
-  if (chosen) {
-    card.addTextDisplayComponents(text(label(pick!) + "\n" + container.text.genus(chosen) + "\nVocê escolhe este POKéMON?"));
-    card.addActionRowComponents(row(button(userId, "Sim", ["starter", "yes"], ButtonStyle.Success), button(userId, "Não", ["starter", "no"], ButtonStyle.Danger)));
-  } else card.addActionRowComponents(row(...species.map((entry, index) => button(userId, entry.displayName, ["starter", index], ButtonStyle.Primary))));
-  return v2(card);
+  const [grass, fire, water] = species.map((entry) => ({ species: entry.dex, name: entry.displayName.toUpperCase(), category: container.text.genus(entry) }));
+  const starters = [grass!, fire!, water!] as const;
+  const failed = (error: unknown) => {
+    container.logger?.warn("Falha ao desenhar a mala dos iniciais", error);
+    return undefined;
+  };
+  const clip = chosen ? await renderEmeraldStarterClip({ starters, cursor: pick as 0 | 1 | 2, chosen: true }, { sprites: container.sprites }).catch(failed) : undefined;
+  const still = clip?.png ?? (await renderEmeraldStarterScreen({ starters }, { sprites: container.sprites }).catch(failed));
+  const build = (data: Buffer | undefined, file: string) => {
+    const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(header, "O PROF. BIRCH está em apuros! Escolha um POKéMON e salve ele!"));
+    const picture = data ? attachment(data, file) : undefined;
+    if (picture) card.addMediaGalleryComponents(gallery({ url: picture.url, description: chosen ? chosen.displayName : "A mala do Prof. Birch" }));
+    if (chosen) {
+      card.addTextDisplayComponents(text(label(pick!) + "\n" + container.text.genus(chosen) + "\nVocê escolhe este POKéMON?"));
+      card.addActionRowComponents(row(button(userId, "Sim", ["starter", "yes"], ButtonStyle.Success), button(userId, "Não", ["starter", "no"], ButtonStyle.Danger)));
+    } else card.addActionRowComponents(row(...species.map((entry, index) => button(userId, entry.displayName, ["starter", index], ButtonStyle.Primary))));
+    return v2(card, picture ? [picture.file] : []);
+  };
+  if (!clip) return build(still, "iniciais.png");
+  session.still = { payload: build(clip.png, "iniciais.png"), delayMs: ((await gifEnding(clip.gif).catch(() => undefined))?.durationMs ?? 1500) + 500 };
+  return build(clip.gif, "iniciais.gif");
 }
 
 /** decoration.c: o menu DECORAÇÃO do PC da Secret Base e do quarto. */
@@ -2279,7 +2305,7 @@ async function hatchScreen(session: Session, header: string, pokemonId: number):
     ? await renderHatchClip(
         { species: owned.data.species, form: owned.data.form, shiny: owned.data.shiny, gender: owned.data.gender, personality: owned.data.personality },
         { hatched: name.toUpperCase() + " saiu do Ovo!", prompt: "Quer dar um apelido ao " + name.toUpperCase() + "\nque acabou de chocar?" },
-        { sprites: container.sprites, seed: owned.data.personality },
+        { sprites: container.sprites, seed: owned.data.personality, versionGroup: gameOf(userId) },
       ).catch((error: unknown) => {
         container.logger?.warn("Falha ao desenhar o ovo chocando", error);
         return undefined;
@@ -2303,10 +2329,20 @@ async function hatchScreen(session: Session, header: string, pokemonId: number):
   return build(rendered.gif, "chocando.gif");
 }
 
-/** HallofFameMon para a tela: sem a National Dex, quem é de fora de Kanto fica com o número "???" (SpeciesToPokedexNum). */
+/**
+ * HallofFameMon para a tela (SpeciesToPokedexNum): sem a National Dex, quem é de fora da Pokédex da região fica com o
+ * número "???"; no Emerald, os outros aparecem com o número de Hoenn.
+ */
 function hofMons(session: Session, team: HallOfFameTeam["mons"]): HofMon[] {
   const { container, state } = session;
-  return team.map((mon) => ({ species: mon.species, ...(mon.species > 151 && !state.flags.includes("FLAG_SYS_NATIONAL_DEX") ? { dexUnknown: true } : {}), nickname: mon.nickname, speciesName: (container.gameData.species(mon.species)?.displayName ?? "???").toUpperCase(), gender: mon.gender, level: mon.level, otId: mon.otId, personality: mon.personality, ...(mon.shiny ? { shiny: true } : {}) }));
+  const national = state.flags.includes("FLAG_SYS_NATIONAL_DEX");
+  const shown = (species: number): Pick<HofMon, "dexUnknown" | "dexNumber"> => {
+    if (national) return {};
+    if (!state.region) return species > KANTO_DEX_COUNT ? { dexUnknown: true } : {};
+    const number = container.gameData.species(species)?.pokedex.hoenn;
+    return number ? { dexNumber: number } : { dexUnknown: true };
+  };
+  return team.map((mon) => ({ species: mon.species, ...shown(mon.species), nickname: mon.nickname, speciesName: (container.gameData.species(mon.species)?.displayName ?? "???").toUpperCase(), gender: mon.gender, level: mon.level, otId: mon.otId, personality: mon.personality, ...(mon.shiny ? { shiny: true } : {}) }));
 }
 
 /**
@@ -2328,6 +2364,7 @@ async function hallOfFameScreen(session: Session, header: string): Promise<V2Pay
   const look = lookCode(session.host.female, state.look);
   const rendered = await renderHofAnimation(
     {
+      ...gameArt(session),
       team: hofMons(session, team),
       player: { name: session.playerName, female: session.host.female, trainerId: trainer.trainerId, playMinutes: Math.floor(trainer.playMs / 60_000), ...(look ? { look } : {}) },
     },
@@ -2340,15 +2377,19 @@ async function hallOfFameScreen(session: Session, header: string): Promise<V2Pay
   return animatedScreen(session, header, rendered, "hall-da-fama", "Hall da Fama", "🏆 Bem-vindo ao Hall da Fama! Campeão da Liga, parabéns!", (timing?.durationMs ?? 15_000) + 1500);
 }
 
-/** DoCredits: os créditos passando pelos mapas de Kanto e o "THE END". */
+/** DoCredits: os créditos passando pelos mapas de Kanto (no Emerald, a viagem de bicicleta com os Pokémon capturados) e o "THE END". */
 async function creditsScreen(session: Session, header: string): Promise<V2Payload> {
-  const { container } = session;
-  const rendered = await renderCredits(session.host.world, session.host.female).catch((error: unknown) => {
+  const { container, state, host } = session;
+  const hoenn = async () => {
+    const { caught } = await pokedexFlags(container, session.userId);
+    return renderEmeraldCredits({ female: host.female, caught: [...caught].sort((a, b) => a - b), starter: host.speciesDex(HOENN_STARTERS[Number(state.vars.VAR_STARTER_MON ?? 0)] ?? HOENN_STARTERS[0])! });
+  };
+  const rendered = await (state.region ? hoenn() : renderCredits(host.world, host.female)).catch((error: unknown) => {
     container.logger?.warn("Falha ao desenhar os créditos", error);
     return undefined;
   });
   const timing = rendered ? await gifEnding(rendered.gif).catch(() => undefined) : undefined;
-  return animatedScreen(session, header, rendered, "creditos", "Créditos", "🎬 Créditos: Pokémon FireRed, Game Freak. THE END", (timing?.durationMs ?? 170_000) + 1500);
+  return animatedScreen(session, header, rendered, "creditos", "Créditos", "🎬 Créditos: Pokémon " + (state.region ? "Emerald" : "FireRed") + ", Game Freak. THE END", (timing?.durationMs ?? 170_000) + 1500);
 }
 
 /** ShowDiploma: o diploma com o nome do jogador; "Continuar" (o A) volta ao script. */
@@ -2356,7 +2397,7 @@ async function diplomaScreen(session: Session, header: string, national: boolean
   const { container, userId } = session;
   const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(header));
   const files = [];
-  const png = await renderDiplomaScreen({ playerName: session.playerName, national }).catch((error: unknown) => {
+  const png = await renderDiplomaScreen({ ...gameArt(session), playerName: session.playerName, national }).catch((error: unknown) => {
     container.logger?.warn("Falha ao desenhar o diploma", error);
     return undefined;
   });
@@ -2364,7 +2405,7 @@ async function diplomaScreen(session: Session, header: string, national: boolean
     const image = attachment(png, "diploma.png");
     card.addMediaGalleryComponents(gallery({ url: image.url, description: "Diploma da Pokédex" }));
     files.push(image.file);
-  } else card.addTextDisplayComponents(text("🎓 Diploma: você completou a Pokédex " + (national ? "Nacional" : "de Kanto") + "!"));
+  } else card.addTextDisplayComponents(text("🎓 Diploma: você completou a Pokédex " + (national ? "Nacional" : session.state.region ? "de Hoenn" : "de Kanto") + "!"));
   card.addActionRowComponents(row(button(userId, "Continuar", ["cut"], ButtonStyle.Primary, "▶️")));
   return v2(card, files);
 }
@@ -2546,6 +2587,7 @@ async function pcImage(session: Session, view: PcView) {
     party: pc.party.map((owned) => pcMon(container, owned)),
     showParty: pc.showParty,
     cursor: pc.cursor,
+    ...gameArt(session),
   }).catch((error: unknown) => {
     container.logger?.warn("Falha ao desenhar o PC", error);
     return undefined;
@@ -2601,6 +2643,9 @@ export function pcScreen(session: Session, view: PcView = {}): PcScreenName {
   return view.screen ?? (pause?.kind === "pc" && pause.where === "bedroom" ? "player" : "main");
 }
 
+/** De quem é o sistema das caixas: o Bill em Kanto, a Lanette em Hoenn. */
+const storageOwner = (state: CampaignState): string => (state.region ? "da Lanette" : "do Bill");
+
 /** Itens guardados no PC do jogador (o save do FRLG começa com uma Potion lá). */
 export function pcItems(state: CampaignState): Record<string, number> {
   return (state.pcItems ??= {});
@@ -2618,13 +2663,13 @@ async function pcControls(session: Session, card: ContainerBuilder, view: PcView
   const playerPc = "PC de " + session.host.playerName;
   if (screen === "storage") return storageControls(session, card, view);
   if (screen === "main") {
-    const bill = state.flags.includes("FLAG_SYS_NOT_SOMEONES_PC");
+    const bill = state.flags.includes(state.region ? "FLAG_SYS_PC_LANETTE" : "FLAG_SYS_NOT_SOMEONES_PC");
     card.addTextDisplayComponents(text("💻 Acessar qual PC?"));
     card.addActionRowComponents(
       row(
-        button(userId, bill ? "PC do Bill" : "PC de alguém", ["pcgo", "bill"], ButtonStyle.Primary, "🗃️"),
+        button(userId, bill ? "PC " + storageOwner(state) : "PC de alguém", ["pcgo", "bill"], ButtonStyle.Primary, "🗃️"),
         button(userId, playerPc.slice(0, 80), ["pcgo", "player"], ButtonStyle.Primary, "🎒"),
-        ...(state.flags.includes("FLAG_SYS_POKEDEX_GET") ? [button(userId, "PC do Prof. Oak", ["pcoak"], ButtonStyle.Secondary, "📕")] : []),
+        ...(!state.region && state.flags.includes("FLAG_SYS_POKEDEX_GET") ? [button(userId, "PC do Prof. Oak", ["pcoak"], ButtonStyle.Secondary, "📕")] : []),
         // CreatePCMenuWindow (script_menu.c:1004): o HALL OF FAME só aparece depois de FLAG_SYS_GAME_CLEAR
         ...(state.flags.includes("FLAG_SYS_GAME_CLEAR") ? [button(userId, "Hall da Fama", ["pchof", 0], ButtonStyle.Secondary, "🏆")] : []),
         button(userId, "Desligar", ["off"]),
@@ -2649,8 +2694,8 @@ async function pcControls(session: Session, card: ContainerBuilder, view: PcView
     return;
   }
   if (screen === "bill") {
-    const bill = state.flags.includes("FLAG_SYS_NOT_SOMEONES_PC");
-    card.addTextDisplayComponents(text((bill ? "Acessou o PC do Bill." : "Acessou o PC de alguém.") + " Sistema de armazenamento de Pokémon aberto."));
+    const bill = state.flags.includes(state.region ? "FLAG_SYS_PC_LANETTE" : "FLAG_SYS_NOT_SOMEONES_PC");
+    card.addTextDisplayComponents(text((bill ? "Acessou o PC " + storageOwner(state) + "." : "Acessou o PC de alguém.") + " Sistema de armazenamento de Pokémon aberto."));
     card.addActionRowComponents(
       row(
         // o PC abre na caixa atual (StorageGetCurrentBox), como no jogo
@@ -2725,10 +2770,22 @@ async function pcControls(session: Session, card: ContainerBuilder, view: PcView
           ),
         ),
       );
+    } else if (have > 0 && view.step === "toss") {
+      // ItemStorage_Toss (player_pc.c): só o PC do Emerald joga itens fora
+      const item = view.item!;
+      if (view.toss) {
+        card.addTextDisplayComponents(text("Tudo bem jogar fora " + view.toss + "× " + itemMention(container, item) + "?"));
+        card.addActionRowComponents(row(button(userId, "Sim", ["pctoss", item, view.toss, "yes"], ButtonStyle.Danger), button(userId, "Não", ["pcstep", "menu", item])));
+      } else {
+        card.addTextDisplayComponents(text("Jogar fora quantos " + itemMention(container, item) + "?"));
+        const some = [...new Set([1, 5, 10, have].filter((amount) => amount <= have))];
+        card.addActionRowComponents(row(...some.map((amount) => button(userId, "×" + amount, ["pctoss", item, amount], ButtonStyle.Danger)), button(userId, "Cancelar", ["pcstep", "menu", item])));
+      }
     } else if (have > 0) {
       card.addActionRowComponents(row(...amounts(have, have), ...(canHold(data.item(view.item!)) ? [button(userId, "Dar a um Pokémon", ["pcstep", "give", view.item!], ButtonStyle.Secondary, "🤲")] : [])));
     }
-    card.addActionRowComponents(row(...pageButtons(picked, (start, label) => customId(PREFIX, userId, "pcpage", "withdraw", start, label)), ...other("deposit")));
+    const tossable = state.region && have > 0 && view.step !== "toss" ? [button(userId, "Jogar fora", ["pcstep", "toss", view.item!], ButtonStyle.Secondary, "🗑️")] : [];
+    card.addActionRowComponents(row(...pageButtons(picked, (start, label) => customId(PREFIX, userId, "pcpage", "withdraw", start, label)), ...other("deposit"), ...tossable));
     return;
   }
   const bag = await container.bag.get(userId);
@@ -2824,7 +2881,7 @@ async function mailboxControls(session: Session, card: ContainerBuilder, view: P
 }
 
 /** Retirar no PC de itens: escolhido o item, a janela RETIRAR/DAR (sem o CANCELAR do jogo); depois a quantidade ou o Pokémon. */
-function pcItemStep(view: PcView): "menu" | "amount" | "give" {
+function pcItemStep(view: PcView): NonNullable<PcView["step"]> {
   return view.step ?? "menu";
 }
 
@@ -2863,7 +2920,20 @@ const PC_FIELD_MENUS = {
     ["RETIRAR ITEM", "Retirar itens do PC."],
     ["GUARDAR ITEM", "Guardar itens no PC."],
   ],
+  // MENU_TOSS (player_pc.c do Emerald)
+  hoennItems: [
+    ["RETIRAR ITEM", "Retirar itens do PC."],
+    ["GUARDAR ITEM", "Guardar itens no PC."],
+    ["JOGAR ITEM FORA", "Jogar fora itens guardados no PC."],
+  ],
 } as const;
+
+/** O campo atrás das janelas do PC. */
+async function pcField(session: Session) {
+  const scene = snapshot(session.host, "");
+  const look = lookCode(session.host.female, session.state.look);
+  return composeOverworld(session.host.world, scene, { originX: scene.player.x * 16 + 8 - 120, originY: scene.player.y * 16 + 16 - 80, viewW: 240, viewH: 160 }, { female: session.host.female, ...gameArt(session), ...(look ? { look } : {}) }).catch(() => undefined);
+}
 
 /** A imagem de cada tela do PC: o campo com as janelas, o PC de itens, a mochila de guardar ou a caixa de Pokémon. */
 async function pcScreenImage(session: Session, view: PcView) {
@@ -2879,7 +2949,7 @@ async function pcScreenImage(session: Session, view: PcView) {
   };
   if (screen === "hof") {
     const entry = hofPcEntry(state, view.hof ?? 0);
-    if (entry) return draw(() => renderHofPcScreen({ team: hofMons(session, entry.team.mons), number: entry.number, selected: view.hofMon ?? 0 }, { sprites: container.sprites }));
+    if (entry) return draw(() => renderHofPcScreen({ ...gameArt(session), team: hofMons(session, entry.team.mons), number: entry.number, selected: view.hofMon ?? 0 }, { sprites: container.sprites }));
   }
   const data = container.gameData;
   const name = (item: string) => (data.item(item)?.displayName ?? item).toUpperCase();
@@ -2889,11 +2959,15 @@ async function pcScreenImage(session: Session, view: PcView) {
     const cursor = Math.max(0, items.findIndex((entry) => entry.name === view.item));
     const picked = view.item && pcItems(state)[view.item] ? view.item : undefined;
     const step = pcItemStep(view);
+    const base = state.region ? await pcField(session) : undefined;
     return draw(() =>
       renderItemPcScreen({
+        ...gameArt(session),
+        ...(base ? { base } : {}),
         items,
         cursor,
         ...(picked && step === "menu" ? { submenu: { options: ["RETIRAR", "DAR"], cursor: 0 }, message: name(picked) + "\nselecionado." } : {}),
+        ...(picked && step === "toss" ? { toss: true, message: view.toss ? "Tudo bem jogar fora\n" + view.toss + "× " + name(picked) + "?" : "Jogar fora quantos\n" + name(picked) + "?" } : {}),
         ...(picked && step === "amount" ? { message: "Retirar quantos " + name(picked) + "?" } : {}),
         ...(picked && step === "give" ? { message: "Dar a qual Pokémon?" } : {}),
       }),
@@ -2924,28 +2998,26 @@ async function pcScreenImage(session: Session, view: PcView) {
   const mailAt = mailboxCursor(state, view);
   const gender = session.host.female ? "female" : "male";
   // LER: a carta (ReadMail); DAR: a tela de equipe perguntando a quem (ChooseMonToGiveMailFromMailbox)
-  if (screen === "mail" && box[mailAt] && view.mailStep === "read") return draw(() => renderMailScreen(mailScreen(container, box[mailAt]!.item, gender, box[mailAt])));
+  if (screen === "mail" && box[mailAt] && view.mailStep === "read") return draw(() => renderMailScreen({ ...gameArt(session), ...mailScreen(container, box[mailAt]!.item, gender, box[mailAt]) }));
   if (screen === "mail" && box.length && view.mailStep === "give") {
     const party = await container.game.party(session.userId);
     return draw(() => renderPartyScreen({ versionGroup: gameOf(session.userId), party: party.map((owned) => partyScreenMon(container, owned.data)), cursor: 0, message: "Dar a qual POKéMON?" }, { scale: 3 }));
   }
-  const scene = snapshot(session.host, "");
-  const look = lookCode(session.host.female, session.state.look);
-  const base = await composeOverworld(session.host.world, scene, { originX: scene.player.x * 16 + 8 - 120, originY: scene.player.y * 16 + 16 - 80, viewW: 240, viewH: 160 }, { female: session.host.female, ...(look ? { look } : {}) }).catch(() => undefined);
+  const base = await pcField(session);
   if (!base) return undefined;
-  const field = (options: readonly string[], message: string, cursor = 0, width?: number) => draw(() => renderPcFieldScreen({ base, message, menu: { left: 1, top: 1, minWidth: 13, ...(width ? { width } : {}), options: [...options], cursor } }));
+  const field = (options: readonly string[], message: string, cursor = 0, width?: number) => draw(() => renderPcFieldScreen({ ...gameArt(session), base, message, menu: { left: 1, top: 1, minWidth: 13, ...(width ? { width } : {}), options: [...options], cursor } }));
   if (screen === "main" || screen === "hof") {
-    const options = [state.flags.includes("FLAG_SYS_NOT_SOMEONES_PC") ? "PC DO BILL" : "PC DE ALGUÉM", ("PC DE " + session.host.playerName).toUpperCase(), ...(state.flags.includes("FLAG_SYS_POKEDEX_GET") ? ["PC DO PROF. OAK"] : []), ...(state.flags.includes("FLAG_SYS_GAME_CLEAR") ? ["HALL DA FAMA"] : []), "DESLIGAR"];
+    const options = [state.flags.includes(state.region ? "FLAG_SYS_PC_LANETTE" : "FLAG_SYS_NOT_SOMEONES_PC") ? ("PC " + storageOwner(state)).toUpperCase() : "PC DE ALGUÉM", ("PC DE " + session.host.playerName).toUpperCase(), ...(!state.region && state.flags.includes("FLAG_SYS_POKEDEX_GET") ? ["PC DO PROF. OAK"] : []), ...(state.flags.includes("FLAG_SYS_GAME_CLEAR") ? ["HALL DA FAMA"] : []), "DESLIGAR"];
     return field(options, "Acessar qual PC?");
   }
   if (screen === "bill") return field(PC_FIELD_MENUS.bill.map(([label]) => label), PC_FIELD_MENUS.bill[0][1], 0, 17);
   if (screen === "player") return field(PC_FIELD_MENUS.player, "O que você gostaria de fazer?");
   // a lista de quem escreveu (Task_DrawMailboxPcMenu) ou o SIM/NÃO do MANDAR P/ MOCHILA (gText_MessageWillBeLost)
-  if (screen === "mail" && box.length && view.mailStep === "bag") return draw(() => renderPcFieldScreen({ base, message: MAIL_TEXT.messageWillBeLost, menu: { left: 21, top: 9, width: 6, options: ["SIM", "NÃO"], cursor: 0 } }));
-  if (screen === "mail" && box.length) return draw(() => renderMailboxScreen({ base, authors: box.map((mail) => mail.author), cursor: mailAt }));
+  if (screen === "mail" && box.length && view.mailStep === "bag") return draw(() => renderPcFieldScreen({ ...gameArt(session), base, message: MAIL_TEXT.messageWillBeLost, menu: { left: 21, top: 9, width: 6, options: ["SIM", "NÃO"], cursor: 0 } }));
+  if (screen === "mail" && box.length) return draw(() => renderMailboxScreen({ ...gameArt(session), base, authors: box.map((mail) => mail.author), cursor: mailAt }));
   if (screen === "mail") return field(PC_FIELD_MENUS.player, MAIL_TEXT.noMailHere, 1);
   const withdrawEmpty = screen === "withdraw";
-  return field(PC_FIELD_MENUS.items.map(([label]) => label), withdrawEmpty ? "Não há nenhum item." : PC_FIELD_MENUS.items[0][1], 0, 14);
+  return field(PC_FIELD_MENUS[state.region ? "hoennItems" : "items"].map(([label]) => label), withdrawEmpty ? "Não há nenhum item." : PC_FIELD_MENUS.items[0][1], 0, 14);
 }
 
 async function storageControls(session: Session, card: ContainerBuilder, view: PcView = {}): Promise<void> {
@@ -3211,7 +3283,8 @@ async function relearnControls(session: Session, card: ContainerBuilder, pause: 
       return (TYPE_LABELS[data.type] ?? data.type) + " · Poder " + (data.power > 1 ? data.power : "---") + " · Precisão " + (data.accuracy || "---") + " · PP " + data.pp;
     };
     const current = container.gameData.move(moves[at]!);
-    if (current) card.addTextDisplayComponents(text("-# " + (container.emojis.type(current.type, "") + " ").trimStart() + info(moves[at]!) + (current.flavorText["firered-leafgreen"] ? "\n-# " + current.flavorText["firered-leafgreen"].replace(/\s+/g, " ") : "")));
+    const flavor = current && (current.flavorText[gameOf(userId)] ?? current.flavorText["firered-leafgreen"]);
+    if (current) card.addTextDisplayComponents(text("-# " + (container.emojis.type(current.type, "") + " ").trimStart() + info(moves[at]!) + (flavor ? "\n-# " + flavor.replace(/\s+/g, " ") : "")));
     // o golpe no select (só mostra o tipo, o poder e o texto) e o Ensinar no botão
     const picked = pagedSelect(customId(PREFIX, userId, "rlcur"), "Escolha o golpe", moves.map((move, index) => ({ label: label(move), value: String(index), description: info(move) })), at);
     card.addActionRowComponents(row(picked.menu));

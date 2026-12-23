@@ -44,9 +44,18 @@ interface Section {
 
 let sections: Map<string, Section> | undefined;
 function sectionOf(mapsec: string): Section | undefined {
-  sections ??= new Map((JSON.parse(readFileSync(path.join(paths.generatedData, "region-map.json"), "utf8")) as { sections: Section[] }).sections.map((entry) => [entry.id, entry]));
+  sections ??= readSections("region-map.json");
   return sections.get(mapsec);
 }
+
+let hoennSections: Map<string, Section> | undefined;
+/** As seções do Emerald, que tem o nome das duas regiões. */
+function hoennSectionOf(mapsec: string): Section | undefined {
+  hoennSections ??= readSections("hoenn/region-map.json");
+  return hoennSections.get(mapsec);
+}
+
+const readSections = (file: string) => new Map((JSON.parse(readFileSync(path.join(paths.generatedData, file), "utf8")) as { sections: Section[] }).sections.map((entry) => [entry.id, entry]));
 
 /** KANTO_MAPSEC_START (region_map_sections.constants): as seções antes dela são de Hoenn e não têm nome no FireRed. */
 const KANTO_MAPSEC_START = "MAPSEC_PALLET_TOWN";
@@ -73,8 +82,16 @@ const METLOC_FATEFUL_ENCOUNTER = 0xff;
 export function metLocationNumber(value: string): number {
   if (value === IN_GAME_TRADE) return METLOC_IN_GAME_TRADE;
   if (value === "Ovo especial") return METLOC_SPECIAL_EGG;
-  return sectionOf(value === "Day-Care" ? "MAPSEC_FOUR_ISLAND" : metLocationOf(value))?.value ?? METLOC_FATEFUL_ENCOUNTER;
+  const mapsec = value === "Day-Care" ? "MAPSEC_FOUR_ISLAND" : metLocationOf(value);
+  return (sectionOf(mapsec) ?? hoennSectionOf(mapsec))?.value ?? METLOC_FATEFUL_ENCOUNTER;
 }
+
+/** BufferMonTrainerMemo do Emerald: o nome de qualquer seção antes de MAPSEC_NONE, das duas regiões. */
+export const emeraldMetPlace = (value: string): string | null => {
+  const mapsec = metLocationOf(value);
+  // GetMapNameHandleAquaHideout
+  return mapsec === "MAPSEC_AQUA_HIDEOUT_OLD" ? "ESCONDERIJO" : hoennSectionOf(mapsec)?.name || sectionOf(mapsec)?.name || null;
+};
 
 /** "PALLET TOWN" -> "Pallet Town", "POKéMON TOWER" -> "Pokémon Tower", "S.S. ANNE" -> "S.S. Anne". */
 function properCase(name: string): string {
@@ -89,6 +106,6 @@ function properCase(name: string): string {
 export function metPlaceLabel(value: string): string {
   const mapsec = metLocationOf(value);
   if (!mapsec.startsWith("MAPSEC_")) return value;
-  const name = sectionOf(mapsec)?.name;
+  const name = sectionOf(mapsec)?.name || hoennSectionOf(mapsec)?.name;
   return name ? properCase(name) : value;
 }

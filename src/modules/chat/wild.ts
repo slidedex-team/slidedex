@@ -166,7 +166,7 @@ async function claim(container: Container, interaction: Parameters<typeof chatWi
   if (state.script || state.frames.length || state.travel) return "Termine o que está acontecendo no seu jogo primeiro (`" + prefix + "jogar`).";
   if (hasFlag(state, SAFARI_FLAG)) return "Na Safari Zone só dá para enfrentar os Pokémon de lá.";
   if (/^MAP_(POKEMON_TOWER|TRAINER_TOWER)/.test(state.map)) return "Daqui não dá para sair para batalhar.";
-  const here = loadWorld().maps[state.map];
+  const here = session.host.world.maps[state.map];
   if (!wildCanFind(here && wildEncounters(here, state), Boolean(state.surfing)))
     return "Ele só encontra você onde aparecem Pokémon selvagens no jogo: no mato, numa caverna ou surfando. Vá para uma rota ou caverna no `" + prefix + "jogar` e clique de novo.";
   const party = (await container.pokemon.party(userId)).filter((owned) => !owned.data.isEgg);

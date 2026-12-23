@@ -1,3 +1,4 @@
+import { gameOf } from "../../db/saves.js";
 import { remember } from "../../core/boundedMap.js";
 import { MessageFlags } from "discord.js";
 import { defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
@@ -128,7 +129,7 @@ export async function startSeatedBattle(
   container: Container,
   input: { guildId: string; channelId: string; players: { userId: string; name: string }[]; format: LinkFormat; picks?: Record<string, number[]> },
 ): Promise<string | undefined> {
-  const created = await createLobby(container, { guildId: input.guildId, channelId: input.channelId, versionGroup: "firered-leafgreen", players: input.players, format: input.format });
+  const created = await createLobby(container, { guildId: input.guildId, channelId: input.channelId, versionGroup: gameOf(input.players[0]!.userId), players: input.players, format: input.format });
   if ("error" in created) return created.error;
   let row = created.row;
   for (const player of input.players) {

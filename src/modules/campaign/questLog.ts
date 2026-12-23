@@ -239,7 +239,8 @@ function endsScene(event: QuestLogEvent): boolean {
 
 /** SetQuestLogEvent: grava o evento na cena aberta ou começa outra (as 4 últimas ficam). */
 export function recordQuestLog(state: CampaignState, event: QuestLogEvent, now = Date.now()): void {
-  if (DISABLED_MAPS.has(state.map)) return;
+  // o Emerald não tem Quest Log
+  if (state.region || DISABLED_MAPS.has(state.map)) return;
   if (event.id === "wild" && (SPECIAL_ENCOUNTERS.has(event.defeated ?? 0) || SPECIAL_ENCOUNTERS.has(event.caught ?? 0))) return;
   const log = questLogOf(state);
   // ShouldRegisterEvent_DepartedGameCorner
