@@ -4,10 +4,13 @@ import type { SlotMachine } from './slots.js';
 import type { RoamerState } from './roamer.js';
 import type { MailState } from '../mail/mail.js';
 import type { Pokeblock } from '../../domain/battle/types.js';
+import type { BattleReport } from '../../domain/battle/results.js';
 import type { PokemonInstance } from '../../domain/pokemon/types.js';
 import type { BlenderNpc } from '../minigames/berryBlender.js';
 import type { QuestLogState } from './questLog.js';
 import type { CableLink } from './cableClub.js';
+import type { LinkRecord } from './emerald/fanClub.js';
+import type { Trend } from './emerald/trend.js';
 import type { TvState } from './emerald/tv.js';
 import type { LeafLook, RedLook } from '../look/catalog.js';
 import { renewableItemFlags } from './renewableItems.js';
@@ -142,6 +145,8 @@ export type ScriptPause =
   | { kind: "minigame"; game: MinigameKind }
   /** ShowEasyChatScreen (EASY_CHAT_TYPE_PROFILE): o jogador escreve as 4 palavras do perfil ou desiste. */
   | { kind: "easychat" }
+  /** Hoenn: as outras telas do Easy Chat (EASY_CHAT_TYPE_*); at é a primeira palavra da frase guardada que esta tela escreve. */
+  | { kind: "words"; type: number; at: number }
   /**
    * TryTradeLinkup / TryBattleLinkup: o cabo do Cable Club. O jogador escolhe com quem ligar (no Colosseum, o adversário;
    * na multi, o parceiro e os 2 adversários) e espera (waiting) que eles falem com a atendente e escolham o mesmo; quem
@@ -471,7 +476,7 @@ export interface CampaignState {
   /** Resultado da última batalha, gravado pelo fim da batalha. */
   /** gRngValue: o LCG do jogador e o último quadro em que ele foi sincronizado (gameRng.ts). */
   rng?: { value: number; frame: number };
-  battleResult?: { victory: boolean; blackout: boolean; /** Pokémon capturado na batalha (para o apelido). */ caught?: number; /** B_OUTCOME_*: 1 venceu, 2 perdeu, 4 fugiu, 5 o jogador acabou com Teleport ou Roar, 6 o selvagem fugiu, 7 capturou, 8 acabaram as Safari Balls, 10 o selvagem acabou com Teleport ou Roar. */ outcome?: number; /** Safari Balls que sobraram */ safariBalls?: number; /** Safari de Hoenn: os Pokéblocks que sobraram no estojo */ pokeblocks?: Pokeblock[]; /** HP e status do cão lendário no fim */ foe?: { hp: number; status: PokemonInstance["status"]; sleepTurns?: number | null } };
+  battleResult?: { victory: boolean; blackout: boolean; /** Pokémon capturado na batalha (para o apelido). */ caught?: number; /** B_OUTCOME_*: 1 venceu, 2 perdeu, 4 fugiu, 5 o jogador acabou com Teleport ou Roar, 6 o selvagem fugiu, 7 capturou, 8 acabaram as Safari Balls, 10 o selvagem acabou com Teleport ou Roar. */ outcome?: number; /** Safari Balls que sobraram */ safariBalls?: number; /** Safari de Hoenn: os Pokéblocks que sobraram no estojo */ pokeblocks?: Pokeblock[]; /** HP e status do cão lendário no fim */ foe?: { hp: number; status: PokemonInstance["status"]; sleepTurns?: number | null }; /** Hoenn: gBattleResults, para a TV. */ report?: BattleReport };
   /** Último Pokémon recebido por givemon (para o apelido). */
   lastGiven?: number;
   /** Os recordes do Berry Crush, do Pokémon Jump e do Dodrio Berry Picking. */
@@ -511,6 +516,10 @@ export interface CampaignState {
   roomDecorations?: (PlacedDecoration | null)[];
   /** Hoenn: os programas da TV, as notícias e os surtos (emerald/tv.ts). */
   tv?: TvState;
+  /** Hoenn: dewfordTrends, da frase mais na moda para a menos. */
+  trends?: Trend[];
+  /** Hoenn: linkBattleRecords, os adversários com mais batalhas contra este jogador. */
+  linkRecords?: LinkRecord[];
   /** gDecorationInventories: as decorações guardadas no PC, inclusive as que estão em uso (DECOR_*). */
   decorations?: string[];
   /** Hoenn: a bicicleta do Rydel que está na mochila, e se o jogador desceu dela. */

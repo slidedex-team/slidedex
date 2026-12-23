@@ -4,6 +4,7 @@ import type { CampaignState, SecretBase } from "../state.js";
 import { cellElevation, liveCell, mapLabel, type WorldMap } from "../world.js";
 import { mixSecretBases, registeredBases, registrationValidity, registryExit, toggleRegistry } from "./baseRegistry.js";
 import { HIGH_TV, LOW_TV, noteBattle } from "./decorEffects.js";
+import { televiseBaseSecrets } from "./tvEvents.js";
 import type { EmeraldPart } from "./parts.js";
 import { baseBehavior, baseLayer, baseTile, baseTileName, decorationOf, openEntrances, secretBaseMap, type Decoration } from "./secretBaseData.js";
 
@@ -165,8 +166,10 @@ export function refreshDecorations(host: ScriptHost): void {
 }
 
 /** CheckLeftFriendsSecretBase: fora da base de outro treinador, as variáveis da visita voltam a zero. */
-function leaveFriendsBase(state: CampaignState): void {
+function leaveFriendsBase(host: ScriptHost): void {
+  const { state } = host;
   if (!Number(getVar(state, "VAR_SECRET_BASE_IS_NOT_LOCAL"))) return;
+  televiseBaseSecrets(host, currentBase(state).name);
   for (const name of ["STEP_COUNTER", "LAST_ITEM_USED", "LOW_TV_FLAGS", "HIGH_TV_FLAGS", "IS_NOT_LOCAL"]) state.vars["VAR_SECRET_BASE_" + name] = 0;
 }
 
@@ -175,7 +178,7 @@ export async function loadSecretBases(host: ScriptHost, map: WorldMap): Promise<
   const { state } = host;
   const spot = secretBaseMap(map.id);
   if (!spot) {
-    leaveFriendsBase(state);
+    leaveFriendsBase(host);
     const open = openEntrances(map.id);
     // ReceiveSecretBasesData: as bases dos outros só chegam para quem já tem o Secret Power
     const friends = Object.keys(open).length && hasFlag(state, "FLAG_RECEIVED_SECRET_POWER") ? await host.serverBases?.() : undefined;

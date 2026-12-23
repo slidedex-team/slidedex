@@ -1,6 +1,6 @@
 import type { ScriptRun } from "./state.js";
 import { getVar, hasFlag, pauseScript, pushScriptText, scriptText, scriptValue, setFlag, setObjectAt, trainerFlag, type MapEntry, type Outcome, type ScriptHost } from "./script.js";
-import { EMERALD_PARTS } from "./emerald/parts.js";
+import { emeraldParts } from "./emerald/parts.js";
 import { cryptoRng, randomCall } from "../../domain/pokemon/rng.js";
 import { isOutdoors } from "./world.js";
 
@@ -60,7 +60,7 @@ export const matchCallFlag = (trainer: string): string => "FLAG_SLIDEDEX_MATCH_C
 
 export async function emeraldCommand(host: ScriptHost, run: ScriptRun, op: string, args: string[], collectText: boolean, entry: MapEntry): Promise<Outcome | undefined> {
   const { state } = host;
-  for (const part of EMERALD_PARTS) {
+  for (const part of emeraldParts()) {
     const outcome = await part.command?.({ host, state, run, collectText, entry }, op, args);
     if (outcome) return outcome;
   }
@@ -134,7 +134,7 @@ export async function emeraldCommand(host: ScriptHost, run: ScriptRun, op: strin
 
 export async function emeraldSpecial(host: ScriptHost, run: ScriptRun, name: string, result: (value: number) => void, collectText: boolean, entry: MapEntry): Promise<Outcome | undefined> {
   const { state } = host;
-  for (const part of EMERALD_PARTS) {
+  for (const part of emeraldParts()) {
     const outcome = await part.special?.({ host, state, run, collectText, entry }, name, result);
     if (outcome) return outcome;
   }

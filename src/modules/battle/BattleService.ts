@@ -31,7 +31,7 @@ import {
   type DoubleBattleScene,
   type SceneTextbox,
 } from "../battle-render/index.js";
-import { battleRng, challengeText, dismissIntro, foeFronts, foeTitle, isNpcState, npcAction, npcMeta, npcBattleView, npcTextContext, npcTrainerEmojis, restoreNpc, WHITE_OUT_TEXT, whiteOutLoss, whiteOutMoneyLine, type NpcCardInfo, type NpcCommand, type NpcDoubleInfo } from "./npcBattle.js";
+import { battleRng, reportOf, challengeText, dismissIntro, foeFronts, foeTitle, isNpcState, npcAction, npcMeta, npcBattleView, npcTextContext, npcTrainerEmojis, restoreNpc, WHITE_OUT_TEXT, whiteOutLoss, whiteOutMoneyLine, type NpcCardInfo, type NpcCommand, type NpcDoubleInfo } from "./npcBattle.js";
 import { leveledUp, rememberLevelUps } from "../evolution/afterBattle.js";
 import { scheduleSwap } from "../ui/stillSwaps.js";
 import { gifEnding, playbackStartDelay, renderTrainerIntroAnimation, renderTurnAnimation, type TurnAnimationInput } from "./turnAnimation.js";
@@ -609,7 +609,7 @@ async function settleWild(container: Container, row: BattleRow, outcome: BattleO
     );
   }
   await container.battles.delete(row.userId);
-  await container.campaigns?.noteBattle(row.userId, { victory: outcome.type !== "blackout", blackout: outcome.type === "blackout" && !firstBattle, outcome: outcomeCode(outcome, finalState), ...(caught !== undefined ? { caught } : {}), ...(safari ? { safariBalls: safari.balls } : {}), ...(safari?.pokeblocks ? { pokeblocks: safari.pokeblocks } : {}), ...battleRng(finalState), ...roamerFoe(finalState) });
+  await container.campaigns?.noteBattle(row.userId, { victory: outcome.type !== "blackout", blackout: outcome.type === "blackout" && !firstBattle, outcome: outcomeCode(outcome, finalState), ...(caught !== undefined ? { caught } : {}), ...(safari ? { safariBalls: safari.balls } : {}), ...(safari?.pokeblocks ? { pokeblocks: safari.pokeblocks } : {}), ...battleRng(finalState), ...roamerFoe(finalState), ...reportOf(finalState) });
   return extra;
 }
 

@@ -24,6 +24,7 @@ import {
 } from "./effects/multiturn.js";
 import { absentBattler, BATTLER_IDS, opposite, partnerOf, sideOf, type QueuedAction } from "./state.js";
 import { damageBadgesOf, disobedience, playerBadgesOf } from "./obedience.js";
+import { resultsOf } from "./results.js";
 import type { BattlerId } from "./types.js";
 import type { MoveContext as MoveContextType } from "./move.js";
 
@@ -309,6 +310,8 @@ function confusionSelfHit(core: BattleCore, side: BattlerId, move: MoveData, cau
 export function executeMove(core: BattleCore, side: BattlerId, chosen: ChosenMove, chosenTarget: BattlerId | null = null): void {
   const changed = resolveChosenMove(core, side, chosen);
   let { move, slot } = changed;
+  const results = sideOf(side) === "player" ? resultsOf(core.state) : undefined;
+  if (results) results.move = move.name;
   const volatile = core.state.volatile[side];
   core.currentAttacker = side;
   const redirect = core.isDouble

@@ -18,6 +18,7 @@ import {
   type BattleState,
   type QueuedAction,
 } from "./state.js";
+import { resultsOf } from "./results.js";
 import type { BattleAction, BattleEvent, BattleOutcome, Pokeblock, SafariAction, Side, TurnResult, WildBattleInput } from "./types.js";
 import { battlerView, buildView, displayName } from "./view.js";
 import { adoptSleepTurns, battleMoves, hasSubstitute } from "./battlemon.js";
@@ -363,6 +364,8 @@ export class WildBattle {
     const reaction = gain === 0 ? 0 : gain > 0 ? 1 : 2;
     const throws = Math.min(3, (safari!.pokeblockThrows ?? 0) + 1);
     safari!.pokeblockThrows = throws;
+    const results = resultsOf(this.state);
+    if (results) results.pokeblocks = Math.min(255, (results.pokeblocks ?? 0) + 1);
     if (safari!.escapeFactor > 1) {
       const drop = POKEBLOCK_ESCAPE_FACTOR[throws]![reaction]!;
       safari!.escapeFactor = safari!.escapeFactor < drop ? 1 : safari!.escapeFactor - drop;

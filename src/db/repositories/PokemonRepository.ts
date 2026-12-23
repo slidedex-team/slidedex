@@ -137,6 +137,12 @@ export class PokemonRepository {
     return rows.map(toOwned);
   }
 
+  /** Os Pokémon do PC, na ordem em que chegaram. */
+  async boxed(ownerId: string): Promise<OwnedPokemon[]> {
+    const rows = await this.db.query.pokemon.findMany({ where: and(eq(pokemon.ownerId, saveKey(ownerId)), isNull(pokemon.partySlot)), orderBy: asc(pokemon.index) });
+    return rows.map(toOwned);
+  }
+
   async setPartySlot(id: number, slot: number | null): Promise<void> {
     await this.db.update(pokemon).set({ partySlot: slot }).where(eq(pokemon.id, id));
   }

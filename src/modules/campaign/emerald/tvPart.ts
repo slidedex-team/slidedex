@@ -3,8 +3,10 @@ import { HOENN_ROAMER_LEVEL, initRoamer } from "../roamer.js";
 import { getVar, pushScriptText, scriptText, scriptValue, setFlag, type Outcome } from "../script.js";
 import type { CampaignState } from "../state.js";
 import type { EmeraldContext, EmeraldPart } from "./parts.js";
-import { gameStat, newsOnAir, notAnotherOutbreak, otherSeenSpecies, playersHouseNews, pokeNewsActive, putRecordMixShow, random16, randomActiveShow, setTelevisions, tvOf, type GabbyAndTy } from "./tv.js";
+import { gabbyOf, gameStat, newsOnAir, notAnotherOutbreak, otherSeenSpecies, playersHouseNews, pokeNewsActive, putRecordMixShow, randomActiveShow, setTelevisions, tvOf } from "./tv.js";
+import { random16 } from "./random.js";
 import { placeName, POKENEWS, TV_OFF, TV_ON } from "./tvData.js";
+import { enterSafari, leaveSafari, startGambling } from "./tvEvents.js";
 import { showStep } from "./tvShows.js";
 
 /** Os comandos e specials da TV: assistir (EventScript_TV), as notícias, a Gabby e o Ty e o que põe um programa no ar. */
@@ -52,9 +54,6 @@ function doNews({ host, state, collectText }: EmeraldContext): void {
   if (collectText) pushScriptText(host, scriptText(host, "gPokeNewsText" + POKENEWS[news.kind] + "_" + which));
 }
 
-const emptyGabby = (): GabbyAndTy => ({ battles: 0, mon1: 0, mon2: 0, damaged: false, lostMon: false, healed: false, threwBall: false, onAir: false });
-const gabbyOf = (state: CampaignState): GabbyAndTy => (tvOf(state).gabby ??= emptyGabby());
-
 /** GabbyAndTyGetBattleNum: depois da sexta batalha eles só giram entre as três rotas. */
 const gabbyBattle = (state: CampaignState): number => {
   const battles = tvOf(state).gabby?.battles ?? 0;
@@ -66,14 +65,13 @@ function beforeGabbyInterview(state: CampaignState): void {
   const gabby = gabbyOf(state);
   const battle = tvOf(state).battle;
   gabby.battles = Math.min(255, gabby.battles + 1);
-  gabby.mon1 = battle?.mon1 ?? 0;
-  gabby.mon2 = battle?.mon2 ?? 0;
+  [gabby.mon1, gabby.mon2] = battle?.mons ?? [0, 0];
   if (battle?.move) gabby.move = battle.move;
   else delete gabby.move;
   gabby.damaged = battle?.damaged ?? false;
   gabby.lostMon = Boolean(battle?.faints);
   gabby.healed = Boolean(battle?.heals);
-  gabby.threwBall ||= Boolean(battle?.balls || battle?.ball);
+  gabby.threwBall ||= Boolean(battle?.balls || battle?.master);
   gabby.onAir = false;
   if (!gabby.move) setFlag(state, "FLAG_TEMP_SKIP_GABBY_INTERVIEW");
 }
@@ -103,6 +101,7 @@ function doGabbyShow({ host, state, collectText }: EmeraldContext): void {
 
 export const TV_PART: EmeraldPart = {
   async command({ host, state }, op, args): Promise<Outcome | undefined> {
+    if (op === "playslotmachine") startGambling(state, "slots", Number(state.vars.SLIDEDEX_COINS ?? 0));
     if (op !== "getpokenewsactive") return undefined;
     state.vars.VAR_RESULT = pokeNewsActive(host, Number(scriptValue(host, args[0]))) ? 1 : 0;
     return "next";
@@ -179,6 +178,13 @@ export const TV_PART: EmeraldPart = {
         if (pokemon) initRoamer(state, pokemon, host.rng ?? cryptoRng);
         return "next";
       }
+      // o resto é igual ao do FireRed
+      case "EnterSafariMode":
+        enterSafari(state);
+        return undefined;
+      case "ExitSafariMode":
+        leaveSafari(host);
+        return undefined;
       case "TryPutTreasureInvestigatorsOnAir":
         putRecordMixShow(host, "TREASURE_INVESTIGATORS", () => ({ item: String(getVar(state, "VAR_0x8005")), map: state.map }));
         return "next";

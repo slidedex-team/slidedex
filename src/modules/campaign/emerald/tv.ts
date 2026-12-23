@@ -1,5 +1,7 @@
-import { cryptoRng, randomCall } from "../../../domain/pokemon/rng.js";
 import { getVar, hasFlag, setFlag, type ScriptHost } from "../script.js";
+import type { TowerInterview } from "./interviews.js";
+import type { BattleReport } from "../../../domain/battle/results.js";
+import { chance, random16 } from "./random.js";
 import type { Outbreak } from "../../events/rules.js";
 import type { CampaignState } from "../state.js";
 import { liveCell, cellElevation, type WorldMap } from "../world.js";
@@ -12,8 +14,10 @@ import { showSpecies, type ShowKind, type ShowOf, type TvShow } from "./tvShows.
 export const NORMAL_SLOTS = 5;
 export const LAST_SLOT = 24;
 /** POKE_NEWS_COUNT e POKENEWS_COUNTDOWN */
-const NEWS_COUNT = 16;
+export const NEWS_COUNT = 16;
 const NEWS_COUNTDOWN = 4;
+/** No jogo um programa só sai do lugar numa mistura de registros; aqui o do jogador que já passou (ou que só passa na TV dos outros) fica estes dias. */
+const SHOW_DAYS = 2;
 
 export type NewsState = "inactive" | "upcoming" | "active";
 
@@ -31,27 +35,6 @@ export interface MassOutbreak {
   level: number;
   moves: string[];
   days: number;
-}
-
-/** gBattleResults: o que aconteceu na última batalha. */
-export interface BattleStats {
-  /** playerMon1Species e playerMon2Species: os dois últimos Pokémon do jogador que lutaram; lastOpponentSpecies. */
-  mon1: number;
-  mon2: number;
-  foe: number;
-  /** lastUsedMovePlayer */
-  move?: string;
-  damaged: boolean;
-  faints: number;
-  heals: number;
-  turns: number;
-  /** catchAttempts, sem a Master Ball, e a última Poké Ball. */
-  balls: number;
-  ball?: string;
-  caught?: { species: number; name: string };
-  /** B_OUTCOME_* */
-  outcome: number;
-  shiny?: true;
 }
 
 /** gabbyAndTyData: a última batalha contra a Gabby e o Ty e a entrevista. */
@@ -83,21 +66,38 @@ export interface TvState {
   step?: number;
   slot?: number;
   draft?: TvDraft;
+  /** As palavras da entrevista que ainda não acabou. */
+  words?: string[];
   outbreak?: MassOutbreak;
   gabby?: GabbyAndTy;
-  battle?: BattleStats;
+  /** gBattleResults: a última batalha, com o B_OUTCOME_*. */
+  battle?: BattleReport & { outcome: number };
+  /** A captura da última batalha, até o jogador escolher o apelido dela. */
+  today?: { id: number; species: number; balls: number; ball: string };
+  /** sPokemonAnglerAttemptCounters e sPokemonAnglerSpecies */
+  angler?: { bites: number; fails: number; species: number };
+  /** gMartPurchaseHistory */
+  purchases?: { item: string; quantity: number; price: number }[];
+  /** towerInterview */
+  tower?: TowerInterview;
+  /** A última mistura com os outros treinadores do servidor (ms) e os programas que já vieram deles. */
+  mixedAt?: number;
+  received?: string[];
+  /** sSafariZoneCaughtMons e sSafariZonePkblkUses */
+  safari?: { caught: number; pokeblocks: number };
+  /** sFindThatGamerWhichGame e sFindThatGamerCoinsSpent */
+  gamer?: { game: "slots" | "roulette"; coins: number };
 }
 
 type Who = Pick<ScriptHost, "state" | "playerName" | "trainerId">;
 type Roller = Pick<ScriptHost, "rng">;
 
+export const gabbyOf = (state: CampaignState): GabbyAndTy => (tvOf(state).gabby ??= { battles: 0, mon1: 0, mon2: 0, damaged: false, lostMon: false, healed: false, threwBall: false, onAir: false });
+
 export function tvOf(state: CampaignState): TvState {
   return (state.tv ??= { shows: Array.from({ length: LAST_SLOT }, () => null), news: [], made: 0 });
 }
 
-export const random16 = (host: Roller): number => randomCall(host.rng ?? cryptoRng);
-/** !rbernoulli(1, den): Random() <= 0xFFFF / den */
-export const chance = (host: Roller, den: number): boolean => random16(host) <= Math.floor(0xffff / den);
 const lowId = (host: Pick<ScriptHost, "trainerId">) => (host.trainerId ?? 0) & 0xffff;
 
 const freeSlot = (tv: TvState, from: number, to: number): number | undefined => {
@@ -260,6 +260,12 @@ export function televisedOutbreak({ tv }: Pick<CampaignState, "tv">): Outbreak |
 export function updateTelevisionPerDay(host: Who, days: number): void {
   const { state } = host;
   const tv = tvOf(state);
+  tv.shows = tv.shows.map((show) => {
+    if (!show || show.active) return show;
+    const age = (show.age ?? 0) + days;
+    return age >= SHOW_DAYS ? null : { ...show, age };
+  });
+  compactShows(tv);
   // UpdateTimeBeforeMassOutbreak e TryEndMassOutbreak
   if (!tv.outbreak) {
     const upcoming = tv.shows.find((show) => show?.kind === "MASS_OUTBREAK" && show.active) as ShowOf<"MASS_OUTBREAK"> | undefined;

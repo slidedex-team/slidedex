@@ -8,6 +8,7 @@ import type { MultiTurnField, MultiTurnVolatile } from "./effects/multiturn-stat
 import type { AiDialect } from "./ai/constants.js";
 import type { HoldEffect } from "./data.js";
 import type { RaidState } from "./raid.js";
+import type { BattleResults } from "./results.js";
 
 export const BATTLE_STATS: readonly BattleStat[] = ["attack", "defense", "speed", "spAttack", "spDefense", "accuracy", "evasion"];
 export const MIN_STAT_STAGE = -6;
@@ -149,6 +150,8 @@ export interface FieldState {
   multiturn?: MultiTurnField;
   /** gBattleStruct->chosenMovePositions: a última posição de golpe escolhida; Struggle e golpe travado não mudam. */
   chosenSlots?: Partial<Record<BattlerId, number>>;
+  /** gBattleResults do Emerald (results.ts). */
+  results?: BattleResults;
   /** Na dupla, quem desmaiou por último em cada posição (só conta com ela vazia). */
   absent?: Partial<Record<BattlerId, AbsentBattler>>;
 }

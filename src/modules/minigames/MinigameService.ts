@@ -24,6 +24,8 @@ import { regionOf } from "../../db/saves.js";
 import type { Rng } from "../../domain/pokemon/types.js";
 import { addPokeblock, FLAVOR_NAMES, freePokeblockSlot, madePokeblock } from "../campaign/emerald/pokeblockData.js";
 import { berries } from "../campaign/emerald/berryData.js";
+import { televiseBlend } from "../campaign/emerald/tvEvents.js";
+import type { Pokeblock } from "../../domain/battle/types.js";
 
 export { LIMITS, TITLES };
 
@@ -494,6 +496,18 @@ export async function applyResults(container: Container, room: MinigameRoom, ran
   room.urgent = true;
 }
 
+const FLAVORS = ["spicy", "dry", "sweet", "bitter", "sour"] as const;
+/** GetPokeblocksFlavor: o sabor mais forte. */
+const blockFlavor = (block: Pokeblock): number => FLAVORS.reduce((best, flavor, index) => (block[flavor] > block[FLAVORS[best]!] ? index : best), 0);
+/** O brilho que a TV comenta: dez vezes o sabor mais forte dividido pela textura. */
+const blockSheen = (block: Pokeblock): number => Math.floor((Math.max(...FLAVORS.map((flavor) => block[flavor])) * 10) / Math.max(1, Math.min(99, block.feel)));
+
+/** De quem o programa fala: o último, quando o jogador ficou em primeiro com um Pokéblock bom; o primeiro, quando ele ficou em último com um ruim. */
+function blenderRival(places: readonly number[], seat: number, block: Pokeblock): number | undefined {
+  if (places[0] === seat && blockSheen(block) > 20) return places.at(-1);
+  return places.at(-1) === seat && blockSheen(block) <= 20 ? places[0] : undefined;
+}
+
 async function grantResults(container: Container, room: MinigameRoom, random: () => number): Promise<string[]> {
   const lines: string[] = [];
   if (room.crush) {
@@ -557,10 +571,15 @@ async function grantResults(container: Container, room: MinigameRoom, random: ()
     const game = room.blender;
     const items = game.players.map((player) => player.berry);
     const stat = "SLIDEDEX_STAT_POKEBLOCKS" + (room.npcs ? "" : "_WITH_FRIENDS");
-    for (const player of room.players) {
+    const places = blender.blenderPlaces(game);
+    for (const [seat, player] of room.players.entries()) {
       const pokeblock = blender.makePokeblock(items, game.maxRpm, rngOf(random));
+      const trainerId = room.npcs ? undefined : (await container.trainers.find(player.userId))?.trainerId;
       await updateCampaign(container, player.userId, (records, state) => {
         addPokeblock(state, pokeblock);
+        // TryAddContestLinkTvShow
+        const worst = blenderRival(places, seat, pokeblock);
+        if (trainerId !== undefined && worst !== undefined) televiseBlend({ state, playerName: player.name, trainerId }, game.players[worst]!.name, blockFlavor(pokeblock), blockSheen(pokeblock));
         // IncrementDailyBerryBlender, TryUpdateBerryBlenderRecord e IncrementGameStat
         state.vars.VAR_DAILY_BLENDER = (Number(state.vars.VAR_DAILY_BLENDER ?? 0) || 0) + 1;
         state.vars[stat] = Math.min(0xffffff, (Number(state.vars[stat] ?? 0) || 0) + 1);

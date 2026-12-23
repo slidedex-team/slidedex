@@ -3,7 +3,8 @@ import type { Container } from "../../core/container.js";
 import { atomic } from "../../db/atomic.js";
 import type { BattleRow } from "../../db/schema.js";
 import { BattleError, NpcBattle, type TrainerBattleView, type TrainerTurnResult, type TrainerView } from "../../domain/battle/index.js";
-import { MULTI_PARTY_SIZE } from "../../domain/battle/state.js";
+import { MULTI_PARTY_SIZE, type AnyBattleState } from "../../domain/battle/state.js";
+import { battleReport, type BattleReport } from "../../domain/battle/results.js";
 import { adjustFriendship, isLeagueTrainerClass } from "../../domain/battle/friendship.js";
 import type { BattleField, BattleView, BattlerId, BattlerView, FieldEvent } from "../../domain/battle/types.js";
 import type { SpriteVersionGroup } from "../../domain/games.js";
@@ -99,6 +100,12 @@ export function npcMeta(state: string): NpcMeta {
 export function battleRng(state: string): { rng?: number } {
   const value = (JSON.parse(state) as { rng?: unknown }).rng;
   return typeof value === "number" ? { rng: value } : {};
+}
+
+/** gBattleResults (só no Emerald). */
+export function reportOf(state: string): { report?: BattleReport } {
+  const report = battleReport(JSON.parse(state) as AnyBattleState);
+  return report ? { report } : {};
 }
 
 export function serializeNpc(battle: NpcBattle, meta: NpcMeta): string {
@@ -784,6 +791,6 @@ async function settleNpc(container: Container, row: BattleRow, battle: NpcBattle
   await container.battles.delete(row.userId);
   // B_OUTCOME_WON (1), B_OUTCOME_LOST (2) ou B_OUTCOME_DREW (3): o script da Trainer Tower decide pelo resultado
   const outcome = result?.victory ? 1 : result?.drew ? 3 : 2;
-  await container.campaigns?.noteBattle(row.userId, { victory: Boolean(result?.victory), blackout: !result?.victory && !meta.early && !meta.tower, outcome, ...battleRng(row.state) });
+  await container.campaigns?.noteBattle(row.userId, { victory: Boolean(result?.victory), blackout: !result?.victory && !meta.early && !meta.tower, outcome, ...battleRng(row.state), ...(meta.tower && !meta.secretBase ? {} : reportOf(row.state)) });
   return extra;
 }

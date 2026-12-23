@@ -52,6 +52,8 @@ interface ShowCommon {
   trainerId: number;
   /** O número do programa no save de quem fez; vindo de outro treinador, "<jogador>:<número>". */
   id: string;
+  /** Há quantos dias ele está desligado no save. */
+  age?: number;
 }
 
 /** O que um passo mostra: as três variáveis de texto (undefined deixa a de antes), a fala e o passo seguinte ("done" acaba). */

@@ -28,6 +28,8 @@ import { arrive, battleField, finishCredits, finishHallOfFame, GRASS_SEARCH_MS, 
 import { answerScript, halfPartyOf, hasFlag, profileOf, SAFARI_FLAG, snapshot, startScript, submitEasyChat, visitingTrainerOf } from "../../modules/campaign/script.js";
 import { secretBaseOwner } from "../../modules/campaign/emerald/baseRegistry.js";
 import { decorInput } from "../../modules/campaign/emerald/decorating.js";
+import { countDaily } from "../../modules/campaign/emerald/tv.js";
+import { countGamble, martPrice, recordPurchase, stopGambling, televiseBattle, televiseNickname, televiseRival, televiseShopping } from "../../modules/campaign/emerald/tvEvents.js";
 import { addDecoration, hasDecorationSpace } from "../../modules/campaign/emerald/decorations.js";
 import { decorationOf } from "../../modules/campaign/emerald/secretBaseData.js";
 import { useVsSeeker, vsSeekerText } from "../../modules/campaign/vsSeeker.js";
@@ -261,6 +263,8 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   const started = await startBattle(container, userId, { guildId: interaction.guildId ?? "", channelId: interaction.channelId, region: regionOf(userId), versionGroup: gameOf(userId), species, pokemon, spawnedAt: Date.now() }, interaction.channelId, { ...(ghost ? { ghost } : {}), ...(safari ? { safari } : {}), ...(seed !== undefined ? { seed } : {}), ...(roamer ? { roamer: true } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.first ? { firstBattle: true } : {}), ...(encounter.sighting ? { sighting: encounter.sighting.id } : {}), ...(raid ? { raid: { id: raid.id, bars: raid.bars, dealt: raid.fighters[userId]?.damage ?? 0 } } : {}), field: fieldOf(session, encounter.legendary ? species.dex : undefined), location: currentMapsec(session.host.world, session.state.map) });
   if ("error" in started) return false;
   session.state.battle = { kind: "wild", early: false, species: species.dex, ...(roamer ? { roamer: true } : {}) };
+  // IncrementDailyWildBattles
+  if (session.state.region) countDaily(session.state, "WILDS");
   session.state.battleResult = undefined;
   await saveSession(session);
   const sent = (await respond(started.payload)) as { id?: string } | undefined;
@@ -676,6 +680,7 @@ async function settleBattle(session: Session): Promise<void> {
   state.battle = undefined;
   state.battleResult = undefined;
   if (result?.outcome !== undefined) state.vars.SLIDEDEX_BATTLE_OUTCOME = result.outcome;
+  if (state.region && result?.report) televiseBattle(session.host, result.report, result.outcome ?? 0, result.caught);
   await noteQuestLogBattle(session, battle, result);
   if (battle?.roamer && result?.outcome !== undefined) roamerAfterBattle(state, result.outcome, result.foe, rngOf(session));
   if (result?.safariBalls !== undefined) state.vars.SLIDEDEX_SAFARI_BALLS = result.safariBalls;
@@ -1066,7 +1071,10 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         return present(session, interaction, { mart: { mode: "sell", pocket: interaction.values[0]! } });
       case "leave":
       case "off":
-        if (state.script?.pause?.kind === "mart") questLogLeaveShop(state);
+        if (state.script?.pause?.kind === "mart") {
+          questLogLeaveShop(state);
+          if (state.region) televiseShopping(session.host);
+        }
         if (state.script?.pause?.kind === "mart" || state.script?.pause?.kind === "pc") await kept(session, () => resumeScript(session.host));
         return present(session, interaction);
       case "dep":
@@ -1281,11 +1289,15 @@ async function slot(session: Session, interaction: ComponentInteraction, op: str
       // SetQLPlayedTheSlots: sair do Game Corner depois de jogar vira cena
       if (taken > 0) questLogOf(state).playedSlots = true;
       state.vars.SLIDEDEX_COINS = coins - taken;
-      if (spin) startSpin(machine, rngOf(session));
+      if (spin) {
+        startSpin(machine, rngOf(session));
+        countGamble(state, "slots");
+      }
       break;
     }
     case "spin":
       startSpin(machine, rngOf(session));
+      countGamble(state, "slots");
       break;
     case "stop": {
       const result = stopReel(machine, rngOf(session));
@@ -1298,6 +1310,7 @@ async function slot(session: Session, interaction: ComponentInteraction, op: str
     case "quit":
       if (machine.stopped !== undefined) break;
       state.vars.SLIDEDEX_COINS = addCoins(coins, machine.bet);
+      stopGambling(session.host, state.vars.SLIDEDEX_COINS);
       state.frames = [];
       await kept(session, () => resumeScript(session.host));
       break;
@@ -1315,9 +1328,10 @@ async function martLimit(session: Session, mode: "buy" | "sell", name: string): 
   const pause = state.script?.pause;
   if (!item || pause?.kind !== "mart") return undefined;
   if (mode === "buy") {
-    if (!pause.items.some((constant) => itemNameOf(constant) === item.name) || item.price <= 0) return undefined;
+    const price = martPrice(session.host, item.price);
+    if (!pause.items.some((constant) => itemNameOf(constant) === item.name) || price <= 0) return undefined;
     const wallet = (await container.trainers.find(userId))?.money ?? 0;
-    const max = Math.min(MART_MAX, Math.floor(wallet / item.price));
+    const max = Math.min(MART_MAX, Math.floor(wallet / price));
     return max > 0 ? { max, name: item.displayName } : undefined;
   }
   const have = (await container.bag.get(userId))[item.name] ?? 0;
@@ -1356,17 +1370,18 @@ async function buy(session: Session, interaction: ComponentInteraction | ModalSu
   const item = container.gameData.item(name);
   const pause = session.state.script?.pause;
   if (!item || pause?.kind !== "mart" || !pause.items.some((constant) => itemNameOf(constant) === item.name) || !(quantity > 0)) return present(session, interaction);
-  const total = item.price * quantity;
+  const total = martPrice(session.host, item.price) * quantity;
   if (!canAddBagItem(container.gameData, await container.bag.get(userId), item.name, quantity)) return present(session, interaction, { notice: "Você não tem mais espaço para este item.", mart: { mode: "buy", item: item.name } });
   const bonus = premierBallBonus(gameOf(userId), item.name, quantity);
-  const paid = await atomic(container, async () => {
+  const paid = await kept(session, async () => {
     if (!(await container.trainers.spend(userId, total))) return false;
     await addBagItem(container, userId, item.name, quantity);
     if (bonus) await container.bag.add(userId, "premier-ball", bonus);
+    questLogShop(session.host.world, session.state, "bought", item.name, quantity, total);
+    if (session.state.region) recordPurchase(session.state, item.name, quantity, item.price);
     return true;
   });
   if (!paid) return present(session, interaction, { notice: "Você não tem dinheiro suficiente.", mart: { mode: "buy" } });
-  questLogShop(session.host.world, session.state, "bought", item.name, quantity, total);
   const extra = bonus ? " De brinde: 1 Premier Ball!" : "";
   return present(session, interaction, { notice: "🛒 Você comprou " + quantity + "× **" + item.displayName + "** por " + money(total) + "." + extra, mart: { mode: "buy", item: item.name } });
 }
@@ -1711,6 +1726,7 @@ export const playButton = defineButton({
       // com a janela aberta ele pode ter ido numa troca: o nome só muda se ainda é do jogador
       const owned = found?.ownerId === userId ? found : undefined;
       if (nickname && owned) await container.pokemon.update(owned.id, { nickname });
+      if (owned && opened.state.region) televiseNickname(opened.host, owned.id, nickname);
       await kept(opened, () => resumeScript(opened.host));
       if (!owned) return present(opened, interaction, { notice: "⚠️ Esse Pokémon não está mais com você." });
       const species = container.gameData.species(owned.data.species);
@@ -1758,6 +1774,7 @@ export async function openGame(container: Container, request: PlayRequest): Prom
     await expireIfIdle(container, userId);
     if (await container.battles.get(userId)) return { error: "Você está numa batalha. Use `" + prefix + "batalha` para voltar a ela." };
     if (opened.state.battle || opened.state.battleResult) await kept(opened, () => settleBattle(opened));
+    if (opened.state.region) await televiseRival(opened.host);
     markJourneySeen(opened.state);
     let notice = (await catchUpJourney(opened))?.notice;
     if (opened.state.travel && !opened.state.travel.hold && Date.now() >= opened.state.travel.until) {

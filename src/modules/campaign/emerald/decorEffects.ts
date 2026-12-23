@@ -16,6 +16,12 @@ function tvFlags(state: CampaignState, half: "LOW" | "HIGH", change: (flags: num
   if (currentBaseIndex(state)) state.vars["VAR_SECRET_BASE_" + half + "_TV_FLAGS"] = change(Number(getVar(state, "VAR_SECRET_BASE_" + half + "_TV_FLAGS")) || 0);
 }
 export const noteLow = (state: CampaignState, flag: number): void => tvFlags(state, "LOW", (flags) => flags | flag);
+/** RemoveBagItem: o que se usa da mochila numa Secret Base vira assunto da TV. */
+export function noteBagItem(state: CampaignState, item: string): void {
+  if (!state.map.startsWith("MAP_SECRET_BASE_")) return;
+  noteLow(state, LOW_TV.BAG);
+  state.vars.VAR_SECRET_BASE_LAST_ITEM_USED = "ITEM_" + item.toUpperCase().replace(/-/g, "_");
+}
 export const noteHigh = (state: CampaignState, flag: number): void => tvFlags(state, "HIGH", (flags) => flags | flag);
 
 /** WonSecretBaseBattle, LostSecretBaseBattle, DrewSecretBaseBattle e DeclinedSecretBaseBattle: vale o último resultado. */

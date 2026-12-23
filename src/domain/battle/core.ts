@@ -7,6 +7,7 @@ import { adjustFriendship } from "./friendship.js";
 import { isRooted, onMajorStatusSet, recordBideDamage, uproarKeepsAwake } from "./effects/multiturn-state.js";
 import { scatterPayDay } from "./rewards.js";
 import { BattleRng } from "./rng.js";
+import { noteEvent, resultsOf } from "./results.js";
 import {
   battlersOf,
   isTrainerState,
@@ -90,6 +91,7 @@ export class BattleCore {
     readonly state: AnyBattleState,
   ) {
     this.rng = new BattleRng(state.rng);
+    resultsOf(state);
   }
 
   random(): number {
@@ -100,6 +102,7 @@ export class BattleCore {
 
   emit(event: FieldEvent): void {
     this.events.push(event);
+    noteEvent(this, event);
   }
 
   message(key: string, params?: Record<string, string | number>): void {

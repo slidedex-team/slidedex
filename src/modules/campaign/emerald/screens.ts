@@ -5,6 +5,7 @@ import type { ScriptPause } from "../state.js";
 import { berryScreen, sayingScreen } from "./berryScreens.js";
 import { registryScreen } from "./registryScreen.js";
 import { blenderScreen } from "./pokeblockScreens.js";
+import { wordsScreen } from "./easyChatScreen.js";
 import type { EmeraldAnswer, EmeraldScreen } from "./screen.js";
 
 const SCREENS: { [K in ScriptPause["kind"]]?: EmeraldScreen<K> } = {
@@ -12,6 +13,7 @@ const SCREENS: { [K in ScriptPause["kind"]]?: EmeraldScreen<K> } = {
   saying: sayingScreen,
   blender: blenderScreen,
   registry: registryScreen,
+  words: wordsScreen,
 };
 
 const screenOf = (pause: ScriptPause | undefined) => (pause ? (SCREENS[pause.kind] as EmeraldScreen<ScriptPause["kind"]> | undefined) : undefined);

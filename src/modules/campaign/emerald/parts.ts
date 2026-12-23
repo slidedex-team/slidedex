@@ -2,7 +2,11 @@ import { storyPart } from "./story.js";
 import { battles } from "./battles.js";
 import type { CampaignState, ScriptRun } from "../state.js";
 import { DECOR_EFFECTS_PART } from "./decorEffects.js";
+import { EASY_CHAT_PART } from "./easyChat.js";
 import { DECORATION_PART } from "./decorations.js";
+import { FAN_CLUB_PART } from "./fanClub.js";
+import { INTERVIEW_PART } from "./interviews.js";
+import { LUCK_PART } from "./luck.js";
 import { SECRET_BASE_PART } from "./secretBase.js";
 import { TV_PART } from "./tvPart.js";
 import type { MapEntry, Outcome, ScriptHost } from "../script.js";
@@ -29,4 +33,5 @@ export interface EmeraldPart {
   special?(context: EmeraldContext, name: string, result: (value: number) => void): Promise<Outcome | undefined>;
 }
 
-export const EMERALD_PARTS: readonly EmeraldPart[] = [battles, berryPart, pokeblockPart, SECRET_BASE_PART, DECORATION_PART, DECOR_EFFECTS_PART, TV_PART, storyPart];
+/** Montada no uso: os sistemas e o script.ts se importam, e um deles pode ainda não ter carregado aqui. */
+export const emeraldParts = (): readonly EmeraldPart[] => [battles, berryPart, pokeblockPart, SECRET_BASE_PART, DECORATION_PART, DECOR_EFFECTS_PART, EASY_CHAT_PART, INTERVIEW_PART, FAN_CLUB_PART, LUCK_PART, TV_PART, storyPart];

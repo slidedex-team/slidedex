@@ -55,6 +55,8 @@ import { BERRY_TREE_GFX, berryTreeLabel, seeTrees } from "./emerald/berryTrees.j
 import { hoennWhiteOut } from "./emerald/moves.js";
 import { loadSecretBases } from "./emerald/secretBase.js";
 import { loadTelevisions } from "./emerald/tv.js";
+import { televiseFishing } from "./emerald/tvEvents.js";
+import { mixRecords } from "./emerald/tvMix.js";
 import { savedWeather, stepWeather } from "./weather.js";
 import { caveLadder, cellAt, cellBehavior, cellCollision, cellElevation, cellEncounter, isOutdoors, isSurfable, liveCell, mapLabel, type EncounterTable, type World, type WorldMap, type WorldObject } from "./world.js";
 import type { FieldAbilities, Rod } from "./state.js";
@@ -194,7 +196,10 @@ export async function runMapLoadScripts(host: ScriptHost, map: WorldMap): Promis
   if (host.state.region) await loadSecretBases(host, map);
   const load = mapScript(world, map, "MAP_SCRIPT_ON_LOAD");
   if (load) await runSilently(host, load, mapEntry);
-  if (host.state.region) loadTelevisions(host, map);
+  if (host.state.region) {
+    if (map.type === "MAP_TYPE_INDOOR") await mixRecords(host);
+    loadTelevisions(host, map);
+  }
   // UnionRoom_OnResume: esconde as 8 vagas de jogador do GBA (os jogadores do bot são desenhados à parte)
   // no Emerald ele marca para onde o Dive e o buraco levam, esconde o lendário vencido e abre as passagens
   const resume = map.id === "MAP_UNION_ROOM" || host.state.region ? mapScript(world, map, "MAP_SCRIPT_ON_RESUME") : undefined;
@@ -2019,6 +2024,7 @@ export async function arrive(host: ScriptHost, arrival: Arrival): Promise<{ enco
       const rod = { "old-rod": "Old Rod", "good-rod": "Good Rod", "super-rod": "Super Rod" }[arrival.rod];
       const bite = fishBite(map, arrival.rod, host.rng ?? cryptoRng);
       const species = bite ? host.speciesDex(bite.species) : undefined;
+      if (state.region) televiseFishing(host, species);
       if (!bite || !species) {
         state.frames.push(snapshot(host, host.playerName + " usou a " + rod + "! … … … Nem uma beliscada…"));
         return {};

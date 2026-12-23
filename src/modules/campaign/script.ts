@@ -1,3 +1,4 @@
+import type { TrainerRecords } from "./emerald/tvMix.js";
 import type { CampaignState, HallOfFameTeam, Facing, FieldAbilities, Position, ScriptPause, ScriptRun, SceneFrame, SecretBase, Speaker } from "./state.js";
 import { battleStartCounters, DIR_VALUES } from "./state.js";
 import type { Outbreak } from "../events/rules.js";
@@ -114,6 +115,10 @@ export interface ScriptHost {
   visitingTrainer?(): Promise<VisitingTrainer | undefined>;
   /** As Secret Bases dos outros treinadores deste servidor; undefined fora de um servidor. */
   serverBases?(): Promise<SecretBase[] | undefined>;
+  /** Loteria de Lilycove: a equipe e depois o PC, na ordem, sem os ovos. */
+  lotteryEntries?(): Promise<{ name: string; otId: number; boxed: boolean }[]>;
+  /** Os programas de TV, as notícias e as frases da moda dos outros treinadores deste servidor; undefined fora de um servidor. */
+  serverRecords?(): Promise<TrainerRecords[] | undefined>;
   /** Conta no canal de atividade: insígnia nova e entrada no Hall da Fama. */
   activity?(event: { kind: "badge"; badge: number } | { kind: "hall-of-fame"; species: number[]; count: number }): void;
   /** gSaveBlock2Ptr->playTimeHours: horas de jogo (o Trainer Fan Club perde fãs com o tempo). */
@@ -279,6 +284,7 @@ const CONSTANTS: Record<string, number> = {
   FANCLUB_MEMBER1: 0,
   // include/constants/species.h: SPECIES_NONE (o pedido da Selphy no Resort Gorgeous volta a ele)
   SPECIES_NONE: 0,
+  ITEM_NONE: 0,
   SPECIES_EGG: 412,
   SEAGALLOP_VERMILION_CITY: 0,
 };
