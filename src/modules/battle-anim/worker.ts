@@ -1,10 +1,12 @@
 import { parentPort } from "node:worker_threads";
+import { renderContestRoundBody, type ContestRoundScene } from "../hoenn-render/contest.js";
 import { renderEmeraldCreditsBody, type EmeraldCredits } from "../hoenn-render/credits.js";
 import { renderSequenceBody, renderMoveAnimation, type SequenceStep } from "./index.js";
 
 export type WorkerJob =
   | { id: number; kind: "steps"; steps: SequenceStep[]; options: { scale?: number; frameStep?: number; maxFrames?: number } }
   | { id: number; kind: "credits"; credits: EmeraldCredits; scale: number }
+  | { id: number; kind: "contest"; scene: ContestRoundScene; from: number; to: number; scale: number }
   | { id: number; kind: "warm" };
 
 export type WorkerReply = { id: number; body: Uint8Array } | { id: number; error: string };
@@ -20,8 +22,17 @@ async function warm(): Promise<Buffer> {
   return Buffer.alloc(0);
 }
 
+function render(job: WorkerJob): Promise<Uint8Array> {
+  switch (job.kind) {
+    case "warm": return warm();
+    case "credits": return renderEmeraldCreditsBody(job.credits, job.scale);
+    case "contest": return renderContestRoundBody(job.scene, job.from, job.to, job.scale);
+    case "steps": return renderSequenceBody(job.steps, job.options).then(({ body }) => body);
+  }
+}
+
 parentPort?.on("message", (job: WorkerJob) => {
-  const work = job.kind === "warm" ? warm() : job.kind === "credits" ? renderEmeraldCreditsBody(job.credits, job.scale) : renderSequenceBody(job.steps, job.options).then(({ body }) => body);
+  const work = render(job);
   work.then(
     (body) => {
       const copy = new Uint8Array(body);

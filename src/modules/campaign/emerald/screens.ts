@@ -25,12 +25,17 @@ export async function emeraldScreen(session: Session, header: string, notice?: s
   const screen = screenOf(pause);
   if (!pause || !screen) return undefined;
   const view = await screen.view(session, pause);
-  const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(header, view.text));
-  const image = view.image && attachment(view.image.png, view.image.name);
-  if (image) card.addMediaGalleryComponents(gallery({ url: image.url, description: view.image!.description }));
-  if (notice) card.addTextDisplayComponents(text(notice));
-  if (view.rows.length) card.addActionRowComponents(...view.rows);
-  return v2(card, image ? [image.file] : []);
+  const build = (body: string | undefined, png: Buffer | undefined, name: string) => {
+    const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(header, body));
+    const image = png && attachment(png, name);
+    if (image) card.addMediaGalleryComponents(gallery({ url: image.url, description: view.image!.description }));
+    if (notice) card.addTextDisplayComponents(text(notice));
+    if (view.rows.length) card.addActionRowComponents(...view.rows);
+    return v2(card, image ? [image.file] : []);
+  };
+  const { image, still } = view;
+  if (image && still) session.still = { payload: build(still.text, still.png, image.name.replace(/\.gif$/, ".png")), delayMs: still.delayMs };
+  return build(view.text, image?.png, image?.name ?? "");
 }
 
 /** O clique (ou a janela respondida) da tela. */

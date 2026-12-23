@@ -145,7 +145,9 @@ export type ContestStep =
   /** O fim da rodada: os corações da barra de pontos de cada um andam até o total. */
   | { kind: "totals"; points: number[] }
   /** A cortina desce e sobe com a ordem da próxima rodada. */
-  | { kind: "curtain"; order: number[] };
+  | { kind: "curtain"; order: number[]; symbols: (StatusSymbol | undefined)[] }
+  /** Acabou o tempo: a cortina desce e fica. */
+  | { kind: "end" };
 
 export type StatusSymbol = "circle" | "wave" | "x";
 
@@ -887,11 +889,11 @@ export function playRound(contest: Contest, choice: number | undefined, rng: Rng
   steps.push({ kind: "totals", points: contest.status.map((status) => status.total) }, { kind: "text", label: contestData().rounds[attention]!, who: PLAYER, press: true });
   resetStatuses(contest);
   contest.appeal++;
+  steps.push({ kind: "curtain", order: [...contest.order], symbols: contest.status.map(statusSymbol) });
   if (contest.appeal === CONTEST_APPEALS) {
     contest.standings = finalStandings(contest, rng);
-    steps.push({ kind: "text", label: "gText_AllOutOfAppealTime" });
+    steps.push({ kind: "text", label: "gText_AllOutOfAppealTime" }, { kind: "end" });
   }
-  steps.push({ kind: "curtain", order: [...contest.order] });
   return steps;
 }
 

@@ -9,7 +9,7 @@ const CONTESTANTS = 4;
 const EYE = [6, 7];
 
 /** A tela das apresentações (contest.c). */
-async function scrapeAppeals(area: HoennArea): Promise<void> {
+async function scrapeAppeals(area: HoennArea): Promise<{ audience: Palette; applause: Rgb }> {
   const own = async (file: string) => (await area.pal(file))[0]!;
   const interfaceTiles = await area.tiles(CONTEST + "interface.png");
   const audience = await area.tiles(CONTEST + "audience.png");
@@ -58,6 +58,8 @@ async function scrapeAppeals(area: HoennArea): Promise<void> {
   await area.write("applause-meter.png", sheet(await area.tiles(CONTEST + "applause_meter.png"), pal, [0, 2], 2, 1));
   // FldEff_HeartIcon: na paleta 2 dos bonecos do mapa
   await area.write("heart.png", sheet(await area.tiles("graphics/field_effects/pics/emotion_heart.png"), await own("graphics/object_events/palettes/npc_1.pal"), [0], 4, 2));
+  // a paleta 1 do fundo (a plateia muda as cores 1 e 10, e os golpes mudam todas) e a cor que pisca no medidor cheio
+  return { audience: banks[1]!, applause: pal[8]! };
 }
 
 /** A tela de resultado (contest_util.c). */
@@ -110,11 +112,11 @@ async function scrapeFrames(area: HoennArea): Promise<void> {
 }
 
 export async function scrapeContestArt(area: HoennArea): Promise<void> {
-  await scrapeAppeals(area);
+  const colors = await scrapeAppeals(area);
   await scrapeResults(area);
   await scrapeFrames(area);
   const text = (await area.pal(CONTEST + "text.pal"))[0]!;
   // sPointillismPoints: coluna, linha, delta, tipo da cor e se desce para a esquerda
   const points = [...(await area.text("src/data/pointillism_points.h")).matchAll(/^\s*PT\(\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(TRUE|FALSE)\)/gm)].map(([, x, y, delta, color, left]) => [Number(x), Number(y), Number(delta), Number(color), left === "TRUE" ? 1 : 0]);
-  await area.manifest({ text, results: (await area.pal(RESULTS + "text_window.pal"))[0]!, points });
+  await area.manifest({ ...colors, text, results: (await area.pal(RESULTS + "text_window.pal"))[0]!, points });
 }

@@ -209,6 +209,43 @@ function repaintCityLegend(image: RgbaImage): void {
   }
 }
 
+/** COOL, BEAUTY, CUTE, SMART e TOUGH dos golpes no Contest. */
+function repaintContestCategories(image: RgbaImage): void {
+  const white: Rgb = [255, 255, 255];
+  for (const [row, word] of ["ESTILO", "BELEZA", "FOFURA", "INTELIG", "FORCA"].entries()) {
+    const top = row * 16;
+    const back = at(image, 1, top + 1);
+    let shadow: Rgb | undefined;
+    for (let y = top + 1; !shadow && y < top + 15; y++) for (let x = 1; !shadow && x < 39; x++) if ([back, white].every((known) => known.some((value, i) => value !== at(image, x, y)[i]))) shadow = at(image, x, y);
+    fillRect(image, 1, top + 1, 38, 14, back);
+    const left = Math.floor((40 - wordWidth(LETTERS_4X7, word) - (word === "INTELIG" ? 2 : 0)) / 2);
+    paintShaded(image, LETTERS_4X7, word, left, top + 4, white, shadow!);
+    if (word === "INTELIG") setPixel(image, left + wordWidth(LETTERS_4X7, word) + 1, top + 10, white);
+    if (word === "FORCA") paintWord(image, { ",": [".#", "#."] }, ",", left + wordWidth(LETTERS_4X7, "FOR") + 2, top + 11, [white, white]);
+  }
+}
+
+/** APPEAL e JAM na escolha do golpe. */
+function repaintContestChoice(image: RgbaImage): void {
+  for (const [top, word] of [[88, "APELO"], [96, "ATRAP"]] as const) {
+    fillRect(image, 136, top, 32, 8, at(image, 137, top + (top === 96 ? 0 : 1)));
+    paintWord(image, LETTERS_3X5, word, 139, top + 2, Array<Rgb>(5).fill([255, 255, 255]));
+  }
+  setPixel(image, 159, 102, [255, 255, 255]);
+}
+
+function repaintNextTurn(image: RgbaImage): void {
+  const [back, ink] = [at(image, 0, 1), at(image, 0, 7)];
+  fillRect(image, 0, 1, 48, 6, back);
+  paintWord(image, LETTERS_3X5, "PROXIMA VEZ", 2, 2, Array<Rgb>(5).fill(ink));
+}
+
+function repaintApplause(image: RgbaImage): void {
+  const [back, ink] = [at(image, 6, 16), at(image, 9, 7)];
+  fillRect(image, 5, 7, 45, 7, back);
+  paintWord(image, LETTERS_4X7, "APLAUSO", 10, 7, Array<Rgb>(7).fill(ink));
+}
+
 const REPAINT: [RegExp, (image: RgbaImage, base: string) => void][] = [
   [/assets\/bag\/emerald\/money-label\.png$/, repaintMoney],
   [/assets\/hoenn\/dex\/\w+-(main|submenu)-(on|off)\.png$/, repaintDexTabs],
@@ -219,6 +256,10 @@ const REPAINT: [RegExp, (image: RgbaImage, base: string) => void][] = [
   [/assets\/hoenn\/dex\/\w+-cry\.png$/, eraseCryButton],
   [/assets\/hoenn\/(pokenav\/graph(-search)?|pokeblock\/use)\.png$/, repaintConditionGraph],
   [/assets\/hoenn\/pokenav\/legend\.png$/, repaintCityLegend],
+  [/assets\/hoenn\/contest\/categories\.png$/, repaintContestCategories],
+  [/assets\/hoenn\/contest\/choose\.png$/, repaintContestChoice],
+  [/assets\/hoenn\/contest\/next-turn\.png$/, repaintNextTurn],
+  [/assets\/hoenn\/contest\/applause\.png$/, repaintApplause],
 ];
 
 export function localizeHoennImage(name: string, image: RgbaImage): void {
