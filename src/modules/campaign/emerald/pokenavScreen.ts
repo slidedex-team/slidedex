@@ -2,10 +2,10 @@ import { ButtonStyle, type ButtonBuilder } from "discord.js";
 import type { PokemonInstance } from "../../../domain/pokemon/types.js";
 import type { OwnedPokemon } from "../../../db/repositories/PokemonRepository.js";
 import { composeEmeraldPokenavScreen, POKENAV_SEARCH_OPTIONS, POKENAV_TEXT, RIBBONS, ribbonGrid, type EmeraldPokenavScreen, type PokenavCondition, type RibbonId } from "../../hoenn-render/pokenav.js";
-import { HOENN_MAP_HEIGHT, HOENN_MAP_WIDTH, hoennPlaceNames, hoennPlayerCell, hoennRegion, hoennSection, hoennSectionName, type HoennMapWorld } from "../../hoenn-render/region.js";
+import { HOENN_MAP_HEIGHT, HOENN_MAP_WIDTH, hoennPlaceNames, hoennRegion, hoennSection, hoennSectionName } from "../../hoenn-render/region.js";
 import { encodePng } from "../../battle-render/image.js";
 import { pageButtons, pagedSelect, row, selectMenu, type PickOption, type Row } from "../../ui/picker.js";
-import { regionMapPlayer } from "../../region-map-render/campaignMap.js";
+import { hoennMapScreen } from "../../region-map-render/campaignMap.js";
 import { trainerCatalog } from "../../battle/npcBattle.js";
 import { resumeScript } from "../engine.js";
 import { mapsecOf } from "../questLog.js";
@@ -85,7 +85,7 @@ async function menuPage(session: Session, pause: PokenavPause, view: ViewAt<"men
   };
 }
 
-const playerCell = ({ host, state }: Session) => hoennPlayerCell(host.world.maps as unknown as HoennMapWorld, regionMapPlayer(state));
+const playerCell = ({ host, state }: Session) => hoennMapScreen(state, host.female ? "female" : "male", "wall").player;
 
 async function mapPage(session: Session, view: ViewAt<"map">): Promise<Page> {
   const { host, state } = session;

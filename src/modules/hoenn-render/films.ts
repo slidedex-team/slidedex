@@ -17,8 +17,13 @@ const LIFT = 8;
 /** A parada no último quadro, que gifEnding desconta. */
 const END_HOLD = 180;
 
+/** As cenas sem nada do save: o importador (hoenn-screens films) já deixa o GIF pronto, e o jogo só lê. */
+export const READY_FILMS = ["groudon-kyogre", "rayquaza"] as const;
+export type ReadyFilm = (typeof READY_FILMS)[number];
+export const FILM_SCALE = 2;
+
 export type FilmScene =
-  | { film: "groudon-kyogre" | "rayquaza" }
+  | { film: ReadyFilm }
   /** asleep e awake: a sala com o lendário dormindo e acordado. */
   | { film: "orb"; blue: boolean; centerX: number; asleep: RgbaImage; awake: RgbaImage }
   | { film: "ceiling"; room: RgbaImage; crumbles: RgbaImage }
@@ -43,7 +48,8 @@ function pan(time: number, x: number, y: number, shakes: number, delay: number):
 }
 
 async function sootopolis(rayquaza: boolean): Promise<Reel> {
-  const step = 3;
+  // a do Rayquaza dura 43 segundos: com um quadro a mais no intervalo o arquivo fica menor
+  const step = rayquaza ? 4 : 3;
   const game = new SceneMachine(await loadScenePacks(), { seed: 1 });
   let over = false;
   let lit = 0;

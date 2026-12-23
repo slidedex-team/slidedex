@@ -1,4 +1,5 @@
 import { DEOXYS_STEP_CAPS, getVar, hasFlag, moveDeoxysTriangle, pauseScript, setFlag, type ScriptHost } from "../script.js";
+import { ssTidalLocation } from "../../hoenn-render/region.js";
 import type { ScriptPause } from "../state.js";
 import type { EmeraldPart } from "./parts.js";
 
@@ -15,12 +16,10 @@ const count = (host: Pick<ScriptHost, "state">, name: string): number => Number(
 
 /** GetSSTidalLocation: por onde o navio passa, da Route 134 à 132 na ida e o contrário na volta. */
 export function tidalPosition(host: Pick<ScriptHost, "state">): { map: string; x: number; y: number; west: boolean } | undefined {
-  const steps = count(host, "VAR_CRUISE_STEP_COUNT");
   const state = count(host, "VAR_SS_TIDAL_STATE");
-  const at = (route: number, x: number) => ({ map: "MAP_ROUTE" + route, x, y: 20, west: state === TIDAL.halfwaySlateport });
-  if (state === TIDAL.departSlateport) return steps < 60 ? at(134, steps + 19) : steps < 140 ? at(133, steps - 60) : at(132, steps - 140);
-  if (state === TIDAL.halfwaySlateport) return steps < 66 ? at(132, 65 - steps) : steps < 146 ? at(133, 145 - steps) : at(134, 224 - steps);
-  return undefined;
+  if (state !== TIDAL.departSlateport && state !== TIDAL.halfwaySlateport) return undefined;
+  const { map, x } = ssTidalLocation(host.state.vars);
+  return { map: map!, x: x!, y: 20, west: state === TIDAL.halfwaySlateport };
 }
 
 /** CountSSTidalStep: olhar pela escotilha também conta os passos, e no último a viagem segue (o ON_FRAME do corredor). */
