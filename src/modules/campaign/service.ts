@@ -3,6 +3,7 @@ import { renderWallClock } from "../clock-render/index.js";
 import { HOENN_STARTERS } from "./emerald.js";
 import { plantFromBag, updateTrees } from "./emerald/berries.js";
 import { berryOf } from "./emerald/berryData.js";
+import { safariSteps } from "./emerald/safari.js";
 import { emeraldScreen } from "./emerald/screens.js";
 import { discordId, gameOf, regionOf } from "../../db/saves.js";
 import { withCampaignLock } from "./lock.js";
@@ -202,7 +203,7 @@ async function fieldNotes(session: Session): Promise<string[]> {
   const surfer = state.surfing ? session.host.abilities?.moves.surf : undefined;
   if (surfer) notes.push("🌊 Surfando com **" + surfer + "**");
   // DrawSafariZoneStatsWindow: Safari Balls e os passos que faltam
-  if (hasFlag(state, SAFARI_FLAG)) notes.push("🎯 Safari Balls: " + Number(state.vars.SLIDEDEX_SAFARI_BALLS ?? 0) + " · 👣 " + Number(state.vars.SLIDEDEX_SAFARI_STEPS ?? 0) + "/600 passos");
+  if (hasFlag(state, SAFARI_FLAG)) notes.push("🎯 Safari Balls: " + Number(state.vars.SLIDEDEX_SAFARI_BALLS ?? 0) + " · 👣 " + Number(state.vars.SLIDEDEX_SAFARI_STEPS ?? 0) + "/" + safariSteps(state) + " passos");
   return notes;
 }
 

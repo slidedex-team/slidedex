@@ -463,6 +463,10 @@ export interface CampaignState {
   berryClock?: number;
   /** gSaveBlock1Ptr->pokeblocks: o POKéBLOCK CASE, sem os espaços vazios (CompactPokeblockSlots). */
   pokeblocks?: Pokeblock[];
+  /** gSaveBlock1Ptr->lilycoveLady.contest: a categoria do Pokémon da Contest Lady e os Pokéblocks que ela recebeu. */
+  contestLady?: { category: number; good: number; other: number; given?: true };
+  /** sPokeblockFeeders: os comedouros da Safari Zone com Pokéblock e os passos que ele ainda dura. */
+  feeders?: ({ map: string; x: number; y: number; steps: number; block: Pokeblock } | null)[];
   /** Hoenn: a bicicleta do Rydel que está na mochila, e se o jogador desceu dela. */
   bike?: "mach" | "acro";
   bikeOff?: true;

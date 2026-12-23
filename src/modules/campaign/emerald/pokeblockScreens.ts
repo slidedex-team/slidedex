@@ -17,6 +17,8 @@ import type { Session } from "../service.js";
 import type { ScriptPause } from "../state.js";
 import { berryBag, berryRows, ownedBerries } from "./berryScreens.js";
 import { FLAVOR_NAMES, FLAVORS, movePokeblock, pokeblockFeel, pokeblockLevel } from "./pokeblockData.js";
+import { feedContestLady } from "./contestLady.js";
+import { fillFeeder } from "./safari.js";
 import { press, screenId, type EmeraldScreen, type EmeraldView } from "./screen.js";
 
 /** ChooseBerryForMachine: o bolso de Berries aberto para o Berry Blender (sem voltar: no jogo o B não fecha a mochila aqui). */
@@ -199,7 +201,12 @@ export const caseScreen: EmeraldScreen<"pokeblocks"> = {
         if (verb === "ok" && (!block || pause.where === "field" || Number(arg) !== cursor)) return;
         // LIST_CANCEL: VAR_RESULT = 0xFFFF
         state.vars.VAR_RESULT = verb === "ok" ? cursor : 0xffff;
-        if (verb === "ok") blocks.splice(cursor, 1);
+        if (verb === "ok") {
+          state.strVars.STR_VAR_1 = pokeblockName(block!.color);
+          if (pause.where === "feeder") fillFeeder(state, block!);
+          else state.vars.VAR_0x8004 = feedContestLady(state, block!) ? 1 : 0;
+          blocks.splice(cursor, 1);
+        }
         await resumeScript(session.host);
         return;
       }
