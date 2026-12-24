@@ -153,7 +153,7 @@ export const CHAPTERS: Chapter[] = [
       { id: "creche", nome: "Day-Care", passos: ["Fale com a Senhora.", "Deixe o Pikachu com ela.", "Deixe também o Ditto."], fim: "Ande bastante e busque o ovo!" },
       { id: "lembrar", nome: "Lembrar um golpe", passos: ["Fale com o Homem dos cogumelos.", "Aceite e escolha o Charizard.", "Ensine o Heat Wave."], fim: "Custa um Big Mushroom!" },
       { id: "lendario", nome: "Lendário", passos: ["Fale com o Zapdos.", "Jogue a Master Ball."], fim: "Só existe um. Capriche!" },
-      { id: "liga", nome: "Elite Four", passos: ["Desafie a Lorelei.", "Gelo e água? Use o Thunderbolt."], fim: "Faltam mais três e o Campeão!" },
+      { id: "liga", nome: "Elite dos Quatro", passos: ["Desafie a Lorelei.", "Gelo e água? Use o Thunderbolt."], fim: "Faltam mais três e o Campeão!" },
     ],
   },
   {

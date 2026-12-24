@@ -53,7 +53,9 @@ test("tutorial: os atalhos aceitos nas aulas são os do bot", async () => {
   const pairs = LESSONS.flatMap((lesson) => [...(lesson.comando ? [[lesson.comando.slice(1), lesson.atalhos ?? []] as const] : []), ...(lesson.pratica ?? []).map(([name, aliases]) => [name.slice(1), aliases] as const)]);
   assert.ok(pairs.length >= 20);
   const commands = buildCommands();
-  for (const [name, aliases] of pairs) for (const alias of [name, ...aliases]) assert.equal(commands.find((command) => command.name === alias || command.aliases?.includes(alias))?.name, name, alias);
+  // a aula dos atalhos digita o comando com o que vem depois (".mochila bolas"): vale o nome, a primeira palavra
+  const first = (typed: string) => typed.split(" ")[0]!;
+  for (const [name, aliases] of pairs) for (const alias of [name, ...aliases].map(first)) assert.equal(commands.find((command) => command.name === alias || command.aliases?.includes(alias))?.name, first(name), alias);
 });
 
 test("tutorial: a imagem cabe no espaço e cada pixel do jogo cai em pixels inteiros da tela", () => {

@@ -2,7 +2,7 @@
 
 ## 24 de dezembro de 2026
 
-- **Tutorial completo:** o **Como jogar** agora é um curso de 57 aulas em 9 capítulos, todas com as telas de verdade do bot: loja, PC e mochila, golpes e evolução, batalhas e ginásio, os HMs, pesca e Cycling Road, Safari Zone e Game Corner, fóssil, Day-Care, lendário e Elite Four, e o que se faz com os amigos (troca, desafio, raid, aparição e Pokémon Jump).
+- **Tutorial completo:** o **Como jogar** agora é um curso de 57 aulas em 9 capítulos, todas com as telas de verdade do bot: loja, PC e mochila, golpes e evolução, batalhas e ginásio, os HMs, pesca e Cycling Road, Safari Zone e Game Corner, fóssil, Day-Care, lendário e Elite dos Quatro, e o que se faz com os amigos (troca, desafio, raid, aparição e Pokémon Jump).
 - **Enigmas para resolver no tutorial:** as lixeiras de Vermilion, o gelo da Icefall Cave, as setas do Rocket Hideout, os teleportes de Saffron, as paredes de vidro de Fuchsia, o quiz de Cinnabar, a Card Key da Silph Co., a Pokémon Mansion e a pedra da Victory Road. Nada pisca: a pessoa anda para onde quiser e, se travar, aperta **Dica**.
 - **Botões do mapa sempre um em cima do outro:** no computador, os botões do lado do mapa não ficam mais lado a lado em janela baixa.
 - **O site esquece um save apagado:** quem recomeçou Hoenn ainda aparecia no site com o save antigo, com a roupa padrão no lugar do visual de Kanto. No mapa do Início, o seu boneco não fica mais apagado quando você está fora do jogo, em volta de uma casa é preto como no jogo, e a sua casa em Littleroot aparece como "Sua casa".
