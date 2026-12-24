@@ -1348,7 +1348,7 @@ export function startMap(data: any): () => void {
   }
 
   function conds(when) {
-    return el("div", { class: "conds" }, when.map((text) => el("span", { class: "cond" }, text)));
+    return el("div", { class: "conds" }, when.map((text) => el("span", { class: "when" }, text)));
   }
 
   function stepNode(step) {
@@ -1379,7 +1379,7 @@ export function startMap(data: any): () => void {
         parts.push(steps);
         return;
       }
-      const summary = el("summary", {}, entry.when.length ? conds(entry.when) : el("span", { class: "cond plain" }, "Sempre"), current ? el("span", { class: "now" }, icon("navigation"), "Agora") : null);
+      const summary = el("summary", {}, entry.when.length ? conds(entry.when) : el("span", { class: "when" }, "Sempre"), current ? el("span", { class: "now" }, icon("navigation"), "Agora") : null);
       parts.push(el("details", { class: "case" + (current ? " current" : ""), open: !personal() || current || now.length === 0 ? "" : null }, summary, steps));
     });
     return parts;

@@ -169,7 +169,7 @@ const Frame = memo(function Frame({ data }: { data: unknown }) {
           <div className="pick-pop" id="jump-pop" hidden>
             <label className="input pick-search">
               <Icon name="search" />
-              <input type="search" id="jump-q" placeholder="Buscar cidade, rota ou lugar" autoComplete="off" aria-label="Buscar lugar" />
+              <input type="search" id="jump-q" placeholder="Buscar um lugar" autoComplete="off" aria-label="Buscar lugar" />
             </label>
             <div className="pick-list" id="jump-list" role="listbox" aria-label="Lugares" />
           </div>

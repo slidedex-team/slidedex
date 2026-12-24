@@ -196,7 +196,9 @@
 
 /* mapa: o "Ir para", as camadas, o cartão da viagem e o do jogador */
 .mapx .pill .i:first-child{color:var(--red)}
-#jump-label{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#jump-label{max-width:min(460px,calc(100vw - 660px));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* com o cartão da viagem no meio, o nome do lugar não chega até ele */
+.mapx:has(.trip-card:not([hidden])) #jump-label{max-width:220px}
 .picker{position:relative}
 .pick-pop{position:absolute;top:52px;left:0;width:min(360px,calc(100vw - 24px));background:var(--bg-raised);border-radius:var(--r-m);box-shadow:var(--sh-3);overflow:hidden;z-index:20;animation:popin .2s var(--ease-out)}
 .pick-search{margin:8px;height:42px}
@@ -231,7 +233,7 @@
 .trip-time span{font-size:var(--fs-1);color:var(--ink-2);margin-top:3px}
 .trip-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .trip-row .trip-actions{margin-top:0}
-.trip-card .btn{height:34px;padding:0 13px;font-size:var(--fs-r);background:var(--bg-2);color:var(--ink)}
+.trip-card .btn{min-height:36px;padding:3px 13px 5px;font-size:var(--fs-r);background:var(--bg-2);color:var(--ink)}
 .trip-card .btn:hover{background:var(--bg-3)}
 .trip-card .btn.primary{background:var(--red);color:#fff}
 .trip-card .btn .i{width:15px;height:15px}
@@ -274,7 +276,7 @@
 .act-ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--green);color:#fff;flex:none}
 .act-ic .i{width:16px;height:16px}
 .conds{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
-.cond{font:var(--fs-1)/1 var(--gba);color:var(--ink-2);background:var(--bg-raised);border-radius:999px;padding:5px 8px}
+.when{font:var(--fs-1)/1.25 var(--gba);color:var(--ink-2);background:var(--bg-raised);border-radius:6px;padding:3px 8px}
 .panel .case{border-radius:14px;margin-bottom:8px;background:var(--bg-2)}
 .panel .case summary{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px 12px;cursor:pointer;list-style:none}
 .panel .case summary::-webkit-details-marker{display:none}
@@ -285,8 +287,9 @@
 .panel .now{margin-left:auto;display:inline-flex;gap:4px;align-items:center;font:var(--fs-1)/1 var(--gba);color:#fff;background:var(--red);border-radius:999px;padding:5px 8px 5px 6px}
 .panel .now .i{width:12px;height:12px}
 .panel .places{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.panel .places button,.panel .linkish{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 9px;border-radius:999px;background:var(--bg-2);font:var(--fs-r)/1 var(--gba);color:var(--ink)}
-.panel .places button .i,.panel .linkish .i{width:15px;height:15px;color:var(--ink-2)}
+/* o nome comprido ocupa duas linhas, e o botão cresce com ele */
+.panel .places button,.panel .linkish{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%;min-height:36px;padding:4px 12px 6px 9px;border-radius:999px;background:var(--bg-2);text-align:left;font:var(--fs-r)/1.125 var(--gba);color:var(--ink)}
+.panel .places button .i,.panel .linkish .i{flex:none;width:15px;height:15px;color:var(--ink-2)}
 .panel .places button:hover,.panel .linkish:hover{background:var(--bg-3)}
 .panel .shop{display:grid;gap:4px;margin-bottom:12px}
 .panel .shop a{display:flex;gap:10px;align-items:center;border-radius:12px;padding:4px 10px 4px 4px;font:var(--fs-r)/1.25 var(--gba)}
@@ -301,7 +304,10 @@
 .panel td img{width:32px;height:32px;max-width:none;image-rendering:pixelated}
 .panel .hint{display:flex;gap:8px;color:var(--ink-2);font-size:var(--fs-r);margin-top:18px}
 .panel .hint .i{width:16px;height:16px;margin-top:1px;flex:none}
-.panel .btn{height:38px;padding:0 15px;font-size:var(--fs-r);background:var(--bg-2);color:var(--ink)}
+.panel .btn,.trip-card .btn,.pop .btn{max-width:100%;text-align:left;white-space:normal}
+.panel .btn>span,.trip-card .btn>span{min-width:0}
+.panel .btn .i,.trip-card .btn .i,.pop .btn .i{flex:none}
+.panel .btn{min-height:40px;padding:4px 15px 6px;font-size:var(--fs-r);background:var(--bg-2);color:var(--ink)}
 .panel .btn:hover{background:var(--bg-3)}
 .panel .btn.primary{background:var(--red);color:#fff}
 .panel .btn.primary:hover{background:var(--red-ink)}
@@ -404,7 +410,8 @@
 .area-tag{font-family:var(--gba);font-weight:400;border-radius:4px}
 .pop-h h3,.p-head h2,.trip-time strong,.ctx-title,.panel-b h4,.pick-head{font-family:var(--gba);font-weight:400;letter-spacing:0;font-size:var(--fs-1);line-height:1.25;text-transform:none;text-shadow:var(--p) 0 0 var(--shc),0 var(--p) 0 var(--shc),var(--p) var(--p) 0 var(--shc);-webkit-font-smoothing:none;font-synthesis:none}
 .pop-h h3,.p-head h2,.trip-time strong{font-size:var(--fs-2);line-height:1.125}
-.pop .btn,.panel .btn,.trip-card .btn,.map-status .btn,.err .btn,.follow button{font:var(--fs-r)/1 var(--gba)!important;letter-spacing:0}
+.pop .btn,.panel .btn,.trip-card .btn{font:var(--fs-r)/1.125 var(--gba)!important;letter-spacing:0}
+.map-status .btn,.err .btn,.follow button{font:var(--fs-r)/1 var(--gba)!important;letter-spacing:0}
 .panel-place h3{font:var(--fs-r)/1.25 var(--gba)}
 
 /* as ferramentas sempre cabem: em janela baixa ficam em linha (o menu das camadas abre por cima) */
@@ -525,7 +532,7 @@
   .mtop .pill,.mtop .pill:hover{height:44px;padding:0 8px;border:0;border-radius:8px;background:transparent;box-shadow:none}
   .mtop .pill:active{background:var(--bg-2)}
   #jump{width:100%;justify-content:flex-start}
-  #jump-label{flex:1;min-width:0;max-width:none;text-align:left;font-size:var(--fs-r)}
+  #jump-label,.mapx:has(.trip-card:not([hidden])) #jump-label{flex:1;min-width:0;max-width:none;text-align:left;font-size:var(--fs-r)}
   #back{flex:none;width:44px;padding:0;justify-content:center}
   #back-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .mtop:has(#back:not([hidden])) .map-menu{display:none}
@@ -562,7 +569,7 @@
   .panel-h .seg button{min-height:40px}
   .sheet-top:empty{display:none}
   .sheet-top .trip-card{position:static;left:auto;right:auto;top:auto;transform:none;width:auto;margin:0 4px 8px;padding:6px 10px 10px;border:0;border-bottom:2px solid var(--line);border-radius:0;box-shadow:none;animation:none}
-  .sheet-top .trip-card .btn{height:40px}
+  .sheet-top .trip-card .btn{min-height:40px}
   .sheet-top .map-now{position:static;width:auto;max-height:none;margin:0 4px 8px;animation:none;box-shadow:var(--box)}
   .sheet-top .now-list{max-height:min(40dvh,320px);touch-action:pan-y}
   .sheet-top .now-head{min-height:52px}
