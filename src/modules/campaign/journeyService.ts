@@ -15,7 +15,7 @@ import { durationLabel, fieldAbilities, fieldParty, journeyDiary, openSession, R
 import type { Arrival, CampaignState, Journey } from "./state.js";
 import type { SiteRequest, SiteResult } from "../site/SiteRequests.js";
 import { sitePcs } from "../site/pc.js";
-import { transferPokemon } from "../site/transfer.js";
+import { moveInBox } from "../site/transfer.js";
 import { mapLabel } from "./world.js";
 import { decodeLook, decodeRedLook, isDefaultLook, isDefaultRedLook } from "../look/catalog.js";
 import { deliverScreen, notifyPlayer } from "../playerThreads/notify.js";
@@ -514,7 +514,7 @@ const plain = (text: string) => text.replace(/\*\*/g, "").replace(/<a?:\w+:\d+>\
  */
 export async function siteJourney(container: Container, request: SiteRequest): Promise<Omit<SiteResult, "id" | "userId">> {
   if (request.acao === "visual") return siteLook(container, request);
-  if (request.acao === "pc" || request.acao === "transferir") return sitePcRequest(container, request);
+  if (request.acao === "pc" || request.acao === "mover") return sitePcRequest(container, request);
   const client = discord;
   if (!client) return { erro: "O bot ainda está ligando. Tente de novo em instantes." };
   const { userId } = request;
@@ -599,19 +599,16 @@ export async function siteJourney(container: Container, request: SiteRequest): P
  */
 /**
  * A página Pokémon Box: o PC de quem pediu (o site já conferiu quem é pelo login e só devolve para essa pessoa). Lê na
- * vez do jogador (withCampaignLock), para a equipe e as caixas saírem do mesmo momento do jogo. A transferência vai antes,
- * na mesma vez, e só com o nome da pessoa: ele fica gravado no Pokémon como o do treinador original.
+ * vez do jogador (withCampaignLock), para a equipe e as caixas saírem do mesmo momento do jogo. A mudança de lugar vai
+ * antes, na mesma vez; entre os saves, só com o nome da pessoa: ele fica gravado no Pokémon como o do treinador original.
  */
 async function sitePcRequest(container: Container, request: SiteRequest): Promise<Omit<SiteResult, "id" | "userId">> {
-  const { userId, acao, ref, de, versao } = request;
+  const { userId, acao, ref, de, para, alvo } = request;
   const user = await discord?.users.fetch(userId).catch(() => undefined);
   return withCampaignLock(userId, async () => {
     const name = user?.username ?? "Treinador";
     let moved: { aviso: string } | { recusa: string } | undefined;
-    if (acao === "transferir") {
-      if (!user) moved = { recusa: "O bot não conseguiu falar com o Discord agora. Tente de novo em instantes." };
-      else moved = ref && de && versao ? await transferPokemon(container, userId, name, { ref, de, versao }) : { recusa: "Escolha o Pokémon de novo." };
-    }
+    if (acao === "mover") moved = ref && de && para ? await moveInBox(container, userId, user?.username, { ref, de, para, ...(alvo ? { alvo } : {}) }) : { recusa: "Escolha o Pokémon de novo." };
     const pcs = await sitePcs(container, userId, name);
     return pcs.pc ? { ...pcs, ...moved } : { erro: "Você ainda não começou o jogo. Use " + container.config.discord.prefix + "jogar no Discord." };
   });

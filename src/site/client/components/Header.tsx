@@ -166,7 +166,7 @@ export function AccountMenu() {
             <Link role="menuitem" to="/pokemon-box" className={item}>
               <Icon name="monitor" />
               <span>
-                Pokémon Box<small className={sub}>Leve Pokémon entre os seus saves</small>
+                Pokémon Box<small className={sub}>Arrume as caixas e leve entre os saves</small>
               </span>
             </Link>
           ) : (

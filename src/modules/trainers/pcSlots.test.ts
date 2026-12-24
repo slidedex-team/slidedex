@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { firstFreeSlot, layoutPc, moveInPc, pcVersion, trimSlots } from "./pcSlots.js";
+import { firstFreeSlot, layoutPc, moveInPc, trimSlots } from "./pcSlots.js";
 import { PC_CAPACITY } from "./storage.js";
 
 const mons = (...ids: number[]) => ids.map((id) => ({ id }));
@@ -51,8 +51,6 @@ test("vagas do PC: MOVE POKéMON leva para a vaga vazia ou troca os dois de luga
   assert.deepEqual(moveInPc([1, 2, 3], 0, 2), [3, 2, 1]);
   assert.deepEqual(moveInPc([1, 2, 3], 2, 2), [1, 2, 3]);
   assert.deepEqual(trimSlots([1, 0, 0]), [1]);
-  assert.notEqual(pcVersion({ ids: [1, 2], party: [3] }), pcVersion({ ids: [2, 1], party: [3] }));
-  assert.equal(pcVersion({ ids: [1, 2, 0, 0], party: [3] }), pcVersion({ ids: [1, 2], party: [3] }));
 });
 
 test("vagas do PC: milhares de operações aleatórias e o PC tem sempre exatamente os mesmos Pokémon, e quem fica não anda", () => {

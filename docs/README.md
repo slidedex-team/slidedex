@@ -15,7 +15,7 @@
 | [Batalhas](batalha.md) | Motor da Gen 3, captura, RNG, estilo de batalha e registro. |
 | [Jogadores juntos](jogadores.md) | Outros jogadores no mapa ao vivo, trocas, Cable Club, Colosseum, Union Room, e-Reader e minijogos. |
 | [Telas e menus](telas.md) | Components V2, selects, mochila, loja, PC, Opções, cartão e ranking. |
-| [Site](site.md) | Mapa de Kanto, painéis, Pokémon Box (de um save para o outro) e visual do FireRed. |
+| [Site](site.md) | Mapa de Kanto, painéis, Pokémon Box (duas caixas para arrastar, de um save para o outro) e visual do FireRed. |
 | [Personagem](personagem.md) | A foto de treinadora da Leaf: roupa, cabelo, chapéu, sapatos e cores, no bot e no site. |
 | [Como jogar](como-jogar.md) | Os detalhes de cada parte do jogo, do cadastro à temporada; as aulas para clicar ficam no site, e o `.oak` usa este texto. |
 | [Perguntas frequentes](perguntas.md) | As dúvidas mais comuns de quem joga (bicicleta, HMs, Pokédex, viagem, trocas); o `.oak` usa estas respostas. |

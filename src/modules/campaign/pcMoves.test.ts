@@ -7,6 +7,7 @@ import { BattleRepository } from "../../db/repositories/BattleRepository.js";
 import { CampaignRepository } from "../../db/repositories/CampaignRepository.js";
 import { PokemonRepository } from "../../db/repositories/PokemonRepository.js";
 import { RoomRepository } from "../../db/repositories/RoomRepository.js";
+import { TeamBattleRepository } from "../../db/repositories/TeamBattleRepository.js";
 import { TrainerRepository } from "../../db/repositories/TrainerRepository.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { createGiftEgg } from "../../domain/pokemon/egg.js";
@@ -36,7 +37,7 @@ async function setup() {
   const bag = new BagRepository(db);
   const game = new TrainerService(data, trainers, pokemon, bag);
   const rooms = new RoomRepository(db);
-  const container = { gameData: data, text: translations, sprites, trainers, pokemon, bag, game, rooms, battles: new BattleRepository(db), campaigns: new CampaignRepository(db), emojis: new EmojiRegistry(), config: { discord: { prefix: "." } } } as unknown as Container;
+  const container = { gameData: data, text: translations, sprites, trainers, pokemon, bag, game, rooms, teamBattles: new TeamBattleRepository(db), battles: new BattleRepository(db), campaigns: new CampaignRepository(db), emojis: new EmojiRegistry(), config: { discord: { prefix: "." } } } as unknown as Container;
   await game.register(USER, { trainerId: 1, secretId: 2 }, { gender: "female", clockOffset: 0 });
   const session = (await openSession(container, USER, "Leaf", null)) as Session;
   await container.campaigns.save(USER, session.state);
@@ -54,10 +55,10 @@ async function setup() {
     await pcStorage(container, USER, state);
     await container.campaigns.save(USER, state);
   };
-  /** O PC de agora (a versão, as vagas e a equipe) e a conferência: cada Pokémon do banco está em um lugar só, e nenhum some. */
+  /** O PC de agora (as vagas e a equipe) e a conferência: cada Pokémon do banco está em um lugar só, e nenhum some. */
   const check = async (pc?: SitePc) => {
     const state = await saved();
-    const { party, layout, version } = await pcStorage(container, USER, state);
+    const { party, layout } = await pcStorage(container, USER, state);
     const all = (await pokemon.page(USER, 0, 5000)).items.map((owned) => owned.id).sort((a, b) => a - b);
     const away = state.daycare?.pokemonId ? [state.daycare.pokemonId] : [];
     const shown = [...party.map((owned) => owned.id), ...layout.slots.flatMap((owned) => (owned ? [owned.id] : [])), ...layout.overflow.map((owned) => owned.id), ...away];
@@ -68,9 +69,8 @@ async function setup() {
       const refs = [...pc.equipe, ...pc.caixas.flatMap((box) => box.pokemon), ...(pc.semVaga ?? [])].flatMap((entry) => (entry ? [entry.ref] : []));
       const expected = [...party, ...layout.slots.filter((owned) => owned !== null), ...layout.overflow].map((owned) => pcRef(USER, owned!.id));
       assert.deepEqual(refs.sort(), expected.sort(), "a página mostra todo mundo uma vez");
-      assert.equal(pc.versao, version);
     }
-    return { state, party, layout, version, refAt: (spot: PcSpot) => {
+    return { state, party, layout, refAt: (spot: PcSpot) => {
       const owned = "party" in spot ? party[spot.party] : layout.slots[spot.box * PC_BOX_SIZE + spot.slot];
       return owned ? pcRef(USER, owned.id) : undefined;
     } };

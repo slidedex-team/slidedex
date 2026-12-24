@@ -2,6 +2,8 @@
 
 ## 24 de dezembro de 2026
 
+- **Pokémon Box com duas caixas na tela:** no site, agora é só **arrastar** o Pokémon para onde quiser, com o mouse ou o dedo: para outra caixa, para a equipe, de Kanto para Hoenn e de volta. Se já tem alguém na vaga, os dois trocam, e parar em cima da seta vira a caixa. Também dá para tocar no Pokémon e depois no lugar.
+- **Sem a trava da National Dex na Pokémon Box:** qualquer Pokémon, e Ovo também, vai para o outro save a qualquer momento. As caixas mudam até no meio de uma batalha; só a equipe espera a batalha, a viagem ou o desafio terminar. A Box não cura mais quem passa por ela.
 - **Tutorial completo:** o **Como jogar** agora é um curso de 57 aulas em 9 capítulos, todas com as telas de verdade do bot: loja, PC e mochila, golpes e evolução, batalhas e ginásio, os HMs, pesca e Cycling Road, Safari Zone e Game Corner, fóssil, Day-Care, lendário e Elite dos Quatro, e o que se faz com os amigos (troca, desafio, raid, aparição e Pokémon Jump).
 - **Enigmas para resolver no tutorial:** as lixeiras de Vermilion, o gelo da Icefall Cave, as setas do Rocket Hideout, os teleportes de Saffron, as paredes de vidro de Fuchsia, o quiz de Cinnabar, a Card Key da Silph Co., a Pokémon Mansion e a pedra da Victory Road. Nada pisca: a pessoa anda para onde quiser e, se travar, aperta **Dica**.
 - **Botões do mapa sempre um em cima do outro:** no computador, os botões do lado do mapa não ficam mais lado a lado em janela baixa.

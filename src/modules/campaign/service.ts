@@ -92,7 +92,7 @@ import { renderOptionScreen } from "../hoenn-render/field.js";
 import { WINDOW_FRAMES, type GameArt } from "../hoenn-render/kit.js";
 import { gifEnding } from "../battle/turnAnimation.js";
 import { Icon, ICON_NAMES, LINES, MAX_BET, Payout, PAYOUTS, visibleIcons, type SlotMachine } from "./slots.js";
-import { layoutPc, pcVersion } from "../trainers/pcSlots.js";
+import { layoutPc } from "../trainers/pcSlots.js";
 import { pcDefaultWallpaper, PC_BOX_COUNT, PC_BOX_NAME_LENGTH, PC_BOX_SIZE, PC_TEXT, PC_WALLPAPERS, renderPcScreen, type PcCursor, type PcMon } from "../pc-render/index.js";
 import { EGG_FRONT, EGG_ICON, hpOf, partyScreenMon, STATUS_LABELS } from "../trainers/presentParty.js";
 import { PARTY_DESCRIPTIONS, renderPartyScreen } from "../party-render/index.js";
@@ -2601,8 +2601,7 @@ export async function pcStorage(container: Container, userId: string, state: Cam
   const boxed = all.items.filter((owned) => owned.partySlot === null && !away.includes(owned.id));
   const layout = layoutPc(state.pcSlots, boxed, state.pcBox ?? 0);
   if (layout.changed) state.pcSlots = layout.ids;
-  const version = pcVersion({ ids: layout.ids, party: party.map((owned) => owned.id), overflow: layout.overflow.map((owned) => owned.id), boxes: state.pcBoxes ?? {} });
-  return { party, layout, version };
+  return { party, layout };
 }
 
 /** O PC como no jogo: as 14 caixas de 30 com as vagas (e os buracos) de cada Pokémon, e a equipe. */

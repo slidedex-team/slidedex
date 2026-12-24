@@ -35,7 +35,7 @@ export const DESCRIPTIONS = {
   tutorial: "Aprenda a jogar o SlideDex clicando e digitando, com as telas do bot.",
   comandos: "A lista de comandos do SlideDex e o que mais existe no jogo.",
   personagem: "Monte a foto de treinadora da sua Leaf no SlideDex: roupa, cabelo, chapéu, sapatos e cores.",
-  box: "Leve um Pokémon do SlideDex de um save para o outro, entre as regiões.",
+  box: "Arrume as caixas do SlideDex e leve qualquer Pokémon de um save para o outro.",
   entrar: "O SlideDex é o Pokémon FireRed jogado no Discord e está em teste fechado: entre com o Discord para jogar ou pedir uma vaga na waitlist.",
   waitlist: "O SlideDex está em teste fechado. Entre na waitlist para tentar uma vaga no teste.",
   jogadores: "Os treinadores do servidor no SlideDex: insígnias, Pokédex e quem está jogando agora.",

@@ -240,10 +240,10 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
         const added = requests.add(user.id, { acao: "visual", item: code });
         return "erro" in added ? json(added, 400) : json({ ok: true, pedido: added.pedido });
       }
-      // a Pokémon Box: leva um Pokémon do PC de um save para o do outro (o bot confere tudo e faz)
-      if (request.pathname === "/api/eu/pc/transferir") {
-        if (!user) return json({ erro: "Entre com o Discord para levar um Pokémon." }, 401);
-        const refused = requests.transfer(user.id, request.body);
+      // a Pokémon Box: muda um Pokémon de lugar, no mesmo save ou entre os dois (o bot confere tudo e faz)
+      if (request.pathname === "/api/eu/pc/mover") {
+        if (!user) return json({ erro: "Entre com o Discord para mover um Pokémon." }, 401);
+        const refused = requests.move(user.id, request.body);
         if (refused) return json(refused, 400);
         const reply = await requests.pcOf(user.id, { waitMs: PC_WAIT_MS, ...(request.signal ? { signal: request.signal } : {}) });
         return json(reply ? pcBody(reply) : { jogo: true, carregando: true });

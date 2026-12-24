@@ -1,30 +1,82 @@
 /*
- * A Pokémon Box (pages/Box.tsx): a arte do PC do FRLG em pixels inteiros. --u é o tamanho de 1 pixel do GBA na tela
- * (2 px no celular, 3 px no computador); as posições são as do jogo (pokemon_storage_system_graphics.c) vezes --u.
+ * A Pokémon Box (pages/Box.tsx): duas caixas na tela com a arte do PC do jogo. --u é o tamanho de 1 pixel do GBA (3 px no
+ * computador; no celular, o maior que deixa as duas caixas, uma em cima da outra, na mesma tela); as posições são as do
+ * jogo (pokemon_storage_system_graphics.c) vezes --u.
  */
 @layer components {
-  .pc { --u: 2px; image-rendering: pixelated; }
-  @media (min-width: 1024px) { .pc { --u: 3px; } }
+  .pc { --u: 1.5px; image-rendering: pixelated; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  @media (width >= 24rem) and (height >= 40rem) { .pc { --u: 1.6667px; } }
+  @media (width >= 40rem) { .pc { --u: 2px; } }
+  @media (width >= 40rem) and (height < 40rem) { .pc { --u: 1.5px; } }
+  @media (width >= 84rem) and (height >= 40rem), (width >= 80rem) and (height >= 46rem) { .pc { --u: 3px; } }
+  .pc-page { padding-bottom: 24px; }
+  .pc-panels { display: grid; justify-content: center; gap: 8px; }
+  @media (width >= 54rem), (width >= 44rem) and (height < 40rem) { .pc-panels { grid-template-columns: auto auto; gap: 20px; } }
+
+  /* o painel: a caixa e, do lado, o save e a equipe; no computador, o save vai para cima */
+  .pc-panel { display: grid; grid-template: "box head" auto "box team" 1fr / auto calc(var(--u) * 48); gap: 6px 8px; }
+  @media (width >= 84rem) and (40rem <= height < 46rem) { .pc-panel { grid-template-columns: auto 94px; } }
+  .pc-head { grid-area: head; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .pc-box { grid-area: box; width: calc(var(--u) * 160); height: calc(var(--u) * 144); }
+  .pc-team { grid-area: team; display: grid; grid-template: repeat(3, minmax(0, 1fr)) / 1fr 1fr; gap: 3px; min-height: 0; position: relative; }
+  .pc-saves { display: flex; flex-direction: column; border: 2px solid var(--fr-out); border-radius: 8px; overflow: hidden; background: var(--bg-raised); }
+  .pc-saves button { min-height: 32px; padding: 0 4px; font: var(--fs-1)/1 var(--font-game); color: var(--ink-2); }
+  .pc-saves [aria-pressed="true"] { background: var(--ink); color: var(--bg); --shc: transparent; }
+  .pc-head .pc-list { display: none; }
+  @media (width >= 80rem) and (height >= 46rem) {
+    .pc-panel { grid-template: "head head" auto "box team" auto / auto 94px; gap: 8px; }
+    .pc-head { flex-direction: row; align-items: center; justify-content: space-between; min-height: 40px; }
+    .pc-saves { flex-direction: row; }
+    .pc-saves button { min-height: 36px; padding: 0 16px; font-size: var(--fs-r); }
+    .pc-head .pc-list { display: inline-flex; margin-left: auto; }
+    .pc-team { grid-template: repeat(6, minmax(0, 1fr)) / 1fr; gap: 4px; }
+  }
+
   .pc-art { position: relative; background-repeat: no-repeat; background-size: 100% 100%; }
-  .pc-box { width: calc(var(--u) * 160); height: calc(var(--u) * 144); }
-  .pc-party { width: calc(var(--u) * 96); height: calc(var(--u) * 160); background-size: calc(var(--u) * 96) calc(var(--u) * 176); }
-  /* o botão CANCEL (em inglês) do painel: coberto pelo fundo listrado do próprio painel, como no PC do bot */
-  .pc-party-cancel { position: absolute; left: calc(var(--u) * 56); top: calc(var(--u) * 138); width: calc(var(--u) * 32); height: calc(var(--u) * 12); background-size: calc(var(--u) * 96) calc(var(--u) * 176); background-position: calc(var(--u) * -16) calc(var(--u) * -138); }
   .pc-at { position: absolute; left: calc(var(--u) * var(--x)); top: calc(var(--u) * var(--y)); }
   .pc-slot { width: calc(var(--u) * 24); height: calc(var(--u) * 24); border-radius: calc(var(--u) * 3); }
+  .pc-slot[data-mon] { touch-action: none; cursor: grab; }
+  .pc-slot:not([data-mon], .target) { cursor: default; }
+  .pc-seat { position: relative; width: auto; height: auto; border: 2px solid var(--line); border-radius: 8px; background: var(--bg-raised); display: grid; place-items: center; }
   .pc-slot:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
   .pc-slot.dim .pc-icon { opacity: 0.3; filter: grayscale(1); }
+  .pc-slot.lifted .pc-icon { opacity: 0.35; }
+  .pc-seat.chosen { border-color: var(--red); }
+  .pc.holding, .pc.holding * { cursor: grabbing; }
+  .pc-box .pc-slot.target:not([data-mon]) { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55); }
+  .pc-seat.target:not([data-mon]) { border-style: dashed; border-color: var(--ink-3); }
+  .pc-slot.over, .pc-box .pc-slot.over { background: rgba(255, 255, 255, 0.6); box-shadow: inset 0 0 0 2px var(--red); }
+  .pc-team.locked .pc-icon { opacity: 0.55; }
+  .pc-lock { position: absolute; right: 4px; bottom: 4px; width: 18px; height: 18px; padding: 2px; border-radius: 4px; background: var(--ink); color: var(--bg); pointer-events: none; }
+
   /* SpriteCB_MonIcon: os 2 quadros do ícone (32x64) trocando a cada 8 quadros do GBA (sMonIconAnim_MediumFast); o ícone
      de 1 quadro só se repete (repeat-y), então fica parado */
   .pc-icon { position: absolute; left: calc(var(--u) * -4); top: calc(var(--u) * -4); width: calc(var(--u) * 32); height: calc(var(--u) * 32); background-size: calc(var(--u) * 32) auto; background-repeat: repeat-y; pointer-events: none; animation: pcicon 268ms step-end infinite; }
+  .pc-seat .pc-icon { --u: 1.5px; position: static; margin: -14px -8px -2px; }
+  @media (width >= 84rem) and (height >= 40rem), (width >= 80rem) and (height >= 46rem) { .pc-seat .pc-icon { --u: 2px; } }
   @keyframes pcicon { 0%, 100% { background-position-y: 0; } 50% { background-position-y: calc(var(--u) * -32); } }
   @media (prefers-reduced-motion: reduce) { .pc-icon { animation: none; } }
-  .pc-arrow { width: calc(var(--u) * 8); height: calc(var(--u) * 16); background-size: calc(var(--u) * 8) calc(var(--u) * 32); }
-  .pc-arrow.right { background-position-y: calc(var(--u) * -16); }
+  .pc-arrow { position: absolute; left: 0; top: 0; z-index: 1; width: calc(var(--u) * 28); height: calc(var(--u) * 20); }
+  .pc-arrow.right { left: auto; right: 0; }
+  .pc-arrow .pc-art { position: absolute; left: calc(var(--u) * 8); top: calc(var(--u) * 4); width: calc(var(--u) * 8); height: calc(var(--u) * 16); background-size: calc(var(--u) * 8) calc(var(--u) * 32); }
+  .pc-arrow.right .pc-art { left: auto; right: calc(var(--u) * 8); background-position-y: calc(var(--u) * -16); }
+  .pc-arrow.over { background: rgba(255, 255, 255, 0.45); border-radius: 8px; }
   .pc-hand { width: calc(var(--u) * 32); height: calc(var(--u) * 32); background-size: calc(var(--u) * 32) calc(var(--u) * 128); pointer-events: none; animation: pchand 1s steps(1) infinite; }
   @keyframes pchand { 0%, 100% { transform: none; } 50% { transform: translateY(calc(var(--u) * 2)); } }
   @media (prefers-reduced-motion: reduce) { .pc-hand { animation: none; } }
-  .pc-title { position: absolute; inset: calc(var(--u) * 2) calc(var(--u) * 16) auto; height: calc(var(--u) * 20); display: grid; place-items: center; color: #fff; --shc: #393939; white-space: nowrap; overflow: hidden; }
+  .pc-title { position: absolute; inset: calc(var(--u) * 2) calc(var(--u) * 28) auto; height: calc(var(--u) * 18); display: grid; place-items: center; color: #fff; --shc: #393939; white-space: nowrap; overflow: hidden; }
+  /* o Pokémon na mão, um pouco acima do dedo */
+  .pc-ghost { --u: 2.5px; position: fixed; left: 0; top: 0; z-index: 70; pointer-events: none; image-rendering: pixelated; }
+  .pc-ghost .pc-icon { left: calc(var(--u) * -16); top: calc(var(--u) * -20); filter: drop-shadow(0 6px 3px rgba(0, 0, 0, 0.35)); }
+  @media (pointer: coarse) { .pc-ghost .pc-icon { top: calc(var(--u) * -30); } }
+
+/* a barra diz o que fazer e, com um Pokémon escolhido, mostra os botões: em cima das caixas no celular, embaixo no computador */
+  .pc-bar { display: flex; align-items: center; gap: 8px; min-height: 56px; margin-top: 12px; padding: 5px 12px; }
+  @media (width < 64rem) {
+    .pc-page { display: flex; flex-direction: column; align-items: stretch; }
+    .pc-page > header { order: -2; }
+    .pc-bar { order: -1; position: sticky; top: calc(var(--head) + 4px); z-index: 20; height: 60px; margin: 8px 0; }
+  }
   /* a miniatura da caixa: o papel de parede pela metade e um ponto em cada vaga ocupada */
   .pc-thumb { width: 80px; height: 72px; background-size: 100% 100%; image-rendering: auto; position: relative; border-radius: 4px; }
   .pc-dot { position: absolute; width: 6px; height: 6px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55); }

@@ -1,21 +1,24 @@
 import type { Logger } from "../../core/logger.js";
 import type { RegionId } from "../../domain/games.js";
 import type { SitePc } from "./pc.js";
+import type { BoxPlace } from "./transfer.js";
+import { parsePcSpot } from "../trainers/pcSlots.js";
 
 /** Um pedido feito no site por quem entrou com o Discord (a viagem roda no bot, então o bot busca e faz). */
 export interface SiteRequest {
   id: string;
   userId: string;
   /**
-   * "pc": a página Pokémon Box pede o PC de quem entrou (quem arruma o PC é o jogo no Discord).
-   * "transferir": leva um Pokémon do PC de um save para o do outro (modules/site/transfer.ts).
+   * "pc": a página Pokémon Box pede o PC de quem entrou.
+   * "mover": leva um Pokémon para outro lugar da Box, no mesmo save ou no da outra região (modules/site/transfer.ts).
    * "acesso": alguém entrou na waitlist (o bot busca na hora, sem esperar os 5 minutos).
    */
-  acao: "partir" | "cancelar" | "continuar" | "repel" | "fila" | "limparfila" | "visual" | "pc" | "transferir" | "acesso";
-  /** O Pokémon da transferência, o save de onde ele sai e a versão do PC que a pessoa viu. */
+  acao: "partir" | "cancelar" | "continuar" | "repel" | "fila" | "limparfila" | "visual" | "pc" | "mover" | "acesso";
+  /** O Pokémon que muda de lugar, o save de onde ele sai, para onde vai e quem a pessoa viu lá (sem ninguém: vaga livre). */
   ref?: string;
   de?: RegionId;
-  versao?: string;
+  para?: BoxPlace;
+  alvo?: string;
   lugar?: string;
   item?: string;
   /** O trajeto escolhido (menos mato, sem treinadores ou enfrentando todos); sem ele, o mais rápido. */
@@ -28,10 +31,10 @@ export interface SiteResult {
   userId: string;
   erro?: string;
   aviso?: string;
-  /** A resposta do pedido "pc" e da transferência: o PC de quem pediu (com os dois saves, o de Kanto e o de Hoenn). */
+  /** A resposta do pedido "pc" e do "mover": o PC de quem pediu (com os dois saves, o de Kanto e o de Hoenn). */
   pc?: SitePc;
   hoenn?: SitePc;
-  /** A transferência não saiu: o motivo. */
+  /** O Pokémon não mudou de lugar: o motivo. */
   recusa?: string;
 }
 
@@ -48,8 +51,15 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-const ACTIONS = new Set(["partir", "cancelar", "continuar", "repel", "fila", "limparfila", "visual", "pc", "transferir", "acesso"]);
+const ACTIONS = new Set(["partir", "cancelar", "continuar", "repel", "fila", "limparfila", "visual", "pc", "mover", "acesso"]);
 const VIAS = new Set(["mato", "treinadores", "desafiar"]);
+
+/** Um lugar da Box que veio de fora: o save e a vaga. */
+export function parsePlace(value: unknown): BoxPlace | undefined {
+  const save = (value as { save?: unknown } | null | undefined)?.save;
+  const spot = parsePcSpot(value);
+  return spot && (save === "kanto" || save === "hoenn") ? { save, ...spot } : undefined;
+}
 
 /** Confere o que veio do site (o bot não confia em nada além do formato). */
 export function parseRequests(body: unknown): SiteRequest[] {
@@ -68,7 +78,8 @@ export function parseRequests(body: unknown): SiteRequest[] {
         ...(request.via && VIAS.has(request.via) ? { via: request.via } : {}),
         ...(typeof request.ref === "string" ? { ref: request.ref.slice(0, 8) } : {}),
         ...(request.de === "kanto" || request.de === "hoenn" ? { de: request.de } : {}),
-        ...(typeof request.versao === "string" ? { versao: request.versao.slice(0, 16) } : {}),
+        ...(typeof request.alvo === "string" ? { alvo: request.alvo.slice(0, 8) } : {}),
+        ...(((para) => (para ? { para } : {}))(parsePlace(request.para))),
         at: Number(request.at) || Date.now(),
       },
     ];

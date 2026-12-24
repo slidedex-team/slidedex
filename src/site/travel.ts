@@ -5,7 +5,7 @@ import { biking } from "../modules/campaign/script.js";
 import { decodeLook, decodeRedLook } from "../modules/look/catalog.js";
 import { mapLabel, type World } from "../modules/campaign/world.js";
 import type { SitePc } from "../modules/site/pc.js";
-import type { SiteRequest, SiteResult } from "../modules/site/SiteRequests.js";
+import { parsePlace, type SiteRequest, type SiteResult } from "../modules/site/SiteRequests.js";
 import { parsePc } from "./pc.js";
 import { darkMap, litFor, type MapSet } from "./map.js";
 import type { PlayerRecord, PlayerStore } from "./players.js";
@@ -210,7 +210,7 @@ const BOT_SILENT = "O bot não respondeu. Ele pode estar reiniciando: tente de n
 const PC_FRESH_MS = 15_000;
 const PC_KEEP_MS = 120_000;
 
-/** A resposta do PC de um jogador: o PC (só para ele; com os dois saves, os dois) e como foi a transferência, ou o erro, e quando chegou. */
+/** A resposta do PC de um jogador: o PC (só para ele; com os dois saves, os dois) e como foi a mudança de lugar, ou o erro, e quando chegou. */
 export type PcReply = ({ pc: SitePc; hoenn?: SitePc; aviso?: string; recusa?: string } | { erro: string }) & { at: number };
 
 /** Os pedidos do site esperando o bot buscar (um por jogador: o último vale) e a última resposta de cada um. */
@@ -382,18 +382,20 @@ export class TravelRequests {
   }
 
   /**
-   * Leva um Pokémon para o outro save: um pedido por vez de cada jogador, na mesma fila do PC. A resposta é a do pcOf (os
-   * dois PCs de depois, com o aviso ou o motivo de não ter ido); aqui só volta o erro de um pedido que nem saiu.
+   * Muda um Pokémon de lugar na Box: um pedido por vez de cada jogador, na mesma fila do PC. A resposta é a do pcOf (os
+   * PCs de depois, com o aviso ou o motivo de não ter ido); aqui só volta o erro de um pedido que nem saiu.
    */
-  transfer(userId: string, body: unknown): { erro: string } | undefined {
-    const { ref, de, versao } = (body ?? {}) as Record<string, unknown>;
-    if (typeof ref !== "string" || !/^[a-z0-9]{1,8}$/.test(ref) || (de !== "kanto" && de !== "hoenn") || typeof versao !== "string" || !/^[a-z0-9]{1,16}$/.test(versao)) return { erro: "Escolha o Pokémon de novo." };
+  move(userId: string, body: unknown): { erro: string } | undefined {
+    const { ref, de, para, alvo } = (body ?? {}) as Record<string, unknown>;
+    const place = parsePlace(para);
+    const known = (value: unknown): value is string => typeof value === "string" && /^[a-z0-9]{1,8}$/.test(value);
+    if (!known(ref) || (de !== "kanto" && de !== "hoenn") || !place || (alvo !== undefined && !known(alvo))) return { erro: "Atualize a página e escolha o Pokémon de novo." };
     const now = Date.now();
     const asked = this.pcAsked.get(userId);
     if (asked && now - asked.at <= REQUEST_TTL_MS) return { erro: "O bot ainda está cuidando do seu PC. Tente de novo em instantes." };
     if (!this.online(now)) return { erro: BOT_OFFLINE };
     this.pcs.delete(userId);
-    this.askPc({ id: randomUUID().slice(0, 8), userId, acao: "transferir", ref, de, versao, at: now });
+    this.askPc({ id: randomUUID().slice(0, 8), userId, acao: "mover", ref, de, para: place, ...(alvo ? { alvo } : {}), at: now });
     return undefined;
   }
 
@@ -411,7 +413,7 @@ export class TravelRequests {
     this.pcAsked.delete(asked.userId);
     this.pcQueue.delete(asked.userId);
     const hoenn = pc && result.hoenn !== undefined ? parsePc(result.hoenn) : undefined;
-    const line = (value: unknown) => (typeof value === "string" && asked.acao === "transferir" ? value.slice(0, 300) : undefined);
+    const line = (value: unknown) => (typeof value === "string" && asked.acao === "mover" ? value.slice(0, 300) : undefined);
     const [aviso, recusa] = [line(result.aviso), line(result.recusa)];
     this.pcs.set(asked.userId, pc ? { pc, ...(hoenn ? { hoenn } : {}), ...(aviso ? { aviso } : {}), ...(recusa ? { recusa } : {}), at: now } : { erro, at: now });
     for (const wake of [...(this.pcWaiters.get(asked.userId) ?? [])]) wake();

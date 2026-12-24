@@ -95,14 +95,6 @@ export function moveInPc(ids: readonly number[], from: number, to: number): numb
 /** Uma vaga válida (0 a 419). */
 export const isPcSlot = (slot: unknown): slot is number => Number.isInteger(slot) && (slot as number) >= 0 && (slot as number) < PC_CAPACITY;
 
-/**
- * A versão do PC que a pessoa viu: muda quando muda qualquer vaga, a equipe, o nome ou o papel de parede de uma caixa
- * (ou um Pokémon de lugar, sai ou chega). Uma escrita com a versão de antes é recusada.
- */
-export function pcVersion(input: { ids: readonly number[]; party: readonly number[]; overflow?: readonly number[]; boxes?: unknown }): string {
-  return fnv(JSON.stringify([trimSlots(input.ids), input.party, input.overflow ?? [], input.boxes ?? {}]));
-}
-
 /** Como o site chama um Pokémon do PC nas escritas (qual ele pegou): um apelido curto, sem o número do banco. */
 export function pcRef(userId: string, id: number): string {
   return fnv("ref:" + userId + ":" + id);
