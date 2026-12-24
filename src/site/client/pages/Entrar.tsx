@@ -78,7 +78,7 @@ export default function Entrar() {
         </div>
         <div className="my-auto flex max-w-md flex-col gap-5">
           <h1>{beta ? "Kanto está em teste fechado." : "Kanto é do nosso servidor."}</h1>
-          <p className="text-read text-ink-2">O SlideDex é o Pokémon FireRed jogado no Discord. Aqui ficam o mapa ao vivo da galera, a sua viagem, a Pokédex, o ranking e o seu perfil.</p>
+          <p className="text-read text-ink-2">Pokémon FireRed dentro do Discord, com a galera toda no mesmo mapa.</p>
           {error ? (
             <div role="alert" className="win grid grid-cols-[auto_minmax(0,1fr)] gap-3 p-4 [&>.i]:mt-0.5 [&>.i]:text-red">
               <Icon name={error.icon as "lock"} />
@@ -104,10 +104,13 @@ export default function Entrar() {
           )}
           <p className="flex items-start gap-2 text-read text-ink-2 [&>.i]:mt-0.5 [&>.i]:shrink-0">
             <Icon name="users" />
-            <span>{beta ? "Quem já foi convocado vai direto para o site. Quem ainda não foi pode entrar na waitlist." : "Só para quem joga no nosso servidor do Discord. Quem não está nele não consegue entrar."}</span>
+            <span>{beta ? "Ainda não foi convocado? Entre e peça a sua vaga." : "Use a conta que está no nosso servidor."}</span>
           </p>
         </div>
-        <p className="max-w-md text-read text-ink-2">{beta ? "Pedimos seu nome, seu avatar e a lista dos seus servidores. Guardamos só os servidores em que o SlideDex está." : "Pedimos seu nome, seu avatar e a lista dos seus servidores, só para conferir se você está no nosso."}</p>
+        <details className="max-w-md text-read text-ink-2">
+          <summary className="cursor-pointer hover:text-ink">Privacidade</summary>
+          <p className="mt-2">O Discord passa o seu nome, o seu avatar e a sua lista de servidores. {beta ? "Só ficam guardados os servidores em que o SlideDex está." : "A lista serve para conferir se você está no nosso."}</p>
+        </details>
       </div>
     </div>
   );

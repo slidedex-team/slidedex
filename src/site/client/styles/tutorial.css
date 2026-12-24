@@ -1,0 +1,91 @@
+/* O tutorial (pages/Tutorial.tsx): a conversa do Discord, as aulas e o mapa de treino. */
+.lessons { display: grid; gap: 6px; }
+.lessons button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px 12px 6px 8px; border: 2px solid transparent; border-radius: 8px; text-align: left; color: var(--ink-2); font-size: var(--fs-r); line-height: 1.125; }
+.lessons button:hover { background: var(--bg-2); color: var(--ink); }
+.lessons button[aria-current] { border-color: var(--fr-out); background: var(--bg-raised); box-shadow: var(--box); color: var(--ink); }
+.lesson-n { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 2px solid var(--fr-out); border-radius: 6px; background: var(--bg-3); color: var(--ink); font-size: var(--fs-2); line-height: 1; }
+[aria-current] > .lesson-n { background: var(--red); color: #fff; --shc: #802010; }
+.lesson-n.ok { background: var(--green); color: #fff; --shc: transparent; }
+.lesson-say { position: sticky; top: calc(var(--head) + 8px); z-index: 5; display: flex; align-items: center; gap: 12px; min-height: 64px; margin-bottom: 12px; padding: 8px 10px 8px 16px; border: 2px solid var(--fr-out); border-radius: 10px; background: var(--ink); color: var(--bg); --shc: transparent; box-shadow: var(--sh-2); font-size: var(--fs-r); line-height: 1.125; }
+.lesson-say.ok { background: var(--green); color: #fff; }
+.lesson-say > .i { width: 24px; height: 24px; }
+.lesson-say small { display: block; margin-top: 2px; font-size: var(--fs-1); opacity: .75; }
+.lesson-say .btn { min-height: 44px; }
+
+/* o clique que a aula pede */
+.dc-hot { position: relative; animation: dc-hot 1.1s ease-in-out infinite; }
+@keyframes dc-hot { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 211, 77, .95); } 50% { box-shadow: 0 0 0 6px rgba(255, 211, 77, .55); } }
+@media (prefers-reduced-motion: reduce) { .dc-hot { animation: none; box-shadow: 0 0 0 4px #ffd34d; } }
+
+/* a conversa, nas cores do Discord (iguais no claro e no escuro do site) */
+.dc { display: flex; flex-direction: column; border: 2px solid var(--fr-out); border-radius: 10px; background: #313338; color: #dbdee1; --shc: transparent; box-shadow: var(--sh-2); }
+.dc-top { padding: 6px 16px; border-bottom: 2px solid #232428; color: #f2f3f5; font-size: var(--fs-r); }
+.dc-top span { color: #80848e; }
+.dc-list { display: grid; align-content: start; gap: 18px; min-height: 220px; padding: 14px 16px; }
+.dc-list:empty { min-height: 120px; }
+.lesson-stage { scroll-margin-top: calc(var(--head) + 8px); }
+.dc-msg { display: flex; gap: 14px; min-width: 0; }
+.dc-av { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: #fff; }
+.dc-name { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; color: #f2f3f5; font-size: var(--fs-r); line-height: 1; }
+.dc-app { padding: 2px 5px; border-radius: 4px; background: #5865f2; font-size: var(--fs-1); line-height: 1; }
+.dc-card { display: grid; gap: 8px; width: 100%; max-width: 510px; padding: 12px; border: 1px solid #3f4147; border-left: 4px solid #3f4147; border-radius: 8px; background: #2b2d31; }
+.dc-card hr { border: 0; border-top: 1px solid #3f4147; }
+.dc-text { font-size: var(--fs-r); line-height: 1.25; overflow-wrap: anywhere; }
+.dc-text b { color: #f2f3f5; font-weight: 400; }
+.dc-text code { padding: 0 5px; border-radius: 4px; background: #1e1f22; }
+.dc-text .dc-h1, .dc-text .dc-h2, .dc-text .dc-h3 { color: #f2f3f5; }
+.dc-text .dc-h1, .dc-text .dc-h2 { font-size: var(--fs-2); }
+.dc-text .dc-sub { color: #949ba4; font-size: var(--fs-1); }
+.dc-text .dc-quote { padding-left: 10px; border-left: 4px solid #4e5058; }
+.dc-text .dc-li { padding-left: 18px; text-indent: -12px; }
+.dc-text .dc-li::before { content: "• "; }
+.dc-link { color: #00a8fc; }
+.dc-image { display: block; width: 100%; height: auto; border-radius: 6px; }
+.dc-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.dc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 52px; min-height: 40px; padding: 4px 14px; border-radius: 8px; background: #4e5058; color: #fff; font-size: var(--fs-r); line-height: 1; --shc: transparent; }
+.dc-btn:hover { background: #6d6f78; }
+.dc-btn[aria-pressed="true"] { background: #5865f2; }
+.dc-btn:disabled { opacity: .45; cursor: not-allowed; }
+.dc-blue { background: #5865f2; } .dc-blue:hover { background: #4752c4; }
+.dc-green { background: #248046; } .dc-green:hover { background: #1a6334; }
+.dc-red { background: #da373c; } .dc-red:hover { background: #a12828; }
+.dc-select { position: relative; width: 100%; }
+.dc-pick { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 4px 12px; border: 1px solid #1e1f22; border-radius: 8px; background: #1e1f22; color: #dbdee1; text-align: left; font-size: var(--fs-r); line-height: 1.125; --shc: transparent; }
+.dc-options { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 4; display: grid; gap: 4px; max-height: 300px; overflow-y: auto; padding: 8px; border: 1px solid #1e1f22; border-radius: 8px; background: #2b2d31; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
+.dc-options button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 10px; border-radius: 6px; text-align: left; font-size: var(--fs-r); line-height: 1.125; --shc: transparent; }
+.dc-options button:hover, .dc-options button[aria-selected="true"] { background: #404249; }
+.dc-options button { scroll-margin-bottom: calc(var(--tab) + 16px); }
+.dc-options small { display: block; color: #949ba4; font-size: var(--fs-1); }
+.dc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.dc-miss { padding: 8px 12px; border-radius: 8px; background: #41434a; color: #f2f3f5; }
+.dc-you { display: flex; gap: 10px; color: #949ba4; font-size: var(--fs-r); line-height: 1.125; }
+.dc-you b { color: #f2f3f5; font-weight: 400; }
+.dc-input { display: flex; gap: 8px; margin: 0 16px 16px; padding: 6px 6px 6px 14px; border-radius: 10px; background: #383a40; }
+.dc-input input { flex: 1; min-width: 0; background: transparent; color: #f2f3f5; font: var(--fs-r)/1 var(--gba); --shc: transparent; outline: 0; }
+.dc-input input::placeholder { color: #80848e; }
+
+/* o mapa de treino: cada pixel do jogo em 2, e a câmera no boneco */
+.tm { position: relative; height: min(560px, 68dvh); overflow: hidden; border: 2px solid var(--fr-out); border-radius: 10px; background: #62b05f; cursor: pointer; }
+.tm-world { position: absolute; left: 0; top: 0; }
+.tm-world.walking, .tm-hero.walking { transition: transform .13s linear; }
+.tm-world > img { position: absolute; left: 0; top: 0; max-width: none; }
+.tm-hero { position: absolute; z-index: 1; left: 0; top: 0; width: 32px; height: 64px; background-size: 96px 256px; image-rendering: pixelated; }
+.tm-roofs { pointer-events: none; }
+.tm-dot { position: absolute; width: 10px; height: 10px; margin: 11px; border: 2px solid #fff; border-radius: 50%; background: var(--red); }
+.tm-pin { position: absolute; width: 32px; height: 32px; border-radius: 4px; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--red); }
+.tm-tag { position: absolute; transform: translateX(-50%); padding: 2px 8px; border-radius: 999px; background: rgba(21, 21, 21, .6); color: #fff; --shc: transparent; font-size: var(--fs-1); line-height: 1.125; white-space: nowrap; pointer-events: none; }
+.tm-card { position: absolute; left: 50%; bottom: 16px; display: grid; gap: 10px; width: min(420px, calc(100% - 24px)); padding: 16px 18px; transform: translateX(-50%); color: var(--ink); cursor: default; }
+
+@media (max-width: 63.99rem) {
+  .lessons { display: flex; overflow-x: auto; margin: 0 -16px; padding: 4px 16px; scrollbar-width: none; }
+  .lessons button { width: auto; white-space: nowrap; }
+}
+@media (max-width: 47.99rem) {
+  .dc-list { padding: 12px 10px; min-height: 260px; }
+  .dc-msg { display: block; }
+  .dc-msg .dc-av { display: none; }
+  .dc-card { padding: 10px; }
+  .dc-input { margin: 0 10px 10px; }
+  .dc-row .dc-btn { flex: 1 1 auto; padding: 4px 8px; }
+  .lesson-say { padding-left: 12px; }
+}

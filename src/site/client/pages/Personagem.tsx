@@ -298,7 +298,7 @@ export default function Personagem() {
     <Page>
       {back}
       <PageHeader title="Personagem">
-        {data.teste ? "Modo de teste: experimente o visual " + (data.menina ? "da Leaf" : "do Red") + " à vontade. Ele não é salvo; no seu jogo vale só o visual do seu gênero." : data.menina ? "Monte a sua treinadora." : "Monte o seu treinador."} A foto aparece no Cartão de Treinador, nas batalhas entre jogadores, no Hall da Fama e no site; o boneco aparece no mapa do jogo e no mapa do site.
+        {data.teste ? "Modo de teste: experimente o visual " + (data.menina ? "da Leaf" : "do Red") + " à vontade. Ele não é salvo; no seu jogo vale só o visual do seu gênero." : data.menina ? "Monte a sua treinadora." : "Monte o seu treinador."} O visual vale no Discord e no site.
       </PageHeader>
       {own ? (
         <Tabs

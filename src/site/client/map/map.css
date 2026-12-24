@@ -10,6 +10,28 @@
 .mtool .i{display:block;transform-origin:50% 50%;transform-box:fill-box}
 .mtool:hover{background:var(--bg-2)}
 .mtool-grp .mtool+.mtool{border-top:1px solid var(--line)}
+/* no computador, cada ferramenta tem o nome embaixo do ícone */
+.mtool:has(.mtool-label){width:76px;height:60px;align-content:center;gap:6px}
+.mtool-label{font:var(--fs-1)/1 var(--gba)}
+#zoom-in,#zoom-out{width:76px}
+.layers,.cond{right:88px}
+.layer-ic{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--k,var(--ink-2));color:#fff}
+.layer-ic.person{--k:#2b6de8}.layer-ic.sign{--k:#a86b12}.layer-ic.door{--k:#c2410c}.layer-ic.item{--k:#d4402f}.layer-ic.players{--k:var(--red)}.layer-ic.eventos{--k:#e07a00}.layer-ic.missoes{--k:#3a74d0}
+.layer-opt .layer-ic .i{width:14px;height:14px;color:#fff}
+/* a dica de quem abre o mapa pela primeira vez */
+.map-tip{position:absolute;left:calc(50% - 178px);bottom:104px;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:10px;max-width:calc(100% - 420px);padding:8px 8px 8px 14px;border:2px solid var(--fr-out);border-radius:10px;background:var(--ink);color:var(--bg);--shc:transparent;box-shadow:var(--sh-3);font:var(--fs-r)/1.25 var(--gba);animation:popin .3s var(--ease-out)}
+.map-tip[hidden],.mapx:has(.trip-card:not([hidden])) .map-tip,.mapx:has(.follow) .map-tip{display:none}
+.mapx.nopanel .map-tip{left:50%;max-width:calc(100% - 40px)}
+.map-tip>.i{flex:none;width:20px;height:20px}
+.map-tip button{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:6px}
+.map-tip button:hover{background:color-mix(in srgb,var(--bg) 18%,transparent)}
+/* a lista de lugares para viajar: o nome e o tempo, um por linha */
+.panel .goto{display:grid;gap:4px;margin:0 0 10px}
+.panel .goto button{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 10px;border:2px solid var(--fr-out);border-radius:8px;background:var(--bg-raised);box-shadow:var(--box);text-align:left;font:var(--fs-r)/1.125 var(--gba)}
+.panel .goto button:hover{background:var(--bg-3)}
+.panel .goto button .i{flex:none;width:16px;height:16px;color:var(--red)}
+.panel .goto button span{flex:1;min-width:0}
+.panel .goto button small{flex:none;font:var(--fs-1)/1 var(--gba);color:var(--ink-2)}
 .mtop{position:absolute;left:16px;top:16px;display:flex;gap:8px;z-index:9;align-items:flex-start}
 .mapx .pill{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;background:var(--bg-raised);box-shadow:var(--sh-2);font:var(--fs-r)/1 var(--gba);color:var(--ink);position:relative}
 .mapx .pill .i{color:var(--ink-2)}
@@ -85,11 +107,11 @@
 .mk{position:absolute;border:0;padding:0;background:transparent;cursor:pointer}
 .mk::before{content:"";position:absolute;inset:0;border-radius:3px;transition:background .15s}
 .mk:hover::before,.mk.on::before{background:rgba(255,255,255,.25);box-shadow:0 0 0 1px #fff}
-.pin{position:absolute;left:50%;bottom:100%;width:calc(17px*var(--inv));height:calc(17px*var(--inv));transform:translate(-50%,calc(3px*var(--inv)));border-radius:50%;display:grid;place-items:center;background:var(--k,#555);color:#fff;box-shadow:0 0 0 calc(1.5px*var(--inv)) #fff,0 calc(1px*var(--inv)) calc(3px*var(--inv)) rgba(0,0,0,.4);pointer-events:none;transition:transform .15s var(--ease)}
+.pin{position:absolute;left:50%;bottom:100%;width:calc(17px*var(--inv));height:calc(17px*var(--inv));transform:translate(-50%,calc(3px*var(--inv) - var(--rise,0px)));border-radius:50%;display:grid;place-items:center;background:var(--k,#555);color:#fff;box-shadow:0 0 0 calc(1.5px*var(--inv)) #fff,0 calc(1px*var(--inv)) calc(3px*var(--inv)) rgba(0,0,0,.4);pointer-events:none;transition:transform .15s var(--ease)}
 .pin .i{width:64%;height:64%}
 .mk.person{--k:#2b6de8}.mk.sign{--k:#a86b12}.mk.pc{--k:#0f766e}.mk.door{--k:#c2410c}.mk.item{--k:#d4402f}.mk.shop{--k:#14a05a}
 .mk.soon .pin{--k:#6b7280}
-.mk:hover .pin,.mk.on .pin{transform:translate(-50%,calc(3px*var(--inv))) scale(1.25)}
+.mk:hover .pin,.mk.on .pin{transform:translate(-50%,calc(3px*var(--inv) - var(--rise,0px))) scale(1.25)}
 .mk.flash::before{animation:flash 1.2s ease-out 2}
 @keyframes flash{0%{background:rgba(255,211,77,.9)}100%{background:transparent}}
 .mk.later .pin{opacity:.55;filter:grayscale(.6)}
@@ -100,6 +122,8 @@
 .stage.far .mk:not(.you):not(.on){display:none}
 .mk.you .pin{width:calc(20px*var(--inv));height:calc(20px*var(--inv));animation:you 1.6s ease-in-out infinite}
 @keyframes you{50%{transform:translate(-50%,0)}}
+/* de perto, a etiqueta "Você" em cima do boneco já diz */
+.stage.tags .mk.you .pin{display:none}
 .mk-tag{display:none;position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:calc(1px*var(--inv));padding:calc(1px*var(--inv)) calc(5px*var(--inv));font:calc(var(--fs-1)*var(--inv))/1.25 var(--gba);color:#fff;background:rgba(21,21,21,.6);border-radius:calc(999px*var(--inv));white-space:nowrap;pointer-events:none;z-index:1}
 .tags .mk-tag{display:block}
 .tags .mk-tag.off{visibility:hidden}
@@ -188,7 +212,7 @@
 .pick-item:hover,.pick-item.active{background:var(--bg-2)}
 .pick-item.here::after{content:"aqui";margin-left:auto;font:var(--fs-1)/1 var(--gba);color:var(--red);background:var(--red-soft);padding:4px 7px;border-radius:999px}
 .pick-empty{padding:14px 10px;color:var(--ink-2)}
-.layers{position:absolute;right:56px;bottom:0;width:210px;background:var(--bg-raised);border-radius:var(--r-m);box-shadow:var(--sh-3);padding:6px;animation:popin .2s var(--ease-out)}
+.layers{position:absolute;bottom:0;width:260px;background:var(--bg-raised);border-radius:var(--r-m);box-shadow:var(--sh-3);padding:6px;animation:popin .2s var(--ease-out)}
 .layer-opt{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;font:var(--fs-r)/1 var(--gba);cursor:pointer;user-select:none}
 .layer-opt:hover{background:var(--bg-2)}
 .layer-opt .i{width:17px;height:17px;color:var(--ink-2)}
@@ -392,7 +416,7 @@
   .layers{right:0;bottom:calc(100% + 8px)}
 }
 /* como está a equipe (o .estado): recolhido no coração, aberto ao lado das ferramentas */
-.cond{position:absolute;right:56px;bottom:0;z-index:2;width:264px;max-height:min(68vh,520px);overflow:auto;display:flex;flex-direction:column;gap:4px;padding:10px;background:var(--bg-raised);border:2px solid var(--fr-out);border-radius:10px;box-shadow:var(--box),var(--sh-3);font:var(--fs-r)/1.375 var(--gba);animation:popin .2s var(--ease-out)}
+.cond{position:absolute;bottom:0;z-index:2;width:264px;max-height:min(68vh,520px);overflow:auto;display:flex;flex-direction:column;gap:4px;padding:10px;background:var(--bg-raised);border:2px solid var(--fr-out);border-radius:10px;box-shadow:var(--box),var(--sh-3);font:var(--fs-r)/1.375 var(--gba);animation:popin .2s var(--ease-out)}
 .cond[hidden]{display:none}
 .cond-h{display:flex;align-items:center;justify-content:space-between;padding:0 0 4px 2px;font:var(--fs-r)/1 var(--gba)}
 .cond-x{display:grid;place-items:center;width:26px;height:26px;border-radius:6px;color:var(--ink-2)}
@@ -483,7 +507,7 @@
 .now-row .hpbar span.low{background:#e04a3a}
 
 /* ===== celular: o mapa do jeito do Google Maps (o mapa na tela toda, uma barra em cima, a gaveta embaixo) ===== */
-.map-menu,.mtop-me,.mtool-label{display:none}
+.map-menu,.mtop-me{display:none}
 @media (max-width:767px){
   .mapx{--bar-top:calc(env(safe-area-inset-top) + 10px);--chips-top:calc(var(--bar-top) + 62px);--sheet-h:96px}
   /* a barra de cima: o menu, o lugar (com a busca) e a conta numa pílula só */
@@ -516,7 +540,12 @@
   #cond-toggle{left:10px;top:var(--chips-top);display:flex;gap:6px;width:auto;height:44px;padding:0 14px 0 11px;border-radius:999px;font:var(--fs-r)/1 var(--gba)}
   #cond-toggle .i{width:18px;height:18px;color:var(--red)}
   #cond-toggle[hidden],#find-me[hidden]{display:none}
-  .mtool-label{display:inline}
+  .mtool:has(.mtool-label){gap:6px}
+  #find-me .mtool-label,#layers-toggle .mtool-label{display:none}
+  .map-tip,.mapx.nopanel .map-tip{left:10px;right:74px;bottom:calc(var(--sheet-h) + 14px);transform:none;max-width:none;padding:6px 4px 6px 12px;animation-name:fade}
+  .map-tip>.i{display:none}
+  .mapx:not([data-sheet="peek"]) .map-tip,.mapx:has(> .pop) .map-tip{display:none}
+  .map-tip button{width:44px;height:44px}
   #find-me{right:10px;bottom:calc(var(--sheet-h) + 12px);width:52px;height:52px;border-radius:50%;transition:bottom .32s var(--ease-out),opacity .2s}
   #find-me .i{width:22px;height:22px;color:#2b6de8}
   .mapx[data-sheet="full"] #find-me,.mapx[data-sheet="full"] .follow-slot{opacity:0;pointer-events:none}

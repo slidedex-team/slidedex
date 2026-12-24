@@ -135,7 +135,6 @@ function HeroPanel({ me }: { me: Me | undefined }) {
             Meu perfil
           </ButtonLink>
         </div>
-        <p className="text-read text-ink-3">No mapa dá para viajar a pé até qualquer lugar já aberto no seu jogo.</p>
       </div>
     );
   }

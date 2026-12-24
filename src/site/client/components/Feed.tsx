@@ -86,7 +86,7 @@ export function Feed() {
           ))}
         </ul>
       ) : (
-        <p className="py-7 text-ink-2">Nada por aqui ainda. Capturas, insígnias e batalhas do servidor aparecem nesta lista na hora.</p>
+        <p className="py-7 text-ink-2">Nada aconteceu ainda.</p>
       )}
     </section>
   );

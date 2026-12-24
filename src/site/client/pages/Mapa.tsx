@@ -164,7 +164,7 @@ const Frame = memo(function Frame({ data }: { data: unknown }) {
           <button type="button" className="pill" id="jump" aria-haspopup="listbox" aria-expanded="false" aria-controls="jump-pop">
             <Icon name="map-pin" />
             <span id="jump-label">Ir para…</span>
-            <Icon name="chevrons-up-down" />
+            <Icon name="search" />
           </button>
           <div className="pick-pop" id="jump-pop" hidden>
             <label className="input pick-search">
@@ -179,6 +179,13 @@ const Frame = memo(function Frame({ data }: { data: unknown }) {
         </div>
       </div>
       <div className="follow-slot" id="follow-slot" />
+      <div className="map-tip" id="map-tip" role="status" hidden>
+        <Icon name="footprints" />
+        <span id="map-tip-text" />
+        <button type="button" id="map-tip-x" aria-label="Fechar a dica">
+          <Icon name="x" />
+        </button>
+      </div>
       <button type="button" className="pill panel-toggle" id="panel-open" hidden aria-controls="panel-wrap" aria-expanded="false" data-tip="Mostrar o painel">
         <Icon name="users" />
         <span>Jogadores</span>
@@ -192,11 +199,14 @@ const Frame = memo(function Frame({ data }: { data: unknown }) {
         <div className="sheet-top" id="sheet-top" />
         <div className="panel-h">
           <div className="seg" role="tablist">
-            <button type="button" role="tab" data-ptab="jogadores" aria-selected="true">
-              Jogadores
+            <button type="button" role="tab" data-ptab="voce" aria-selected="false">
+              Você
             </button>
             <button type="button" role="tab" data-ptab="lugar" aria-selected="false">
               Lugar
+            </button>
+            <button type="button" role="tab" data-ptab="jogadores" aria-selected="true">
+              Online
             </button>
           </div>
           <button type="button" className="icon-btn panel-hide" id="panel-x" aria-label="Recolher o painel" aria-controls="panel-wrap" aria-expanded="true" data-tip="Recolher">
@@ -212,7 +222,9 @@ const Frame = memo(function Frame({ data }: { data: unknown }) {
           {LAYERS.map(([kind, icon, label]) => (
             <label key={kind} className="layer-opt">
               <input type="checkbox" data-kind={kind} defaultChecked />
-              <Icon name={icon} />
+              <span className={"layer-ic " + kind}>
+                <Icon name={icon} />
+              </span>
               <span>{label}</span>
             </label>
           ))}
@@ -228,16 +240,15 @@ const Frame = memo(function Frame({ data }: { data: unknown }) {
         <div className="mtool-grp">
           <button type="button" className="mtool" id="find-me" aria-label="Ir até você" data-tip="Ir até você" hidden>
             <Icon name="locate-fixed" />
+            <span className="mtool-label">Você</span>
           </button>
           <button type="button" className="mtool" id="cond-toggle" aria-label="Como está a equipe" data-tip="Como está a equipe" aria-expanded="false" aria-controls="cond" hidden>
             <Icon name="heart-pulse" />
-            <span className="mtool-label">Efeitos</span>
+            <span className="mtool-label">Equipe</span>
           </button>
-          <button type="button" className="mtool" id="layers-toggle" aria-label="Camadas" data-tip="Camadas" aria-expanded="false" aria-controls="layers">
+          <button type="button" className="mtool" id="layers-toggle" aria-label="O que mostrar no mapa" data-tip="O que mostrar no mapa" aria-expanded="false" aria-controls="layers">
             <Icon name="layers" />
-          </button>
-          <button type="button" className="mtool" id="refresh" aria-label="Atualizar o mapa" data-tip="Atualizar o mapa">
-            <Icon name="refresh-cw" />
+            <span className="mtool-label">Mostrar</span>
           </button>
         </div>
       </div>

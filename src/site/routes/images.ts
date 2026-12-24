@@ -11,7 +11,7 @@ import { paths } from "../../shared/paths.js";
 import type { SiteContext } from "../context.js";
 import { visualOf } from "../players.js";
 import { gameFont } from "../font.js";
-import { ASSET_CACHE, IMMUTABLE, json, png, PRIVATE, type Reply, type Route, type SiteRequest } from "../http.js";
+import { ASSET_CACHE, HTML_CACHE, IMMUTABLE, json, png, PRIVATE, type Reply, type Route, type SiteRequest } from "../http.js";
 import { routeImage } from "../routeImage.js";
 import { stateVersion } from "../status.js";
 import type { SiteViews } from "../views.js";
@@ -303,6 +303,13 @@ export function imageRoutes(ctx: SiteContext, views: Pick<SiteViews, "groundOf">
       const id = (await emojiIds).get(name);
       const body = id ? await emojiPng(name, id) : undefined;
       return body ? png(body) : undefined;
+    }
+    // as aulas do Como jogar (tools/site/tutorial.ts): as telas gravadas do bot e as imagens delas, com o nome do conteúdo
+    if (slug === "tutorial" && extra === "aulas.json" && parts.length === 3) {
+      return files("tutorial/" + extra, () => readFile(path.join(paths.assets, "tutorial", extra)).then((body) => ({ status: 200, type: "application/json; charset=utf-8", body, gzip: gzipSync(body), cache: HTML_CACHE }), () => undefined));
+    }
+    if (slug === "tutorial" && extra && /^[0-9a-f]{12}\.(png|gif)$/.test(extra) && parts.length === 3) {
+      return file("tutorial/" + extra, path.join(paths.assets, "tutorial", extra), extra.endsWith(".gif") ? "image/gif" : "image/png", IMMUTABLE);
     }
     if (slug === "foto" && extra?.endsWith(".png") && parts.length === 3) {
       const body = await photo(extra.slice(0, -4));

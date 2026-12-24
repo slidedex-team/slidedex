@@ -75,7 +75,6 @@ export function startMap(data: any): () => void {
   const panelWrap = byId("panel-wrap");
   const backButton = byId("back");
   const backLabel = byId("back-label");
-  const refreshButton = byId("refresh");
   const findMeButton = byId("find-me");
   const followSlot = byId("follow-slot");
   const sheetTop = byId("sheet-top");
@@ -201,6 +200,11 @@ export function startMap(data: any): () => void {
         entry.shift = value;
         entry.node.style.translate = value;
       }
+      const head = scene.headOf(entry.oid);
+      if (entry.head !== head) {
+        entry.head = head;
+        entry.node.style.setProperty("--rise", head + "px");
+      }
       // a árvore que a viagem cortou (ou a pessoa que saiu no fim da cena): o marcador some junto
       const gone = scene.gone(entry.oid);
       if (Boolean(entry.gone) !== gone) {
@@ -216,7 +220,7 @@ export function startMap(data: any): () => void {
   // Na página só ficam os marcadores perto da tela: Kanto tem mais de 500, e cada um a mais deixa o arrastar e o zoom
   // mais pesados (o navegador recalcula todos a cada passo do zoom). Os de fora esperam aqui, prontos para voltar.
   let markerLayer: HTMLElement = el("div", { class: "mk-layer" });
-  let markerNodes: { node: HTMLElement; x: number; y: number; w: number; h: number; oid?: string; shift?: string; gone?: boolean }[] = [];
+  let markerNodes: { node: HTMLElement; x: number; y: number; w: number; h: number; oid?: string; shift?: string; head?: number; gone?: boolean }[] = [];
   let shownMarkers = "";
   let culledAt = { tx: NaN, ty: NaN, zoom: NaN, size: "" };
   function cullMarkers() {
@@ -406,6 +410,9 @@ export function startMap(data: any): () => void {
   }
 
   /** A altura do mapa que aparece: no celular a gaveta cobre o pé (o tanto dela que aparece no estado de agora). */
+  function visibleWidth() {
+    return mobile.matches || panelWrap.classList.contains("closed") ? viewport.clientWidth : panelWrap.offsetLeft;
+  }
   function visibleHeight() {
     if (!mobile.matches) return viewport.clientHeight;
     return Math.max(120, viewport.clientHeight - sheetHeights()[sheet]);
@@ -445,7 +452,8 @@ export function startMap(data: any): () => void {
   }
   function centerOn(x, y) {
     const visible = visibleHeight();
-    tx = viewport.clientWidth / 2 - x * zoom;
+    // com o painel aberto, o meio é o da parte do mapa que aparece
+    tx = visibleWidth() / 2 - x * zoom;
     ty = visible / 2 - y * zoom;
     clampPan();
     apply();
@@ -1278,11 +1286,10 @@ export function startMap(data: any): () => void {
   function showMe(expand = true, open = true) {
     selected = null;
     markSelected();
-    if (open) openSheet(expand);
+    if (open) openSheet(expand, "voce");
     const scroll = panel.scrollTop;
     const parts = [head("navigation", "you", "Você está aqui", me.lugar)];
     parts.push(el("p", { class: "me-status" }, icon(BALLOONS[me.balao] || FORM_ICON[me.forma] || "footprints"), el("span", { id: "me-status" }, selfStatus())));
-    parts.push(el("p", { class: "muted" }, "Progresso salvo pelo bot " + ago(me.atualizado) + ". O mapa mostra as pessoas onde elas estão neste momento da sua história, e o painel de cada uma destaca o que vale agora para você."));
     parts.push(el("div", { class: "travel", id: "travel-box" }, travelParts()));
     const live: any[] = [];
     for (const [viewId, indexes] of Object.entries<any>(me.agora)) {
@@ -1426,7 +1433,7 @@ export function startMap(data: any): () => void {
       const target = focus || (indoor ? { x: view.width / 2, y: view.height / 2 } : centerOf(view.areas.find((area) => area.map === homeTown)));
       centerOn(target.x, target.y);
     }
-    const middle = { x: (viewport.clientWidth / 2 - tx) / zoom, y: (viewport.clientHeight / 2 - ty) / zoom };
+    const middle = { x: (visibleWidth() / 2 - tx) / zoom, y: (visibleHeight() / 2 - ty) / zoom };
     const area = focus && (focus.area || focus.cam) ? areaAt(focus.cam ? middle.x : focus.x, focus.cam ? middle.y : focus.y) : indoor ? view.areas[0] : focus ? areaAt(focus.x, focus.y) : view.areas.find((entry) => entry.map === homeTown);
     if (focus && focus.flash) flashAt(focus.x, focus.y);
     if (area) showArea(area, true);
@@ -1498,14 +1505,17 @@ export function startMap(data: any): () => void {
   }
 
   function showArea(area, quiet?) {
-    if (!quiet) {
+    // sem abrir a aba: quem está vendo a lista de jogadores continua nela
+    if (quiet) {
+      if (!panel.hidden) showTab("lugar");
+    } else {
       selected = null;
       markSelected();
       openSheet();
     }
     const parts = [head(area.indoor ? "house" : "map", "area", area.label, area.soon ? "Ainda não está no jogo" : area.indoor ? "Lugar fechado" : "Cidade ou rota")];
     if (area.soon) {
-      parts.push(el("p", {}, "Este lugar ainda não está no jogo do SlideDex e aparece no mapa só como paisagem."));
+      parts.push(el("p", {}, "Este lugar ainda não abriu no SlideDex."));
       panel.replaceChildren(...parts);
       return;
     }
@@ -1570,7 +1580,6 @@ export function startMap(data: any): () => void {
         ),
       );
     }
-    parts.push(el("p", { class: "hint" }, icon("info"), el("span", {}, touch ? "Toque nas pessoas, placas e portas para ver o que cada uma diz. Arraste para mover o mapa e use dois dedos ou os botões para o zoom." : "Clique nas pessoas, placas e portas para ver o que cada uma diz. Arraste para mover o mapa e use a roda do mouse ou os botões para o zoom.")));
     panel.replaceChildren(...parts);
     panel.scrollTop = 0;
   }
@@ -1703,12 +1712,11 @@ export function startMap(data: any): () => void {
       parts.push(el("div", { class: "travel-actions" }, el("button", { type: "button", class: "btn primary", onclick: () => send("continuar") }, icon("footprints"), el("span", {}, "Continuar viagem")), el("button", { type: "button", class: "btn", onclick: () => send("cancelar") }, icon("x"), el("span", {}, "Encerrar")), travel.repelAtivo > 0 ? null : repelPicker("Continuar com Repel…", { acao: "continuar" })));
       return parts;
     }
-    if (!travel.canal) return [...parts, el("p", { class: "muted" }, "Abra o jogo com .jogar no Discord primeiro: os avisos da viagem chegam no seu tópico de jogo de lá.")];
+    if (!travel.canal) return [...parts, el("p", { class: "muted" }, "Primeiro, use .jogar no Discord. Depois é só escolher aonde ir.")];
     if (!travel.podeViajar) return [...parts, el("p", { class: "muted" }, "Daqui não dá para começar uma viagem. Saia para uma rua, rota ou caverna no jogo.")];
-    if (!travel.lugares.length) return [...parts, el("p", { class: "hint" }, icon("map-pin"), el("span", {}, pointHint() + " e escolha Viajar até aqui. Ainda não há lugar visitado aonde dê para chegar a pé daqui."))];
-    parts.push(el("p", { class: "muted small" }, "A viagem anda na mesma velocidade de andar pelo jogo (correndo, surfando ou de Bicycle quando dá). A viagem anda sozinha no bot."));
-    parts.push(el("p", { class: "hint" }, icon("map-pin"), el("span", {}, pointHint() + " e escolha Viajar até aqui. Vale até para lugares que você ainda não visitou, se o caminho já estiver aberto no seu jogo.")));
-    parts.push(el("div", { class: "places" }, travel.lugares.map((place) => el("button", { type: "button", onclick: () => showPlan(place.chave) }, icon("map-pin"), place.nome + " · " + duration(place.ms)))));
+    if (!travel.lugares.length) return [...parts, el("p", { class: "hint" }, icon("map-pin"), el("span", {}, pointHint() + " e escolha Viajar até aqui."))];
+    parts.push(el("p", { class: "muted" }, pointHint() + " ou escolha um lugar:"));
+    parts.push(el("div", { class: "goto" }, travel.lugares.map((place) => el("button", { type: "button", onclick: () => showPlan(place.chave) }, icon("map-pin"), el("span", {}, place.nome), el("small", {}, duration(place.ms))))));
     return parts;
   }
   /** Antes de partir: o caminho desenhado, o tempo, os passos e o Repel. */
@@ -1722,7 +1730,7 @@ export function startMap(data: any): () => void {
     const xs = here.map((point) => point.x);
     const ys = here.map((point) => point.y);
     const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-    const fit = Math.min(viewport.clientWidth / (x1 - x0 + 96), visibleHeight() / (y1 - y0 + 96));
+    const fit = Math.min(visibleWidth() / (x1 - x0 + 96), visibleHeight() / (y1 - y0 + 96));
     const { min } = limits();
     zoom = Math.max(min, Math.min(zoom, snap(fit)));
     centerOn((x0 + x1) / 2, (y0 + y1) / 2);
@@ -1734,7 +1742,7 @@ export function startMap(data: any): () => void {
   function planFor(query) {
     selected = null;
     markSelected();
-    openSheet();
+    openSheet(true, "voce");
     // enquanto o bot calcula: o formato dos trajetos (esqueleto) e a Poké Ball girando
     const skeleton = el("div", { class: "routes", role: "status", "aria-busy": "true", "aria-live": "polite" }, el("span", { class: "sr-only" }, "Calculando os trajetos…"), [0, 1, 2].map(() => el("div", { class: "route-opt loading", "aria-hidden": "true" }, el("span", { class: "skel route-skel" }), el("span", { class: "spinner" }), el("span", { class: "skel route-skel short" }))));
     panel.replaceChildren(head("footprints", "you", "Viagem", "Calculando o caminho…"), skeleton);
@@ -2493,10 +2501,10 @@ export function startMap(data: any): () => void {
       option("Depois, ir até aqui", () => showPoint(point), true);
       option("Encerrar a viagem", () => send("cancelar"));
     }
-    else if (!travel.canal) note = "Abra o .jogar num canal do Discord primeiro.";
+    else if (!travel.canal) note = "Primeiro, use .jogar no Discord.";
     else if (!travel.podeViajar) note = "Daqui não dá para começar uma viagem. Saia para uma rua, rota ou caverna no jogo.";
     else option("Viajar até aqui", () => showPoint(point), true);
-    option("Ver este lugar", () => showArea(area));
+    if (mobile.matches || panelWrap.classList.contains("closed")) option("Ver " + area.label, () => showArea(area));
     option("Fechar", () => {});
     pointMenu = el("div", { class: "ctx", role: "menu", style: "left:" + px + "px;top:" + py + "px" }, el("p", { class: "ctx-title" }, area.label), note ? el("p", { class: "ctx-note" }, note) : null, options);
     pointMenu.addEventListener("click", (event) => event.stopPropagation());
@@ -2559,8 +2567,26 @@ export function startMap(data: any): () => void {
     if (fixed.top < limit.top) pointMenu.style.top = parseFloat(pointMenu.style.top) + (limit.top - fixed.top) / zoom + "px";
     if (fixed.left < limit.left) pointMenu.style.left = parseFloat(pointMenu.style.left) + (limit.left - fixed.left) / zoom + "px";
   }
+  /** A dica de quem abre o mapa pela primeira vez: some no primeiro clique no mapa (ou no x) e não volta. */
+  const TIP_KEY = "sd-mapa-dica";
+  const tip = byId("map-tip");
+  function dismissTip() {
+    if (tip.hidden) return;
+    tip.hidden = true;
+    try {
+      localStorage.setItem(TIP_KEY, "1");
+    } catch {}
+  }
+  function offerTip() {
+    try {
+      if (localStorage.getItem(TIP_KEY)) return;
+    } catch {}
+    byId("map-tip-text").textContent = pointHint() + " para viajar até lá";
+    tip.hidden = false;
+  }
+  byId("map-tip-x").addEventListener("click", dismissTip);
   function pointHint() {
-    return !touch ? "Clique com o botão direito em qualquer ponto do mapa" : "Toque em qualquer ponto do mapa";
+    return !touch ? "Clique em qualquer ponto do mapa" : "Toque em qualquer ponto do mapa";
   }
   /** No toque, o que estiver aberto por cima do mapa (o menu do ponto, o cartão do jogador, o Agora no mapa, a gaveta) fecha primeiro. */
   function closeDialogs(): boolean {
@@ -2585,7 +2611,7 @@ export function startMap(data: any): () => void {
   }
   function clickMap(event, menu?) {
     if (moved || tapZoomed || (event.target as Element).closest(".mk, .ctx") || onControls(event)) return;
-    // no mouse, o menu do ponto abre com o botão direito; o esquerdo mostra o lugar (e fecha o menu que estava aberto)
+    // o que estiver aberto por cima do mapa fecha primeiro; no mouse, o painel do lado fica
     const touch = (event.pointerType || lastPointer) !== "mouse";
     if (menu !== "only") {
       if (touch && closeDialogs()) return;
@@ -2594,6 +2620,7 @@ export function startMap(data: any): () => void {
         return;
       }
     }
+    dismissTip();
     const rect = viewport.getBoundingClientRect();
     const x = (event.clientX - rect.left - tx) / zoom;
     const y = (event.clientY - rect.top - ty) / zoom;
@@ -2602,7 +2629,7 @@ export function startMap(data: any): () => void {
     closePointMenu();
     if (!area) return;
     // no seu jogo, o clique abre o menu do ponto (viajar até ali); o painel mostra o lugar sem cobrir o mapa no celular
-    if (clicked && personal() && travel && (touch || menu === "only")) {
+    if (clicked && personal() && travel) {
       openPointMenu(clicked, area);
       showArea(area, true);
     } else if (menu !== "only") showArea(area);
@@ -2624,8 +2651,8 @@ export function startMap(data: any): () => void {
     stepZoom(wheelSum < 0 ? 1 : -1, event.clientX - rect.left, event.clientY - rect.top);
     wheelSum = 0;
   }, { passive: false });
-  byId("zoom-in").addEventListener("click", () => stepZoom(1, viewport.clientWidth / 2, viewport.clientHeight / 2));
-  byId("zoom-out").addEventListener("click", () => stepZoom(-1, viewport.clientWidth / 2, viewport.clientHeight / 2));
+  byId("zoom-in").addEventListener("click", () => stepZoom(1, visibleWidth() / 2, visibleHeight() / 2));
+  byId("zoom-out").addEventListener("click", () => stepZoom(-1, visibleWidth() / 2, visibleHeight() / 2));
   listen(document, "keydown", (event) => {
     if (event.key === "Escape" && pointMenu) {
       closePointMenu();
@@ -2727,6 +2754,7 @@ export function startMap(data: any): () => void {
     // no celular ele abre só quando a pessoa toca (aberto, cobre a gaveta)
     if (open && !mobile.matches) setCondition(true);
     findMeButton.hidden = false;
+    offerTip();
     findMeButton.dataset.tip = "Ir até você (" + me.lugar + ")";
     findMeButton.onclick = () => {
       stopFollowing();
@@ -2778,14 +2806,12 @@ export function startMap(data: any): () => void {
       return;
     }
     refreshing = true;
-    refreshButton.classList.add("spin");
     // depois de um erro, pede as imagens de novo de verdade (sem o cache do navegador)
     if (retry || tileErrors) bust = Date.now() % 1e6;
     tileErrors = 0;
     hideStatus();
     const done = () => {
       refreshing = false;
-      refreshButton.classList.remove("spin");
       if (refreshAgain) {
         refreshAgain = false;
         refresh();
@@ -2829,7 +2855,6 @@ export function startMap(data: any): () => void {
       setTimeout(() => alive() && done(), 600);
     });
   }
-  refreshButton.addEventListener("click", () => refresh());
 
   /**
    * Trocar de mapa (escada, porta, buraco, Fly, Dig, fim da viagem): se você estava olhando o seu boneco (ele estava
@@ -2860,11 +2885,21 @@ export function startMap(data: any): () => void {
   function showTab(name: string) {
     for (const tab of tabs) tab.setAttribute("aria-selected", String(tab.dataset.ptab === name));
     playersPanel.hidden = name !== "jogadores";
-    panel.hidden = name !== "lugar";
+    panel.hidden = name === "jogadores";
+  }
+  /** O lugar da aba Lugar quando ninguém escolheu um: o do meio da tela (dentro de um prédio, o próprio prédio). */
+  function areaInSight() {
+    return areaAt((visibleWidth() / 2 - tx) / zoom, (visibleHeight() / 2 - ty) / zoom) ?? view.areas[0];
   }
   for (const tab of tabs)
     tab.addEventListener("click", () => {
-      showTab(tab.dataset.ptab ?? "jogadores");
+      const name = tab.dataset.ptab ?? "jogadores";
+      if (name === "voce") showMe(false);
+      else if (name === "lugar") {
+        const area = areaInSight();
+        if (area) showArea(area);
+      }
+      showTab(name);
       // na gaveta baixa, tocar numa aba abre a gaveta até a metade (o conteúdo da aba aparece)
       if (mobile.matches && sheet === "peek") setSheet("half");
     });
@@ -2873,8 +2908,8 @@ export function startMap(data: any): () => void {
     setPanel(true);
     if (mobile.matches && sheet === "peek") setSheet("half");
   }
-  function openSheet(expand = true) {
-    showTab("lugar");
+  function openSheet(expand = true, tab = "lugar") {
+    showTab(tab);
     setPanel(true);
     if (mobile.matches && expand && sheet === "peek") setSheet("half");
   }

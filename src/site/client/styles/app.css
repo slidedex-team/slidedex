@@ -6,6 +6,7 @@
  *   ../map/map.css  o motor do mapa (blocos, bonecos, painel), desenhado pelo código imperativo de client/map
  *   pc.css          a Pokémon Box: a caixa, o painel da equipe e os ícones do PC do jogo, em pixels do GBA
  *   acesso.css      a waitlist e a tela de banido: a cena do Prof. Oak do começo do jogo
+ *   tutorial.css    as aulas do Como jogar: a conversa do Discord e o mapa de treino
  */
 @import "tailwindcss";
 @import "./theme.css";
@@ -13,3 +14,4 @@
 @import "../map/map.css";
 @import "./pc.css";
 @import "./acesso.css";
+@import "./tutorial.css";

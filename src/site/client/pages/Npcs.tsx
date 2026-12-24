@@ -172,7 +172,7 @@ export default function Npcs() {
       <PageHeader title="NPCs" aside={<CatalogTabs active="npcs" />}>
         {data ? fmt(data.total) + " pessoas no mapa de Kanto e das Sevii Islands, " + fmt(data.batalham) + " delas para batalhar. Clique no lugar para ver no mapa." : <Skeleton className="inline-block h-[1em] w-[min(100%,26rem)] align-middle" />}
       </PageHeader>
-      <div className="sticky top-(--head) z-5 -mx-4 mb-5 flex flex-wrap items-center gap-2.5 bg-bg/95 px-4 py-3 backdrop-blur-sm sm:mx-0 sm:px-0">
+      <div className="top-(--head) z-5 md:sticky -mx-4 mb-5 flex flex-wrap items-center gap-2.5 bg-bg/95 px-4 py-3 backdrop-blur-sm sm:mx-0 sm:px-0">
         <SearchInput value={filters.q} onChange={(value) => set("q", value)} placeholder="Buscar nome, classe, lugar ou Pokémon" className="w-full sm:w-auto sm:flex-[1_1_260px]" />
         <Select className="w-full sm:w-auto sm:min-w-0" label="Lugar" value={filters.lugar} onChange={(value) => set("lugar", value)} options={[{ id: "", nome: "Todos os lugares" }, ...(data?.lugares ?? [])]} />
         <Select className="w-full sm:w-auto sm:min-w-0" label="Classe de treinador" value={filters.classe} onChange={(value) => set("classe", value)} options={[{ id: "", nome: "Todas as classes" }, ...(data?.classes ?? [])]} />

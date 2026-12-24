@@ -41,7 +41,7 @@ export default function Itens() {
       <PageHeader title="Itens" aside={<CatalogTabs active="itens" />}>
         {data ? data.total + " itens da Gen 3, separados pelos bolsos da mochila." : <Skeleton className="inline-block h-[1em] w-[min(100%,26rem)] align-middle" />}
       </PageHeader>
-      <div className="sticky top-(--head) z-5 -mx-4 mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 bg-bg/95 px-4 py-3 backdrop-blur-sm sm:mx-0 sm:px-0">
+      <div className="top-(--head) z-5 md:sticky -mx-4 mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 bg-bg/95 px-4 py-3 backdrop-blur-sm sm:mx-0 sm:px-0">
         <SearchInput value={filters.q} onChange={(value) => set("q", value)} placeholder="Buscar item ou golpe de TM" className="w-full sm:w-auto sm:flex-[1_1_260px]" />
         <Toggle checked={filters.jogo === "1"} onChange={(checked) => set("jogo", checked ? "1" : "")}>
           <Icon name="map-pin" className="size-4!" />

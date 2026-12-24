@@ -28,7 +28,7 @@ export interface Hit {
 }
 
 /** Os documentos para quem joga (os de código, traduções e planos ficam de fora). */
-export const PLAYER_DOCS = ["perguntas.md", "comandos.md", "campanha.md", "viagem.md", "site.md", "jogadores.md", "aparicoes.md", "raids.md", "eventos.md", "torneio.md", "temporada.md", "personagem.md", "batalha.md", "configuracao.md", "conversa.md", "telas.md"];
+export const PLAYER_DOCS = ["perguntas.md", "como-jogar.md", "comandos.md", "campanha.md", "viagem.md", "site.md", "jogadores.md", "aparicoes.md", "raids.md", "eventos.md", "torneio.md", "temporada.md", "personagem.md", "batalha.md", "configuracao.md", "conversa.md", "telas.md"];
 
 /** As seções de bastidor (código, scripts, banco): não respondem dúvida de quem joga. */
 const SKIP_HEADINGS = /^(no codigo|codigo|arquivos|onde fica salvo|como a folha|ajustes da foto|as folhas|como os outros quadros|camadas|como o site fala com o bot|mapas e scripts|motor da gen 3|o rng|emojis|telas desenhadas|scripts|banco e backups|variaveis de ambiente|graficos|dados e assets|por que os graficos|como rodar)/;
@@ -187,10 +187,10 @@ export function chunkMarkdown(source: string, markdown: string): KnowledgeEntry[
   return entries;
 }
 
-/** A página "Como jogar" do site (STEPS do Comandos.tsx), sem o JSX. */
+/** A página "Como jogar" do site (MORE do Comandos.tsx: o ícone, o título e o texto), sem o JSX. */
 export function siteGuideEntries(tsx: string): KnowledgeEntry[] {
   const entries: KnowledgeEntry[] = [];
-  for (const match of tsx.matchAll(/^\s*\["([^"]+)",\s*<>([\s\S]*?)<\/>\],?\s*$/gm)) {
+  for (const match of tsx.matchAll(/^\s*\["(?:[a-z\d-]+", ")?([^"]+)",\s*<>([\s\S]*?)<\/>\],?\s*$/gm)) {
     const text = match[2]!
       .replace(/\{" "\}/g, " ")
       .replace(/<C>([\s\S]*?)<\/C>/g, "`$1`")

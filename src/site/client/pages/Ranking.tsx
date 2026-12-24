@@ -34,11 +34,11 @@ interface Ranking {
 }
 
 const SUBTITLES: Record<string, string> = {
-  season: "A temporada do mês: capturas, treinadores, missões, conquistas, insígnias e batalhas entre jogadores dão pontos, e todo mundo volta ao zero no dia 1º.",
-  "chat-week": "Pontos da conversa nesta semana. Mensagem conta 1, responder ou mencionar alguém conta 2.",
+  season: "Os pontos do mês. No dia 1º todo mundo volta ao zero.",
+  "chat-week": "Quem mais conversou na semana. Mensagem vale 1, resposta ou menção vale 2.",
   pokedex: "Quem já capturou mais espécies diferentes.",
   badges: "As insígnias dos ginásios de Kanto.",
-  steps: "Passos andados no jogo, a pé, de Bicycle ou viajando pelo site.",
+  steps: "Quem mais andou no jogo.",
   "hall-of-fame": "Quem venceu a Liga Pokémon, na ordem em que entrou no Hall da Fama.",
 };
 
@@ -190,7 +190,7 @@ export default function RankingPage() {
       {header}
       {data.abas.length > 1 ? <Tabs label="Categoria" className="mb-6" value={data.aba} onChange={choose} items={data.abas} /> : null}
       {!data.aba || !rows.length ? (
-        <EmptyState title="Ainda sem placar">Quando o pessoal do servidor jogar, o ranking aparece aqui.</EmptyState>
+        <EmptyState title="Ninguém pontuou ainda" />
       ) : (
         <>
           {data.aba === "hall-of-fame" ? (

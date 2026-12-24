@@ -6,6 +6,8 @@
   }
   /* a barra de rolagem sempre no lugar: sem ela (no mapa) o cabeçalho e o conteúdo andariam meia barra para o lado */
   html { overflow-y: scroll; scrollbar-gutter: stable; }
+  /* o mapa ocupa a janela inteira, até a borda */
+  html[data-tela-cheia] { overflow: hidden; scrollbar-gutter: auto; }
   /* todo o texto na fonte do jogo, no tamanho de leitura (theme.css: cada pixel do GBA num número inteiro de pixels da tela) */
   body {
     font: var(--fs-r)/1.25 var(--font-game);
@@ -13,7 +15,8 @@
     font-synthesis: none;
     -webkit-font-smoothing: none;
     -moz-osx-font-smoothing: auto;
-    overflow-x: hidden;
+    /* clip, e não hidden: com hidden o body vira a caixa que rola e o cabeçalho (sticky) sobe junto com a página */
+    overflow-x: clip;
   }
   /* a sombra de um pixel do GBA, como no jogo: cada elemento calcula a sua (--p é 1/16 do tamanho da letra dele) */
   body, body * { text-shadow: var(--p) 0 0 var(--shc), 0 var(--p) 0 var(--shc), var(--p) var(--p) 0 var(--shc); }

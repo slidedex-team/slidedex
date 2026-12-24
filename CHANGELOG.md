@@ -1,5 +1,12 @@
 # Changelog
 
+## 24 de dezembro de 2026
+
+- **Como jogar virou um tutorial para clicar:** seis aulas no site com as telas de verdade do bot, numa conversa igual à do Discord: criar o treinador, andar pela casa, batalhar e capturar, curar a equipe, viajar pelo mapa e testar os comandos. O botão que falta apertar pisca, e nada disso mexe no seu jogo.
+- **Mapa do site mais fácil:** clicar em qualquer ponto já mostra **Viajar até aqui** (antes, no computador, só com o botão direito). O painel tem as abas **Você**, **Lugar** e **Online**, com menos texto e a lista de lugares para viajar com o tempo de cada um. Os botões do lado têm nome, o seu personagem fica no meio da parte livre do mapa, as marcas ficam em cima da cabeça das pessoas e a faixa vazia da direita sumiu.
+- **Site com menos texto:** a tela de entrar e as outras páginas pararam de explicar o próprio site.
+- **O cabeçalho do site fica no topo** quando a página rola.
+
 ## 23 de dezembro de 2026
 
 - **Hoenn (Pokémon Emerald), em teste fechado:** a região inteira, de Littleroot Town ao Hall da Fama e à Battle Frontier, com as telas do Emerald e os sistemas dela (Pokéblocks, Concursos, PokéNav, Secret Bases, TV, Trainer Hill e mais). O save de Hoenn é separado do de Kanto: `.regiao hoenn` e `.regiao kanto` trocam entre os dois. Por enquanto só entram o dono e os autorizados do bot.

@@ -92,6 +92,27 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
     img.src = src;
     return img;
   };
+  /** Quantos pixels de cada boneco passam do bloco em que ele pisa (adulto, criança, Snorlax…): o alfinete fica em cima da cabeça. */
+  const heads = new Map<string, number>();
+  function headOf(id: string): number {
+    const actor = actors.get(id)?.a;
+    if (!actor) return 0;
+    const known = heads.get(actor.g);
+    if (known !== undefined) return known;
+    const sheet = sheetOf(actor.g);
+    if (!sheet.complete || !sheet.naturalWidth) return 0;
+    const probe = document.createElement("canvas");
+    probe.width = actor.w;
+    probe.height = actor.h;
+    const c = probe.getContext("2d", { willReadFrequently: true })!;
+    c.drawImage(sheet, 0, 0, actor.w, actor.h, 0, 0, actor.w, actor.h);
+    const pixels = c.getImageData(0, 0, actor.w, actor.h).data;
+    let first = 3;
+    while (first < pixels.length && !pixels[first]) first += 4;
+    const head = Math.max(0, actor.h - 16 - Math.floor((first - 3) / 4 / actor.w));
+    heads.set(actor.g, head);
+    return head;
+  }
   const sheetOf = (g: string) => {
     let img = sheets.get(g);
     if (!img) sheets.set(g, (img = image("/img/folha/" + g + ".png")));
@@ -439,6 +460,7 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
       dirty = true;
     },
     spotOf,
+    headOf,
     gone,
     /** O VS Seeker achou revanche com ele: o balão "!!" está em cima da cabeça. */
     rematch: (id: string) => Boolean(actors.get(id)?.a.revanche),
