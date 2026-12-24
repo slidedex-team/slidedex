@@ -3,7 +3,7 @@ import UPNG from "upng-js";
 import { paths } from "../../shared/paths.js";
 import type { RgbaImage } from "../battle-render/image.js";
 import { DEFAULT_RED_LOOK, decodeRedLook, encodeRedLook, isDefaultRedLook, RED_COLORS, RED_PIECES, type ColorPart, type PiecePart, type RedLook } from "./catalog.js";
-import { lightness, relate } from "./color.js";
+import { lightness } from "./color.js";
 import { MAP_FRAMES, mapGraphics, mapModel, type MapDotRule, type MapSpec } from "./overworld.js";
 import { ADJUSTS, cropCell, leafBase, photoModel, pieceCell as leafPiece, type Cell } from "./render.js";
 
@@ -183,19 +183,17 @@ export function redPhoto(look: RedLook): RgbaImage {
 
 /** O boneco do mapa: a folha data/look/red-mapa.png (gerada por tools/look/red-mapa.ts), com o motor do mapa da Leaf. */
 export const RED_MAP_FILE = "data/look/red-mapa.png";
-/** As cores do Red do jogo no mapa: a jaqueta, a mochila, a camiseta, o jeans, o azul-marinho e o contorno das mãos. */
+/** As cores do Red do jogo no mapa: a jaqueta, a camiseta, o jeans e o azul-marinho. */
 const JACKET = { main: 0xc53939, light: 0xff6a4a, dark: 0x6a2929 };
-const BAG = { light: 0xffde5a, dark: 0xbd9c39 };
 const SHIRT = { top: 0xb4b4d5, bottom: 0xeeeeff };
 const JEANS = 0x73a4c5;
 const NAVY = 0x39397b;
-const HAND_LINE = 0x7b4141;
 /** O contorno da cabeça e do rosto (o das duas folhas do jogo). */
 const HEAD_LINES: ReadonlySet<number> = new Set([0x7b4141, 0x7b4242]);
 /** A pele no mapa. */
 const MAP_SKIN: ReadonlySet<number> = new Set([0xffd5b4, 0xf6bd94, 0xde9473, 0xffc594]);
 /** A cueca da base (a cor da cintura e a borda escura) e o branco que brilha na careca. */
-const BRIEFS = { main: 0xc8c8dc, edge: 0x6a6a7b };
+const BRIEFS = { main: 0xc8c8dc, edge: 0x6a6a7b, light: 0xf6f6ff };
 const SHINE = 0xffffff;
 /** O calção no mapa: tem a cor escolhida, e a borda escura da cueca é a sombra dele. */
 const TRUNKS = { main: 0x3173ac, shade: 0x24557f };
@@ -207,26 +205,27 @@ const RED_ROW = 2;
 const MAP_SIZE = 32;
 
 /**
- * No mapa, estas roupas são a do Red repintada (tools/look/red-mapa.ts): a parte de cada pixel é a do mesmo pixel do
- * Red. O que lá é a camiseta branca, aqui é o que a foto tem no peito (em cima e embaixo). Uma roupa que o amigo
- * redesenhar à mão com outro contorno sai desta lista.
+ * As cores de cada roupa na folha do mapa (as da foto; tools/look/roupas-mapa.ts), da camisa e da calça. Uma cor que
+ * está nas duas é da calça da cintura para baixo; as que não estão em nenhuma são os enfeites, que não mudam. Só a
+ * roupa do Red (o desenho do jogo, clothesDot) tem mochila.
  */
-const REPAINTED: Record<string, readonly [MapDotRule, MapDotRule]> = {
-  jovem: [{ group: null }, { group: null }],
-  descolado: [{ group: null }, { group: null }],
-  lutador: [{ group: "pele", color: 0xf6bd94 }, { group: "camisa", as: 0xcdbdbd, repaint: true }],
-  magico: [{ group: null, color: 0x6a5aa4 }, { group: null, color: 0xbdc5cd }],
-  cientista: [{ group: null, color: 0xe6acde }, { group: null, color: 0xac7bac }],
-  casual: [{ group: "camisa", as: 0xffffff, repaint: true }, { group: "camisa", as: 0xffffff, repaint: true }],
-  rocket: [{ group: null, color: 0xf66a62 }, { group: null, color: 0xd5625a }],
-  brock: [{ group: null, color: 0xe6a452 }, { group: null, color: 0xac6a18 }],
-  giovanni: [{ group: null, color: 0xd5d5de }, { group: null, color: 0xa45273 }],
-  rival: [{ group: "camisa", as: 0x314152, repaint: true }, { group: null, color: 0xc5cdb4 }],
+const CLOTHES: Record<string, { camisa: number[]; calca: number[] }> = {
+  jovem: { camisa: [0x317b9c, 0x62a4de, 0x295a83], calca: [0xf6cd7b, 0xb4945a] },
+  descolado: { camisa: [0xcd3952, 0xac2039, 0x6a1828], calca: [0xcd3952, 0xac2039, 0x6a1828] },
+  lutador: { camisa: [0xcdbdbd, 0x94837b, 0x6a5a52], calca: [0xcdbdbd, 0x94837b, 0x6a5a52] },
+  magico: { camisa: [0x4a4a62, 0x30303f], calca: [0x6a5aa4, 0x463b70] },
+  cientista: { camisa: [0xffffff, 0xd5ded5, 0xb4bdc5, 0x838b94], calca: [0x5a628b, 0x394162] },
+  casual: { camisa: [0xffffff, 0xd5ded5, 0xb4bdc5, 0x838b94], calca: [0x316a8b, 0x528bb4, 0x182952] },
+  rocket: { camisa: [0x39394a, 0x23232e], calca: [0x52526a, 0x39394a] },
+  brock: { camisa: [0x4a4a52, 0x2c2c33], calca: [0x7b9c62, 0xacc58b, 0x5a734a] },
+  giovanni: { camisa: [0x4a5252, 0x313939, 0x1f2525], calca: [0x4a5252, 0x313939, 0x1f2525] },
+  rival: { camisa: [0x314152, 0x1e2935], calca: [0x9c6aac, 0xcd8bff, 0x735283] },
 };
 
 /** O pé no pedal (Bicycle) e na frente do corpo (surf), que na folha está na linha das roupas: quadro/coluna/linha. */
 const FEET = new Set(["bike2/14/28", "bike2/15/28", "bike2/16/28", "bike3/11/26", "bike3/12/26", "bike4/16/26", "bike4/17/26", "bike5/11/25", "bike6/17/25", "bike7/14/29", "bike7/15/29", "bike7/16/29", "bike8/13/27", "bike8/14/28", "bike8/15/28", "surf2/11/26", "surf2/11/27", "surf2/12/27"]);
 const wearsShoes = (look: { sapato: string }) => look.sapato === "red";
+const barefoot = (look: { sapato: string }) => !wearsShoes(look);
 const wearsRed = (look: { roupa: string }) => look.roupa === "red";
 
 /** A mesma tinta nas duas folhas do jogo (a Bicycle da base é a da Leaf, com uma unidade de diferença em cada canal). */
@@ -243,51 +242,68 @@ function waistOf(frame: number): number {
   return row;
 }
 
+/** A linha dos pés no quadro, onde a roupa acaba. */
+const footTop = (frame: number) => Math.floor(redMapModel().cell(BASE_ROW, frame).findLastIndex((color) => color >= 0) / MAP_SIZE) - 1;
+
 /** O alto da cabeça no quadro. */
 const headTop = (frame: number) => Math.floor(redMapModel().cell(BASE_ROW, frame).findIndex((color) => color >= 0) / MAP_SIZE);
 
-/** Um pixel de roupa no mapa, a partir do que ele é no Red do jogo. */
-function clothesDot(id: string, frame: number, at: number): MapDotRule | undefined {
+/** O pé no pedal e na frente do corpo, que com o sapato tem a cor dele. */
+function footDot(frame: number, at: number): MapDotRule | undefined {
+  if (!FEET.has(MAP_FRAMES[frame]!.name + "/" + (at % MAP_SIZE) + "/" + Math.floor(at / MAP_SIZE))) return undefined;
+  const color = redMapModel().cell(RED_ROW, frame)[at]!;
+  return color > 0 && color !== redMapModel().cell(BASE_ROW, frame)[at] ? { group: color === NAVY ? "sapato" : null, color, when: wearsShoes } : undefined;
+}
+
+/** Um pixel das outras roupas: a parte da cor dele. */
+function dressDot(id: string, frame: number, at: number, color: number): MapDotRule | undefined {
+  if (MAP_SKIN.has(color)) return undefined;
+  const { camisa, calca } = CLOTHES[id]!;
+  const { kind, facing } = MAP_FRAMES[frame]!;
+  // de frente no surf, a cueca da base começa uma linha acima da calça
+  const legs = Math.floor(at / MAP_SIZE) >= waistOf(frame) + (kind === "surf" && facing === "down" ? 1 : 0);
+  if (calca.includes(color) && (legs || !camisa.includes(color))) return { group: "calca" };
+  return { group: camisa.includes(color) ? "camisa" : null };
+}
+
+/** Um pixel da roupa do Red no mapa (o desenho do jogo). */
+function clothesDot(frame: number, at: number): MapDotRule | undefined {
   const { cell } = redMapModel();
   const red = cell(RED_ROW, frame);
   const drawn = red[at]!;
   const under = cell(BASE_ROW, frame)[at]!;
   if (drawn <= 0 || drawn === under || MAP_SKIN.has(drawn)) return undefined;
-  const { kind, facing, name } = MAP_FRAMES[frame]!;
+  const { kind, facing } = MAP_FRAMES[frame]!;
   const x = at % MAP_SIZE;
   const y = Math.floor(at / MAP_SIZE);
-  if (FEET.has(name + "/" + x + "/" + y)) return { group: drawn === NAVY ? "sapato" : null, color: drawn, when: wearsShoes };
   // a Bicycle (as rodas, o quadro e o guidão) não é roupa
   if (kind === "bike" && (sameInk(drawn, under) || (facing === "left" && (drawn === SHIRT.top || drawn === SHIRT.bottom)))) return { group: null, color: drawn };
   // de lado no surf, o azul-marinho da coluna 16 em diante é a manga
   const leg = drawn === NAVY && y >= waistOf(frame) && !(kind === "surf" && facing === "left" && x >= 16);
   // onde só a sombra da calça aparece (de costas, andando), ela é que tem a cor escolhida
-  if (leg && !red.includes(JEANS)) return { group: "calca", as: mapMains("roupa", id)!.calca };
+  if (leg && !red.includes(JEANS)) return { group: "calca", as: JEANS };
   if (drawn === JEANS || leg) return { group: "calca" };
-  // de lado, da jaqueta do Red quase só se vê a parte escura
-  if (id === "red" && drawn === JACKET.dark && facing === "left") return { group: "camisa", as: JACKET.main };
+  // de lado, da jaqueta quase só se vê a parte escura
+  if (drawn === JACKET.dark && facing === "left") return { group: "camisa", as: JACKET.main };
   if (drawn === JACKET.main || drawn === JACKET.light || drawn === JACKET.dark) return { group: "camisa" };
-  if (id === "red") return { group: null };
-  if (drawn === SHIRT.top) return REPAINTED[id]![0];
-  if (drawn === SHIRT.bottom) return REPAINTED[id]![1];
-  // a mochila, que só a roupa do Red tem: nas outras, o meio das costas é da cor da camisa e a borda é a dobra dela
-  const main = redModel().pieceAnchors("roupa", id).camisa!;
-  if (drawn === BAG.light) return { group: "camisa", as: main, repaint: true };
-  // a manga, que no Red é azul-marinho: de lado e na Bicycle é ela que se vê da camisa
-  if (drawn === NAVY && (facing === "left" || kind === "bike")) return { group: "camisa", as: main, repaint: true };
-  if (drawn !== HAND_LINE) return { group: "camisa" };
-  const hand = [at - 1, at + 1, at - MAP_SIZE, at + MAP_SIZE].some((next) => MAP_SKIN.has(red[next]!));
-  return hand ? { group: null } : { group: "camisa", as: relate(JACKET.dark, JACKET.main, main), repaint: true };
+  return { group: null };
 }
 
 /** As regras do Red no mapa, pixel por pixel (o que não está aqui segue as regras do motor). */
 function mapDot(part: PiecePart, id: string, frame: number, at: number, color: number, same: boolean): MapDotRule | undefined {
+  const foot = part === "roupa" && id !== "banho" ? footDot(frame, at) : undefined;
+  if (foot) return foot;
   if (color <= 0) return undefined;
   if (part === "roupa" && id === "banho") {
     if (same) return color === BRIEFS.edge ? { group: "calca", as: TRUNKS.shade, repaint: true } : undefined;
     return { group: "calca", as: TRUNKS.main, repaint: true };
   }
-  if (part === "roupa" && !same) return id === "red" || REPAINTED[id] ? clothesDot(id, frame, at) : undefined;
+  if (part === "roupa") {
+    if (!same) return id === "red" ? clothesDot(frame, at) : dressDot(id, frame, at, color);
+    // descalço, a ponta da cueca que sobra atrás do pé, num passo de lado, é da calça
+    if ((color === BRIEFS.main || color === BRIEFS.edge || color === BRIEFS.light) && at >= footTop(frame) * MAP_SIZE) return { group: "calca", color: mapMains("roupa", id)!.calca!, when: barefoot };
+    return undefined;
+  }
   if (part === "cabelo" && id === "raspado") {
     // o Raspado cobre também o brilho da careca e o contorno do alto da cabeça
     if (same && HEAD_LINES.has(color) && Math.floor(at / MAP_SIZE) < headTop(frame) + (MAP_FRAMES[frame]!.facing === "up" ? 8 : 4)) return { group: "cabelo", as: SHAVED.line, repaint: true };

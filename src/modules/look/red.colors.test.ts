@@ -36,9 +36,9 @@ const FIXED: Record<string, { por: string; foto: number[]; mapa: number[] }> = {
   "roupa/jovem": { por: "o letreiro e a barra brancos", foto: [0xffffff, 0xd5d5de], mapa: [0xb4b4d5, 0xeeeeff] },
   "roupa/descolado": { por: "as listras brancas", foto: [0xdedee6, 0xa4b4bd], mapa: [0xb4b4d5, 0xeeeeff] },
   "roupa/lutador": { por: "a faixa preta e a bola presa nela", foto: [0x313952, 0xc54141, 0xff625a, 0xf6e6e6, 0x5a4131], mapa: [] },
-  "roupa/magico": { por: "a camisa branca, a gravata, a gola e a capa", foto: [0xbdc5cd, 0xffffff, 0x7b7b94, 0x4a4a62, 0x6a5aa4, 0x9c7bcd, 0x6a4a4a, 0x674848, 0x6b4b4b, 0x281c1c, 0xcd6a41], mapa: [0x6a5aa4, 0xbdc5cd] },
+  "roupa/magico": { por: "a camisa branca, a gravata, a gola e a capa", foto: [0xbdc5cd, 0xffffff, 0x7b7b94, 0x4a4a62, 0x6a5aa4, 0x9c7bcd, 0x6a4a4a, 0x674848, 0x6b4b4b, 0x281c1c, 0xcd6a41], mapa: [0x9c7bcd, 0x7b62b4, 0xbdc5cd] },
   "roupa/cientista": { por: "a blusa rosa e a camisa branca", foto: [0xac7bac, 0xe6acde, 0xd5ded5], mapa: [0xac7bac, 0xe6acde] },
-  "roupa/rocket": { por: "o R, o cinto e as luvas", foto: [0xa44a41, 0xd5625a, 0xf66a62, 0xb4b4c5, 0xcdcdde], mapa: [0xf66a62, 0xd5625a] },
+  "roupa/rocket": { por: "o R, o cinto e as luvas", foto: [0xa44a41, 0xd5625a, 0xf66a62, 0xb4b4c5, 0xcdcdde], mapa: [0xf66a62, 0xd5625a, 0xb4b4c5, 0xcdcdde] },
   "roupa/banho": { por: "o brilho da pele", foto: [0xffffff], mapa: [] },
   "roupa/brock": { por: "a parte laranja do colete", foto: [0xe6a452, 0xac6a18], mapa: [0xe6a452, 0xac6a18] },
   "roupa/giovanni": { por: "a gola e o lenço", foto: [0xa45273, 0x94a4ac, 0xd5d5de], mapa: [0xa45273, 0xd5d5de] },
@@ -189,4 +189,26 @@ test("cores do Red: a cabeça e o peito têm os mesmos enfeites na foto e no map
   shows("roupa", "giovanni", 0xa45273, 0xd5d5de);
   shows("roupa", "magico", 0x6a5aa4, 0xbdc5cd);
   shows("roupa", "rival", 0xc5cdb4);
+});
+
+test("Red no mapa: só a roupa do Red tem mochila, e as outras têm o contorno do corpo de costas e de lado", () => {
+  const { cell, composeMap } = redMapModel();
+  const bag = [0xffde5a, 0xbd9c39];
+  const width = (drawn: ArrayLike<number>, from: number, to: number) => {
+    const xs = Array.from(drawn).flatMap((color, at) => (color >= 0 && Math.floor(at / 32) >= from && Math.floor(at / 32) <= to ? [at % 32] : []));
+    return [Math.min(...xs), Math.max(...xs)] as const;
+  };
+  MAP_FRAMES.forEach(({ name, kind, facing }, frame) => {
+    const game = composeMap(withRedPiece(BARE, "roupa", "red"), frame);
+    if (facing !== "down") assert.ok(bag.some((color) => game.includes(color)), name + ": o Red leva a mochila");
+    for (const piece of RED_PIECES.roupa.slice(2)) {
+      const dressed = composeMap(withRedPiece(BARE, "roupa", piece.id), frame);
+      for (const color of bag) assert.ok(!dressed.includes(color), piece.id + " em " + name + ": tem mochila");
+      // de lado, parado, na Bicycle e no surf, as costas não passam da cabeça (a mochila do Red passa ou encosta nela)
+      if (facing === "left" && (kind !== "andar" || name === "andar2") && kind !== "correr") {
+        const neck = kind === "bike" ? 22 : 24;
+        assert.ok(width(dressed, neck, neck + 2)[1] <= Math.max(width(cell(1, frame), neck, neck + 2)[1], 19), piece.id + " em " + name + ": sobra pano nas costas");
+      }
+    }
+  });
 });

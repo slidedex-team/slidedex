@@ -3,9 +3,10 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import UPNG from "upng-js";
 import { paths } from "../../shared/paths.js";
-import { COLOR_PARTS, colorOf, COLORS, DEFAULT_LOOK, encodeLook, PIECE_PARTS, PIECES, withPiece, type LeafLook } from "./catalog.js";
+import { COLOR_PARTS, colorOf, COLORS, DEFAULT_LOOK, DEFAULT_RED_LOOK, encodeLook, PIECE_PARTS, PIECES, RED_PIECES, withPiece, withRedPiece, type LeafLook, type RedLook } from "./catalog.js";
 import { darkTone, lightness } from "./color.js";
 import { composeMap, dressedMapSheet, frontCell, leafMapStrip, MAP_FRAMES, MAP_GRAPHICS, MAP_ROWS, MAP_SHEET, mapCell, mapLayer, type MapCell } from "./overworld.js";
+import { redMapModel } from "./red.js";
 
 const BARE: LeafLook = { ...DEFAULT_LOOK, roupa: "nada", cabelo: "careca", chapeu: "nada", sapato: "descalco" };
 const ROWS = { roupa: 0, cabelo: 1, chapeu: 2, sapato: 3 } as const;
@@ -36,6 +37,8 @@ const REPAINTED = [
   "roupa misty camisa", "roupa misty calca", "roupa erika camisa", "roupa erika calca", "roupa sabrina camisa", "roupa sabrina calca", "roupa lorelei camisa", "roupa lorelei calca", "roupa agatha camisa",
   "cabelo elegante cabelo", "cabelo misty cabelo", "cabelo erika cabelo", "cabelo sabrina cabelo", "cabelo lorelei cabelo", "cabelo agatha cabelo",
   "sapato tenis sapato", "sapato sapato sapato",
+  // a palha e a fita do chapéu Elegante, que é o do Bug Catcher (cor de pele e verde no mapa)
+  "chapeu elegante null",
 ];
 
 test("mapa da Leaf: cada boneco da folha do amigo sai idêntico, pixel por pixel", () => {
@@ -165,6 +168,37 @@ test("mapa da Leaf: cores escolhidas, cabelo claro e as camadas", () => {
     const look = withPiece(withPiece(BARE, "cabelo", "erika"), "chapeu", "red");
     const cell = composeMap(look, frame);
     for (const dot of mapLayer("chapeu", "red", frame)!.over) assert.equal(cell[dot.at], dot.color, info.name + " em " + dot.at);
+  }
+});
+
+test("mapa: o chapéu cobre a cabeça inteira, e nenhum cabelo passa por cima dele nem pelos lados da copa", () => {
+  const redBare: RedLook = { ...DEFAULT_RED_LOOK, roupa: "nada", cabelo: "careca", chapeu: "nada", sapato: "descalco" };
+  const models = [
+    { pieces: PIECES, render: (hair: string, hat: string, frame: number) => composeMap(withPiece(withPiece(BARE, "cabelo", hair), "chapeu", hat), frame), layer: mapLayer },
+    { pieces: RED_PIECES, render: (hair: string, hat: string, frame: number) => redMapModel().composeMap(withRedPiece(withRedPiece(redBare, "cabelo", hair), "chapeu", hat), frame), layer: redMapModel().mapLayer },
+  ];
+  for (const { pieces, render, layer } of models)
+    for (const hat of pieces.chapeu.slice(1))
+      for (const [frame, info] of MAP_FRAMES.entries()) {
+        // o chapéu da Leaf só tem o acerto do jogo com o cabelo dela; a corrida não é desenhada em lugar nenhum
+        if (info.kind === "correr") continue;
+        const dots = layer("chapeu", hat.id, frame)!.over;
+        const top = Math.min(...dots.map((dot) => Math.floor(dot.at / 32)));
+        const bald = render("careca", hat.id, frame);
+        for (const hair of pieces.cabelo.slice(1)) {
+          if (hair.id === "leaf" && hat.id === "leaf") continue;
+          const cell = render(hair.id, hat.id, frame);
+          const name = hat.id + " com o cabelo " + hair.id + " em " + info.name;
+          for (const dot of dots) assert.equal(cell[dot.at], bald[dot.at], name + ": o cabelo cobre o chapéu em " + dot.at);
+          // as 4 linhas de cima são a copa: ali o boneco é o mesmo com qualquer cabelo
+          for (let at = 0; at < (top + 4) * 32; at++) assert.equal(cell[at], bald[at], name + ": sobra cabelo em " + at);
+        }
+      }
+  // o Elegante é de palha em todos os lados: a copa e a aba não deixam ver a cabeça
+  for (const frame of MAP_FRAMES.keys()) {
+    const cells = COLORS.pele.map((pele) => composeMap(withColor(withPiece(BARE, "chapeu", "elegante"), "pele", pele.id), frame));
+    const top = Math.floor(cells[0]!.findIndex((color) => color >= 0) / 32);
+    for (let at = 0; at < (top + 8) * 32; at++) assert.equal(new Set(cells.map((cell) => cell[at])).size, 1, "a pele aparece no chapéu Elegante em " + frame + "/" + at);
   }
 });
 

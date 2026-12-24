@@ -127,7 +127,7 @@ interface MapDot {
   anchor: number;
   /** A cor principal da parte na foto (com ela escolhida, a peça fica com a cor própria). */
   photo: number;
-  /** O desenho da peça no mapa tem outra cor que a da foto (a Misty é loira no mapa e ruiva na foto): a cor da foto que vale no lugar. */
+  /** O desenho da peça no mapa tem outra cor que a da foto (a Misty é loira no mapa e ruiva na foto): a cor da foto que vale no lugar. Num enfeite (sem parte de cor), é a cor que aparece. */
   repaint?: number;
   line?: boolean;
   /** O preto que muda com qualquer cor de cabelo (Hair.mechas). */
@@ -167,7 +167,23 @@ export interface MapDotRule {
   as?: number;
   /** Pinta mesmo com a cor da própria peça. */
   repaint?: boolean;
+  /** A cor da foto que aparece no lugar da do desenho, num pixel que não muda com cor nenhuma. */
+  tint?: number;
   when?: (look: DressLook) => boolean;
+}
+
+/**
+ * O chapéu Elegante no mapa é o do Bug Catcher: a palha dele tem as cores da pele e a fita é verde. Ele inteiro (as 8
+ * linhas até a aba) é chapéu, não pele, e sai com as cores da foto (a palha amarelada e a fita vermelha).
+ */
+const STRAW_HAT = { id: "elegante", rows: 8 };
+const STRAW: Record<number, number> = { 0xffd5b4: 0xd5c583, 0xf6bd94: 0xbdac6a, 0xde9473: 0x8b7b41, 0xa48320: 0x6a5a31, 0x525220: 0x413118, 0x204110: 0x9c2929, 0x398b00: 0xde5a41 };
+
+function strawDot(cell: MapCell, at: number): MapDotRule | undefined {
+  const top = Math.floor(cell.findIndex((color) => color >= 0) / SIZE);
+  const color = cell[at]!;
+  if (color < 0 || Math.floor(at / SIZE) >= top + STRAW_HAT.rows) return undefined;
+  return { group: null, color, tint: STRAW[color] };
 }
 
 /** As regras do boneco do mapa de um modelo (a Leaf, o Red). */
@@ -382,12 +398,12 @@ export function mapModel(spec: MapSpec) {
       let dots: MapDot[] = [];
       for (let at = 0; at < PIXELS; at++) {
         const color = cell[at]!;
-        const rule = spec.dot?.(part, id, frame, at, color, color === base[at]);
+        const rule = part === "chapeu" && id === STRAW_HAT.id ? strawDot(cell, at) : spec.dot?.(part, id, frame, at, color, color === base[at]);
         if (rule) {
-          const { group, color: shade = color, repaint, ...rest } = rule;
+          const { group, color: shade = color, repaint, tint, ...rest } = rule;
           const anchor = group === "pele" ? spec.skinMain : ((group && anchors[group]) ?? shade);
           const shown = group === "pele" ? photoSkin() : ((group && photo[group]) ?? -1);
-          dots.push({ at, color: shade, group, anchor, photo: shown, ...(repaint ? { repaint: shown } : {}), ...rest });
+          dots.push({ at, color: shade, group, anchor, photo: shown, ...(repaint ? { repaint: shown } : tint !== undefined ? { repaint: tint } : {}), ...rest });
           continue;
         }
         const under = color === base[at];
@@ -437,6 +453,36 @@ export function mapModel(spec: MapSpec) {
     return dots;
   }
 
+  const hats = new Map<string, (at: number) => boolean>();
+  /**
+   * O cabelo que cabe debaixo do chapéu: na altura da copa e da aba, só o que o chapéu cobre (os fios espetados não
+   * passam por cima dele nem pelos lados); na altura da pala, até a largura do chapéu; abaixo dele, todo.
+   */
+  function underHat(id: string, frame: number): (at: number) => boolean {
+    const key = id + "/" + frame;
+    let fits = hats.get(key);
+    if (!fits) {
+      const spans = new Map<number, [number, number]>();
+      for (const { at } of mapLayer("chapeu", id, frame)?.over ?? []) {
+        const x = at % SIZE;
+        const y = Math.floor(at / SIZE);
+        const [left, right] = spans.get(y) ?? [x, x];
+        spans.set(y, [Math.min(left, x), Math.max(right, x)]);
+      }
+      const widest = Math.max(0, ...[...spans.values()].map(([left, right]) => right - left));
+      const sides = [Math.min(...[...spans.values()].map(([left]) => left)), Math.max(...[...spans.values()].map(([, right]) => right))] as const;
+      const last = Math.max(-1, ...spans.keys());
+      const brim = Math.max(-1, ...[...spans].filter(([, [left, right]]) => right - left >= widest - 2).map(([y]) => y));
+      fits = (at) => {
+        const y = Math.floor(at / SIZE);
+        const span = y > brim ? sides : spans.get(y);
+        return y > last || (span !== undefined && at % SIZE >= span[0] && at % SIZE <= span[1]);
+      };
+      hats.set(key, fits);
+    }
+    return fits;
+  }
+
   type Paint = (dot: MapDot) => number;
 
   const UNDER_ORDER: PiecePart[] = ["roupa", "chapeu", "sapato", "cabelo"];
@@ -450,8 +496,10 @@ export function mapModel(spec: MapSpec) {
     const canvas = new Int32Array(PIXELS).fill(-1);
     for (const dot of baseLayer(frame)) canvas[dot.at] = paint(dot);
     const pieces = new Map(UNDER_ORDER.map((part) => [part, mapLayer(part, look[part], frame)]));
-    for (const part of UNDER_ORDER) for (const dot of pieces.get(part)?.under ?? []) if (!dot.when || dot.when(look)) canvas[dot.at] = paint(dot);
-    for (const part of overOrder(look, frameAt(frame).facing)) for (const dot of pieces.get(part)?.over ?? []) if (!dot.when || dot.when(look)) canvas[dot.at] = paint(dot);
+    const hat = underHat(look.chapeu, frame);
+    const shows = (part: PiecePart, dot: MapDot) => (!dot.when || dot.when(look)) && (part !== "cabelo" || hat(dot.at));
+    for (const part of UNDER_ORDER) for (const dot of pieces.get(part)?.under ?? []) if (shows(part, dot)) canvas[dot.at] = paint(dot);
+    for (const part of overOrder(look, frameAt(frame).facing)) for (const dot of pieces.get(part)?.over ?? []) if (shows(part, dot)) canvas[dot.at] = paint(dot);
     if (withFits && spec.fits && look.cabelo === own.cabelo && look.chapeu === own.chapeu) {
       const all = PIECE_PARTS.every((part) => look[part] === own[part]);
       for (const dot of gameFits(frame)) if (all || dot.head) canvas[dot.at] = paint(dot);
@@ -507,7 +555,8 @@ export function mapModel(spec: MapSpec) {
         const hair = chosen.cabelo;
         return hair === undefined || hair === dot.photo ? dot.color : dot.deep ? deepTone(hair) : lightness(hair) >= LIGHT_HAIR ? darkTone(hair) : dot.color;
       }
-      const to = dot.group ? chosen[dot.group] : undefined;
+      if (!dot.group) return dot.repaint ?? dot.color;
+      const to = chosen[dot.group];
       if (dot.color < 0 || to === undefined) return dot.color;
       const color = dot.as ?? dot.color;
       if (to === dot.photo) return dot.repaint === undefined ? dot.color : relate(color, dot.anchor, dot.repaint);

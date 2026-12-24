@@ -10,6 +10,8 @@
  * - Os cabelos vêm da cabeça de um boneco do jogo com cabelo parecido, na cor do cabelo da peça; os chapéus são os da
  *   folha da Leaf (a cabeça da base é a mesma); o sapato do Red vem dos pés do Red do jogo.
  *
+ * As roupas (menos a do Red e o Banho) são desenhadas depois por roupas-mapa.ts, que precisa rodar em seguida.
+ *
  * Uso: npx tsx tools/look/red-mapa.ts
  */
 import { readFileSync, writeFileSync } from "node:fs";
