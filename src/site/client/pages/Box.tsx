@@ -499,7 +499,11 @@ export default function BoxPage() {
   useEffect(() => stopFlip, []);
   /** Onde a página acaba na janela: a barra de baixo do celular fica por cima dela. */
   const floor = () => document.querySelector(".site-tabs")?.getBoundingClientRect().top || window.innerHeight;
-  const under = (event: Pointer) => document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>("[data-place],[data-flip]") ?? null;
+  /** A vaga ou a seta embaixo do ponteiro, mesmo com um aviso por cima; atrás do menu do site não vale. */
+  const under = (event: Pointer) => {
+    const hit = document.elementsFromPoint(event.clientX, event.clientY).find((node) => node.closest("[data-place],[data-flip],.site-tabs,.site-head"));
+    return hit?.closest<HTMLElement>("[data-place],[data-flip]") ?? null;
+  };
   const onPointerDown = (event: Pointer) => {
     const ref = (event.target as Element).closest<HTMLElement>("[data-mon]")?.dataset.mon;
     if (ref && event.button === 0 && event.isPrimary) grab.current = { ref, x: event.clientX, y: event.clientY, id: event.pointerId, on: false };
@@ -516,7 +520,7 @@ export default function BoxPage() {
         if (!grab.current) return;
         // perto da borda, a página acompanha até a outra caixa aparecer inteira
         const { top, bottom } = desk.current!.getBoundingClientRect();
-        if (scrollWay.current > 0 ? bottom > floor() - 8 : scrollWay.current < 0 && top < 132) window.scrollBy(0, scrollWay.current * 5);
+        if (scrollWay.current > 0 ? bottom > floor() - 8 : scrollWay.current < 0 && top < 76) window.scrollBy(0, scrollWay.current * 5);
         requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
@@ -532,7 +536,7 @@ export default function BoxPage() {
         flip.current = { key, timer: setInterval(() => setPanel(index, { box: (panelsNow.current[index].box + 14 + step) % 14 }), FLIP_MS) };
       }
     }
-    scrollWay.current = event.clientY > floor() - 24 ? 1 : event.clientY < 140 ? -1 : 0;
+    scrollWay.current = event.clientY > floor() - 24 ? 1 : event.clientY < 110 ? -1 : 0;
   };
   const onPointerUp = (event: Pointer) => {
     const drag = grab.current;

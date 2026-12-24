@@ -75,8 +75,10 @@
   @media (width < 64rem) {
     .pc-page { display: flex; flex-direction: column; align-items: stretch; }
     .pc-page > header { order: -2; }
-    .pc-bar { order: -1; position: sticky; top: calc(var(--head) + 4px); z-index: 20; height: 60px; margin: 8px 0; }
+    .pc-bar { order: -1; height: 60px; margin: 8px 0; }
   }
+  /* na tela baixa a barra sobe com a página: presa, ela cobriria a primeira fila da caixa de cima */
+  @media (width < 64rem) and (height >= 44rem) { .pc-bar { position: sticky; top: calc(var(--head) + 4px); z-index: 20; } }
   /* a miniatura da caixa: o papel de parede pela metade e um ponto em cada vaga ocupada */
   .pc-thumb { width: 80px; height: 72px; background-size: 100% 100%; image-rendering: auto; position: relative; border-radius: 4px; }
   .pc-dot { position: absolute; width: 6px; height: 6px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55); }

@@ -6,6 +6,7 @@ import { BagRepository } from "../../db/repositories/BagRepository.js";
 import { BattleRepository } from "../../db/repositories/BattleRepository.js";
 import { CampaignRepository } from "../../db/repositories/CampaignRepository.js";
 import { PokemonRepository } from "../../db/repositories/PokemonRepository.js";
+import { TeamBattleRepository } from "../../db/repositories/TeamBattleRepository.js";
 import { TrainerRepository } from "../../db/repositories/TrainerRepository.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { createGiftEgg } from "../../domain/pokemon/egg.js";
@@ -30,7 +31,7 @@ test("Pokémon Box no bot: as caixas como o PC do Discord (sem a equipe e a Day-
   const pokemon = new PokemonRepository(db);
   const bag = new BagRepository(db);
   const game = new TrainerService(data, trainers, pokemon, bag);
-  const container = { gameData: data, text: translations, sprites, trainers, pokemon, bag, game, battles: new BattleRepository(db), campaigns: new CampaignRepository(db), emojis: new EmojiRegistry(), config: { discord: { prefix: "." } } } as unknown as Container;
+  const container = { gameData: data, text: translations, sprites, trainers, pokemon, bag, game, battles: new BattleRepository(db), teamBattles: new TeamBattleRepository(db), campaigns: new CampaignRepository(db), emojis: new EmojiRegistry(), config: { discord: { prefix: "." } } } as unknown as Container;
   assert.equal(await sitePc(container, "u1", "Leaf"), undefined, "sem jogo");
   await game.register("u1", { trainerId: 1, secretId: 2 }, { gender: "female", clockOffset: 0 });
   const session = (await openSession(container, "u1", "Leaf", null)) as Session;
