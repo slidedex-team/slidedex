@@ -26,7 +26,7 @@ export default defineCommand({
       link("Abrir o site", "/", "🌐"),
       link("Mapa", "/mapa", "🗺️"),
       link("Pokédex", "/pokedex", "📕"),
-      link("Como jogar", "/comandos", "❓"),
+      link("Como jogar", "/tutorial", "❓"),
     );
     await message.reply(v2([card, buttons]));
   },

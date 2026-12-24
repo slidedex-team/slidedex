@@ -151,7 +151,7 @@ function HeroPanel({ me }: { me: Me | undefined }) {
         </div>
         <div className="mt-auto flex flex-wrap gap-2 [&>*]:max-md:flex-1">
           <JoinServer convite={me.convite} />
-          <ButtonLink href="/comandos" variant="red" game>
+          <ButtonLink href="/tutorial" variant="red" game>
             Como jogar
           </ButtonLink>
           <ButtonLink href="/mapa" game>

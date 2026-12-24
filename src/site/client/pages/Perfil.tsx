@@ -381,7 +381,7 @@ function NoGame() {
         action={
           <>
             <JoinServer convite={me?.convite} />
-            <ButtonLink href="/comandos" variant="red" icon="sparkles">
+            <ButtonLink href="/tutorial" variant="red" icon="sparkles">
               Como jogar
             </ButtonLink>
           </>

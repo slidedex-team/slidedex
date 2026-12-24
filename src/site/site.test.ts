@@ -57,7 +57,7 @@ test("sessão: cookie assinado volta o mesmo usuário e recusa cookie alterado",
 test("site: páginas, imagens, mapa, situações dos personagens e progresso de quem entrou", { skip: !hasAssets && "sem assets (npm run assets)" }, async () => {
   const site = await createSite({ env: ENV });
   const get = (url: string, extra: Partial<SiteRequest> = {}) => site.handle(request(url, extra));
-  for (const url of ["/", "/mapa", "/pokedex", "/pokedex/pikachu", "/pokedex/25", "/golpes", "/golpes/thunderbolt", "/itens", "/itens/potion", "/itens/tm24", "/comandos"]) {
+  for (const url of ["/", "/mapa", "/pokedex", "/pokedex/pikachu", "/pokedex/25", "/golpes", "/golpes/thunderbolt", "/itens", "/itens/potion", "/itens/tm24", "/tutorial", "/comandos"]) {
     const reply = await get(url);
     assert.equal(reply.status, 200, url);
     assert.match(reply.type, /text\/html/);

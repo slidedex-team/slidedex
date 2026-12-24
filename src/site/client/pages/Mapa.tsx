@@ -103,7 +103,7 @@ function MapMenu() {
             <Icon name="book-open" />
             Pokédex
           </Link>
-          <Link role="menuitem" to="/comandos" className={item}>
+          <Link role="menuitem" to="/tutorial" className={item}>
             <Icon name="sparkles" />
             Como jogar
           </Link>

@@ -3,6 +3,7 @@
 ## 24 de dezembro de 2026
 
 - **Como jogar virou um tutorial para clicar:** seis aulas no site com as telas de verdade do bot, numa conversa igual à do Discord: criar o treinador, andar pela casa, batalhar e capturar, curar a equipe, viajar pelo mapa e testar os comandos. O botão que falta apertar pisca, e nada disso mexe no seu jogo.
+- **Tutorial numa tela só, para digitar:** as aulas agora ocupam a janela inteira, no computador e no celular, e nada rola nem sai do lugar de um clique para o outro. O comando é digitado como no Discord e corrigido letra por letra: verde no que está certo, vermelho no que não está, com a dica do que arrumar. Um botão errado treme em vermelho. A lista de comandos e as dicas ganharam uma página própria, **Comandos**.
 - **Mapa do site mais fácil:** clicar em qualquer ponto já mostra **Viajar até aqui** (antes, no computador, só com o botão direito). O painel tem as abas **Você**, **Lugar** e **Online**, com menos texto e a lista de lugares para viajar com o tempo de cada um. Os botões do lado têm nome, o seu personagem fica no meio da parte livre do mapa, as marcas ficam em cima da cabeça das pessoas e a faixa vazia da direita sumiu.
 - **Site com menos texto:** a tela de entrar e as outras páginas pararam de explicar o próprio site.
 - **O cabeçalho do site fica no topo** quando a página rola.

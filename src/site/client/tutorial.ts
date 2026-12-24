@@ -42,15 +42,16 @@ export const keyOf = (id: string, value?: string) => id + (value === undefined ?
 export function nextClick(telas: Record<string, Screen>, from: string, goal: readonly string[]): string | undefined {
   const goals = new Set(goal);
   if (goals.has(from)) return undefined;
+  const ways = (id: string) => Object.entries(telas[id]?.vai ?? {});
   const seen = new Set([from]);
-  let edge: { id: string; first: string }[] = Object.entries(telas[from]?.vai ?? {}).map(([first, id]) => ({ id, first }));
+  let edge: { id: string; first: string }[] = ways(from).map(([first, id]) => ({ id, first }));
   while (edge.length) {
     const next: typeof edge = [];
     for (const step of edge) {
       if (goals.has(step.id)) return step.first;
       if (seen.has(step.id)) continue;
       seen.add(step.id);
-      for (const id of Object.values(telas[step.id]?.vai ?? {})) next.push({ id, first: step.first });
+      for (const [, id] of ways(step.id)) next.push({ id, first: step.first });
     }
     edge = next;
   }
@@ -69,4 +70,43 @@ export function walkTo(city: Pick<City, "largura" | "volta" | "inicio">, x: numb
     if (at < 0 || path.length > city.volta.length) return undefined;
   }
   return path;
+}
+
+/** O que a pessoa está digitando, conferido letra por letra com o comando que a aula pede. */
+export interface Typed {
+  /** de que letra em diante está errado (undefined: tudo certo até aqui) */
+  wrongAt?: number;
+  /** o comando está inteiro e certo */
+  done: boolean;
+  /** o que arrumar, em poucas palavras */
+  hint?: string;
+}
+
+/** Confere o texto com o comando (ou um dos atalhos dele, que o bot também aceita). Maiúscula vale, como no bot. */
+export function checkTyped(text: string, command: string, aliases: readonly string[] = []): Typed {
+  const typed = text.toLowerCase().trimEnd();
+  if (!typed) return { done: false };
+  const names = [command, ...aliases.map((alias) => "." + alias)];
+  if (names.includes(typed)) return { done: true };
+  if (typed[0] !== ".") return { done: false, wrongAt: 0, hint: /^[/!]/.test(typed) ? "Aqui o comando começa com ponto: " + command : "Falta o ponto no começo: " + command };
+  // o nome que mais bate com o começo do que foi digitado
+  const matched = (name: string) => {
+    let count = 0;
+    while (count < typed.length && typed[count] === name[count]) count++;
+    return count;
+  };
+  const best = Math.max(...names.map(matched));
+  if (best === typed.length) return { done: false };
+  const right = matched(command) === best ? command : names.find((name) => matched(name) === best)!;
+  return { done: false, wrongAt: best, hint: best >= right.length ? "Sobrou letra: é só " + right : "Aqui é a letra " + right[best]!.toUpperCase() + ": " + right };
+}
+
+/**
+ * De que tamanho a imagem da tela do bot cabe no espaço: cada pixel do jogo (a imagem vem em 3×) num número inteiro de
+ * pixels da tela. Quando nem 2 cabem, meio pixel é melhor do que uma imagem pequena demais.
+ */
+export function shotScale(space: { w: number; h: number }, image: { w: number; h: number }, density: number): number {
+  const fit = Math.min((space.w * 3) / image.w, (space.h * 3) / image.h) * density;
+  const steps = fit < 2 ? Math.floor(fit * 2) / 2 : Math.floor(fit);
+  return Math.max(1, Math.min(steps, 4 * density)) / density / 3;
 }

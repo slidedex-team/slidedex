@@ -24,6 +24,7 @@ import Pokemon from "./pages/Pokemon.js";
 import Ranking from "./pages/Ranking.js";
 import Waitlist from "./pages/Waitlist.js";
 import Torneio from "./pages/Torneio.js";
+import Tutorial from "./pages/Tutorial.js";
 import { match, startRouter, useLocation } from "./router.js";
 import { startTooltips } from "./tooltip.js";
 
@@ -44,6 +45,7 @@ const ROUTES: [string, (params: Record<string, string>) => ReactNode, Layout?][]
   ["/itens/:slug", ({ slug }) => <Item slug={slug!} />],
   ["/npcs", () => <Npcs />],
   ["/npcs/:slug", ({ slug }) => <Npc slug={slug!} />],
+  ["/tutorial", () => <Tutorial />, "full"],
   ["/comandos", () => <Comandos />],
   ["/perfil", () => <MyProfile />],
   ["/perfil/:nome", ({ nome }) => <Perfil name={nome!} />],
@@ -72,7 +74,7 @@ function App() {
   }, [layout]);
   const body = (
     <Suspense fallback={null}>
-      <div key={key + (layout === "full" ? ":" + nav : "")} className="contents">
+      <div key={key + (pathname === "/mapa" ? ":" + nav : "")} className="contents">
         {screen}
       </div>
     </Suspense>

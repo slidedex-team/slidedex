@@ -16,7 +16,7 @@ export function sectionOf(pathname: string): Section | null {
   if (first === "mapa") return "mapa";
   if (first === "ranking" || first === "jogadores" || first === "torneio") return "ranking";
   if (["pokedex", "golpes", "itens", "npcs"].includes(first)) return "pokedex";
-  if (first === "comandos") return "guia";
+  if (first === "comandos" || first === "tutorial") return "guia";
   if (first === "perfil" || first === "personagem" || first === "pokemon-box") return "voce";
   return null;
 }
@@ -26,7 +26,7 @@ const NAV: [Section, string, string][] = [
   ["mapa", "/mapa", "Mapa"],
   ["ranking", "/ranking", "Ranking"],
   ["pokedex", "/pokedex", "Pokédex"],
-  ["guia", "/comandos", "Como jogar"],
+  ["guia", "/tutorial", "Como jogar"],
 ];
 
 /** A marca: a Poké Ball desenhada no CSS e o nome na fonte do jogo. */
@@ -170,7 +170,7 @@ export function AccountMenu() {
               </span>
             </Link>
           ) : (
-            <Link role="menuitem" to="/comandos" className={item}>
+            <Link role="menuitem" to="/tutorial" className={item}>
               <Icon name="sparkles" />
               <span>
                 Começar a jogar<small className={sub}>Use .cadastro no Discord</small>
@@ -258,7 +258,8 @@ export function Footer() {
       <div className="mx-auto flex max-w-[1240px] flex-wrap justify-between gap-4 px-4 sm:px-6 md:px-7">
         <span className="max-w-3xl">SlideDex é um bot de Discord feito por fãs. Pokémon e os nomes relacionados são marcas da Nintendo, Game Freak e Creatures. Gráficos e dados dos projetos pokefirered e pokeemerald.</span>
         <nav aria-label="Rodapé" className="flex gap-4 font-bold">
-          <Link to="/comandos" className="hover:text-ink">Como jogar</Link>
+          <Link to="/tutorial" className="hover:text-ink">Como jogar</Link>
+          <Link to="/comandos" className="hover:text-ink">Comandos</Link>
           <Link to="/jogadores" className="hover:text-ink">Jogadores</Link>
           <Link to="/npcs" className="hover:text-ink">NPCs</Link>
         </nav>

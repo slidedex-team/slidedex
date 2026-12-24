@@ -171,7 +171,7 @@ function Editor({ info, own, onOwn }: { info: LookData; own: string; onOwn: () =
               {saving ? "Salvando" : "Salvar"}
             </Button>
           ) : info.logado ? (
-            <ButtonLink href="/comandos" variant="ink" icon="sparkles">
+            <ButtonLink href="/tutorial" variant="ink" icon="sparkles">
               Começar a jogar
             </ButtonLink>
           ) : (

@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
+import { ButtonLink } from "../components/Button.js";
 import { Icon } from "../components/Icon.js";
 import { toast } from "../components/Toasts.js";
 import { Heading, Page, PageHeader, Window } from "../components/Window.js";
 import { useTitle } from "../hooks/usePage.js";
 import { Link } from "../router.js";
-import Tutorial from "./Tutorial.js";
 
 /** [título, ícone, [comando, como usar, exemplo com ponto, apelidos, o que faz]] */
 const COMMAND_GROUPS: [string, string, [string, string, string, string, string][]][] = [
@@ -84,14 +84,13 @@ async function copy(text: string): Promise<void> {
   }
 }
 
-/** Como jogar: as aulas para clicar, o que mais existe no jogo e, do lado, os comandos (clique copia). */
+/** O que mais existe no jogo e, do lado, os comandos (clique copia). As aulas ficam em /tutorial. */
 export default function Comandos() {
-  useTitle("Como jogar");
+  useTitle("Comandos");
   return (
     <Page>
-      <PageHeader title="Como jogar">Clique nos botões como se fosse no Discord. O que você fizer aqui não muda o seu jogo.</PageHeader>
-      <Tutorial />
-      <div className="mt-11 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
+      <PageHeader title="Comandos e dicas" aside={<ButtonLink href="/tutorial" variant="red" icon="gamepad-2" game>Abrir o tutorial</ButtonLink>} />
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
         <section>
           <h2 className="mb-4">Mais do jogo</h2>
           <div className="grid gap-2">
