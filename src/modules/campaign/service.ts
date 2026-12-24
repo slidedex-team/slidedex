@@ -3347,7 +3347,7 @@ async function relearnControls(session: Session, card: ContainerBuilder, pause: 
       return (TYPE_LABELS[data.type] ?? data.type) + " · Poder " + (data.power > 1 ? data.power : "---") + " · Precisão " + (data.accuracy || "---") + " · PP " + data.pp;
     };
     const current = container.gameData.move(moves[at]!);
-    const flavor = current && (current.flavorText[gameOf(userId)] ?? current.flavorText["firered-leafgreen"]);
+    const flavor = current && container.text.moveDescription(current);
     if (current) card.addTextDisplayComponents(text("-# " + (container.emojis.type(current.type, "") + " ").trimStart() + info(moves[at]!) + (flavor ? "\n-# " + flavor.replace(/\s+/g, " ") : "")));
     // o golpe no select (só mostra o tipo, o poder e o texto) e o Ensinar no botão
     const picked = pagedSelect(customId(PREFIX, userId, "rlcur"), "Escolha o golpe", moves.map((move, index) => ({ label: label(move), value: String(index), description: info(move) })), at);

@@ -161,7 +161,7 @@ export function travelInfo(world: World, maps: MapSet, players: PlayerStore, req
     }
   }
   return {
-    lugar: mapLabel(state.map),
+    lugar: mapLabel(state.map, record.female),
     canal: Boolean(record.travel?.channel),
     podeViajar: ready,
     repels: record.travel?.repels ?? [],

@@ -104,6 +104,8 @@ test("Equipe (.pokemon), usar item e dar item: o Pokémon no select e a ação n
   assert.equal(use.find((control) => control.custom_id === "usecur:u1:potion")!.options!.find((option) => option.default)?.value, "1", "escolher só move o cursor");
   assert.ok(use.some((control) => control.custom_id === "use:u1:potion:1"));
   assert.ok(use.some((control) => control.custom_id === "bag:u1:items:potion:voltar"), "volta para a mochila com o cursor no item");
+  const about = translations.itemDescription(data.item("potion")!)!;
+  assert.ok(JSON.stringify((await partyPicker(container, "u1", "potion", 1)).components).includes(about.slice(0, 20)), "a descrição em português: " + about);
 
   const give = controls(await partyCard(container, "u1", "Leaf", "g", 0, { give: { item: "potion" } }));
   assert.ok(give.some((control) => control.custom_id === "baggive:u1:potion:nav"));

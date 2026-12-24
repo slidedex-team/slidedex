@@ -2,6 +2,11 @@
 
 ## 24 de dezembro de 2026
 
+- **Tutorial completo:** o **Como jogar** agora é um curso de 57 aulas em 9 capítulos, todas com as telas de verdade do bot: loja, PC e mochila, golpes e evolução, batalhas e ginásio, os HMs, pesca e Cycling Road, Safari Zone e Game Corner, fóssil, Day-Care, lendário e Elite Four, e o que se faz com os amigos (troca, desafio, raid, aparição e Pokémon Jump).
+- **Enigmas para resolver no tutorial:** as lixeiras de Vermilion, o gelo da Icefall Cave, as setas do Rocket Hideout, os teleportes de Saffron, as paredes de vidro de Fuchsia, o quiz de Cinnabar, a Card Key da Silph Co., a Pokémon Mansion e a pedra da Victory Road. Nada pisca: a pessoa anda para onde quiser e, se travar, aperta **Dica**.
+- **Botões do mapa sempre um em cima do outro:** no computador, os botões do lado do mapa não ficam mais lado a lado em janela baixa.
+- **O site esquece um save apagado:** quem recomeçou Hoenn ainda aparecia no site com o save antigo, com a roupa padrão no lugar do visual de Kanto. No mapa do Início, o seu boneco não fica mais apagado quando você está fora do jogo, em volta de uma casa é preto como no jogo, e a sua casa em Littleroot aparece como "Sua casa".
+- **Textos do bot:** a descrição do item em "Usar em qual Pokémon?" e a do golpe no relembrador de Two Island saíam em inglês, e a fala do Strength vinha sem o nome do Pokémon.
 - **Como jogar virou um tutorial para clicar:** seis aulas no site com as telas de verdade do bot, numa conversa igual à do Discord: criar o treinador, andar pela casa, batalhar e capturar, curar a equipe, viajar pelo mapa e testar os comandos. O botão que falta apertar pisca, e nada disso mexe no seu jogo.
 - **Tutorial numa tela só, para digitar:** as aulas agora ocupam a janela inteira, no computador e no celular, e nada rola nem sai do lugar de um clique para o outro. O comando é digitado como no Discord e corrigido letra por letra: verde no que está certo, vermelho no que não está, com a dica do que arrumar. Um botão errado treme em vermelho. A lista de comandos e as dicas ganharam uma página própria, **Comandos**.
 - **Tutorial aberto para todo mundo:** o **Como jogar** do site funciona sem entrar com o Discord e para quem está na waitlist. O resto do site continua só para quem está no teste.

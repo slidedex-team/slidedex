@@ -298,10 +298,13 @@ export class SiteSync {
   /** Ao ligar o bot: manda todo mundo (o site pode ter reiniciado sem os dados). */
   async pushAll(): Promise<number> {
     const { source } = this.options;
+    const at = Date.now();
     const kanto = await this.players(await inRegion("kanto", () => source.campaigns()), "kanto");
     const hoenn = await this.players((await inRegion("hoenn", () => source.campaigns())).filter((row) => regionOf(row.userId) === "hoenn"), "hoenn");
     const players = [...kanto, ...hoenn];
     for (let i = 0; i < players.length; i += 200) await this.send(players.slice(i, i + 200));
+    // a lista de quem tem save em cada região: o site esquece os que foram apagados (ele guarda o último que recebeu)
+    if (players.length) await this.send([], { at, kanto: kanto.map((player) => player.userId), hoenn: hoenn.map((player) => player.userId) });
     return players.length;
   }
 
@@ -433,12 +436,12 @@ export class SiteSync {
     }
   }
 
-  private async send(players: SitePlayer[]): Promise<void> {
-    if (!players.length) return;
+  private async send(players: SitePlayer[], saves?: { at: number } & Record<RegionId, string[]>): Promise<void> {
+    if (!players.length && !saves) return;
     const response = await (this.options.fetch ?? fetch)(this.options.url.replace(/\/$/, "") + "/api/sincronizar", {
       method: "POST",
       headers: { authorization: "Bearer " + this.options.token, "content-type": "application/json" },
-      body: JSON.stringify({ players }),
+      body: JSON.stringify({ players, ...(saves ? { saves } : {}) }),
       signal: AbortSignal.timeout(10_000),
     });
     if (!response.ok) throw new Error("O site respondeu " + response.status);

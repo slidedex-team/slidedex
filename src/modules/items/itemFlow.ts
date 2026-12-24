@@ -211,7 +211,9 @@ export async function partyPicker(container: Container, userId: string, item: st
     : undefined;
   const image = png ? attachment(png, "equipe.png") : undefined;
   const title = (itemData?.displayName ?? item) + (move ? " · " + moveName(container, move) : "");
-  const box = new ContainerBuilder().setAccentColor(COLORS.neutral).addTextDisplayComponents(text("### " + container.emojis.item(item, "🎒") + " " + title, "-# " + (itemData?.shortEffect ?? "")));
+  const moveData = move ? container.gameData.move(move) : undefined;
+  const about = moveData ? container.text.moveDescription(moveData) : itemData && container.text.itemDescription(itemData);
+  const box = new ContainerBuilder().setAccentColor(COLORS.neutral).addTextDisplayComponents(text("### " + container.emojis.item(item, "🎒") + " " + title, about ? "-# " + about : null));
   if (image) box.addMediaGalleryComponents(gallery({ url: image.url, description: question }));
   else box.addTextDisplayComponents(text(question, ...party.map((owned, index) => "**" + (index + 1) + ".** " + partyMemberLine(container, owned.data))));
   const selected = party[slot];

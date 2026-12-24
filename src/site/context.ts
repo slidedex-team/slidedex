@@ -7,7 +7,7 @@ import type { FeedStore } from "./feed.js";
 import type { SiteRequest } from "./http.js";
 import { EventBus } from "./live.js";
 import type { MapSet, MapView } from "./map.js";
-import type { PlayerRecord, PlayerStore } from "./players.js";
+import type { parseSaves, PlayerRecord, PlayerStore } from "./players.js";
 import type { TravelRequests } from "./travel.js";
 import type { RegionId } from "../domain/games.js";
 
@@ -29,6 +29,8 @@ export interface SiteContext {
   memberGuilds: string[];
   /** Guarda o que o bot mandou, cada save na região dele. */
   receive(records: PlayerRecord[]): number;
+  /** Esquece quem não tem mais save (a lista que o bot manda ao ligar). */
+  forget(saves: NonNullable<ReturnType<typeof parseSaves>>): number;
   /** A região do save em que a pessoa joga agora: o mapa dela no site. */
   regionOf(userId: string | undefined): RegionId;
   /** O pedido veio do bot (o token do envio do progresso). */
@@ -74,6 +76,7 @@ export function createContext(options: { env: NodeJS.ProcessEnv; catalog: Catalo
     bus: new EventBus<PlayerRecord, SiteResult & { at: number }>(),
     memberGuilds: memberGuilds(env),
     receive: (records) => players.put(records.filter((record) => !record.region)) + hoenn.put(records.filter((record) => record.region)),
+    forget: (saves) => (saves.kanto.size ? players.keep(saves.kanto, saves.at) : 0) + hoenn.keep(saves.hoenn, saves.at),
     regionOf(userId) {
       const there = userId ? hoenn.get(userId) : undefined;
       return there && (players.get(userId!) ?? there).active === "hoenn" ? "hoenn" : "kanto";

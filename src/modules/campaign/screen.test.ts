@@ -1395,7 +1395,9 @@ test("relembrador: Não ensinar pergunta \"Desistir de ensinar um golpe novo a X
   assert.match(ask, /:rlno:yes"/);
   assert.match(ask, /:rlno:no"/);
   now = await click("rlno", "no");
-  assert.match(json(await buildScreen(now)), /Ensinar qual golpe/);
+  const teach = json(await buildScreen(now));
+  assert.match(teach, /Ensinar qual golpe/);
+  assert.doesNotMatch(teach, /The user|the foe/, "a descrição do golpe em português");
   await click("rlno");
   now = await click("rlno", "yes");
   assert.notEqual(now.state.script?.pause?.kind, "relearn");

@@ -67,6 +67,29 @@ test("os dois saves ficam separados: o de Hoenn não grava por cima do de Kanto,
   assert.equal((await json(ASH, "/api/eu/mapa")).jogo.mapa, "MAP_CELADON_CITY");
 });
 
+test("o save apagado some do site quando o bot manda a lista, e quem salvou depois dela fica", { skip }, async () => {
+  const { json, site, sync } = await open();
+  await sync(save(ASH, KANTO, "hoenn"), save(ASH, HOENN, "hoenn"), save(GARY, KANTO));
+  const list = (saves: object) => site.handle({ method: "POST", pathname: "/api/sincronizar", search: new URLSearchParams(), cookies: {}, authorization: "Bearer token-de-teste", body: { players: [], saves } } as SiteRequest);
+  // a lista de antes deste save não apaga nada
+  await list({ at: Date.now() - 60_000, kanto: [ASH, GARY], hoenn: [] });
+  assert.equal((await json(ASH, "/api/mapa")).region, "hoenn");
+  await list({ at: Date.now() + 1000, kanto: [ASH, GARY], hoenn: [] });
+  assert.equal((await json(ASH, "/api/mapa")).region, "kanto", "sem save em Hoenn, o jogo dele é o de Kanto");
+  assert.equal((await json(ASH, "/api/eu/mapa")).jogo.mapa, "MAP_CELADON_CITY");
+  // um banco que respondeu vazio não apaga todo mundo
+  await list({ at: Date.now() + 1000, kanto: [], hoenn: [] });
+  assert.equal((await json(GARY, "/api/eu/mapa")).jogo.mapa, "MAP_CELADON_CITY");
+});
+
+test("a casa de quem joga em Littleroot é a Sua casa para a própria pessoa", { skip }, async () => {
+  const { json, sync } = await open();
+  const home = { region: "hoenn", map: "MAP_LITTLEROOT_TOWN_MAYS_HOUSE_1F", player: { x: 3, y: 7, facing: "up", elevation: 3 } } satisfies Partial<CampaignState>;
+  await sync(save(ASH, KANTO, "hoenn"), save(ASH, home, "hoenn"));
+  assert.equal((await json(ASH, "/api/eu/mapa")).jogo.lugar, "Sua casa");
+  await sync(save(ASH, KANTO));
+});
+
 test("o próprio perfil e as insígnias são os do save em que a pessoa joga", { skip }, async () => {
   const { json, sync, site, ask } = await open();
   await sync(save(ASH, { ...KANTO, flags: ["FLAG_BADGE01_GET", "FLAG_BADGE02_GET"] }, "hoenn"), save(ASH, { ...HOENN, flags: ["FLAG_BADGE01_GET"] }, "hoenn"), save(GARY, KANTO));

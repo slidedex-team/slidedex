@@ -79,6 +79,7 @@ test("SiteSync manda o save de Kanto e, de quem joga em Hoenn, o de Hoenn també
   };
   const rowOf = (key: string): CampaignRow | undefined => (saves[key] ? { userId: saveOwner(key), state: saves[key]!, channelId: null, messageId: null, updatedAt: new Date(1000) } : undefined);
   const sent: { userId: string; active?: string; female: boolean; state: { map: string; region?: string; bike?: string } }[][] = [];
+  const lists: { kanto: string[]; hoenn: string[] }[] = [];
   const database = { select: () => ({ from: async () => [{ userId: user, region: "hoenn" }] }) };
   await new SaveRepository(database as never).load();
   try {
@@ -93,7 +94,9 @@ test("SiteSync manda o save de Kanto e, de quem joga em Hoenn, o de Hoenn també
         female: async (id) => saveKey(id).endsWith(".hoenn"),
       },
       fetch: (async (_url: string, init: RequestInit) => {
-        sent.push(JSON.parse(String(init.body)).players);
+        const body = JSON.parse(String(init.body));
+        if (body.saves) lists.push(body.saves);
+        else sent.push(body.players);
         return new Response("{}", { status: 200 });
       }) as typeof fetch,
     });
@@ -110,6 +113,7 @@ test("SiteSync manda o save de Kanto e, de quem joga em Hoenn, o de Hoenn també
     assert.deepEqual(seen(), [[other, "MAP_ROUTE2", undefined, undefined, false, undefined]]);
     assert.equal(await sync.pushAll(), 3);
     assert.deepEqual(seen(), [both[0], [other, "MAP_ROUTE2", undefined, undefined, false, undefined], both[1]]);
+    assert.deepEqual(lists.map(({ kanto, hoenn }) => ({ kanto, hoenn })), [{ kanto: [user, other], hoenn: [user] }], "quem tem save em cada região, para o site esquecer os apagados");
   } finally {
     await new SaveRepository({ select: () => ({ from: async () => [] }) } as never).load();
   }

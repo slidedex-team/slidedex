@@ -274,6 +274,14 @@ export class PlayerStore {
     return changed.length;
   }
 
+  /** Fica só quem ainda tem save (a lista do bot, feita na hora `at`); quem salvou depois dela também fica. */
+  keep(ids: ReadonlySet<string>, at: number): number {
+    const gone = this.all().filter((record) => !ids.has(record.userId) && record.updatedAt < at);
+    for (const record of gone) this.players.delete(record.userId);
+    if (gone.length) this.persist();
+    return gone.length;
+  }
+
   /** Estado completo da campanha (o que não vem do bot fica como no começo do jogo; a cena é a do mapa em que ele está). */
   stateOf(record: PlayerRecord): CampaignState {
     return { ...(this.region === "hoenn" ? newHoennGame() : newGame()), ...record.state, session: { objects: {}, hidden: [], shown: [], ...record.state.session } } as CampaignState;
@@ -300,6 +308,14 @@ function parseHoenn(state: Partial<CampaignState>): Pick<SiteState, "region" | "
     ...(state.bikeOff ? { bikeOff: true as const } : {}),
     ...(trees.length ? { berryTrees: Object.fromEntries(trees) } : {}),
   };
+}
+
+/** Quem tem save em cada região, quando o bot manda todo mundo (ao ligar). */
+export function parseSaves(body: unknown): ({ at: number } & Record<RegionId, Set<string>>) | undefined {
+  const saves = (body as { saves?: { at?: unknown; kanto?: unknown; hoenn?: unknown } })?.saves;
+  if (!saves || !Number.isFinite(saves.at) || !Array.isArray(saves.kanto) || !Array.isArray(saves.hoenn)) return undefined;
+  const ids = (list: unknown[]) => new Set(list.filter((id): id is string => typeof id === "string"));
+  return { at: Number(saves.at), kanto: ids(saves.kanto), hoenn: ids(saves.hoenn) };
 }
 
 /** Confere e limpa o que chegou do bot. */

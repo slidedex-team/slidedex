@@ -1579,6 +1579,13 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, name: 
       state.strVars[args[0]!] = member ? (member.name ?? host.speciesName(member.dex)) : "";
       return "next";
     }
+    case "dofieldeffect":
+      // FldEff_UseStrength: o nome de quem usou o Strength vai para o STR_VAR_1 da fala que vem depois
+      if (args[0] === "FLDEFF_USE_STRENGTH") {
+        const member = (await host.party()).find((mon) => !mon.egg && mon.moves?.includes("strength"));
+        state.strVars.STR_VAR_1 = member ? (member.name ?? host.speciesName(member.dex)) : "";
+      }
+      return "next";
     case "buffermovename":
       state.strVars[args[0]!] = host.moveName?.(args[1]!) ?? moveId(args[1]!).replace(/(^|-)(\w)/g, (_, dash: string, letter: string) => (dash ? " " : "") + letter.toUpperCase());
       return "next";

@@ -321,7 +321,7 @@ export function createViews(ctx: SiteContext) {
       jogo: {
         versao: stateVersion(record),
         chao: await groundOf(record),
-        lugar: mapLabel(state.map),
+        lugar: mapLabel(state.map, record.female),
         mapa: state.map,
         menina: record.female,
         ...(record.region ? { regiao: record.region } : {}),
@@ -418,7 +418,7 @@ export function createViews(ctx: SiteContext) {
       ...(visualOf(record) ? { visual: visualOf(record) } : {}),
       ...(record.region ? { regiao: record.region } : {}),
       ...playerStatus(catalog.world, record),
-      lugar: mapLabel(record.state.map),
+      lugar: mapLabel(record.state.map, self ? record.female : undefined),
       online: isOnline(record, now),
       atualizado: record.updatedAt,
       ...(journey && caminho?.length ? { viagem: { destino: journey.label, saida: journey.clock, ...(journey.until !== undefined ? { ate: journey.until } : {}), ...(journey.eta !== undefined ? { chegada: journey.eta } : {}), caminho } } : {}),
@@ -451,7 +451,7 @@ export function createViews(ctx: SiteContext) {
     return {
       versao: stateVersion(record),
       atualizado: record.updatedAt,
-      lugar: mapLabel(record.state.map),
+      lugar: mapLabel(record.state.map, record.female),
       mapa: record.state.map,
       menina: record.female,
       ...(record.region ? { regiao: record.region } : {}),

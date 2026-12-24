@@ -10,7 +10,7 @@ import { tournamentView } from "../tournament.js";
 import { canEncounter, missionAreasOf, missionsView, regionPoints } from "../missions.js";
 import { IMMUTABLE, json, PRIVATE, type Route, type SiteRequest } from "../http.js";
 import { npcDetail } from "../npcData.js";
-import { parsePlayers, visualOf, type PlayerRecord } from "../players.js";
+import { parsePlayers, parseSaves, visualOf, type PlayerRecord } from "../players.js";
 import { createSearch } from "../search.js";
 import { playerStatus, START_VERSION, stateVersion } from "../status.js";
 import { travelInfo, type PcReply } from "../travel.js";
@@ -279,7 +279,9 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
       if (request.pathname !== "/api/sincronizar") return json({ erro: "não encontrado" }, 404);
       if (!ctx.fromBot(request)) return json({ erro: "sem permissão" }, 401);
       try {
-        return json({ ok: true, recebidos: ctx.receive(parsePlayers(request.body)) });
+        const recebidos = ctx.receive(parsePlayers(request.body));
+        const saves = parseSaves(request.body);
+        return json({ ok: true, recebidos, ...(saves ? { esquecidos: ctx.forget(saves) } : {}) });
       } catch (error) {
         return json({ erro: String((error as Error).message) }, 400);
       }

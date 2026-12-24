@@ -2,7 +2,7 @@
 
 [← Voltar ao README](../README.md) · [Todos os documentos](README.md)
 
-Para aprender clicando, abra **Como jogar** no [site](https://slidedex.site/tutorial): são seis aulas com as telas do bot. Este documento tem os detalhes.
+Para aprender clicando, abra **Como jogar** no [site](https://slidedex.site/tutorial): é um curso de 57 aulas com as telas do bot, dos primeiros passos aos enigmas dos ginásios. Este documento tem os detalhes.
 
 ## Crie o seu treinador
 

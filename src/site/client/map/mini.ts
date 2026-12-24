@@ -81,6 +81,8 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
     tiles.replaceChildren();
     nodes.clear();
     room.hidden = Boolean(next.tiles);
+    // dentro de um prédio, em volta do cômodo é preto, como no jogo
+    root.style.background = next.tiles ? "" : "#000";
     if (!next.tiles) room.src = "/img/mapa/" + id + ".png?v=" + ground + "-" + (next.v ?? "");
     for (const person of people.values()) person.node?.remove(), (person.node = null);
     placeLights();

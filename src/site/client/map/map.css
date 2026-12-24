@@ -3,6 +3,7 @@
 @layer components {
 /* ===== o mapa em tela cheia: a moldura, as ferramentas, o painel e os cartões ===== */
 .mapx{position:relative;height:100%;overflow:hidden;overflow:clip;background:#62b05f}
+.mapx.dentro{background:#000}
 .mtools{position:absolute;right:372px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:5;transition:right .4s var(--ease-out)}
 .mapx.nopanel .mtools{right:16px}
 .mtool-grp{display:flex;flex-direction:column;background:var(--bg-raised);border-radius:16px;box-shadow:var(--sh-2);overflow:hidden}
@@ -20,7 +21,7 @@
 .layer-opt .layer-ic .i{width:14px;height:14px;color:#fff}
 /* a dica de quem abre o mapa pela primeira vez */
 .map-tip{position:absolute;left:calc(50% - 178px);bottom:104px;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:10px;max-width:calc(100% - 420px);padding:8px 8px 8px 14px;border:2px solid var(--fr-out);border-radius:10px;background:var(--ink);color:var(--bg);--shc:transparent;box-shadow:var(--sh-3);font:var(--fs-r)/1.25 var(--gba);animation:popin .3s var(--ease-out)}
-.map-tip[hidden],.mapx:has(.trip-card:not([hidden])) .map-tip,.mapx:has(.follow) .map-tip{display:none}
+.map-tip[hidden],.mapx:has(.trip-card:not([hidden])) .map-tip,.mapx:has(.follow) .map-tip,.mapx:has(.layers:not([hidden]),.cond:not([hidden])) .map-tip{display:none}
 .mapx.nopanel .map-tip{left:50%;max-width:calc(100% - 40px)}
 .map-tip>.i{flex:none;width:20px;height:20px}
 .map-tip button{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:6px}
@@ -153,6 +154,8 @@
 .pl.me .pl-name{background:var(--red)}
 .pl.off .pl-sprite{opacity:.55;filter:grayscale(.6)}
 .pl.off .pl-name{background:rgba(21,21,21,.5)}
+.pl.off.me .pl-sprite{opacity:1;filter:none}
+.pl.off.me .pl-name{background:var(--red)}
 .pl.sel .pl-name{box-shadow:0 0 0 calc(2.5px*var(--inv)) #fff}
 .pl-balloon{position:relative;display:grid;place-items:center;width:calc(26px*var(--inv));height:calc(24px*var(--inv));border-radius:calc(12px*var(--inv));background:#fff;color:#151515;box-shadow:0 calc(4px*var(--inv)) calc(12px*var(--inv)) rgba(0,0,0,.2);animation:balloon 1.6s ease-in-out infinite}
 .pl-balloon::after{content:"";position:absolute;left:50%;bottom:calc(-3px*var(--inv));width:calc(8px*var(--inv));height:calc(8px*var(--inv));background:#fff;transform:translateX(-50%) rotate(45deg);border-radius:calc(2px*var(--inv))}
@@ -414,13 +417,14 @@
 .map-status .btn,.err .btn,.follow button{font:var(--fs-r)/1 var(--gba)!important;letter-spacing:0}
 .panel-place h3{font:var(--fs-r)/1.25 var(--gba)}
 
-/* as ferramentas sempre cabem: em janela baixa ficam em linha (o menu das camadas abre por cima) */
-.mtools{max-height:calc(100% - 96px)}
-@media (max-height:760px){
-  .mtools{flex-direction:row-reverse;align-items:flex-end}
-  .mtool-grp{flex-direction:row}
-  .mtool-grp .mtool+.mtool{border-top:0;border-left:2px solid var(--line)}
-  .layers{right:0;bottom:calc(100% + 8px)}
+/* as ferramentas ficam sempre uma em cima da outra; na janela bem baixa (o celular deitado), só os ícones */
+@media (max-height:480px) and (min-width:768px){
+  .mtool:has(.mtool-label){width:44px;height:44px}
+  .mtool-label{display:none}
+  #zoom-in,#zoom-out{width:44px;height:36px}
+  .map-tip,.mapx.nopanel .map-tip{left:16px;transform:none;max-width:calc(100% - 460px);font-size:var(--fs-1)}
+  .layers,.cond{right:56px;max-height:calc(100dvh - 90px);overflow:auto}
+  .mapx:has(.layers:not([hidden]),.cond:not([hidden])) .mtools{z-index:10}
 }
 /* como está a equipe (o .estado): recolhido no coração, aberto ao lado das ferramentas */
 .cond{position:absolute;bottom:0;z-index:2;width:264px;max-height:min(68vh,520px);overflow:auto;display:flex;flex-direction:column;gap:4px;padding:10px;background:var(--bg-raised);border:2px solid var(--fr-out);border-radius:10px;box-shadow:var(--box),var(--sh-3);font:var(--fs-r)/1.375 var(--gba);animation:popin .2s var(--ease-out)}
@@ -449,7 +453,6 @@
 .cond-st.fnt{background:#6b6b6b}.cond-st.paralysis{background:#c8a020}.cond-st.burn{background:#d0582c}.cond-st.freeze{background:#4a9ad0}.cond-st.sleep{background:#7d7d8a}
 .cond-note{padding:6px 2px;color:var(--ink-2)}
 .mtool.on{color:var(--red)}
-@media (max-height:760px){.cond{right:0;bottom:calc(100% + 8px)}}
 @media (max-width:767px){.cond{right:0;bottom:calc(100% + 8px);width:min(264px,calc(100vw - 24px))}}
 @media (max-width:767px){
   .mtools,.mapx.nopanel .mtools{bottom:calc(132px + env(safe-area-inset-bottom))}

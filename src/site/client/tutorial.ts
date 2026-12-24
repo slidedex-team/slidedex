@@ -27,14 +27,8 @@ export interface City {
   portas: { x: number; y: number; nome: string }[];
 }
 export type Gender = "male" | "female";
-export interface Lessons {
-  cadastro: Record<Gender, Recorded>;
-  andar: Record<Gender, Recorded>;
-  batalha: Record<Gender, Recorded>;
-  curar: Record<Gender, Recorded>;
-  viajar: Record<Gender, City>;
-  comandos: Record<Gender, Record<string, Screen>>;
-}
+/** O arquivo de uma aula (/img/tutorial/<aula>.json): gravada com o menino e com a menina. */
+export type Book = Record<Gender, Recorded | City | Record<string, Screen>>;
 
 export const keyOf = (id: string, value?: string) => id + (value === undefined ? "" : "=" + value);
 

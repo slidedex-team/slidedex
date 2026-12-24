@@ -5,14 +5,17 @@ import { test } from "node:test";
 import { buildCommands } from "../commands/index.js";
 import { paths } from "../shared/paths.js";
 import { authConfig, parseCookies, sessionCookie } from "./auth.js";
-import { checkTyped, nextClick, shotScale, walkTo, type Gender, type Lessons } from "./client/tutorial.js";
+import { CHAPTERS, LESSONS } from "./client/lessons.js";
+import { checkTyped, nextClick, shotScale, walkTo, type City, type Gender, type Recorded, type Screen } from "./client/tutorial.js";
 import { isOpen } from "./gate.js";
+import { ICONS } from "./icons.js";
 import { createSite } from "./server.js";
 
 const FOLDER = path.join(paths.assets, "tutorial");
-const recorded = existsSync(path.join(FOLDER, "aulas.json"));
+const recorded = existsSync(path.join(FOLDER, "cadastro.json"));
 const skip = !recorded && "sem as aulas gravadas (npx tsx tools/site/tutorial.ts)";
-const lessons = () => JSON.parse(readFileSync(path.join(FOLDER, "aulas.json"), "utf8")) as Lessons;
+const read = (id: string) => readFileSync(path.join(FOLDER, id + ".json"), "utf8");
+const book = <T,>(id: string) => JSON.parse(read(id)) as Record<Gender, T>;
 const GENDERS: Gender[] = ["male", "female"];
 const screen = (vai: Record<string, string>) => ({ blocos: [], vai });
 
@@ -47,9 +50,8 @@ test("tutorial: o que a pessoa digita é corrigido letra por letra, e os atalhos
 });
 
 test("tutorial: os atalhos aceitos nas aulas são os do bot", async () => {
-  const page = readFileSync(path.join(paths.root, "src/site/client/pages/Tutorial.tsx"), "utf8");
-  const pairs = [...page.matchAll(/(?:comando: |\[)"\.(\w+)", (?:atalhos: )?\[([^\]]*)\]/g)].map((match) => [match[1]!, [...match[2]!.matchAll(/"([^"]+)"/g)].map((name) => name[1]!)] as const);
-  assert.equal(pairs.length, 9, "quatro aulas com comando e cinco comandos na última");
+  const pairs = LESSONS.flatMap((lesson) => [...(lesson.comando ? [[lesson.comando.slice(1), lesson.atalhos ?? []] as const] : []), ...(lesson.pratica ?? []).map(([name, aliases]) => [name.slice(1), aliases] as const)]);
+  assert.ok(pairs.length >= 20);
   const commands = buildCommands();
   for (const [name, aliases] of pairs) for (const alias of [name, ...aliases]) assert.equal(commands.find((command) => command.name === alias || command.aliases?.includes(alias))?.name, name, alias);
 });
@@ -66,12 +68,37 @@ test("tutorial: a imagem cabe no espaço e cada pixel do jogo cai em pixels inte
     }
 });
 
-test("tutorial: toda aula gravada chega ao fim só com os cliques que piscam, e nenhuma tela leva ao vazio", { skip }, () => {
-  const all = lessons();
-  for (const name of ["cadastro", "andar", "batalha", "curar"] as const)
+test("tutorial: o curso tem todos os capítulos, sem aula repetida, e os textos cabem na faixa", () => {
+  assert.equal(new Set(LESSONS.map((lesson) => lesson.id)).size, LESSONS.length);
+  for (const chapter of CHAPTERS) {
+    assert.ok(chapter.icone in ICONS, chapter.icone);
+    assert.ok(chapter.aulas.length >= 3 && chapter.aulas.length <= 9, chapter.id);
+  }
+  for (const lesson of LESSONS) {
+    assert.match(lesson.id, /^[a-z]+$/, "o endereço da gravação");
+    for (const text of [...lesson.passos, lesson.fim]) assert.ok(text.length <= 44, lesson.id + ": " + text);
+    if (lesson.pratica) assert.equal(lesson.pratica.length, lesson.passos.length, lesson.id);
+  }
+});
+
+test("tutorial: toda aula gravada chega ao fim só com os cliques que piscam, de qualquer tela, e nenhuma tela leva ao vazio", { skip }, () => {
+  for (const lesson of LESSONS)
     for (const gender of GENDERS) {
-      const { inicio, telas, metas } = all[name][gender];
-      assert.ok(metas.length >= 2, name);
+      const name = lesson.id + " " + gender;
+      if (lesson.cidade) {
+        const city = book<City>(lesson.id)[gender];
+        assert.equal(city.volta.length, city.largura * city.altura);
+        const mart = city.portas.find((door) => door.nome === "Poké Mart")!;
+        assert.ok(walkTo(city, mart.x, mart.y)!.length > 3, "dá para ir ao Poké Mart");
+        continue;
+      }
+      if (lesson.pratica) {
+        const screens = book<Record<string, Screen>>(lesson.id)[gender];
+        for (const [command] of lesson.pratica) assert.ok(screens[command]?.blocos.length, command);
+        continue;
+      }
+      const { inicio, telas, metas } = book<Recorded>(lesson.id)[gender];
+      assert.equal(metas.length, lesson.passos.length - (lesson.comando ? 1 : 0) - (lesson.solto ? 1 : 0), name + ": um texto para cada passo");
       for (const [id, node] of Object.entries(telas)) {
         const controls = node.blocos.flatMap((block) => (block.t === "row" ? block.items : []));
         for (const [key, to] of Object.entries(node.vai)) {
@@ -79,35 +106,29 @@ test("tutorial: toda aula gravada chega ao fim só com os cliques que piscam, e 
           // o clique gravado é um botão (ou uma opção) que está na tela e não está parado
           assert.ok(controls.some((control) => !control.off && (control.t === "button" ? control.id === key : control.options.some((option) => control.id + "=" + option.value === key))), name + ": " + id + " sem o botão " + key);
         }
+        assert.ok(metas.at(-1)!.includes(id) || nextClick(telas, id, metas.at(-1)!), name + ": " + id + " não chega ao fim");
       }
       let at = inicio;
       for (const goal of metas)
         for (let clicks = 0; !goal.includes(at); clicks++) {
           const key = nextClick(telas, at, goal);
-          assert.ok(key && clicks < 30, name + " " + gender + ": o passo não tem caminho");
+          assert.ok(key && clicks < 40, name + ": o passo não tem caminho");
           at = telas[at]!.vai[key]!;
         }
     }
-  for (const gender of GENDERS) {
-    const city = all.viajar[gender];
-    assert.equal(city.volta.length, city.largura * city.altura);
-    const mart = city.portas.find((door) => door.nome === "Poké Mart")!;
-    assert.ok(walkTo(city, mart.x, mart.y)!.length > 3, "dá para ir ao Poké Mart");
-    for (const command of [".equipe", ".mochila", ".perfil", ".pokedex", ".ajuda"]) assert.ok(all.comandos[gender][command]?.blocos.length, command);
-  }
 });
 
 test("tutorial: as imagens de todas as telas existem, sem nada do Discord que o site não sabe mostrar", { skip }, () => {
-  const text = readFileSync(path.join(FOLDER, "aulas.json"), "utf8");
-  const files = new Set(text.match(/[0-9a-f]{12}\.(?:png|gif)/g));
+  const text = LESSONS.map((lesson) => read(lesson.id)).join("");
+  const files = new Set(text.match(/[0-9a-f]{12}\.webp/g));
   assert.ok(files.size > 100);
   for (const file of files) assert.ok(existsSync(path.join(FOLDER, file)), file);
   assert.doesNotMatch(text, /<@|<#|<t:/, "menções e horários viram texto na gravação");
-  assert.doesNotMatch(text, /123456789012345678/, "o ID de teste não vai para o site");
+  assert.doesNotMatch(text, /[1-3]23456789012345678/, "os IDs de teste não vão para o site");
 });
 
 test("tutorial: a página, as aulas e as imagens abrem até para quem não entrou, sem nada de ninguém, e nada fora da pasta", { skip }, async () => {
-  for (const open of ["/tutorial", "/img/tutorial/aulas.json"]) assert.ok(isOpen(open.split("/").filter(Boolean)), open);
+  for (const open of ["/tutorial", "/img/tutorial/batalha.json"]) assert.ok(isOpen(open.split("/").filter(Boolean)), open);
   for (const closed of ["/tutorial/x", "/img/tutorial", "/img/tutorial/a/b.png", "/comandos"]) assert.ok(!isOpen(closed.split("/").filter(Boolean)), closed);
   const env = { DISCORD_CLIENT_ID: "123456789012345678", DISCORD_CLIENT_SECRET: "segredo-de-teste", SITE_SYNC_TOKEN: "token-de-teste", SITE_URL: "https://exemplo.test", DISCORD_GUILD_ID: "111111111111111111" };
   const ash = parseCookies(sessionCookie(authConfig(env)!, { id: "123456789012345678", name: "Ash", avatar: null, guilds: ["111111111111111111"] }).split(";")[0]);
@@ -118,12 +139,12 @@ test("tutorial: a página, as aulas e as imagens abrem até para quem não entro
   assert.match(page.cache!, /private/, "com login a página muda");
   assert.doesNotMatch(String(page.body), /"\/api\//, "sem login a casca não leva dado nenhum");
   assert.match(String((await get("/tutorial")).body), /"\/api\/eu"/, "quem entrou tem o cabeçalho dele");
-  const book = await get("/img/tutorial/aulas.json", {});
-  assert.equal(book.status, 200);
-  assert.match(book.type!, /application\/json/);
-  assert.ok(book.gzip!.length < book.body.length / 4, "vai comprimido");
-  const image = await get("/img/tutorial/" + lessons().viajar.male.chao);
+  const lesson = await get("/img/tutorial/batalha.json", {});
+  assert.equal(lesson.status, 200);
+  assert.match(lesson.type!, /application\/json/);
+  assert.ok(lesson.gzip!.length < lesson.body.length / 4, "vai comprimido");
+  const image = await get("/img/tutorial/" + book<City>("viajar").male.chao);
   assert.equal(image.status, 200);
   assert.match(image.cache!, /immutable/, "o nome é o do conteúdo");
-  for (const bad of ["/img/tutorial/000000000000.png", "/img/tutorial/..%2Fsprites.json", "/img/tutorial/x.png", "/img/tutorial"]) assert.equal((await get(bad)).status, 404, bad);
+  for (const bad of ["/img/tutorial/000000000000.webp", "/img/tutorial/nada.json", "/img/tutorial/..%2Fsprites.json", "/img/tutorial/x.png", "/img/tutorial"]) assert.equal((await get(bad)).status, 404, bad);
 });

@@ -7,37 +7,8 @@ import { useMe } from "../hooks/useMe.js";
 import { useTitle } from "../hooks/usePage.js";
 import { useQuery } from "../hooks/useQuery.js";
 import { Link, setSearch, useLocation } from "../router.js";
-import { checkTyped, nextClick, walkTo, type City, type Control, type Gender, type Lessons, type Recorded } from "../tutorial.js";
-
-type LessonId = keyof Lessons;
-interface Lesson {
-  id: LessonId;
-  nome: string;
-  /** o que fazer em cada passo (o primeiro das aulas gravadas é digitar o comando) */
-  passos: string[];
-  fim: string;
-  comando?: string;
-  atalhos?: string[];
-  /** antes das metas da gravação, um passo para experimentar: sair da primeira tela, com o clique que for */
-  solto?: boolean;
-}
-
-const LESSONS: Lesson[] = [
-  { id: "cadastro", nome: "Começar", comando: ".cadastro", atalhos: ["iniciar", "start", "comecar", "começar", "registrar"], passos: ["Digite .cadastro e mande.", "Escolha menino ou menina.", "Aperte Pronto e depois Sim."], fim: "Treinador criado!" },
-  { id: "andar", nome: "Andar", comando: ".jogar", atalhos: ["play", "jogo", "mapa"], passos: ["Digite .jogar e mande.", "Ande com uma das setas.", "Abra o menu e desça a escada.", "Agora fale com a Mamãe.", "Saia de casa pelo menu."], solto: true, fim: "Você chegou a Pallet Town!" },
-  { id: "batalha", nome: "Batalhar", comando: ".jogar", atalhos: ["play", "jogo", "mapa"], passos: ["Digite .jogar e mande.", "Aperte Procurar no mato.", "Aperte Lutar e use um golpe.", "Abra a Mochila e jogue uma Poké Ball."], fim: "Pokémon capturado!" },
-  { id: "curar", nome: "Curar", comando: ".jogar", atalhos: ["play", "jogo", "mapa"], passos: ["Digite .jogar e mande.", "Abra o menu e fale com a Enfermeira.", "Aperte Sim e depois Continuar."], fim: "Todo mundo curado!" },
-  { id: "viajar", nome: "Viajar", passos: ["Escolha um lugar no mapa do site.", "Escolha Viajar até aqui.", "Veja o caminho e aperte Partir.", "Andando…"], fim: "Chegou!" },
-  { id: "comandos", nome: "Comandos", passos: ["Veja a sua equipe: .equipe", "Abra a mochila: .mochila", "Veja o seu cartão: .perfil", "Abra a Pokédex: .pokedex", "Ficou perdido? Mande .agora"], fim: "Você já sabe jogar!" },
-];
-/** Os comandos da última aula, na ordem dos passos, com os atalhos que o bot aceita. */
-const PRACTICE: [string, string[]][] = [
-  [".equipe", ["pokemon", "party", "time"]],
-  [".mochila", ["bolsa", "bag", "itens", "inventario", "inventário"]],
-  [".perfil", ["treinador", "trainer", "card"]],
-  [".pokedex", ["dex"]],
-  [".agora", ["guia", "dicas", "oquefazer", "proximo", "próximo"]],
-];
+import { CHAPTERS, chapterOf, LESSONS, type Lesson } from "../lessons.js";
+import { checkTyped, nextClick, walkTo, type Book, type City, type Control, type Gender, type Recorded, type Screen } from "../tutorial.js";
 
 const DONE_KEY = "sd-aulas";
 const GENDER_KEY = "sd-aulas-boneco";
@@ -62,6 +33,7 @@ interface Report {
 }
 
 const WRONG_CLICK = "Esse não. Aperte o que está piscando.";
+const WRONG_WAY = "Por aqui não dá. Travou? Aperte Dica.";
 
 /** Um botão errado treme em vermelho por um instante. */
 function useWrong(onWrong: (text: string) => void): [string | undefined, (key: string, text?: string) => void] {
@@ -143,7 +115,7 @@ function Composer({ command, aliases = [], onSend, box }: { command: string; ali
               event.preventDefault();
               change(command);
             }}
-            maxLength={18}
+            maxLength={command.length + 8}
             aria-label={"Digite " + command}
             aria-invalid={wrong}
             aria-describedby="tb-hint"
@@ -183,28 +155,32 @@ function Chat({ channel, children }: { channel: string; children: ReactNode }) {
 const goalsOf = (step: Lesson, lesson: Recorded) => (step.solto ? [Object.keys(lesson.telas).filter((id) => id !== lesson.inicio), ...lesson.metas] : lesson.metas);
 
 /** Uma aula gravada: a pessoa digita o comando e clica nas telas do bot; o clique que falta fica piscando. */
-function RecordedLesson({ step, lesson, gender, onGender, goTo, onStep, onDone, onWrong }: Report & { step: Lesson; lesson: Record<Gender, Recorded>; gender: Gender; onGender: (gender: Gender) => void; goTo: (id: LessonId) => void }) {
-  const [screen, setScreen] = useState<string | null>(null);
+function RecordedLesson({ step, lesson, gender, onGender, hint, onStep, onDone, onWrong, onClick }: Report & { step: Lesson; lesson: Record<Gender, Recorded>; gender: Gender; onGender: (gender: Gender) => void; hint: boolean; onClick: () => void }) {
+  const [screen, setScreen] = useState<string | null>(step.comando ? null : lesson[gender].inicio);
   const [goal, setGoal] = useState(0);
   const [bad, markBad] = useWrong(onWrong);
   const { telas, inicio } = lesson[gender];
   const metas = goalsOf(step, lesson[gender]);
   const node = screen ? telas[screen] : undefined;
   const peek = telas[inicio]!.blocos.find((block) => block.t === "image" && block.file) as { file: string } | undefined;
-  const target = screen && goal < metas.length ? nextClick(telas, screen, metas[goal]!) : undefined;
+  const target = screen && goal < metas.length && (hint || !step.enigma) ? nextClick(telas, screen, metas[goal]!) : undefined;
+  const typed = step.comando ? 1 : 0;
   const open = (id: string, from: Recorded) => {
     const goals = goalsOf(step, from);
     let next = goal;
     while (next < goals.length && goals[next]!.includes(id)) next++;
     setScreen(id);
     setGoal(next);
-    onStep(next + 1);
+    onStep(next + typed);
     if (next === goals.length && next !== goal) onDone();
   };
   const click = (key: string, control: Control) => {
     if (goal >= metas.length) return;
     const to = lesson[gender].telas[screen!]?.vai[key];
-    if (to) return open(to, lesson[gender]);
+    if (to) {
+      onClick();
+      return open(to, lesson[gender]);
+    }
     // menino ou menina: a mesma tela, gravada dos dois jeitos
     const other: Gender = gender === "male" ? "female" : "male";
     const there = lesson[other].telas[screen!]?.vai[key];
@@ -212,8 +188,7 @@ function RecordedLesson({ step, lesson, gender, onGender, goTo, onStep, onDone, 
       onGender(other);
       return open(there, lesson[other]);
     }
-    if (control.t === "button" && control.url) return goTo("viajar");
-    markBad(key);
+    markBad(key, step.enigma ? WRONG_WAY : WRONG_CLICK);
   };
   // as próximas telas já ficam baixadas: o clique troca a imagem na hora
   useEffect(() => {
@@ -363,16 +338,16 @@ function TravelLesson({ city, onStep, onDone }: { city: City; onStep: (step: num
 }
 
 /** A última aula: digitar cada comando e ver o que o bot responde. Depois, dá para abrir qualquer um. */
-function CommandsLesson({ screens, onStep, onDone, onWrong, goTo }: Report & { screens: Lessons["comandos"][Gender]; goTo: (id: LessonId) => void }) {
+function CommandsLesson({ practice, screens, onStep, onDone, onWrong }: Report & { practice: [string, string[]][]; screens: Record<string, Screen> }) {
   const [at, setAt] = useState(0);
   const [shown, setShown] = useState<string | null>(null);
   const [bad, markBad] = useWrong(onWrong);
-  const task = PRACTICE[at];
+  const task = practice[at];
   const send = () => {
     setShown(task![0]);
     setAt(at + 1);
     onStep(at + 1);
-    if (at + 1 === PRACTICE.length) onDone();
+    if (at + 1 === practice.length) onDone();
   };
   return (
     <Chat channel="Jogo de Você">
@@ -381,7 +356,7 @@ function CommandsLesson({ screens, onStep, onDone, onWrong, goTo }: Report & { s
           <Composer command={task[0]} aliases={task[1]} onSend={send} />
         ) : (
           <div className="dc-chips">
-            {PRACTICE.map(([name]) => (
+            {practice.map(([name]) => (
               <button key={name} type="button" className="dc-btn" aria-pressed={shown === name} onClick={() => setShown(name)}>
                 {name}
               </button>
@@ -393,9 +368,8 @@ function CommandsLesson({ screens, onStep, onDone, onWrong, goTo }: Report & { s
             key={shown}
             screen={screens[shown]!}
             bad={bad}
-            onClick={(key, control) => {
-              if (control.t === "button" && control.url) goTo("viajar");
-              else markBad(key, task ? "Agora digite " + task[0] + "." : "Esse abre no Discord. Aqui, escolha um comando.");
+            onClick={(key) => {
+              markBad(key, task ? "Agora digite " + task[0] + "." : "Esse abre no Discord. Aqui, escolha um comando.");
             }}
           />
         ) : null}
@@ -404,46 +378,122 @@ function CommandsLesson({ screens, onStep, onDone, onWrong, goTo }: Report & { s
   );
 }
 
-/** O tutorial: seis aulas com as telas de verdade do bot, numa tela fixa (nada rola), para digitar e clicar como no Discord. */
+/** O índice do curso: os capítulos, quanto falta de cada um e por onde continuar. */
+function Course({ done, onOpen }: { done: string[]; onOpen: (id: string) => void }) {
+  const next = LESSONS.find((lesson) => !done.includes(lesson.id));
+  const count = LESSONS.filter((lesson) => done.includes(lesson.id)).length;
+  return (
+    <>
+      <div className="lesson-say course-say">
+        <p>{!count ? "Aprenda jogando, com as telas do bot." : next ? count + " de " + LESSONS.length + " aulas feitas." : "Você fez todas as aulas!"}</p>
+        {next ? (
+          <button type="button" className="btn btn-red" onClick={() => onOpen(next.id)}>
+            {count ? "Continuar" : "Começar"}
+            <Icon name="arrow-right" />
+          </button>
+        ) : null}
+      </div>
+      <div className="course">
+        {CHAPTERS.map((chapter) => {
+          const missing = chapter.aulas.find((lesson) => !done.includes(lesson.id));
+          const ready = chapter.aulas.filter((lesson) => done.includes(lesson.id)).length;
+          return (
+            <section key={chapter.id} className={"chapter" + (missing ? "" : " ok")}>
+              <button type="button" className="chapter-top" onClick={() => onOpen((missing ?? chapter.aulas[0]!).id)}>
+                <span className="lesson-n">
+                  <Icon name={missing ? chapter.icone : "check"} />
+                </span>
+                <span className="chapter-name">{chapter.nome}</span>
+                <span className="chapter-count">
+                  {ready}/{chapter.aulas.length}
+                </span>
+              </button>
+              <ul className={"chapter-list" + (chapter.aulas.length > 6 ? " many" : "")}>
+                {chapter.aulas.map((lesson) => (
+                  <li key={lesson.id}>
+                    <button type="button" className={done.includes(lesson.id) ? "ok" : ""} onClick={() => onOpen(lesson.id)}>
+                      {lesson.nome}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+/** O tutorial: um curso com as telas de verdade do bot, numa tela fixa (nada rola), para digitar e clicar como no Discord. */
 export default function Tutorial() {
   useTitle("Como jogar");
-  const { data, error } = useQuery<Lessons>("/img/tutorial/aulas.json");
   const me = useMe();
   const { search } = useLocation();
   const [done, setDone] = useState<string[]>(() => (recall(DONE_KEY) ?? "").split(",").filter(Boolean));
-  // sem aula no endereço, continua da primeira que falta
-  const [first] = useState(() => LESSONS.find((lesson) => !done.includes(lesson.id))?.id ?? LESSONS[0]!.id);
-  const asked = search.get("aula") ?? first;
-  const index = Math.max(0, LESSONS.findIndex((lesson) => lesson.id === asked));
-  const step = LESSONS[index]!;
+  const step = LESSONS.find((lesson) => lesson.id === search.get("aula"));
   const [picked, setPicked] = useState<Gender | null>(() => recall(GENDER_KEY) as Gender | null);
   const [round, setRound] = useState(0);
+  const go = (id?: string) => {
+    const params = new URLSearchParams(search);
+    if (id) params.set("aula", id);
+    else params.delete("aula");
+    setSearch(params);
+    setRound((value) => value + 1);
+  };
+  return (
+    <section aria-label="Tutorial" className={"tut" + (guest ? " guest" : "") + (step ? "" : " index")}>
+      {step ? (
+        <Class
+          key={step.id + round}
+          step={step}
+          done={done}
+          gender={picked ?? (me?.jogo?.menina ? "female" : "male")}
+          onGender={(value) => {
+            setPicked(value);
+            remember(GENDER_KEY, value);
+          }}
+          onDone={() => {
+            if (done.includes(step.id)) return;
+            const all = [...done, step.id];
+            setDone(all);
+            remember(DONE_KEY, all.join(","));
+          }}
+          go={go}
+        />
+      ) : (
+        <>
+          <div className="tut-top">
+            <Link to={guest ? "/entrar" : "/"} data-reload={guest ? "" : undefined} className="tut-x" aria-label="Sair do tutorial">
+              <Icon name="x" />
+            </Link>
+            <h1>Como jogar</h1>
+          </div>
+          <Course done={done} onOpen={go} />
+        </>
+      )}
+    </section>
+  );
+}
+
+/** Uma aula: as aulas do capítulo em cima, o que fazer agora e a tela do bot. */
+function Class({ step, done, gender, onGender, onDone, go }: { step: Lesson; done: string[]; gender: Gender; onGender: (gender: Gender) => void; onDone: () => void; go: (id?: string) => void }) {
+  const { data, error } = useQuery<Book>("/img/tutorial/" + step.id + ".json");
   const [at, setAt] = useState(0);
+  const [hint, setHint] = useState(false);
   const [wrong, setWrong] = useState<{ text: string } | null>(null);
   const say = useRef<HTMLDivElement>(null);
   const forward = useRef<HTMLButtonElement>(null);
-  const gender: Gender = picked ?? (me?.jogo?.menina ? "female" : "male");
-  const ended = at >= step.passos.length;
+  const chapter = chapterOf(step.id);
+  const index = LESSONS.indexOf(step);
   const next = LESSONS[index + 1];
-  const open = (id: LessonId) => {
-    const params = new URLSearchParams(search);
-    params.set("aula", id);
-    setSearch(params);
-    setRound((value) => value + 1);
-    setAt(0);
-    setWrong(null);
-  };
+  const ended = at >= step.passos.length;
   const report: Report = {
     onStep: (value) => {
       setAt(value);
       setWrong(null);
     },
-    onDone: () => {
-      if (done.includes(step.id)) return;
-      const all = [...done, step.id];
-      setDone(all);
-      remember(DONE_KEY, all.join(","));
-    },
+    onDone,
     onWrong: (text) => {
       setWrong({ text });
       shake(say.current);
@@ -458,22 +508,18 @@ export default function Tutorial() {
   useLayoutEffect(() => {
     if (ended) forward.current?.focus({ preventScroll: true });
   }, [ended]);
-  const chooseGender = (value: Gender) => {
-    setPicked(value);
-    remember(GENDER_KEY, value);
-  };
-  const key = step.id + round;
   return (
-    <section aria-label="Tutorial" className={"tut" + (guest ? " guest" : "")}>
+    <>
       <div className="tut-top">
-        <Link to={guest ? "/entrar" : "/"} data-reload={guest ? "" : undefined} className="tut-x" aria-label="Sair do tutorial">
-          <Icon name="x" />
-        </Link>
-        <ol className="lessons">
-          {LESSONS.map((lesson, position) => (
+        <button type="button" className="tut-back" aria-label="Todos os capítulos" onClick={() => go()}>
+          <Icon name="layout-grid" />
+          <span>{chapter.nome}</span>
+        </button>
+        <ol className={"lessons" + (chapter.aulas.length > 5 ? " many" : "")}>
+          {chapter.aulas.map((lesson, position) => (
             <li key={lesson.id}>
-              <button type="button" aria-label={"Aula " + (position + 1) + ": " + lesson.nome} aria-current={position === index ? "step" : undefined} onClick={() => open(lesson.id)}>
-                <span className={"lesson-n" + (done.includes(lesson.id) ? " ok" : "")}>{done.includes(lesson.id) && position !== index ? <Icon name="check" /> : position + 1}</span>
+              <button type="button" aria-label={"Aula " + (position + 1) + ": " + lesson.nome} data-tip={lesson.nome} aria-current={lesson === step ? "step" : undefined} onClick={() => go(lesson.id)}>
+                <span className={"lesson-n" + (done.includes(lesson.id) ? " ok" : "")}>{done.includes(lesson.id) && lesson !== step ? <Icon name="check" /> : position + 1}</span>
                 <span className="lesson-name">{lesson.nome}</span>
               </button>
             </li>
@@ -484,17 +530,23 @@ export default function Tutorial() {
         <p>{ended ? step.fim : (wrong?.text ?? step.passos[at])}</p>
         {!ended ? (
           <>
+            {step.enigma ? (
+              <button type="button" className="btn btn-ghost" aria-pressed={hint} onClick={() => setHint(true)}>
+                <Icon name="lightbulb" />
+                Dica
+              </button>
+            ) : null}
             <span className="lesson-dots" aria-label={"Passo " + (at + 1) + " de " + step.passos.length}>
               {step.passos.map((_, position) => (
                 <i key={position} className={position < at ? "past" : position === at ? "now" : ""} />
               ))}
             </span>
-            <button type="button" className="lesson-again" aria-label="Recomeçar a aula" data-tip="Recomeçar a aula" disabled={!at} onClick={() => open(step.id)}>
+            <button type="button" className="lesson-again" aria-label="Recomeçar a aula" data-tip="Recomeçar a aula" disabled={!at && !step.enigma} onClick={() => go(step.id)}>
               <Icon name="refresh-cw" />
             </button>
           </>
         ) : next ? (
-          <button ref={forward} type="button" className="btn btn-red dc-hot" onClick={() => open(next.id)}>
+          <button ref={forward} type="button" className="btn btn-red dc-hot" onClick={() => go(next.id)}>
             Próxima
             <Icon name="arrow-right" />
           </button>
@@ -509,14 +561,14 @@ export default function Tutorial() {
           <p className="m-auto text-ink-2">{error}</p>
         ) : !data ? (
           <Skeleton variant="card" className="h-full" />
-        ) : step.id === "viajar" ? (
-          <TravelLesson key={key} city={data.viajar[gender]} onStep={report.onStep} onDone={report.onDone} />
-        ) : step.id === "comandos" ? (
-          <CommandsLesson key={key} screens={data.comandos[gender]} goTo={open} {...report} />
+        ) : step.cidade ? (
+          <TravelLesson city={data[gender] as City} onStep={report.onStep} onDone={report.onDone} />
+        ) : step.pratica ? (
+          <CommandsLesson practice={step.pratica} screens={data[gender] as Record<string, Screen>} {...report} />
         ) : (
-          <RecordedLesson key={key} step={step} lesson={data[step.id]} gender={gender} onGender={chooseGender} goTo={open} {...report} />
+          <RecordedLesson step={step} lesson={data as Record<Gender, Recorded>} gender={gender} onGender={onGender} hint={hint} onClick={() => setHint(false)} {...report} />
         )}
       </div>
-    </section>
+    </>
   );
 }

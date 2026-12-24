@@ -305,11 +305,11 @@ export function imageRoutes(ctx: SiteContext, views: Pick<SiteViews, "groundOf">
       return body ? png(body) : undefined;
     }
     // as aulas do Como jogar (tools/site/tutorial.ts): as telas gravadas do bot e as imagens delas, com o nome do conteúdo
-    if (slug === "tutorial" && extra === "aulas.json" && parts.length === 3) {
+    if (slug === "tutorial" && extra && /^[a-z]+\.json$/.test(extra) && parts.length === 3) {
       return files("tutorial/" + extra, () => readFile(path.join(paths.assets, "tutorial", extra)).then((body) => ({ status: 200, type: "application/json; charset=utf-8", body, gzip: gzipSync(body), cache: HTML_CACHE }), () => undefined));
     }
-    if (slug === "tutorial" && extra && /^[0-9a-f]{12}\.(png|gif)$/.test(extra) && parts.length === 3) {
-      return file("tutorial/" + extra, path.join(paths.assets, "tutorial", extra), extra.endsWith(".gif") ? "image/gif" : "image/png", IMMUTABLE);
+    if (slug === "tutorial" && extra && /^[0-9a-f]{12}\.webp$/.test(extra) && parts.length === 3) {
+      return file("tutorial/" + extra, path.join(paths.assets, "tutorial", extra), "image/webp", IMMUTABLE);
     }
     if (slug === "foto" && extra?.endsWith(".png") && parts.length === 3) {
       const body = await photo(extra.slice(0, -4));

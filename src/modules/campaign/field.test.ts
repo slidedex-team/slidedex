@@ -4,7 +4,7 @@ import type { Rng } from "../../domain/pokemon/types.js";
 import { arrive, encounterStep, fishBite, grassRoute, mapEntry, reachable, search, sweetScentEncounter, walk } from "./engine.js";
 import { fieldActions, flyDestinations, flyMapDestinations, flyTo, useFieldAction } from "./field.js";
 import { journeyBlocker, planJourney } from "./journey.js";
-import { sceneObjects, snapshot, startScript, type ScriptHost } from "./script.js";
+import { answerScript, sceneObjects, snapshot, startScript, type ScriptHost } from "./script.js";
 import { newGame, type FieldAbilities } from "./state.js";
 import { cellAt, cellBehavior, cellCollision, cellEncounter, isSurfable, loadWorld, type World } from "./world.js";
 
@@ -308,6 +308,16 @@ test("Strength: depois de usar, a pedra grande anda um bloco para onde o jogador
   assert.deepEqual([host.state.session.objects.boulder?.x, host.state.session.objects.boulder?.y], [spot.x + 1, spot.y]);
   await mapEntry.enterMap(host, "MAP_ROUTE1", spot.x - 1, spot.y, "right");
   assert.ok(!host.state.flags.includes("FLAG_SYS_USE_STRENGTH"), "o Strength acaba ao trocar de mapa");
+});
+
+test("Strength: a fala diz o nome de quem usou (FldEff_UseStrength)", async () => {
+  const { host } = fakeHost({ moves: { strength: "Machop" }, rods: [], items: [] });
+  host.speciesName = (dex) => (dex === 66 ? "Machop" : "?");
+  host.party = async () => [{ id: 1, dex: 16, level: 9, moves: ["gust"] }, { id: 2, dex: 66, level: 20, moves: ["strength"] }];
+  host.state.flags.push("FLAG_BADGE04_GET");
+  await startScript(host, "EventScript_StrengthBoulder", mapEntry);
+  await answerScript(host, 1, mapEntry);
+  assert.match(host.state.frames.map((frame) => frame.text).join("\n"), /Machop\S* usou Strength!/);
 });
 
 test("Procurar no mato: vai e volta entre blocos de mato, para no encontro e sem mato do lado não dá", () => {

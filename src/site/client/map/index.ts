@@ -1404,6 +1404,7 @@ export function startMap(data: any): () => void {
     const from = view && view.id;
     if (changed && view && mobile.matches) setSheet("peek");
     view = next;
+    mapx.classList.toggle("dentro", !next.tiles);
     selected = null;
     img.width = view.width;
     img.height = view.height;
