@@ -13,6 +13,7 @@ import { contestData, playRound, startContest, totalPoints, type ContestMon } fr
 import { contestMon } from "../campaign/emerald/contest.js";
 import { emeraldAct } from "../campaign/emerald/screens.js";
 import type { Session } from "../campaign/service.js";
+import { DEFAULT_RED_LOOK, lookSuffix, withRedPiece } from "../look/catalog.js";
 
 const LOBBY = "MAP_LILYCOVE_CITY_CONTEST_LOBBY";
 const best = { cool: 255, beauty: 255, cute: 255, smart: 255, tough: 255, sheen: 255 };
@@ -180,13 +181,15 @@ async function until(container: Container, room: MinigameRoom, from: number, don
 test("Concurso em grupo de ponta a ponta com dois jogadores: o palco, os golpes em segredo, o resultado, o quadro e a fita do artista", async () => {
   const saves = { [A]: save(), [B]: save({ gender: "female", party: [owned(1, "MINA", { condition: undefined })] }) };
   saves[A]!.state.flags.push("FLAG_HIDE_LILYCOVE_MUSEUM_CURATOR");
+  const red = withRedPiece(DEFAULT_RED_LOOK, "roupa", "rocket");
+  saves[A]!.state.look = red;
   const stored = new Map<string, unknown>();
   const container = fakeContainer(saves, stored);
   const room = await open(container);
   await startIfReady(container, room, 0);
   assert.equal(room.status, "playing");
   const contest = contestOf(room.contest!);
-  assert.deepEqual(contest.mons.slice(0, 2).map((entry) => [entry.name, entry.trainer, entry.gfx]), [["ZIGGY", "Ana", "OBJ_EVENT_GFX_LINK_BRENDAN"], ["MINA", "Beto", "OBJ_EVENT_GFX_LINK_MAY"]]);
+  assert.deepEqual(contest.mons.slice(0, 2).map((entry) => [entry.name, entry.trainer, entry.gfx]), [["ZIGGY", "Ana", "OBJ_EVENT_GFX_RED_NORMAL" + lookSuffix(false, red)], ["MINA", "Beto", "OBJ_EVENT_GFX_GREEN_NORMAL"]], "o personagem de cada um, com o visual escolhido");
   assert.match(await textOf(container, room), /4 jogadores|conectados/);
   assert.match(String(await moveMenu(container, room, A)), /Espere/);
 

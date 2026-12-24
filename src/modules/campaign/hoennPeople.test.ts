@@ -17,7 +17,7 @@ test("Hoenn: todo mundo e toda coisa do mapa tem nome, e não o de Kanto", () =>
   const unnamed = new Set<string>();
   for (const map of Object.values(world.maps)) for (const { gfx } of map.objects) if (!/_VAR_/.test(gfx) && gfxLabel(gfx, "hoenn")[0] === "Pessoa") unnamed.add(gfx);
   // e o que entra por variável (as Secret Bases, o Battle Frontier); o próprio jogador, o clima e o mato não falam
-  for (const gfx of Object.keys(world.graphics)) if (!/(BRENDAN|MAY|_RED$|_LEAF$|QUINTY|LITTLE_BOY_3|WEATHER|FOG|GRASS$|HOT_SPRINGS_WATER)/.test(gfx) && gfxLabel(gfx, "hoenn")[0] === "Pessoa") unnamed.add(gfx);
+  for (const gfx of Object.keys(world.graphics)) if (!/(BRENDAN|MAY|_(RED|GREEN)_(NORMAL|BIKE|SURF)$|SURF_BLOB|_RED$|_LEAF$|QUINTY|LITTLE_BOY_3|WEATHER|FOG|GRASS$|HOT_SPRINGS_WATER)/.test(gfx) && gfxLabel(gfx, "hoenn")[0] === "Pessoa") unnamed.add(gfx);
   assert.deepEqual([...unnamed], []);
   assert.deepEqual(gfxLabel("OBJ_EVENT_GFX_NORMAN", "hoenn"), ["Norman", "npc:hoenn_norman:🧑"]);
   assert.deepEqual([gfxLabel("OBJ_EVENT_GFX_WOMAN_2", "hoenn")[0], gfxLabel("OBJ_EVENT_GFX_WOMAN_2")[0]], ["Moça", "Professora"]);
