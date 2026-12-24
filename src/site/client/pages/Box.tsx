@@ -484,6 +484,7 @@ export default function BoxPage() {
   const grab = useRef<{ ref: string; x: number; y: number; id: number; on: boolean } | null>(null);
   const flip = useRef<{ key: string; timer: ReturnType<typeof setInterval> } | null>(null);
   const dragged = useRef(false);
+  const scrollWay = useRef(0);
   const stopFlip = () => {
     if (flip.current) clearInterval(flip.current.timer);
     flip.current = null;
@@ -491,10 +492,13 @@ export default function BoxPage() {
   const endDrag = useCallback(() => {
     if (grab.current?.on) setHeld(null);
     grab.current = null;
+    scrollWay.current = 0;
     stopFlip();
     setOver("");
   }, []);
   useEffect(() => stopFlip, []);
+  /** Onde a página acaba na janela: a barra de baixo do celular fica por cima dela. */
+  const floor = () => document.querySelector(".site-tabs")?.getBoundingClientRect().top || window.innerHeight;
   const under = (event: Pointer) => document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>("[data-place],[data-flip]") ?? null;
   const onPointerDown = (event: Pointer) => {
     const ref = (event.target as Element).closest<HTMLElement>("[data-mon]")?.dataset.mon;
@@ -508,6 +512,14 @@ export default function BoxPage() {
       drag.on = true;
       desk.current?.setPointerCapture(event.pointerId);
       setHeld({ ref: drag.ref, how: "drag" });
+      const step = () => {
+        if (!grab.current) return;
+        // perto da borda, a página acompanha até a outra caixa aparecer inteira
+        const { top, bottom } = desk.current!.getBoundingClientRect();
+        if (scrollWay.current > 0 ? bottom > floor() - 8 : scrollWay.current < 0 && top < 132) window.scrollBy(0, scrollWay.current * 5);
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
     }
     if (ghost.current) ghost.current.style.transform = "translate(" + event.clientX + "px," + event.clientY + "px)";
     const target = under(event);
@@ -520,9 +532,7 @@ export default function BoxPage() {
         flip.current = { key, timer: setInterval(() => setPanel(index, { box: (panelsNow.current[index].box + 14 + step) % 14 }), FLIP_MS) };
       }
     }
-    // perto da borda da janela, a página acompanha
-    if (event.clientY > window.innerHeight - 48) window.scrollBy(0, 14);
-    else if (event.clientY < 72) window.scrollBy(0, -14);
+    scrollWay.current = event.clientY > floor() - 24 ? 1 : event.clientY < 140 ? -1 : 0;
   };
   const onPointerUp = (event: Pointer) => {
     const drag = grab.current;
