@@ -4,8 +4,8 @@ import { json, redirect, type Reply, type SiteRequest } from "./http.js";
 
 /**
  * O site só abre para quem entrou com o Discord e está na lista do teste fechado ou, sem ela, num servidor permitido
- * (ctx.access). A waitlist e a tela de banido abrem para qualquer conta que entrou (routes/access.ts confere). Ficam abertos só a tela de
- * entrar e o que ela usa: entrar, a ida e a volta do Discord, sair, a saúde (a Square confere), os arquivos de /static,
+ * (ctx.access). A waitlist e a tela de banido abrem para qualquer conta que entrou (routes/access.ts confere). Ficam abertos só o
+ * tutorial (as telas gravadas do bot, sem nada de ninguém), a tela de entrar e o que ela usa: entrar, a ida e a volta do Discord, sair, a saúde (a Square confere), os arquivos de /static,
  * a fonte do jogo e as imagens fixas do jogo que não contam nada da partida de ninguém (Pokémon, itens e os emojis em pixel). O bot passa
  * com o SITE_SYNC_TOKEN (envio do progresso, pedidos de viagem, resultados, acontecimentos e a imagem da viagem).
  */
@@ -14,10 +14,10 @@ export function isOpen(parts: string[]): boolean {
   if (section === "entrar") return parts.length === 1 || ((slug === "ir" || slug === "discord") && parts.length === 2);
   if (section === "waitlist" || section === "banido") return parts.length === 1;
   if (section === "api") return slug === "waitlist" && parts.length === 2;
-  if (section === "sair" || section === "saude") return parts.length === 1;
+  if (section === "sair" || section === "saude" || section === "tutorial") return parts.length === 1;
   if (section === "static") return parts.length >= 2;
   if (section === "fonte") return slug === "frlg.ttf" && parts.length === 2;
-  if (section === "img") return (slug === "acesso" && parts.length === 3) || ((slug === "item" || slug === "emoji") && parts.length === 3) || (slug === "pokemon" && parts.length === 4);
+  if (section === "img") return ((slug === "acesso" || slug === "tutorial") && parts.length === 3) || ((slug === "item" || slug === "emoji") && parts.length === 3) || (slug === "pokemon" && parts.length === 4);
   return false;
 }
 

@@ -1,5 +1,6 @@
 import { Suspense, useEffect, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
+import { guest } from "./boot.js";
 import { Footer, BottomTabs, Header } from "./components/Header.js";
 import { SearchDialog } from "./components/Search.js";
 import { Toasts } from "./components/Toasts.js";
@@ -79,10 +80,12 @@ function App() {
       </div>
     </Suspense>
   );
-  if (layout === "bare")
+  if (layout === "bare" || guest)
     return (
       <>
-        <main id="conteudo">{body}</main>
+        <main id="conteudo" className={layout === "full" ? "h-dvh overflow-hidden" : undefined}>
+          {body}
+        </main>
         <Toasts />
       </>
     );

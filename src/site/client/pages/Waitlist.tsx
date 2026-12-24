@@ -30,9 +30,18 @@ const ticket = (number: number) => "Nº " + String(number).padStart(4, "0");
 function Scene({ dim, children }: { dim?: boolean; children: ReactNode }) {
   return (
     <div className={"oak" + (dim ? " oak-dim" : "")}>
-      <a href="/sair" className="btn btn-s btn-ghost absolute top-4 right-4 z-10">
-        Sair
-      </a>
+      <div className="absolute inset-x-4 top-4 z-10 flex justify-between gap-2">
+        {dim ? (
+          <span />
+        ) : (
+          <a href="/tutorial" data-reload="" className="btn btn-s btn-ghost">
+            Como jogar
+          </a>
+        )}
+        <a href="/sair" className="btn btn-s btn-ghost">
+          Sair
+        </a>
+      </div>
       <div className="oak-stage" aria-hidden="true">
         <div className="oak-platform" />
         <div className="oak-prof" />
@@ -226,7 +235,10 @@ function Waiting({ data }: { data: Reply }) {
         {em ? <Row label="Desde">{when(em)}</Row> : null}
         <Row label="Situação">Esperando convocação</Row>
       </Card>
-      <Speech pages={["Pronto, a sua inscrição está guardada! O número é só a ordem de chegada, não uma promessa de vaga.", "Se você for convocado, esta página libera a entrada sozinha. O bot também tenta avisar por mensagem direta."]} />
+      <ButtonLink href="/tutorial" data-reload="" variant="red" icon="gamepad-2">
+        Abrir o tutorial
+      </ButtonLink>
+      <Speech pages={["Pronto, a sua inscrição está guardada! O número é só a ordem de chegada, não uma promessa de vaga.", "Se você for convocado, esta página libera a entrada sozinha. O bot também tenta avisar por mensagem direta.", "Enquanto espera, que tal aprender a jogar? O tutorial já está aberto para você."]} />
     </>
   );
 }

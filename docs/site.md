@@ -26,7 +26,8 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 ## Quem vê o quê
 
 - **O site inteiro pede login** com o Discord de quem está num dos servidores permitidos (`gate.ts`). Ficam abertos só: `/entrar`, `/entrar/ir`, `/entrar/discord` (a volta do Discord), `/sair`, `/saude`, `/static/*` (o app e as fontes), `/fonte/frlg.ttf` e as imagens fixas de Pokémon e itens (`/img/pokemon/…`, `/img/item/…`), que não contam nada de ninguém.
-- Sem login: as páginas vão para `/entrar?volta=<página>` (a volta só aceita caminhos deste site); a API, as imagens do jogo (mapa, bonecos, fotos, insígnias) e os pedidos que não são GET respondem **401** com `{ erro, entrar }`; o WebSocket `/api/ao-vivo` responde **401** antes de abrir.
+- **Aberto para todo mundo:** `/tutorial` (o Como jogar) e as imagens dele, até sem login e para quem está na waitlist. São telas gravadas, sem nada da partida de ninguém.
+- Sem login: as outras páginas vão para `/entrar?volta=<página>` (a volta só aceita caminhos deste site); a API, as imagens do jogo (mapa, bonecos, fotos, insígnias) e os pedidos que não são GET respondem **401** com `{ erro, entrar }`; o WebSocket `/api/ao-vivo` responde **401** antes de abrir.
 - Sessão de quem não está mais no servidor (`erro=servidor`) ou de antes da lista de servidores (`erro=expirou`) é apagada, com o motivo na tela de entrar.
 - O bot passa com o `SITE_SYNC_TOKEN` (`/api/sincronizar`, `/api/bot/pedidos`, `/api/bot/resultados`, `/api/bot/eventos` e `/img/viagem/<id>.png`).
 - **Cache:** tudo o que pede login sai `private` com `Vary: Cookie` (`private, no-store` nas páginas e na API; `private, max-age=86400` nas imagens do mapa, que têm a versão no endereço; o `/api/mapa` com a versão certa no endereço sai `private, max-age=31536000, immutable`, porque é igual para todo mundo e só muda com um deploy). Nada disso fica na CDN. As páginas levam `noindex, nofollow`.
@@ -112,7 +113,7 @@ src/site
 Enquanto o SlideDex não abre, só quem está na lista usa o bot e o site. A lista fica no banco do bot (tabela access_list, src/modules/access) e o site guarda uma cópia (storage/site/acesso.json, src/site/access.ts).
 
 - **Bot:** todo comando, botão, menu e janela confere o id antes de rodar, e a conversa de quem está de fora não conta para nada. O dono do bot sempre passa. Se o banco não responder, ninguém passa.
-- **Site:** qualquer conta entra com o Discord. Quem não está liberado só abre a /waitlist (ou a /banido); a API e as imagens do jogo respondem 403. Sem a lista do bot, ninguém entra.
+- **Site:** qualquer conta entra com o Discord. Quem não está liberado só abre a /waitlist (ou a /banido) e o /tutorial; a API e as imagens do jogo respondem 403. Sem a lista do bot, ninguém entra.
 - **Sincronia:** o bot manda a lista inteira em POST /api/bot/acesso ao ligar, a cada mudança e a cada 5 minutos. A resposta traz quem entrou na waitlist, e o bot grava e devolve o número da inscrição.
 - **Comandos do dono:** .adm acesso, permitir, remover, fila, recusar e situacao; o ban do bot e do site é o .adm banir <id> global. O ban feito só no servidor do site (DISCORD_GUILD_ID) também fecha o site.
 - **Convite:** .adm convite <link> guarda o convite do servidor (tabela rooms, config/convite). O site só o mostra para quem está liberado e ainda não joga: na convocação, no início e no perfil.

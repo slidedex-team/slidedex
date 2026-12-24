@@ -1,6 +1,7 @@
 /* O tutorial (pages/Tutorial.tsx): uma tela fixa, do tamanho da janela. Só o que está dentro dela muda; nada rola. */
 .tut { --pad: 16px; display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 10px; width: 100%; max-width: 1240px; height: 100%; margin: 0 auto; padding: 12px 28px 16px; overflow: hidden; }
 .tut-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.tut.guest .tut-x { display: grid; }
 .tut-x { display: none; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 8px; color: var(--ink-2); }
 .lessons { display: grid; flex: 1; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; min-width: 0; }
 .lessons button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 4px 10px 4px 6px; border: 2px solid transparent; border-radius: 8px; text-align: left; color: var(--ink-2); font-size: var(--fs-r); line-height: 1; }

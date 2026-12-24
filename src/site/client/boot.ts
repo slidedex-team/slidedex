@@ -27,3 +27,6 @@ function read(): Boot {
 }
 
 export const boot = read();
+
+/** Quem ainda não pode abrir o site (sem login ou na waitlist): a casca vem sem a conta, e só o tutorial abre. */
+export const guest = !boot.dados?.["/api/eu"];

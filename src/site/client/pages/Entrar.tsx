@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { boot } from "../boot.js";
+import { ButtonLink } from "../components/Button.js";
 import { Mark } from "../components/Header.js";
 import { Icon } from "../components/Icon.js";
 import { Skeleton, Spinner } from "../components/Skeleton.js";
@@ -102,6 +103,9 @@ export default function Entrar() {
           ) : (
             <p className="rounded-lg bg-amber-soft px-4 py-3 font-semibold text-amber-ink">O login com o Discord ainda não foi configurado neste site.</p>
           )}
+          <ButtonLink href="/tutorial" data-reload="" icon="gamepad-2">
+            Aprender a jogar
+          </ButtonLink>
           <p className="flex items-start gap-2 text-read text-ink-2 [&>.i]:mt-0.5 [&>.i]:shrink-0">
             <Icon name="users" />
             <span>{beta ? "Ainda não foi convocado? Entre e peça a sua vaga." : "Use a conta que está no nosso servidor."}</span>

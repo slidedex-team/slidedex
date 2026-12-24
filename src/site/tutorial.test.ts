@@ -106,14 +106,19 @@ test("tutorial: as imagens de todas as telas existem, sem nada do Discord que o 
   assert.doesNotMatch(text, /123456789012345678/, "o ID de teste não vai para o site");
 });
 
-test("tutorial: o site entrega as aulas e as imagens só para quem entrou, e nada fora da pasta", { skip }, async () => {
-  assert.ok(!isOpen(["img", "tutorial", "aulas.json"]));
+test("tutorial: a página, as aulas e as imagens abrem até para quem não entrou, sem nada de ninguém, e nada fora da pasta", { skip }, async () => {
+  for (const open of ["/tutorial", "/img/tutorial/aulas.json"]) assert.ok(isOpen(open.split("/").filter(Boolean)), open);
+  for (const closed of ["/tutorial/x", "/img/tutorial", "/img/tutorial/a/b.png", "/comandos"]) assert.ok(!isOpen(closed.split("/").filter(Boolean)), closed);
   const env = { DISCORD_CLIENT_ID: "123456789012345678", DISCORD_CLIENT_SECRET: "segredo-de-teste", SITE_SYNC_TOKEN: "token-de-teste", SITE_URL: "https://exemplo.test", DISCORD_GUILD_ID: "111111111111111111" };
   const ash = parseCookies(sessionCookie(authConfig(env)!, { id: "123456789012345678", name: "Ash", avatar: null, guilds: ["111111111111111111"] }).split(";")[0]);
   const site = await createSite({ env });
   const get = (pathname: string, cookies = ash) => site.handle({ method: "GET", pathname, search: new URLSearchParams(), cookies });
-  assert.equal((await get("/img/tutorial/aulas.json", {})).status, 401);
-  const book = await get("/img/tutorial/aulas.json");
+  const page = await get("/tutorial", {});
+  assert.equal(page.status, 200);
+  assert.match(page.cache!, /private/, "com login a página muda");
+  assert.doesNotMatch(String(page.body), /"\/api\//, "sem login a casca não leva dado nenhum");
+  assert.match(String((await get("/tutorial")).body), /"\/api\/eu"/, "quem entrou tem o cabeçalho dele");
+  const book = await get("/img/tutorial/aulas.json", {});
   assert.equal(book.status, 200);
   assert.match(book.type!, /application\/json/);
   assert.ok(book.gzip!.length < book.body.length / 4, "vai comprimido");

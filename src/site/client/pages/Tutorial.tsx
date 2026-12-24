@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { guest } from "../boot.js";
 import { DiscordScreen } from "../components/DiscordScreen.js";
 import { Icon } from "../components/Icon.js";
 import { Skeleton } from "../components/Skeleton.js";
@@ -463,9 +464,9 @@ export default function Tutorial() {
   };
   const key = step.id + round;
   return (
-    <section aria-label="Tutorial" className="tut">
+    <section aria-label="Tutorial" className={"tut" + (guest ? " guest" : "")}>
       <div className="tut-top">
-        <Link to="/" className="tut-x" aria-label="Sair do tutorial">
+        <Link to={guest ? "/entrar" : "/"} data-reload={guest ? "" : undefined} className="tut-x" aria-label="Sair do tutorial">
           <Icon name="x" />
         </Link>
         <ol className="lessons">
@@ -498,8 +499,8 @@ export default function Tutorial() {
             <Icon name="arrow-right" />
           </button>
         ) : (
-          <Link to="/comandos" className="btn btn-red">
-            Mais dicas
+          <Link to={guest ? "/entrar" : "/comandos"} data-reload={guest ? "" : undefined} className="btn btn-red">
+            {guest ? "Quero jogar" : "Mais dicas"}
           </Link>
         )}
       </div>

@@ -167,8 +167,8 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
     // o site é só de quem entrou e está no servidor (gate.ts); a tela de entrar, o bot e as imagens fixas passam
     if (isOpen(parts)) {
       const reply = await answer(request, parts);
-      // entrar e sair dependem do cookie (quem já entrou vai direto ao site): nunca guardados para outra pessoa
-      return ["entrar", "sair", "waitlist", "banido"].includes(parts[0] ?? "") ? privatize(reply) : reply;
+      // entrar, sair e o tutorial (com o cabeçalho de quem entrou) dependem do cookie: nunca guardados para outra pessoa
+      return ["entrar", "sair", "waitlist", "banido", "tutorial"].includes(parts[0] ?? "") ? privatize(reply) : reply;
     }
     if (ctx.fromBot(request)) return privatize(await answer(request, parts));
     const access = ctx.access(request);
