@@ -1,6 +1,7 @@
 import type { IncomingMessage, Server } from "node:http";
 import type { Duplex } from "node:stream";
 import { WebSocketServer, type RawData, type WebSocket } from "ws";
+import { requestUrl, sameOrigin } from "./guard.js";
 
 /**
  * O site ao vivo: um barramento de eventos em que qualquer fonte publica (hoje o envio do bot pelo /api/sincronizar e
@@ -84,7 +85,16 @@ interface Session {
   socket: WebSocket;
   userId: string | undefined;
   alive: boolean;
+  /** Mensagens desde o último ping do servidor. */
+  heard: number;
 }
+
+/** Quantas páginas abertas cada conta pode ter ao vivo. */
+const TABS = 20;
+/** Quantas mensagens um navegador manda entre dois pings; o site manda bem menos que isso. */
+const CHATTER = 400;
+/** Quanto fica esperando para sair por uma conexão lenta; passou disso, ela cai e volta com a foto inteira. */
+const BACKLOG = 4 * 1024 * 1024;
 
 /** Os WebSockets dos navegadores, ligados ao barramento. */
 export class LiveServer<Player = unknown, Result = unknown> {
@@ -95,7 +105,7 @@ export class LiveServer<Player = unknown, Result = unknown> {
   constructor(
     bus: EventBus<Player, Result>,
     private readonly handlers: LiveHandlers<Player, Result>,
-    private readonly options: { limit?: number; pingMs?: number } = {},
+    private readonly options: { limit?: number; tabs?: number; pingMs?: number; siteUrl?: string } = {},
   ) {
     bus.subscribe((event) => {
       for (const session of this.sessions) for (const message of this.handlers.project(event, session.userId)) this.send(session, message);
@@ -108,6 +118,7 @@ export class LiveServer<Player = unknown, Result = unknown> {
           continue;
         }
         session.alive = false;
+        session.heard = 0;
         session.socket.ping();
       }
     }, options.pingMs ?? 25_000);
@@ -125,16 +136,10 @@ export class LiveServer<Player = unknown, Result = unknown> {
 
   /** O upgrade do http para WebSocket em /api/ao-vivo (só do próprio site: o Origin tem que ser o mesmo host). */
   upgrade(request: IncomingMessage, socket: Duplex, head: Buffer): boolean {
-    const url = new URL(request.url ?? "/", "http://localhost");
-    if (url.pathname !== LIVE_PATH) return false;
-    const origin = request.headers.origin;
-    const sameHost = !origin || (() => {
-      try {
-        return new URL(origin).host === request.headers.host;
-      } catch {
-        return false;
-      }
-    })();
+    if (requestUrl(request)?.pathname !== LIVE_PATH) return false;
+    // quem foi recusado e já desligou: sem isto, o erro da conexão derrubaria o site
+    socket.on("error", () => socket.destroy());
+    const sameHost = sameOrigin(request.headers, this.options.siteUrl);
     if (!sameHost || this.sessions.size >= (this.options.limit ?? 5000)) {
       socket.end("HTTP/1.1 " + (sameHost ? "503 Service Unavailable" : "403 Forbidden") + "\r\nConnection: close\r\n\r\n");
       return true;
@@ -143,12 +148,17 @@ export class LiveServer<Player = unknown, Result = unknown> {
       socket.end("HTTP/1.1 401 Unauthorized\r\nCache-Control: private, no-store\r\nConnection: close\r\n\r\n");
       return true;
     }
-    this.wss.handleUpgrade(request, socket, head, (ws) => this.open(ws, this.handlers.user(request)));
+    const userId = this.handlers.user(request);
+    if (userId && [...this.sessions].filter((session) => session.userId === userId).length >= (this.options.tabs ?? TABS)) {
+      socket.end("HTTP/1.1 429 Too Many Requests\r\nConnection: close\r\n\r\n");
+      return true;
+    }
+    this.wss.handleUpgrade(request, socket, head, (ws) => this.open(ws, userId));
     return true;
   }
 
   private open(socket: WebSocket, userId: string | undefined): void {
-    const session: Session = { socket, userId, alive: true };
+    const session: Session = { socket, userId, alive: true, heard: 0 };
     this.sessions.add(session);
     socket.on("pong", () => (session.alive = true));
     socket.on("close", () => this.sessions.delete(session));
@@ -161,6 +171,7 @@ export class LiveServer<Player = unknown, Result = unknown> {
 
   private async receive(session: Session, data: RawData): Promise<void> {
     session.alive = true;
+    if (++session.heard > CHATTER) return session.socket.close(1008);
     const message = parseClientMessage(data.toString());
     if (!message) return;
     if (message.type === "ping") {
@@ -172,6 +183,7 @@ export class LiveServer<Player = unknown, Result = unknown> {
   }
 
   private send(session: Session, message: ServerMessage): void {
+    if (session.socket.bufferedAmount > BACKLOG) return session.socket.terminate();
     if (session.socket.readyState === session.socket.OPEN) session.socket.send(JSON.stringify({ v: LIVE_PROTOCOL, ...message }));
   }
 
@@ -185,6 +197,11 @@ export class LiveServer<Player = unknown, Result = unknown> {
 /** Liga o ao vivo ao servidor http (o upgrade de /api/ao-vivo; os outros upgrades são recusados). */
 export function attachLive(server: Server, live: { upgrade(request: IncomingMessage, socket: Duplex, head: Buffer): boolean }): void {
   server.on("upgrade", (request: IncomingMessage, socket: Duplex, head: Buffer) => {
-    if (!live.upgrade(request, socket, head)) socket.destroy();
+    try {
+      if (!live.upgrade(request, socket, head)) socket.destroy();
+    } catch (error) {
+      console.error("[site] erro ao abrir o ao vivo", error);
+      socket.destroy();
+    }
   });
 }

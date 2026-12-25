@@ -4,6 +4,7 @@ import { authConfig, memberGuilds, readSession, SESSION_COOKIE, type AuthConfig,
 import type { Access, AccessStore } from "./access.js";
 import type { Catalog } from "./catalog.js";
 import type { FeedStore } from "./feed.js";
+import { createLimits, type Limits } from "./guard.js";
 import type { SiteRequest } from "./http.js";
 import { EventBus } from "./live.js";
 import type { MapSet, MapView } from "./map.js";
@@ -25,6 +26,8 @@ export interface SiteContext {
   /** A lista do teste fechado; sem ela, o site abre para quem está no servidor. */
   list: AccessStore | undefined;
   bus: SiteBus;
+  /** O ritmo de cada conta e de cada IP (guard.ts). */
+  limits: Limits;
   /** Os servidores do Discord que dão acesso (DISCORD_GUILD_ID); vazio: os servidores em que o bot vê jogadores. */
   memberGuilds: string[];
   /** Guarda o que o bot mandou, cada save na região dele. */
@@ -34,7 +37,7 @@ export interface SiteContext {
   /** A região do save em que a pessoa joga agora: o mapa dela no site. */
   regionOf(userId: string | undefined): RegionId;
   /** O pedido veio do bot (o token do envio do progresso). */
-  fromBot(request: SiteRequest): boolean;
+  fromBot(request: Pick<SiteRequest, "authorization">): boolean;
   user(request: Pick<SiteRequest, "cookies">): SiteUser | undefined;
   /**
    * Quem pode abrir o site: a sessão válida de quem entrou com o Discord e está num servidor permitido. Sem isso, o
@@ -74,6 +77,7 @@ export function createContext(options: { env: NodeJS.ProcessEnv; catalog: Catalo
     viewById: new Map(options.maps.views.map((view) => [view.id, view])),
     auth,
     bus: new EventBus<PlayerRecord, SiteResult & { at: number }>(),
+    limits: createLimits(),
     memberGuilds: memberGuilds(env),
     receive: (records) => players.put(records.filter((record) => !record.region)) + hoenn.put(records.filter((record) => record.region)),
     forget: (saves) => (saves.kanto.size ? players.keep(saves.kanto, saves.at) : 0) + hoenn.keep(saves.hoenn, saves.at),

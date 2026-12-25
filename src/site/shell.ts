@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { IMAGE_VERSION, typeTable } from "./catalogData.js";
 import { esc } from "./html.js";
 
@@ -38,6 +39,8 @@ const DESCRIPTION = "SlideDex: Pokémon FireRed jogado no Discord. O mapa ao viv
 
 /** Antes de pintar: o tema escolhido (ou o do sistema), para a página não piscar clara no modo escuro. */
 const THEME_BOOT = '(function(){try{var t=localStorage.getItem("sd-tema");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}})()';
+/** A impressão do script acima: o navegador só roda na página o que é dela (http.ts, pagePolicy). */
+export const THEME_BOOT_HASH = "sha256-" + createHash("sha256").update(THEME_BOOT).digest("base64");
 
 /** O JSON dentro da página (sem fechar o script por engano). */
 const inline = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");

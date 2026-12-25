@@ -217,6 +217,25 @@ export function sitePlayer(row: CampaignRow, female: boolean, profile: { name: s
   };
 }
 
+/** Quanto vai em cada envio: longe do limite do site (BOT_BODY, em site/http.ts), mesmo com todo mundo no fim do jogo. */
+const SEND_BYTES = 2_000_000;
+
+/** Os jogadores em envios que cabem num pedido (um save grande demais vai sozinho). */
+export function siteBatches(players: SitePlayer[], limit = SEND_BYTES): SitePlayer[][] {
+  const batches: SitePlayer[][] = [];
+  let size = Infinity;
+  for (const player of players) {
+    const bytes = Buffer.byteLength(JSON.stringify(player));
+    if (size + bytes > limit || batches.at(-1)!.length >= 200) {
+      batches.push([]);
+      size = 0;
+    }
+    batches.at(-1)!.push(player);
+    size += bytes;
+  }
+  return batches;
+}
+
 /** Manda o progresso da campanha para o site (protegido por um token que só o bot e o site conhecem). */
 export class SiteSync {
   private readonly pending = new Set<string>();
@@ -268,7 +287,7 @@ export class SiteSync {
     this.pending.clear();
     if (!ids.length) return;
     try {
-      await this.send(await this.saves(ids));
+      for (const batch of siteBatches(await this.saves(ids))) await this.send(batch);
       if (this.retryMs) this.options.logger.info("O site voltou: progresso enviado de novo.");
       this.retryMs = 0;
     } catch (error) {
@@ -302,7 +321,7 @@ export class SiteSync {
     const kanto = await this.players(await inRegion("kanto", () => source.campaigns()), "kanto");
     const hoenn = await this.players((await inRegion("hoenn", () => source.campaigns())).filter((row) => regionOf(row.userId) === "hoenn"), "hoenn");
     const players = [...kanto, ...hoenn];
-    for (let i = 0; i < players.length; i += 200) await this.send(players.slice(i, i + 200));
+    for (const batch of siteBatches(players)) await this.send(batch);
     // a lista de quem tem save em cada região: o site esquece os que foram apagados (ele guarda o último que recebeu)
     if (players.length) await this.send([], { at, kanto: kanto.map((player) => player.userId), hoenn: hoenn.map((player) => player.userId) });
     return players.length;

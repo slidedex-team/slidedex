@@ -17,7 +17,8 @@ import { createCommunity } from "./community.js";
 import { createContext, inWorld } from "./context.js";
 import { createSiteData, type SiteData } from "./data.js";
 import { FeedStore } from "./feed.js";
-import { BadRequest, readBody, send, type Reply, type Route, type SiteRequest } from "./http.js";
+import { clientIp, requestUrl, sameOrigin, type Limits } from "./guard.js";
+import { BadRequest, BOT_BODY, BROWSER_BODY, htmlReply, json, PRIVATE, readBody, send, type Reply, type Route, type SiteRequest } from "./http.js";
 import { attachLive, type EventBus, type LiveServer } from "./live.js";
 import { buildMapViews, type MapSet } from "./map.js";
 import { PlayerStore, type PlayerRecord } from "./players.js";
@@ -48,6 +49,11 @@ export interface Site {
   players: PlayerStore;
   feed: FeedStore;
   handle(request: SiteRequest): Promise<Reply>;
+  /** De quem é o pedido, antes de ler o corpo: o bot (pelo token) ou a conta da sessão. */
+  visitor(request: Pick<SiteRequest, "cookies" | "authorization">): { bot: boolean; userId?: string };
+  limits: Limits;
+  /** O endereço oficial (SITE_URL). */
+  url: string | undefined;
   /** O barramento ao vivo: qualquer fonte publica aqui (o envio do bot, depois o LISTEN/NOTIFY do banco). */
   bus: EventBus<PlayerRecord, SiteResult & { at: number }>;
   /** Os WebSockets dos navegadores (/api/ao-vivo). */
@@ -185,15 +191,56 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
     return pages.notFound(request);
   }
 
-  return { catalog, maps, players, feed, handle, bus: ctx.bus, live };
+  const visitor: Site["visitor"] = (request) => {
+    if (ctx.fromBot(request)) return { bot: true };
+    const userId = ctx.user(request)?.id;
+    return { bot: false, ...(userId ? { userId } : {}) };
+  };
+  return { catalog, maps, players, feed, handle, visitor, limits: ctx.limits, url: env.SITE_URL, bus: ctx.bus, live };
 }
 
-/** O site no http nativo: as páginas e a API pelo handle. */
+/** Quem passou do ritmo (guard.ts): a API responde com o motivo, a página com um recado curto. */
+function tooMany(pathname: string, seconds: number): Reply {
+  const erro = "Muitos pedidos de uma vez. Tente de novo em " + seconds + (seconds === 1 ? " segundo." : " segundos.");
+  const reply = pathname.startsWith("/api/") || pathname.startsWith("/img/") ? json({ erro }, 429) : htmlReply('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SlideDex</title><p>' + erro + "</p></html>", 429, PRIVATE);
+  return { ...reply, headers: { "retry-after": String(seconds) } };
+}
+
+/** Quanto esperar para atender este pedido (0: agora). */
+function waitFor(site: Site, request: IncomingMessage, pathname: string, visitor: { bot: boolean; userId?: string }): number {
+  if (visitor.bot) return 0;
+  const { account, ip, login, change } = site.limits;
+  const from = clientIp(request);
+  const wait = visitor.userId ? account.take(visitor.userId) : ip.take(from);
+  if (wait) return wait;
+  if (pathname.startsWith("/entrar/")) return login.take(from);
+  return request.method === "POST" ? change.take(visitor.userId ?? from) : 0;
+}
+
+/** O site no http nativo: as páginas e a API pelo handle. Nenhum pedido, por pior que venha, derruba o site. */
 export function siteListener(site: Site): (request: IncomingMessage, response: ServerResponse) => void {
+  const answer = listen(site);
+  return (request, response) => {
+    try {
+      answer(request, response);
+    } catch (error) {
+      console.error("[site] erro ao receber um pedido", error);
+      if (!response.headersSent) response.writeHead(500, { "content-type": "text/plain; charset=utf-8" });
+      response.end();
+    }
+  };
+}
+
+function listen(site: Site): (request: IncomingMessage, response: ServerResponse) => void {
   return (request, response) => {
     const method = request.method ?? "GET";
     if (method !== "GET" && method !== "HEAD" && method !== "POST") {
       response.writeHead(405, { allow: "GET, HEAD, POST" }).end();
+      return;
+    }
+    const url = requestUrl(request);
+    if (!url) {
+      response.writeHead(400, { "content-type": "text/plain; charset=utf-8", connection: "close" }).end("Pedido inválido.");
       return;
     }
     const official = canonicalRedirect(process.env.SITE_URL, request.headers["x-forwarded-host"]?.toString() ?? request.headers.host, method, request.url ?? "/");
@@ -201,39 +248,43 @@ export function siteListener(site: Site): (request: IncomingMessage, response: S
       response.writeHead(301, { location: official, "cache-control": "public, max-age=3600" }).end();
       return;
     }
-    const url = new URL(request.url ?? "/", "http://localhost");
+    const cookies = parseCookies(request.headers.cookie);
+    const authorization = request.headers.authorization;
+    const visitor = site.visitor({ cookies, ...(authorization ? { authorization } : {}) });
+    const seconds = waitFor(site, request, url.pathname, visitor);
+    if (seconds) return send(request, response, tooMany(url.pathname, seconds));
+    if (method === "POST" && !visitor.bot && !sameOrigin(request.headers, site.url)) return send(request, response, json({ erro: "Esse pedido não veio do SlideDex." }, 403));
     const closed = new AbortController();
     response.on("close", () => {
       if (!response.writableFinished) closed.abort();
     });
-    const body = method === "POST" ? readBody(request) : Promise.resolve(undefined);
+    const body = method === "POST" ? readBody(request, visitor.bot ? BOT_BODY : BROWSER_BODY) : Promise.resolve(undefined);
     body
       .then((parsed) =>
         site.handle({
           method,
           pathname: url.pathname,
           search: url.searchParams,
-          cookies: parseCookies(request.headers.cookie),
-          ...(request.headers.authorization ? { authorization: request.headers.authorization } : {}),
+          cookies,
+          ...(authorization ? { authorization } : {}),
           body: parsed,
           signal: closed.signal,
         }),
       )
-      .then(
-        (reply) => send(request, response, reply),
-        (error: unknown) => {
-          const bad = error instanceof BadRequest;
-          if (!bad) console.error("[site] erro em " + url.pathname, error);
-          if (!response.headersSent) response.writeHead(bad ? 400 : 500, { "content-type": "text/plain; charset=utf-8" });
-          response.end(bad ? "Pedido inválido." : "Erro interno.");
-        },
-      );
+      .then((reply) => send(request, response, reply))
+      .catch((error: unknown) => {
+        const bad = error instanceof BadRequest;
+        if (!bad) console.error("[site] erro em " + url.pathname, error);
+        if (!response.headersSent) response.writeHead(bad ? error.status : 500, { "content-type": "text/plain; charset=utf-8", ...(bad ? { connection: "close" } : {}) });
+        response.end(bad ? "Pedido inválido." : "Erro interno.");
+      });
   };
 }
 
 /** O servidor http do site: as páginas, a API e o WebSocket ao vivo (/api/ao-vivo). */
 export function createSiteServer(site: Site): Server {
-  const server = createServer(siteListener(site));
+  // um pedido que demora mais que isso para chegar inteiro está só segurando a conexão
+  const server = createServer({ headersTimeout: 15_000, requestTimeout: 30_000 }, siteListener(site));
   attachLive(server, site.live);
   server.on("close", () => site.live.close());
   return server;
@@ -244,6 +295,9 @@ const IMAGE_BUDGET = 48 * 1024 * 1024;
 
 async function main(): Promise<void> {
   const started = Date.now();
+  // um erro que escapou de todo try fica no log e o site segue no ar para os outros
+  process.on("unhandledRejection", (error) => console.error("[site] promessa rejeitada sem tratamento", error));
+  process.on("uncaughtException", (error) => console.error("[site] exceção sem tratamento", error));
   // as imagens abertas já ficam na memória do site (render.ts): a cópia que o sharp guardaria é só peso
   sharp.cache(false);
   limitImages(IMAGE_BUDGET);

@@ -44,19 +44,23 @@ export function authorizeUrl(config: AuthConfig, state: string, prompt: "none" |
 
 export const newState = () => randomBytes(18).toString("base64url");
 
+/** Quanto o login espera cada resposta do Discord. */
+const DISCORD_WAIT_MS = 10_000;
+
 /** Troca o código do Discord pelo usuário (id, nome e avatar) e os ids dos servidores em que ele está. */
 export async function exchangeCode(config: AuthConfig, code: string): Promise<SiteUser & { guilds: string[] }> {
   const tokenResponse = await fetch("https://discord.com/api/oauth2/token", {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ client_id: config.clientId, client_secret: config.clientSecret, grant_type: "authorization_code", code, redirect_uri: redirectUri(config) }),
+    signal: AbortSignal.timeout(DISCORD_WAIT_MS),
   });
   if (!tokenResponse.ok) throw new Error("Discord recusou o código (" + tokenResponse.status + ")");
   const token = (await tokenResponse.json()) as { access_token: string; token_type: string };
-  const userResponse = await fetch("https://discord.com/api/users/@me", { headers: { authorization: token.token_type + " " + token.access_token } });
+  const userResponse = await fetch("https://discord.com/api/users/@me", { headers: { authorization: token.token_type + " " + token.access_token }, signal: AbortSignal.timeout(DISCORD_WAIT_MS) });
   if (!userResponse.ok) throw new Error("Não deu para ler o usuário do Discord (" + userResponse.status + ")");
   const user = (await userResponse.json()) as { id: string; username: string; global_name?: string | null; avatar?: string | null };
-  const guildResponse = await fetch("https://discord.com/api/users/@me/guilds", { headers: { authorization: token.token_type + " " + token.access_token } });
+  const guildResponse = await fetch("https://discord.com/api/users/@me/guilds", { headers: { authorization: token.token_type + " " + token.access_token }, signal: AbortSignal.timeout(DISCORD_WAIT_MS) });
   if (!guildResponse.ok) throw new Error("Não deu para ler os servidores do Discord (" + guildResponse.status + ")");
   const guilds = ((await guildResponse.json()) as { id?: unknown }[]).flatMap((guild) => (typeof guild.id === "string" ? [guild.id] : []));
   return { id: user.id, name: user.global_name || user.username, avatar: user.avatar ?? null, guilds };

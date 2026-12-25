@@ -78,6 +78,11 @@ export function createLive(ctx: SiteContext, worlds: { kanto: LiveWorld; hoenn()
       const own = userId ? records.find((record) => record.userId === userId) : undefined;
       return [...region, ...(jogadores.length ? [{ type: "players" as const, agora: Date.now(), jogadores }] : []), ...(own ? [{ type: "self" as const, eu: views.selfUpdate(own) }] : [])];
     },
-    action: async (userId, action, body) => (!ctx.admits(userId) ? { status: 403, body: { erro: "A sua conta não está liberada no SlideDex.", tela: "/waitlist" } } : action === "viagem" ? (worldOf(userId) ?? worlds.kanto).views.travelRequest(userId, body) : { status: 400, body: { erro: "Ação desconhecida." } }),
-  });
+    async action(userId, action, body) {
+      if (!ctx.admits(userId)) return { status: 403, body: { erro: "A sua conta não está liberada no SlideDex.", tela: "/waitlist" } };
+      if (action !== "viagem") return { status: 400, body: { erro: "Ação desconhecida." } };
+      if (ctx.limits.change.take(userId ?? "")) return { status: 429, body: { erro: "Calma! Espere um pouco para pedir de novo." } };
+      return (worldOf(userId) ?? worlds.kanto).views.travelRequest(userId, body);
+    },
+  }, { ...(ctx.auth ? { siteUrl: ctx.auth.siteUrl } : {}) });
 }
