@@ -56,10 +56,10 @@ export async function takeGift(rooms: RoomRepository, userId: string, giftId: nu
   });
 }
 
-/** O que vem no presente, uma parte por linha ("₽3.200", "5× Poké Ball"), com o emoji de cada uma. */
+/** O que vem no presente, uma parte por linha ("₽3.200 em pokécoins", "5× Poké Ball"), com o emoji de cada uma. */
 export function giftLines(container: Pick<Container, "gameData" | "emojis">, gift: GiftContent): string[] {
   return [
-    ...(gift.money ? ["💰 **₽" + gift.money.toLocaleString("pt-BR") + "**"] : []),
+    ...(gift.money ? ["💰 **₽" + gift.money.toLocaleString("pt-BR") + "** em pokécoins"] : []),
     ...gift.items.map(({ name, quantity }) => (container.emojis.item(name, "") + " **" + quantity + "× " + (container.gameData.item(name)?.displayName ?? name) + "**").trim()),
   ];
 }
