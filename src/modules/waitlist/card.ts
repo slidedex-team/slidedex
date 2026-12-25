@@ -2,9 +2,8 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, type Cl
 import type { Container } from "../../core/container.js";
 import type { RoomRepository } from "../../db/repositories/RoomRepository.js";
 import { customId, defineButton } from "../../core/interactions/types.js";
-import { COLORS, ephemeral, errorNotice, gallery, text, v2, type V2Payload } from "../ui/v2.js";
-import { giftLines } from "../gifts/gifts.js";
-import { joinWaitlist, LAUNCH_AT, WAITLIST_GIFT, waitlistTotal } from "./waitlist.js";
+import { COLORS, ephemeral, errorNotice, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
+import { joinWaitlist, LAUNCH_AT, waitlistTotal } from "./waitlist.js";
 
 const PREFIX = "waitlist";
 /** O id do texto com o total, para trocar só ele na mensagem. */
@@ -16,26 +15,22 @@ const LAUNCH = Math.floor(LAUNCH_AT / 1000);
 
 const countText = (total: number) => "-# " + (total === 0 ? "Seja o primeiro treinador da waitlist." : total === 1 ? "**1** treinador na waitlist." : "**" + total.toLocaleString("pt-BR") + "** treinadores na waitlist.");
 
-/** O presente numa frase: "₽3.200, 5 Poké Balls e 1 Rare Candy". */
-function giftPhrase(container: Pick<Container, "gameData">): string {
-  const items = WAITLIST_GIFT.items.map(({ name, quantity }) => quantity + " " + (container.gameData.item(name)?.displayName ?? name) + (quantity > 1 ? "s" : ""));
-  return new Intl.ListFormat("pt-BR").format([...(WAITLIST_GIFT.money ? ["₽" + WAITLIST_GIFT.money.toLocaleString("pt-BR")] : []), ...items]);
-}
-
-/** O anúncio do lançamento, escrito como um post comum (sem card em volta): o que é, quando sai, o presente, o trailer e os botões. */
-export function announcementCard(container: Pick<Container, "gameData">, options: { videoUrl: string; siteUrl: string; total: number }): V2Payload {
-  return v2([
-    text(
-      "**O SlideDex sai dia 10 de janeiro.** É o Pokémon FireRed inteiro pra jogar aqui no Discord, com a galera do servidor no mesmo mapa.\n",
-      "Quem entrar na waitlist até lá ganha " + giftPhrase(container) + ".",
-    ),
-    gallery({ url: options.videoUrl, description: "Trailer do SlideDex" }),
-    new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-      new ButtonBuilder().setCustomId(customId(PREFIX, "entrar")).setLabel("Entrar na waitlist").setStyle(ButtonStyle.Success),
-      new ButtonBuilder().setLabel("slidedex.site").setStyle(ButtonStyle.Link).setURL(options.siteUrl),
-    ),
-    text(countText(options.total)).setId(COUNT_ID),
-  ]);
+/** O anúncio do lançamento, como um teaser: o trailer, a data, uma pista do que é e um presente que ninguém conta o que é. */
+export function announcementCard(options: { videoUrl: string; siteUrl: string; total: number }): V2Payload {
+  const card = new ContainerBuilder()
+    .setAccentColor(COLORS.brand)
+    .addMediaGalleryComponents(gallery({ url: options.videoUrl, description: "Trailer do SlideDex" }))
+    .addTextDisplayComponents(text("## 10 de janeiro", "O SlideDex é uma Kanto inteira escondida dentro do Discord. Dá pra andar por ela, e você não vai estar sozinho no mapa.", "Como funciona, a gente conta no dia."))
+    .addSeparatorComponents(separator())
+    .addTextDisplayComponents(text("### 🎁 Tem um presente guardado pra quem entrar na waitlist", "O que tem dentro, só abrindo quando o jogo começar."))
+    .addActionRowComponents(
+      new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
+        new ButtonBuilder().setCustomId(customId(PREFIX, "entrar")).setLabel("Entrar na waitlist").setStyle(ButtonStyle.Success),
+        new ButtonBuilder().setLabel("slidedex.site").setStyle(ButtonStyle.Link).setURL(options.siteUrl),
+      ),
+    )
+    .addTextDisplayComponents(text(countText(options.total)).setId(COUNT_ID));
+  return v2(card);
 }
 
 type Json = Record<string, unknown>;
@@ -113,8 +108,8 @@ export const waitlistButton = defineButton({
       text(
         joined ? "### 🎉 Você está na waitlist!" : "### ✅ Você já está na waitlist",
         result.number !== undefined && "A sua inscrição é a **nº " + result.number + "**.",
-        ...(joined ? ["Este presente já é seu:", ...giftLines(container, WAITLIST_GIFT)] : ["O seu presente é um só e já foi para o PC."]),
-        "-# Para retirar, abra o PC do seu quarto ou de um Centro Pokémon no jogo. O lançamento é <t:" + LAUNCH + ":R>.",
+        joined ? "🎁 Um presente foi guardado no seu nome. O que tem dentro, você descobre quando o jogo começar." : "🎁 O seu presente já foi guardado. É um só por pessoa.",
+        "-# O lançamento é <t:" + LAUNCH + ":R>.",
       ),
     );
     await interaction.reply(ephemeral(v2(card)));

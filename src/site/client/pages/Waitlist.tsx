@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNod
 import { boot } from "../boot.js";
 import { Button, ButtonLink, JoinServer } from "../components/Button.js";
 import { Spinner } from "../components/Skeleton.js";
-import { ItemIcon } from "../components/Sprites.js";
 import { useMediaQuery } from "../hooks/useMediaQuery.js";
 import { useNow, useTitle } from "../hooks/usePage.js";
 import { fetchJson } from "../hooks/useQuery.js";
@@ -120,21 +119,11 @@ function Choice({ options }: { options: { label: string; onPick: () => void }[] 
   );
 }
 
-/** O presente de quem está na waitlist (WAITLIST_GIFT em src/modules/waitlist/waitlist.ts), cada parte com o ícone do jogo. */
+/** O presente de quem está na waitlist: o que tem dentro é surpresa até a pessoa retirar no jogo. */
 function Gift() {
   return (
-    <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
-      <span className="inline-flex items-center gap-1.5">
-        <img className="px" src="/img/emoji/e_1f4b0.png" alt="" width={24} height={24} /> ₽3.200
-      </span>
-      {[
-        { slug: "poke-ball", label: "5× Poké Ball" },
-        { slug: "rare-candy", label: "1× Rare Candy" },
-      ].map(({ slug, label }) => (
-        <span key={slug} className="inline-flex items-center gap-1.5">
-          <ItemIcon slug={slug} /> {label}
-        </span>
-      ))}
+    <span className="inline-flex items-center gap-1.5">
+      <img className="px" src="/img/emoji/e_1f381.png" alt="" width={24} height={24} /> Presente surpresa
     </span>
   );
 }
@@ -230,7 +219,7 @@ function Intro({ data, onJoined }: { data: Reply; onJoined: (reply: Reply) => vo
           "Só que ele ainda está em teste fechado. Por enquanto, só alguns treinadores podem jogar e abrir o site.",
           "Quem quiser ajudar a testar pode entrar na waitlist. De tempos em tempos, alguns inscritos são convocados.",
           "Entrar na waitlist não garante uma vaga: você pode ser convocado ou não.",
-          "E tem presente! Quem está na waitlist já começa o jogo com isto aqui. E então? Quer entrar?",
+          "E tem presente! O que tem dentro, só conto quando o jogo começar. E então? Quer entrar?",
         ]}
       />
       {step === "pergunta" ? (
@@ -266,7 +255,7 @@ function Waiting({ data }: { data: Reply }) {
       <ButtonLink href="/tutorial" data-reload="" variant="red" icon="gamepad-2">
         Abrir o tutorial
       </ButtonLink>
-      <Speech pages={["Pronto, a sua inscrição está guardada! O número é só a ordem de chegada, não uma promessa de vaga.", "O seu presente já está guardado no PC do jogo. Quando começar a jogar, é só abrir o PC e retirar.", "Se você for convocado, esta página libera a entrada sozinha. O bot também tenta avisar por mensagem direta.", "Enquanto espera, que tal aprender a jogar? O tutorial já está aberto para você."]} />
+      <Speech pages={["Pronto, a sua inscrição está guardada! O número é só a ordem de chegada, não uma promessa de vaga.", "O seu presente já está guardado no PC do jogo. O que tem dentro? Você descobre quando começar a jogar e retirar.", "Se você for convocado, esta página libera a entrada sozinha. O bot também tenta avisar por mensagem direta.", "Enquanto espera, que tal aprender a jogar? O tutorial já está aberto para você."]} />
     </>
   );
 }

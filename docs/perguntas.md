@@ -12,7 +12,7 @@ Use `.cadastro` para criar o seu treinador (menino ou menina e o relógio do jog
 
 Os presentes (o da waitlist e os dos sorteios) ficam guardados no PC do jogo, no nome da sua conta do Discord, mesmo antes de você começar. No `.jogar`, use o PC do seu quarto ou o de um Centro Pokémon e aperte Retirar presente: o dinheiro vai para a carteira e os itens para a mochila. Cada presente sai uma vez só.
 
-Quem entrar na waitlist até o lançamento, em 10 de janeiro de 2027, ganha ₽3.200, 5 Poké Balls e 1 Rare Candy.
+Quem entrar na waitlist até o lançamento, em 10 de janeiro de 2027, ganha um presente surpresa.
 
 ## Como pego a bicicleta (Bicycle)?
 

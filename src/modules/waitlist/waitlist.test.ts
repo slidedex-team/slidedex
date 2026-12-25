@@ -82,7 +82,7 @@ test("waitlist: quem está fora do teste fechado consegue clicar, a resposta é 
   const logger = { info() {}, warn: (...args: unknown[]) => warnings.push(args), error: (...args: unknown[]) => warnings.push(args), debug() {} };
   const container = { rooms, access, logger, gameData, emojis: new EmojiRegistry(), config: { discord: { prefix: "." }, site: { url: "https://slidedex.test" } }, trainers: { touch: async () => undefined } } as unknown as Container;
   const url = "https://cdn.discordapp.com/attachments/1/2/trailer.mp4?ex=1&is=2";
-  const card = announcementCard(container, { videoUrl: url, siteUrl: "https://slidedex.test", total: 0 });
+  const card = announcementCard({ videoUrl: url, siteUrl: "https://slidedex.test", total: 0 });
   let done: (edit: string) => void;
   const nextEdit = () => {
     const edited = new Promise<string>((resolve) => (done = resolve));
@@ -104,7 +104,8 @@ test("waitlist: quem está fora do teste fechado consegue clicar, a resposta é 
   await click(ASH);
   await click(ASH);
   assert.deepEqual(warnings, []);
-  assert.match(replies[0]!.text, /Você está na waitlist.*nº 1.*3\.200.*5× Poké Ball.*1× Rare Candy/s);
+  assert.match(replies[0]!.text, /Você está na waitlist.*nº 1.*presente foi guardado/s);
+  assert.doesNotMatch(JSON.stringify(card.components) + replies[0]!.text, /3\.200|Poké Ball|Rare Candy/, "o que tem no presente é surpresa até o lançamento");
   assert.match(replies[1]!.text, /já está na waitlist/);
   assert.ok(replies.every((reply) => reply.flags & 64), "só quem clicou vê");
   const edit = await first;
