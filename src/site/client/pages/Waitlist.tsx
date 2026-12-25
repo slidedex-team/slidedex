@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNod
 import { boot } from "../boot.js";
 import { Button, ButtonLink, JoinServer } from "../components/Button.js";
 import { Spinner } from "../components/Skeleton.js";
+import { ItemIcon } from "../components/Sprites.js";
 import { useMediaQuery } from "../hooks/useMediaQuery.js";
 import { useNow, useTitle } from "../hooks/usePage.js";
 import { fetchJson } from "../hooks/useQuery.js";
@@ -21,8 +22,6 @@ interface Reply {
   };
 }
 
-/** O presente de quem está na waitlist (WAITLIST_GIFT em src/modules/waitlist/waitlist.ts). */
-const GIFT = "₽3.200, 5 Poké Balls e 1 Rare Candy";
 const REASON_MAX = 200;
 const LETTER_MS = 28;
 const when = (at: number) => new Date(at).toLocaleString("pt-BR", { dateStyle: "long", timeStyle: "short" });
@@ -121,6 +120,25 @@ function Choice({ options }: { options: { label: string; onPick: () => void }[] 
   );
 }
 
+/** O presente de quem está na waitlist (WAITLIST_GIFT em src/modules/waitlist/waitlist.ts), cada parte com o ícone do jogo. */
+function Gift() {
+  return (
+    <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <span className="inline-flex items-center gap-1.5">
+        <img className="px" src="/img/emoji/e_1f4b0.png" alt="" width={24} height={24} /> ₽3.200
+      </span>
+      {[
+        { slug: "poke-ball", label: "5× Poké Ball" },
+        { slug: "rare-candy", label: "1× Rare Candy" },
+      ].map(({ slug, label }) => (
+        <span key={slug} className="inline-flex items-center gap-1.5">
+          <ItemIcon slug={slug} /> {label}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-wrap justify-between gap-x-4 border-b-2 border-line py-1.5 last:border-b-0">
@@ -212,17 +230,22 @@ function Intro({ data, onJoined }: { data: Reply; onJoined: (reply: Reply) => vo
           "Só que ele ainda está em teste fechado. Por enquanto, só alguns treinadores podem jogar e abrir o site.",
           "Quem quiser ajudar a testar pode entrar na waitlist. De tempos em tempos, alguns inscritos são convocados.",
           "Entrar na waitlist não garante uma vaga: você pode ser convocado ou não.",
-          "E tem presente: quem está na waitlist começa o jogo com " + GIFT + ". E então? Quer entrar?",
+          "E tem presente! Quem está na waitlist já começa o jogo com isto aqui. E então? Quer entrar?",
         ]}
       />
       {step === "pergunta" ? (
-        <Choice
-          key="menu"
-          options={[
-            { label: "Sim", onPick: () => setStep("motivo") },
-            { label: "Não", onPick: () => setStep("nao") },
-          ]}
-        />
+        <>
+          <div className="win animate-pop px-4 py-3 text-read md:px-6">
+            <Gift />
+          </div>
+          <Choice
+            key="menu"
+            options={[
+              { label: "Sim", onPick: () => setStep("motivo") },
+              { label: "Não", onPick: () => setStep("nao") },
+            ]}
+          />
+        </>
       ) : null}
     </>
   );
@@ -236,7 +259,9 @@ function Waiting({ data }: { data: Reply }) {
         <Row label="Inscrição">{numero ? ticket(numero) : "Anotando…"}</Row>
         {em ? <Row label="Desde">{when(em)}</Row> : null}
         <Row label="Situação">Esperando convocação</Row>
-        <Row label="Presente">{GIFT}</Row>
+        <Row label="Presente">
+          <Gift />
+        </Row>
       </Card>
       <ButtonLink href="/tutorial" data-reload="" variant="red" icon="gamepad-2">
         Abrir o tutorial

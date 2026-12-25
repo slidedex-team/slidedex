@@ -2,7 +2,7 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, type Cl
 import type { Container } from "../../core/container.js";
 import type { RoomRepository } from "../../db/repositories/RoomRepository.js";
 import { customId, defineButton } from "../../core/interactions/types.js";
-import { COLORS, ephemeral, errorNotice, gallery, text, v2, type V2Payload } from "../ui/v2.js";
+import { COLORS, ephemeral, errorNotice, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { giftLines } from "../gifts/gifts.js";
 import { joinWaitlist, LAUNCH_AT, WAITLIST_GIFT, waitlistTotal } from "./waitlist.js";
 
@@ -16,19 +16,22 @@ const LAUNCH = Math.floor(LAUNCH_AT / 1000);
 
 const countText = (total: number) => "-# 👥 " + (total === 0 ? "Seja o primeiro treinador da waitlist." : total === 1 ? "**1** treinador na waitlist." : "**" + total.toLocaleString("pt-BR") + "** treinadores na waitlist.");
 
-/** O anúncio do lançamento: o trailer em primeiro lugar e, embaixo, só a data, o presente e o botão da waitlist. */
+/** O anúncio do lançamento, como um teaser: o trailer, a mesa do Prof. Oak com os três iniciais, a data e o botão da waitlist. */
 export function announcementCard(container: Pick<Container, "gameData" | "emojis">, options: { videoUrl: string; siteUrl: string; total: number }): V2Payload {
+  const starters = [1, 4, 7].map((species) => container.emojis.pokemon(species)).join(" ");
   const card = new ContainerBuilder()
     .setAccentColor(COLORS.brand)
     .addMediaGalleryComponents(gallery({ url: options.videoUrl, description: "Trailer do SlideDex" }))
-    .addTextDisplayComponents(text("# O SlideDex chega dia 10 de janeiro", "O Pokémon FireRed inteiro, dentro do Discord."))
-    .addTextDisplayComponents(text("Entre na waitlist e comece o jogo com um presente:", giftLines(container, WAITLIST_GIFT).join("  ")))
+    .addTextDisplayComponents(text("Três Poké Balls na mesa do Professor Oak.", "# Uma delas é sua.", starters.trim() && "# " + starters))
+    .addSeparatorComponents(separator())
+    .addTextDisplayComponents(text("**SlideDex.** Kanto inteira, dentro do Discord.", "## Te vejo dia 10 de janeiro."))
     .addActionRowComponents(
       new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
         new ButtonBuilder().setCustomId(customId(PREFIX, "entrar")).setLabel("Entrar na waitlist").setStyle(ButtonStyle.Success),
-        new ButtonBuilder().setLabel("Conhecer o site").setStyle(ButtonStyle.Link).setURL(options.siteUrl),
+        new ButtonBuilder().setLabel("slidedex.site").setStyle(ButtonStyle.Link).setURL(options.siteUrl),
       ),
     )
+    .addTextDisplayComponents(text("-# Presente da waitlist: " + giftLines(container, WAITLIST_GIFT).join(" · ")))
     .addTextDisplayComponents(text(countText(options.total)).setId(COUNT_ID));
   return v2(card);
 }
