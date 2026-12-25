@@ -5,7 +5,7 @@ import UPNG from "upng-js";
 import { paths } from "../../shared/paths.js";
 import { COLOR_PARTS, DEFAULT_LOOK, DEFAULT_RED_LOOK, decodeLook, decodeRedLook, encodeLook, encodeRedLook, isLookCode, lookCode, lookSuffix, parseRedLook, PIECE_PARTS, RED_COLORS, RED_PIECES, redLookOf, withRedPiece, type RedLook } from "./catalog.js";
 import { dressedMapSheet, MAP_FRAMES, mapRows } from "./overworld.js";
-import { cellImage, cropCell, dressedPhoto } from "./render.js";
+import { cellImage, cropCell, dressedPhoto, leafPhoto } from "./render.js";
 import { toLch } from "./color.js";
 import { distinctColors } from "./palette.js";
 import { dressedRed, fillHoles, RED_MAP_FILE, RED_SHEET, redMapModel, redMapStrip, redModel, redPhoto } from "./red.js";
@@ -166,6 +166,33 @@ test("Red: na tela, nomes de cor sem repetir e uma bolinha só de cada grupo qua
     const list = shown(part, DEFAULT_RED_LOOK.cores[part]);
     assert.deepEqual(list, RED_COLORS[part].map((color) => color.id).filter((id) => list.includes(id)));
     for (const color of RED_COLORS[part]) assert.ok(shown(part, color.id).includes(color.id));
+  }
+});
+
+test("Red: com a canela de fora o sapato tem a meia e o cano; com calça comprida é o da foto do jogo", () => {
+  const at = (look: RedLook, x: number, y: number) => {
+    const { data } = redPhoto(look);
+    const i = (y * 64 + x) * 4;
+    return data[i + 3] ? (data[i]! << 16) | (data[i + 1]! << 8) | data[i + 2]! : -1;
+  };
+  const wear = (roupa: string) => withRedPiece(DEFAULT_RED_LOOK, "roupa", roupa);
+  for (const roupa of ["nada", "banho", "jovem"]) {
+    const look = wear(roupa);
+    assert.equal(at(look, 24, 55), 0xffffff, roupa + ": a meia");
+    assert.equal(at(look, 42, 57), -1, roupa + ": nada do pé descalço sobra fora do sapato");
+    assert.equal(at({ ...look, sapato: "descalco" }, 24, 55), 0xffe6b4, roupa + ": descalço continua o pé da base");
+    assert.notEqual(at({ ...look, cores: { ...look.cores, sapato: "verde" } }, 24, 57), at(look, 24, 57), roupa + ": a cor do sapato muda");
+  }
+  assert.equal(at(wear("casual"), 22, 58), 0xc54141);
+  assert.notEqual(at(wear("casual"), 24, 55), 0xffffff);
+});
+
+test("a pele escura não fica com o brilho branco da perna", () => {
+  for (const [photo, base] of [[redPhoto, DEFAULT_RED_LOOK], [leafPhoto, DEFAULT_LOOK]] as const) {
+    const { data } = (photo as (look: unknown) => { data: Uint8Array })({ ...base, roupa: "nada", sapato: "descalco", cores: { ...base.cores, pele: "retinta" } });
+    let white = 0;
+    for (let y = 44; y < 56; y++) for (let x = 0; x < 64; x++) if (data[(y * 64 + x) * 4 + 3] && data[(y * 64 + x) * 4] === 255 && data[(y * 64 + x) * 4 + 1] === 255) white++;
+    assert.equal(white, 0);
   }
 });
 

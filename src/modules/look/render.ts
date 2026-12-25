@@ -483,6 +483,19 @@ export function photoModel(spec: PhotoSpec) {
     if (!baseDots) {
       const plain = base();
       const box = spec.eyes.box;
+      // o brilho pode ter mais de um pixel: a mancha branca pequena com pele em toda a volta
+      const isShine = (from: number) => {
+        const spot = [from];
+        for (const at of spot) {
+          if (near(at).length < 4 || spot.length > 4) return false;
+          for (const next of near(at)) {
+            if (spot.includes(next) || spec.skin.has(plain[next]!)) continue;
+            if (plain[next] !== 0xffffff) return false;
+            spot.push(next);
+          }
+        }
+        return true;
+      };
       baseDots = [];
       for (let at = 0; at < PIXELS; at++) {
         const color = plain[at]!;
@@ -490,7 +503,7 @@ export function photoModel(spec: PhotoSpec) {
         const [x, y] = xy(at);
         const eye = spec.eyes.colors.has(color) && x >= box.x[0] && x <= box.x[1] && y >= box.y[0] && y <= box.y[1];
         // o brilho branco da testa e da perna é da pele (numa pele escura ele não fica branco)
-        const shine = color === 0xffffff && near(at).length === 4 && near(at).every((next) => spec.skin.has(plain[next]!));
+        const shine = color === 0xffffff && isShine(at);
         baseDots.push({ at, color, group: eye ? "olhos" : shine || spec.skin.has(color) ? "pele" : null, anchor: eye ? (spec.eyes.corpo ?? eyeAnchor()) : skinAnchor(), ...(eye && spec.eyes.corpo !== undefined ? { own: eyeAnchor() } : {}) });
       }
     }

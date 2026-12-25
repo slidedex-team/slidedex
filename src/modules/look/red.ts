@@ -36,6 +36,22 @@ export const RED_SHEET = {
   shoes: { from: 58, dy: -1 },
 } as const;
 
+/** As roupas do Red que deixam a canela de fora: nelas o sapato tem a meia e o cano, que a barra da calça esconde nas outras. */
+const BARE_LEGS = new Set(["nada", "banho", "jovem"]);
+/** O sapato do Red com a canela de fora (só no motor da foto: na lista e no código ele é o mesmo sapato). */
+const ANKLE_SHOE = "red-canela";
+/** A meia e o tênis inteiros, da linha 55 em diante e da coluna 20 à 43 (o ponto apaga o pé da base; o espaço fica como está). */
+const ANKLE_ROWS = [
+  "   gllhg        ghlhg   ",
+  "   ahlha       .ahhha.  ",
+  "  adeeda       adeefea. ",
+  " adfffea       aeefffea.",
+  "aedeeeea       ahhhhhhha",
+  "ahhhhha.        aaaaaaa.",
+  ".aaaaa.                 ",
+];
+const ANKLE_INK: Record<string, number> = { ".": -1, a: 0x000000, d: 0x316a8b, e: 0x182952, f: 0xc54141, g: 0x7b5a52, h: 0xd5d5de, l: 0xffffff };
+
 const decoded = new Map<string, RgbaImage>();
 function original(file: string): RgbaImage {
   let image = decoded.get(file);
@@ -89,7 +105,9 @@ function redCell(part: keyof typeof RED_PIECES, column: number): Cell {
       if (hat[at] !== under[at] && y >= 0) cell[y * 64 + (at % 64)] = hat[at]!;
     }
   }
-  if (part === "sapato" && column > 1) {
+  if (part === "sapato" && column > RED_PIECES.sapato.length) {
+    ANKLE_ROWS.forEach((line, row) => [...line].forEach((ink, x) => ink !== " " && (cell[(55 + row) * 64 + 20 + x] = ANKLE_INK[ink]!)));
+  } else if (part === "sapato" && column > 1) {
     const game = gameCell();
     for (let at = RED_SHEET.shoes.from * 64; at < game.length; at++) if (game[at]! >= 0) cell[at + RED_SHEET.shoes.dy * 64] = game[at]!;
   }
@@ -103,7 +121,7 @@ let model: ReturnType<typeof photoModel> | undefined;
 /** O motor da foto com as regras das peças do Red (criado no primeiro uso: render.ts e red.ts se importam). */
 export function redModel() {
   return (model ??= photoModel({
-    pieces: RED_PIECES,
+    pieces: { ...RED_PIECES, sapato: [...RED_PIECES.sapato, { id: ANKLE_SHOE, nome: "Red" }] },
     colors: RED_COLORS,
     look: DEFAULT_RED_LOOK,
     cell: redCell,
@@ -159,7 +177,7 @@ export function redModel() {
       rival: { cima: [0x314152, 0x6a7b83], baixo: [0x9c6aac, 0xcd8bff, 0x313939], cintura: 38, fixas: [0xc5cdb4, 0x838b94], trechos: [{ y: [0, 37], cores: [0x735283], parte: null }] },
     },
     // o sapato é azul-marinho; o detalhe vermelho e a ponta branca ficam
-    shoes: { red: { cores: [0x182952, 0x316a8b], principal: 0x182952 } },
+    shoes: { red: { cores: [0x182952, 0x316a8b], principal: 0x182952 }, [ANKLE_SHOE]: { cores: [0x182952, 0x316a8b], principal: 0x182952 } },
     hairs: {
       // as mechas claras na diagonal são o brilho do cabelo; da linha 15 para baixo essa cor é a testa
       red: { cores: [0x7b5a52, 0x6a4a4a], trechos: [{ y: [0, 14], cores: [0xe6bd9c], parte: "cabelo" }], pele: [0xc58b6a, 0xe6bd9c] },
@@ -180,7 +198,7 @@ export function redModel() {
 /** A foto de frente do Red com o visual (com o visual do jogo, a foto do jogo). */
 export function redPhoto(look: RedLook): RgbaImage {
   if (isDefaultRedLook(look)) return original(PHOTO_FILE);
-  return redModel().photo(look, encodeRedLook(look));
+  return redModel().photo(look.sapato === "red" && BARE_LEGS.has(look.roupa) ? { ...look, sapato: ANKLE_SHOE } : look, encodeRedLook(look));
 }
 
 /** O boneco do mapa: a folha data/look/red-mapa.png (gerada por tools/look/red-mapa.ts), com o motor do mapa da Leaf. */
