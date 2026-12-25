@@ -1,9 +1,16 @@
+import { useEffect, useRef } from "react";
 import { Link } from "../router.js";
 
 /** As abas do jogo (seg): a escolhida em tinta com a seta do menu. Com href, cada aba é um link. */
 export function Tabs<T extends string>({ items, value, onChange, label, className = "" }: { items: { id: T; label: string; href?: string }[]; value: T | null; onChange?: (id: T) => void; label: string; className?: string }) {
+  // na tela estreita as abas rolam de lado: a escolhida nunca fica escondida
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const chosen = bar.current?.querySelector<HTMLElement>("[aria-selected=true]");
+    if (bar.current && chosen) bar.current.scrollLeft = chosen.offsetLeft - (bar.current.clientWidth - chosen.offsetWidth) / 2;
+  }, [value]);
   return (
-    <nav className={"seg " + className} aria-label={label} role={onChange ? "tablist" : undefined}>
+    <nav ref={bar} className={"seg " + className} aria-label={label} role={onChange ? "tablist" : undefined}>
       {items.map((item) =>
         item.href ? (
           <Link key={item.id} to={item.href} aria-selected={item.id === value} aria-current={item.id === value ? "page" : undefined}>

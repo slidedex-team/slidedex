@@ -109,7 +109,7 @@ function Row({ npc }: { npc: Npc }) {
         </p>
         <p className="flex min-w-0 items-center gap-1.5 text-read text-ink-2 [&_.i]:size-3.5 [&_.i]:text-red">
           <Icon name="map-pin" />
-          <Link to={npc.link} data-tip="Ver no mapa" className="truncate hover:text-red hover:underline">
+          <Link to={npc.link} data-tip="Ver no mapa" className="min-w-0 hover:text-red hover:underline">
             {npc.mapa}
           </Link>
         </p>

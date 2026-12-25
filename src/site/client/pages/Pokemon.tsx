@@ -52,7 +52,7 @@ export function Quote({ children, cite }: { children: ReactNode; cite: string })
 /** Os dados em duas colunas (nome e valor). */
 export function Facts({ rows }: { rows: { nome: string; valor: ReactNode }[] }) {
   return (
-    <dl className="grid grid-cols-[max-content_1fr] gap-x-5 gap-y-2 text-read">
+    <dl className="grid grid-cols-[max-content_1fr] gap-x-5 gap-y-2 text-read max-[22.5rem]:grid-cols-1 max-[22.5rem]:gap-y-0.5 max-[22.5rem]:[&_dd]:mb-2">
       {rows.map((row) => (
         <div key={row.nome} className="contents">
           <dt className="text-ink-2">{row.nome}</dt>

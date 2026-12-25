@@ -43,12 +43,12 @@ export default function Item({ slug }: { slug: string }) {
         </div>
         <div className="min-w-0">
           <p className="mb-3 flex flex-wrap gap-1.5">
-            <span className="chip static">
+            <span className="chip static whitespace-normal">
               <Icon name={data.bolso.icone} />
               {data.bolso.nome}
             </span>
             {data.categoria ? (
-              <span className="chip static">
+              <span className="chip static whitespace-normal">
                 <Icon name="tag" />
                 {data.categoria}
               </span>

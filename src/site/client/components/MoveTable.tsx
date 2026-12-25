@@ -46,8 +46,8 @@ export function MoveTable({ rows, first }: { rows: { first?: string; firstHref?:
       <ul className="grid gap-2 sm:hidden">
         {rows.map(({ first: lead, golpe }, index) => (
           <li key={golpe.slug + index}>
-            <Link to={"/golpes/" + golpe.slug} className="box flex min-h-11 items-center gap-3 bg-raised px-3 py-2">
-              {first !== undefined ? <span className="w-12 shrink-0 pixel-1 text-ink-2">{lead ?? "–"}</span> : null}
+            <Link to={"/golpes/" + golpe.slug} className="box flex min-h-11 items-center gap-3 bg-raised px-3 py-2 max-[22.5rem]:gap-2 max-[22.5rem]:px-2">
+              {first !== undefined ? <span className="w-12 shrink-0 pixel-1 text-ink-2 max-[22.5rem]:w-8">{lead ?? "–"}</span> : null}
               <span className="min-w-0 flex-1">
                 <b className="block text-read">{golpe.nome}</b>
                 <span className="text-label text-ink-2">

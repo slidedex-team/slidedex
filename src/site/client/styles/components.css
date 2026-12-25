@@ -100,7 +100,7 @@
   .link .i { width: 15px; height: 15px; }
 
   /* abas (seg), chips e etiquetas */
-  .seg { display: inline-flex; gap: 2px; padding: 3px; border: 2px solid var(--fr-out); border-radius: 8px; background: var(--bg-raised); box-shadow: var(--box); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg { position: relative; display: inline-flex; gap: 2px; padding: 3px; border: 2px solid var(--fr-out); border-radius: 8px; background: var(--bg-raised); box-shadow: var(--box); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .seg > button, .seg > a { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 12px; border-radius: 5px; font: var(--fs-r)/1 var(--font-game); color: var(--ink-2); white-space: nowrap; transition: background 0.2s, color 0.2s; }
   .seg > button:hover, .seg > a:hover { color: var(--ink); }
   .seg > [aria-selected="true"], .seg > [aria-selected="true"]:hover { background: var(--ink); color: var(--bg); --shc: transparent; }

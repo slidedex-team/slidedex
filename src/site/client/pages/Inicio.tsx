@@ -53,11 +53,11 @@ function EventsPanel({ events }: { events: NonNullable<Home["eventos"]> }) {
       {rest.length ? (
         <ul className="mt-2.5 grid gap-1 text-read text-ink-2">
           {rest.map((event) => (
-            <li key={event.inicio} className="flex items-center gap-2">
+            <li key={event.inicio} className="flex gap-2">
               <span aria-hidden="true">
                 <EmojiText text={event.emoji} />
               </span>
-              <span className="min-w-0 flex-1 truncate">
+              <span className="min-w-0 flex-1">
                 <b className="text-ink">{event.nome}</b> · {whenOf(event.inicio)}
               </span>
             </li>
@@ -278,7 +278,7 @@ export default function Inicio() {
       </section>
       <div className="grid grid-cols-1 gap-11 pt-11 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16 lg:pt-16">
         <Feed />
-        <aside className="flex flex-col gap-11">
+        <aside className="flex min-w-0 flex-col gap-11">
           <OnlineList players={players} ready={ready} />
           {data?.eventos ? <EventsPanel events={data.eventos} /> : null}
           {!data ? (

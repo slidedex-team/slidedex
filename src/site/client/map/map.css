@@ -23,8 +23,10 @@
 .map-tip{position:absolute;left:calc(50% - 178px);bottom:104px;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:10px;max-width:calc(100% - 420px);padding:8px 8px 8px 14px;border:2px solid var(--fr-out);border-radius:10px;background:var(--ink);color:var(--bg);--shc:transparent;box-shadow:var(--sh-3);font:var(--fs-r)/1.25 var(--gba);animation:popin .3s var(--ease-out)}
 .map-tip[hidden],.mapx:has(.trip-card:not([hidden])) .map-tip,.mapx:has(.follow) .map-tip,.mapx:has(.layers:not([hidden]),.cond:not([hidden])) .map-tip{display:none}
 .mapx.nopanel .map-tip{left:50%;max-width:calc(100% - 40px)}
+/* tablet e notebook: a dica fica do lado das ferramentas, nunca por cima delas */
+@media (min-width:768px) and (max-width:1199px){.map-tip{left:16px;transform:none;max-width:calc(100% - 476px)}}
 .map-tip>.i{flex:none;width:20px;height:20px}
-.map-tip button{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:6px}
+.map-tip button{margin-left:auto;display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:6px}
 .map-tip button:hover{background:color-mix(in srgb,var(--bg) 18%,transparent)}
 /* a lista de lugares para viajar: o nome e o tempo, um por linha */
 .panel .goto{display:grid;gap:4px;margin:0 0 10px}
@@ -606,6 +608,20 @@
   .follow>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .follow button{height:40px;flex:none}
   .map-status{top:calc(var(--chips-top) + 52px);max-width:calc(100% - 20px);white-space:normal}
+}
+@media (max-width:360px){.map-tip,.mapx.nopanel .map-tip{font-size:var(--fs-1)}}
+/* o celular deitado: a gaveta baixa ocupa menos, para sobrar mapa */
+@media (max-width:767px) and (max-height:480px){
+  .mapx{--chips-top:calc(var(--bar-top) + 54px)}
+  .mapx{--bar-top:6px}
+  .mtop{height:48px}
+  .map-tip,.mapx.nopanel .map-tip{font-size:var(--fs-1);padding-block:0}
+  .sheet-handle{height:16px}
+  .sheet-handle::before{top:6px}
+  .sheet-top .map-now{margin-bottom:4px}
+  .sheet-top .now-head{min-height:40px;padding-block:2px}
+  .sheet-top .now-head .txt{flex-direction:row;align-items:center;gap:12px}
+  .panel-h .seg button{min-height:36px}
 }
 @keyframes sheetin{from{transform:translateY(24px);opacity:0}}
 /* a sombra cinza-clara do texto do jogo é para o fundo claro: as etiquetas escuras, coloridas ou invertidas ficam sem ela */

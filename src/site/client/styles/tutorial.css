@@ -204,6 +204,7 @@
   .tut-back { min-width: 44px; min-height: 44px; margin-left: 6px; padding: 4px; justify-content: center; }
   .tut-back span { display: none; }
   .course { gap: 8px; margin: 0 8px; }
+  .tut.index .lesson-say p { font-size: var(--fs-1); line-height: 1.375; }
   .chapter-top { gap: 6px 8px; padding: 8px 10px; }
   .chapter-name { flex: 1 0 60%; }
   .lessons { gap: 2px; }
@@ -233,6 +234,20 @@
   .dc-chips .dc-btn { flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 2px 8px; font-size: var(--fs-1); }
   .tm { border-width: 2px 0 0; border-radius: 0; }
   .tm-card { bottom: max(14px, env(safe-area-inset-bottom)); }
+}
+/* o celular pequeno: o nome do capítulo inteiro, sem o placar */
+@media (max-width: 23.99rem) {
+  .chapter-top { flex-wrap: nowrap; padding: 6px 8px; }
+  .chapter-top .lesson-n { width: 30px; height: 30px; }
+  .chapter-name { flex: 1; }
+  .chapter:not(:last-child) .chapter-count { display: none; }
+}
+@media (max-width: 23.99rem) and (max-height: 40rem) {
+  .chapter-name { font-size: var(--fs-1); line-height: 1.375; }
+}
+/* o tablet de pé: sobra altura para o dedo acertar cada aula */
+@media (pointer: coarse) and (min-width: 48rem) and (min-height: 60rem) {
+  .chapter-list button { padding: 9px 6px; }
 }
 /* o celular deitado: por cima do cabeçalho do site, com as aulas e o passo na mesma linha */
 @media (max-height: 30rem) and (min-width: 35rem) {

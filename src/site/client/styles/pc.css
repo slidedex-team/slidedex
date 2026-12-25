@@ -5,6 +5,7 @@
  */
 @layer components {
   .pc { --u: 1.5px; image-rendering: pixelated; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  @media (width < 22.5rem) { .pc { --u: 1.375px; } }
   @media (width >= 24rem) and (height >= 40rem) { .pc { --u: 1.6667px; } }
   @media (width >= 40rem) { .pc { --u: 2px; } }
   @media (width >= 40rem) and (height < 40rem) { .pc { --u: 1.5px; } }

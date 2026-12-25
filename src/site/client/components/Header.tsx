@@ -82,7 +82,7 @@ function SearchButton() {
       <button
         type="button"
         onClick={openSearch}
-        className="hidden h-10 w-56 items-center gap-2 rounded-md border-2 border-frame bg-raised px-3 text-left text-read text-ink-3 shadow-[inset_0_3px_0_var(--bg-2)] hover:text-ink-2 2xl:inline-flex"
+        className="hidden h-10 w-48 items-center gap-2 rounded-md border-2 border-frame bg-raised px-3 text-left text-read text-ink-3 shadow-[inset_0_3px_0_var(--bg-2)] hover:text-ink-2 2xl:inline-flex"
         aria-label="Buscar jogadores, Pokémon, golpes, itens, NPCs e lugares"
       >
         <Icon name="search" />
@@ -122,7 +122,7 @@ export function AccountMenu() {
   const item = "flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-read font-bold leading-tight hover:bg-bg-2 [&_.i]:text-ink-2";
   const sub = "block text-label font-medium text-ink-3";
   return (
-    <div ref={box} className="relative">
+    <div ref={box} className="relative shrink-0">
       <button
         type="button"
         aria-haspopup="menu"
@@ -257,7 +257,7 @@ export function Footer() {
     <footer className="border-t-4 border-top-dark bg-raised pt-6 pb-[calc(var(--tab)+28px)] text-read text-ink-2 md:pb-9">
       <div className="mx-auto flex max-w-[1240px] flex-wrap justify-between gap-4 px-4 sm:px-6 md:px-7">
         <span className="max-w-3xl">SlideDex é um bot de Discord feito por fãs. Pokémon e os nomes relacionados são marcas da Nintendo, Game Freak e Creatures. Gráficos e dados dos projetos pokefirered e pokeemerald.</span>
-        <nav aria-label="Rodapé" className="flex gap-4 font-bold">
+        <nav aria-label="Rodapé" className="flex flex-wrap gap-x-4 gap-y-1 font-bold [&>a]:py-1.5">
           <Link to="/tutorial" className="hover:text-ink">Como jogar</Link>
           <Link to="/comandos" className="hover:text-ink">Comandos</Link>
           <Link to="/jogadores" className="hover:text-ink">Jogadores</Link>

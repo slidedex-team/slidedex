@@ -65,7 +65,7 @@ export default function Golpe({ slug }: { slug: string }) {
           data.aprendem.map((group) => (
             <div key={group.titulo}>
               <h3 className="mt-4 mb-2 pixel-1">{group.titulo}</h3>
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-0.5">
+              <div className={"grid gap-0.5 " + (group.pokemon.some((mon) => mon.como) ? "grid-cols-[repeat(auto-fill,minmax(230px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(180px,1fr))]")}>
                 {group.pokemon.map((mon) => (
                   <Link key={mon.slug} to={"/pokedex/" + mon.slug} className="flex min-h-11 items-center gap-1.5 rounded-xl py-0.5 pr-2.5 pl-0.5 text-read hover:bg-bg-2">
                     <PokemonSprite slug={mon.slug} kind="icon" size={32} />
