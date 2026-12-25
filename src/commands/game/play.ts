@@ -15,8 +15,7 @@ import { startEReaderBattle, startNpcBattle, startSecretBaseBattle, startFrontie
 import type { BattleField } from "../../domain/battle/types.js";
 import { openTradeInvite } from "../trade/trade.js";
 import { cableSelect, cableTick, seatLeave } from "./cableClub.js";
-import { challengeBlocker, openChallenge } from "../battle/challenge.js";
-import { meetTarget } from "../../modules/campaign/meet.js";
+import { meetElsewhere } from "../battle/challenge.js";
 import { openMinigameRoom } from "./minigame.js";
 import { activeRoomOf, type RoomInput } from "../../modules/minigames/MinigameService.js";
 import { TITLES as MINIGAME_TITLES } from "../../modules/minigames/info.js";
@@ -46,7 +45,7 @@ import { noteQuestLogBattle, noteQuestLogFieldMove, questLogScreen, QUEST_LOG_FI
 import { pokemonSummaryCard } from "../../modules/pokemon/summary.js";
 import { movePc, pcNeighbors, releaseBlock, releaseFromPc } from "../../modules/campaign/pcMoves.js";
 import { parsePcSpot } from "../../modules/trainers/pcSlots.js";
-import { buildScreen, stopAtLight, journeyStatus, fieldAbilities, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, pcStorage, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcBoxName, pcBoxWallpaper, pcItems, PREFIX, setPcBox, saveSession, wallClockTime, visibleRoutes, withCampaignLock, UNION_ROOM, unionRoomPlayers, meetPlayers, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
+import { buildScreen, stopAtLight, journeyStatus, fieldAbilities, fieldParty, VS_SEEKER_ITEM, VS_SEEKER_KEY, frameGroup, itemNameOf, openSession, pcStorage, saveFieldParty, PC_ITEM_MAX, PC_ITEM_SLOTS, pcBoxName, pcBoxWallpaper, pcItems, PREFIX, setPcBox, saveSession, wallClockTime, visibleRoutes, withCampaignLock, UNION_ROOM, unionRoomPlayers, type PcScreenName, type ScreenOptions, type Session } from "../../modules/campaign/service.js";
 import { PC_BOX_NAME_LENGTH, PC_TEXT } from "../../modules/pc-render/index.js";
 import { needsForget, relearnableMoves, teachTutorMove, tutorCheck } from "../../modules/campaign/tutor.js";
 import { mapLabel } from "../../modules/campaign/world.js";
@@ -70,6 +69,7 @@ import { cryptoRng } from "../../domain/pokemon/rng.js";
 import type { Rng } from "../../domain/pokemon/types.js";
 import { gameRngState } from "../../modules/campaign/gameRng.js";
 import { addCoins, placeBet, startSpin, stopReel } from "../../modules/campaign/slots.js";
+import { foldPage } from "../../modules/ui/picker.js";
 import { scheduleSwap } from "../../modules/ui/stillSwaps.js";
 import { pokemonName } from "../../modules/pokemon/presentPokemon.js";
 import { PARTY_SIZE } from "../../modules/trainers/TrainerService.js";
@@ -146,43 +146,6 @@ async function unionAction(session: Session, interaction: ComponentInteraction, 
   if (sent) await container.teamBattles.setMessage(created.row.id, sent.id);
 }
 
-/**
- * Outro jogador encontrado no mapa (meet.ts): a sala do Colosseum (openChallenge, com os bloqueios dele), o convite do
- * Trade Center (openTradeInvite) e o cartão da Union Room. A lista continua na tela com o aviso do que foi mandado.
- */
-async function meetAction(session: Session, interaction: ComponentInteraction, action: string, [otherId, format]: string[]): Promise<void> {
-  const { container, state, userId } = session;
-  if (state.script || state.frames.length || !otherId) return present(session, interaction);
-  const other = (await meetPlayers(session)).find((player) => player.userId === otherId);
-  if (!other) return present(session, interaction, { notice: "👥 Esse treinador não está mais por aqui." });
-  const meet = other.userId;
-  if (action === "mcard") {
-    const trainer = await container.trainers.find(other.userId);
-    if (!trainer) return present(session, interaction, { meet, notice: "⚠️ " + other.name + " ainda não tem Cartão de Treinador." });
-    await present(session, interaction, { meet });
-    await interaction.followUp(ephemeral(await profileCard(container, trainer, other.name, interaction.guildId, "front", userId, true))).catch((error: unknown) => container.logger?.warn("Cartão do jogador do mapa falhou", error));
-    return;
-  }
-  if (action === "mtrade") {
-    const opened = await openTradeInvite(container, container.config.discord.prefix, { userId, name: session.playerName }, { userId: other.userId, name: other.name });
-    if ("error" in opened) return present(session, interaction, { meet, notice: "⚠️ " + opened.error });
-    await present(session, interaction, { meet, notice: "🔁 O convite de troca para **" + other.name + "** está logo abaixo." });
-    await bringToThread(interaction.channel, [other.userId]);
-    await interaction.followUp(opened.payload).catch((error: unknown) => container.logger?.warn("Convite de troca do mapa falhou", error));
-    return;
-  }
-  const problem = await challengeBlocker(container, container.config.discord.prefix, { userId }, { userId: other.userId, name: other.name, bot: false });
-  if (problem) return present(session, interaction, { meet, notice: "⚠️ " + problem });
-  // a sala vai como mensagem nova logo abaixo, no tópico de quem chamou (followUp); a tela do jogo é editada depois
-  if (!interaction.deferred && !interaction.replied) await interaction.deferUpdate();
-  await bringToThread(interaction.channel, [other.userId]);
-  const opened = await openChallenge(container, interaction, userId, other.userId, format === "double" ? "double" : "single").catch((error: unknown) => {
-    container.logger?.warn("Sala de batalha do mapa falhou", error);
-    return { error: "Não consegui abrir a sala da batalha." };
-  });
-  return present(session, interaction, { meet, notice: "error" in opened ? "⚠️ " + opened.error : "⚔️ A sala da batalha com **" + other.name + "** está logo abaixo." });
-}
-
 /** A mesa do Berry Blender com os NPCs: a sala do minijogo logo abaixo da tela, já com a Berry escolhida. */
 async function blenderRoom(session: Session, interaction: ComponentInteraction, { berry, npcs }: NonNullable<EmeraldAnswer["blender"]>): Promise<void> {
   const { container, userId } = session;
@@ -212,7 +175,7 @@ async function unionChat(session: Session, interaction: ComponentInteraction, ot
   if (sent) chatOpened(interaction.client, container, started.created, sent.id);
 }
 
-async function finishTravel(session: Session): Promise<{ encounter?: WildEncounter; notice?: string; meet?: string }> {
+async function finishTravel(session: Session): Promise<{ encounter?: WildEncounter; notice?: string }> {
   const travel = session.state.travel;
   if (!travel) return {};
   session.state.travel = undefined;
@@ -223,9 +186,7 @@ async function finishTravel(session: Session): Promise<{ encounter?: WildEncount
   // a rodada no mato acabou sem nada: os passos andados (com Repel, só passa quem tem nível para isso)
   const quiet = travel.search && travel.arrival.kind === "none" && !result.encounter;
   const notice = quiet ? "🌿 Nenhum Pokémon apareceu em " + (travel.steps ?? 0) + " passos." : result.closed ? result.closed : result.soon ? "🚧 **" + result.soon + "** chega em breve!" : undefined;
-  // chegou do lado de outro jogador: a lista do que fazer com ele
-  const meet = meetTarget(travel.arrival);
-  return { ...(result.encounter ? { encounter: result.encounter } : {}), ...(notice ? { notice } : {}), ...(meet ? { meet } : {}) };
+  return { ...(result.encounter ? { encounter: result.encounter } : {}), ...(notice ? { notice } : {}) };
 }
 
 /** O gRngValue do jogador (gameRng.ts). */
@@ -480,7 +441,7 @@ function scheduleArrival(session: Session, interaction: ComponentInteraction, un
       const posts = await cableTick(fresh, interaction);
       await saveSession(fresh);
       for (const post of posts) await post(interaction).catch(() => undefined);
-      await respond(await buildScreen(fresh, { ...(arrived.notice ? { notice: arrived.notice } : {}), ...(arrived.meet ? { meet: arrived.meet } : {}) }));
+      await respond(await buildScreen(fresh, arrived.notice ? { notice: arrived.notice } : {}));
     }).catch((error: unknown) => container.logger?.warn("Falha ao terminar a caminhada", error));
   }, Math.max(0, until - ARRIVAL_LEAD_MS - Date.now()));
 }
@@ -579,8 +540,7 @@ async function walkRoute(session: Session, interaction: ComponentInteraction, ro
       await interaction.deferUpdate();
       if (await startWild(session, interaction, result.encounter, (payload) => interaction.editReply({ ...payload, attachments: [] }))) return;
     }
-    const meet = meetTarget(walked.arrival);
-    await present(session, interaction, result.closed ? { notice: result.closed } : result.soon ? { notice: "🚧 **" + result.soon + "** chega em breve!" } : meet ? { meet } : {});
+    await present(session, interaction, result.closed ? { notice: result.closed } : result.soon ? { notice: "🚧 **" + result.soon + "** chega em breve!" } : {});
     return;
   }
   const delay = search ? Math.min(walked.steps * stepMs(map, session.state), GRASS_SEARCH_MS) : travelMs(walked.steps, map, session.state);
@@ -792,6 +752,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
     switch (action) {
       case "go":
         if (!interaction.isStringSelectMenu() || state.script || state.frames.length) return present(session, interaction);
+        if (foldPage(interaction.values[0]) !== undefined) return present(session, interaction, { more: { go: foldPage(interaction.values[0])! } });
         return handleGo(session, interaction, interaction.values[0]);
       case "grass":
         if (state.script || state.frames.length) return present(session, interaction);
@@ -976,6 +937,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       }
       case "union":
         if (!interaction.isStringSelectMenu() || state.map !== UNION_ROOM) return present(session, interaction);
+        if (foldPage(interaction.values[0]) !== undefined) return present(session, interaction, { more: { union: foldPage(interaction.values[0])! } });
         return present(session, interaction, { union: interaction.values[0] });
       case "wclose":
         // a tela fecha e o script segue: msgbox CableClub_Text_ParticipantsStepUpToCounter
@@ -991,7 +953,8 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       case "mbattle":
       case "mtrade":
       case "mcard":
-        return meetAction(session, interaction, action, rest);
+        // os botões das telas de antes: batalhar e trocar agora é pelo mapa do site
+        return present(session, interaction, { notice: "👥 " + meetElsewhere(container) });
       case "seatleave":
         // B na cadeira da sala de link: levanta
         await seatLeave(session);

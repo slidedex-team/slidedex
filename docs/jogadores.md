@@ -6,15 +6,16 @@ Trocas, batalhas entre jogadores e os minijogos sem fio do FireRed, com outros t
 
 ## Trocas
 
-- Troca e batalha entre jogadores são só pelo jogo: **Falar com** outro jogador no mapa do `.jogar` ou o Cable Club do Centro Pokémon (os antigos `.troca` e `.desafiar` saíram).
+- Troca e batalha entre jogadores começam no mapa do site (clicar no treinador) ou no Cable Club do Centro Pokémon (os antigos `.troca` e `.desafiar` saíram).
 - Antes da National Dex, Ovo e Pokémon de fora de Kanto não entram nem saem nas trocas (veja [National Dex](campanha.md#national-dex)).
 - Na tela da troca, o CANCELAR do jogo tem o botão equivalente, **Desistir da troca** (veja [sem CANCELAR](telas.md#sem-cancelar-nas-imagens)).
 
 ## Encontro no mapa
 
-- Outro jogador do servidor que aparece na tela do `.jogar` vira **👥 Falar com <nome>** no menu. Seu personagem anda até ele, ele se vira e pergunta o que você quer fazer.
-- As opções são **Batalha Simples**, **Batalha Dupla** (a sala do Colosseum), **Trocar** (o mesmo convite do Trade Center) e **Ver cartão**. O convite marca a outra pessoa no canal.
-- Só aparece quem usou o bot nos últimos 30 minutos (qualquer comando ou clique) ou está no meio de uma viagem. Para ser chamado, é preciso ter a Pokédex e 2 Pokémon. Não vale em casa, na Union Room nem nas salas do cabo.
+- No mapa do site, clique num treinador: o cartão dele tem **Simples** e **Dupla** (a batalha, na sala do Colosseum) e **Trocar Pokémon** (o mesmo convite do Trade Center). Vale de qualquer lugar, sem precisar andar até ele.
+- O convite abre no seu tópico de jogo do Discord marcando só a outra pessoa, e o cartão mostra o botão **Abrir no Discord**, que leva direto até a mensagem.
+- Os dois precisam estar num mesmo servidor com o bot e na mesma região, com a Pokédex e 2 Pokémon. Quem saiu do jogo há mais de 30 minutos ou está viajando não recebe convite, e o cartão diz o motivo.
+- No `.jogar`, os outros treinadores continuam aparecendo no mapa, mas não entram no menu **Para onde ir? O que fazer?**.
 - **Ao vivo:** quando alguém chega, anda, sai do mapa, começa ou termina uma viagem, ou abre o `.jogar`, a tela do `.jogar` de quem está no mesmo lugar se atualiza sozinha (no máximo uma vez a cada 1,5 s). Só a tela parada no mapa muda: no meio de uma fala, menu, loja, PC ou batalha ela fica como está até você agir.
 - O outro jogador aparece como na tela dele: de Bicycle, surfando ou a pé. Viajando, aparece no ponto do caminho em que está. Se dois estão no mesmo bloco (a mesma porta, o balcão da enfermeira), ele aparece no bloco livre do lado.
 
@@ -38,8 +39,8 @@ Trocas, batalhas entre jogadores e os minijogos sem fio do FireRed, com outros t
 
 ### Batalha com quem está no mapa
 
-- **Falar com** outro jogador no mapa abre a mesma sala do Colosseum para a Simples ou a Dupla, sem precisar ir ao Centro Pokémon.
-- A sala abre no canal marcando só o desafiado; os dois clicam em **Estou pronto** e a batalha começa ali.
+- Clicar num treinador no mapa do site abre a mesma sala do Colosseum para a Simples ou a Dupla, sem precisar ir ao Centro Pokémon.
+- A sala abre no tópico de quem chamou, marcando só o desafiado; os dois clicam em **Estou pronto** e a batalha começa ali.
 - Na sala, quem desafiou troca entre Simples e Dupla.
 - Na batalha, quem já escolheu pode **Cobrar W.O.** se o outro passar 3 minutos sem jogar.
 - As vitórias e derrotas vão para o verso do Cartão de Treinador (BATALHAS LINK) e para o ranking (categoria Batalhas link).

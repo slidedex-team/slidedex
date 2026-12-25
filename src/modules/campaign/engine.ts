@@ -1436,7 +1436,7 @@ const MAZE_SIGHT = 6;
 
 /**
  * O menu do mapa: só o que aparece na tela (pessoas, placas, portas, saídas) e, para ver o resto,
- * andar meia tela em cada direção.
+ * andar meia tela em cada direção. Vem tudo: quem monta o select é que parte a lista (ui/picker.ts foldOptions).
  */
 export function menuRoutes(host: { world: World; state: CampaignState; rivalName: string }, visible: (x: number, y: number) => boolean): Route[] {
   const found = search(host);
@@ -1452,7 +1452,7 @@ export function menuRoutes(host: { world: World; state: CampaignState; rivalName
   const explore = exploreDestinations(host, found, passages)
     .map((destination) => routeTo(host, destination, found))
     .filter((route): route is Route => route !== null);
-  return [...seen.slice(0, 25 - explore.length), ...explore];
+  return [...seen, ...explore];
 }
 
 export function reachable(host: { world: World; state: CampaignState; rivalName: string }): Route[] {

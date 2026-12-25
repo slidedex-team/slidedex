@@ -47,7 +47,7 @@ import { currentHpOf } from "../../domain/evolution/stats.js";
 import { abilityOf } from "../../domain/pokemon/stats.js";
 import type { PokemonInstance, Rng } from "../../domain/pokemon/types.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
-import { pageButtons, pagedSelect, selectMenu, type PickOption } from "../ui/picker.js";
+import { foldOptions, pageButtons, pagedSelect, selectMenu, type PickOption } from "../ui/picker.js";
 import { BLACK_FLUTE_FLAG, grassRoute, mapEntry, menuRoutes, reachable, RIVAL_EMOJI, routeTo, search, settle, speakerOf, travelMs, WHITE_FLUTE_FLAG, wildEncounters, type Route } from "./engine.js";
 import { hoennTag } from "./hoennPeople.js";
 import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
@@ -116,7 +116,7 @@ import { mysteryGiftEnabled } from "../mysteryGift/script.js";
 import { giftLines, giftsOf } from "../gifts/gifts.js";
 import { flyMapImage } from "../region-map-render/campaignMap.js";
 import { isLinkRoom, linkedWith, linkModeOf, MODE_LABELS } from "./cableClub.js";
-import { avatarOf, faceToward, freeSpot, isPresent, MEET_KEY, MEET_NEED_TWO_MONS, meetDestination, meetGreeting, meetProblem, meetWindow, NO_MEET_MAPS, PLAYER_OBJECT, playerSpot, travelerSpot, type PlayerSpot } from "./meet.js";
+import { avatarOf, freeSpot, isPresent, PLAYER_OBJECT, playerSpot, travelerSpot, type PlayerSpot } from "./meet.js";
 import { sightingIn, sightingLine, sightingName } from "../sighting/service.js";
 import { hpPercent, sightingBusy, type Sighting } from "../sighting/rules.js";
 import { raidClaims, raidIn, raidLine, raidName } from "../raid/service.js";
@@ -825,9 +825,7 @@ export async function visibleRoutes(session: Session): Promise<Route[]> {
   // caverna escura: só dá para ver (e escolher) o que está a dois blocos do jogador
   const reach = lightReach(session.host.world.maps[session.state.map]!, session.state);
   const visible = (x: number, y: number) => onScreen(camera, x, y) && (reach === undefined || inLight(reach, { x, y }, session.state.player));
-  const routes = menuRoutes(session.host, visible);
-  const meet = await meetRoutes(session, visible).catch(() => []);
-  return meet.length ? [...meet, ...routes] : routes;
+  return menuRoutes(session.host, visible);
 }
 
 /**
@@ -856,17 +854,6 @@ export function stopAtLight(host: Session["host"], route: Route): Route {
     return { destination: route.destination, goal: { x: node.x, y: node.y, facing, arrival: { kind: "none" } }, path, steps };
   }
   return route;
-}
-
-/** "Falar com <nome>" para cada outro jogador na tela (meet.ts): o caminho até o lado dele, dando a volta nos outros. */
-async function meetRoutes(session: Session, visible: (x: number, y: number) => boolean): Promise<Route[]> {
-  const players = (await meetPlayers(session)).filter((player) => visible(player.x, player.y));
-  if (!players.length) return [];
-  const { world, state, abilities } = session.host;
-  const objects = [...sceneObjects(world, state), ...players.map((player) => ({ id: PLAYER_OBJECT + player.userId, gfx: "", x: player.x, y: player.y, facing: "down" as Facing }))];
-  const host = { world, state, objects, ...(abilities ? { abilities } : {}) };
-  const found = search(host);
-  return players.flatMap((player) => routeTo(host, meetDestination(player), found) ?? []);
 }
 
 function sameScene(a: SceneFrame, b: SceneFrame): boolean {
@@ -1012,8 +999,8 @@ function button(userId: string, label: string, args: (string | number)[], style 
 /** Etiquetas do mapa: cada coisa do menu de destinos no bloco onde ela está. */
 export function routeLabels(routes: Route[]): MapLabel[] {
   return routes.flatMap(({ destination }) => {
-    // pescar e o Dive valem para a água toda: sem etiqueta em cada bloco; os outros jogadores já têm o nome em cima
-    if (!destination.targets.length || destination.key.startsWith("fish:") || destination.key === "dive" || destination.key.startsWith(MEET_KEY)) return [];
+    // pescar e o Dive valem para a água toda: sem etiqueta em cada bloco
+    if (!destination.targets.length || destination.key.startsWith("fish:") || destination.key === "dive") return [];
     const text = shortLabel(destination.label, destination.index);
     const base = shortLabel(destination.index ? unnumbered(destination.label, destination.index) : destination.label);
     const tall = destination.key.startsWith("o:") && !destination.label.startsWith("Ver: ");
@@ -1181,27 +1168,8 @@ async function playersHere(session: Session, map: string): Promise<{ row: Campai
   return found;
 }
 
-/**
- * Os outros jogadores do servidor com quem dá para falar aqui (meet.ts): fora de casa e das salas do cabo, sem estar
- * viajando e, como para entrar na Union Room, com a Pokédex e pelo menos 2 Pokémon (os dois lados).
- */
-export async function meetPlayers(session: Session): Promise<{ userId: string; name: string; female: boolean; x: number; y: number }[]> {
-  const { container, state } = session;
-  if (NO_MEET_MAPS.has(state.map) || !hasFlag(state, "FLAG_SYS_POKEDEX_GET")) return [];
-  const found: { userId: string; name: string; female: boolean; x: number; y: number }[] = [];
-  for (const { row, player, female } of await playersHere(session, state.map)) {
-    if (row.state.journey?.until !== undefined) continue;
-    const name = await memberName(session.guild, row.userId);
-    if (!name) continue;
-    const mons = (await container.pokemon.party(row.userId)).filter((owned) => !owned.data.isEgg).length;
-    if (meetProblem(row.state, mons)) continue;
-    found.push({ userId: row.userId, name, female, x: player.x, y: player.y });
-  }
-  return found;
-}
-
-/** Os outros jogadores neste mapa: o personagem de cada um onde ele parou e o nome em cima (quem foi chamado se vira). */
-export async function otherPlayers(session: Session, scene: Omit<SceneFrame, "text">, facing?: string): Promise<{ objects: SceneFrame["objects"]; labels: MapLabel[] }> {
+/** Os outros jogadores neste mapa: o personagem de cada um onde ele parou e o nome em cima. */
+export async function otherPlayers(session: Session, scene: Omit<SceneFrame, "text">): Promise<{ objects: SceneFrame["objects"]; labels: MapLabel[] }> {
   const found: { objects: SceneFrame["objects"]; labels: MapLabel[] } = { objects: [], labels: [] };
   if (OWN_MAPS.has(scene.map)) return found;
   for (const { row, player, avatar, female } of await playersHere(session, scene.map)) {
@@ -1210,18 +1178,17 @@ export async function otherPlayers(session: Session, scene: Omit<SceneFrame, "te
     const { x, y } = player;
     const taken = [scene.player, ...scene.objects, ...found.objects].some((other) => other.x === x && other.y === y);
     if (taken) continue;
-    const turned = row.userId === facing ? faceToward(player, scene.player) : player.facing;
     // o mesmo boneco que a tela dele mostra: OBJ_EVENT_GFX_RED/GREEN_NORMAL, _BIKE ou _SURF (com a prancha embaixo)
     const gfx = playerGraphics(female, avatar) + lookSuffix(female, row.state.look);
-    found.objects.push({ id: PLAYER_OBJECT + row.userId, gfx, x, y, facing: turned });
+    found.objects.push({ id: PLAYER_OBJECT + row.userId, gfx, x, y, facing: player.facing });
     const name = await memberName(session.guild, row.userId);
     if (name) found.labels.push({ text: name, x, y, tall: true });
   }
   return found;
 }
 
-async function sceneImage(session: Session, base: Omit<SceneFrame, "text">, routeTags?: MapLabel[], busy = false, menu?: MultichoiceWindow, facing?: string) {
-  const others = await otherPlayers(session, base, facing);
+async function sceneImage(session: Session, base: Omit<SceneFrame, "text">, routeTags?: MapLabel[], busy = false, menu?: MultichoiceWindow) {
+  const others = await otherPlayers(session, base);
   const scene = others.objects.length ? { ...base, objects: [...base.objects, ...others.objects] } : base;
   const labels = [...(routeTags ?? []), ...others.labels];
   const look = lookCode(session.host.female, session.state.look);
@@ -1378,8 +1345,8 @@ export interface ScreenOptions {
   move?: number;
   /** Union Room: o outro jogador escolhido (o menu de trocar e batalhar com ele). */
   union?: string;
-  /** Outro jogador do mapa com quem o jogador foi falar (meet.ts): a lista de batalhar, trocar e ver o cartão. */
-  meet?: string;
+  /** A parte da lista à mostra num select que passou de 25 (o "Ver mais" do Para onde ir e o da Union Room). */
+  more?: { go?: number; union?: number };
   /** A janela OPTION do jogo; o número é a linha dela em que o cursor fica. */
   settings?: true | number;
 }
@@ -1507,11 +1474,6 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   if (pause?.kind === "credits") return creditsScreen(session, header);
   if (pause?.kind === "wireless") return wirelessCard(container, session.guild, header, button(userId, "Fechar", ["wclose"], ButtonStyle.Secondary, "✖️"));
   if (pause?.kind === "nickname" && pause.hatched) return hatchScreen(session, header, pause.pokemonId);
-  if (!pause && options.meet) {
-    const meeting = await meetScreen(session, header, options.meet, options.notice);
-    if (meeting) return meeting;
-    options = { notice: "👥 Esse treinador não está mais por aqui." };
-  }
   const trainer = (await container.trainers.find(userId)) ?? session.trainer;
   const buying = pause?.kind === "mart" && options.mart?.mode !== "sell";
   const selling = pause?.kind === "mart" && options.mart?.mode === "sell";
@@ -1638,10 +1600,10 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const [claim] = state.journey ? [] : raidClaims(userId);
   if (claim) raidClaimControls(session, card, claim);
   if (state.journey && state.journey.until === undefined) await journeyPanel(session, card);
-  mapControls(session, card, routes);
+  mapControls(session, card, routes, false, options.more?.go);
   // as viagens começam só pelo site: o botão abre o mapa (Viajar até aqui)
   if (!state.journey && canJourney(session.host)) card.addActionRowComponents(row(siteTravelButton(container)));
-  if (state.map === UNION_ROOM) await unionControls(session, card, options.union);
+  if (state.map === UNION_ROOM) await unionControls(session, card, options.union, options.more?.union);
   const notes = await fieldNotes(session);
   if (notes.length) card.addSeparatorComponents(separator()).addTextDisplayComponents(text(...notes.map((note) => "-# " + note)));
   return v2(card, files);
@@ -1699,7 +1661,7 @@ function searchSpot(state: CampaignState, map: WorldMap | undefined): { where: s
   return { where: "no mato", emoji: "🌿" };
 }
 
-function mapControls(session: Session, card: ContainerBuilder, routes: Route[], disabled = false): void {
+function mapControls(session: Session, card: ContainerBuilder, routes: Route[], disabled = false, page = 0): void {
   const { state, userId, container } = session;
   const here = session.host.world.maps[state.map]!;
   const walks = routes.filter((route) => route.destination.key.startsWith("e:"));
@@ -1722,12 +1684,12 @@ function mapControls(session: Session, card: ContainerBuilder, routes: Route[], 
           .setPlaceholder("Para onde ir? O que fazer?")
           .setDisabled(disabled)
           .addOptions(
-            ...places.slice(0, 25).map((route) => ({
+            ...foldOptions(places.map((route) => ({
               label: route.destination.label.slice(0, 100),
               value: route.destination.key.slice(0, 100),
               description: route.destination.soon ? "Em breve" : route.steps === 0 ? "Aqui do lado" : route.steps + (route.steps === 1 ? " passo" : " passos") + " · ~" + Math.max(1, Math.round(travelMs(route.steps, here, state) / 1000)) + " s",
               ...(componentEmoji(resolveEmoji(container, route.destination.emoji, "🔴")) ? { emoji: componentEmoji(resolveEmoji(container, route.destination.emoji, "🔴"))! } : {}),
-            })),
+            })), page),
           ),
       ),
     );
@@ -2094,41 +2056,6 @@ function optionControls(session: Session, card: ContainerBuilder): void {
 
 export const UNION_ROOM = "MAP_UNION_ROOM";
 
-/**
- * Falar com outro jogador no mapa (meet.ts): ele se vira para quem chamou e diz oi (gTexts_UR_HiDoSomething), e a
- * lista do que fazer juntos abre na tela. Batalhar abre a sala do Colosseum e Trocar, o convite do Trade Center.
- */
-async function meetScreen(session: Session, header: string, otherId: string, notice?: string): Promise<V2Payload | undefined> {
-  const { container, state, userId } = session;
-  const other = (await meetPlayers(session)).find((player) => player.userId === otherId);
-  if (!other) return undefined;
-  const mons = (await container.pokemon.party(userId)).filter((owned) => !owned.data.isEgg).length;
-  const ready = !meetProblem(state, mons);
-  const card = new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(text(header));
-  const files = [];
-  const image = await sceneImage(session, snapshot(session.host, ""), undefined, false, meetWindow(), other.userId);
-  if (image) {
-    card.addMediaGalleryComponents(gallery({ url: image.url, description: mapLabel(state.map) + ": " + other.name }));
-    files.push(image.file);
-  }
-  card.addTextDisplayComponents(
-    text(
-      "👥 **" + other.name + ":** " + meetGreeting(other.female).replace("\n", " "),
-      ready ? "-# O convite aparece aqui no canal marcando **" + other.name + "**, que aceita por lá. A batalha é a sala do Colosseum (formato e nível escolhidos nela), sem perder nada." : "-# ⚠️ " + MEET_NEED_TWO_MONS,
-    ),
-  );
-  if (notice) card.addTextDisplayComponents(text(notice));
-  card.addActionRowComponents(
-    row(
-      button(userId, "Batalha Simples", ["mbattle", other.userId, "single"], ButtonStyle.Danger, "⚔️").setDisabled(!ready),
-      button(userId, "Batalha Dupla", ["mbattle", other.userId, "double"], ButtonStyle.Danger, "⚔️").setDisabled(!ready),
-      button(userId, "Trocar", ["mtrade", other.userId], ButtonStyle.Primary, "🔁").setDisabled(!ready),
-    ),
-    row(button(userId, "Ver cartão", ["mcard", other.userId], ButtonStyle.Secondary, "🪪"), button(userId, "Voltar", ["stay"])),
-  );
-  return v2(card, files);
-}
-
 /** Os outros jogadores na Union Room que são deste servidor (os de fora não aparecem no menu, como no mapa). */
 export async function unionRoomPlayers(session: Session): Promise<{ userId: string; name: string; profile: string }[]> {
   const rows = await session.container.campaigns.onMap(UNION_ROOM).catch(() => []);
@@ -2143,7 +2070,7 @@ export async function unionRoomPlayers(session: Session): Promise<{ userId: stri
 }
 
 /** Union Room: falar com outro jogador da sala abre o que dá para fazer com ele (no GBA: Trocar, Batalhar, Cartão). */
-async function unionControls(session: Session, card: ContainerBuilder, chosen: string | undefined): Promise<void> {
+async function unionControls(session: Session, card: ContainerBuilder, chosen: string | undefined, page = 0): Promise<void> {
   const { userId } = session;
   const players = await unionRoomPlayers(session);
   const other = chosen ? players.find((player) => player.userId === chosen) : undefined;
@@ -2179,7 +2106,7 @@ async function unionControls(session: Session, card: ContainerBuilder, chosen: s
       new StringSelectMenuBuilder()
         .setCustomId(customId(PREFIX, userId, "union"))
         .setPlaceholder("Falar com um treinador da sala…")
-        .addOptions(players.slice(0, 25).map((player) => ({ label: player.name.slice(0, 100), value: player.userId, emoji: { name: "🧑" }, ...(player.profile ? { description: clip("💬 " + player.profile) } : {}) }))),
+        .addOptions(foldOptions(players.map((player) => ({ label: player.name.slice(0, 100), value: player.userId, emoji: { name: "🧑" }, ...(player.profile ? { description: clip("💬 " + player.profile) } : {}) })), page)),
     ),
     chatRow,
   );

@@ -201,7 +201,9 @@ export function travelInfo(world: World, maps: MapSet, players: PlayerStore, req
   };
 }
 
-const ACTIONS = new Set<SiteRequest["acao"]>(["partir", "cancelar", "continuar", "repel", "fila", "limparfila", "visual"]);
+const ACTIONS = new Set<SiteRequest["acao"]>(["partir", "cancelar", "continuar", "repel", "fila", "limparfila", "visual", "batalhar", "trocar"]);
+/** O pedido como o navegador recebe: sem o ID do Discord de quem foi chamado. */
+const shown = ({ com: _com, ...pedido }: SiteRequest): SiteRequest => pedido;
 const BOT_SILENCE_MS = 20_000;
 const REQUEST_TTL_MS = 30_000;
 const BOT_OFFLINE = "O bot não está respondendo agora (pode estar reiniciando). Tente de novo em instantes.";
@@ -269,7 +271,7 @@ export class TravelRequests {
 
   /** Guarda o pedido de quem entrou; devolve o erro se o pedido não faz sentido. */
   add(userId: string, body: unknown): { pedido: SiteRequest } | { erro: string } {
-    const input = (body ?? {}) as { acao?: unknown; lugar?: unknown; item?: unknown; via?: unknown };
+    const input = (body ?? {}) as { acao?: unknown; lugar?: unknown; item?: unknown; via?: unknown; com?: unknown; formato?: unknown };
     const acao = String(input.acao) as SiteRequest["acao"];
     const via = acao === "partir" && isJourneyVia(input.via) ? input.via : undefined;
     if (!ACTIONS.has(acao)) return { erro: "Pedido desconhecido." };
@@ -277,9 +279,13 @@ export class TravelRequests {
     const item = acao === "visual" ? (decodeLook(input.item) || decodeRedLook(input.item) ? String(input.item) : undefined) : typeof input.item === "string" && /^(super-|max-)?repel$/.test(input.item) ? input.item : undefined;
     if (acao === "visual" && !item) return { erro: "Visual inválido." };
     if ((acao === "partir" || acao === "fila") && !lugar) return { erro: "Escolha para onde viajar." };
+    const meeting = acao === "batalhar" || acao === "trocar";
+    const com = meeting && typeof input.com === "string" && /^\d{5,25}$/.test(input.com) && input.com !== userId ? input.com : undefined;
+    if (meeting && !com) return { erro: "Escolha um treinador no mapa." };
+    const formato = acao === "batalhar" ? (input.formato === "double" ? "double" : "single") : undefined;
     if (!this.online()) return { erro: BOT_OFFLINE };
     if (acao === "repel" && !item) return { erro: "Escolha o Repel." };
-    const pedido: SiteRequest = { id: randomUUID().slice(0, 8), userId, acao, ...(lugar ? { lugar } : {}), ...(item ? { item } : {}), ...(via ? { via } : {}), at: Date.now() };
+    const pedido: SiteRequest = { id: randomUUID().slice(0, 8), userId, acao, ...(lugar ? { lugar } : {}), ...(item ? { item } : {}), ...(via ? { via } : {}), ...(com ? { com } : {}), ...(formato ? { formato } : {}), at: Date.now() };
     // escolheu o lugar errado e cancelou antes de o bot buscar: a viagem nem sai (não precisa do bot)
     if (acao === "cancelar" && this.pending.get(userId)?.acao === "partir") {
       this.pending.delete(userId);
@@ -289,7 +295,7 @@ export class TravelRequests {
     this.pending.set(userId, pedido);
     this.results.delete(userId);
     for (const wake of [...this.waiters]) wake();
-    return { pedido };
+    return { pedido: shown(pedido) };
   }
 
   /** Alguém entrou na waitlist: acorda a busca do bot, que vem buscar o pedido (site/access.ts guarda até ele gravar). */
@@ -306,7 +312,7 @@ export class TravelRequests {
       this.result({ id: request.id, userId, erro: BOT_SILENT, at: Date.now() });
       return undefined;
     }
-    return request;
+    return request && shown(request);
   }
 
   resultOf(userId: string): (SiteResult & { at: number }) | undefined {
@@ -444,6 +450,7 @@ export class TravelRequests {
         userId: result.userId,
         ...(typeof result.erro === "string" ? { erro: result.erro.slice(0, 300) } : {}),
         ...(typeof result.aviso === "string" ? { aviso: result.aviso.slice(0, 300) } : {}),
+        ...(typeof result.link === "string" && /^https:\/\/discord\.com\/channels\/\d+\/\d+\/\d+$/.test(result.link) ? { link: result.link } : {}),
         at: Date.now(),
       });
       count++;

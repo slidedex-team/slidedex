@@ -95,7 +95,7 @@ export const BOT_HELP: BotHelpItem[] = [
   {
     id: "friends",
     title: "Batalhar e trocar com amigos",
-    body: "No {P}jogar, quem está perto no mapa aparece como Falar com <nome>: dá para batalhar (simples ou dupla, sem perder nada) ou trocar Pokémon. A sala abre no seu tópico e o outro jogador entra nele. O Cable Club e a Union Room ficam no 2º andar dos Centros.",
+    body: "No mapa do site, clique num treinador que está jogando: dá para batalhar (simples ou dupla, sem perder nada) ou trocar Pokémon, de qualquer lugar. O convite abre no seu tópico do Discord e o outro jogador entra nele. O Cable Club e a Union Room ficam no 2º andar dos Centros.",
     groups: ["field", "battle"],
   },
 ];

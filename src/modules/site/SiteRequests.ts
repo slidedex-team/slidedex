@@ -11,9 +11,13 @@ export interface SiteRequest {
   /**
    * "pc": a página Pokémon Box pede o PC de quem entrou.
    * "mover": leva um Pokémon para outro lugar da Box, no mesmo save ou no da outra região (modules/site/transfer.ts).
+   * "batalhar" e "trocar": o convite para outro treinador do mapa (commands/battle/siteMeet.ts).
    * "acesso": alguém entrou na waitlist (o bot busca na hora, sem esperar os 5 minutos).
    */
-  acao: "partir" | "cancelar" | "continuar" | "repel" | "fila" | "limparfila" | "visual" | "pc" | "mover" | "acesso";
+  acao: "partir" | "cancelar" | "continuar" | "repel" | "fila" | "limparfila" | "visual" | "pc" | "mover" | "batalhar" | "trocar" | "acesso";
+  /** Quem é chamado para a batalha ou a troca (o ID do Discord, que não volta para o navegador), e o formato da batalha. */
+  com?: string;
+  formato?: "single" | "double";
   /** O Pokémon que muda de lugar, o save de onde ele sai, para onde vai e quem a pessoa viu lá (sem ninguém: vaga livre). */
   ref?: string;
   de?: RegionId;
@@ -31,6 +35,8 @@ export interface SiteResult {
   userId: string;
   erro?: string;
   aviso?: string;
+  /** A mensagem do Discord onde o convite abriu. */
+  link?: string;
   /** A resposta do pedido "pc" e do "mover": o PC de quem pediu (com os dois saves, o de Kanto e o de Hoenn). */
   pc?: SitePc;
   hoenn?: SitePc;
@@ -51,7 +57,7 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-const ACTIONS = new Set(["partir", "cancelar", "continuar", "repel", "fila", "limparfila", "visual", "pc", "mover", "acesso"]);
+const ACTIONS = new Set(["partir", "cancelar", "continuar", "repel", "fila", "limparfila", "visual", "pc", "mover", "batalhar", "trocar", "acesso"]);
 const VIAS = new Set(["mato", "treinadores", "desafiar"]);
 
 /** Um lugar da Box que veio de fora: o save e a vaga. */
@@ -76,6 +82,8 @@ export function parseRequests(body: unknown): SiteRequest[] {
         ...(typeof request.lugar === "string" ? { lugar: request.lugar.slice(0, 60) } : {}),
         ...(typeof request.item === "string" ? { item: request.item.slice(0, 40) } : {}),
         ...(request.via && VIAS.has(request.via) ? { via: request.via } : {}),
+        ...(typeof request.com === "string" && /^\d{5,25}$/.test(request.com) ? { com: request.com } : {}),
+        ...(request.formato === "single" || request.formato === "double" ? { formato: request.formato } : {}),
         ...(typeof request.ref === "string" ? { ref: request.ref.slice(0, 8) } : {}),
         ...(request.de === "kanto" || request.de === "hoenn" ? { de: request.de } : {}),
         ...(typeof request.alvo === "string" ? { alvo: request.alvo.slice(0, 8) } : {}),

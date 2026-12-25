@@ -441,19 +441,17 @@ test("Day-Care: o bot cai ao entregar o ovo e o senhor não entrega dois", async
 test("Colosseum: quem fica pronto ou sai antes de a mensagem da sala ser guardada não volta atrás", async () => {
   const container = await setup(["l1", "l2"]);
   const open = async (verb: string) => {
-    const source = click("l1").interaction as unknown as { channelId: string; guildId: string; reply(payload: Card): Promise<unknown>; client: unknown };
-    source.guildId = "g";
-    source.client = { channels: { cache: new Map(), fetch: async () => null }, users: { cache: new Map(), fetch: async () => undefined } };
-    source.reply = async (payload) => {
+    const client = { channels: { cache: new Map(), fetch: async () => null }, users: { cache: new Map(), fetch: async () => undefined } };
+    const send = async (payload: Card) => {
       // a sala já apareceu para o outro jogador, que clica antes de o Discord responder com o id da mensagem
       const id = /"custom_id":"mb:([0-9a-f]+):/.exec(json(payload))![1]!;
       const other = click("l2").interaction as unknown as { client: unknown; message: { flags: unknown } };
-      other.client = source.client;
+      other.client = client;
       other.message.flags = { has: () => false };
       await multiBattleButton.execute(other as never, [id, verb], container);
-      return { resource: { message: { id: "sala" } } };
+      return { id: "sala" };
     };
-    return openChallenge(container, source as never, "l1", "l2");
+    return openChallenge(container, { client, guild: null, channelId: "c", send } as never, "l1", "l2");
   };
   const opened = await open("pick");
   assert.ok("row" in opened, JSON.stringify(opened));

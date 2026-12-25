@@ -59,7 +59,6 @@ async function setup() {
   ]);
   let nextId = 1;
   const replies: Sent[] = [];
-  /** O clique no "Falar com" do mapa (play.ts meetAction): a sala vai pública na resposta, o erro só para quem clicou. */
   const click = (user: string) => ({
     guild: { members: { cache: people, fetch: async (id: string) => people.get(id) } },
     guildId: "g1",
@@ -75,9 +74,11 @@ async function setup() {
     },
   });
   const challenge = async (from: string, to: string, format?: "single" | "double") => {
-    const before = replies.length;
-    const opened = await openChallenge(container, click(from) as never, from, to, format);
-    return { opened, reply: replies[before]! };
+    const { client, guild } = click(from);
+    const sent: Sent[] = [];
+    const place = { client, guild: { ...guild, id: "g1" }, channelId: "c1", send: async (payload: Sent) => (sent.push(payload), { id: "sala" + nextId++ }) };
+    const opened = await openChallenge(container, place as never, from, to, format);
+    return { opened, sent };
   };
   const run = async (author: string, line: string) => {
     const sent: Sent[] = [];
@@ -88,7 +89,7 @@ async function setup() {
   return { container, click, challenge, run, replies };
 }
 
-test(".troca e .desafiar saíram: troca e batalha entre jogadores só pelo jogo (Falar com no mapa e o Cable Club)", () => {
+test(".troca e .desafiar saíram: troca e batalha entre jogadores só pelo mapa do site e pelo Cable Club", () => {
   const registry = new CommandRegistry(buildCommands());
   for (const name of ["desafiar", "pvp", "duelo", "troca", "trocar", "trade"]) assert.equal(registry.resolve(name), undefined, name);
   assert.equal(registry.resolve("batalha")?.name, "batalha");
@@ -97,13 +98,13 @@ test(".troca e .desafiar saíram: troca e batalha entre jogadores só pelo jogo 
   for (const prefix of ["troca", "duelo", "mb"]) assert.ok(prefixes.includes(prefix), prefix);
 });
 
-test("openChallenge (Falar com no mapa): confere a si mesmo, bot, cadastro, batalha NPC e troca aberta, com o erro só para quem clicou", async () => {
+test("openChallenge (pelo mapa do site): confere a si mesmo, bot, cadastro, batalha NPC e troca aberta, e com erro nada vai para o canal", async () => {
   const { container, challenge } = await setup();
   const expect = async (from: string, to: string, pattern: RegExp) => {
-    const { opened, reply } = await challenge(from, to);
+    const { opened, sent } = await challenge(from, to);
     assert.ok("error" in opened, String(pattern));
-    assert.match(textOf(reply), pattern);
-    assert.ok((reply.flags ?? 0) & 64, "efêmero");
+    assert.match(opened.error, pattern);
+    assert.deepEqual(sent, [], "nada no canal");
   };
   await expect(ME, ME, /a si mesmo/);
   await expect(ME, BOT, /Bots não batalham/);
@@ -125,8 +126,9 @@ test("openChallenge (Falar com no mapa): confere a si mesmo, bot, cadastro, bata
 
 test("openChallenge Batalha Dupla: abre a sala do Colosseum pública, marca só o desafiado e o .batalha leva até ela", async () => {
   const { container, challenge, run } = await setup();
-  const { opened, reply } = await challenge(ME, RIVAL, "double");
+  const { opened, sent } = await challenge(ME, RIVAL, "double");
   assert.ok("row" in opened);
+  const reply = sent[0]!;
   assert.match(textOf(reply), /Batalha Dupla/);
   assert.match(textOf(reply), /Estou pronto/);
   assert.equal((reply.flags ?? 0) & 64, 0);
@@ -142,22 +144,23 @@ test("openChallenge Batalha Dupla: abre a sala do Colosseum pública, marca só 
   ]);
 
   const again = await challenge(RIVAL, ME);
-  assert.match(textOf(again.reply), /já está em outra batalha no Colosseum/);
+  assert.ok("error" in again.opened);
+  assert.match(again.opened.error, /já está em outra batalha no Colosseum/);
   const [where] = await run(RIVAL, "");
   assert.match(textOf(where!), new RegExp("sala do Colosseum está aqui: https://discord\\.com/channels/g1/c1/" + row.messageId));
 });
 
-test(".batalha sem batalha: aponta para o Falar com do mapa, sem o .desafiar", async () => {
+test(".batalha sem batalha: aponta para o mapa do site, sem o .desafiar", async () => {
   const { run } = await setup();
   const [none] = await run(ME, "");
-  assert.match(textOf(none!), /Falar com/);
+  assert.match(textOf(none!), /mapa do site \(https:\/\/[^)]*\/mapa\)/);
   assert.doesNotMatch(textOf(none!), /desafiar/);
 });
 
-test("botão Desafiar dos cartões antigos: não abre sala, responde que é pelo jogo", async () => {
+test("botão Desafiar dos cartões antigos: não abre sala, responde que é pelo mapa do site", async () => {
   const { container, click, replies } = await setup();
   await challengeButton.execute(click(RIVAL) as never, [ME], container);
   assert.equal(await container.teamBattles.findByUser(ME), undefined);
-  assert.match(textOf(replies[0]!), /fale com o treinador no mapa/);
+  assert.match(textOf(replies[0]!), /clique no treinador no mapa do site/);
   assert.ok((replies[0]!.flags ?? 0) & 64);
 });

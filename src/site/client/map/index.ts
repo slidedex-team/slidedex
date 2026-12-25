@@ -1052,8 +1052,15 @@ export function startMap(data: any): () => void {
             lens?.id === p.id ? "Voltar para o seu mapa" : "Ver pelo jogo de " + p.nome,
           )
         : null,
+      meetPart(p),
     );
-    if (playerCard) playerCard.replaceWith(node);
+    if (playerCard) {
+      // o mesmo cartão com o conteúdo novo: não anima de novo nem volta para o começo
+      const scrolled = playerCard.scrollTop;
+      node.style.animation = "none";
+      playerCard.replaceWith(node);
+      node.scrollTop = scrolled;
+    }
     else {
       if (mobile.matches && !condBox.hidden) setCondition(false, false);
       mapx.append(node);
@@ -1061,6 +1068,63 @@ export function startMap(data: any): () => void {
       window.dispatchEvent(new CustomEvent(CARD_OPENED));
     }
     playerCard = node;
+  }
+  /** O convite de batalha ou troca que saiu deste mapa: quem foi chamado, e a resposta do bot com o link do Discord. */
+  let meeting: { id: string; com: string; since: number; erro?: string; aviso?: string; link?: string } | null = null;
+  const meetIds = new Set<string>();
+  /** Batalhar e trocar com o jogador escolhido: o convite abre no tópico do Discord de quem clicou. */
+  function meetPart(p: Player): HTMLElement | null {
+    if (p.voce || !p.nome || !own()) return null;
+    const asked = meeting?.com === p.id && Date.now() - meeting.since < 10 * 60_000 ? meeting : null;
+    const note = (text: string, bad = false) => el("p", { class: "meet-note" + (bad ? " bad" : ""), role: "status" }, text);
+    const parts: (HTMLElement | null)[] = [el("h4", null, "Batalhar ou trocar com " + p.nome)];
+    if (asked?.aviso) parts.push(note(asked.aviso), asked.link ? el("a", { class: "btn btn-s btn-ink meet-go", href: asked.link, target: "_blank", rel: "noopener" }, "Abrir no Discord", icon("arrow-right")) : null);
+    else if (asked?.erro) parts.push(note(asked.erro, true));
+    const busy = Boolean(meeting && !meeting.erro && !meeting.aviso);
+    if (!p.online) parts.push(note("Fora do jogo agora. Dá para chamar quando voltar."));
+    else if (p.viagem) parts.push(note("Viajando agora. Dá para chamar quando a viagem parar."));
+    else if (busy && asked) parts.push(note("Enviando o convite…"));
+    else {
+      const ask = (label: string, name: string, body: object, full = label) => el("button", { type: "button", class: "btn btn-s btn-ghost", "aria-label": full, disabled: busy, onclick: () => invite(p.id, body) }, icon(name), label);
+      parts.push(el("div", { class: "meet-acts" }, ask("Simples", "swords", { acao: "batalhar", formato: "single" }, "Batalha simples"), ask("Dupla", "swords", { acao: "batalhar", formato: "double" }, "Batalha dupla"), ask("Trocar Pokémon", "arrow-left-right", { acao: "trocar" })));
+    }
+    return el("div", { class: "meet" }, parts);
+  }
+  function invite(com: string, body: object) {
+    if (meeting && !meeting.erro && !meeting.aviso) return;
+    const asked = { id: "", com, since: Date.now() } as NonNullable<typeof meeting>;
+    const fail = (erro: string) => {
+      if (meeting !== asked) return;
+      asked.erro = erro;
+      if (picked) renderPlayerCard();
+    };
+    meeting = asked;
+    renderPlayerCard();
+    postTravel({ ...body, com }).then(
+      (reply) => {
+        if (!reply.ok) return fail(reply.erro || "Não deu para enviar o convite.");
+        asked.id = reply.pedido.id;
+        meetIds.add(asked.id);
+        if (lastResult && lastResult.id === asked.id) return meetAnswer(lastResult);
+        const tick = () => {
+          if (!alive() || meeting !== asked || asked.erro || asked.aviso) return;
+          if (Date.now() - asked.since >= 45_000) return fail("O bot demorou para responder. Tente de novo em instantes.");
+          loadTravel("?leve=1").then(() => setTimeout(tick, streamOpen ? 8000 : 1500));
+        };
+        setTimeout(tick, streamOpen ? 8000 : 1500);
+      },
+      () => fail("Sem conexão com o site. Tente de novo."),
+    );
+  }
+  /** A resposta do bot ao convite (ao vivo ou na busca de reserva); a de uma viagem não é daqui. */
+  function meetAnswer(result: any): boolean {
+    if (!result || !meetIds.has(result.id)) return false;
+    if (meeting?.id === result.id && !meeting!.erro && !meeting!.aviso) {
+      if (result.erro) meeting!.erro = result.erro;
+      else Object.assign(meeting!, { aviso: result.aviso || "Convite enviado.", link: result.link });
+      if (picked) renderPlayerCard();
+    }
+    return true;
   }
   listen(window, NOW_OPENED, () => playerCard && closePlayerCard());
   function closePlayerCard() {
@@ -1621,6 +1685,9 @@ export function startMap(data: any): () => void {
       .then((reply) => {
         if (!reply || !reply.jogo) return null;
         if (reply.agora) skew = reply.agora - Math.round((sent + Date.now()) / 2);
+        // o convite para outro jogador responde no cartão dele, não no painel da viagem
+        if (meetAnswer(reply.resultado)) reply.resultado = null;
+        if (reply.pedido && (reply.pedido.acao === "batalhar" || reply.pedido.acao === "trocar")) reply.pedido = null;
         if (reply.viagem && reply.viagem.caminho) {
           stepCounts(reply.viagem.caminho);
           carryLag(travel && travel.viagem, reply.viagem, clock());
@@ -3108,6 +3175,7 @@ export function startMap(data: any): () => void {
   }
   function onResult(result) {
     lastResult = result;
+    if (meetAnswer(result)) return;
     if (travel) travel.resultado = result;
     if (waiting && waiting.id === result.id) finishWaiting();
   }

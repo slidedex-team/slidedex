@@ -280,7 +280,6 @@ export async function joinOptions(container: Container, room: MinigameRoom, user
     const bag = await container.bag.get(userId);
     return Object.entries(bag)
       .filter(([item, quantity]) => quantity > 0 && crush.BERRY_CRUSH_DATA[item])
-      .slice(0, 25)
       .map(([item, quantity]) => ({ label: ((container.gameData.item(item)?.displayName ?? item) + " ×" + quantity).slice(0, 100), value: item, emoji: container.emojis.item(item), description: "Dificuldade " + crush.BERRY_CRUSH_DATA[item]!.difficulty + " · rende " + crush.BERRY_CRUSH_DATA[item]!.powder + " de pó" }));
   }
   if (room.kind === "berry-blender") {

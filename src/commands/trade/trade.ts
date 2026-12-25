@@ -495,7 +495,7 @@ async function handleAction(interaction: ComponentInteraction, container: Contai
 export const tradeButton = defineButton({ prefix: PREFIX, execute: handle });
 
 /**
- * O convite de troca entre dois treinadores ("Falar com" no mapa e o Trade Center do Cable Club): confere cadastro, quem já
+ * O convite de troca entre dois treinadores (o mapa do site e o Trade Center do Cable Club): confere cadastro, quem já
  * está numa troca e as regras, e devolve o cartão do convite para mandar no canal.
  */
 export async function openTradeInvite(

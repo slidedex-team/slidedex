@@ -60,6 +60,7 @@ import { SiteRequests } from "./modules/site/SiteRequests.js";
 import { abilitiesOf, REPELS, setJourneyRouteSource } from "./modules/campaign/service.js";
 import { conditionOf } from "./modules/campaign/condition.js";
 import { siteJourney } from "./modules/campaign/journeyService.js";
+import { siteMeet } from "./commands/battle/siteMeet.js";
 import { flushSwaps } from "./modules/ui/stillSwaps.js";
 import { startMemoryWatch } from "./modules/ops/memory.js";
 import { Backups, nextBackupAt } from "./modules/ops/backup.js";
@@ -234,7 +235,7 @@ async function main() {
         const closed = await accessBlock(container, request.userId);
         if (closed) return { erro: closed.replace(/^🔒 /, "") };
         container.usage?.record("site:" + request.acao, request.userId);
-        const result = await siteJourney(container, request);
+        const result = request.acao === "batalhar" || request.acao === "trocar" ? await siteMeet(client, container, request) : await siteJourney(container, request);
         await sync.flush();
         return result;
       },

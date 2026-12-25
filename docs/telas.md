@@ -10,7 +10,7 @@ As telas do jogo são desenhadas a cada passo a partir dos tiles, paletas e tile
 - Avisos e erros só de texto ("Isso não é seu", "Comece sua jornada") saem como mensagem normal, sem container.
 - Toda lista de opções do jogo é um select: mochila, equipe, loja, PC, Pokédex, Fame Checker, Teachy TV, ranking, escolhas dos NPCs e a equipe na batalha.
 - Escolher no select só mostra o item ou o Pokémon com a descrição (e o cursor na tela do jogo); a ação fica num botão embaixo (**Usar**, **Comprar**, **Levar para a equipe**, **Assistir**...). Assim dá para ler a descrição antes de gastar o item.
-- Listas com mais de 25 opções ganham os botões de página anterior e próxima.
+- Listas com mais de 25 opções (o máximo de um select no Discord) ganham os botões de página anterior e próxima. Nas que escolhem na hora, como **Para onde ir? O que fazer?**, a última opção é **Ver mais…**, que abre o resto no mesmo select.
 - Não há setas ▲▼ para mover cursor, nem botão B ou Cancelar: quem sai de uma tela é um botão com o destino (**Mochila**, **Menu do PC**, **Voltar**...).
 
 ### Sem botões do GBA

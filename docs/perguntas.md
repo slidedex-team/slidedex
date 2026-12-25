@@ -46,7 +46,7 @@ No Centro Pokémon, fale com a enfermeira pelo menu do `.jogar`. Fora de batalha
 
 ## Como troco ou batalho com outro jogador?
 
-No 2º andar do Centro Pokémon ficam o Trade Center (troca), o Colosseum (batalha) e a Union Room. Também dá para falar com outro jogador que estiver perto no mapa do `.jogar` e escolher batalhar, trocar ou ver o cartão. Veja [Jogadores juntos](jogadores.md).
+No 2º andar do Centro Pokémon ficam o Trade Center (troca), o Colosseum (batalha) e a Union Room. Também dá para clicar num treinador no mapa do site e escolher batalhar ou trocar: o convite abre no seu tópico do Discord. Veja [Jogadores juntos](jogadores.md).
 
 ## O jogo salva sozinho?
 

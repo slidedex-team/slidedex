@@ -36,6 +36,32 @@ export function selectMenu(id: string, placeholder: string, options: PickOption[
     );
 }
 
+/** Quantas opções da lista vão em cada parte: a última linha do select é o "Ver mais". */
+const FOLD = PICK_PAGE - 1;
+const MORE = "mais:";
+
+/**
+ * Lista que escolhe na hora (sem botões de página) e passa de 25: as primeiras 24 e, no fim do próprio select, "Ver
+ * mais…", que abre a parte seguinte no mesmo lugar; a última parte volta ao começo. Quem cabe em 25 fica como está.
+ */
+export function foldOptions<T extends PickOption>(options: T[], page = 0): (T | PickOption)[] {
+  if (options.length <= PICK_PAGE) return options;
+  const pages = Math.ceil(options.length / FOLD);
+  const at = Math.min(pages - 1, Math.max(0, Math.trunc(page) || 0));
+  const part = options.slice(at * FOLD, (at + 1) * FOLD);
+  const left = options.length - (at + 1) * FOLD;
+  const turn: PickOption =
+    left > 0
+      ? { label: "Ver mais… (" + left + (left === 1 ? " opção)" : " opções)"), value: MORE + (at + 1), description: "Abre o resto da lista aqui mesmo", emoji: { name: "⏬" } }
+      : { label: "Voltar ao começo da lista", value: MORE + 0, emoji: { name: "⏫" } };
+  return [...part, turn];
+}
+
+/** A parte da lista que o "Ver mais" pede; undefined quando a escolha é uma opção de verdade. */
+export function foldPage(value: string | undefined): number | undefined {
+  return value?.startsWith(MORE) ? Number(value.slice(MORE.length)) || 0 : undefined;
+}
+
 export interface Paged {
   page: number;
   pages: number;

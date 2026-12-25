@@ -7,7 +7,7 @@ import type { MysteryGiftRepository } from "../../modules/mysteryGift/repository
 import { WONDER_TEXT_LENGTH } from "../../modules/mysteryGift/render.js";
 import { BACKGROUND_NAMES, giftExpiry, isReceivable, type MysteryGift, type MysteryGiftKind } from "../../modules/mysteryGift/types.js";
 import { giftImage, rewardLabel } from "../../modules/mysteryGift/view.js";
-import { selectMenu } from "../../modules/ui/picker.js";
+import { foldOptions, foldPage, selectMenu } from "../../modules/ui/picker.js";
 import { COLORS, ephemeral, errorNotice, gallery, text, v2, type V2Payload } from "../../modules/ui/v2.js";
 
 /**
@@ -40,7 +40,7 @@ function statusLabel(gift: MysteryGift, now = Date.now()): string {
   return expiry ? "ativa até " + date(expiry) : "ativa, sem prazo";
 }
 
-export async function listScreen(container: Container, ownerId: string, notice?: string): Promise<V2Payload> {
+export async function listScreen(container: Container, ownerId: string, notice?: string, page = 0): Promise<V2Payload> {
   const repo = container.mysteryGifts!;
   const gifts = await repo.list();
   const card = new ContainerBuilder().setAccentColor(COLORS.brand);
@@ -49,7 +49,7 @@ export async function listScreen(container: Container, ownerId: string, notice?:
     return kindEmoji(gift.kind) + " `#" + gift.id + "` **" + gift.title + "** · " + statusLabel(gift) + (stats ? " · recebida por " + stats.received + (gift.kind === "card" ? ", prêmio entregue a " + stats.delivered : "") : "");
   }));
   card.addTextDisplayComponents(text("### 🎁 Mystery Gift: distribuições", "Os jogadores recebem pela opção **Mystery Gift** do menu do `.jogar` (depois de ganhar a Pokédex). O prêmio do Wonder Card sai com o entregador do 2º andar do Centro Pokémon, uma vez por jogador.", "", ...(lines.length ? lines : ["Nenhuma distribuição ainda."]), notice && "\n> " + notice));
-  if (gifts.length) card.addActionRowComponents(row(selectMenu(customId(EVENT_PREFIX, ownerId, "open"), "Abrir uma distribuição…", gifts.map((gift) => ({ label: "#" + gift.id + " " + gift.title, value: String(gift.id), description: kindLabel(gift.kind) + " · " + statusLabel(gift), emoji: { name: kindEmoji(gift.kind) } })))));
+  if (gifts.length) card.addActionRowComponents(row(selectMenu(customId(EVENT_PREFIX, ownerId, "open"), "Abrir uma distribuição…", foldOptions(gifts.map((gift) => ({ label: "#" + gift.id + " " + gift.title, value: String(gift.id), description: kindLabel(gift.kind) + " · " + statusLabel(gift), emoji: { name: kindEmoji(gift.kind) } })), page))));
   card.addActionRowComponents(row(button(ownerId, "Novo Wonder Card", ["new", "card"], ButtonStyle.Primary, "🎴"), button(ownerId, "Nova Wonder News", ["new", "news"], ButtonStyle.Primary, "📰")));
   return v2(card);
 }
@@ -150,6 +150,8 @@ export const eventButton = defineButton({
         await interaction.showModal(textModal(ownerId, rest[0] === "news" ? "news" : "card"));
         return;
       case "open": {
+        const page = interaction.isStringSelectMenu() ? foldPage(interaction.values[0]) : undefined;
+        if (page !== undefined) return respond(interaction, await listScreen(container, ownerId, undefined, page));
         const gift = await repo.find(id);
         return respond(interaction, gift ? await giftScreen(container, ownerId, gift) : await listScreen(container, ownerId, "Essa distribuição não existe mais."));
       }

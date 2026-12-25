@@ -258,7 +258,9 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
     const left: DexView | undefined = slot > 0 ? { ...view, page: page!.index, slot: slot - 1 } : pageAt > 0 ? { ...view, page: pages[pageAt - 1]!.index, slot: pages[pageAt - 1]!.mons.length - 1 } : undefined;
     const right: DexView | undefined = page && slot < page.mons.length - 1 ? { ...view, page: page.index, slot: slot + 1 } : pageAt < pages.length - 1 ? { ...view, page: pages[pageAt + 1]!.index, slot: 0 } : undefined;
     if (page) rowsOf.push(row(select(userId, "mon:" + view.habitat + ":" + page.index, "Abrir um Pokémon desta página", page.mons.map((dex) => ({ label: "Nº " + String(dex).padStart(3, "0") + " " + (species(dex)?.displayName ?? ""), value: String(dex), description: flags.caught.has(dex) ? "Capturado" : "Visto" })))));
-    if (pages.length > 1) rowsOf.push(row(select(userId, "hpage:" + view.habitat, "Virar para a página…", pages.slice(0, 25).map((entry, index) => ({ label: DEX_TEXT.page(index + 1, pages.length).replace("PÁG.", "Página") + ": " + entry.mons.map((dex) => species(dex)?.displayName ?? "").join(", "), value: String(entry.index), default: index === pageAt })))));
+    // o campo tem 27 páginas e o select só 25: as mais perto da página aberta
+    const near = Math.max(0, Math.min(pages.length - 25, pageAt - 12));
+    if (pages.length > 1) rowsOf.push(row(select(userId, "hpage:" + view.habitat, "Virar para a página…", pages.slice(near, near + 25).map((entry, index) => ({ label: DEX_TEXT.page(near + index + 1, pages.length).replace("PÁG.", "Página") + ": " + entry.mons.map((dex) => species(dex)?.displayName ?? "").join(", "), value: String(entry.index), default: near + index === pageAt })))));
     // o Pokémon no select (abre a página dele), as páginas do habitat nos botões e o menu da Pokédex
     void left;
     void right;

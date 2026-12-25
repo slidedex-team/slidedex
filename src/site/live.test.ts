@@ -201,6 +201,25 @@ test("site ao vivo: WebSocket com bike, surf e viagem de todos, ações com resp
     assert.ok(result.at - clicked < 500, "clique no site -> bot -> resposta no navegador em menos de meio segundo (foi " + (result.at - clicked) + " ms)");
     await assert.rejects(anonymous.next("result", 200), "a resposta só vai para quem pediu");
 
+    // o convite para outro treinador: só com quem divide um servidor, e o ID do Discord dele vai para o bot, nunca para o navegador
+    const people = ((await (await fetch(base + "/api/jogadores", { headers: { cookie } })).json()) as { jogadores: { id: string; voce?: boolean }[] }).jogadores;
+    const other = people.find((entry) => !entry.voce)!.id;
+    assert.equal((await mine.request("viagem", { acao: "batalhar", com: other })).status, 404, "a Misty é de outro servidor");
+    assert.equal((await mine.request("viagem", { acao: "batalhar", com: misty.userId })).status, 404, "o ID do Discord não serve");
+    assert.equal((await mine.request("viagem", { acao: "trocar" })).status, 404);
+    await sync([{ ...misty, guilds: ash.guilds, updatedAt: Date.now() + 9 }]);
+    const invited: unknown[] = [];
+    const inviter = new SiteRequests({ url: base, token: "token-de-teste", logger: quiet, waitMs: 5000, handle: async (request) => (invited.push([request.acao, request.com, request.formato]), { aviso: "Sala aberta.", link: "https://discord.com/channels/1/2/3" }) });
+    const waiting = inviter.poll(5000);
+    const invite = await mine.request("viagem", { acao: "batalhar", com: other, formato: "double" });
+    assert.equal(invite.status, 200);
+    assert.ok(!JSON.stringify(invite).includes(misty.userId));
+    assert.equal(await waiting, 1);
+    assert.deepEqual(invited, [["batalhar", misty.userId, "double"]]);
+    const answer = await mine.next("result");
+    assert.equal(answer.resultado.link, "https://discord.com/channels/1/2/3");
+    assert.ok(!JSON.stringify(answer).includes(misty.userId));
+
     // caiu e voltou: a foto inteira de novo, já com o estado de agora
     mine.close();
     const again = await connect(base, cookie);

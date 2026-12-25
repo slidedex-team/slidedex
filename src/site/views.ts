@@ -469,7 +469,15 @@ export function createViews(ctx: SiteContext) {
   const travelRequest = (userId: string | undefined, body: unknown): { status: number; body: unknown } => {
     if (!userId) return { status: 401, body: { erro: "Entre com o Discord para viajar." } };
     if (!players.get(userId)) return { status: 404, body: { erro: "Você ainda não começou o jogo no Discord." } };
-    const added = requests.add(userId, body);
+    const { acao, com } = (body ?? {}) as { acao?: unknown; com?: unknown };
+    let asked = body;
+    if (acao === "batalhar" || acao === "trocar") {
+      // o navegador só conhece o id público: aqui ele vira a pessoa, se quem pede divide um servidor com ela
+      const other = typeof com === "string" && com ? ctx.subject(userId, com) : null;
+      if (!other?.name || other.userId === userId) return { status: 404, body: { erro: "Esse treinador não está mais no mapa." } };
+      asked = { ...(body as object), com: other.userId };
+    }
+    const added = requests.add(userId, asked);
     return "erro" in added ? { status: 400, body: added } : { status: 200, body: { ok: true, pedido: added.pedido } };
   };
 

@@ -26,6 +26,7 @@ import {
 import { activeTeamBattle } from "../../modules/multibattle/MultiBattleService.js";
 import { isPocket } from "../../modules/trainers/presentBag.js";
 import { hpOf } from "../../modules/trainers/presentParty.js";
+import { siteUrl } from "../../modules/ui/siteLink.js";
 import { errorNotice, notice, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 
 
@@ -269,7 +270,7 @@ export default defineCommand({
           await message.reply(notice((team.status === "lobby" ? "⚔️ A sua sala do Colosseum está aqui: " : "⚔️ A sua batalha do Colosseum está aqui: ") + where));
           return;
         }
-        await message.reply(errorNotice("Você não está em nenhuma batalha. Pokémon selvagens aparecem no mato enquanto você anda pelo jogo (`" + prefix + "jogar`), e outro treinador perto de você no mapa pode ser desafiado em **Falar com**."));
+        await message.reply(errorNotice("Você não está em nenhuma batalha. Pokémon selvagens aparecem no mato enquanto você anda pelo jogo (`" + prefix + "jogar`), e para batalhar com outro treinador é só clicar nele no mapa do site (" + siteUrl(container, "/mapa") + ")."));
         return;
       }
       const { view, npc } = currentBattleView(container, row);

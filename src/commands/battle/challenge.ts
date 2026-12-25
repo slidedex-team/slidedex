@@ -1,19 +1,27 @@
 import { gameOf } from "../../db/saves.js";
-import type { Message } from "discord.js";
+import type { Client, Guild } from "discord.js";
 import type { Container } from "../../core/container.js";
-import { defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
+import { defineButton } from "../../core/interactions/types.js";
 import type { TeamBattleRow } from "../../db/schema.js";
 import { inBattle } from "../../modules/battle/BattleService.js";
 import { createLobby, lobbyCard } from "../../modules/multibattle/MultiBattleService.js";
+import { siteUrl } from "../../modules/ui/siteLink.js";
 import { errorNotice, ephemeral, type V2Payload } from "../../modules/ui/v2.js";
 
 /** Os formatos que dá para desafiar direto (a Multi precisa de 4 e fica no Colosseum do jogo). */
 export type ChallengeFormat = "single" | "double";
 
-type Source = Message<true> | ComponentInteraction;
 type RoomPayload = Omit<V2Payload, "allowedMentions"> & { allowedMentions: { users: string[] } };
 
-async function trainerName(source: Source, userId: string): Promise<{ name: string; bot: boolean }> {
+/** Onde a sala abre: o canal (o tópico de jogo de quem chamou) e como mandar a mensagem nele. */
+export interface ChallengePlace {
+  client: Client;
+  guild: Guild | null;
+  channelId: string;
+  send(payload: RoomPayload): Promise<{ id: string }>;
+}
+
+async function trainerName(source: ChallengePlace, userId: string): Promise<{ name: string; bot: boolean }> {
   const guild = source.guild;
   const member = guild?.members.cache.get(userId) ?? (await guild?.members.fetch(userId).catch(() => undefined));
   if (member) return { name: member.displayName, bot: member.user.bot };
@@ -21,7 +29,7 @@ async function trainerName(source: Source, userId: string): Promise<{ name: stri
   return { name: user?.displayName ?? "Treinador", bot: user?.bot ?? false };
 }
 
-/** A troca aberta (Trade Center ou "Falar com" no mapa) de alguém: as trocas ficam guardadas em rooms até acabar ou expirar. */
+/** A troca aberta (Trade Center ou pelo mapa do site) de alguém: as trocas ficam guardadas em rooms até acabar ou expirar. */
 async function inTrade(container: Container, userId: string): Promise<boolean> {
   const open = (await container.rooms?.list<{ sides?: { userId: string }[] }>("trade").catch(() => [])) ?? [];
   return open.some((session) => session.sides?.some((side) => side.userId === userId));
@@ -39,39 +47,19 @@ async function blocker(container: Container, prefix: string, from: { userId: str
   return undefined;
 }
 
-/** O que impede o desafio, para quem quer avisar antes de abrir a sala. */
-export { blocker as challengeBlocker };
-
-async function sendError(source: Source, message: string): Promise<void> {
-  if ("author" in source) {
-    await source.reply(errorNotice(message));
-    return;
-  }
-  const payload = ephemeral(errorNotice(message));
-  await (source.deferred || source.replied ? source.followUp(payload) : source.reply(payload));
-}
-
-async function sendPublic(source: Source, payload: RoomPayload): Promise<{ id: string }> {
-  if ("author" in source) return source.reply(payload);
-  if (source.deferred || source.replied) return source.followUp(payload);
-  const response = await source.reply({ ...payload, withResponse: true });
-  return response.resource?.message ?? (await source.fetchReply());
-}
-
 /**
- * Abre a sala do Colosseum entre dois treinadores direto no canal ("Falar com" outro jogador no mapa), como a
- * atendente do Colosseum e a Union Room fazem: confere quem pode batalhar, manda a sala marcando só o desafiado e
- * guarda a mensagem. Os erros já vão respondidos (efêmeros num clique).
+ * Abre a sala do Colosseum entre dois treinadores direto no canal (o convite pelo mapa do site), como a atendente do
+ * Colosseum e a Union Room fazem: confere quem pode batalhar, manda a sala marcando só o desafiado e guarda a mensagem.
  */
-export async function openChallenge(container: Container, source: Source, fromId: string, toId: string, format: ChallengeFormat = "single"): Promise<{ error: string } | { row: TeamBattleRow }> {
+export async function openChallenge(container: Container, place: ChallengePlace, fromId: string, toId: string, format: ChallengeFormat = "single"): Promise<{ error: string } | { row: TeamBattleRow }> {
   const prefix = container.config.discord.prefix;
-  const [from, to] = await Promise.all([trainerName(source, fromId), trainerName(source, toId)]);
+  const [from, to] = await Promise.all([trainerName(place, fromId), trainerName(place, toId)]);
   const problem = await blocker(container, prefix, { userId: fromId }, { userId: toId, ...to });
   const created = problem
     ? { error: problem }
     : await createLobby(container, {
-        guildId: source.guildId ?? "",
-        channelId: source.channelId ?? "",
+        guildId: place.guild?.id ?? "",
+        channelId: place.channelId,
         versionGroup: gameOf(fromId),
         players: [
           { userId: fromId, name: from.name },
@@ -79,12 +67,9 @@ export async function openChallenge(container: Container, source: Source, fromId
         ],
         format,
       });
-  if ("error" in created) {
-    await sendError(source, created.error);
-    return created;
-  }
+  if ("error" in created) return created;
   try {
-    const sent = await sendPublic(source, { ...lobbyCard(container, created.row), allowedMentions: { users: [toId] } });
+    const sent = await place.send({ ...lobbyCard(container, created.row), allowedMentions: { users: [toId] } });
     const row = { ...created.row, messageId: sent.id };
     await container.teamBattles.setMessage(row.id, sent.id);
     return { row };
@@ -95,15 +80,15 @@ export async function openChallenge(container: Container, source: Source, fromId
   }
 }
 
-/** Batalhar e trocar com outro jogador agora é só pelo jogo: "Falar com" no mapa do .jogar ou o Cable Club. */
-export function meetElsewhere(prefix: string): string {
-  return "Batalhas e trocas entre jogadores agora são pelo jogo: no `" + prefix + "jogar`, fale com o treinador no mapa ou vá ao 2º andar do Centro Pokémon.";
+/** Batalhar e trocar com outro jogador é pelo mapa do site ou no Cable Club. */
+export function meetElsewhere(container: Pick<Container, "config">): string {
+  return "Para batalhar ou trocar, clique no treinador no mapa do site (" + siteUrl(container, "/mapa") + ") ou vá ao 2º andar do Centro Pokémon no `" + container.config.discord.prefix + "jogar`.";
 }
 
 /** O botão Desafiar dos cartões de treinador antigos (que ficaram no canal): responde onde batalhar agora. */
 export const challengeButton = defineButton({
   prefix: "duelo",
   async execute(interaction, _args, container) {
-    await interaction.reply(ephemeral(errorNotice(meetElsewhere(container.config.discord.prefix))));
+    await interaction.reply(ephemeral(errorNotice(meetElsewhere(container))));
   },
 });

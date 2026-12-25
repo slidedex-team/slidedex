@@ -22,7 +22,7 @@ import { menuRoutes, reachable, walk, arrive } from "./engine.js";
 import { daycareIds } from "./state.js";
 import { putSighting, resetSightings } from "../sighting/service.js";
 import { maxHpOf } from "../../domain/evolution/stats.js";
-import { buildScreen, journeyStatus, highlightNames, openSession, renderDialogue, routeLabels, saveSession, shortLabel, type Session } from "./service.js";
+import { buildScreen, journeyStatus, highlightNames, openSession, renderDialogue, routeLabels, saveSession, shortLabel, visibleRoutes, type Session } from "./service.js";
 
 const data = await GameData.load();
 const translations = await Translations.load();
@@ -1605,4 +1605,26 @@ test("PC: o HALL OF FAME aparece depois do Hall da Fama e mostra os times guarda
   assert.match(oldest, /CHAMA Nv\. 60/);
   assert.doesNotMatch(oldest, /Time anterior/, "no time mais velho o próximo passo é sair");
   assert.match(oldest, /"label":"Sair"/);
+});
+
+test("Para onde ir: no Game Corner de Celadon são mais de 25 opções, e o Ver mais mostra as que faltam", async () => {
+  const { session } = await setup();
+  session.state.map = "MAP_CELADON_CITY_GAME_CORNER";
+  session.state.player = { x: 10, y: 5, facing: "down", elevation: 3 };
+  const values = async (go: number) => {
+    const found: string[] = [];
+    const visit = (node: { custom_id?: string; options?: { value: string }[]; components?: unknown[] }) => {
+      if (node.custom_id === "jg:u1:go") found.push(...node.options!.map((option) => option.value));
+      for (const child of node.components ?? []) visit(child as typeof node);
+    };
+    for (const component of (await buildScreen(session, { more: { go } })).components) visit((component as unknown as { toJSON(): never }).toJSON());
+    return found;
+  };
+  const [first, second] = [await values(0), await values(1)];
+  assert.equal(first.length, 25);
+  assert.equal(first.at(-1), "mais:1");
+  assert.equal(second.at(-1), "mais:0");
+  const all = (await visibleRoutes(session)).map((route) => route.destination.key).filter((key) => !key.startsWith("e:"));
+  assert.ok(all.length > 25, "o salão passa do limite do select");
+  assert.deepEqual([...first.slice(0, -1), ...second.slice(0, -1)], all);
 });

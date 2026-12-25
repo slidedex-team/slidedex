@@ -86,10 +86,10 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 
 ### Jogadores juntos · [detalhes](docs/jogadores.md)
 
-- Trocas e batalhas entre jogadores pelo jogo: **Falar com** outro jogador no mapa ou o Cable Club do Centro Pokémon.
+- Trocas e batalhas entre jogadores: clicando no treinador no mapa do site ou no Cable Club do Centro Pokémon.
 - Colosseum (Simples, Dupla e Multi) com W.O., placar, regra Nível 50 e o GIF do lado de cada jogador.
 - Union Room com os jogadores do servidor, bate-papo, Ver cartão, perfil do Easy Chat e o treinador do e-Reader.
-- Cable Club como no jogo (salvar, entrar na sala e sentar à mesa) e **encontro no mapa**: fale com outro jogador perto de você para batalhar ou trocar ali mesmo.
+- Cable Club como no jogo (salvar, entrar na sala e sentar à mesa) e **encontro no mapa**: clique em outro treinador no mapa do site para batalhar ou trocar, e o convite abre no Discord.
 - **Cartas (Mail)** escritas com o Easy Chat, presas no Pokémon e guardadas na caixa de correio do PC.
 - Minijogos sem fio: Berry Crush, Pokémon Jump e Dodrio Berry Picking, com Berry Powder.
 

@@ -244,12 +244,21 @@
 .trip-sub .i{width:14px;height:14px}
 .travel-progress{height:6px;border-radius:6px;background:var(--bg-3);overflow:hidden;margin:10px 0 2px}
 .travel-progress span{display:block;height:100%;width:0;background:var(--red);border-radius:inherit;transition:width .4s linear}
-.player-pop{left:16px;top:72px}
+.player-pop{left:16px;top:72px;width:320px;max-height:calc(100% - 88px);overflow-y:auto}
 .player-pop .rows b{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pop-team{display:flex;gap:2px;flex-wrap:wrap;margin:-4px 0 12px}
 .pop-team img{width:40px;height:40px;background:var(--bg-2);border-radius:12px}
 .pop-team .egg{width:40px;height:40px;display:grid;place-items:center;background:var(--bg-2);border-radius:12px;color:var(--ink-3)}
 .pop .acts .btn{flex:1}
+.meet{margin-top:10px;padding-top:10px;border-top:2px solid color-mix(in srgb,var(--ink) 10%,transparent)}
+.meet h4{margin:0 0 8px;font:var(--fs-1)/1.25 var(--gba);text-transform:uppercase;color:var(--ink-2)}
+.meet-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.meet-acts .btn{padding:0 8px;justify-content:center}
+.meet-acts .btn:last-child{grid-column:1/-1}
+.meet .meet-note{margin:0 0 8px;font:var(--fs-1)/1.375 var(--gba);color:var(--ink-2)}
+.meet .meet-note.bad{color:var(--red)}
+.meet .meet-note:last-child{margin-bottom:0}
+.meet .meet-go{width:100%;margin-bottom:8px;justify-content:center}
 .p-empty{padding:4px 10px 12px;font-size:var(--fs-r)}
 .panel-b{scrollbar-width:thin}
 
@@ -509,6 +518,7 @@
 .map-now b small{font-weight:600;color:var(--ink-3)}
 .map-now .txt>small,.now-row .sub{display:flex;align-items:center;gap:6px;font:var(--fs-1)/1.375 var(--gba);color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .map-now .live{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:var(--red);vertical-align:1px;animation:pinblink 1.2s infinite}
+.now-list>*,.now-head{flex:none}
 .now-list{display:flex;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-bottom:2px solid color-mix(in srgb,var(--ink) 10%,transparent)}
 .now-row{display:flex;align-items:center;gap:8px;min-height:46px;padding:4px 6px}
 .now-row+.now-row{border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
@@ -586,7 +596,7 @@
   /* o cartão do jogador abre embaixo, por cima da gaveta, como o lugar escolhido no Google Maps */
   .mapx .pop{max-height:72%;overflow:auto;border-bottom:0;border-radius:16px 16px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));z-index:13;animation:sheetin .28s var(--ease-out) both}
   .mapx .pop .x{width:44px;height:44px;right:6px;top:6px}
-  .mapx .pop .acts .btn{min-height:44px}
+  .mapx .pop .acts .btn,.mapx .meet .btn{min-height:44px}
   .mapx:has(> .pop) #find-me,.mapx:has(> .pop) .follow-slot,.mapx:has(.cond:not([hidden])) #find-me{display:none}
   /* seguindo alguém: a pílula logo acima da gaveta, sem cobrir o botão do canto */
   .follow-slot,.mapx.nopanel .follow-slot{left:10px;right:74px;bottom:calc(var(--sheet-h) + 16px);transform:none;align-items:flex-start;transition:bottom .32s var(--ease-out)}
