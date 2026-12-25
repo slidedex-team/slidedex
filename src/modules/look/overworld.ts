@@ -158,6 +158,8 @@ export interface MapRule {
   desenho?: ColorPart[];
   /** Todo o preto do cabelo é a sombra dele, como na foto (Hair.mechas). */
   mechas?: boolean;
+  /** Os enfeites que no mapa têm outra cor que a da foto: a do desenho e a que aparece. */
+  tinta?: Record<number, number>;
 }
 
 /** O que um modelo diz de um pixel da peça no mapa (MapSpec.dot): a parte, a cor do desenho e a que entra na conta. */
@@ -174,17 +176,21 @@ export interface MapDotRule {
 
 /**
  * O chapéu Elegante no mapa é o do Bug Catcher: a palha dele tem as cores da pele e a fita é verde. Ele inteiro (as 8
- * linhas até a aba) é chapéu, não pele, e sai com as cores da foto (a palha amarelada e a fita vermelha).
+ * linhas até a aba) é chapéu, não pele, e sai com as cores da foto (a palha amarelada e a fita vermelha). O que a folha
+ * tem abaixo da aba é o cabelo do Bug Catcher, que não é desenhado.
  */
 const STRAW_HAT = { id: "elegante", rows: 8 };
 const STRAW: Record<number, number> = { 0xffd5b4: 0xd5c583, 0xf6bd94: 0xbdac6a, 0xde9473: 0x8b7b41, 0xa48320: 0x6a5a31, 0x525220: 0x413118, 0x204110: 0x9c2929, 0x398b00: 0xde5a41 };
 
+const strawTop = (cell: MapCell) => Math.floor(cell.findIndex((color) => color >= 0) / SIZE);
+
 function strawDot(cell: MapCell, at: number): MapDotRule | undefined {
-  const top = Math.floor(cell.findIndex((color) => color >= 0) / SIZE);
   const color = cell[at]!;
-  if (color < 0 || Math.floor(at / SIZE) >= top + STRAW_HAT.rows) return undefined;
-  return { group: null, color, tint: STRAW[color] };
+  return color < 0 ? undefined : { group: null, color, tint: STRAW[color] };
 }
+
+/** Os outros chapéus com outra cor que a da foto: o boné Jovem é amarelo no boneco do Youngster e bege na foto. */
+const HAT_TINTS: Record<string, Record<number, number>> = { jovem: { 0xffde4a: 0xf0c878, 0xd5ac20: 0xc8a850, 0x836200: 0x785850 } };
 
 /** As regras do boneco do mapa de um modelo (a Leaf, o Red). */
 export interface MapSpec {
@@ -222,6 +228,11 @@ export interface MapSpec {
   code(look: DressLook): string;
   /** Os acertos do desenho do jogo (só a Leaf tem). */
   fits?: boolean;
+  /**
+   * Cabelos que na nuca são quase todos da cor da sombra: debaixo do chapéu, que esconde o resto, o miolo da nuca sai na
+   * cor do cabelo e a sombra fica só na borda.
+   */
+  napes?: Record<string, { shade: number; main: number }>;
   /** As cores do desenho do jogo para os acertos (a Leaf: o cabelo, a blusa, a saia e o sapato dela). */
   fitColors?: { hair: ReadonlySet<number>; top: ReadonlySet<number>; skirt: ReadonlySet<number>; shoes: ReadonlySet<number> };
 }
@@ -396,7 +407,9 @@ export function mapModel(spec: MapSpec) {
       const bodies = spec.photoBodies?.(part, id) ?? photo;
       const drawn = spec.rules?.[part]?.[id]?.desenho;
       let dots: MapDot[] = [];
-      for (let at = 0; at < PIXELS; at++) {
+      const straw = part === "chapeu" && id === STRAW_HAT.id ? (strawTop(cell) + STRAW_HAT.rows) * SIZE : undefined;
+      const tints = part === "chapeu" ? HAT_TINTS[id] : spec.rules?.[part]?.[id]?.tinta;
+      for (let at = 0; at < (straw ?? PIXELS); at++) {
         const color = cell[at]!;
         const rule = part === "chapeu" && id === STRAW_HAT.id ? strawDot(cell, at) : spec.dot?.(part, id, frame, at, color, color === base[at]);
         if (rule) {
@@ -414,8 +427,9 @@ export function mapModel(spec: MapSpec) {
         const anchor = group === "pele" ? spec.skinMain : group ? (anchors[group] ?? color) : color;
         const shown = group === "pele" ? photoSkin() : group ? (photo[group] ?? -1) : -1;
         const body = group && group !== "pele" ? bodies[group] : undefined;
+        const tint = group ? undefined : tints?.[color];
         const repaint = id !== own[part] && group && body !== undefined && !drawn?.includes(group) && colorDistance(front[group] ?? anchor, body) > (spec.sameColor ?? SAME_COLOR);
-        dots.push({ at, color, group, anchor, photo: shown, ...(repaint ? { repaint: body } : {}) });
+        dots.push({ at, color, group, anchor, photo: shown, ...(repaint ? { repaint: body } : tint !== undefined ? { repaint: tint } : {}) });
       }
       if (part === "cabelo" && spec.looseHair) dots = hairDots(dots);
       if (part === "cabelo" && photo.cabelo !== undefined) {
@@ -499,7 +513,10 @@ export function mapModel(spec: MapSpec) {
     const hat = underHat(look.chapeu, frame);
     const shows = (part: PiecePart, dot: MapDot) => (!dot.when || dot.when(look)) && (part !== "cabelo" || hat(dot.at));
     for (const part of UNDER_ORDER) for (const dot of pieces.get(part)?.under ?? []) if (shows(part, dot)) canvas[dot.at] = paint(dot);
-    for (const part of overOrder(look, frameAt(frame).facing)) for (const dot of pieces.get(part)?.over ?? []) if (shows(part, dot)) canvas[dot.at] = paint(dot);
+    const nape = look.chapeu === spec.pieces.chapeu[0]!.id ? undefined : spec.napes?.[look.cabelo];
+    const hair = new Set(nape ? pieces.get("cabelo")?.over.map((dot) => dot.at) : []);
+    const lit = (part: PiecePart, dot: MapDot) => (nape && part === "cabelo" && dot.color === nape.shade && [dot.at - 1, dot.at + 1, dot.at + SIZE].every((next) => hair.has(next)) ? { ...dot, color: nape.main } : dot);
+    for (const part of overOrder(look, frameAt(frame).facing)) for (const dot of pieces.get(part)?.over ?? []) if (shows(part, dot)) canvas[dot.at] = paint(lit(part, dot));
     if (withFits && spec.fits && look.cabelo === own.cabelo && look.chapeu === own.chapeu) {
       const all = PIECE_PARTS.every((part) => look[part] === own[part]);
       for (const dot of gameFits(frame)) if (all || dot.head) canvas[dot.at] = paint(dot);
@@ -639,14 +656,15 @@ export const LEAF_MAP_RULES: Partial<Record<PiecePart, Record<string, MapRule>>>
     empregada: { principal: { camisa: 0x78c868 }, fixas: [0xd0d8e8, 0x393918] },
     artista: { principal: { camisa: 0xffffff }, desenho: ["camisa"] },
     descolado: { principal: { camisa: 0xee7341 }, cima: [0xee7341, 0xac4139, ARM_LINE] },
-    // as luvas; a barriga é da cor da calça, como na foto
-    sabrina: { principal: { camisa: 0xee7341, calca: 0x413962 }, baixo: [0x413962, 0x6a52bd], fixas: [0xffde4a] },
+    // as luvas, amarelas no boneco da Sabrina e brancas na foto; a barriga é da cor da calça, como na foto
+    sabrina: { principal: { camisa: 0xee7341, calca: 0x413962 }, baixo: [0x413962, 0x6a52bd], fixas: [0xffde4a], tinta: { 0xffde4a: 0xf8f8f8 } },
     // o contorno dos braços
     lorelei: { principal: { camisa: 0x4a4a5a }, fixas: [0x943929, 0x521000, 0x393918] },
     // o avental branco
     agatha: { fixas: [0xc5c5d5, 0xffffff] },
   },
-  cabelo: { erika: { mechas: true } },
+  // o laço azul da Moça
+  cabelo: { erika: { mechas: true }, moca: { fixas: [0x4068a0, 0x40a8d0] } },
 };
 
 let leafModel: ReturnType<typeof mapModel> | undefined;

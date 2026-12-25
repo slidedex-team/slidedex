@@ -236,12 +236,8 @@ function sitting(outfit: Outfit, id: string, base: MapCell, frame: number): MapC
   const back = capa?.main ?? camisa.main;
   const fold = capa?.dark ?? camisa.dark;
   if (kind === "bike" && facing === "down") {
+    // o guidão fica na frente do peito: da camisa só se vê a manga
     for (const x of [11, 12, 19, 20]) put(x, 23, arm);
-    for (let x = 13; x <= 18; x++) if (base[24 * SIZE + x]! > 0) put(x, 24, x === 13 || x === 18 ? camisa.dark : camisa.main);
-    if (outfit.peito) {
-      const row = outfit.peito.find((entry) => entry !== "....") ?? "....";
-      for (let i = 0; i < 4; i++) if (row[i] !== ".") put(14 + i, 24, outfit.enfeites![row[i]!]!);
-    }
   } else if (kind === "bike" && facing === "up") {
     for (let y = 22; y <= 24; y++) for (let x = 12; x <= 19; x++) if (SKIN.has(base[y * SIZE + x]!) || base[y * SIZE + x] === ARM_LINE) put(x, y, x === 12 || x === 19 ? (y === 24 ? fold : arm) : x === 13 || x === 18 ? fold : back);
     if (id === "brock") for (let x = 14; x <= 17; x++) put(x, 23, outfit.enfeites!.O!);

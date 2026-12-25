@@ -62,12 +62,13 @@ const PHOTO_ORNAMENTS: Record<string, number[]> = {
 
 /** Os enfeites no mapa. */
 const MAP_ORNAMENTS: Record<string, number[]> = {
+  "cabelo moca": [0x4068a0, 0x40a8d0], // o laço azul
   "cabelo erika": [0xac4139, 0xee7341, 0x836200], // a faixa
   "cabelo agatha": [0x8b4152], // a gola do vestido dela
   "roupa leaf": [0xbd9c3a, 0xffde5a], // a bolsa
   "roupa vestido": [0xd0d8e8], // as alças
   "roupa empregada": [0xd0d8e8, 0x393918], // a camisa branca
-  "roupa sabrina": [0xffde4a], // as luvas
+  "roupa sabrina": [0xffde4a], // as luvas (amarelas na folha; aparecem brancas, como na foto)
   "roupa lorelei": [0x943929, 0x521000, 0x393918], // o contorno dos braços
   "roupa agatha": [0xc5c5d5, 0xffffff], // o avental
 };

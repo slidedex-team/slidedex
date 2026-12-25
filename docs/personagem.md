@@ -94,7 +94,10 @@ O boneco do mapa usa as mesmas peças, cores e regras da foto, em todos os quadr
 ### Camadas e cores no mapa
 
 - Debaixo de um chapéu, o cabelo só aparece onde cabe: na altura da copa e da aba nada passa por cima nem pelos lados dele, e abaixo dele o cabelo sai inteiro (`underHat`, em `overworld.ts`).
-- O chapéu Elegante no mapa é o do Bug Catcher, com a palha e a fita nas cores da foto (`STRAW`, em `overworld.ts`). A palha dele tem as cores da pele na folha, mas é chapéu em todos os lados.
+- O chapéu Elegante no mapa é o do Bug Catcher, com a palha e a fita nas cores da foto (`STRAW`, em `overworld.ts`). A palha dele tem as cores da pele na folha, mas é chapéu em todos os lados. O que a folha tem abaixo da aba é o cabelo do Bug Catcher e não é desenhado. O boné Jovem também sai com o bege da foto (`HAT_TINTS`).
+- Debaixo de um chapéu, a nuca do cabelo Red sai na cor do cabelo, com a sombra só na borda (`napes`): o desenho dela é quase todo da cor da sombra e parecia preto.
+- As luvas da Sabrina são brancas como na foto e aparecem em todos os quadros (na folha têm o amarelo do boneco dela). O laço da Moça é azul, de costas e de lado.
+- Os acertos de pixels soltos das duas folhas estão em `tools/look/acertos-mapa.ts`; rode-o antes do `roupas-mapa.ts`. Na Bicycle de frente, o guidão fica na frente do peito com qualquer roupa, como no jogo.
 - Cada peça é a diferença entre o quadro dela e o da base, como na foto. De frente o cabelo comprido fica atrás da roupa; de costas e de lado ele cai por cima dela. O chapéu fica por cima de tudo, e o sapato da Sabrina por cima do vestido.
 - A cor principal de cada parte da peça no mapa vira a cor escolhida e as outras acompanham (`color.ts`). Ela é contada em cada lado (de frente, de costas e de lado); quando a mais usada é só o contorno, a certa está declarada em `LEAF_MAP_RULES` (`overworld.ts`).
 - O amigo desenhou algumas peças no mapa com outra cor que a da foto (a Misty loira, o vestido da Lorelei cinza). Com a cor da própria peça, o boneco sai com a cor da **foto**. As blusas brancas (Moça, Casual, Elegante, Artista) ficam como ele desenhou. A lista das que mudam está em `overworld.test.ts`.

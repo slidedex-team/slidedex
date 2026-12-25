@@ -293,6 +293,8 @@ function clothesDot(frame: number, at: number): MapDotRule | undefined {
 function mapDot(part: PiecePart, id: string, frame: number, at: number, color: number, same: boolean): MapDotRule | undefined {
   const foot = part === "roupa" && id !== "banho" ? footDot(frame, at) : undefined;
   if (foot) return foot;
+  // no surf de lado, a folha dos pés traz o fundo da mochila
+  if (part === "sapato" && color === 0 && !same && MAP_FRAMES[frame]!.name === "surf2" && at % MAP_SIZE >= 17) return { group: null, when: wearsRed };
   if (color <= 0) return undefined;
   if (part === "roupa" && id === "banho") {
     if (same) return color === BRIEFS.edge ? { group: "calca", as: TRUNKS.shade, repaint: true } : undefined;
@@ -313,7 +315,8 @@ function mapDot(part: PiecePart, id: string, frame: number, at: number, color: n
   // no Jacinto as duas cores do mapa são quase iguais: a de baixo fica mais escura, como na foto
   if (part === "cabelo" && id === "jacinto" && color === 0x316a8b) return { group: "cabelo", as: 0x24597a };
   if (part === "sapato" && !same && !MAP_SKIN.has(color)) {
-    if (color === NAVY || color === JEANS) return { group: "sapato", as: NAVY };
+    // num passo de costas a folha do jogo mostra ali a barra do jeans, que as outras roupas não têm
+    if (color === NAVY || color === JEANS) return { group: "sapato", color: NAVY };
     // no surf, a folha dos pés traz um pedaço da mochila e da jaqueta
     return color === JACKET.main ? { group: null } : { group: null, when: wearsRed };
   }
@@ -346,6 +349,7 @@ export function redMapModel() {
     rules: mapRules(),
     dot: mapDot,
     shoesOver: new Set(),
+    napes: { red: { shade: 0x3a2e2e, main: 0x6a4a4a } },
     graphics: mapGraphics("red"),
     code: (look) => encodeRedLook(look as RedLook),
   }));

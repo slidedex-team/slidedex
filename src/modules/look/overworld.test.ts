@@ -37,9 +37,13 @@ const REPAINTED = [
   "roupa misty camisa", "roupa misty calca", "roupa erika camisa", "roupa erika calca", "roupa sabrina camisa", "roupa sabrina calca", "roupa lorelei camisa", "roupa lorelei calca", "roupa agatha camisa",
   "cabelo elegante cabelo", "cabelo misty cabelo", "cabelo erika cabelo", "cabelo sabrina cabelo", "cabelo lorelei cabelo", "cabelo agatha cabelo",
   "sapato tenis sapato", "sapato sapato sapato",
-  // a palha e a fita do chapéu Elegante, que é o do Bug Catcher (cor de pele e verde no mapa)
-  "chapeu elegante null",
+  // a palha e a fita do chapéu Elegante, que é o do Bug Catcher (cor de pele e verde no mapa), e o boné do Youngster
+  "chapeu elegante null", "chapeu jovem null",
+  // as luvas, amarelas no boneco da Sabrina
+  "roupa sabrina null",
 ];
+/** O que a folha do amigo tem do cabelo do Bug Catcher abaixo da aba do chapéu Elegante, que não é desenhado. */
+const BUG_CATCHER_HAIR = 12;
 
 test("mapa da Leaf: cada boneco da folha do amigo sai idêntico, pixel por pixel", () => {
   let checked = 0;
@@ -52,7 +56,7 @@ test("mapa da Leaf: cada boneco da folha do amigo sai idêntico, pixel por pixel
     for (const [index, piece] of PIECES[part].entries()) {
       const look = withPiece(BARE, part, piece.id);
       const front = frontCell(ROWS[part], index + 1);
-      assert.equal(differences(drawnMap(part, piece.id, frameOf("andar0")), front), 0, part + " " + piece.id + " (" + encodeLook(look) + ")");
+      assert.equal(differences(drawnMap(part, piece.id, frameOf("andar0")), front), piece.id === "elegante" && part === "chapeu" ? BUG_CATCHER_HAIR : 0, part + " " + piece.id + " (" + encodeLook(look) + ")");
       const changed = new Set((mapLayer(part, piece.id, frameOf("andar0"))?.over ?? []).filter((dot) => dot.repaint !== undefined).map((dot) => part + " " + piece.id + " " + dot.group));
       for (const name of changed) repainted.push(name);
       if (!changed.size) assert.equal(differences(composeMap(look, frameOf("andar0")), front), 0, part + " " + piece.id + " com as cores dela");
@@ -199,6 +203,32 @@ test("mapa: o chapéu cobre a cabeça inteira, e nenhum cabelo passa por cima de
     const cells = COLORS.pele.map((pele) => composeMap(withColor(withPiece(BARE, "chapeu", "elegante"), "pele", pele.id), frame));
     const top = Math.floor(cells[0]!.findIndex((color) => color >= 0) / 32);
     for (let at = 0; at < (top + 8) * 32; at++) assert.equal(new Set(cells.map((cell) => cell[at])).size, 1, "a pele aparece no chapéu Elegante em " + frame + "/" + at);
+  }
+});
+
+test("mapa: sem sobras de outra roupa ou de outro boneco em nenhum quadro", () => {
+  const red = redMapModel();
+  const redBare: RedLook = { ...DEFAULT_RED_LOOK, roupa: "nada", cabelo: "careca", chapeu: "nada", sapato: "descalco" };
+  for (const [frame, { name, kind, facing }] of MAP_FRAMES.entries()) {
+    // de lado, o chapéu da Leaf não tem o contorno preto do cabelo dela
+    if (facing === "left") for (const layer of [mapLayer, red.mapLayer]) assert.ok(layer("chapeu", "leaf", frame)!.over.every((dot) => dot.color !== 0), "ponto preto no chapéu da Leaf em " + name);
+    // a luva da Sabrina e o laço da Moça
+    assert.ok(composeMap(withPiece(BARE, "roupa", "sabrina"), frame).includes(0xf8f8f8), "a luva da Sabrina em " + name);
+    if (facing !== "down") assert.ok(composeMap(withPiece(BARE, "cabelo", "moca"), frame).includes(0x40a8d0), "o laço da Moça em " + name);
+    // o sapato do Red não traz a barra do jeans nem o fundo da mochila
+    const shod = red.composeMap(withRedPiece(redBare, "sapato", "red"), frame);
+    const barefoot = red.composeMap(redBare, frame);
+    assert.ok(!shod.includes(0x73a4c5), "jeans no sapato em " + name);
+    if (name === "surf2") for (let at = 0; at < shod.length; at++) if (shod[at] === 0 && barefoot[at] !== 0) assert.ok([at - 1, at + 1].some((next) => shod[next]! > 0), "risco solto em " + name + "/" + at);
+    // o guidão é o do jogo com qualquer roupa
+    if (kind === "bike" && facing === "down")
+      for (const piece of RED_PIECES.roupa) for (let x = 14; x <= 17; x++) assert.ok([0xb5b5d6, 0xb4b4d5].includes(red.composeMap(withRedPiece(redBare, "roupa", piece.id), frame)[24 * 32 + x]!), "o guidão com a roupa " + piece.id + " em " + name);
+  }
+  // debaixo do boné, a nuca do Red tem mais da cor do cabelo que da sombra
+  for (const hat of RED_PIECES.chapeu.slice(1)) {
+    const cell = red.composeMap(withRedPiece(withRedPiece(redBare, "cabelo", "red"), "chapeu", hat.id), frameOf("andar1"));
+    const count = (color: number) => cell.filter((value) => value === color).length;
+    assert.ok(count(0x6a4a4a) > count(0x3a2e2e), "a nuca com o chapéu " + hat.id);
   }
 });
 
