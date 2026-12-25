@@ -16,6 +16,18 @@ export interface TrailPoint {
   s?: number;
   /** depois de um trecho escondido (caverna escura): não liga ao ponto anterior */
   g?: 1;
+  /** em cima de uma ponte de Hoenn: os telhados e copas não cobrem o boneco */
+  e?: 1;
+}
+
+/** O pedaço de cima de um mapa (telhados, copas) e onde ele fica na vista: cobre quem passa atrás. */
+export interface Roof {
+  v: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  src: string;
 }
 
 /** Um jogador no mapa: todo mundo vê onde ele está; o nome e o cartão só quem divide um servidor com ele. */
@@ -44,6 +56,9 @@ export interface Player {
   visual?: string;
   /** Joga em Hoenn: o boneco é o Brendan ou a May. */
   regiao?: "hoenn";
+  /** O que cobre o boneco onde ele está (ou no caminho da viagem); alto: em cima de uma ponte, nada cobre. */
+  tetos?: Roof[];
+  alto?: true;
   /** Numa caverna escura: o círculo aceso em volta dele (a imagem e o canto dela na vista); fora dele, a caverna é preta. */
   luz?: { src: string; x: number; y: number; raio: number };
 }

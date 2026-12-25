@@ -14,6 +14,7 @@ export interface Spot {
   passo?: number;
   k?: number;
   stopped?: boolean;
+  alto?: boolean;
 }
 
 export interface Trip {
@@ -62,6 +63,7 @@ export function pathSpot(trip: Trip, now: number): Spot | null {
     spot.passo = (to.t - from.t) / Math.max(1, (to.s ?? index + 1) - (from.s ?? index));
     spot.k = k;
   }
+  if (from.e || (spot.k !== undefined && to?.e)) spot.alto = true;
   spot.stopped = Boolean(trip.ate && now >= trip.ate && (!trip.chegada || trip.ate < trip.chegada - 1000));
   return spot;
 }

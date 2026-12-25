@@ -17,7 +17,7 @@ import { darkMap, litFor, startState, type Marker, type MapView } from "./map.js
 import { darknessOf, groundVersion, isOnline, playerStatus, START_VERSION, stateVersion } from "./status.js";
 import { storyStates } from "./story.js";
 import type { Condition } from "../modules/campaign/condition.js";
-import { hideTrail, hostOf, trail, type TrailPoint } from "./travel.js";
+import { aboveRoofs, hideTrail, hostOf, type Roof, trail, type TrailPoint } from "./travel.js";
 
 /** A Arvorezinha e a pedra rachada não viram nem andam (os outros quadros são a animação do Cut e do Rock Smash). */
 const STILL_GFX = new Set(["OBJ_EVENT_GFX_CUT_TREE", "OBJ_EVENT_GFX_ROCK_SMASH_ROCK", "OBJ_EVENT_GFX_CUTTABLE_TREE", "OBJ_EVENT_GFX_BREAKABLE_ROCK"]);
@@ -192,7 +192,7 @@ export function createViews(ctx: SiteContext) {
               // o VS Seeker achou revanche: o treinador fica com o balão "!!" até a batalha (ou até sair do mapa)
               ...(visible && there.session.rematches?.[object.id] ? { revanche: true } : {}),
             });
-            mapas[mapId] ??= { x: place.ox, y: place.oy, acima: "/img/mapa/acima/" + mapId.toLowerCase() + ".png?v=" + aboveVersion(map) };
+            mapas[mapId] ??= { x: place.ox, y: place.oy, acima: aboveUrl(map) };
           }
         }
         const cutAt = new Map(atores.flatMap((actor) => (actor.parado && actor.corte ? [[actor.x + "," + actor.y, actor.corte] as const] : [])));
@@ -265,6 +265,7 @@ export function createViews(ctx: SiteContext) {
     }
     return mask;
   };
+  const aboveUrl = (map: { id: string; above: string }) => "/img/mapa/acima/" + map.id.toLowerCase() + ".png?v=" + aboveVersion(map);
   const aboveVersions = new Map<string, string>();
   const aboveVersion = (map: { id: string; above: string }) => {
     let version = aboveVersions.get(map.id);
@@ -278,6 +279,25 @@ export function createViews(ctx: SiteContext) {
     }
     return version;
   };
+
+  /** O pedaço de cima de cada mapa de uma vista: cobre quem passa atrás dos telhados e das copas. */
+  const roofsOfView = new Map<string, Roof[]>();
+  const roofsIn = (viewId: string): Roof[] => {
+    let roofs = roofsOfView.get(viewId);
+    if (!roofs) {
+      roofs = (mapsOfView.get(viewId) ?? []).flatMap((id) => {
+        const map = catalog.world.maps[id]!;
+        const place = maps.place(id);
+        return place ? [{ v: viewId, x: place.ox, y: place.oy, w: map.width * 16, h: map.height * 16, src: aboveUrl(map) }] : [];
+      });
+      roofsOfView.set(viewId, roofs);
+    }
+    return roofs;
+  };
+  /** Os pedaços de cima que alcançam o boneco nestes blocos (o canto de cima de cada um na vista): o do mapa dele e, na divisa, o do vizinho. */
+  const roofsOver = (points: { v: string; x: number; y: number }[]): Roof[] => [
+    ...new Set(points.flatMap(({ v, x, y }) => roofsIn(v).filter((roof) => x + 24 > roof.x && x - 8 < roof.x + roof.w && y + 16 > roof.y && y - 24 < roof.y + roof.h))),
+  ];
 
   /** O que muda no mapa para quem entrou: onde ele está, quem aparece e o que vale agora em cada personagem. */
   async function personalMap(user: SiteUser, record: PlayerRecord | undefined) {
@@ -407,6 +427,8 @@ export function createViews(ctx: SiteContext) {
     const dark = map && darkMap(map) && (!self || isDark(map, record.state as CampaignState));
     const passos = journey ? undefined : stepsOf(record);
     const luz = dark ? { src: "/img/mapa/luz/" + ctx.publicId(record.userId) + ".png?v=" + record.state.player.x + "_" + record.state.player.y + "_" + stateVersion(record), x: where.ox + record.state.player.x * 16 + 8 - DARK_RADIUS, y: where.oy + record.state.player.y * 16 + 8 - DARK_RADIUS, raio: DARK_RADIUS } : undefined;
+    const canto = { v: where.view, x: where.ox + record.state.player.x * 16, y: where.oy + record.state.player.y * 16 };
+    const tetos = roofsOver([canto, ...(passos ?? []).map((point) => ({ v: where.view, ...point })), ...(caminho ?? []).map((point) => ({ v: point.v, x: point.x - 8, y: point.y - 8 }))]);
     return {
       id: ctx.publicId(record.userId),
       view: where.view,
@@ -422,6 +444,8 @@ export function createViews(ctx: SiteContext) {
       online: isOnline(record, now),
       atualizado: record.updatedAt,
       ...(journey && caminho?.length ? { viagem: { destino: journey.label, saida: journey.clock, ...(journey.until !== undefined ? { ate: journey.until } : {}), ...(journey.eta !== undefined ? { chegada: journey.eta } : {}), caminho } } : {}),
+      ...(tetos.length ? { tetos } : {}),
+      ...(map && aboveRoofs(catalog.world, map, record.state.player.x, record.state.player.y) ? { alto: true } : {}),
       ...(luz ? { luz } : {}),
       ...(passos && !dark ? { passos } : {}),
       ...(self ? { voce: true } : {}),

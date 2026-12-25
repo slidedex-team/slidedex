@@ -3,7 +3,7 @@ import { canJourney, isJourneyVia, JOURNEY_QUEUE, JOURNEY_VIA_NAMES, JOURNEY_VIA
 import type { Walker } from "../modules/campaign/engine.js";
 import { biking } from "../modules/campaign/script.js";
 import { decodeLook, decodeRedLook } from "../modules/look/catalog.js";
-import { mapLabel, type World } from "../modules/campaign/world.js";
+import { cellElevation, liveCell, mapLabel, type World, type WorldMap } from "../modules/campaign/world.js";
 import type { SitePc } from "../modules/site/pc.js";
 import { parsePlace, type SiteRequest, type SiteResult } from "../modules/site/SiteRequests.js";
 import { parsePc } from "./pc.js";
@@ -20,6 +20,18 @@ export interface TrailPoint {
   a?: "a" | "b" | "s";
   /** Logo depois de um trecho escondido (caverna escura): a linha e o boneco não ligam este ponto ao anterior. */
   g?: 1;
+  /** Em cima de uma ponte de Hoenn: o pedaço de cima do mapa não cobre o boneco. */
+  e?: 1;
+}
+
+/** O pedaço de cima de um mapa (telhados, copas) e onde ele fica na vista: cobre quem passa atrás. */
+export interface Roof {
+  v: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  src: string;
 }
 
 /** Tira do caminho os pontos escondidos; o primeiro ponto depois de cada trecho tirado leva o g (a quebra). */
@@ -34,6 +46,17 @@ export function hideTrail(points: TrailPoint[], hidden: (point: TrailPoint) => b
     }
   }
   return kept;
+}
+
+/**
+ * sElevationToPriority: em Hoenn, nas alturas pares de 4 a 14 (as pontes de Fortree e da Rota 120) a pessoa fica por cima
+ * do pedaço de cima do mapa, como na tela do bot (campaign/render.ts); em Kanto ele sempre cobre.
+ */
+export function aboveRoofs(world: World, map: WorldMap, x: number, y: number): boolean {
+  if (world.region !== "hoenn") return false;
+  const cell = liveCell(map, undefined, x, y);
+  const elevation = cell === undefined ? 3 : cellElevation(cell);
+  return elevation >= 4 && elevation <= 14 && (elevation % 2 === 0 || elevation === 13);
 }
 
 /** O caminho da viagem no mapa do site. Numa caverna escura ele só aparece para quem está nela com Flash (como no bot). */
@@ -52,7 +75,7 @@ export function trail(host: Walker, plan: JourneyPlan, maps: MapSet): TrailPoint
     const map = host.world.maps[point.map];
     if (!bike.has(point.map)) bike.set(point.map, Boolean(map && biking(map, { ...host.state, map: point.map, surfing: false })));
     const avatar = nodes[index]?.water ? "s" : bike.get(point.map) ? (host.state.region && host.state.bike === "acro" ? "a" : "b") : undefined;
-    points.push({ v: where.view, x: where.ox + point.x * 16 + 8, y: where.oy + point.y * 16 + 8, t: point.t, ...(avatar ? { a: avatar } : {}) });
+    points.push({ v: where.view, x: where.ox + point.x * 16 + 8, y: where.oy + point.y * 16 + 8, t: point.t, ...(avatar ? { a: avatar } : {}), ...(map && aboveRoofs(host.world, map, point.x, point.y) ? { e: 1 as const } : {}) });
   });
   return hideTrail(points, (point) => hidden(point.v));
 }

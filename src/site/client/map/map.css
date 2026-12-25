@@ -146,6 +146,8 @@
 .pl{position:absolute;left:0;top:0;width:16px;z-index:2;will-change:transform;cursor:pointer}
 .mini-map .pl{cursor:default}
 .pl-top{position:absolute;left:50%;bottom:calc(100% - 9px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:calc(3px*var(--inv));margin-bottom:calc(2px*var(--inv));pointer-events:none}
+.pl-top{z-index:1}
+.pl-cover{position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat;image-rendering:pixelated;image-rendering:crisp-edges}
 .pl.bike .pl-top{bottom:calc(100% - 14px)}
 .pl.surf .pl-top{bottom:calc(100% - 18px)}
 .pl-name{display:inline-flex;align-items:center;gap:calc(4px*var(--inv));white-space:nowrap;height:calc(21px*var(--inv));padding:0 calc(8px*var(--inv));border-radius:999px;background:rgba(21,21,21,.86);color:#fff;font:calc(var(--fs-1)*var(--inv))/1 var(--gba);max-width:calc(170px*var(--inv))}

@@ -63,6 +63,7 @@ export interface Shown {
   moving: boolean;
   passo?: number;
   trip?: boolean;
+  alto?: boolean;
 }
 
 /** Onde o boneco aparece agora: o canto do bloco, o lado, a forma e se está andando. */
@@ -70,7 +71,7 @@ export function currentSpot(person: { data: Player; anim: Walk | null }, now: nu
   const data = person.data;
   if (data.viagem?.caminho) {
     const spot = pathSpot(data.viagem, serverNow);
-    if (spot) return { v: spot.v, x: spot.x - 8, y: spot.y - 8, lado: spot.lado, forma: spot.forma, moving: Boolean(spot.passo) && !spot.stopped, ...(spot.passo ? { passo: spot.passo } : {}), trip: true };
+    if (spot) return { v: spot.v, x: spot.x - 8, y: spot.y - 8, lado: spot.lado, forma: spot.forma, moving: Boolean(spot.passo) && !spot.stopped, ...(spot.passo ? { passo: spot.passo } : {}), ...(spot.alto ? { alto: true } : {}), trip: true };
   }
   const anim = person.anim;
   if (anim) {
@@ -81,11 +82,11 @@ export function currentSpot(person: { data: Player; anim: Walk | null }, now: nu
       const b = anim.points[index + 1]!;
       const k = done - index;
       const lado: Facing = b.x !== a.x ? (b.x > a.x ? "right" : "left") : b.y < a.y ? "up" : "down";
-      return { v: data.view, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, lado, forma: data.forma ?? "", moving: true, passo: anim.step };
+      return { v: data.view, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, lado, forma: data.forma ?? "", moving: true, passo: anim.step, ...(data.alto ? { alto: true } : {}) };
     }
     person.anim = null;
   }
-  return { v: data.view, x: data.x, y: data.y, lado: data.lado, forma: data.forma ?? "", moving: false };
+  return { v: data.view, x: data.x, y: data.y, lado: data.lado, forma: data.forma ?? "", moving: false, ...(data.alto ? { alto: true } : {}) };
 }
 
 /** O que o jogador está fazendo, como uma frase curta ("viajando para Viridian City", "em Pallet Town"). */

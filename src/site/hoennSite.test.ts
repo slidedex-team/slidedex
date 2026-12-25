@@ -103,7 +103,7 @@ test("o próprio perfil e as insígnias são os do save em que a pessoa joga", {
   await site.handle({ method: "POST", pathname: "/api/bot/eventos", search: new URLSearchParams(), cookies: {}, authorization: "Bearer token-de-teste", body: { eventos: [{ at: Date.now(), tipo: "insignia", userId: ASH, insignia: 1, regiao: "hoenn" }, { at: Date.now(), tipo: "insignia", userId: GARY, insignia: 1 }] } } as SiteRequest);
   const feed = JSON.stringify(await json(GARY, "/api/acontecendo"));
   assert.match(feed, /venceu Roxanne e ganhou a <b>Stone Badge/);
-  assert.match(feed, /venceu Brock e ganhou a <b>Boulder Badge/);
+  assert.match(feed, /venceu <a [^>]*TRAINER_LEADER_BROCK[^>]*>Brock<\/a> e ganhou a <b>Boulder Badge/);
   assert.equal((await ask(GARY, "/img/insignias-hoenn.png")).status, 200, "a insígnia de Hoenn aparece no Acontecendo de quem está em Kanto");
   const berries = (await json(ASH, "/api/mapa")).views.hoenn.markers.filter((marker: { script?: string }) => marker.script === "BerryTreeScript");
   assert.ok(berries.length > 50 && berries.every((marker: { title: string }) => marker.title === "Árvore de Berry"));

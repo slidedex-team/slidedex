@@ -52,8 +52,8 @@ export function foldOptions<T extends PickOption>(options: T[], page = 0): (T | 
   const left = options.length - (at + 1) * FOLD;
   const turn: PickOption =
     left > 0
-      ? { label: "Ver mais… (" + left + (left === 1 ? " opção)" : " opções)"), value: MORE + (at + 1), description: "Abre o resto da lista aqui mesmo", emoji: { name: "⏬" } }
-      : { label: "Voltar ao começo da lista", value: MORE + 0, emoji: { name: "⏫" } };
+      ? { label: "Ver mais… (" + left + (left === 1 ? " opção)" : " opções)"), value: MORE + (at + 1), description: "Abre o resto da lista aqui mesmo", emoji: { name: "🔽" } }
+      : { label: "Voltar ao começo da lista", value: MORE + 0, emoji: { name: "🔼" } };
   return [...part, turn];
 }
 

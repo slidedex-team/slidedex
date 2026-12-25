@@ -6,7 +6,7 @@ import * as live from "../live.js";
 import { account, avatar, photoUrl } from "../account.js";
 import type { Player } from "../types.js";
 import { carryLag, currentSpot, FORM_ICON, FORMS, BALLOONS, nameOf, pathSpot, spriteUrl, statusIcon, statusLine, stepCounts, walkAhead, walkPath } from "./people.js";
-import { personLooks, personNode, placePerson, type Person } from "./sprites.js";
+import { coverPerson, personLooks, personNode, placePerson, type Person } from "./sprites.js";
 import { updateTiles as drawTiles } from "./tiles.js";
 import { inBox, screenBox } from "./cull.js";
 import { createScene } from "./scene.js";
@@ -2123,6 +2123,7 @@ export function startMap(data: any): () => void {
       const cycle = (spot.forma === "surf" ? 1600 : Math.round(Math.min(1600, Math.max(240, spot.passo * 2)))) + "ms";
       if (body.style.animationDuration !== cycle) body.style.animationDuration = cycle;
     }
+    coverPerson(walker, spot.v, spot.x - 8 + form.dx, spot.y - 8 + form.dy, form.w, form.h, [...people.values()].find((person) => person.data.voce)?.data.tetos, spot.alto);
     walker.style.transform = "translate(" + (spot.x - 8 + form.dx).toFixed(2) + "px," + (spot.y - 8 + form.dy).toFixed(2) + "px)";
     const you = stage.querySelector<HTMLElement>(".mk.you");
     if (you) {

@@ -1,5 +1,5 @@
 import { el, icon } from "../dom.js";
-import type { Player } from "../types.js";
+import type { Player, Roof } from "../types.js";
 import { BALLOONS, FIGHTS, floats, FORM_ICON, FORMS, nameOf, spriteUrl, type Shown, type Walk } from "./people.js";
 
 /** O boneco de cada jogador no mapa (o grande e os pequenos do início, do perfil e da tela de entrar). */
@@ -33,12 +33,32 @@ export function personLooks(player: Player): string {
   return JSON.stringify([player.nome, player.estado, player.balao, player.online, player.voce, player.forma, player.visual, player.menina, player.foto, player.cartao ? 1 : 0]);
 }
 
+/**
+ * Quem passa atrás de um telhado, de uma copa ou embaixo de uma ponte fica coberto por eles, como na tela do jogo: o
+ * pedaço de cima do mapa desenhado por cima do boneco, no lugar certo dele (left e top são o canto do boneco na vista).
+ */
+export function coverPerson(node: HTMLElement, view: string, left: number, top: number, w: number, h: number, roofs: Roof[] | undefined, raised = false): void {
+  const over = raised || !roofs ? [] : roofs.filter((roof) => roof.v === view && left + w > roof.x && left < roof.x + roof.w && top + h > roof.y && top < roof.y + roof.h);
+  let cover = node.querySelector<HTMLElement>(":scope > .pl-cover");
+  if (!cover) {
+    if (!over.length) return;
+    cover = el("span", { class: "pl-cover" });
+    node.append(cover);
+  }
+  const image = over.map((roof) => 'url("' + roof.src + '")').join(",");
+  if (cover.dataset.src !== image) {
+    cover.dataset.src = image;
+    cover.style.backgroundImage = image || "none";
+  }
+  if (over.length) cover.style.backgroundPosition = over.map((roof) => (roof.x - left).toFixed(2) + "px " + (roof.y - top).toFixed(2) + "px").join(",");
+}
+
 /** Põe o boneco no ponto (a tira andando quando ele anda, parada quando não). */
 export function placePerson(person: Person, spot: Shown): void {
   const node = person.node!;
   const data = person.data;
   const form = FORMS[spot.forma] ?? FORMS[""]!;
-  const sprite = node.lastElementChild as HTMLElement;
+  const sprite = node.querySelector<HTMLElement>(":scope > .pl-sprite")!;
   const key = spriteUrl(data, spot.lado, spot.forma, spot.moving);
   if (person.key !== key) {
     person.key = key;
@@ -55,5 +75,6 @@ export function placePerson(person: Person, spot: Shown): void {
     if (sprite.style.animationDuration !== cycle + "ms") sprite.style.animationDuration = cycle + "ms";
   }
   node.style.display = "";
+  coverPerson(node, spot.v, spot.x + form.dx, spot.y + form.dy, form.w, form.h, data.tetos, spot.alto);
   node.style.transform = "translate(" + (spot.x + form.dx).toFixed(2) + "px," + (spot.y + form.dy).toFixed(2) + "px)";
 }
