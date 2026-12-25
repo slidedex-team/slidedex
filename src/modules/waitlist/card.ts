@@ -1,7 +1,7 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, type Message, type MessageActionRowComponentBuilder } from "discord.js";
 import type { Container } from "../../core/container.js";
 import { customId, defineButton } from "../../core/interactions/types.js";
-import { COLORS, ephemeral, errorNotice, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
+import { COLORS, ephemeral, errorNotice, gallery, text, v2, type V2Payload } from "../ui/v2.js";
 import { giftLines } from "../gifts/gifts.js";
 import { joinWaitlist, LAUNCH_AT, WAITLIST_GIFT, waitlistTotal } from "./waitlist.js";
 
@@ -15,35 +15,20 @@ const LAUNCH = Math.floor(LAUNCH_AT / 1000);
 
 const countText = (total: number) => "-# 👥 " + (total === 0 ? "Seja o primeiro treinador da waitlist." : total === 1 ? "**1** treinador na waitlist." : "**" + total.toLocaleString("pt-BR") + "** treinadores na waitlist.");
 
-/** O anúncio do lançamento: o trailer, o que tem no jogo, o presente e o botão da waitlist. */
+/** O anúncio do lançamento: o trailer em primeiro lugar e, embaixo, só a data, o presente e o botão da waitlist. */
 export function announcementCard(container: Pick<Container, "gameData" | "emojis">, options: { videoUrl: string; siteUrl: string; total: number }): V2Payload {
   const card = new ContainerBuilder()
     .setAccentColor(COLORS.brand)
-    .addTextDisplayComponents(
-      text("# " + container.emojis.item("poke-ball", "") + " O SlideDex chega dia 10 de janeiro", "O **Pokémon FireRed** inteiro dentro do Discord. Ande por Kanto, monte a sua equipe e viva a aventura com a galera do servidor, sem baixar nada."),
-    )
     .addMediaGalleryComponents(gallery({ url: options.videoUrl, description: "Trailer do SlideDex" }))
-    .addTextDisplayComponents(
-      text(
-        "### O que te espera",
-        "🗺️ **Kanto de ponta a ponta:** os 8 ginásios, a Liga Pokémon e o Hall da Fama",
-        "⚔️ **Batalhas e trocas** com os treinadores do servidor",
-        "🌐 **O mapa no navegador:** escolha o destino e acompanhe a viagem pelo site",
-        "🔥 **Raids, aparições e eventos** para jogar junto",
-      ),
-    )
-    .addSeparatorComponents(separator({ large: true }))
-    .addTextDisplayComponents(
-      text("### 🎁 Entre na waitlist e comece com um presente", ...giftLines(container, WAITLIST_GIFT), "Fica tudo guardado no **PC do jogo**. Quando começar a jogar, abra o PC e retire."),
-    )
+    .addTextDisplayComponents(text("# O SlideDex chega dia 10 de janeiro", "O Pokémon FireRed inteiro, dentro do Discord."))
+    .addTextDisplayComponents(text("Entre na waitlist e comece o jogo com um presente:", giftLines(container, WAITLIST_GIFT).join("  ")))
     .addActionRowComponents(
       new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-        new ButtonBuilder().setCustomId(customId(PREFIX, "entrar")).setLabel("Entrar na waitlist").setStyle(ButtonStyle.Success).setEmoji("🎁"),
+        new ButtonBuilder().setCustomId(customId(PREFIX, "entrar")).setLabel("Entrar na waitlist").setStyle(ButtonStyle.Success),
         new ButtonBuilder().setLabel("Conhecer o site").setStyle(ButtonStyle.Link).setURL(options.siteUrl),
       ),
     )
-    .addTextDisplayComponents(text(countText(options.total)).setId(COUNT_ID))
-    .addTextDisplayComponents(text("-# ⏰ O presente é de quem entrar antes do lançamento, <t:" + LAUNCH + ":R>."));
+    .addTextDisplayComponents(text(countText(options.total)).setId(COUNT_ID));
   return v2(card);
 }
 
