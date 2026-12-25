@@ -65,6 +65,7 @@ import { AccessRepository } from "./db/repositories/AccessRepository.js";
 import { AccessList, accessBlock } from "./modules/access/access.js";
 import { SiteAccess } from "./modules/access/SiteAccess.js";
 import { WaitlistNews } from "./modules/access/news.js";
+import { refreshAnnouncements } from "./modules/waitlist/card.js";
 import { giftEarlierEntries, giveWaitlistGift } from "./modules/waitlist/waitlist.js";
 import { resumeMinigameRooms } from "./commands/game/minigame.js";
 
@@ -242,7 +243,7 @@ async function main() {
         logger,
         onJoin: (entry) => {
           waitlistNews.add(entry);
-          giveWaitlistGift(rooms, entry.userId).catch((error: unknown) => logger.warn("Não consegui guardar o presente da waitlist de " + entry.userId, error));
+          giveWaitlistGift(rooms, entry.userId).then(() => refreshAnnouncements(client, container)).catch((error: unknown) => logger.warn("Não consegui guardar o presente da waitlist de " + entry.userId, error));
         },
       });
     campaigns.onSave = (userId) => sync.notify(userId);
@@ -280,6 +281,8 @@ async function main() {
   container.startRaid = (guild, map) => raids.startNow(guild, map);
   client.once(Events.ClientReady, () => {
     markReady(client);
+    // quem entrou com o bot desligado: o total do anúncio se acerta ao ligar
+    refreshAnnouncements(client, container);
     announce?.start();
     herald.start().catch((error: unknown) => logger.warn("Não consegui ligar os avisos de evento", error));
     sightings.start().catch((error: unknown) => logger.warn("Não consegui ligar as aparições", error));

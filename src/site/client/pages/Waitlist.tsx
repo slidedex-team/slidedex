@@ -21,6 +21,8 @@ interface Reply {
   };
 }
 
+/** O presente de quem está na waitlist (WAITLIST_GIFT em src/modules/waitlist/waitlist.ts). */
+const GIFT = "₽3.200, 5 Poké Balls e 1 Rare Candy";
 const REASON_MAX = 200;
 const LETTER_MS = 28;
 const when = (at: number) => new Date(at).toLocaleString("pt-BR", { dateStyle: "long", timeStyle: "short" });
@@ -210,7 +212,7 @@ function Intro({ data, onJoined }: { data: Reply; onJoined: (reply: Reply) => vo
           "Só que ele ainda está em teste fechado. Por enquanto, só alguns treinadores podem jogar e abrir o site.",
           "Quem quiser ajudar a testar pode entrar na waitlist. De tempos em tempos, alguns inscritos são convocados.",
           "Entrar na waitlist não garante uma vaga: você pode ser convocado ou não.",
-          "E então? Quer entrar na waitlist?",
+          "E tem presente: quem está na waitlist começa o jogo com " + GIFT + ". E então? Quer entrar?",
         ]}
       />
       {step === "pergunta" ? (
@@ -234,11 +236,12 @@ function Waiting({ data }: { data: Reply }) {
         <Row label="Inscrição">{numero ? ticket(numero) : "Anotando…"}</Row>
         {em ? <Row label="Desde">{when(em)}</Row> : null}
         <Row label="Situação">Esperando convocação</Row>
+        <Row label="Presente">{GIFT}</Row>
       </Card>
       <ButtonLink href="/tutorial" data-reload="" variant="red" icon="gamepad-2">
         Abrir o tutorial
       </ButtonLink>
-      <Speech pages={["Pronto, a sua inscrição está guardada! O número é só a ordem de chegada, não uma promessa de vaga.", "Se você for convocado, esta página libera a entrada sozinha. O bot também tenta avisar por mensagem direta.", "Enquanto espera, que tal aprender a jogar? O tutorial já está aberto para você."]} />
+      <Speech pages={["Pronto, a sua inscrição está guardada! O número é só a ordem de chegada, não uma promessa de vaga.", "O seu presente já está guardado no PC do jogo. Quando começar a jogar, é só abrir o PC e retirar.", "Se você for convocado, esta página libera a entrada sozinha. O bot também tenta avisar por mensagem direta.", "Enquanto espera, que tal aprender a jogar? O tutorial já está aberto para você."]} />
     </>
   );
 }

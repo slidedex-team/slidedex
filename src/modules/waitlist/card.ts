@@ -1,5 +1,6 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, type Message, type MessageActionRowComponentBuilder } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, type Client, type MessageActionRowComponentBuilder } from "discord.js";
 import type { Container } from "../../core/container.js";
+import type { RoomRepository } from "../../db/repositories/RoomRepository.js";
 import { customId, defineButton } from "../../core/interactions/types.js";
 import { COLORS, ephemeral, errorNotice, gallery, text, v2, type V2Payload } from "../ui/v2.js";
 import { giftLines } from "../gifts/gifts.js";
@@ -8,7 +9,7 @@ import { joinWaitlist, LAUNCH_AT, WAITLIST_GIFT, waitlistTotal } from "./waitlis
 const PREFIX = "waitlist";
 /** O id do texto com o total, para trocar só ele na mensagem. */
 const COUNT_ID = 777;
-/** Muita gente clicando junto: a mensagem é editada no máximo uma vez a cada 5 s. */
+/** Muita gente entrando junto: as mensagens são editadas no máximo uma vez a cada 5 s. */
 const REFRESH_MS = 5_000;
 
 const LAUNCH = Math.floor(LAUNCH_AT / 1000);
@@ -50,22 +51,46 @@ export function withTotal(components: unknown[], total: number): unknown[] {
   });
 }
 
-const pending = new Map<string, NodeJS.Timeout>();
-const lastEdit = new Map<string, number>();
+/** Onde o anúncio está: as mensagens que mostram o total. */
+interface Announcement {
+  channelId: string;
+  messageId: string;
+}
 
-/** Atualiza o total na mensagem; os cliques perto um do outro viram uma edição só. */
-function refreshTotal(message: Message, container: Container): void {
-  if (pending.has(message.id)) return;
-  const wait = Math.max(0, (lastEdit.get(message.id) ?? 0) + REFRESH_MS - Date.now());
-  const timer = setTimeout(() => {
-    pending.delete(message.id);
-    lastEdit.set(message.id, Date.now());
-    waitlistTotal(container.rooms!)
-      .then((total) => message.edit({ components: withTotal(message.components.map((component) => component.toJSON()), total) as never, allowedMentions: { parse: [] } }))
-      .catch((error: unknown) => container.logger.warn("Não consegui atualizar o total da waitlist", error));
-  }, wait);
-  timer.unref?.();
-  pending.set(message.id, timer);
+const ANNOUNCEMENTS = "waitlist-anuncios";
+const MAX_ANNOUNCEMENTS = 5;
+const FOREVER = 100 * 365 * 86_400_000;
+
+/** Guarda a mensagem do botão, para o total dela mudar também com quem entra pelo site. */
+async function rememberAnnouncement(rooms: RoomRepository, { channelId, messageId }: Announcement): Promise<void> {
+  const known = (await rooms.get<Announcement[]>("config", ANNOUNCEMENTS)) ?? [];
+  if (known.some((entry) => entry.messageId === messageId)) return;
+  await rooms.save("config", ANNOUNCEMENTS, [...known, { channelId, messageId }].slice(-MAX_ANNOUNCEMENTS), Date.now() + FOREVER);
+}
+
+async function editTotal(client: Client, { channelId, messageId }: Announcement, total: number): Promise<void> {
+  const channel = await client.channels.fetch(channelId);
+  if (!channel?.isTextBased()) return;
+  const message = await channel.messages.fetch({ message: messageId, force: true });
+  await message.edit({ components: withTotal(message.components.map((component) => component.toJSON()), total) as never, allowedMentions: { parse: [] } });
+}
+
+let pending: NodeJS.Timeout | undefined;
+let lastEdit = 0;
+
+/** Atualiza o total em todos os anúncios; quem entra perto um do outro, pelo botão ou pelo site, vira uma edição só. */
+export function refreshAnnouncements(client: Client, container: Container): void {
+  if (pending || !container.rooms) return;
+  const { rooms, logger } = container;
+  pending = setTimeout(() => {
+    pending = undefined;
+    lastEdit = Date.now();
+    void (async () => {
+      const [known, total] = await Promise.all([rooms.get<Announcement[]>("config", ANNOUNCEMENTS), waitlistTotal(rooms)]);
+      for (const entry of known ?? []) await editTotal(client, entry, total).catch((error: unknown) => logger.warn("Não consegui atualizar o total da waitlist na mensagem " + entry.messageId, error));
+    })().catch((error: unknown) => logger.warn("Não consegui contar a waitlist", error));
+  }, Math.max(0, lastEdit + REFRESH_MS - Date.now()));
+  pending.unref?.();
 }
 
 export const waitlistButton = defineButton({
@@ -88,6 +113,7 @@ export const waitlistButton = defineButton({
       ),
     );
     await interaction.reply(ephemeral(v2(card)));
-    if (joined) refreshTotal(interaction.message, container);
+    if (container.rooms) await rememberAnnouncement(container.rooms, { channelId: interaction.channelId, messageId: interaction.message.id });
+    refreshAnnouncements(interaction.client, container);
   },
 });
