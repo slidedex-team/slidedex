@@ -1,5 +1,6 @@
 import { gameOf } from "../../db/saves.js";
 import { clockTurn } from "../../core/clockLease.js";
+import { pauseBlock } from "../ops/pause.js";
 import { ContainerBuilder, MessageFlags, type Client } from "discord.js";
 import type { Container } from "../../core/container.js";
 import { atomic } from "../../db/atomic.js";
@@ -33,6 +34,8 @@ import {
 const tournaments = new Map<string, Tournament>();
 let herald: TournamentHerald | undefined;
 const FOREVER = 253_402_300_799_000;
+/** O tempo que uma pausa deixa para as inscrições e a rodada quando ela acaba. */
+const PAUSE_MARGIN_MS = 2 * 3_600_000;
 const mention = (userId: string) => "<@" + userId + ">";
 const ts = (ms: number, style: string) => "<t:" + Math.floor(ms / 1000) + ":" + style + ">";
 
@@ -62,8 +65,18 @@ export function resetTournaments(): void {
   herald = undefined;
 }
 
+/** Numa pausa ninguém consegue jogar: o prazo que está acabando vai para a frente, para sobrar tempo quando ela terminar. */
+export function heldTournament(tournament: Tournament, now: number): Tournament | undefined {
+  const soon = now + PAUSE_MARGIN_MS / 2;
+  if (tournament.status === "inscricoes" && tournament.closesAt < soon) return { ...tournament, closesAt: now + PAUSE_MARGIN_MS };
+  if (tournament.status === "andamento" && tournament.deadline && tournament.deadline < soon) return { ...tournament, deadline: now + PAUSE_MARGIN_MS };
+  return undefined;
+}
+
 /** .torneio abrir [horas]: as inscrições ficam abertas até a hora marcada; depois começa a primeira rodada. */
 export async function openTournament(container: Container, guildId: string, channelId: string, userId: string, hours: number, now = Date.now()): Promise<{ error: string } | { tournament: Tournament }> {
+  const paused = await pauseBlock(container, "eventos", userId);
+  if (paused) return { error: paused };
   const current = tournaments.get(guildId);
   if (current && current.status !== "fim") return { error: current.status === "inscricoes" ? "Já tem um torneio com as inscrições abertas." : "Já tem um torneio em andamento. Espere ele acabar (ou use `cancelar`)." };
   const span = Math.max(SIGNUP_HOURS[0], Math.min(SIGNUP_HOURS[1], Number.isFinite(hours) && hours > 0 ? hours : DEFAULT_SIGNUP_HOURS));
@@ -80,7 +93,7 @@ function signupBlocked(tournament: Tournament | undefined, userId: string): stri
 }
 
 export async function joinTournament(container: Container, guildId: string, userId: string): Promise<string> {
-  const blocked = signupBlocked(tournaments.get(guildId), userId);
+  const blocked = signupBlocked(tournaments.get(guildId), userId) ?? (await pauseBlock(container, "eventos", userId));
   if (blocked) return blocked;
   if (!(await container.trainers.find(userId))) return "⚠️ Você ainda não começou! Use `" + container.config.discord.prefix + "cadastro`.";
   if (!(await container.game.party(userId)).some((owned) => !owned.data.isEgg)) return "⚠️ Você precisa de pelo menos 1 Pokémon na equipe para entrar.";
@@ -356,9 +369,15 @@ export class TournamentHerald {
     const turn = await clockTurn(this.container.clock, "torneio", now);
     if (turn === "skip") return;
     if (turn === "took") await this.reload();
+    const paused = Boolean((await pauseBlock(this.container, "eventos")) ?? (await pauseBlock(this.container, "batalhas")));
     for (const guildId of [...tournaments.keys()]) {
       const tournament = tournaments.get(guildId);
       if (!tournament) continue;
+      if (paused) {
+        const held = heldTournament(tournament, now);
+        if (held) await save(this.container, held);
+        continue;
+      }
       if (tournament.status === "inscricoes" && now >= tournament.closesAt) {
         const started = startTournament(tournament, now);
         await save(this.container, started);

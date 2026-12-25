@@ -9,7 +9,9 @@ import { needsKanto } from "../registration/flow.js";
 /** Hoenn é para o dono e os autorizados do teste fechado (.adm autorizados); com o bot aberto para todos, só o dono entra. */
 export async function canPlay(container: Container, userId: string, region: RegionId): Promise<boolean> {
   if (region === "kanto" || container.permissions.isOwner(userId)) return true;
-  return (await container.access?.allowed(userId).catch(() => false)) ?? false;
+  const { access } = container;
+  if (!access || (await access.isOpen().catch(() => true))) return false;
+  return access.allowed(userId).catch(() => false);
 }
 
 /** O que prende a pessoa no save de agora: nada pode ficar pela metade num save enquanto ela joga o outro. */

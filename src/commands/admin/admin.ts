@@ -14,6 +14,8 @@ import { accessCommand, accessUsage, isAccessAction } from "../../modules/access
 import { oakDisabled, setOakDisabled } from "../../modules/oak/oak.js";
 import { botItemNote, giveBotItem } from "../../modules/items/bagSpace.js";
 import { giftCommand, giftUsage } from "../../modules/gifts/command.js";
+import { isOpsAction, opsCommand } from "./ops.js";
+import { givePokemonBack, listPokemon, takePokemon } from "./takePokemon.js";
 
 const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
 
@@ -21,7 +23,8 @@ function usage(prefix: string): string {
   const p = "`" + prefix + "adm ";
   return [
     "### 🛠️ Comandos do dono do bot",
-    "Só o dono do bot usa estes comandos (nem administrador de servidor). O jogador pode ser uma menção ou o ID.",
+    "Só o dono do bot usa. O jogador pode ser uma menção ou o ID.",
+    p + "emergencia` pausar, abrir, avisar, soltar e restaurar",
     p + "ver @jogador` mostra dinheiro, mochila e equipe",
     p + "item dar @jogador <item> [quantidade]`",
     p + "item tirar @jogador <item> [quantidade|tudo]`",
@@ -59,7 +62,7 @@ export default defineCommand({
   name: "adm",
   description: "Comandos do dono do bot (itens, dinheiro e Pokémon dos jogadores).",
   aliases: ["admin", "dono"],
-  usage: "<ver|item|dinheiro|pokemon|presente|curar|memoria|backup|erros|uso|canais|oak|banir|desbanir|banidos|registro|acesso|permitir|remover|fila|recusar|convite> ...",
+  usage: "<ver|item|dinheiro|pokemon|presente|curar|emergencia|saude|pausar|voltar|portas|anunciar|soltar|save|memoria|backup|erros|uso|canais|oak|banir|desbanir|banidos|registro|acesso|permitir|remover|fila|recusar|convite> ...",
   async execute({ message, args, prefix, container }) {
     // os canais do servidor: o dono do bot ou quem gerencia o servidor
     if (["canais", "canal", "canals"].includes(args[0]?.trim().toLowerCase() ?? "")) {
@@ -105,6 +108,11 @@ export default defineCommand({
     }
     if (!container.permissions.isOwner(message.author.id)) {
       await message.reply(message.guild && canModerate(container, message) ? notice(moderationUsage(prefix) + "\n-# Os outros comandos do " + prefix + "adm são só do dono do bot.", COLORS.brand) : errorNotice("Só o dono do bot pode usar esse comando."));
+      return;
+    }
+    if (isOpsAction(first)) {
+      const result = await opsCommand(container, message, args.map((arg) => arg.trim()).filter(Boolean));
+      await message.reply(result.ok ? notice(result.text, COLORS.brand) : errorNotice(result.text));
       return;
     }
     if (isAccessAction(first)) {
@@ -219,6 +227,13 @@ export default defineCommand({
       }
       case "pokemon":
       case "pokémon": {
+        if (action === "ver" || action === "tirar" || action === "devolver") {
+          const number = Number(rest[0] ?? (action === "ver" ? 1 : NaN));
+          const result = action === "ver" ? await listPokemon(container, targetId, number, prefix) : action === "tirar" ? await takePokemon(container, targetId, number, message.author.id, prefix) : await givePokemonBack(container, targetId, number, prefix);
+          if (result.ok && action !== "ver") log("pokemon " + action + " " + number);
+          await message.reply(result.ok ? notice(result.text, COLORS.success) : errorNotice(result.text));
+          return;
+        }
         const shiny = rest.at(-1)?.toLowerCase() === "shiny";
         const words = shiny ? rest.slice(0, -1) : rest;
         const levelText = words.length > 1 ? Number(words.at(-1)) : NaN;

@@ -6,6 +6,7 @@ import { monMention } from "../pokemon/monEmoji.js";
 import type { SiteFeedEvent } from "../site/SiteSync.js";
 import { dexLink, linkRow, mapPath } from "../ui/siteLink.js";
 import { COLORS, text } from "../ui/v2.js";
+import { pauseBlock } from "../ops/pause.js";
 import { EVENT_INFO, eventAt, eventEffect, EXP_MULTIPLIER, SHINY_ROLLS, type GameEvent, type Outbreak } from "./rules.js";
 
 /** O evento que o dono do bot começou (guardado no banco até acabar). */
@@ -139,7 +140,7 @@ export class EventHerald {
     if (turn === "skip") return 0;
     if (turn === "took") await this.reload();
     const event = currentEvent(now);
-    if (!event || this.announced.has(event.id)) return 0;
+    if (!event || this.announced.has(event.id) || (await pauseBlock(this.container, "eventos"))) return 0;
     this.announced.add(event.id);
     await this.container.rooms?.save("game-event-aviso", event.id, { id: event.id }, event.end).catch(() => undefined);
     this.site?.(siteEventOf(this.container, event));

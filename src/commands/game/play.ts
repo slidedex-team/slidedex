@@ -82,6 +82,7 @@ import { WINDOW_FRAMES } from "../../modules/hoenn-render/kit.js";
 import type { Sighting } from "../../modules/sighting/rules.js";
 import { enterRaid, raidChanged, raidClaims, raidsReady } from "../../modules/raid/service.js";
 import type { Raid } from "../../modules/raid/rules.js";
+import { pauseBlock } from "../../modules/ops/pause.js";
 
 const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
 
@@ -760,6 +761,8 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       case "sight": {
         // o Pokémon do servidor (aparição): uma batalha por vez, com o HP de como a última acabou
         if (state.script || state.frames.length) return present(session, interaction);
+        const paused = await pauseBlock(container, "eventos", userId);
+        if (paused) return present(session, interaction, { notice: paused });
         const claimed = claimSighting(interaction.guildId, userId, state.map);
         if ("error" in claimed) return present(session, interaction, { notice: "🌟 " + claimed.error });
         const { sighting } = claimed;
@@ -771,6 +774,8 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       case "raid": {
         // o chefe do servidor: todo mundo que está no lugar batalha ao mesmo tempo, cada um na sua batalha
         if (state.script || state.frames.length || state.journey) return present(session, interaction);
+        const paused = await pauseBlock(container, "eventos", userId);
+        if (paused) return present(session, interaction, { notice: paused });
         await raidsReady(container);
         const entered = enterRaid(interaction.guildId, userId, state.map);
         if ("error" in entered) return present(session, interaction, { notice: "🔥 " + entered.error });
@@ -1603,6 +1608,8 @@ async function pcGift(session: Session, interaction: ComponentInteraction, giftI
   const { container, userId, state } = session;
   const { rooms } = container;
   if (state.script?.pause?.kind !== "pc" || !rooms) return present(session, interaction);
+  const paused = await pauseBlock(container, "presentes", userId);
+  if (paused) return present(session, interaction, { notice: paused });
   const gift = (await giftsOf(rooms, userId)).find((entry) => entry.id === giftId);
   if (!gift) return present(session, interaction, { notice: "Este presente já foi retirado." });
   const full = Symbol("mochila cheia");

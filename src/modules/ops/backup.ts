@@ -1,8 +1,12 @@
-import { mkdir, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { gzipSync } from "node:zlib";
+import { promisify } from "node:util";
+import { gunzip, gzipSync } from "node:zlib";
 import type { Database } from "../../db/client.js";
-import { exportSnapshot } from "../../db/transfer.js";
+import { exportSnapshot, type Snapshot } from "../../db/transfer.js";
+import { restorePlayer } from "./playerSave.js";
+
+const unzip = promisify(gunzip);
 
 export interface BackupResult {
   /** O arquivo .json.gz no disco (storage/backups). */
@@ -46,10 +50,26 @@ export class Backups {
     return { file, name: path.basename(file), bytes: json.length, gzip };
   }
 
+  /** Os backups guardados, do mais novo para o mais antigo. */
+  async names(): Promise<string[]> {
+    const names = await readdir(this.options.dir).catch(() => [] as string[]);
+    return names.filter((name) => PATTERN.test(name)).sort().reverse();
+  }
+
+  /** O conteúdo de um dos backups de names(). */
+  async read(name: string): Promise<Snapshot> {
+    if (!PATTERN.test(name)) throw new Error("Não é um backup: " + name);
+    return JSON.parse((await unzip(await readFile(path.join(this.options.dir, name)))).toString("utf8")) as Snapshot;
+  }
+
+  /** Volta o save de uma pessoa (a linha do banco) para como estava no backup. */
+  restorePlayer(snapshot: Snapshot, key: string): ReturnType<typeof restorePlayer> {
+    return restorePlayer(this.options.db, snapshot, key);
+  }
+
   /** Quando foi o último backup guardado (undefined se nenhum). */
   async lastAt(): Promise<Date | undefined> {
-    const names = await readdir(this.options.dir).catch(() => [] as string[]);
-    const last = names.filter((name) => PATTERN.test(name)).sort().at(-1);
+    const [last] = await this.names();
     return last ? (await stat(path.join(this.options.dir, last))).mtime : undefined;
   }
 }

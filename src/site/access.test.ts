@@ -137,6 +137,28 @@ test("teste fechado no site: do login à waitlist, a convocação, o fim do aces
     await moderation.unban(GUILD, TESTER, OWNER);
     await bot.push();
     assert.equal((await get("/mapa", session(TESTER))).status, 200);
+
+    // as portas abertas: entra quem está no servidor ou já joga, sem reiniciar; o banido e quem não é de lá ficam de fora
+    const member = sessionCookie(authConfig(ENV)!, { id: STRANGER, name: "Gary", avatar: null, guilds: [GUILD] }).split(";")[0]!;
+    const outsider = sessionCookie(authConfig(ENV)!, { id: "200000000000000004", name: "Jessie", avatar: null, guilds: ["999999999999999999"] }).split(";")[0]!;
+    assert.equal((await get("/mapa", member)).headers.get("location"), "/waitlist");
+    await access.setOpen(true, OWNER);
+    await bot.push();
+    assert.equal((await get("/mapa", member)).status, 200);
+    assert.equal((await get("/waitlist", member)).headers.get("location"), "/");
+    assert.match((await get("/mapa", outsider)).headers.get("location")!, /^\/entrar\?erro=servidor/);
+    assert.equal((await get("/mapa", session(TESTER))).status, 200, "quem está na lista entra mesmo sem dividir servidor");
+    await moderation.ban({ userId: STRANGER, guildId: GLOBAL, by: OWNER, at: Date.now() });
+    await bot.push();
+    assert.equal((await get("/mapa", member)).headers.get("location"), "/banido", "aberto não solta quem foi banido");
+    await moderation.unban(GLOBAL, STRANGER, OWNER);
+    assert.equal(new AccessStore(file, [GUILD]).open, true, "o site reiniciou e continua aberto");
+    await access.setOpen(false, OWNER);
+    await bot.push();
+    assert.equal((await get("/mapa", member)).headers.get("location"), "/waitlist");
+    const forced = new AccessStore(undefined, [GUILD], true);
+    assert.equal(forced.of(STRANGER).situacao, "liberado", "SLIDEDEX_ABERTO=1 não espera a lista");
+
     assert.deepEqual(warnings, []);
     assert.equal(safeReturn("/waitlist"), undefined);
   } finally {

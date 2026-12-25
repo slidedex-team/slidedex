@@ -56,6 +56,7 @@ import { SiteSync, type SiteFeedEvent, type SiteSighting, type SiteTournament } 
 import { channelGuilds } from "./modules/site/channelGuild.js";
 import { siteFeedEvent, siteProfile } from "./modules/site/profile.js";
 import { SaveRepository } from "./db/saves.js";
+import { siteBlock } from "./modules/site/siteBlock.js";
 import { SiteRequests } from "./modules/site/SiteRequests.js";
 import { abilitiesOf, REPELS, setJourneyRouteSource } from "./modules/campaign/service.js";
 import { conditionOf } from "./modules/campaign/condition.js";
@@ -64,8 +65,10 @@ import { siteMeet } from "./commands/battle/siteMeet.js";
 import { flushSwaps } from "./modules/ui/stillSwaps.js";
 import { startMemoryWatch } from "./modules/ops/memory.js";
 import { Backups, nextBackupAt } from "./modules/ops/backup.js";
+import { startHealth } from "./modules/ops/health.js";
+import { Pauses } from "./modules/ops/pause.js";
 import { AccessRepository } from "./db/repositories/AccessRepository.js";
-import { AccessList, accessBlock } from "./modules/access/access.js";
+import { AccessList } from "./modules/access/access.js";
 import { SiteAccess } from "./modules/access/SiteAccess.js";
 import { WaitlistNews } from "./modules/access/news.js";
 import { refreshAnnouncements } from "./modules/waitlist/card.js";
@@ -75,6 +78,7 @@ import { resumeMinigameRooms } from "./commands/game/minigame.js";
 async function main() {
   const config = loadConfig();
   const logger = createLogger(config.logLevel);
+  startHealth();
 
   if (!existsSync(path.join(paths.assets, "pokemon")) || !existsSync(path.join(paths.assets, "battle"))) {
     logger.warn("Os gráficos do jogo ainda não foram gerados (pasta assets/). Rode `npm run assets` uma vez; até lá o bot responde só com texto.");
@@ -115,8 +119,10 @@ async function main() {
     playerThreads: new PlayerThreadRepository(db),
     spawns: new SpawnService(gameData),
     permissions,
-    // o teste fechado: só quem está na lista (e o dono) usa o bot e o site; SLIDEDEX_ABERTO=1 abre para todo mundo
-    ...(config.open ? {} : { access: new AccessList(new AccessRepository(db), (userId) => permissions.isOwner(userId)) }),
+    // o teste fechado: só quem está na lista (e o dono) usa o bot e o site; o .adm portas abrir (ou SLIDEDEX_ABERTO=1) abre
+    // para todo mundo, e os bans continuam valendo no site
+    access: new AccessList(new AccessRepository(db), (userId) => permissions.isOwner(userId), config.open),
+    pauses: new Pauses(rooms),
     emojis: await EmojiRegistry.load(),
     text: await Translations.load(),
     sprites: await SpriteRepository.load(),
@@ -232,8 +238,8 @@ async function main() {
           await siteAccess?.push();
           return { aviso: "ok" };
         }
-        const closed = await accessBlock(container, request.userId);
-        if (closed) return { erro: closed.replace(/^🔒 /, "") };
+        const closed = await siteBlock(container, request.userId);
+        if (closed) return { erro: closed };
         container.usage?.record("site:" + request.acao, request.userId);
         const result = request.acao === "batalhar" || request.acao === "trocar" ? await siteMeet(client, container, request) : await siteJourney(container, request);
         await sync.flush();

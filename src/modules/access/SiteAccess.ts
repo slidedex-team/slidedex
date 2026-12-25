@@ -4,6 +4,8 @@ import type { AccessList } from "./access.js";
 
 /** A lista como o site recebe: ids, a waitlist (número e situação) e os banidos. O que cada um escreveu fica só no bot. */
 export interface SiteAccessBody {
+  /** As portas estão abertas: a lista não segura ninguém, só os bans. */
+  aberto?: true;
   liberados: string[];
   fila: { id: string; numero: number; em: number; situacao: "esperando" | "recusado" }[];
   /** Quem tinha acesso e perdeu. */
@@ -15,9 +17,10 @@ export interface SiteAccessBody {
 }
 
 export async function siteAccessBody(access: AccessList, moderation: Moderation | undefined, ownerIds: string[], now = Date.now()): Promise<SiteAccessBody> {
-  const [rows, bans, convite] = await Promise.all([access.list(), moderation?.allBans(now) ?? [], access.invite()]);
+  const [rows, bans, convite, open] = await Promise.all([access.list(), moderation?.allBans(now) ?? [], access.invite(), access.isOpen()]);
   const others = rows.filter((row) => !ownerIds.includes(row.userId));
   return {
+    ...(open ? { aberto: true as const } : {}),
     ...(convite ? { convite } : {}),
     liberados: [...ownerIds, ...others.filter((row) => row.status === "allowed").map((row) => row.userId)],
     fila: others.flatMap((row) => (row.status === "waiting" || row.status === "refused" ? [{ id: row.userId, numero: row.number ?? 0, em: row.requestedAt?.getTime() ?? 0, situacao: row.status === "waiting" ? ("esperando" as const) : ("recusado" as const) }] : [])),

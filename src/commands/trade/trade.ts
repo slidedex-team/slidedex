@@ -29,6 +29,7 @@ import { rememberMoveFlow } from "../../modules/items/itemFlow.js";
 import { renderTradeScreen, TRADE_TEXT, type TradeMon, type TradeSideScreen } from "../../modules/trade-render/index.js";
 import { partyScreenMon } from "../../modules/trainers/presentParty.js";
 import { incrementGameStat } from "../../modules/campaign/gameStats.js";
+import { pauseBlock } from "../../modules/ops/pause.js";
 import { dexLink, linkRow } from "../../modules/ui/siteLink.js";
 import { attachment, COLORS, componentEmoji, errorNotice, gallery, section, text, v2, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 import { newReplayId, renderEvolutionClip, replayButton, replayIdOf, scheduleEvolutionStill, storeEvolutionReplay } from "../../modules/evolution/evolutionClip.js";
@@ -79,6 +80,14 @@ async function saveTrade(container: Container, session: TradeSession): Promise<v
 async function dropTrade(container: Container, id: string): Promise<void> {
   sessions.delete(id);
   await container.rooms?.delete("trade", id).catch(() => undefined);
+}
+
+/** A moderação soltou o jogador (.adm soltar): as trocas dele acabam sem ninguém trocar nada. Devolve quantas havia. */
+export async function dropTradesOf(container: Container, userId: string): Promise<number> {
+  const stored = (await container.rooms?.list<TradeSession>("trade")) ?? [];
+  const ids = new Set([...sessions.values(), ...stored].filter((session) => session.sides.some((side) => side.userId === userId)).map((session) => session.id));
+  for (const id of ids) await withTradeLock(id, () => dropTrade(container, id));
+  return ids.size;
 }
 
 const CHECK_TEXT: Record<Exclude<TradeCheck, "ok">, string> = {
@@ -417,6 +426,11 @@ async function handleTurn(interaction: ComponentInteraction, args: string[], con
 }
 
 async function handleAction(interaction: ComponentInteraction, container: Container, session: TradeSession, userIndex: number, me: Side, action: string | undefined, extra: string | undefined): Promise<void> {
+  const paused = action === "cancel" ? undefined : await pauseBlock(container, "trocas", me.userId);
+  if (paused) {
+    await interaction.reply(ephemeral(errorNotice(paused)));
+    return;
+  }
   switch (action) {
     case "cancel":
       await dropTrade(container, session.id);
@@ -508,6 +522,8 @@ export async function openTradeInvite(
 ): Promise<{ error: string } | { payload: V2Payload }> {
   prune(container);
   if (to.bot || to.userId === from.userId) return { error: "Escolha outro treinador para trocar." };
+  const paused = await pauseBlock(container, "trocas", from.userId);
+  if (paused) return { error: paused };
   const [mine, theirs] = await Promise.all([container.trainers.find(from.userId), container.trainers.find(to.userId)]);
   if (!mine) return { error: "Você ainda não começou! Use `" + prefix + "cadastro`." };
   if (!theirs) return { error: "**" + to.name + "** ainda não começou a jogar." };

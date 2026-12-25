@@ -21,6 +21,7 @@ import { recordLinkBattle } from "./records.js";
 import { incrementGameStat } from "../campaign/gameStats.js";
 import { renderTeamScene, teamScene } from "./scene.js";
 import { heroOf, lookSuffix } from "../look/catalog.js";
+import { pauseBlock } from "../ops/pause.js";
 
 export const LOBBY_IDLE_MS = 10 * 60_000;
 export const TEAM_BATTLE_IDLE_MS = 30 * 60_000;
@@ -162,6 +163,8 @@ async function openLobby(container: Container, input: LobbyInput): Promise<{ err
   const format = input.format ?? (input.players.length === 4 ? "multi" : "single");
   if (input.players.length !== (format === "multi" ? 4 : 2)) return { error: format === "multi" ? "A Batalha Multi precisa de 4 treinadores." : "Essa batalha é entre 2 treinadores." };
   if (new Set(input.players.map((player) => player.userId)).size !== input.players.length) return { error: "Escolha treinadores diferentes." };
+  const paused = await pauseBlock(container, "batalhas", input.players[0]!.userId);
+  if (paused) return { error: paused };
   for (const player of input.players) {
     if (!(await container.trainers.find(player.userId))) return { error: mention(player.userId) + " ainda não tem cadastro (" + "\`" + prefix + "cadastro\`)." };
     if (await activeTeamBattle(container, player.userId)) return { error: mention(player.userId) + " já está em outra batalha no Colosseum." };

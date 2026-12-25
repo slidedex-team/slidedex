@@ -12,6 +12,7 @@ import { COLORS, text, v2 } from "../ui/v2.js";
 import { CHAT_EGG_STEPS, ChatHeat, countDay, friendshipGain, hatchSteps, streakReward, weekKey, weekWinners, type ChatDay, type ChatReward } from "./rules.js";
 import { resumeChatWilds, spawnChatWild } from "./wild.js";
 import { giveBotItem } from "../items/bagSpace.js";
+import { pauseBlock } from "../ops/pause.js";
 
 /** Amizade das evoluções por amizade (Golbat, Eevee, Pichu, Togepi…). */
 const FRIENDSHIP_EVOLVES = 220;
@@ -148,14 +149,14 @@ export async function chatMessage(container: Container, message: Message<true>):
   if (!trainer) return;
   // com duas instâncias ligadas (o deploy), só a que segura o relógio avisa o Rush e chama o selvagem
   const lead = (rush || wild) && (await clockTurn(container.clock, "chat", now).catch(() => "lead" as const)) !== "skip";
-  if (rush && lead) {
+  if (rush && lead && !(await pauseBlock(container, "eventos"))) {
     const state = heat.rushState(guildId);
     void container.rooms?.save("chat-rush", guildId, { guildId, ...state }, state.nextRush).catch(() => undefined);
     void chatTarget(container, message, "rush")
       .then((channel) => channel && announceRush(channel, heat.rushUntil(guildId, now) ?? now))
       .catch((error: unknown) => container.logger.warn("Não consegui avisar a Hora do Rush", error));
   }
-  if (wild && lead)
+  if (wild && lead && !(await pauseBlock(container, "selvagens")))
     void chatTarget(container, message, "wild")
       .then((channel) => channel && spawnChatWild(container, channel, guildId, now))
       .catch((error: unknown) => container.logger.warn("Falha no Pokémon selvagem do chat", error));

@@ -53,10 +53,11 @@ export function authRoutes(ctx: SiteContext, render: (request: SiteRequest, spec
         const signed = await exchangeCode(auth, code);
         const members = ctx.allowedGuilds();
         // no teste fechado qualquer conta entra: quem não está na lista cai na waitlist (gate.ts)
-        if (!ctx.list && members.size && !signed.guilds.some((guild) => members.has(guild))) return fail("servidor");
+        const known = ctx.players.get(signed.id) !== undefined;
+        if ((!ctx.list || (ctx.list.walkIn(signed.id) && !known)) && members.size && !signed.guilds.some((guild) => members.has(guild))) return fail("servidor");
         // na sessão vão só os servidores do bot (o resto não interessa ao site)
-        const known = new Set([...members, ...ctx.players.all().flatMap((record) => record.guilds ?? [])]);
-        const guilds = signed.guilds.filter((guild) => known.has(guild)).slice(0, 20);
+        const shared = new Set([...members, ...ctx.players.all().flatMap((record) => record.guilds ?? [])]);
+        const guilds = signed.guilds.filter((guild) => shared.has(guild)).slice(0, 20);
         return redirect(back(request), [sessionCookie(auth, { id: signed.id, name: signed.name, avatar: signed.avatar, ...(guilds.length ? { guilds } : {}) }), cookie(STATE_COOKIE, "", 0), cookie(RETURN_COOKIE, "", 0)]);
       } catch (failure) {
         console.error("[site] login falhou", failure);

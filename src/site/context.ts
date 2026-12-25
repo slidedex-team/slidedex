@@ -107,7 +107,9 @@ export function createContext(options: { env: NodeJS.ProcessEnv; catalog: Catalo
       if (!user) return { erro: request.cookies[SESSION_COOKIE] ? "expirou" : "entrar" };
       if (ctx.list) {
         const acesso = ctx.list.of(user.id);
-        return acesso.situacao === "liberado" ? { user } : { erro: "lista", user, acesso };
+        if (acesso.situacao !== "liberado") return { erro: "lista", user, acesso };
+        // com as portas abertas, quem não está na lista precisa estar num servidor do bot ou já ter um save
+        if (!ctx.list.walkIn(user.id) || players.get(user.id) || hoenn.get(user.id)) return { user };
       }
       const allowed = ctx.allowedGuilds();
       if (!allowed.size) return { user };

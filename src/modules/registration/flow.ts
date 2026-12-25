@@ -19,6 +19,7 @@ import { renderWallClock, type ClockMode } from "../clock-render/index.js";
 import { cryptoRng } from "../../domain/pokemon/rng.js";
 import { attachment, COLORS, errorNotice, gallery, notice, text, v2, type V2Payload, ephemeral, noticeCard, errorCard } from "../ui/v2.js";
 import { renderGenderChoice, type TrainerGender } from "./render.js";
+import { pauseBlock } from "../ops/pause.js";
 
 export const GENDER_LABELS: Record<TrainerGender, string> = { male: "Menino", female: "Menina" };
 
@@ -54,6 +55,8 @@ const kantoTrainer = (container: Container, userId: string) => inRegion("kanto",
 
 /** O cadastro no save que vale agora: em Kanto, menino ou menina e depois o relógio; nas outras regiões, só o relógio. */
 export async function registrationStep(container: Container, userId: string, name: string): Promise<V2Payload> {
+  const paused = await pauseBlock(container, "cadastro", userId);
+  if (paused) return errorCard(paused);
   if (regionOf(userId) === "kanto") return genderStep(container, userId, name);
   const hero = await kantoTrainer(container, userId);
   if (hero?.clockOffset == null) return errorCard(needsKanto(container.config.discord.prefix));
@@ -154,6 +157,11 @@ async function finishClock(interaction: ComponentInteraction, container: Contain
   const trainer = await container.trainers.find(userId);
   if (purpose === "set") {
     await interaction.update({ ...errorCard("O relógio só pode ser acertado uma vez, no cadastro."), attachments: [] });
+    return;
+  }
+  const paused = trainer ? undefined : await pauseBlock(container, "cadastro", userId);
+  if (paused) {
+    await interaction.update({ ...errorCard(paused), attachments: [] });
     return;
   }
   const hero = hoenn ? await kantoTrainer(container, userId) : undefined;

@@ -35,6 +35,7 @@ import { cryptoRng } from "../../domain/pokemon/rng.js";
 import * as link from "./linkContest.js";
 import { televiseBlend } from "../campaign/emerald/tvEvents.js";
 import type { Pokeblock } from "../../domain/battle/types.js";
+import { pauseBlock } from "../ops/pause.js";
 
 export { LIMITS, TITLES };
 
@@ -198,6 +199,8 @@ export async function createRoom(
   const seats = input.players.length + (input.npcs?.length ?? 0);
   if (input.full && seats !== max) return { error: "O Modo G é só para " + max + " treinadores, contando com você." };
   if (seats < min || seats > max) return { error: TITLES[input.kind] + " é de " + min + " a " + max + " treinadores, contando com você." };
+  const paused = await pauseBlock(container, "minijogos", input.players[0]?.userId);
+  if (paused) return { error: paused };
   for (const player of input.players) {
     if (!(await container.trainers.find(player.userId))) return { error: mention(player.userId) + " ainda não tem cadastro (`" + prefix + "cadastro`)." };
     if (activeRoomOf(player.userId)) return { error: mention(player.userId) + " já está em outra sala de minijogo." };

@@ -4,6 +4,7 @@ import { accessList, type AccessRow } from "../schema.js";
 import { RoomRepository } from "./RoomRepository.js";
 
 const INVITE = "convite";
+const DOORS = "portas";
 const FOREVER = 100 * 365 * 86_400_000;
 
 /** A lista de quem pode usar o SlideDex no teste fechado e a waitlist. */
@@ -22,6 +23,16 @@ export class AccessRepository {
   async setInvite(link: string | undefined): Promise<void> {
     if (link) await this.rooms.save("config", INVITE, { link }, Date.now() + FOREVER);
     else await this.rooms.delete("config", INVITE);
+  }
+
+  /** As portas abertas para todo mundo (.adm portas abrir). */
+  async doorsOpen(): Promise<boolean> {
+    return Boolean(await this.rooms.get("config", DOORS));
+  }
+
+  async setDoors(open: boolean, by: string, at: number): Promise<void> {
+    if (open) await this.rooms.save("config", DOORS, { by, at }, at + FOREVER);
+    else await this.rooms.delete("config", DOORS);
   }
 
   all(): Promise<AccessRow[]> {

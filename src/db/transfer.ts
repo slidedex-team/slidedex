@@ -131,6 +131,19 @@ export async function exportSnapshot(db: Database, now = new Date()): Promise<Sn
   );
 }
 
+/** Grava linhas de um backup numa tabela, com os ids que elas tinham. */
+export async function insertRows(tx: Pick<Database, "execute">, table: PgTable, rows: readonly RawRow[]): Promise<void> {
+  if (!rows.length) return;
+  const present = new Set(rows.flatMap((row) => Object.keys(row)));
+  const columns = columnsOf(table).filter((column) => present.has(column.name));
+  // até ~60 mil parâmetros por INSERT (o limite do Postgres é 65535)
+  const batch = Math.max(1, Math.floor(60_000 / columns.length));
+  for (let start = 0; start < rows.length; start += batch) {
+    const values = rows.slice(start, start + batch).map((row) => sql`(${sql.join(columns.map((column) => (column.name in row ? cast(column, toColumnValue(column, row[column.name])) : sql`DEFAULT`)), sql`, `)})`);
+    await tx.execute(sql`INSERT INTO ${sql.identifier(tableName(table))} (${sql.join(columns.map((column) => sql.identifier(column.name)), sql`, `)}) VALUES ${sql.join(values, sql`, `)}`);
+  }
+}
+
 /**
  * Grava um snapshot num banco vazio, tudo numa transação (ou entra tudo ou nada). Com `replace`, apaga antes o que
  * houver; sem ele, recusa um banco que já tem dados. Devolve quantas linhas entraram em cada tabela.
@@ -153,15 +166,7 @@ export async function importSnapshot(db: Database, snapshot: Snapshot, options: 
       const name = tableName(table);
       const rows = snapshot.tables[name] ?? [];
       inserted[name] = rows.length;
-      if (!rows.length) continue;
-      const present = new Set(rows.flatMap((row) => Object.keys(row)));
-      const columns = columnsOf(table).filter((column) => present.has(column.name));
-      // até ~60 mil parâmetros por INSERT (o limite do Postgres é 65535)
-      const batch = Math.max(1, Math.floor(60_000 / columns.length));
-      for (let start = 0; start < rows.length; start += batch) {
-        const values = rows.slice(start, start + batch).map((row) => sql`(${sql.join(columns.map((column) => (column.name in row ? cast(column, toColumnValue(column, row[column.name])) : sql`DEFAULT`)), sql`, `)})`);
-        await tx.execute(sql`INSERT INTO ${sql.identifier(name)} (${sql.join(columns.map((column) => sql.identifier(column.name)), sql`, `)}) VALUES ${sql.join(values, sql`, `)}`);
-      }
+      await insertRows(tx, table, rows);
     }
     for (const [name, column] of Object.entries(IDENTITY)) {
       const last = Math.max(snapshot.sequences[name] ?? 0, ...(snapshot.tables[name] ?? []).map((row) => Number(row[column] ?? 0)));

@@ -10,6 +10,7 @@ import { componentKey } from "../../modules/usage/tracker.js";
 import { defineEvent } from "./types.js";
 import { accessBlock } from "../../modules/access/access.js";
 import { bannedText } from "../../modules/moderation/moderation.js";
+import { pauseBlock } from "../../modules/ops/pause.js";
 
 /** O aviso da janela enviada que não vale mais. */
 export const STALE_MODAL = "Essa janela não vale mais: a tela já mudou. Abra de novo e tente outra vez.";
@@ -35,7 +36,7 @@ export default defineEvent({
       await interaction.reply(ephemeral(errorNotice(bannedText(ban)))).catch(() => undefined);
       return;
     }
-    const closed = handler.anyone ? undefined : await accessBlock(client.container, interaction.user.id);
+    const closed = handler.anyone ? undefined : ((await accessBlock(client.container, interaction.user.id)) ?? (await pauseBlock(client.container, "tudo", interaction.user.id)));
     if (closed) {
       await interaction.reply(ephemeral(errorNotice(closed))).catch(() => undefined);
       return;

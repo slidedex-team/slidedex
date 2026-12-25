@@ -9,6 +9,7 @@ import { newsScrollEnd, renderMysteryGiftMenu } from "./render.js";
 import { mysteryGiftEnabled, savedCardId, savedNewsId, saveWonderCard, saveWonderNews, tossWonderCard, tossWonderNews } from "./script.js";
 import type { MysteryGift, MysteryGiftKind } from "./types.js";
 import { giftImage, newsLines, rewardLabel } from "./view.js";
+import { pauseBlock } from "../ops/pause.js";
 
 /**
  * O menu do Mystery Gift (mystery_gift_menu.c) no .jogar: WONDER CARDS e WONDER NEWS. Sem cartão/notícia, um novo é
@@ -225,6 +226,11 @@ export const mysteryGiftButton = defineButton({
   async execute(interaction, [userId, action, arg], container: Container) {
     if (!userId || interaction.user.id !== userId) {
       await interaction.reply(ephemeral(errorNotice("Esse jogo não é seu. Use `" + container.config.discord.prefix + "jogar` para abrir o seu.")));
+      return;
+    }
+    const paused = await pauseBlock(container, "presentes", userId);
+    if (paused) {
+      await interaction.reply(ephemeral(errorNotice(paused)));
       return;
     }
     await withCampaignLock(userId, async () => {

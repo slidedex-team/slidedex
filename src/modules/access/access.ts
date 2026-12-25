@@ -15,18 +15,22 @@ export function inviteLink(value: unknown): string | undefined {
 
 /**
  * Quem pode usar o SlideDex no teste fechado: a tabela access_list e uma cópia em memória, porque todo comando, clique e
- * mensagem passa por aqui. Só entra quem está "allowed" (e o dono do bot, sempre). Se o banco não responder, ninguém passa.
+ * mensagem passa por aqui. Só entra quem está "allowed" (e o dono do bot, sempre), até o dono abrir as portas para todo
+ * mundo (.adm portas abrir). Se o banco não responder, ninguém passa.
  */
 export class AccessList {
   private readonly rows = new Map<string, AccessRow>();
   private loading: Promise<void> | undefined;
   private inviteUrl: string | undefined;
+  private doors = false;
   /** A lista mudou: o site recebe a nova na hora. */
   onChange: (() => void) | undefined;
 
   constructor(
     private readonly repository: AccessRepository,
     private readonly isOwner: (userId: string) => boolean,
+    /** SLIDEDEX_ABERTO=1: aberto sempre, e o .adm portas fechar não fecha. */
+    readonly forcedOpen = false,
   ) {}
 
   private load(): Promise<void> {
@@ -40,9 +44,26 @@ export class AccessList {
   private async read(): Promise<void> {
     const rows = await this.repository.all();
     this.inviteUrl = await this.repository.invite();
+    this.doors = await this.repository.doorsOpen();
     for (const row of rows) this.rows.set(row.userId, row);
   }
 
+  /** Todo mundo pode usar o SlideDex, mesmo fora da lista. */
+  async isOpen(): Promise<boolean> {
+    if (this.forcedOpen) return true;
+    await this.load();
+    return this.doors;
+  }
+
+  /** Abre ou fecha para todo mundo, na hora e sem reiniciar. Fechando, a lista volta a valer. */
+  async setOpen(open: boolean, by: string, now = Date.now()): Promise<void> {
+    await this.load();
+    await this.repository.setDoors(open, by, now);
+    this.doors = open;
+    this.onChange?.();
+  }
+
+  /** Está na lista de quem foi liberado (com as portas abertas ou não). */
   async allowed(userId: string): Promise<boolean> {
     if (this.isOwner(userId)) return true;
     await this.load();
@@ -100,12 +121,12 @@ export function closedText(row: AccessRow | undefined, siteUrl: string): string 
   return "🔒 O SlideDex ainda está em teste fechado. Entre na waitlist em " + siteUrl.replace(/\/$/, "") + " para tentar uma vaga no teste.";
 }
 
-/** O motivo para não atender a pessoa agora (undefined: pode usar). Sem a lista (o SlideDex aberto), todo mundo pode. */
+/** O motivo para não atender a pessoa agora (undefined: pode usar). Com as portas abertas (ou sem a lista, nos testes), todo mundo pode. */
 export async function accessBlock(container: { access?: AccessList; config: { site: { url: string } } }, userId: string): Promise<string | undefined> {
   const { access } = container;
   if (!access) return undefined;
   try {
-    return (await access.allowed(userId)) ? undefined : closedText(await access.get(userId), container.config.site.url);
+    return (await access.isOpen()) || (await access.allowed(userId)) ? undefined : closedText(await access.get(userId), container.config.site.url);
   } catch {
     return "🔒 Não consegui conferir o seu acesso agora. Tente de novo em instantes.";
   }

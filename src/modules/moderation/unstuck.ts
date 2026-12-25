@@ -26,6 +26,7 @@ export async function unstick(container: Container, userId: string, guildId: str
     state.surfing = false;
     state.pendingFrameScript = false;
     delete state.session.passage;
+    delete state.link;
     setFlag(state, SAFARI_FLAG, false);
     const center = respawnPoint(host.world, state.respawn) ?? { map: "MAP_PALLET_TOWN_PLAYERS_HOUSE_1F", x: 8, y: 5 };
     await mapEntry.enterMap(host, center.map, center.x, center.y, "up");

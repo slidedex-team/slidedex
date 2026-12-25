@@ -24,6 +24,7 @@ import type { TrainerService } from "../modules/trainers/TrainerService.js";
 import type { Activity } from "../modules/activity/activity.js";
 import type { Logger } from "./logger.js";
 import type { Backups } from "../modules/ops/backup.js";
+import type { Pauses } from "../modules/ops/pause.js";
 import type { ChatRepository } from "../db/repositories/ChatRepository.js";
 import type { MissionRepository } from "../db/repositories/MissionRepository.js";
 import type { SeasonRepository } from "../db/repositories/SeasonRepository.js";
@@ -76,7 +77,9 @@ export interface Container {
   permissions: Permissions;
   /** A moderação: quem está banido do bot e os canais bloqueados de cada servidor. */
   moderation?: Moderation;
-  /** O teste fechado: quem pode usar o bot e a waitlist (sem ela, o SlideDex está aberto para todo mundo). */
+  /** As pausas de emergência do dono (.adm pausar). */
+  pauses?: Pauses;
+  /** Quem pode usar o bot, a waitlist e se as portas estão abertas para todo mundo (sem ela, nos testes, todo mundo pode). */
   access?: AccessList;
   /** Alguém entrou na waitlist: os donos recebem o aviso. */
   onWaitlist?: (entry: { userId: string; number: number; reason: string }) => void;

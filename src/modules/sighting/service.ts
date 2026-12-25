@@ -1,4 +1,5 @@
 import { clockTurn } from "../../core/clockLease.js";
+import { pauseBlock } from "../ops/pause.js";
 import { ContainerBuilder, MessageFlags, type Client, type Guild } from "discord.js";
 import { guildNames } from "../../commands/trainer/ranking.js";
 import type { Container } from "../../core/container.js";
@@ -215,6 +216,7 @@ export class SightingHerald {
     const turn = await clockTurn(this.container.clock, "aparicoes", now);
     if (turn === "skip") return 0;
     if (turn === "took") await this.reload();
+    const paused = await pauseBlock(this.container, "eventos");
     let started = 0;
     for (const guild of this.client.guilds.cache.values()) {
       const current = active.get(guild.id);
@@ -225,7 +227,7 @@ export class SightingHerald {
         await this.schedule(guild.id, now);
         continue;
       }
-      if (current) continue;
+      if (current || paused) continue;
       const at = nextAt.get(guild.id) ?? (await this.schedule(guild.id, now, true));
       if (now < at || !inSightingHours(now)) continue;
       const sighting = await this.spawn(guild, now).catch((error: unknown) => {

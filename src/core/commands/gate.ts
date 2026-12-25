@@ -3,6 +3,7 @@ import { playElsewhere, type ChannelLike } from "../../modules/playerThreads/thr
 import { commandRateLimit, rateLimitText } from "./rateLimit.js";
 import { accessBlock } from "../../modules/access/access.js";
 import { bannedText } from "../../modules/moderation/moderation.js";
+import { pauseBlock } from "../../modules/ops/pause.js";
 
 /** O que fazer com um comando digitado antes de rodar: seguir, pedir calma ou mandar para o canal de jogo. */
 export type CommandGate =
@@ -29,6 +30,9 @@ export async function commandGate(container: Container, input: { userId: string;
   // depois do limite de ritmo: quem não está na lista não faz o bot responder sem parar
   const closed = await accessBlock(container, input.userId);
   if (closed) return { ok: false, kind: "closed", text: closed };
+  // o .adm continua valendo numa manutenção: a moderação precisa dele
+  const paused = MODERATION_FREE.has(input.command) ? undefined : await pauseBlock(container, "tudo", input.userId, now);
+  if (paused) return { ok: false, kind: "closed", text: paused };
   const elsewhere = await playElsewhere(container, input.command, input.guildId, input.channel);
   if (elsewhere) return { ok: false, kind: "elsewhere", channelId: elsewhere, text: "🎮 Jogue em <#" + elsewhere + ">: use `" + container.config.discord.prefix + "jogar` para abrir o seu tópico de jogo lá." };
   return { ok: true };

@@ -133,6 +133,12 @@ export class TrainerRepository {
     return [...new Set(rows.map((row) => discordId(row.userId)))];
   }
 
+  /** Quem fez algo no jogo desde essa hora (o ID do Discord, uma vez cada). */
+  async activeSince(at: number): Promise<string[]> {
+    const rows = await this.db.select({ userId: trainers.userId }).from(trainers).where(gte(trainers.lastActiveAt, at));
+    return [...new Set(rows.map((row) => discordId(row.userId)))];
+  }
+
   /** Só os números das conquistas (missions/service.ts achievementStats), sem os campos do ranking que leem o save inteiro. */
   async achievementCounts(userId: string): Promise<{ caught: number; shinies: number; badges: number; hallOfFame: number; playMs: number; linkWins: number; hatched: number } | undefined> {
     const [row] = await selectRows<Record<string, unknown>>(this.db, sql`

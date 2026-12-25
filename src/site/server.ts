@@ -68,6 +68,8 @@ export interface SiteOptions {
   feedFile?: string;
   /** O teste fechado: o arquivo da lista de quem pode entrar ("memoria": sem arquivo). Sem isso, o site abre para quem está no servidor. */
   accessFile?: string;
+  /** SLIDEDEX_ABERTO=1: aberto para todo mundo sem esperar o bot (o .adm portas faz o mesmo sem reiniciar). */
+  open?: boolean;
   /** Depois de quanto tempo sem ninguém de Hoenn no site o mundo de lá sai da memória. */
   hoennRestMs?: number;
 }
@@ -102,7 +104,7 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
   const players = new PlayerStore(options.playersFile);
   const hoennPlayers = new PlayerStore(hoennFile(options.playersFile), "hoenn");
   const feed = new FeedStore(options.feedFile);
-  const ctx = createContext({ env, catalog, maps, players, hoenn: hoennPlayers, requests: new TravelRequests(), feed, list: options.accessFile ? new AccessStore(options.accessFile === "memoria" ? undefined : options.accessFile, memberGuilds(env)) : undefined });
+  const ctx = createContext({ env, catalog, maps, players, hoenn: hoennPlayers, requests: new TravelRequests(), feed, list: options.accessFile ? new AccessStore(options.accessFile === "memoria" ? undefined : options.accessFile, memberGuilds(env), options.open) : undefined });
   if (ctx.list) ctx.list.onJoin = (userId) => ctx.requests.wakeAccess(userId);
   const views = createViews(ctx);
   const community = createCommunity(ctx, views);
@@ -302,7 +304,7 @@ async function main(): Promise<void> {
   sharp.cache(false);
   limitImages(IMAGE_BUDGET);
   const storage = path.join(paths.root, "storage", "site");
-  const site = await createSite({ playersFile: path.join(storage, "jogadores.json"), feedFile: path.join(storage, "eventos.json"), ...(process.env.SLIDEDEX_ABERTO?.trim() === "1" ? {} : { accessFile: path.join(storage, "acesso.json") }) });
+  const site = await createSite({ playersFile: path.join(storage, "jogadores.json"), feedFile: path.join(storage, "eventos.json"), accessFile: path.join(storage, "acesso.json"), open: process.env.SLIDEDEX_ABERTO?.trim() === "1" });
   // o esbuild só monta o app e carrega o código na subida; o processo dele ficaria aberto com uns 50 MB
   await stopEsbuild();
   const port = Number(process.env.PORT ?? 80);

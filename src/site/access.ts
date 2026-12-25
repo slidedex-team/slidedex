@@ -34,6 +34,7 @@ export function parseAccess(body: unknown): SiteAccessBody | undefined {
   const entries = (list: unknown) => (list as unknown[]).map((entry) => (entry ?? {}) as Record<string, unknown>).filter((entry) => typeof entry.id === "string" && ID.test(entry.id));
   const convite = inviteLink(input.convite);
   return {
+    ...(input.aberto === true ? { aberto: true as const } : {}),
     ...(convite ? { convite } : {}),
     liberados: ids(input.liberados),
     encerrados: ids(input.encerrados),
@@ -59,6 +60,8 @@ export class AccessStore {
     private readonly file: string | undefined,
     /** Os servidores do site: o ban de um deles vale aqui (o de outro servidor, não). */
     private readonly guilds: string[],
+    /** SLIDEDEX_ABERTO=1 no site: aberto mesmo antes de a lista chegar. */
+    private readonly forcedOpen = false,
   ) {
     if (!file) return;
     try {
@@ -88,18 +91,28 @@ export class AccessStore {
     return [...this.joined.values()].slice(0, 500);
   }
 
+  /** As portas estão abertas para todo mundo (os bans continuam valendo). */
+  get open(): boolean {
+    return this.forcedOpen || this.list?.aberto === true;
+  }
+
+  /** Entra só porque as portas estão abertas, sem estar na lista: o site ainda confere o servidor da pessoa. */
+  walkIn(userId: string): boolean {
+    return this.open && !this.allowed.has(userId);
+  }
+
   /** O convite do servidor: só vai para quem está liberado. */
   inviteFor(userId: string): string | undefined {
     return this.of(userId).situacao === "liberado" ? this.list?.convite : undefined;
   }
 
   of(userId: string, now = Date.now()): Access {
-    if (!this.list) return { situacao: "conferindo" };
+    if (!this.list) return { situacao: this.forcedOpen ? "liberado" : "conferindo" };
     const bans = this.list.banidos.filter((ban) => ban.id === userId && (ban.ate === undefined || ban.ate > now) && (ban.servidor === "*" || this.guilds.includes(ban.servidor)));
     // com mais de um ban, vale o que acaba por último
     const ban = bans.sort((a, b) => (b.ate ?? Infinity) - (a.ate ?? Infinity))[0];
     if (ban) return { situacao: "banido", ...(ban.ate ? { ate: ban.ate } : {}), ...(ban.motivo ? { motivo: ban.motivo } : {}) };
-    if (this.allowed.has(userId)) return { situacao: "liberado" };
+    if (this.open || this.allowed.has(userId)) return { situacao: "liberado" };
     if (this.ended.has(userId)) return { situacao: "encerrado" };
     const queued = this.queue.get(userId);
     if (queued) return { situacao: queued.situacao === "recusado" ? "recusado" : "fila", ...(queued.numero ? { numero: queued.numero } : {}), em: queued.em };
