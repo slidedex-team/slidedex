@@ -1060,8 +1060,7 @@ export function startMap(data: any): () => void {
       node.style.animation = "none";
       playerCard.replaceWith(node);
       node.scrollTop = scrolled;
-    }
-    else {
+    } else {
       if (mobile.matches && !condBox.hidden) setCondition(false, false);
       mapx.append(node);
       // um cartão por vez no canto: abrir o do jogador recolhe a lista do "Agora no mapa"
