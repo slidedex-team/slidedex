@@ -128,6 +128,11 @@ test("site ao vivo: WebSocket com bike, surf e viagem de todos, ações com resp
     assert.ok(hello.jogadores.every((entry: { id: string }) => /^[0-9a-f]{12}$/.test(entry.id)), "uma chave por jogador, sem o id do Discord");
     assert.ok(!JSON.stringify(hello).includes(ASH));
     assert.equal((await anonymous.next("hello")).eu, null);
+    // o telhado e a copa cobrem o boneco como na tela do jogo: o pedaço de cima do mapa dele vai junto, no lugar da vista
+    const [here] = hello.jogadores.find((entry: { voce?: boolean }) => entry.voce).tetos;
+    assert.match(here.src, /^\/img\/mapa\/acima\/map_route1\.png\?v=/);
+    assert.ok(hello.eu.voce.x >= here.x && hello.eu.voce.x < here.x + here.w && hello.eu.voce.y >= here.y && hello.eu.voce.y < here.y + here.h);
+    assert.equal(hello.jogadores.find((entry: { voce?: boolean }) => !entry.voce).alto, undefined, "em Kanto o telhado sempre cobre");
 
     // o bot salvou: o jogador de Bicycle chega a quem está com o mapa aberto, com o estado, sem esperar
     const sent = Date.now();
@@ -173,6 +178,7 @@ test("site ao vivo: WebSocket com bike, surf e viagem de todos, ações com resp
     assert.equal(trip.estado, "viajando para Viridian City");
     assert.equal(trip.balao, "viagem");
     assert.equal(trip.viagem.destino, "Viridian City");
+    assert.ok(["map_route1", "map_viridian_city"].every((map) => trip.tetos.some((roof: { src: string }) => roof.src.includes(map + ".png"))), "viajando, os mapas do caminho");
     assert.equal(trip.viagem.saida, now);
     assert.ok(trip.viagem.caminho.length > 10);
     assert.ok(trip.viagem.caminho.every((point: { a?: string }) => point.a === "b"), "a Route 1 e Viridian de Bicycle");
