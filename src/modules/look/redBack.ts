@@ -123,7 +123,7 @@ function dotOf(frame: number, part: PiecePart, id: string, at: number, color: nu
       // a mão erguida dos quadros 2 e 3 fica na altura da cabeça, com a mesma cor de contorno
       if (same) return LINES.has(color) && y - top <= 26 && x - left >= 16 && x - left <= 56 ? "cabelo" : undefined;
       // as mechas claras são o brilho do cabelo
-      if (light) return y - top <= 23 ? "cabelo" : "pele";
+      if (light) return y - top <= 28 ? "cabelo" : "pele";
       return LINES.has(color) && isFace(frame, x, y) ? "pele" : undefined;
     }
     if (same) return undefined;
