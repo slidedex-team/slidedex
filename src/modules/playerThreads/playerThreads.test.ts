@@ -391,7 +391,7 @@ test("canal de avisos: captura rara, shiny, insígnia e campeão saem juntos num
   fake.channels.set("avisos", { isSendable: () => true, send: async (payload: { components: unknown[]; allowedMentions: unknown }) => void sent.push(payload) });
   const container = { gameData: data, emojis: new EmojiRegistry(), logger: { warn: () => undefined }, guildSettings: { withAnnouncements: async () => [{ guildId: "g1", announceChannelId: "avisos" }] } } as unknown as Container;
   const feed = new AnnounceFeed(fake.client, container, 60_000);
-  feed.push({ kind: "badge", userId: "u1", badge: 1 });
+  feed.push({ kind: "badge", userId: "u1", badge: 1 }, { label: "Ver Brock", path: "/npcs/TRAINER_LEADER_BROCK" });
   feed.push({ kind: "hall-of-fame", userId: "u1", species: [6], count: 1 });
   feed.push({ kind: "badge", userId: "u2", badge: 2 });
   feed.push({ kind: "caught", userId: "u1", pokemon: mon(16) });
@@ -400,6 +400,7 @@ test("canal de avisos: captura rara, shiny, insígnia e campeão saem juntos num
   const body = json(sent[0]!.components);
   assert.match(body, /Acontecendo no jogo/);
   assert.match(body, /<@u1> venceu .*Boulder Badge/);
+  assert.match(body, /Boulder Badge.*Ver Brock.*https:\/\/slidedex\.site\/npcs\/TRAINER_LEADER_BROCK/);
   assert.match(body, /Hall da Fama/);
   assert.doesNotMatch(body, /<@u2>/, "quem não está no servidor fica de fora");
   assert.deepEqual(sent[0]!.allowedMentions, { parse: [] });

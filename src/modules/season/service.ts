@@ -6,6 +6,7 @@ import { atomic } from "../../db/atomic.js";
 import type { Activity } from "../activity/activity.js";
 import { checkAchievements, payReward, rewardLabel } from "../missions/service.js";
 import type { ProgressEvent } from "../missions/rules.js";
+import { linkRow } from "../ui/siteLink.js";
 import { COLORS, text } from "../ui/v2.js";
 import { activityPoints, progressPoints, SEASON_POINTS, seasonEnd, seasonKey, seasonName, seasonWinners } from "./rules.js";
 
@@ -80,7 +81,8 @@ export async function awardSeasons(client: Client, container: Container, now = D
             ...lines,
             "-# Os prêmios já estão na mochila. Uma temporada nova começou, com todo mundo do zero: `" + container.config.discord.prefix + "temporada` mostra os pontos.",
           ),
-        );
+        )
+        .addActionRowComponents(linkRow(container, { label: "Ver ranking", path: "/ranking?aba=season" }));
       await channel.send({ components: [card], flags: MessageFlags.IsComponentsV2, allowedMentions: { users: winners.map((winner) => winner.userId) } }).catch(() => undefined);
     }
   }

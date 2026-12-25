@@ -50,6 +50,9 @@ export interface Area {
   y: number;
   w: number;
   h: number;
+  /** Onde fica o bloco 0,0 do mapa do jogo, quando não é no canto do lugar (a borda cortada). */
+  ox?: number;
+  oy?: number;
   soon?: boolean;
   indoor?: boolean;
   encounters: { method: string; rows: { dex: number; name: string; label: string; min: number; max: number; chance: number }[] }[];
@@ -416,10 +419,12 @@ function markersFor(catalog: Catalog, placed: Placed, locate: (map: string) => P
 }
 
 function areaFor(catalog: Catalog, map: WorldMap, box: { x: number; y: number; w: number; h: number }, views: Map<string, Placed>): Area {
+  const origin = views.get(map.id);
   return {
     map: map.id,
     label: mapLabel(map.id),
     ...box,
+    ...(origin && (origin.ox !== box.x || origin.oy !== box.y) ? { ox: origin.ox, oy: origin.oy } : {}),
     ...(map.type === "MAP_TYPE_INDOOR" ? { indoor: true } : {}),
     encounters: catalog.encounters(map.id).map((table) => ({
       // nas cavernas o encontro "land" é no chão da caverna, não no mato

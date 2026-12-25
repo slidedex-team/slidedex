@@ -14,6 +14,7 @@ import { monMention } from "../pokemon/monEmoji.js";
 import { addSeasonPoints } from "../season/service.js";
 import { SEASON_POINTS } from "../season/rules.js";
 import type { SiteFeedEvent, SiteSighting } from "../site/SiteSync.js";
+import { dexLink, linkRow, mapPath } from "../ui/siteLink.js";
 import { COLORS, text } from "../ui/v2.js";
 import {
   applySightingBattle,
@@ -330,7 +331,8 @@ export function sightingCard(container: Container, sighting: Sighting): Containe
         "Ele está em **" + sighting.place + "**, no Nv. " + sighting.pokemon.level + ", até <t:" + end + ":t> (<t:" + end + ":R>). Vá até lá no `" + prefix + "jogar` e use o botão **Enfrentar** na tela do jogo.",
         "-# Uma batalha por vez. Se você fugir ou perder, ele fica com o HP que sobrou para o próximo. Quem capturar ou derrotar ganha " + SEASON_POINTS.sighting + " pontos na temporada, e quem ajudou a tirar o HP dele ganha a parte dele.",
       ),
-    );
+    )
+    .addActionRowComponents(linkRow(container, { label: "Ver no mapa", path: mapPath(sighting.map) }, ...dexLink(container, sighting.pokemon.species)));
 }
 
 /** O cartão do fim. */
@@ -341,5 +343,6 @@ export function sightingEndCard(container: Container, sighting: Sighting, reward
   const helpers = rewards.map((reward) => "<@" + reward.userId + "> " + Math.round(reward.share * 100) + "% · ₽" + reward.money.toLocaleString("pt-BR"));
   return new ContainerBuilder()
     .setAccentColor(sighting.state === "gone" ? COLORS.neutral : COLORS.success)
-    .addTextDisplayComponents(text(title, helpers.length ? "Quem tirou o HP dele: " + helpers.join(", ") + "." : sighting.state === "gone" ? "Ninguém conseguiu pegar desta vez. A próxima aparição é avisada aqui." : null));
+    .addTextDisplayComponents(text(title, helpers.length ? "Quem tirou o HP dele: " + helpers.join(", ") + "." : sighting.state === "gone" ? "Ninguém conseguiu pegar desta vez. A próxima aparição é avisada aqui." : null))
+    .addActionRowComponents(linkRow(container, { label: "Ver no mapa", path: mapPath(sighting.map) }, ...dexLink(container, sighting.pokemon.species)));
 }

@@ -5,8 +5,6 @@
  * - <boneco>-detalhado.png: a foto de frente, um quadro de 64×64 por peça.
  * - <boneco>-mapa.png: o boneco do mapa, uma linha por peça e os 30 quadros de 32×32 (andar, correr, Bicycle e surf).
  *
- * As roupas aparecem inteiras e também só com a parte de cima e só com a de baixo (a camisa e a calça têm cor separada).
- *
  * Uso: npx tsx tools/look/folhas.ts <pasta>
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -15,16 +13,15 @@ import { loadDefaultBattleAssets } from "../../src/modules/battle-render/scene.j
 import { drawText, encodeText, measureText } from "../../src/modules/battle-render/font.js";
 import { createImage, encodePng, fillRect, type Rgb, type RgbaImage } from "../../src/modules/battle-render/image.js";
 import { DEFAULT_LOOK, DEFAULT_RED_LOOK, PIECES, RED_PIECES, withPiece, withRedPiece, type DressLook, type LeafLook, type LookPiece, type PiecePart, type RedLook } from "../../src/modules/look/catalog.js";
-import { composeMap, MAP_FRAMES, mapCell, mapLayer, sheetFrame } from "../../src/modules/look/overworld.js";
+import { composeMap, MAP_FRAMES, mapCell, sheetFrame } from "../../src/modules/look/overworld.js";
 import { RED_MAP_FILE, redMapModel, redModel, redPhoto } from "../../src/modules/look/red.js";
-import { leafPhoto, pieceLayer, sheetCell } from "../../src/modules/look/render.js";
+import { leafPhoto, sheetCell } from "../../src/modules/look/render.js";
 
 const [out] = process.argv.slice(2);
 if (!out) throw new Error("Uso: npx tsx tools/look/folhas.ts <pasta>");
 mkdirSync(out, { recursive: true });
 
 type Pixels = ArrayLike<number>;
-type Group = "camisa" | "calca";
 interface Doll {
   id: string;
   pieces: Record<PiecePart, LookPiece[]>;
@@ -34,14 +31,11 @@ interface Doll {
   map(look: DressLook, frame: number): Pixels;
   gamePhoto(): Pixels;
   gameMap(frame: number): Pixels;
-  photoDots(id: string): { at: number; group: unknown }[];
-  mapDots(id: string, frame: number): { at: number; group: unknown }[];
   extra?: { nome: string; photo: () => Pixels };
 }
 
 const flat = ({ data }: RgbaImage): Int32Array => Int32Array.from({ length: data.length / 4 }, (_, at) => (data[at * 4 + 3] ? (data[at * 4]! << 16) | (data[at * 4 + 1]! << 8) | data[at * 4 + 2]! : -1));
 const naked = <T extends DressLook>(look: T): T => ({ ...look, roupa: "nada", cabelo: "careca", chapeu: "nada", sapato: "descalco" });
-const both = (layer: { under: { at: number; group: unknown }[]; over: { at: number; group: unknown }[] } | undefined) => (layer ? [...layer.under, ...layer.over] : []);
 
 const DOLLS: Doll[] = [
   {
@@ -53,8 +47,6 @@ const DOLLS: Doll[] = [
     map: (look, frame) => composeMap(look as LeafLook, frame),
     gamePhoto: () => sheetCell(0, 0),
     gameMap: (frame) => mapCell(0, frame),
-    photoDots: (id) => both(pieceLayer("roupa", id)),
-    mapDots: (id, frame) => both(mapLayer("roupa", id, frame)),
   },
   {
     id: "red",
@@ -65,29 +57,9 @@ const DOLLS: Doll[] = [
     map: (look, frame) => redMapModel().composeMap(look as RedLook, frame),
     gamePhoto: () => flat(redPhoto(DEFAULT_RED_LOOK)),
     gameMap: (frame) => sheetFrame(RED_MAP_FILE, 0, frame),
-    photoDots: (id) => both(redModel().pieceLayer("roupa", id)),
-    mapDots: (id, frame) => both(redMapModel().mapLayer("roupa", id, frame)),
     extra: { nome: "Com calça", photo: () => redModel().composeLook({ ...naked(DEFAULT_RED_LOOK), sapato: "red" }) },
   },
 ];
-
-/** Só a parte de cima ou só a de baixo de uma roupa: o que não tem parte (o contorno, o cinto) fica com a mais perto. */
-function half(dressed: Pixels, base: Pixels, dots: { at: number; group: unknown }[], want: Group, size: number): Int32Array {
-  const groups = new Map<number, Group>();
-  for (const { at, group } of dots) if ((group === "camisa" || group === "calca") && dressed[at] !== base[at]) groups.set(at, group);
-  const changed = Array.from({ length: base.length }, (_, at) => at).filter((at) => dressed[at] !== base[at]);
-  const known = [...groups];
-  const cell = Int32Array.from(base);
-  for (const at of changed) {
-    let group = groups.get(at);
-    if (!group) {
-      const far = ([other]: [number, Group]) => Math.hypot((other % size) - (at % size), Math.floor(other / size) - Math.floor(at / size));
-      group = known.reduce<[number, Group] | undefined>((best, entry) => (!best || far(entry) < far(best) ? entry : best), undefined)?.[1] ?? "camisa";
-    }
-    if (group === want) cell[at] = dressed[at]!;
-  }
-  return cell;
-}
 
 const fonts = await (await loadDefaultBattleAssets()).fontSet("firered-leafgreen");
 const BACKGROUND: Rgb = [0xe7, 0xff, 0xdf];
@@ -117,21 +89,8 @@ for (const doll of DOLLS) {
     return { nome: piece.nome, photo: () => doll.photo(look), map: (frame) => doll.map(look, frame) };
   };
   const rest = (part: PiecePart) => doll.pieces[part].slice(1);
-  const halves = (want: Group): Entry[] =>
-    rest("roupa")
-      .filter((piece) => doll.photoDots(piece.id).some((dot) => dot.group === want) && (want === "calca" || doll.photoDots(piece.id).some((dot) => dot.group === "calca")))
-      .map((piece) => {
-        const look = doll.wear(doll.base, "roupa", piece.id);
-        return {
-          nome: piece.nome,
-          photo: () => half(doll.photo(look), doll.photo(doll.base), doll.photoDots(piece.id), want, 64),
-          map: (frame) => half(doll.map(look, frame), doll.map(doll.base, frame), doll.mapDots(piece.id, frame), want, 32),
-        };
-      });
   const sections: { nome: string; entries: Entry[] }[] = [
-    { nome: "ROUPAS INTEIRAS", entries: rest("roupa").map((piece) => wearing("roupa", piece)) },
-    { nome: "SÓ A PARTE DE CIMA", entries: halves("camisa") },
-    { nome: "SÓ A CALÇA, A SAIA OU O SHORT", entries: halves("calca") },
+    { nome: "ROUPAS", entries: rest("roupa").map((piece) => wearing("roupa", piece)) },
     { nome: "CABELOS", entries: rest("cabelo").map((piece) => wearing("cabelo", piece)) },
     { nome: "CHAPÉUS", entries: rest("chapeu").map((piece) => wearing("chapeu", piece)) },
     { nome: "SAPATOS", entries: [...rest("sapato").map((piece) => wearing("sapato", piece)), ...(doll.extra ? [doll.extra] : [])] },

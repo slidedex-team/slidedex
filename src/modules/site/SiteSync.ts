@@ -118,7 +118,7 @@ export interface SiteMission {
 
 /** Um acontecimento que vai para o "Acontecendo" do site (o mesmo do canal de atividade, só os dados). */
 export type SiteFeedEvent = { at: number } & (
-  | { tipo: "captura" | "recebeu" | "ovo"; userId: string; especie: number; nivel: number; shiny?: boolean; lugar?: string }
+  | { tipo: "captura" | "recebeu" | "ovo"; userId: string; especie: number; nivel: number; shiny?: boolean; lugar?: string; /** o bloco do mapa onde foi */ ponto?: { mapa: string; x: number; y: number } }
   | { tipo: "evolucao"; userId: string; de: number; para: number }
   | { tipo: "insignia"; userId: string; insignia: number; regiao?: "hoenn" }
   | { tipo: "campeao"; userId: string; vezes: number; especies: number[] }

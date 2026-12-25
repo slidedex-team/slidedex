@@ -2,6 +2,7 @@ import { HOENN_BADGES } from "../domain/badges.js";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { SiteFeedEvent, SiteSighting, SiteTournament } from "../modules/site/SiteSync.js";
+import { leaderPath } from "../modules/activity/links.js";
 import type { Catalog } from "./catalog.js";
 import { html, type Html } from "./html.js";
 import { EVENT_INFO, EVENT_KINDS, type EventKind } from "../modules/events/rules.js";
@@ -36,6 +37,11 @@ const dex = (value: unknown) => (typeof value === "number" && Number.isInteger(v
 const short = (value: unknown, max = 60) => (typeof value === "string" ? value.slice(0, max) : undefined);
 const guildId = (value: unknown) => (typeof value === "string" && /^\d{5,25}$/.test(value) ? value : undefined);
 const mapId = (value: unknown) => (typeof value === "string" && /^MAP_[A-Z0-9_]{1,60}$/.test(value) ? value : undefined);
+const tileOf = (value: unknown) => {
+  const { mapa, x, y } = (value ?? {}) as Record<string, unknown>;
+  const tile = (at: unknown): at is number => typeof at === "number" && Number.isInteger(at) && at >= 0 && at < 1000;
+  return mapId(mapa) && tile(x) && tile(y) ? { mapa: mapId(mapa)!, x, y } : undefined;
+};
 const SIGHTING_STATES = ["apareceu", "capturou", "derrotou", "foi-embora"] as const;
 
 /** Só quem é do servidor da aparição ou do torneio vê o aviso dele; o resto do "Acontecendo" é de todo mundo. */
@@ -121,7 +127,7 @@ export function parseFeedEvents(body: unknown): SiteFeedEvent[] {
         const who = userId(e.userId);
         const especie = dex(e.especie);
         if (!who || !especie) return [];
-        return [{ at, tipo: e.tipo, userId: who, especie, nivel: Math.max(1, Math.min(100, Number(e.nivel) || 1)), ...(e.shiny ? { shiny: true } : {}), ...(short(e.lugar) ? { lugar: short(e.lugar)! } : {}) }];
+        return [{ at, tipo: e.tipo, userId: who, especie, nivel: Math.max(1, Math.min(100, Number(e.nivel) || 1)), ...(e.shiny ? { shiny: true } : {}), ...(short(e.lugar) ? { lugar: short(e.lugar)! } : {}), ...(tileOf(e.ponto) ? { ponto: tileOf(e.ponto)! } : {}) }];
       }
       case "evolucao": {
         const who = userId(e.userId);
@@ -324,9 +330,9 @@ export function feedEntry(catalog: Catalog, record: FeedRecord, name: (userId: s
     return slug(species) ? html`<a class="mon" href="/pokedex/${slug(species)}">${name}</a>` : name;
   };
   /** O lugar leva ao mapa naquele ponto (quando o nome é de um lugar do mapa). */
-  const placeLink = (label: string): Html => {
-    const map = place(label);
-    return map ? html`<a class="place" href="/mapa?local=${encodeURIComponent(map)}">${label}</a>` : html`${label}`;
+  const placeLink = (label: string, tile?: { mapa: string; x: number; y: number }): Html => {
+    const map = tile?.mapa ?? place(label);
+    return map ? html`<a class="place" href="/mapa?local=${encodeURIComponent(map)}${tile ? "&x=" + tile.x + "&y=" + tile.y : ""}">${label}</a>` : html`${label}`;
   };
   const base = { id: record.id, at: record.at };
   switch (record.tipo) {
@@ -335,14 +341,16 @@ export function feedEntry(catalog: Catalog, record: FeedRecord, name: (userId: s
     case "ovo": {
       const verb = record.tipo === "captura" ? "capturou" : record.tipo === "recebeu" ? "recebeu" : "chocou um Ovo e nasceu";
       const article = record.tipo === "ovo" ? "" : " um";
-      const where = record.tipo !== "ovo" && record.lugar ? html` em ${placeLink(record.lugar)}` : "";
+      const where = record.tipo !== "ovo" && record.lugar ? html` em ${placeLink(record.lugar, record.ponto)}` : "";
       return { ...base, grupo: "captura", texto: html`${who(record.userId, true)} ${verb}${article} ${monLink(record.especie)}${where}`.value, detalhe: "Nv. " + record.nivel + (record.shiny ? " · shiny" : ""), imagem: { pokemon: slug(record.especie) } };
     }
     case "evolucao":
       return { ...base, grupo: "captura", texto: html`O ${monLink(record.de, false)} de ${who(record.userId)} evoluiu para ${monLink(record.para)}`.value, detalhe: "Evolução", imagem: { pokemon: slug(record.para) } };
     case "insignia": {
       const badge = (record.regiao ? HOENN_BADGES : BADGES)[record.insignia - 1] ?? ["insígnia " + record.insignia, "o líder"];
-      return { ...base, grupo: "insignia", texto: html`${who(record.userId, true)} venceu ${badge[1]} e ganhou a <b>${badge[0]}</b>`.value, detalhe: record.insignia + "ª insígnia", imagem: { insignia: record.insignia, ...(record.regiao ? { regiao: record.regiao } : {}) } };
+      const page = record.regiao ? undefined : leaderPath(record.insignia);
+      const leader = page ? html`<a class="who" href="${page}">${badge[1]}</a>` : html`${badge[1]}`;
+      return { ...base, grupo: "insignia", texto: html`${who(record.userId, true)} venceu ${leader} e ganhou a <b>${badge[0]}</b>`.value, detalhe: record.insignia + "ª insígnia", imagem: { insignia: record.insignia, ...(record.regiao ? { regiao: record.regiao } : {}) } };
     }
     case "campeao":
       return { ...base, grupo: "insignia", texto: html`${who(record.userId, true)} entrou no <b>Hall da Fama</b>`.value, detalhe: record.vezes > 1 ? "Pela " + record.vezes + "ª vez" : "Liga Pokémon vencida", imagem: { icone: "crown" } };

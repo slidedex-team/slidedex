@@ -39,6 +39,8 @@ export interface NpcBattle {
 export interface Npc {
   /** o endereço da página dele (só treinadores têm) */
   slug?: string;
+  /** os treinadores do jogo que são ele (TRAINER_*), que também abrem a página */
+  trainers?: string[];
   kind: NpcKind;
   /** "Alpinista", "Líder", "Moça" */
   className: string;
@@ -168,6 +170,8 @@ export function buildNpcs(catalog: Catalog, maps: MapSet, trainers: TrainerCatal
   const markers = new Map(maps.views.flatMap((view) => view.markers.filter((marker) => marker.oid).map((marker) => [marker.oid!, marker] as const)));
   const gyms = new Map(trainers.gyms(VG).map((gym) => [gym.leader, gym]));
   const all = trainers.version(VG).trainers.filter((trainer) => trainer.party.length && !(trainer.rematch && trainer.rematch.tier > 0));
+  const rematches = new Map<string, string[]>();
+  for (const { id, rematch } of trainers.version(VG).trainers) if (rematch && rematch.tier > 0) rematches.set(rematch.base, [...(rematches.get(rematch.base) ?? []), id]);
   const byScript = new Map<string, TrainerData[]>();
   for (const trainer of all) {
     for (const location of trainer.locations) {
@@ -203,6 +207,7 @@ export function buildNpcs(catalog: Catalog, maps: MapSet, trainers: TrainerCatal
     const className = trainers.className(VG, main);
     return {
       slug: uniqueSlug(slugOf(className + " " + original) || slugOf(main.id)),
+      trainers: group.flatMap((trainer) => [trainer.id, ...(rematches.get(trainer.id) ?? [])]),
       kind: kindOf(main),
       className,
       classKey: slugOf(className),

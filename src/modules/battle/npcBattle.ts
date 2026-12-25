@@ -889,7 +889,7 @@ export async function finalizeNpc(container: Container, row: BattleRow, battle: 
   const result = battle.npcResult;
   if (result?.victory) extra.push(...((await container.progress?.({ kind: "trainer-win", userId: row.userId })) ?? []));
   if (result && !result.drew && (!result.victory || NOTABLE_TRAINER.test(meta.trainerId))) {
-    container.activity?.({ kind: "trainer-battle", userId: row.userId, trainer: meta.name, victory: result.victory, ...(meta.tower && !meta.secretBase ? { tower: true } : {}), ...(trainerEmojiName(meta.pic) ? { emoji: trainerEmojiName(meta.pic)! } : {}) });
+    container.activity?.({ kind: "trainer-battle", userId: row.userId, trainer: meta.name, victory: result.victory, ...(/^TRAINER_/.test(meta.trainerId) ? { trainerId: meta.trainerId } : {}), ...(meta.tower && !meta.secretBase ? { tower: true } : {}), ...(trainerEmojiName(meta.pic) ? { emoji: trainerEmojiName(meta.pic)! } : {}) });
   }
   return [...log, ...extra];
 }

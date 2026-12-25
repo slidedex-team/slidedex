@@ -8,6 +8,7 @@ import type { SiteFeedEvent, SiteTournament } from "../site/SiteSync.js";
 import { checkAchievements } from "../missions/service.js";
 import { createLobby, linkBattleHooks, type LinkBattleResult } from "../multibattle/MultiBattleService.js";
 import { addSeasonPoints } from "../season/service.js";
+import { linkRow } from "../ui/siteLink.js";
 import { COLORS, text } from "../ui/v2.js";
 import { addHeading } from "../ui/hub.js";
 import {
@@ -218,7 +219,8 @@ export function roundCard(container: Container, tournament: Tournament, headline
         "Prazo: " + ts(tournament.deadline ?? 0, "f") + " (" + ts(tournament.deadline ?? 0, "R") + "). Use `" + prefix + "torneio jogar` para abrir a sala com o seu adversário: 1 contra 1, com o seu time no nível " + TOURNAMENT_LEVEL + ".",
         "-# Quem chamou a batalha e o outro não apareceu até o prazo passa por W.O. Se nenhum dos dois chamou, os dois saem.",
       ),
-    );
+    )
+    .addActionRowComponents(linkRow(container, { label: "Ver a chave", path: "/torneio" }));
 }
 
 export function endCard(container: Container, tournament: Tournament, headline?: string): ContainerBuilder {
@@ -231,7 +233,7 @@ export function endCard(container: Container, tournament: Tournament, headline?:
       tournament.champion ? "🥇 " + mention(tournament.champion) + " ganhou ₽" + PRIZES.champion.money.toLocaleString("pt-BR") + ", " + PRIZES.champion.points + " pontos na temporada e a conquista **Campeão do Torneio**." : "Ninguém jogou a última rodada.",
       ...(tournament.runnerUp ? ["🥈 " + mention(tournament.runnerUp) + " ganhou ₽" + PRIZES.runnerUp.money.toLocaleString("pt-BR") + " e " + PRIZES.runnerUp.points + " pontos na temporada."] : []),
     ),
-  );
+  ).addActionRowComponents(linkRow(container, { label: "Ver a chave", path: "/torneio" }));
 }
 
 /** O .torneio: as inscrições, a rodada de agora (com a sua partida) ou o resultado do último. */

@@ -18,7 +18,7 @@ export type Activity =
   | { kind: "traded"; a: { userId: string; pokemon: PokemonInstance }; b: { userId: string; pokemon: PokemonInstance } }
   | { kind: "minigame"; game: string; userIds: string[]; summary: string[] }
   /** Batalha contra treinador do jogo: as vitórias contra o rival, a Elite dos Quatro, o Campeão e a Equipe Rocket, e toda derrota. */
-  | { kind: "trainer-battle"; userId: string; trainer: string; victory: boolean; tower?: boolean; /** app emoji do sprite do treinador (npc_*) */ emoji?: string }
+  | { kind: "trainer-battle"; userId: string; trainer: string; victory: boolean; tower?: boolean; /** o treinador do jogo (TRAINER_*), para a página dele no site */ trainerId?: string; /** app emoji do sprite do treinador (npc_*) */ emoji?: string }
   /** Apagou numa batalha contra Pokémon selvagem. */
   | { kind: "blackout"; userId: string; foe: PokemonInstance }
   /** Shiny ou lendário selvagem: quando aparece e como acabou se não foi capturado. */

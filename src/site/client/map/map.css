@@ -476,6 +476,10 @@
 .ev-canvas{display:block;width:calc(44px*var(--inv));height:calc(44px*var(--inv));image-rendering:pixelated;filter:drop-shadow(0 calc(2px*var(--inv)) 0 rgba(0,0,0,.28))}
 .ev-canvas.hp{height:calc(51px*var(--inv))}
 .ev-emoji{position:absolute;left:0;top:0;width:calc(44px*var(--inv));height:calc(44px*var(--inv));display:grid;place-items:center;font-size:calc(20px*var(--inv));line-height:1}
+.tile-pin{position:absolute;z-index:4;outline:calc(2px*var(--inv)) solid var(--red);outline-offset:calc(1px*var(--inv));pointer-events:none}
+.tile-pin svg{position:absolute;left:50%;bottom:100%;width:calc(36px*var(--inv));height:calc(36px*var(--inv));transform:translateX(-50%);fill:var(--red);stroke:#fff;stroke-width:1.6;filter:drop-shadow(0 calc(2px*var(--inv)) 0 rgba(0,0,0,.35));animation:tilepin 1.2s steps(2,jump-none) infinite}
+@keyframes tilepin{50%{transform:translate(-50%,calc(-4px*var(--inv)))}}
+@media (prefers-reduced-motion:reduce){.tile-pin svg{animation:none}}
 @keyframes evbob{50%{transform:translate(calc(-50% + var(--ox)*48px*var(--inv)),calc(-50% + var(--oy)*58px*var(--inv) - 3px*var(--inv)))}}
 @media (prefers-reduced-motion:reduce){.ev-pin{animation:none}}
 .ms-zone{position:absolute;border:calc(2px*var(--inv)) dashed rgba(64,128,224,.85);background:rgba(64,128,224,.07);border-radius:calc(4px*var(--inv));pointer-events:none}

@@ -129,6 +129,16 @@ export function startMap(data: any): () => void {
   // o endereço de quando a página abriu (o mapa reescreve a URL ao abrir o lugar)
   const opened = new URLSearchParams(location.search);
   const wantsMe = opened.get("eu") === "1";
+  /** O bloco exato de um aviso do Discord ou do "Acontecendo" (?local=…&x=…&y=…): o mapa abre nele, com um alfinete. */
+  const tile = (() => {
+    const map = opened.get("local");
+    const [x, y] = ["x", "y"].map((key) => (/^\d{1,3}$/.test(opened.get(key) ?? "") ? Number(opened.get(key)) : NaN));
+    const id = map && data.views[map] ? map : data.region;
+    const area = map && data.views[id].areas.find((entry) => entry.map === map && !entry.soon);
+    if (!area || Number.isNaN(x) || Number.isNaN(y)) return null;
+    const spot = { map, view: id, tx: x, ty: y, x: (area.ox ?? area.x) + x! * 16, y: (area.oy ?? area.y) + y! * 16 };
+    return spot.x >= area.x && spot.x < area.x + area.w && spot.y >= area.y && spot.y < area.y + area.h ? spot : null;
+  })();
   let me: any = null;
   /**
    * Vendo pelo jogo de outro jogador (de quem divide servidor com você): o mapa, as pessoas, as portas e as árvores
@@ -465,6 +475,7 @@ export function startMap(data: any): () => void {
 
   function urlFor(local) {
     const url = local ? "?local=" + encodeURIComponent(local) : location.pathname;
+    if (tile && local === tile.map) return url + "&x=" + tile.tx + "&y=" + tile.ty;
     return url + (local && wantsMe ? "&eu=1" : !local && wantsMe ? "?eu=1" : "");
   }
   function setUrl(local) {
@@ -614,6 +625,7 @@ export function startMap(data: any): () => void {
       });
       stage.append(keep(fresh));
     }
+    if (tile && tile.view === view.id) stage.append(keep(el("div", { class: "tile-pin", style: box({ x: tile.x, y: tile.y, w: 16, h: 16 }), "data-tip": "Foi aqui" }, icon("map-pin"))));
     renderPlayers();
     drawTravel();
     paintEvent();
@@ -3132,6 +3144,10 @@ export function startMap(data: any): () => void {
   if (npcMarker) {
     openView(npcView, { x: npcMarker.x + 8, y: npcMarker.y + 8, flash: true, area: npcView === data.region }, "replace");
     selectMarker(npcMarker);
+  } else if (tile) {
+    openView(tile.view, { x: tile.x + 8, y: tile.y + 8, area: tile.view === data.region }, "replace");
+    zoom = Math.max(zoom, snap(Math.min(viewport.clientWidth, viewport.clientHeight) / (16 * 13)));
+    centerOn(tile.x + 8, tile.y + 8);
   } else if (local && data.views[local] && local !== data.region) openView(local, undefined, "replace");
   else {
     const area = local && data.views[data.region].areas.find((entry) => entry.map === local);

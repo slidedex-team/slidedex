@@ -86,7 +86,7 @@ O `LOG_CHANNEL_ID` recebe, em lotes a cada 5 segundos e sem pingar ninguém:
 - os itens-chave e HMs recebidos pela primeira vez;
 - conquistas desbloqueadas.
 
-Cada linha leva o emoji da coisa: o Pokémon, o item, a insígnia, o sprite do treinador ou do líder, o do jogador no cadastro e o Centro Pokémon.
+Cada linha leva o emoji da coisa: o Pokémon, o item, a insígnia, o sprite do treinador ou do líder, o do jogador no cadastro e o Centro Pokémon. Do lado dela, um botão abre a página no site: o mapa no bloco exato onde aconteceu (com um alfinete), o item, o Pokémon na Pokédex, o líder ou treinador, o perfil ou o ranking. O canal de avisos do servidor, os eventos, as aparições, as raids, os selvagens do chat, o torneio e o fim da temporada também têm o botão deles.
 
 ## Scripts
 

@@ -37,6 +37,13 @@ test("site: NPCs com filtros, a página de cada treinador, as imagens e a centra
   // o Brock: líder em Pewter, com o link para o marcador dele no mapa, a equipe e o prêmio
   const brock = data.npcs.find((npc: { slug?: string }) => npc.slug === "lider-brock");
   assert.equal(brock.tipo, "lider");
+  // o botão dos avisos do Discord abre a página pelo treinador do jogo, com a da revanche na mesma pessoa
+  assert.equal((await json("/api/npcs/TRAINER_LEADER_BROCK")).slug, "lider-brock");
+  assert.equal((await get("/npcs/TRAINER_LEADER_BROCK")).status, 200);
+  const known = new Set((await loadTrainerCatalog()).version("firered-leafgreen").trainers.filter((trainer) => trainer.party.length && (trainer.locations.length || trainer.rematch) && /RIVAL|LEADER|ELITE_FOUR|CHAMPION|ROCKET/.test(trainer.id)).map((trainer) => trainer.id));
+  const missing: string[] = [];
+  for (const id of known) if ((await get("/api/npcs/" + id)).status !== 200) missing.push(id);
+  assert.deepEqual(missing, []);
   assert.equal(brock.lugarId, "pewter-city");
   assert.equal(brock.classeId, "lider");
   assert.match(brock.link, /^\/mapa\?local=MAP_PEWTER_CITY_GYM&npc=MAP_PEWTER_CITY_GYM%3A/);

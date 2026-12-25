@@ -13,6 +13,7 @@ import { playerThread } from "../playerThreads/threads.js";
 import { loadWorld } from "../campaign/world.js";
 import { monMention } from "../pokemon/monEmoji.js";
 import { spriteFor } from "../pokemon/presentPokemon.js";
+import { dexLink, linkButton } from "../ui/siteLink.js";
 import { COLORS, ephemeral, errorNotice, gallery, noticeCard, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { FEATURED_WEIGHT, featuredSpecies } from "../missions/rules.js";
 import { pickWild, weekKey, WILD_TTL_MS, wildLevel, wildPool, type WildEntry } from "./rules.js";
@@ -82,6 +83,7 @@ async function wildCard(container: Container, wild: ChatWild): Promise<V2Payload
     .addActionRowComponents(
       new ActionRowBuilder<ButtonBuilder>().addComponents(
         new ButtonBuilder().setCustomId(customId("cw", wild.channelId, wild.id)).setLabel("Batalhar").setEmoji("⚔️").setStyle(ButtonStyle.Danger),
+        ...dexLink(container, wild.dex).map((link) => linkButton(container, link)),
       ),
     );
   return v2(card, image ? [image.file] : []);

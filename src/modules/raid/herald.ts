@@ -12,6 +12,7 @@ import { currentMapsec } from "../pokemon/metLocation.js";
 import { sightingMapAllowed, sightingPlace } from "../sighting/rules.js";
 import { sightingIn } from "../sighting/service.js";
 import type { SiteFeedEvent, SiteSighting } from "../site/SiteSync.js";
+import { dexLink, linkRow, mapPath } from "../ui/siteLink.js";
 import { COLORS, text } from "../ui/v2.js";
 import { RAID_BARS, RAID_MS, RAID_ROOM, raidCrowd, raidLevel, raidPercent, raidPool, raidShares, raidSlot, raidSpecies, type Raid } from "./rules.js";
 import { allRaids, keepClaim, loadRaids, persistRaid, putRaid, raidIn, raidName, raidOfGuild, raidsReady, saveClaim, setRaidListener } from "./service.js";
@@ -284,7 +285,7 @@ export function raidCard(container: Container, raid: Raid, now = Date.now()): Co
       "Vá até lá no `" + prefix + "jogar` e use o botão **Entrar na raid**. Todo mundo batalha ao mesmo tempo (até " + RAID_ROOM + ") e tira o HP do mesmo chefe.",
       "-# Só dá EXP, e não dá para capturar. Quem tirar mais HP ganha mais: de 1 a 3 vezes a EXP de derrotar ele. Se a sua equipe cair, você volta ao Centro Pokémon sem perder dinheiro e pode entrar de novo.",
     ),
-  );
+  ).addActionRowComponents(linkRow(container, { label: "Ver no mapa", path: mapPath(raid.map) }, ...dexLink(container, raid.pokemon.species)));
 }
 
 export function raidEndCard(container: Container, raid: Raid): ContainerBuilder {
@@ -297,5 +298,5 @@ export function raidEndCard(container: Container, raid: Raid): ContainerBuilder 
       shares ? "Quem tirou HP: " + shares : null,
       won ? "-# Quem estava na batalha já recebeu a EXP. Quem ajudou e tinha saído recebe na tela do jogo, em até 7 dias." : null,
     ),
-  );
+  ).addActionRowComponents(linkRow(container, ...dexLink(container, raid.pokemon.species), { label: "Ver ranking", path: "/ranking" }));
 }

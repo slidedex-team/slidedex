@@ -4,6 +4,7 @@ import type { Container } from "../../core/container.js";
 import { mapLabel } from "../campaign/world.js";
 import { monMention } from "../pokemon/monEmoji.js";
 import type { SiteFeedEvent } from "../site/SiteSync.js";
+import { dexLink, linkRow, mapPath } from "../ui/siteLink.js";
 import { COLORS, text } from "../ui/v2.js";
 import { EVENT_INFO, eventAt, eventEffect, EXP_MULTIPLIER, SHINY_ROLLS, type GameEvent, type Outbreak } from "./rules.js";
 
@@ -70,11 +71,14 @@ export function describeEvent(container: Container, event: GameEvent, mention = 
 /** O cartão do evento que começou, para o canal de avisos de cada servidor. */
 export function eventCard(container: Container, event: GameEvent): ContainerBuilder {
   const end = Math.floor(event.end / 1000);
-  return new ContainerBuilder()
+  const card = new ContainerBuilder()
     .setAccentColor(event.kind === "brilho" ? COLORS.shiny : COLORS.brand)
     .addTextDisplayComponents(
       text("## " + eventTitle(container, event) + " começou!", describeEvent(container, event), "Até <t:" + end + ":t> (<t:" + end + ":R>). A agenda dos próximos está no `" + container.config.discord.prefix + "eventos`."),
     );
+  const species = outbreakNames(container, event.outbreak).dex;
+  if (event.outbreak) card.addActionRowComponents(linkRow(container, { label: "Ver no mapa", path: mapPath(event.outbreak.map) }, ...dexLink(container, species)));
+  return card;
 }
 
 export function siteEventOf(container: Container, event: GameEvent): SiteFeedEvent {

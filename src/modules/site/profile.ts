@@ -2,6 +2,7 @@ import type { Container } from "../../core/container.js";
 import { currentHpOf, maxHpOf } from "../../domain/evolution/stats.js";
 import type { CampaignRow } from "../../db/schema.js";
 import type { Activity } from "../activity/activity.js";
+import type { Spot } from "../activity/links.js";
 import { currentStreak, weekKey } from "../chat/rules.js";
 import { achievementStats, currentMissions } from "../missions/service.js";
 import type { Mission, MissionProgress } from "../missions/rules.js";
@@ -89,7 +90,7 @@ export async function siteProfile(container: Container, row: CampaignRow, now = 
 }
 
 /** O acontecimento do canal de atividade como o "Acontecendo" do site guarda (sem o que não vale aviso lá). */
-export function siteFeedEvent(event: Activity, now = Date.now()): SiteFeedEvent | undefined {
+export function siteFeedEvent(event: Activity, now = Date.now(), spot?: Spot): SiteFeedEvent | undefined {
   const at = now;
   switch (event.kind) {
     case "caught":
@@ -97,7 +98,7 @@ export function siteFeedEvent(event: Activity, now = Date.now()): SiteFeedEvent 
     case "hatched": {
       if (event.pokemon.isEgg && event.kind !== "hatched") return undefined;
       const tipo = event.kind === "caught" ? "captura" : event.kind === "received" ? "recebeu" : "ovo";
-      return { at, tipo, userId: event.userId, especie: event.pokemon.species, nivel: event.pokemon.level, ...(event.pokemon.shiny ? { shiny: true } : {}), ...(event.pokemon.metLocation ? { lugar: metPlaceLabel(event.pokemon.metLocation) } : {}) };
+      return { at, tipo, userId: event.userId, especie: event.pokemon.species, nivel: event.pokemon.level, ...(event.pokemon.shiny ? { shiny: true } : {}), ...(event.pokemon.metLocation ? { lugar: metPlaceLabel(event.pokemon.metLocation) } : {}), ...(spot ? { ponto: { mapa: spot.map, x: spot.x, y: spot.y } } : {}) };
     }
     case "evolved":
       return { at, tipo: "evolucao", userId: event.userId, de: event.from.species, para: event.to.species };

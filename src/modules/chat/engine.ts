@@ -7,6 +7,7 @@ import { cryptoRng } from "../../domain/pokemon/rng.js";
 import { CHAT_BOOST_MS, chatCount, type ChatPace } from "../campaign/chatBoost.js";
 import { hurryJourney, isJourneyMoving } from "../campaign/journeyService.js";
 import { withCampaignLock } from "../campaign/service.js";
+import { linkRow } from "../ui/siteLink.js";
 import { COLORS, text, v2 } from "../ui/v2.js";
 import { CHAT_EGG_STEPS, ChatHeat, countDay, friendshipGain, hatchSteps, streakReward, weekKey, weekWinners, type ChatDay, type ChatReward } from "./rules.js";
 import { resumeChatWilds, spawnChatWild } from "./wild.js";
@@ -216,7 +217,8 @@ export async function payChatWeeks(client: Client, container: Container, now = D
           ...winners.map((winner) => medals[winner.place - 1] + " <@" + winner.userId + "> · " + winner.points.toLocaleString("pt-BR") + " pontos · ganhou " + rewardText(container, winner.prize)),
           "-# Os prêmios já estão na mochila. Uma semana nova começou: `" + container.config.discord.prefix + "conversa` mostra o placar.",
         ),
-      );
+      )
+      .addActionRowComponents(linkRow(container, { label: "Ver ranking", path: "/ranking?aba=chat-week" }));
     // o cartão dos vencedores continua: no canal de avisos, se o servidor escolheu um, senão no canal do 1º lugar
     const settings = await container.guildSettings?.get(guildId).catch(() => undefined);
     const channel = await client.channels.fetch(settings?.announceChannelId ?? winners[0]!.channelId).catch(() => null);

@@ -36,6 +36,8 @@ import { registerEvents } from "./core/events/index.js";
 import { ChannelFeed } from "./core/channelLog.js";
 import { createLogger } from "./core/logger.js";
 import { describeActivity } from "./modules/activity/activity.js";
+import { activityLink, spotOf } from "./modules/activity/links.js";
+import { siteUrl } from "./modules/ui/siteLink.js";
 import { AnnounceFeed } from "./modules/playerThreads/announce.js";
 import { SlideDexClient } from "./core/SlideDexClient.js";
 import { EmojiRegistry } from "./modules/emojis/EmojiRegistry.js";
@@ -138,21 +140,25 @@ async function main() {
   let siteTournaments: ((list: SiteTournament[]) => void) | undefined;
   // o canal de avisos de cada servidor (o .adm canais avisos): o mesmo Acontecendo, em cartão agrupado
   let announce: AnnounceFeed | undefined;
+  let notices = Promise.resolve();
   // quem avisa pode estar no meio de uma transação: o aviso (e o que ele soma) só vale com ela gravada
   container.activity = (event) =>
     afterCommit(() => {
-      announce?.push(event);
       // chocar e evoluir também contam para as missões e conquistas (sem linha para mostrar: elas aparecem no .missoes)
       if (event.kind === "hatched" || event.kind === "evolved") void container.progress?.({ kind: event.kind, userId: event.userId });
       // a insígnia, o Hall of Fame e a batalha entre jogadores somam na temporada (o resto soma junto com as missões)
       recordSeasonActivity(container, event);
-      const forSite = siteEvent && siteFeedEvent(event);
-      if (forSite) siteEvent!(forSite);
-      if (!feed) return;
-      describeActivity(container, event, names).then(
-        (line) => feed.push(line),
-        (error: unknown) => logger.warn("Não consegui descrever a atividade " + event.kind, error),
-      );
+      // os avisos saem um de cada vez, na ordem, com o botão que abre no site o lugar, o item ou a ficha de quem foi
+      notices = notices
+        .then(async () => {
+          const spot = await spotOf(container, event);
+          const forSite = siteEvent && siteFeedEvent(event, Date.now(), spot);
+          if (forSite) siteEvent!(forSite);
+          const link = await activityLink(container, event, spot, names);
+          announce?.push(event, link);
+          if (feed) feed.push(await describeActivity(container, event, names), link && { label: link.label, url: siteUrl(container, link.path) });
+        })
+        .catch((error: unknown) => logger.warn("Não consegui descrever a atividade " + event.kind, error));
     });
 
   container.game.daycare = async (userId) => daycareIds((await container.campaigns.get(userId))?.state);
@@ -295,8 +301,8 @@ async function main() {
       .catch(() => undefined)
       .then(() => siteAccess?.start());
     siteRequests?.start();
+    names = async (userId) => (await client.users.fetch(userId.split(".")[0]!).catch(() => undefined))?.username ?? "treinador " + userId.slice(-4);
     if (feed && config.logChannelId) {
-      names = async (userId) => (await client.users.fetch(userId).catch(() => undefined))?.username ?? "treinador " + userId.slice(-4);
       client.channels.fetch(config.logChannelId).then(
         (channel) => {
           if (channel?.isSendable()) feed.attach(channel);

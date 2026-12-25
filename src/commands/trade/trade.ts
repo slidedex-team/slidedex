@@ -29,6 +29,7 @@ import { rememberMoveFlow } from "../../modules/items/itemFlow.js";
 import { renderTradeScreen, TRADE_TEXT, type TradeMon, type TradeSideScreen } from "../../modules/trade-render/index.js";
 import { partyScreenMon } from "../../modules/trainers/presentParty.js";
 import { incrementGameStat } from "../../modules/campaign/gameStats.js";
+import { dexLink, linkRow } from "../../modules/ui/siteLink.js";
 import { attachment, COLORS, componentEmoji, errorNotice, gallery, section, text, v2, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 import { newReplayId, renderEvolutionClip, replayButton, replayIdOf, scheduleEvolutionStill, storeEvolutionReplay } from "../../modules/evolution/evolutionClip.js";
 
@@ -358,6 +359,8 @@ async function execute(container: Container, session: TradeSession): Promise<V2P
     card.addActionRowComponents(row(new ButtonBuilder().setCustomId(customId("learnopen", receiver.userId, sent.id)).setLabel(("Escolher o golpe de " + pokemonName(container, result.pokemon)).slice(0, 80)).setStyle(ButtonStyle.Primary).setEmoji("📝")));
   }
   card.addTextDisplayComponents(text("-# Pokémon recebido em troca ganha mais EXP, mas acima do nível 10 pode desobedecer sem insígnias (o limite sobe para 30 com a 2ª, 50 com a 4ª e 70 com a 6ª; com a 8ª obedece sempre)."));
+  const received = [...new Set([toA, toB].filter(({ pokemon }) => !pokemon.isEgg).map(({ pokemon }) => pokemon.species))].flatMap((species) => dexLink(container, species));
+  if (received.length) card.addActionRowComponents(linkRow(container, ...received));
   // TradeEvolutionScene: quem chega e evolui por troca passa pela tela de evolução
   const evolving = ([[sentA, toB], [sentB, toA]] as const).filter(([, result]) => result.evolvedFrom !== undefined);
   const clips = (await Promise.all(evolving.map(([sent, result]) => renderEvolutionClip(container, sent.data, result.pokemon)))).filter((clip) => clip !== undefined);

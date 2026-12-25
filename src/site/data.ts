@@ -86,7 +86,7 @@ export function createSiteData(ctx: SiteContext, shared: { npcIndex?: () => Prom
   const npcIndex = () => {
     npcs ??= loadTrainerCatalog().then((trainers) => {
       const list = buildNpcs(catalog, maps, trainers);
-      return { list, bySlug: new Map(list.filter((npc) => npc.slug).map((npc) => [npc.slug!, npc])), json: npcList(list) };
+      return { list, bySlug: new Map(list.filter((npc) => npc.slug).flatMap((npc) => [npc.slug!, ...(npc.trainers ?? [])].map((key) => [key, npc] as const))), json: npcList(list) };
     });
     npcs.catch(() => (npcs = undefined));
     return npcs;
