@@ -82,7 +82,7 @@ function half(dressed: Pixels, base: Pixels, dots: { at: number; group: unknown 
     let group = groups.get(at);
     if (!group) {
       const far = ([other]: [number, Group]) => Math.hypot((other % size) - (at % size), Math.floor(other / size) - Math.floor(at / size));
-      group = known.reduce<[number, Group] | undefined>((best, entry) => (!best || far(entry) < far(best) ? entry : best), undefined)?.[1];
+      group = known.reduce<[number, Group] | undefined>((best, entry) => (!best || far(entry) < far(best) ? entry : best), undefined)?.[1] ?? "camisa";
     }
     if (group === want) cell[at] = dressed[at]!;
   }
