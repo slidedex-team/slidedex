@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import sharp from "sharp";
 import { BattleAssets } from "./assets.js";
-import { encodeText } from "./font.js";
+import { encodeText, withoutEmoji } from "./font.js";
 import { rightAlign } from "./healthbox.js";
 import { barFilledPixels, hpBarColor, ppState } from "./layout.js";
 import { composeBattleScene, plainBattleText, renderBattleScene, wrapBattleText, type BattleScene } from "./scene.js";
@@ -61,6 +61,21 @@ test("acentos do português: os do charset vão direto, ã/õ usam a letra com o
   assert.deepEqual(ids("₽"), [0xb7]);
   const [tilde] = encodeText("ã", charmap);
   assert.deepEqual(tilde, { type: "glyph", id: charmap["a"], mark: { glyph: charmap["ñ"], plain: charmap["n"] } });
+});
+
+test("emoji do Discord não vira espaço no texto da tela: some com o espaço que o separava, e ♂ e ♀ ficam", async () => {
+  for (const group of ["firered-leafgreen", "emerald"] as const) {
+    const { charmap } = await (await assetsPromise).fontSet(group);
+    const clean = (text: string) => withoutEmoji(text, charmap);
+    assert.equal(clean("📋 Missão do dia cumprida: Derrote 6 Pokémon selvagens. Ganhou ₽500."), "Missão do dia cumprida: Derrote 6 Pokémon selvagens. Ganhou ₽500.");
+    assert.equal(clean("<:e_1f4cb:123456> Missão"), "Missão");
+    assert.equal(clean("⚠️ Oi\n🎉 Parabéns ✨!\nFim 🎁"), "Oi\nParabéns!\nFim");
+    assert.equal(clean("Ganhou 🎁 Potion"), "Ganhou Potion");
+    assert.equal(clean("🧑‍🔬👍🏽 Bill"), "Bill");
+    assert.equal(clean("NIDORAN♂️ e NIDORAN♀"), "NIDORAN♂ e NIDORAN♀");
+    assert.equal(clean("  7 <- 5"), "  7 <- 5");
+    assert.equal(encodeText("📋 Oi", charmap).length, 2);
+  }
 });
 
 test("wrapBattleText quebra em até duas linhas", () => {

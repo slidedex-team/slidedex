@@ -4,7 +4,7 @@ import test from "node:test";
 import UPNG from "upng-js";
 import { paths } from "../../shared/paths.js";
 import { COLOR_PARTS, colorOf, COLORS, DEFAULT_LOOK, DEFAULT_RED_LOOK, encodeLook, PIECE_PARTS, PIECES, RED_PIECES, withPiece, withRedPiece, type LeafLook, type RedLook } from "./catalog.js";
-import { darkTone, lightness } from "./color.js";
+import { darkTone, strandTone, lightness } from "./color.js";
 import { composeMap, dressedMapSheet, frontCell, leafMapStrip, MAP_FRAMES, MAP_GRAPHICS, MAP_ROWS, MAP_SHEET, mapCell, mapLayer, type MapCell } from "./overworld.js";
 import { redMapModel } from "./red.js";
 
@@ -37,8 +37,8 @@ const REPAINTED = [
   "roupa misty camisa", "roupa misty calca", "roupa erika camisa", "roupa erika calca", "roupa sabrina camisa", "roupa sabrina calca", "roupa lorelei camisa", "roupa lorelei calca", "roupa agatha camisa",
   "cabelo elegante cabelo", "cabelo misty cabelo", "cabelo erika cabelo", "cabelo sabrina cabelo", "cabelo lorelei cabelo", "cabelo agatha cabelo",
   "sapato tenis sapato", "sapato sapato sapato",
-  // a palha e a fita do chapéu Elegante, que é o do Bug Catcher (cor de pele e verde no mapa), e o boné do Youngster
-  "chapeu elegante null", "chapeu jovem null",
+  // a palha e a fita do chapéu Elegante, que é o do Bug Catcher (cor de pele e verde no mapa), e o boné do Youngster (a borda dele também no Maníaco)
+  "chapeu elegante null", "chapeu jovem null", "chapeu maniaco null",
   // as luvas, amarelas no boneco da Sabrina
   "roupa sabrina null",
 ];
@@ -138,7 +138,7 @@ test("mapa da Leaf: cores escolhidas, cabelo claro e as camadas", () => {
   const recolored = composeMap(withColor(dressed, "camisa", red.id), 0);
   assert.ok(recolored.includes(red.cor), "a cor " + red.nome + " aparece");
 
-  // cabelo claro: as linhas pretas em volta do cabelo viram um tom escuro da cor; com cabelo escuro, ficam pretas
+  // cabelo claro: as linhas pretas em volta do cabelo viram um tom escuro da cor (as de dentro, uma sombra dela); com cabelo escuro, ficam pretas
   const hair = withPiece(BARE, "cabelo", "aventureiro");
   const light = COLORS.cabelo.find((color) => lightness(color.cor) >= 0.5)!;
   const dark = COLORS.cabelo.find((color) => lightness(color.cor) < 0.3 && color.id !== "leaf")!;
@@ -149,7 +149,7 @@ test("mapa da Leaf: cores escolhidas, cabelo claro e as camadas", () => {
     const withLight = composeMap(withColor(hair, "cabelo", light.id), frame);
     const withDark = composeMap(withColor(hair, "cabelo", dark.id), frame);
     for (const dot of lines) {
-      assert.equal(withLight[dot.at], darkTone(light.cor), name + " claro em " + dot.at);
+      assert.equal(withLight[dot.at], (dot.strand ? strandTone : darkTone)(light.cor), name + " claro em " + dot.at);
       assert.equal(withDark[dot.at], 0, name + " escuro em " + dot.at);
     }
   }
@@ -206,6 +206,27 @@ test("mapa: o chapéu cobre a cabeça inteira, e nenhum cabelo passa por cima de
   }
 });
 
+test("mapa: debaixo do chapéu, o cabelo curto aparece inteiro na nuca e atrás da orelha, na cor escolhida e sem pontos soltos", () => {
+  const redBare: RedLook = { ...DEFAULT_RED_LOOK, roupa: "nada", cabelo: "careca", chapeu: "nada", sapato: "descalco" };
+  const pink = COLORS.cabelo.find((color) => color.id === "rosa")!.cor;
+  const models = [
+    { hairs: ["aventureiro", "jovem", "descolado", "curtinho", "artista"], pieces: PIECES, render: (hair: string, hat: string, frame: number) => composeMap(withColor(withPiece(withPiece(BARE, "cabelo", hair), "chapeu", hat), "cabelo", "rosa"), frame) },
+    { hairs: ["lutador", "descolado", "maluco", "jacinto"], pieces: RED_PIECES, render: (hair: string, hat: string, frame: number) => redMapModel().composeMap({ ...withRedPiece(withRedPiece(redBare, "cabelo", hair), "chapeu", hat), cores: { ...redBare.cores, cabelo: "rosa" } }, frame) },
+  ];
+  for (const { hairs, pieces, render } of models)
+    for (const hair of hairs)
+      for (const hat of pieces.chapeu.slice(1))
+        for (const [frame, { name, facing }] of MAP_FRAMES.entries()) {
+          const cell = render(hair, hat.id, frame);
+          const shown = [...cell.keys()].filter((at) => cell[at] === pink);
+          const bald = render("careca", hat.id, frame);
+          const where = hair + " com o chapéu " + hat.id + " em " + name;
+          const hairy = [...cell.keys()].filter((at) => cell[at] !== bald[at]).length;
+          assert.ok((facing === "down" || shown.length > 0) && hairy >= (facing === "up" ? 16 : facing === "left" ? 6 : 1), where + ": " + shown.length + " pixels da cor, " + hairy + " de cabelo");
+          if (facing !== "down") for (const at of shown) assert.ok([at - 1, at + 1, at - 32, at + 32].some((next) => cell[next] !== bald[next]), where + ": ponto solto em " + at);
+        }
+});
+
 test("mapa: sem sobras de outra roupa ou de outro boneco em nenhum quadro", () => {
   const red = redMapModel();
   const redBare: RedLook = { ...DEFAULT_RED_LOOK, roupa: "nada", cabelo: "careca", chapeu: "nada", sapato: "descalco" };
@@ -245,4 +266,33 @@ test("mapa da Leaf: a tira com o código no nome do arquivo", () => {
   assert.equal(dressedMapSheet("assets/overworld/objects/red_normal.png@" + code), undefined);
   assert.equal(dressedMapSheet("assets/overworld/objects/green_normal.png"), undefined);
   assert.ok(colorOf("cabelo", look.cores.cabelo));
+});
+
+test("mapa do Red: no passo, a mão levantada aparece inteira do lado da cabeça em todas as roupas", () => {
+  const skin = new Set([0xffd5b4, 0xf6bd94, 0xde9473, 0xffc594, 0x7b4141]);
+  for (const { id } of RED_PIECES.roupa.slice(1)) {
+    if (id === "red" || id === "banho") continue;
+    for (const name of ["andar3", "andar4"]) {
+      const frame = frameOf(name);
+      const bare = redMapModel().composeMap({ ...DEFAULT_RED_LOOK, roupa: "nada", cabelo: "careca", chapeu: "nada" }, frame);
+      const cell = redMapModel().composeMap({ ...DEFAULT_RED_LOOK, roupa: id, cabelo: "careca", chapeu: "nada" }, frame);
+      // acima do ombro (a linha 23), fora da cabeça
+      const hand = [...cell.keys()].filter((at) => at >= 20 * 32 && at < 23 * 32 && bare[at]! < 0 && (skin.has(cell[at]!) || id === "rocket" || id === "giovanni"));
+      assert.ok(hand.some((at) => cell[at]! > 0), id + " " + name + ": a mão começa acima do ombro");
+      assert.ok(hand.every((at) => at % 32 < 10 || at % 32 > 21), id + " " + name + ": só do lado da cabeça");
+    }
+  }
+});
+
+test("mapa do Red: o cabelo Raspado desce até a testa e a costeleta, e não é só uma tampa no alto da cabeça", () => {
+  for (const [frame, { facing, name }] of MAP_FRAMES.entries()) {
+    const bald = redMapModel().composeMap({ ...DEFAULT_RED_LOOK, roupa: "nada", cabelo: "careca", chapeu: "nada" }, frame);
+    const shaved = redMapModel().composeMap({ ...DEFAULT_RED_LOOK, roupa: "nada", cabelo: "raspado", chapeu: "nada" }, frame);
+    const top = Math.floor(bald.findIndex((color) => color >= 0) / 32);
+    const eyes = [...bald.keys()].filter((at) => bald[at] === 0 && at % 32 > 12 && at % 32 < 19 && at >= (top + 7) * 32 && at < (top + 10) * 32);
+    const rows = [...shaved.keys()].filter((at) => shaved[at] !== bald[at]).map((at) => Math.floor(at / 32) - top);
+    assert.equal(Math.min(...rows), 0, name);
+    assert.equal(Math.max(...rows), facing === "down" ? 7 : facing === "up" ? 9 : 8, name);
+    for (const at of eyes) assert.equal(shaved[at], facing === "up" ? shaved[at] : 0, name + ": o olho fica");
+  }
 });

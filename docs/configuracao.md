@@ -28,7 +28,7 @@ npm run dev
 
 Quem tem **Gerenciar servidor** (ou o dono do bot) escolhe os canais com o `.adm canais` (ou `/adm canais`). Tudo é opcional:
 
-- `.adm canais jogo #jogar`: o **canal de jogo**. Cada `.jogar` abre ou reaproveita o tópico público "Jogo de <nome>" do jogador lá (sem mensagem-semente; o Discord mostra "fulano iniciou um tópico" e arquiva sozinho depois de um dia parado). Comandos de jogo fora dele recebem "Jogue em #jogar". Sem canal de jogo, o tópico nasce no canal onde o `.jogar` foi usado, e quem administra recebe a dica de como escolher.
+- `.adm canais jogo #jogar`: o **canal de jogo**. Cada `.jogar` abre ou reaproveita o tópico público "Jogo de <username>" do jogador lá (sem mensagem-semente; o Discord mostra "fulano iniciou um tópico" e arquiva sozinho depois de um dia parado). Comandos de jogo fora dele recebem "Jogue em #jogar". Sem canal de jogo, o tópico nasce no canal onde o `.jogar` foi usado, e quem administra recebe a dica de como escolher.
 - `.adm canais aparicoes #selvagens 15`: o **canal de aparições**. A conversa do servidor chama os Pokémon selvagens lá, com no mínimo 15 minutos entre um e outro (o número é opcional). Sem ele, o selvagem aparece no canal da conversa (nunca dentro de um tópico de jogo).
 - `.adm canais avisos #acontecendo`: o **canal de avisos**. O "Acontecendo" do site em cartão agrupado a cada 5 minutos (captura de shiny ou lendário, shiny chocado, insígnia, Hall da Fama), sem marcar ninguém, só com quem está no servidor. A Hora do Rush e os vencedores da semana do chat também saem lá.
 - `off` no lugar do canal desliga; `aqui` usa o canal atual. O bot avisa se faltar alguma permissão no canal escolhido.

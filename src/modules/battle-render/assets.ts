@@ -5,6 +5,7 @@ import { paths } from "../../shared/paths.js";
 import type { FontFace } from "./font.js";
 import { decodeIndexed, decodeRgba, type Rgb, type RgbaImage } from "./image.js";
 import { localizeFontFace, localizeImage } from "./localize.js";
+import { RED_CODE } from "../look/catalog.js";
 import { dressedPhoto } from "../look/render.js";
 import { parseSpindaPic, withSpindaSpots } from "../sprites/spinda.js";
 
@@ -26,9 +27,11 @@ export interface SpriteSheetAsset {
   frames: number;
 }
 
-/** O treinador de costas (o visual do site é só da foto de frente: de costas fica o desenho do jogo). */
+/** O treinador de costas: "red@código" é a folha do Red com o visual do site (a Leaf de costas ainda é a do jogo). */
 export function trainerBackSheet(set: Pick<BattleAssetSetRef, "trainerBacks">, id: string): SpriteSheetAsset | undefined {
-  return set.trainerBacks[id.split("@")[0]!];
+  const [base, code] = id.split("@") as [string, string | undefined];
+  const sheet = set.trainerBacks[base];
+  return sheet && base === "red" && RED_CODE.test(code ?? "") ? { ...sheet, file: sheet.file + "@" + code } : sheet;
 }
 
 /**

@@ -40,6 +40,10 @@ function fakeThread(id: string, parentId: string, state: { archived?: boolean; l
     id,
     parentId,
     type: ChannelType.PublicThread,
+    name: "",
+    async setName(name: string) {
+      thread.name = name;
+    },
     archived: Boolean(state.archived),
     locked: Boolean(state.locked),
     url: "https://discord.com/channels/g1/" + id,
@@ -103,6 +107,7 @@ function fakeGuild() {
         async create(options: Record<string, unknown>) {
           created.push({ parent: id, options });
           const thread = fakeThread("t" + ++count, id);
+          thread.name = String(options.name);
           channels.set(thread.id, thread);
           return thread;
         },
@@ -120,7 +125,7 @@ function fakeGuild() {
     id: "g1",
     client: undefined as unknown as Client,
     channels: { cache: { get: (id: string) => channels.get(id) }, fetch: async (id: string) => channels.get(id) ?? null },
-    members: { me: { id: "bot" }, cache: { get: () => undefined, has: (id: string) => id === "u1" }, fetch: async (id: string) => (id === "u1" ? { displayName: "Leaf" } : undefined) },
+    members: { me: { id: "bot" }, cache: { get: () => undefined, has: (id: string) => id === "u1" }, fetch: async (id: string) => (id === "u1" ? { displayName: "Leaf ✨", user: { username: "leaf_01" } } : undefined) },
   };
   const client = { channels: { fetch: async (id: string) => channels.get(id) ?? null }, guilds: { cache: { get: (id: string) => (id === "g1" ? guild : undefined) } }, users: { fetch: async () => undefined } } as unknown as Client;
   guild.client = client;
@@ -190,10 +195,10 @@ test("tópico de jogo: nasce sem mensagem-semente, é reaproveitado, desarquivad
   const fake = fakeGuild();
   const geral = fake.textChannel("geral");
   fake.textChannel("jogo");
-  const user = { id: "u1", name: "Leaf" };
+  const user = { id: "u1", username: "leaf_01" };
   const first = await ensurePlayerThread(container, fake.guild, user, geral);
   assert.ok(first?.created && !first.configured, "sem canal de jogo: nasce no canal do comando");
-  assert.deepEqual(fake.created[0], { parent: "geral", options: { name: "Jogo de Leaf", type: ChannelType.PublicThread, autoArchiveDuration: 1440, reason: "Tópico de jogo do SlideDex" } });
+  assert.deepEqual(fake.created[0], { parent: "geral", options: { name: "Jogo de leaf_01", type: ChannelType.PublicThread, autoArchiveDuration: 1440, reason: "Tópico de jogo do SlideDex" } });
   assert.ok(!("startMessage" in fake.created[0]!.options), "sem mensagem-semente");
   assert.ok(fake.thread(first.thread.id).memberIds.has("u1"), "o jogador entra no tópico");
   assert.equal((await container.playerThreads!.get("g1", "u1"))?.threadId, first.thread.id);
@@ -201,6 +206,13 @@ test("tópico de jogo: nasce sem mensagem-semente, é reaproveitado, desarquivad
   const same = await ensurePlayerThread(container, fake.guild, user, fake.thread(first.thread.id));
   assert.equal(same?.thread.id, first.thread.id);
   assert.equal(same?.created, false);
+  // o tópico de antes, com o nome de exibição, passa a ter o username; o nome que a moderação pôs fica
+  fake.thread(first.thread.id).name = "Jogo de Leaf ✨";
+  await ensurePlayerThread(container, fake.guild, user, geral);
+  assert.equal(fake.thread(first.thread.id).name, "Jogo de leaf_01");
+  fake.thread(first.thread.id).name = "Sala da Leaf";
+  await ensurePlayerThread(container, fake.guild, user, geral);
+  assert.equal(fake.thread(first.thread.id).name, "Sala da Leaf");
   // arquivado pelo Discord: desarquiva
   fake.thread(first.thread.id).archived = true;
   const back = await ensurePlayerThread(container, fake.guild, user, geral);
@@ -224,7 +236,7 @@ test("jogar: a tela vai para o tópico do jogador, uma tela só (a anterior é a
   const fake = fakeGuild();
   const geral = fake.textChannel("geral");
   const replies: unknown[] = [];
-  const request = (channel: unknown, replyHere?: (payload: unknown) => Promise<unknown>) => ({ client: fake.client, userId: "u1", username: "leaf", displayName: "Leaf", guild: fake.guild, guildId: "g1", channel, ...(replyHere ? { replyHere } : {}) }) as never;
+  const request = (channel: unknown, replyHere?: (payload: unknown) => Promise<unknown>) => ({ client: fake.client, userId: "u1", username: "leaf", guild: fake.guild, guildId: "g1", channel, ...(replyHere ? { replyHere } : {}) }) as never;
   const first = await openGame(container, request(geral, async (payload) => (replies.push(payload), { id: "r1", channelId: "geral" })));
   assert.ok(!("error" in first) && first.moved && first.created, "de outro canal: a tela vai para o tópico novo");
   assert.equal(replies.length, 0, "nada da tela no canal da conversa");
@@ -261,7 +273,7 @@ test("avisos do jogo marcam o jogador numa mensagem nova; o que ele mesmo pediu 
   const { openSession } = await import("../campaign/service.js");
   const fake = fakeGuild();
   const geral = fake.textChannel("geral");
-  const opened = await openGame(container, { client: fake.client, userId: "u1", username: "leaf", displayName: "Leaf", guild: fake.guild, guildId: "g1", channel: geral } as never);
+  const opened = await openGame(container, { client: fake.client, userId: "u1", username: "leaf", guild: fake.guild, guildId: "g1", channel: geral } as never);
   assert.ok(!("error" in opened));
   const thread = fake.thread(opened.threadId!);
   const screen = thread.log[0]!;
@@ -399,12 +411,12 @@ test("o .jogar fora do tópico abre a tela lá marcando o jogador (o Discord avi
   const { openGame } = await import("../../commands/game/play.js");
   const fake = fakeGuild();
   const geral = fake.textChannel("geral");
-  const opened = await openGame(container, { client: fake.client, userId: "u1", username: "leaf", displayName: "Leaf", guild: fake.guild, guildId: "g1", channel: geral } as never);
+  const opened = await openGame(container, { client: fake.client, userId: "u1", username: "leaf", guild: fake.guild, guildId: "g1", channel: geral } as never);
   assert.ok(!("error" in opened) && opened.created);
   const thread = fake.thread(opened.threadId!);
   assert.match(json(thread.sent[0]), /<@u1>/);
   assert.match(json(thread.sent[0]), /"allowedMentions":\{"users":\["u1"\]\}/);
-  const again = await openGame(container, { client: fake.client, userId: "u1", username: "leaf", displayName: "Leaf", guild: fake.guild, guildId: "g1", channel: thread } as never);
+  const again = await openGame(container, { client: fake.client, userId: "u1", username: "leaf", guild: fake.guild, guildId: "g1", channel: thread } as never);
   assert.ok(!("error" in again) && !again.moved);
   assert.doesNotMatch(json(thread.sent.at(-1)), /<@u1>/);
 });

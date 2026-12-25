@@ -5,6 +5,7 @@ import type { RgbaImage } from "../battle-render/image.js";
 import { DEFAULT_RED_LOOK, decodeRedLook, encodeRedLook, isDefaultRedLook, RED_COLORS, RED_PIECES, type ColorPart, type PiecePart, type RedLook } from "./catalog.js";
 import { lightness } from "./color.js";
 import { MAP_FRAMES, mapGraphics, mapModel, type MapDotRule, type MapSpec } from "./overworld.js";
+import { RED_BACK, redBackStrip } from "./redBack.js";
 import { ADJUSTS, cropCell, leafBase, photoModel, pieceCell as leafPiece, type Cell } from "./render.js";
 
 /**
@@ -162,8 +163,8 @@ export function redModel() {
     hairs: {
       // as mechas claras na diagonal são o brilho do cabelo; da linha 15 para baixo essa cor é a testa
       red: { cores: [0x7b5a52, 0x6a4a4a], trechos: [{ y: [0, 14], cores: [0xe6bd9c], parte: "cabelo" }], pele: [0xc58b6a, 0xe6bd9c] },
-      // a faixa vermelha; as pontas marrons do cabelo são mechas dele
-      lutador: { fixas: [0xc54141, 0xff625a], pele: [0xdeac94, 0xac836a, 0x7b5a52] },
+      // a faixa vermelha e o avesso das pontas soltas dela
+      lutador: { fixas: [0xc54141, 0xff625a, 0x6a5a52], pele: [0xdeac94, 0xac836a, 0x7b5a52], fora: { x: [39, 63], y: [0, 30] } },
       descolado: { pele: [0x7b5a52] },
       // a faixa roxa
       maluco: { fixas: [0x9c7bcd, 0x6a5aa4, 0x4a4a62] },
@@ -172,6 +173,7 @@ export function redModel() {
     },
     adjusts: { chapeu: ADJUSTS.chapeu! },
     shoesOver: new Set(),
+    hatCovers: true,
   }));
 }
 
@@ -189,6 +191,7 @@ const SHIRT = { top: 0xb4b4d5, bottom: 0xeeeeff };
 const JEANS = 0x73a4c5;
 const NAVY = 0x39397b;
 /** O contorno da cabeça e do rosto (o das duas folhas do jogo). */
+const MALUCO_BAND: ReadonlySet<number> = new Set([0x9c7bcd, 0x6a5aa4, 0x4a4a62]);
 const HEAD_LINES: ReadonlySet<number> = new Set([0x7b4141, 0x7b4242]);
 /** A pele no mapa. */
 const MAP_SKIN: ReadonlySet<number> = new Set([0xffd5b4, 0xf6bd94, 0xde9473, 0xffc594]);
@@ -197,8 +200,8 @@ const BRIEFS = { main: 0xc8c8dc, edge: 0x6a6a7b, light: 0xf6f6ff };
 const SHINE = 0xffffff;
 /** O calção no mapa: tem a cor escolhida, e a borda escura da cueca é a sombra dele. */
 const TRUNKS = { main: 0x3173ac, shade: 0x24557f };
-/** O Raspado no mapa: os tons de dentro têm a cor escolhida e a borda é a sombra. */
-const SHAVED = { main: 0x7b5a52, edge: 0x725e59, shade: 0x6a4a42, line: 0x4a332e };
+/** O Raspado no mapa: o que cada tom da folha vale perto da cor da foto (o cabelo, a sombra e o brilho; o contorno já é o dela). */
+const SHAVED: Record<number, number> = { 0x9c7b6a: 0x7b5a52, 0x725e59: 0x6a4a42, 0xb0907e: 0x8e6b61 };
 /** A linha da base e a da roupa do Red na folha do mapa, e o lado de cada quadro. */
 const BASE_ROW = 1;
 const RED_ROW = 2;
@@ -244,9 +247,6 @@ function waistOf(frame: number): number {
 
 /** A linha dos pés no quadro, onde a roupa acaba. */
 const footTop = (frame: number) => Math.floor(redMapModel().cell(BASE_ROW, frame).findLastIndex((color) => color >= 0) / MAP_SIZE) - 1;
-
-/** O alto da cabeça no quadro. */
-const headTop = (frame: number) => Math.floor(redMapModel().cell(BASE_ROW, frame).findIndex((color) => color >= 0) / MAP_SIZE);
 
 /** O pé no pedal e na frente do corpo, que com o sapato tem a cor dele. */
 function footDot(frame: number, at: number): MapDotRule | undefined {
@@ -307,11 +307,12 @@ function mapDot(part: PiecePart, id: string, frame: number, at: number, color: n
     return undefined;
   }
   if (part === "cabelo" && id === "raspado") {
-    // o Raspado cobre também o brilho da careca e o contorno do alto da cabeça
-    if (same && HEAD_LINES.has(color) && Math.floor(at / MAP_SIZE) < headTop(frame) + (MAP_FRAMES[frame]!.facing === "up" ? 8 : 4)) return { group: "cabelo", as: SHAVED.line, repaint: true };
-    if (same ? color === SHINE : !MAP_SKIN.has(color)) return { group: "cabelo", as: color === SHAVED.edge ? SHAVED.shade : SHAVED.main, repaint: true };
-    return undefined;
+    return same ? undefined : { group: "cabelo", as: SHAVED[color] ?? color, repaint: true };
   }
+  // as pontas soltas da faixa do Lutador
+  if (part === "cabelo" && id === "lutador" && color === 0x51535a) return { group: null };
+  // a faixa roxa do Maluco
+  if (part === "cabelo" && id === "maluco" && MALUCO_BAND.has(color)) return { group: null };
   // no Jacinto as duas cores do mapa são quase iguais: a de baixo fica mais escura, como na foto
   if (part === "cabelo" && id === "jacinto" && color === 0x316a8b) return { group: "cabelo", as: 0x24597a };
   if (part === "sapato" && !same && !MAP_SKIN.has(color)) {
@@ -350,6 +351,7 @@ export function redMapModel() {
     dot: mapDot,
     shoesOver: new Set(),
     napes: { red: { shade: 0x3a2e2e, main: 0x6a4a4a } },
+    tucked: new Set(["lutador", "descolado", "maluco", "jacinto"]),
     graphics: mapGraphics("red"),
     code: (look) => encodeRedLook(look as RedLook),
   }));
@@ -363,11 +365,13 @@ export function redMapStrip(file: string, look: RedLook): RgbaImage | undefined 
   return redMapModel().mapStrip(path, look);
 }
 
-/** "red.png@código" ou "red_normal.png@código": o Red com o visual. Undefined se não é desenho do Red ou o código não vale. */
+/** "red.png@código", "red-back.png@código" ou "red_normal.png@código": o Red com o visual. Undefined se não é desenho do Red ou o código não vale. */
 export function dressedRed(file: string): RgbaImage | undefined {
   const [base, code] = file.split("@") as [string, string | undefined];
   const look = decodeRedLook(code);
   if (!look) return undefined;
-  if (RED_FRONT.test(base.replace(/\\/g, "/"))) return redPhoto(look);
+  const path = base.replace(/\\/g, "/");
+  if (RED_FRONT.test(path)) return redPhoto(look);
+  if (RED_BACK.test(path)) return redBackStrip(look);
   return redMapStrip(base, look);
 }

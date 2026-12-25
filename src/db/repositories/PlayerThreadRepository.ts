@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import type { Database } from "../client.js";
 import { playerThreads, type PlayerThreadRow } from "../schema.js";
 
-/** O tópico de jogo de cada jogador em cada servidor ("Jogo de <nome>"). */
+/** O tópico de jogo de cada jogador em cada servidor ("Jogo de <username>"). */
 export class PlayerThreadRepository {
   private readonly cache = new Map<string, PlayerThreadRow | null>();
 

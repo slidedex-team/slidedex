@@ -410,13 +410,12 @@ export async function teamIntro(container: Container, battle: TeamBattleRow, vie
   const kanto = battle.versionGroup === "firered-leafgreen";
   const female = async (id: string | undefined) => !!id && (await container.trainers.find(id))?.gender === "female";
   const at = (position: BattlerId) => view.trainers.find((trainer) => trainer.positions.includes(position));
-  const back = async (position: BattlerId) => heroOf(await female(at(position)?.id));
-  // de frente, a foto vem com o visual escolhido no site ("leaf@código", "red@código"); de costas fica o desenho do jogo
-  const front = async (position: BattlerId) => {
+  // de frente e de costas, com o visual escolhido no site ("leaf@código", "red@código")
+  const pic = async (position: BattlerId) => {
     const id = at(position)?.id;
     const girl = await female(id);
     const look = id ? lookSuffix(girl, (await container.campaigns?.get(id).catch(() => undefined))?.state.look) : "";
-    return (await back(position)) + look;
+    return heroOf(girl) + look;
   };
   const balls = (position: BattlerId): BallStatus[] => {
     const party = (at(position)?.party ?? []).map((member) => partyBallStatus({ hp: member.fainted ? 0 : (member.hp ?? 1), status: member.status }));
@@ -425,13 +424,13 @@ export async function teamIntro(container: Container, battle: TeamBattleRow, vie
   const [own, own2, other, other2]: [BattlerId, BattlerId, BattlerId, BattlerId] = perspective === "player" ? ["player", "player2", "foe", "foe2"] : ["foe", "foe2", "player", "player2"];
   if (teamFormat(battle) !== "multi") {
     // simples e dupla: um treinador de cada lado, a barra com as 6 bolas
-    return { back: await back(own), fronts: [{ pic: await front(other) }], partyStatus: { player: balls(own), foe: balls(other) }, slide: true };
+    return { back: await pic(own), fronts: [{ pic: await pic(other) }], partyStatus: { player: balls(own), foe: balls(other) }, slide: true };
   }
   return {
-    back: await back(own),
-    partner: await back(own2),
+    back: await pic(own),
+    partner: await pic(own2),
     // B_POSITION_OPPONENT_LEFT (x 200) e B_POSITION_OPPONENT_RIGHT (x 152), na ordem de placeFoeTrainers
-    fronts: [{ pic: await front(other) }, { pic: await front(other2) }],
+    fronts: [{ pic: await pic(other) }, { pic: await pic(other2) }],
     partyStatus: { player: [...balls(own), ...balls(own2)], foe: [...balls(other), ...balls(other2)] },
     slide: true,
   };

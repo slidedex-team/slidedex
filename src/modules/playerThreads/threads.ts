@@ -2,7 +2,7 @@ import { ChannelType, MessageFlags, PermissionFlagsBits, ThreadAutoArchiveDurati
 import type { Container } from "../../core/container.js";
 
 /**
- * O tópico de jogo de cada jogador: "Jogo de <nome>", público, dentro do canal de jogo do servidor (ou do canal onde o
+ * O tópico de jogo de cada jogador: "Jogo de <username do Discord>", público, dentro do canal de jogo do servidor (ou do canal onde o
  * .jogar foi usado, se o servidor não escolheu um). A tela, as batalhas, a loja, o PC e os avisos do jogador ficam lá, e o
  * canal principal fica para a conversa. O Discord arquiva sozinho depois de um dia parado; o próximo .jogar desarquiva.
  */
@@ -10,9 +10,11 @@ import type { Container } from "../../core/container.js";
 /** Os comandos que jogam (abrem tela, batalha, equipe, mochila): fora do canal de jogo, a resposta é "Jogue em #canal". */
 export const GAME_COMMANDS = new Set(["jogar", "viagem", "batalha", "equipe", "mochila", "pokedex", "relogio", "cadastro", "estado"]);
 
-/** O nome do tópico (o Discord aceita até 100 letras). */
-export function threadName(name: string): string {
-  return ("Jogo de " + (name.trim() || "Treinador")).slice(0, 100);
+const TITLE = "Jogo de ";
+
+/** O nome do tópico: o username da pessoa no Discord (até 100 letras). */
+export function threadName(username: string): string {
+  return (TITLE + (username.trim() || "Treinador")).slice(0, 100);
 }
 
 /** O que o módulo precisa saber de um canal (o do comando ou o do clique). */
@@ -68,6 +70,13 @@ async function reuse(client: Client, threadId: string): Promise<ThreadChannel | 
   return thread;
 }
 
+/** O tópico de antes, criado com o nome de exibição, ganha o username (um nome posto pela moderação fica). */
+async function rename(thread: ThreadChannel, username: string): Promise<void> {
+  const name = threadName(username);
+  if (thread.name === name || !thread.name.startsWith(TITLE)) return;
+  await thread.setName(name, "O tópico usa o username do Discord").catch(() => undefined);
+}
+
 export interface PlayerThread {
   thread: ThreadChannel;
   /** O tópico acabou de ser criado (o Discord já mostra "fulano iniciou um tópico" no canal). */
@@ -81,7 +90,7 @@ export interface PlayerThread {
  * se foi arquivado, desarquiva. O tópico nasce sem mensagem-semente e o jogador é adicionado. undefined: não deu (sem
  * permissão, canal que não aceita tópico); quem chama responde onde está.
  */
-export async function ensurePlayerThread(container: Container, guild: Guild, user: { id: string; name: string }, here?: ChannelLike | null): Promise<PlayerThread | undefined> {
+export async function ensurePlayerThread(container: Container, guild: Guild, user: { id: string; username: string }, here?: ChannelLike | null): Promise<PlayerThread | undefined> {
   const repo = container.playerThreads;
   if (!repo) return undefined;
   const parent = await parentChannel(container, guild, here);
@@ -90,12 +99,13 @@ export async function ensurePlayerThread(container: Container, guild: Guild, use
   if (saved && saved.parentId === parent.channel.id) {
     const thread = await reuse(guild.client, saved.threadId);
     if (thread) {
+      await rename(thread, user.username);
       await addPlayer(thread, user.id);
       return { thread, created: false, configured: parent.configured };
     }
   }
   const thread = await parent.channel.threads
-    .create({ name: threadName(user.name), type: ChannelType.PublicThread, autoArchiveDuration: ThreadAutoArchiveDuration.OneDay, reason: "Tópico de jogo do SlideDex" })
+    .create({ name: threadName(user.username), type: ChannelType.PublicThread, autoArchiveDuration: ThreadAutoArchiveDuration.OneDay, reason: "Tópico de jogo do SlideDex" })
     .catch((error: unknown) => {
       container.logger?.warn("Não consegui criar o tópico de jogo em " + parent.channel.id, error);
       return undefined;
@@ -120,7 +130,7 @@ export async function playerThread(client: Client, container: Container, guildId
   if (!guild || !(await gameChannelId(container, guildId))) return undefined;
   const member = guild.members.cache.get(userId) ?? (await guild.members.fetch(userId).catch(() => undefined));
   if (!member) return undefined;
-  return (await ensurePlayerThread(container, guild, { id: userId, name: member.displayName }))?.thread;
+  return (await ensurePlayerThread(container, guild, { id: userId, username: member.user.username }))?.thread;
 }
 
 /** Duas pessoas no mesmo lance (batalha, troca, Cable Club, Union Room): o outro entra no tópico de quem chamou. */

@@ -46,7 +46,7 @@ export function channelsSummary(settings: GuildSettings, prefix: string): string
   const p = "`" + prefix + "adm canais ";
   return [
     "### 📺 Canais do SlideDex neste servidor",
-    "**🎮 Jogo:** " + show(settings.gameChannelId) + (settings.gameChannelId ? " (cada jogador ganha o tópico \"Jogo de <nome>\" lá)" : " (o tópico nasce no canal onde o `" + prefix + "jogar` foi usado)"),
+    "**🎮 Jogo:** " + show(settings.gameChannelId) + (settings.gameChannelId ? " (cada jogador ganha o tópico \"Jogo de <username>\" lá)" : " (o tópico nasce no canal onde o `" + prefix + "jogar` foi usado)"),
     "**🌿 Aparições:** " + show(settings.spawnChannelIds[0]) + (settings.spawnChannelIds[0] ? "" : " (o selvagem aparece no canal da conversa)") + (settings.spawnIntervalMinutes ? " · no mínimo " + settings.spawnIntervalMinutes + " min entre um e outro" : ""),
     "**📣 Avisos:** " + show(settings.announceChannelId) + (settings.announceChannelId ? " (o Acontecendo do site, a cada poucos minutos)" : " (desligado)"),
     "",
@@ -95,7 +95,7 @@ export async function channelSettings(container: Container, guild: Guild, here: 
   await container.guildSettings.update(guild.id, kind === "jogo" ? { gameChannelId: channel.id } : kind === "aparicoes" ? { spawnChannelIds: [channel.id], ...(interval !== undefined ? { spawnIntervalMinutes: interval } : {}) } : { announceChannelId: channel.id });
   const fresh = await container.guildSettings.get(guild.id);
   const detail = {
-    jogo: "Cada `" + prefix + "jogar` abre (ou reaproveita) o tópico \"Jogo de <nome>\" do jogador lá. Comando de jogo em outro canal recebe \"Jogue em <#" + channel.id + ">\" (e some em alguns segundos).",
+    jogo: "Cada `" + prefix + "jogar` abre (ou reaproveita) o tópico \"Jogo de <username>\" do jogador lá. Comando de jogo em outro canal recebe \"Jogue em <#" + channel.id + ">\" (e some em alguns segundos).",
     aparicoes: "A conversa do servidor chama os selvagens lá" + (fresh.spawnIntervalMinutes ? ", com no mínimo " + fresh.spawnIntervalMinutes + " min entre um e outro." : ". Para um intervalo mínimo: `" + prefix + "adm canais aparicoes #canal 15`."),
     avisos: "Capturas raras e shiny, insígnias e campeões chegam lá juntos, a cada poucos minutos, sem marcar ninguém. A Hora do Rush e os vencedores da semana do chat também.",
   }[kind];

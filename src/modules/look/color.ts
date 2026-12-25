@@ -153,3 +153,13 @@ export function darkTone(color: number, light = 0.32): number {
 
 /** O preto de um cabelo em que ele é a sombra do próprio cabelo: um tom bem escuro da cor, sempre mais escuro que as sombras dela (num cabelo preto, quase preto). */
 export const deepTone = (color: number): number => darkTone(color, Math.min(0.32, toLch(color)[0] * 0.45));
+
+/**
+ * O preto que fica dentro do cabelo (as mechas, sem encostar no fundo): num cabelo claro é uma sombra da cor, e não um
+ * pedaço preto no meio do branco ou do loiro; num cabelo escuro continua quase preto.
+ */
+export function strandTone(color: number): number {
+  const [l, c, h] = toLch(color);
+  const light = l * (0.45 + 0.29 * clamp((l - 0.45) / 0.35, 0, 1));
+  return fromLch([light, c, h - warmShade(l, light, h)]);
+}

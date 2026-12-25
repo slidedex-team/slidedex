@@ -1808,9 +1808,8 @@ export const playButton = defineButton({
 export interface PlayRequest {
   client: Client;
   userId: string;
-  /** O nome de usuário do Discord (o save usa) e o nome no servidor (o nome do tópico). */
+  /** O username do Discord (o save e o nome do tópico usam). */
   username: string;
-  displayName: string;
   guild: Guild | null;
   guildId: string | null;
   /** O canal onde o comando foi usado. */
@@ -1829,7 +1828,7 @@ export function gameChannelHint(prefix: string): string {
 }
 
 /**
- * Abre a tela do jogo no tópico do jogador ("Jogo de <nome>", aberto ou reaproveitado; desarquiva se precisar) e apaga a
+ * Abre a tela do jogo no tópico do jogador ("Jogo de <username>", aberto ou reaproveitado; desarquiva se precisar) e apaga a
  * tela anterior: uma tela só por jogador. Sem tópico (sem servidor ou sem permissão), a tela vai no próprio canal.
  */
 export async function openGame(container: Container, request: PlayRequest): Promise<PlayResult> {
@@ -1857,7 +1856,7 @@ export async function openGame(container: Container, request: PlayRequest): Prom
     noteQuestLogActivity(opened.state);
     const payload = recap ?? (await buildScreen(opened, notice ? { notice } : {}));
     const previous = await container.campaigns.get(userId).catch(() => undefined);
-    const place = guild ? await ensurePlayerThread(container, guild, { id: userId, name: request.displayName }, channel) : undefined;
+    const place = guild ? await ensurePlayerThread(container, guild, { id: userId, username: request.username }, channel) : undefined;
     const moved = Boolean(place && place.thread.id !== channel?.id);
     // a tela foi para o tópico (novo ou de antes) longe de onde o jogador digitou: marca ele lá, para o Discord avisar
     const marked = moved && notifyMode(opened.state) !== "off" ? { ...payload, components: [new TextDisplayBuilder().setContent("<@" + userId + ">"), ...payload.components], allowedMentions: { users: [userId] } } : payload;
@@ -1882,7 +1881,6 @@ export default defineCommand({
       client: message.client,
       userId: message.author.id,
       username: message.author.username,
-      displayName: message.member?.displayName ?? message.author.displayName,
       guild: message.guild,
       guildId: message.guildId,
       channel: message.channel,

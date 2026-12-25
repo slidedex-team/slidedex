@@ -9,6 +9,9 @@
  * - Sabrina: a luva aparece em todos os quadros.
  * - Tênis da Leaf: o pé que fica atrás no passo de lado tem a cor do tênis, não a da sombra dele.
  * - Cabelo Moça: o laço de trás é azul, como na foto.
+ * - Cabelo Maluco: a faixa roxa e as mechas em pé da foto (a folha tinha um cabelo curto qualquer).
+ * - Cabelo Raspado: a linha do cabelo na altura da testa dos outros bonecos do jogo, a costeleta e a nuca.
+ * - Cabelo Erika: de costas, a ponta do cabelo tem a cor dele por dentro do contorno, sem o ponto de pele no meio.
  *
  * Uso: npx tsx tools/look/acertos-mapa.ts
  */
@@ -162,6 +165,94 @@ MAP_FRAMES.forEach(({ facing }, frame) => {
     // abaixo do cabelo a mesma cor é a do sapato da Lass
     if (bow !== undefined && y < 24 && (at === 0xe8b090 || at === 0x986038)) leaf.set(row, frame, x + best.dx, y + best.dy, bow);
   });
+});
+
+// o Maluco: G, B e C o verde escuro, o do meio e o claro; P, Q e R a faixa roxa, a sombra e o contorno dela
+const MALUCO_INK: Record<string, number> = { G: 0x3e6e22, B: 0x7bb45a, C: 0xa2d882, P: 0x9c7bcd, Q: 0x6a5aa4, R: 0x4a4a62 };
+const MALUCO_TOP = 8;
+const MALUCO: Record<string, string[]> = {
+  down: [
+    ".........G...GG.GG......",
+    "........GCG.GCCGCCG.....",
+    "........GCCGCCBGCBG.....",
+    ".......GGCBGCCGCCBG.....",
+    ".......GCCBCCBGCBG......",
+    ".......GBCBCBGCCBG......",
+    ".......GGBCBCBCBGG......",
+    ".......RPPPPPPPPR.......",
+    "......RPPPPPPPPPQR......",
+    "......RQQQQQQQQQQR......",
+    "......GB........BG......",
+    ".......G........G.......",
+  ],
+  up: [
+    "......GG.GG...G.........",
+    ".....GCCGCCG.GCG........",
+    ".....GBCGBCCGCCG........",
+    ".....GBCCGCCGBCGG.......",
+    "......GBCGBCCBCCG.......",
+    "......GBCCGBCBCBG.......",
+    "......GGBCBCBCBGG.......",
+    ".......RPPPPPPPPR.......",
+    "......RQPPPPPPPPPR......",
+    "......RQQQQQQQQQQR......",
+    "......GBBBBBBBBBBG......",
+    ".......GBBBBBBBBG.......",
+    ".......GBBBBBBBBG.......",
+    ".......GGBBBBBBGG.......",
+    "........GGGGGGGG........",
+  ],
+  left: [
+    "..........G...GG.GG.....",
+    ".........GCG.GCCGCCG....",
+    ".........GCCGCCBGCBG....",
+    "........GCCBGCCBCCBG....",
+    ".......GCCBCCBGCCBG.....",
+    ".......GCBCCBGCCBG......",
+    ".......GGCBBCBCBGG......",
+    ".......RPPPPPPPPPR......",
+    "......RPPPPPPPPPQR......",
+    "......RQQQQQQQQQQR......",
+    "...........GBBBBBG......",
+    "............GBBBBG......",
+    "............GBBBBG......",
+    "..............GBBG......",
+    "..............GGG.......",
+  ],
+};
+const firstOf = (sheet: Sheet, frame: number) => {
+  for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) if (sheet.get(1, frame, x, y) >= 0) return { dx: x - 14, dy: y - 13 };
+  throw new Error("quadro vazio");
+};
+MAP_FRAMES.forEach(({ facing }, frame) => {
+  const { dx, dy } = firstOf(red, frame);
+  const row = redRow("cabelo", "maluco");
+  each((x, y) => red.set(row, frame, x, y, red.get(1, frame, x, y)));
+  MALUCO[facing]!.forEach((line, y) => [...line].forEach((ink, x) => void (ink !== "." && red.set(row, frame, x + 4 + dx, y + MALUCO_TOP + dy, MALUCO_INK[ink]!))));
+});
+
+// o Raspado: L o contorno, S a sombra, M o cabelo e C o brilho; o que é ponto fica como na base (o rosto, a orelha, a nuca)
+const RASPADO_INK: Record<string, number> = { L: 0x4a332e, S: 0x725e59, M: 0x9c7b6a, C: 0xb0907e };
+const RASPADO: Record<string, string[]> = {
+  down: ["....LLLL....", "..LSMMMMSL..", ".LSMCCCMMSL.", ".LSCCMMMMSL.", "LSMMMMMMMMSL", "LSMMMMMMMMSL", ".S........S.", ".S........S."],
+  up: ["....LLLL....", "..LSMMMMSL..", ".LSMMMMMMSL.", ".LSMCCCCMSL.", "LSMMCCCCMMSL", "LSMMMMMMMMSL", ".SMMMMMMMMS.", ".SMMMMMMMMS.", ".SSMMMMMMSS.", "..SS....SS.."],
+  left: ["....LLLL....", "..LMMMMMSL..", ".LMCCCMMMSL.", ".LMCCMMMMMSL", "..SMMMMMMMSL", "....SMMMMMSL", "......MMMMSL", "......S..MSL", ".........SS."],
+};
+MAP_FRAMES.forEach(({ facing }, frame) => {
+  const { dx, dy } = firstOf(red, frame);
+  const row = redRow("cabelo", "raspado");
+  each((x, y) => red.set(row, frame, x, y, red.get(1, frame, x, y)));
+  RASPADO[facing]!.forEach((line, y) => [...line].forEach((ink, x) => void (ink !== "." && red.set(row, frame, x + 10 + dx, y + 13 + dy, RASPADO_INK[ink]!))));
+});
+
+// a Erika de costas
+const ERIKA = { row: 21, lines: ["...........CCCCCC...........", "............CCCC............"], color: 0x413962 };
+MAP_FRAMES.forEach(({ facing }, frame) => {
+  if (facing !== "up") return;
+  const { dx, dy } = firstOf(leaf, frame);
+  const row = leafRow("cabelo", "erika");
+  ERIKA.lines.forEach((line, y) => [...line].forEach((ink, x) => void (ink === "C" && leaf.set(row, frame, x + 2 + dx, y + ERIKA.row + dy, ERIKA.color))));
+  if (leaf.get(row, frame, 15 + dx, 23 + dy) === 0xde9473) leaf.set(row, frame, 15 + dx, 23 + dy, 0);
 });
 
 await leaf.save();

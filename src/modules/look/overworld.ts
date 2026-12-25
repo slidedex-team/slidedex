@@ -3,9 +3,9 @@ import UPNG from "upng-js";
 import { paths } from "../../shared/paths.js";
 import { blit, createImage, type RgbaImage } from "../battle-render/image.js";
 import { COLORS, decodeLook, DEFAULT_LOOK, encodeLook, PIECE_PARTS, PIECES, RED_CODE, type ColorPart, type DressLook, type LeafLook, type LookColor, type LookPiece, type PiecePart } from "./catalog.js";
-import { colorDistance, darkTone, deepTone, hslOf, lightness, relate } from "./color.js";
+import { colorDistance, hslOf, lightness, relate } from "./color.js";
 import { dressedRed } from "./red.js";
-import { coveredBlack, LIGHT_HAIR, pieceAnchors, pieceBodies, SHOES_OVER } from "./render.js";
+import { coveredBlack, hairBlackTone, pieceAnchors, pieceBodies, SHOES_OVER, strandDots } from "./render.js";
 
 /**
  * O boneco do mapa com o visual: as mesmas peças e cores da foto (catalog.ts), desenhadas em todos os quadros que o
@@ -132,6 +132,8 @@ interface MapDot {
   line?: boolean;
   /** O preto que muda com qualquer cor de cabelo (Hair.mechas). */
   deep?: boolean;
+  /** O preto de dentro do cabelo (strandDots). */
+  strand?: boolean;
   /** A cor que entra na conta no lugar da do pixel. */
   as?: number;
   /** O pixel só aparece com alguns visuais (o pedaço da mochila que a folha tem no quadro dos pés). */
@@ -192,6 +194,35 @@ function strawDot(cell: MapCell, at: number): MapDotRule | undefined {
 /** Os outros chapéus com outra cor que a da foto: o boné Jovem é amarelo no boneco do Youngster e bege na foto. */
 const HAT_TINTS: Record<string, Record<number, number>> = { jovem: { 0xffde4a: 0xf0c878, 0xd5ac20: 0xc8a850, 0x836200: 0x785850 } };
 
+/** A borda dos bonés que são o do Youngster, de frente e de costas: no desenho ela tem o cabelo castanho dele no meio e nos cantos. */
+const CAP = { colors: new Set([0xffde4a, 0xd5ac20, 0xe88040, 0x836200, 0x4a3131]), corner: 0x4a3131, edges: { jovem: 0x785850, maniaco: 0x836200 } as Record<string, number> };
+
+function capEdge(id: string, cell: MapCell, facing: MapFacing): (at: number) => number | undefined {
+  if (facing === "left" || CAP.edges[id] === undefined) return () => undefined;
+  const widths = Array.from({ length: SIZE }, (_, y) => cell.subarray(y * SIZE, (y + 1) * SIZE).filter((color) => CAP.colors.has(color)).length);
+  const last = widths.findLastIndex((width) => width >= 8);
+  return (at) => {
+    const y = Math.floor(at / SIZE);
+    return CAP.colors.has(cell[at]!) && (y === last || (y === last - 1 && cell[at] === CAP.corner)) ? CAP.edges[id] : undefined;
+  };
+}
+
+/**
+ * O cabelo curto debaixo de um chapéu, em cada lado, a partir da linha 19 do quadro parado (a cabeça é a mesma em todos
+ * os quadros, só muda de lugar): M a cor do cabelo, S a sombra dela e K o contorno. O desenho da peça foi feito sem chapéu, e o que
+ * sobra dele embaixo da aba, de costas e de lado, são pontos soltos.
+ */
+const TUCKED_ROW = 19;
+const TUCKED: Record<MapFacing, string[]> = {
+  down: ["...........MM......MM...........", "...........MS......SM...........", "...........S........S..........."],
+  up: ["...........SMMMMMMMMS...........", "...........SMMMMMMMMS...........", "...........SSMMMMMMSS...........", "............SSSSSSSS............"],
+  left: ["...............SMMMMSK..........", "................SMMMSK..........", "..................SMSK..........", "..................SSK..........."],
+};
+/** As cores do cabelo do Red no mapa, que dão a relação entre a cor e a sombra. */
+const TUCKED_SHADES = { main: 0x6a4a4a, shade: 0x3a2e2e };
+/** O primeiro pixel da cabeça da base no quadro parado. */
+const HEAD = { x: 14, y: 13 };
+
 /** As regras do boneco do mapa de um modelo (a Leaf, o Red). */
 export interface MapSpec {
   /** A folha completa (a linha 0 é o desenho do jogo, a 1 a base, depois as peças na ordem de mapRows). */
@@ -233,6 +264,10 @@ export interface MapSpec {
    * cor do cabelo e a sombra fica só na borda.
    */
   napes?: Record<string, { shade: number; main: number }>;
+  /** Os cabelos curtos, que debaixo de um chapéu têm o desenho de TUCKED. */
+  tucked?: ReadonlySet<string>;
+  /** Os de tucked com fios espetados na testa, que debaixo do chapéu também não aparecem de frente. */
+  spiky?: ReadonlySet<string>;
   /** As cores do desenho do jogo para os acertos (a Leaf: o cabelo, a blusa, a saia e o sapato dela). */
   fitColors?: { hair: ReadonlySet<number>; top: ReadonlySet<number>; skirt: ReadonlySet<number>; shoes: ReadonlySet<number> };
 }
@@ -409,6 +444,7 @@ export function mapModel(spec: MapSpec) {
       let dots: MapDot[] = [];
       const straw = part === "chapeu" && id === STRAW_HAT.id ? (strawTop(cell) + STRAW_HAT.rows) * SIZE : undefined;
       const tints = part === "chapeu" ? HAT_TINTS[id] : spec.rules?.[part]?.[id]?.tinta;
+      const edge = part === "chapeu" ? capEdge(id, cell, frameAt(frame).facing) : undefined;
       for (let at = 0; at < (straw ?? PIXELS); at++) {
         const color = cell[at]!;
         const rule = part === "chapeu" && id === STRAW_HAT.id ? strawDot(cell, at) : spec.dot?.(part, id, frame, at, color, color === base[at]);
@@ -427,7 +463,7 @@ export function mapModel(spec: MapSpec) {
         const anchor = group === "pele" ? spec.skinMain : group ? (anchors[group] ?? color) : color;
         const shown = group === "pele" ? photoSkin() : group ? (photo[group] ?? -1) : -1;
         const body = group && group !== "pele" ? bodies[group] : undefined;
-        const tint = group ? undefined : tints?.[color];
+        const tint = group ? undefined : (edge?.(at) ?? tints?.[color]);
         const repaint = id !== own[part] && group && body !== undefined && !drawn?.includes(group) && colorDistance(front[group] ?? anchor, body) > (spec.sameColor ?? SAME_COLOR);
         dots.push({ at, color, group, anchor, photo: shown, ...(repaint ? { repaint: body } : tint !== undefined ? { repaint: tint } : {}) });
       }
@@ -443,6 +479,7 @@ export function mapModel(spec: MapSpec) {
           dots.push(...black.map((at): MapDot => ({ at, color: 0, group: null, anchor: 0, photo: photo.cabelo! })));
           for (const dot of dots) if (dot.color === 0) Object.assign(dot, { line: true, deep: true, photo: photo.cabelo });
         }
+        strandDots(dots, cell, SIZE);
       }
       layer = { under: dots.filter((dot) => dot.color < 0 || dot.group === "pele"), over: dots.filter((dot) => dot.color >= 0 && dot.group !== "pele") };
       layers.set(key, layer);
@@ -459,7 +496,8 @@ export function mapModel(spec: MapSpec) {
       for (let at = 0; at < PIXELS; at++) {
         const color = base[at]!;
         if (color < 0) continue;
-        const skin = spec.skin.has(color);
+        // o brilho branco da careca também é pele
+        const skin = spec.skin.has(color) || (color === 0xffffff && [at - SIZE, at + SIZE].every((next) => spec.skin.has(base[next]!)));
         dots.push({ at, color, group: skin ? "pele" : null, anchor: skin ? spec.skinMain : color, photo: skin ? photoSkin() : -1 });
       }
       baseDots.set(frame, dots);
@@ -490,11 +528,42 @@ export function mapModel(spec: MapSpec) {
       fits = (at) => {
         const y = Math.floor(at / SIZE);
         const span = y > brim ? sides : spans.get(y);
+        // logo abaixo da aba, os fios que saem para os lados passariam dela
+        if (y === last + 1 && last >= 0) return at % SIZE >= sides[0] && at % SIZE <= sides[1];
         return y > last || (span !== undefined && at % SIZE >= span[0] && at % SIZE <= span[1]);
       };
       hats.set(key, fits);
     }
     return fits;
+  }
+
+  /** O cabelo curto debaixo do chapéu (TUCKED), no lugar da cabeça do quadro. */
+  function tuckedDots(frame: number): MapDot[] {
+    const first = cached(BASE_ROW, frame).findIndex((color) => color >= 0);
+    const dx = (first % SIZE) - HEAD.x;
+    const dy = Math.floor(first / SIZE) - HEAD.y;
+    return TUCKED[frameAt(frame).facing].flatMap((row, y) =>
+      [...row].flatMap((ink, x): MapDot[] => (ink === "." ? [] : ink === "K" ? [{ at: (TUCKED_ROW + y + dy) * SIZE + x + dx, color: 0, group: null, anchor: 0, photo: -1 }] : [{ at: (TUCKED_ROW + y + dy) * SIZE + x + dx, color: ink === "M" ? TUCKED_SHADES.main : TUCKED_SHADES.shade, group: "cabelo", anchor: TUCKED_SHADES.main, photo: -1 }])),
+    );
+  }
+
+  const ears = new Map<string, Map<number, MapDot | undefined>>();
+  /** A orelha que o cabelo mostra do lado de fora da cabeça: debaixo do chapéu ela não aparece, e no lugar fica o contorno. */
+  function hiddenEars(id: string, frame: number): ReadonlyMap<number, MapDot | undefined> {
+    const key = id + "/" + frame;
+    let hidden = ears.get(key);
+    if (!hidden) {
+      hidden = new Map();
+      const base = cached(BASE_ROW, frame);
+      const layer = frameAt(frame).facing === "left" ? undefined : mapLayer("cabelo", id, frame);
+      // a cabeça vai de 2 colunas antes do primeiro pixel dela a 9 depois
+      const left = (base.findIndex((color) => color >= 0) % SIZE) - 4;
+      const outside = (at: number) => at % SIZE <= left || at % SIZE >= left + 11;
+      for (const dot of layer?.under ?? []) if (dot.color >= 0 && outside(dot.at) && !spec.skin.has(base[dot.at]!)) hidden.set(dot.at, base[dot.at]! < 0 ? { ...dot, color: 0, group: null, anchor: 0, photo: -1 } : undefined);
+      for (const at of [...hidden.keys()]) for (const next of [at - 1, at + 1, at - SIZE - 1, at - SIZE + 1, at + SIZE - 1, at + SIZE + 1]) if (base[next]! < 0 && outside(next) && !hidden.has(next)) hidden.set(next, undefined);
+      ears.set(key, hidden);
+    }
+    return hidden;
   }
 
   type Paint = (dot: MapDot) => number;
@@ -511,12 +580,22 @@ export function mapModel(spec: MapSpec) {
     for (const dot of baseLayer(frame)) canvas[dot.at] = paint(dot);
     const pieces = new Map(UNDER_ORDER.map((part) => [part, mapLayer(part, look[part], frame)]));
     const hat = underHat(look.chapeu, frame);
-    const shows = (part: PiecePart, dot: MapDot) => (!dot.when || dot.when(look)) && (part !== "cabelo" || hat(dot.at));
+    const covered = look.chapeu !== spec.pieces.chapeu[0]!.id;
+    const facing = frameAt(frame).facing;
+    const tucked = covered && spec.tucked?.has(look.cabelo);
+    const ear = covered ? hiddenEars(look.cabelo, frame) : undefined;
+    const shows = (part: PiecePart, dot: MapDot) => (!dot.when || dot.when(look)) && (part !== "cabelo" || (hat(dot.at) && !ear?.has(dot.at) && !(tucked && (facing !== "down" || spec.spiky?.has(look.cabelo)))));
     for (const part of UNDER_ORDER) for (const dot of pieces.get(part)?.under ?? []) if (shows(part, dot)) canvas[dot.at] = paint(dot);
-    const nape = look.chapeu === spec.pieces.chapeu[0]!.id ? undefined : spec.napes?.[look.cabelo];
+    // o contorno marrom da cabeça que aparece ao lado do boné vira o contorno dele
+    if (covered && facing !== "left" && look.cabelo !== spec.pieces.cabelo[0]!.id) for (const dot of baseLayer(frame)) if (spec.faceLines.has(dot.color) && dot.at < (Math.floor(baseLayer(frame)[0]!.at / SIZE) + TUCKED_ROW - HEAD.y) * SIZE) canvas[dot.at] = 0;
+    for (const [at, line] of ear ?? []) if (line && hat(at) && !tucked) canvas[at] = paint(line);
+    const nape = covered ? spec.napes?.[look.cabelo] : undefined;
     const hair = new Set(nape ? pieces.get("cabelo")?.over.map((dot) => dot.at) : []);
     const lit = (part: PiecePart, dot: MapDot) => (nape && part === "cabelo" && dot.color === nape.shade && [dot.at - 1, dot.at + 1, dot.at + SIZE].every((next) => hair.has(next)) ? { ...dot, color: nape.main } : dot);
-    for (const part of overOrder(look, frameAt(frame).facing)) for (const dot of pieces.get(part)?.over ?? []) if (shows(part, dot)) canvas[dot.at] = paint(lit(part, dot));
+    for (const part of overOrder(look, facing)) {
+      if (part === "cabelo" && tucked) for (const dot of tuckedDots(frame)) if (hat(dot.at)) canvas[dot.at] = paint(dot);
+      for (const dot of pieces.get(part)?.over ?? []) if (shows(part, dot)) canvas[dot.at] = paint(lit(part, dot));
+    }
     if (withFits && spec.fits && look.cabelo === own.cabelo && look.chapeu === own.chapeu) {
       const all = PIECE_PARTS.every((part) => look[part] === own[part]);
       for (const dot of gameFits(frame)) if (all || dot.head) canvas[dot.at] = paint(dot);
@@ -570,7 +649,7 @@ export function mapModel(spec: MapSpec) {
     return (dot) => {
       if (dot.line) {
         const hair = chosen.cabelo;
-        return hair === undefined || hair === dot.photo ? dot.color : dot.deep ? deepTone(hair) : lightness(hair) >= LIGHT_HAIR ? darkTone(hair) : dot.color;
+        return hair === undefined || hair === dot.photo ? dot.color : hairBlackTone(dot, hair);
       }
       if (!dot.group) return dot.repaint ?? dot.color;
       const to = chosen[dot.group];
@@ -685,8 +764,14 @@ const LEAF = () => (leafModel ??= mapModel({
   /** A calcinha da base. */
   waistColor: 0x6a52bd,
   // o contorno dos braços não é roupa; na jaqueta do Descolado essa cor é a manga (menos nas duas pontas do queixo, na linha 23)
-  dot: (part, id, _frame, at, color, same) => (part === "roupa" && !same && color === ARM_LINE && !(id === "descolado" && Math.floor(at / SIZE) > 23) ? { group: null } : undefined),
+  // o canto do rosto da Erika é a ponta da mecha: tem a cor do cabelo, não o dourado do desenho
+  dot: (part, id, _frame, at, color, same) =>
+    part === "roupa" && !same && color === ARM_LINE && !(id === "descolado" && Math.floor(at / SIZE) > 23) ? { group: null }
+    : part === "cabelo" && id === "erika" && color === 0x836200 ? { group: "cabelo", as: 0x413962, repaint: true }
+    : undefined,
   looseHair: true,
+  tucked: new Set(["aventureiro", "jovem", "descolado", "curtinho", "artista", "psiquico", "misty"]),
+  spiky: new Set(["psiquico", "misty"]),
   shoesOver: SHOES_OVER,
   graphics: MAP_GRAPHICS,
   code: (look) => encodeLook(look as LeafLook),

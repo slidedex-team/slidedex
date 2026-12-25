@@ -6,7 +6,7 @@ As dúvidas mais comuns de quem joga, com as respostas do jeito que o SlideDex f
 
 ## Como começo a jogar?
 
-Use `.cadastro` para criar o seu treinador (menino ou menina e o relógio do jogo) e depois `.jogar` para abrir o jogo no seu tópico "Jogo de <nome>". Lá dentro, tudo é feito pelas setas, pelo botão Procurar e pelos menus embaixo da imagem. Perdeu o rumo? O `.agora` mostra o próximo passo da história.
+Use `.cadastro` para criar o seu treinador (menino ou menina e o relógio do jogo) e depois `.jogar` para abrir o jogo no seu tópico "Jogo de <seu username>". Lá dentro, tudo é feito pelas setas, pelo botão Procurar e pelos menus embaixo da imagem. Perdeu o rumo? O `.agora` mostra o próximo passo da história.
 
 ## Como pego a bicicleta (Bicycle)?
 

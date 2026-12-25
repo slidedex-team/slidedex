@@ -28,6 +28,8 @@ Quem joga com o **Red** também monta o próprio visual na tela Personagem, com 
 - O boneco do mapa sai da folha `data/look/red-mapa.png` (o mesmo formato da `leaf-mapa.png`: uma linha por peça, todos os quadros andando, correndo, de Bicycle e surfando), montada pelo mesmo motor do mapa da Leaf (`overworld.ts`, `mapModel`). É um primeiro desenho gerado pelo `tools/look/red-mapa.ts`: a base é a da Leaf com corpo de menino (cueca no lugar do maiô), a roupa Red é o corpo do Red do jogo, as outras roupas vêm de `tools/look/roupas-mapa.ts` (rode depois dele), os cabelos vêm de bonecos do jogo (Blue, Black Belt, Cooltrainer, Rocker e Bill) e os chapéus são os da Leaf. O amigo vai melhorar a folha à mão; depois disso, não rode o gerador de novo (ele reescreve o arquivo).
 - Com o visual do jogo, o boneco do mapa é o do jogo, sem mudar nada; na Bicycle os pés ficam nos pedais, então o sapato não aparece.
 - O teste `src/modules/look/red.test.ts` confere que cada roupa e cada cabelo sozinhos saem idênticos à folha, pixel por pixel (com os furos tapados), e que o visual do jogo dá a foto e o boneco do jogo.
+- **O Red de costas na batalha** (os 5 quadros do arremesso da Poké Ball) veste a roupa, o cabelo e o chapéu escolhidos, nas duas regiões. A folha é `data/look/red-costas.png`: um quadro de 64x64 por coluna e uma peça por linha (a base e, na ordem do catálogo, roupas, cabelos e chapéus). Dá para corrigir direto no PNG. O sapato não aparece de costas. Com o visual do jogo, o desenho é o do jogo, pixel por pixel (`src/modules/look/redBack.ts` e `redBack.test.ts`). A Leaf de costas continua a do jogo.
+- Debaixo de um chapéu, o cabelo curto do boneco do mapa usa um desenho próprio na nuca e atrás da orelha (`TUCKED`, em `overworld.ts`).
 - Um visual salvo no formato de antes (`v: 3`, só as cores, que valeu por algumas horas em 19/12/2026) vira o Red do jogo com aquelas cores.
 
 ## A tela Personagem
@@ -71,7 +73,7 @@ Pedidos depois de a folha ficar pronta, ficam no código (`render.ts`) e não na
 3. **Chapéu Jovem** esticado 2 px para a direita a partir da coluna 33.
 4. **Sapato por cima do vestido da Sabrina** (`SHOES_OVER`); nas outras roupas a roupa continua por cima do sapato (o vestido da Lorelei, por exemplo).
 5. **Cor do sapato:** a cor da Leaf agora é o **Vermelho** do sapato dela (antes a cor pintava a meia azul, que agora fica sempre azul). Com o Vermelho, o sapato da Leaf e o Tênis ficam como na folha (brancos com a faixa vermelha); com outra cor, o corpo branco do sapato fica dessa cor e a faixa vira um tom mais escuro dela. O Sapato é Preto e, nele, a cor escolhida pinta o miolo e o contorno preto fica. O antigo "Vermelho" virou **Azul** (um visual salvo com `vermelho` vale como o Vermelho da Leaf).
-6. **Cabelo claro:** com uma cor de cabelo clara (luz a partir de 0,5) que não é a da própria peça, o preto em volta e dentro do cabelo vira um tom escuro da cor (a mesma matiz), como os cabelos claros do jogo. Com cabelo escuro o preto fica. **Menos no cabelo da Erika:** nele todo o preto, por fora e por dentro, vira um tom bem escuro da cor escolhida com qualquer cor que não a própria, na foto e no boneco (`mechas`, `deepTone`); a faixa e o contorno do rosto ficam.
+6. **Cabelo claro:** com uma cor de cabelo clara (luz a partir de 0,5) que não é a da própria peça, o contorno preto do cabelo vira um tom escuro da cor (a mesma matiz), como os cabelos claros do jogo, e as mechas pretas de dentro viram uma sombra dela (`strandTone`, em `color.ts`), para o cabelo branco não ficar metade preto. Com cabelo escuro o preto fica. **Menos no cabelo da Erika:** nele todo o preto, por fora e por dentro, vira um tom bem escuro da cor escolhida com qualquer cor que não a própria, na foto e no boneco (`mechas`, `deepTone`); a faixa e o contorno do rosto ficam.
 
 ## O boneco do mapa
 
@@ -95,8 +97,10 @@ O boneco do mapa usa as mesmas peças, cores e regras da foto, em todos os quadr
 
 - Debaixo de um chapéu, o cabelo só aparece onde cabe: na altura da copa e da aba nada passa por cima nem pelos lados dele, e abaixo dele o cabelo sai inteiro (`underHat`, em `overworld.ts`).
 - O chapéu Elegante no mapa é o do Bug Catcher, com a palha e a fita nas cores da foto (`STRAW`, em `overworld.ts`). A palha dele tem as cores da pele na folha, mas é chapéu em todos os lados. O que a folha tem abaixo da aba é o cabelo do Bug Catcher e não é desenhado. O boné Jovem também sai com o bege da foto (`HAT_TINTS`).
+- Os bonés Jovem e Maníaco são o do Youngster: a borda dele, que no desenho tem o cabelo castanho do Youngster no meio da testa, sai inteira na cor do contorno (`capEdge`). Na foto, a aba do Jovem é da cor do boné (`ADJUSTS`).
 - Debaixo de um chapéu, a nuca do cabelo Red sai na cor do cabelo, com a sombra só na borda (`napes`): o desenho dela é quase todo da cor da sombra e parecia preto.
 - As luvas da Sabrina são brancas como na foto e aparecem em todos os quadros (na folha têm o amarelo do boneco dela). O laço da Moça é azul, de costas e de lado.
+- O cabelo Raspado do mapa é desenhado em `acertos-mapa.ts`: a linha do cabelo na altura da testa dos outros bonecos do jogo, a costeleta e a nuca.
 - Os acertos de pixels soltos das duas folhas estão em `tools/look/acertos-mapa.ts`; rode-o antes do `roupas-mapa.ts`. Na Bicycle de frente, o guidão fica na frente do peito com qualquer roupa, como no jogo.
 - Cada peça é a diferença entre o quadro dela e o da base, como na foto. De frente o cabelo comprido fica atrás da roupa; de costas e de lado ele cai por cima dela. O chapéu fica por cima de tudo, e o sapato da Sabrina por cima do vestido.
 - A cor principal de cada parte da peça no mapa vira a cor escolhida e as outras acompanham (`color.ts`). Ela é contada em cada lado (de frente, de costas e de lado); quando a mais usada é só o contorno, a certa está declarada em `LEAF_MAP_RULES` (`overworld.ts`).
@@ -157,10 +161,12 @@ Cada peça é a diferença entre a célula dela e a base. A foto é montada em `
 | `src/modules/look/render.ts` | O recorte da folha, as camadas, os ajustes e a foto montada. |
 | `src/modules/look/overworld.ts` | O boneco do mapa: o recorte, as camadas, as cores e as tiras no formato do jogo. |
 | `data/look/red-folha.png` | A folha da foto do Red: roupas e cabelos. |
+| `data/look/red-costas.png` | A folha do Red de costas na batalha: os 5 quadros de cada peça. |
 | `data/look/red-mapa.png` | Todos os quadros do boneco do mapa do Red, peça por peça (primeiro desenho, gerado). |
 | `tools/look/roupas-mapa.ts` | Desenha na `red-mapa.png` as roupas do Red a partir dos bonecos do jogo, e o chapéu Elegante inteiro nas duas folhas do mapa. |
 | `tools/look/red-mapa.ts` | Gera a `red-mapa.png` a partir da base da Leaf, do Red do jogo e dos cabelos de bonecos do jogo. |
 | `src/modules/look/red.ts` | O visual do Red: o recorte da folha, as regras das peças, a foto e o boneco do mapa. |
+| `src/modules/look/redBack.ts` | O Red de costas na batalha com o visual escolhido. |
 | `src/modules/look/red.test.ts` | O código do Red, o teste pixel a pixel das peças contra a folha e o do visual do jogo. |
 | `src/modules/look/color.ts` | A relação entre a cor principal e as outras cores de cada peça. |
 | `src/modules/look/palette.ts` | As cores que a tela mostra em cada fileira, sem as quase iguais. |

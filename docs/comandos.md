@@ -8,7 +8,7 @@ Os comandos de barra (`/`) estão desligados por enquanto: o bot tira do Discord
 
 ## Tópico de jogo, canal de jogo e limite de ritmo
 
-- O `.jogar` abre o tópico público **"Jogo de <nome>"** de cada jogador no canal de jogo (sem o canal escolhido, no canal onde o comando foi usado). Se o tópico foi arquivado, ele volta; se foi apagado ou trancado, nasce outro. A tela, as batalhas, a loja, o PC e os avisos ficam lá.
+- O `.jogar` abre o tópico público **"Jogo de <username>"** de cada jogador no canal de jogo (sem o canal escolhido, no canal onde o comando foi usado). Se o tópico foi arquivado, ele volta; se foi apagado ou trancado, nasce outro. A tela, as batalhas, a loja, o PC e os avisos ficam lá.
 - Uma tela só por jogador: abrir de novo apaga a tela anterior (sem permissão para apagar, ela vira "Esta tela foi aberta de novo em outra mensagem", sem botões).
 - Chamado de outro canal, o `.jogar` responde "Seu jogo está em #tópico" e a resposta some em alguns segundos (com o comando, se o bot puder apagar mensagens).
 - Com o canal de jogo escolhido, os comandos de jogo (`.viagem`, `.batalha`, `.equipe`, `.mochila`, `.pokedex`, `.relogio`, `.cadastro`) fora dele e dos tópicos dele recebem "Jogue em #canal" (a resposta some em alguns segundos). Os outros (`.perfil`, `.ranking`, `.conversa`...) valem em qualquer canal.
@@ -19,7 +19,7 @@ Os comandos de barra (`/`) estão desligados por enquanto: o bot tira do Discord
 
 | Comando | O que faz |
 |:--|:--|
-| `.jogar` (`play`, `jogo`, `mapa`) | Abre o jogo no seu tópico "Jogo de <nome>" (criado ou reaproveitado no canal de jogo; abrir de novo apaga a tela anterior) no mapa onde você está, com o menu para andar, falar, examinar e usar itens e golpes de campo. Veja [Campanha](campanha.md#controles-do-jogar). |
+| `.jogar` (`play`, `jogo`, `mapa`) | Abre o jogo no seu tópico "Jogo de <username>" (criado ou reaproveitado no canal de jogo; abrir de novo apaga a tela anterior) no mapa onde você está, com o menu para andar, falar, examinar e usar itens e golpes de campo. Veja [Campanha](campanha.md#controles-do-jogar). |
 | `.regiao [kanto\|hoenn]` (`região`, `region`) | Mostra em que região você está jogando e troca de uma para a outra. Cada região tem o seu próprio save, e dá para voltar quando quiser. Hoenn é para os autorizados do teste fechado. |
 | `.viagem` (`viajar`, `trajeto`, `rota`) | Mostra a viagem como um trajeto do Google Maps, com Atualizar, Continuar e Cancelar. Sem viagem, leva ao mapa do site, onde as viagens começam (o bot não começa mais viagens). Veja [Viagem](viagem.md#o-comando-viagem). |
 

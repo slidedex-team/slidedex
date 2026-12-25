@@ -30,8 +30,8 @@ const MAP_SKIN = [0xffd5b4, 0xf6bd94, 0xde9473, 0xffc594, 0x7b4141, 0x7b4242];
 
 /** O que cada peça tem que não muda de cor: o motivo e as cores na foto e no mapa. */
 const FIXED: Record<string, { por: string; foto: number[]; mapa: number[] }> = {
-  "cabelo/lutador": { por: "a faixa vermelha", foto: [0xc54141, 0xff625a], mapa: [0xc53939, 0xa62626, 0x701f1f] },
-  "cabelo/maluco": { por: "a faixa roxa (no mapa o cabelo não tem faixa)", foto: [0x9c7bcd, 0x6a5aa4, 0x4a4a62], mapa: [] },
+  "cabelo/lutador": { por: "a faixa vermelha e o avesso das pontas dela", foto: [0xc54141, 0xff625a, 0x6a5a52], mapa: [0xc53939, 0xa62626, 0x701f1f, 0x51535a] },
+  "cabelo/maluco": { por: "a faixa roxa", foto: [0x9c7bcd, 0x6a5aa4, 0x4a4a62], mapa: [0x9c7bcd, 0x6a5aa4, 0x4a4a62] },
   "roupa/red": { por: "a mochila, a camiseta branca e o azul-marinho da jaqueta", foto: [0xbd9c5a, 0xffc55a, 0xd5d5de, 0xffffff, 0x182952, 0x316a8b], mapa: [0xbd9c39, 0xffde5a, 0xb4b4d5, 0xeeeeff, 0x39397b] },
   "roupa/jovem": { por: "o letreiro e a barra brancos", foto: [0xffffff, 0xd5d5de], mapa: [0xb4b4d5, 0xeeeeff] },
   "roupa/descolado": { por: "as listras brancas", foto: [0xdedee6, 0xa4b4bd], mapa: [0xb4b4d5, 0xeeeeff] },
@@ -183,6 +183,7 @@ test("cores do Red: a cabeça e o peito têm os mesmos enfeites na foto e no map
       assert.ok(redMapModel().composeMap(look, frame).includes(color), id + " no mapa: " + hex(color));
     }
   };
+  shows("cabelo", "maluco", 0x9c7bcd, 0x6a5aa4);
   shows("roupa", "rocket", 0xf66a62, 0xd5625a);
   shows("roupa", "cientista", 0xe6acde, 0xac7bac);
   shows("roupa", "brock", 0xe6a452, 0xac6a18);

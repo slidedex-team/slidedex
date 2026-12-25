@@ -3,7 +3,7 @@ import UPNG from "upng-js";
 import { paths } from "../../shared/paths.js";
 import type { RgbaImage } from "../battle-render/image.js";
 import { COLORS, decodeLook, DEFAULT_LOOK, encodeLook, PIECES, RED_CODE, type ColorPart, type DressLook, type LeafLook, type LookColor, type LookPiece, type PiecePart } from "./catalog.js";
-import { darkTone, deepTone, lightness, relate } from "./color.js";
+import { darkTone, deepTone, lightness, relate, strandTone } from "./color.js";
 import { dressedRed } from "./red.js";
 
 /**
@@ -132,8 +132,14 @@ export interface Hair {
   fixas?: number[];
   /** A cor principal, quando não é a mais usada. */
   principal?: number;
+  /** A cor que a pessoa vê na maior parte do cabelo, quando a da lista não está no desenho (ver Clothes.corpo). */
+  corpo?: number;
   /** As cores do rosto que aparecem junto do cabelo. */
   pele?: number[];
+  /** Com chapéu (PhotoSpec.hatCovers), o pedaço que fica fora dele, do lado da cabeça, e continua aparecendo (o rabo de cavalo, o laço, as pontas da faixa). */
+  fora?: { x: readonly [number, number]; y: readonly [number, number] };
+  /** O pedaço que balança fora da cabeça até a coluna ate: inteiro com os chapéus da lista e escondido com os outros, que o cortariam no meio. */
+  solta?: { ate: number; com: string[] };
   /** Pixels do cabelo iguais aos da base (o contorno da cabeça raspada). */
   iguais?: [number, number][];
   /** Todo o preto do cabelo, por fora e por dentro, é a sombra dele: com qualquer cor que não a da peça vira um tom bem escuro dela (deepTone). */
@@ -144,6 +150,8 @@ export interface Adjust {
   dx?: number;
   dy?: number;
   stretch?: { x: number; by: number };
+  /** Cores trocadas nas linhas dadas da folha (com as pontas). */
+  tinta?: { y: readonly [number, number]; de: number; para: number }[];
 }
 
 /**
@@ -165,7 +173,7 @@ export interface PhotoSpec {
   /** As cores de pele da folha (as da base e as de pele que vieram junto de alguma peça). */
   skin: ReadonlySet<number>;
   /** As íris (um pixel em cada olho). */
-  eyes: { colors: ReadonlySet<number>; box: { x: readonly [number, number]; y: readonly [number, number] } };
+  eyes: { colors: ReadonlySet<number>; box: { x: readonly [number, number]; y: readonly [number, number] }; /** A cor da íris no desenho, quando não é a da lista (de costas, o marrom do jogo). */ corpo?: number };
   /** Onde ficam as pernas: abaixo da cintura, a roupa entre essas colunas é a parte de baixo. */
   legs: readonly [number, number];
   /**
@@ -178,8 +186,18 @@ export interface PhotoSpec {
   hairs: Record<string, Hair>;
   adjusts: Partial<Record<PiecePart, Record<string, Adjust>>>;
   shoesOver: ReadonlySet<string>;
+  /** As cores principais de cada peça, quando são as de outro desenho (as da foto de frente, para as costas). */
+  mains?(part: PiecePart, id: string): Partial<Record<ColorPart, number>>;
+  /** De costas o cabelo cai por cima da roupa. */
+  hairOver?: boolean;
+  /** Com chapéu, o que está acima da aba é só dele: o cabelo que passaria da copa ou da aba não aparece. */
+  hatCovers?: boolean;
+  /** A parte de um pixel da peça, quando a cor dele não basta para dizer (vale antes das outras regras; same: igual ao da base, e sem regra não é da peça). */
+  dot?(part: PiecePart, id: string, at: number, color: number, same: boolean): ColorPart | null | undefined;
+  /** O furo de um pixel só que sobra entre duas peças (a ponta do cabelo e a manga) vira contorno preto. */
+  closeGaps?: boolean;
   /** Os ajustes do desenho do jogo: acima da linha neck valem para o par da cabeça, abaixo para o do corpo. */
-  fits?: { neck: number; head: [PiecePart, PiecePart]; body: [PiecePart, PiecePart] };
+  fits?: { neck: number; head: [PiecePart, PiecePart]; body: [PiecePart, PiecePart]; /** As cores da roupa que sobem acima da linha neck (a gola): são do par do corpo. */ collar?: ReadonlySet<number> };
 }
 
 export interface Dot {
@@ -198,6 +216,8 @@ export interface Dot {
   line?: boolean;
   /** O preto que muda com qualquer cor de cabelo, não só com as claras (Hair.mechas). */
   deep?: boolean;
+  /** O preto de dentro do cabelo (strandDots). */
+  strand?: boolean;
 }
 
 interface Layer {
@@ -218,7 +238,7 @@ const near = (at: number) => {
 };
 
 /** Os ajustes de posição (ADJUSTS) aplicados aos pixels de uma peça num quadro de width × height. */
-export function adjustDots<T extends { at: number }>(dots: T[], adjust: Adjust | undefined, width: number, height = width): T[] {
+export function adjustDots<T extends { at: number; color: number }>(dots: T[], adjust: Adjust | undefined, width: number, height = width): T[] {
   if (!adjust) return dots;
   const out: T[] = [];
   for (const dot of dots) {
@@ -227,7 +247,8 @@ export function adjustDots<T extends { at: number }>(dots: T[], adjust: Adjust |
     const ty = y + (adjust.dy ?? 0);
     const stretch = adjust.stretch;
     const xs = stretch ? (x > stretch.x ? [x + stretch.by] : x === stretch.x ? Array.from({ length: stretch.by + 1 }, (_, n) => x + n) : [x]) : [x + (adjust.dx ?? 0)];
-    for (const tx of xs) if (tx >= 0 && tx < width && ty >= 0 && ty < height) out.push({ ...dot, at: ty * width + tx });
+    const color = adjust.tinta?.find((tint) => tint.de === dot.color && y >= tint.y[0] && y <= tint.y[1])?.para ?? dot.color;
+    for (const tx of xs) if (tx >= 0 && tx < width && ty >= 0 && ty < height) out.push({ ...dot, color, at: ty * width + tx });
   }
   return out;
 }
@@ -243,6 +264,23 @@ export function hairLines(dots: Dot[], anchors: Partial<Record<ColorPart, number
     const around = [x > 0 ? dot.at - 1 : -1, x < width - 1 ? dot.at + 1 : -1, dot.at - width, dot.at + width];
     if (around.some((next) => groups.get(next) === "cabelo")) Object.assign(dot, { line: true, anchor });
   }
+}
+
+/** As mechas pretas: o preto do cabelo cercado de desenho por todos os lados, com cabelo em pelo menos dois deles. */
+export function strandDots<T extends { at: number; line?: boolean; strand?: boolean; group: ColorPart | null }>(dots: T[], cell: ArrayLike<number>, width: number): void {
+  const hair = new Set(dots.filter((dot) => dot.line || dot.group === "cabelo").map((dot) => dot.at));
+  for (const dot of dots) {
+    if (!dot.line) continue;
+    const around = [dot.at - 1, dot.at + 1, dot.at - width, dot.at + width];
+    if (around.every((next) => (cell[next] ?? -1) >= 0) && around.filter((next) => hair.has(next)).length >= 2) dot.strand = true;
+  }
+}
+
+/** O preto do cabelo com a cor escolhida: a mecha (strand), o preto que acompanha qualquer cor (deep) e o contorno, que só muda com cabelo claro. */
+export function hairBlackTone(dot: { color: number; deep?: boolean; strand?: boolean }, hair: number): number {
+  const light = lightness(hair) >= LIGHT_HAIR;
+  if (dot.strand && (dot.deep || light)) return strandTone(hair);
+  return dot.deep ? deepTone(hair) : light ? darkTone(hair) : dot.color;
 }
 
 /**
@@ -278,6 +316,7 @@ const UNDER_ORDER: PiecePart[] = ["roupa", "chapeu", "sapato", "cabelo"];
 /** O cabelo atrás da roupa, o chapéu por cima do cabelo (e, nas roupas de shoesOver, o sapato por cima da roupa). */
 const OVER_ORDER: PiecePart[] = ["cabelo", "sapato", "roupa", "chapeu"];
 const SHOES_OVER_ORDER: PiecePart[] = ["cabelo", "roupa", "sapato", "chapeu"];
+const HAIR_OVER_ORDER: PiecePart[] = ["sapato", "roupa", "cabelo", "chapeu"];
 
 type Paint = (dot: Dot) => number;
 const asDrawn: Paint = (dot) => dot.color;
@@ -310,6 +349,8 @@ export function photoModel(spec: PhotoSpec) {
   }
 
   function groupOf(part: PiecePart, id: string, at: number, color: number): ColorPart | null {
+    const told = spec.dot?.(part, id, at, color, false);
+    if (told !== undefined) return told;
     const [x, y] = xy(at);
     const under = base()[at]!;
     const hair = part === "cabelo" ? spec.hairs[id] : undefined;
@@ -412,7 +453,9 @@ export function photoModel(spec: PhotoSpec) {
       for (let at = 0; at < PIXELS; at++) {
         const color = cell[at]!;
         if (color === plain[at]) {
-          if (part === "cabelo" && spec.hairs[id]?.iguais?.some(([x, y]) => y * SIZE + x === at)) raw.push({ at, color, group: "cabelo" });
+          const told = color > 0 ? spec.dot?.(part, id, at, color, true) : undefined;
+          if (told !== undefined) raw.push({ at, color, group: told });
+          else if (part === "cabelo" && spec.hairs[id]?.iguais?.some(([x, y]) => y * SIZE + x === at)) raw.push({ at, color, group: "cabelo" });
           continue;
         }
         raw.push({ at, color, group: color < 0 ? null : groupOf(part, id, at, color) });
@@ -422,11 +465,12 @@ export function photoModel(spec: PhotoSpec) {
       if (part === "roupa") adoptUnderwear(id, raw, cell);
       if (hair?.mechas) hairBlack(raw, cell);
       if (part === "sapato" && spec.shoes[id]?.preto) shoeInside(raw, cell);
-      const principal = part === "roupa" ? { camisa: spec.clothes[id]?.principal } : part === "sapato" ? { sapato: spec.shoes[id]?.principal } : { cabelo: hair?.principal };
-      const corpo = part === "roupa" ? (spec.clothes[id]?.corpo ?? {}) : part === "sapato" ? { sapato: spec.shoes[id]?.corpo } : {};
+      const principal = spec.mains?.(part, id) ?? (part === "roupa" ? { camisa: spec.clothes[id]?.principal } : part === "sapato" ? { sapato: spec.shoes[id]?.principal } : { cabelo: hair?.principal });
+      const corpo = part === "roupa" ? (spec.clothes[id]?.corpo ?? {}) : part === "sapato" ? { sapato: spec.shoes[id]?.corpo } : { cabelo: hair?.corpo };
       const { dots: plainDots, anchors, bodies } = withAnchors(raw, principal, corpo, hair?.cores);
       if (part === "cabelo") hairLines(plainDots, anchors, SIZE);
       if (hair?.mechas) for (const dot of plainDots) if (dot.deep) dot.anchor = anchors.cabelo!;
+      if (part === "cabelo") strandDots(plainDots, cell, SIZE);
       const dots = adjustDots(plainDots, spec.adjusts[part]?.[id], SIZE);
       layer = { under: dots.filter((dot) => dot.color < 0 || dot.group === "pele"), over: dots.filter((dot) => dot.color >= 0 && dot.group !== "pele"), anchors, bodies };
       layers.set(key, layer);
@@ -445,7 +489,9 @@ export function photoModel(spec: PhotoSpec) {
         if (color < 0) continue;
         const [x, y] = xy(at);
         const eye = spec.eyes.colors.has(color) && x >= box.x[0] && x <= box.x[1] && y >= box.y[0] && y <= box.y[1];
-        baseDots.push({ at, color, group: eye ? "olhos" : spec.skin.has(color) ? "pele" : null, anchor: eye ? eyeAnchor() : skinAnchor() });
+        // o brilho branco da testa e da perna é da pele (numa pele escura ele não fica branco)
+        const shine = color === 0xffffff && near(at).length === 4 && near(at).every((next) => spec.skin.has(plain[next]!));
+        baseDots.push({ at, color, group: eye ? "olhos" : shine || spec.skin.has(color) ? "pele" : null, anchor: eye ? (spec.eyes.corpo ?? eyeAnchor()) : skinAnchor(), ...(eye && spec.eyes.corpo !== undefined ? { own: eyeAnchor() } : {}) });
       }
     }
     return baseDots;
@@ -454,13 +500,47 @@ export function photoModel(spec: PhotoSpec) {
   /** Os ajustes de um par de peças: onde o desenho do jogo não é só a soma das peças do padrão. */
   let fits: { pair: [PiecePart, PiecePart]; dots: Dot[] }[] | undefined;
 
+  const covers = new Map<string, ReadonlySet<number>>();
+  /** PhotoSpec.hatCovers: os pixels acima da aba (até a última linha do chapéu em cada coluna; fora dele, a da coluna mais perto). */
+  function hatCover(id: string): ReadonlySet<number> {
+    let cover = covers.get(id);
+    if (!cover) {
+      const cell = pieceCell("chapeu", id);
+      const plain = base();
+      const brim = Array.from({ length: SIZE }, (_, x) => {
+        for (let y = SIZE - 1; y >= 0; y--) if (cell[y * SIZE + x] !== plain[y * SIZE + x]) return y;
+        return -1;
+      });
+      const left = brim.findIndex((y) => y >= 0);
+      const right = brim.findLastIndex((y) => y >= 0);
+      cover = new Set(Array.from({ length: PIXELS }, (_, at) => at).filter((at) => xy(at)[1] <= brim[Math.min(Math.max(xy(at)[0], left), right)]!));
+      covers.set(id, cover);
+    }
+    return cover;
+  }
+
   function compose(look: DressLook, paint: Paint, withFits: boolean): Cell {
     const canvas = new Int32Array(PIXELS).fill(-1);
     for (const dot of baseLayer()) canvas[dot.at] = paint(dot);
     const pieces = new Map(UNDER_ORDER.map((part) => [part, pieceLayer(part, look[part])]));
-    for (const part of UNDER_ORDER) for (const dot of pieces.get(part)?.under ?? []) canvas[dot.at] = paint(dot);
-    for (const part of spec.shoesOver.has(look.roupa) ? SHOES_OVER_ORDER : OVER_ORDER) for (const dot of pieces.get(part)?.over ?? []) canvas[dot.at] = paint(dot);
+    const covered = spec.hatCovers && pieces.get("chapeu") ? hatCover(look.chapeu) : undefined;
+    const loose = spec.hairs[look.cabelo]?.fora;
+    const swinging = spec.hairs[look.cabelo]?.solta;
+    const hidden = (at: number) => {
+      const [x, y] = xy(at);
+      if (swinging && x <= swinging.ate && base()[at]! < 0) return !swinging.com.includes(look.chapeu);
+      return covered!.has(at) && !(loose && x >= loose.x[0] && x <= loose.x[1] && y >= loose.y[0] && y <= loose.y[1]);
+    };
+    const put = (part: PiecePart, dots: Dot[] | undefined) => {
+      for (const dot of dots ?? []) if (part !== "cabelo" || !covered || !hidden(dot.at)) canvas[dot.at] = paint(dot);
+    };
+    for (const part of UNDER_ORDER) put(part, pieces.get(part)?.under);
+    for (const part of spec.hairOver ? HAIR_OVER_ORDER : spec.shoesOver.has(look.roupa) ? SHOES_OVER_ORDER : OVER_ORDER) put(part, pieces.get(part)?.over);
     if (withFits && spec.fits) for (const fit of gameFits(spec.fits)) if (fit.pair.every((part) => look[part] === spec.look[part])) for (const dot of fit.dots) canvas[dot.at] = paint(dot);
+    if (spec.closeGaps) {
+      const gaps = Array.from(canvas.keys()).filter((at) => canvas[at]! < 0 && near(at).length === 4 && near(at).every((next) => canvas[next]! >= 0));
+      for (const at of gaps) canvas[at] = 0;
+    }
     return canvas;
   }
 
@@ -475,9 +555,10 @@ export function photoModel(spec: PhotoSpec) {
       for (let at = 0; at < PIXELS; at++) {
         if (og[at] === summed[at]) continue;
         const color = og[at]!;
-        const group: ColorPart | null = color < 0 ? null : hairColors.includes(color) ? "cabelo" : spec.skin.has(color) && spec.skin.has(base()[at]!) ? "pele" : null;
+        const told = color > 0 ? spec.dot?.("cabelo", spec.look.cabelo, at, color, false) : undefined;
+        const group: ColorPart | null = color < 0 ? null : told !== undefined ? told : hairColors.includes(color) ? "cabelo" : spec.skin.has(color) && spec.skin.has(base()[at]!) ? "pele" : null;
         const dot = { at, color, group, anchor: group === "cabelo" ? (hair?.anchors.cabelo ?? color) : group === "pele" ? skinAnchor() : color };
-        (xy(at)[1] < pairs.neck ? head : body).push(dot);
+        (xy(at)[1] < pairs.neck && !pairs.collar?.has(color) ? head : body).push(dot);
       }
       fits = [
         { pair: pairs.head, dots: head },
@@ -496,7 +577,7 @@ export function photoModel(spec: PhotoSpec) {
     return (dot) => {
       if (dot.line) {
         const hair = chosen.cabelo;
-        return hair === undefined || hair === dot.anchor ? dot.color : dot.deep ? deepTone(hair) : lightness(hair) >= LIGHT_HAIR ? darkTone(hair) : dot.color;
+        return hair === undefined || hair === dot.anchor ? dot.color : hairBlackTone(dot, hair);
       }
       const to = dot.group ? chosen[dot.group] : undefined;
       if (dot.color < 0 || to === undefined || to === (dot.own ?? dot.anchor)) return dot.color;
@@ -533,10 +614,11 @@ export const SKIN = new Set([0xffe6b4, 0xe6bd9c, 0xcd9473, 0x7b5a52, 0xe8b090, 0
 
 /**
  * Ajustes de posição das peças em relação à folha: o chapéu Aventureiro 1 px mais alto, o Maníaco 1 px para a
- * direita e o Jovem 2 px mais comprido para a direita (as colunas depois de x andam 2 px e a coluna x se repete).
+ * direita e o Jovem 2 px mais comprido para a direita (as colunas depois de x andam 2 px e a coluna x se repete), com a
+ * aba na cor do boné, e não cinza, e sem o ponto preto no contorno do alto.
  */
 export const ADJUSTS: Partial<Record<PiecePart, Record<string, Adjust>>> = {
-  chapeu: { aventureiro: { dy: -1 }, maniaco: { dx: 1 }, jovem: { stretch: { x: 33, by: 2 } } },
+  chapeu: { aventureiro: { dy: -1 }, maniaco: { dx: 1 }, jovem: { stretch: { x: 33, by: 2 }, tinta: [{ y: [14, 16], de: 0xd0d0d8, para: 0xf0c878 }, { y: [8, 8], de: 0x000000, para: 0xb09058 }] } },
 };
 
 /** Roupas em que o sapato fica por cima da roupa (a saia da Sabrina desce até o pé). */
@@ -592,12 +674,12 @@ const LEAF = photoModel({
   hairs: {
     leaf: { cores: [0x7b5a52, 0xcd9473], trechos: [{ x: [30, 30], y: [18, 18], cores: [0xcd9473], parte: "pele" }], fixas: [0x182952] },
     // a presilha azul
-    moca: { fixas: [0x404870, 0x4068a0, 0x40a8d0] },
+    moca: { fixas: [0x404870, 0x4068a0, 0x40a8d0], fora: { x: [37, 63], y: [8, 20] } },
     jovem: { fixas: [0x405880, 0x98b8f0] },
     elegante: { principal: 0xc0b060 },
     psiquico: { principal: 0x986090 },
     // o prendedor azul do rabo de cavalo
-    misty: { principal: 0xf8b870, fixas: [0x6070f0, 0x485098] },
+    misty: { principal: 0xf8b870, fixas: [0x6070f0, 0x485098], fora: { x: [37, 63], y: [0, 20] } },
     // a faixa vermelha
     erika: { fixas: [0xf07870, 0xb05858, 0xc86860, 0x684848], mechas: true },
     // o prendedor lilás da trança
@@ -605,6 +687,7 @@ const LEAF = photoModel({
   },
   adjusts: ADJUSTS,
   shoesOver: SHOES_OVER,
+  hatCovers: true,
   fits: { neck: 25, head: ["cabelo", "chapeu"], body: ["roupa", "cabelo"] },
 });
 

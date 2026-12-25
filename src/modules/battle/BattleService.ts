@@ -37,7 +37,7 @@ import { battleRng, reportOf, challengeText, inFacility, dismissIntro, foeFronts
 import type { PartnerTrainer } from "../battle-render/trainer.js";
 import { leveledUp, rememberLevelUps } from "../evolution/afterBattle.js";
 import { scheduleSwap } from "../ui/stillSwaps.js";
-import { heroOf } from "../look/catalog.js";
+import { heroOf, lookSuffix } from "../look/catalog.js";
 import { gifEnding, playbackStartDelay, renderTrainerIntroAnimation, renderTurnAnimation, type TurnAnimationInput } from "./turnAnimation.js";
 import { bagPicker, bagTextFallback, bagView, type Pocket } from "../trainers/presentBag.js";
 import { pyramidBagEntries, renderPyramidBag } from "../hoenn-render/pyramidBag.js";
@@ -532,8 +532,14 @@ export async function cardOptions(container: Container, userId: string, state: s
     return { versionGroup: versionGroupOf(state), foeCaught: false, npc, ...(party ? { party } : {}), ...sceneOff };
   }
   const { party, background } = JSON.parse(state) as { party?: PokemonInstance[]; background?: string };
-  const trainerBack = view.safari ? heroOf(female === true) : undefined;
+  const trainerBack = view.safari ? await backOf(container, userId, female === true) : undefined;
   return { versionGroup: versionGroupOf(state), ...(trainerBack ? { trainerBack } : {}), foeCaught: Boolean(owned?.has(view.foe.species)), ...(party ? { party } : {}), ...(background ? { background } : {}), ...sceneOff };
+}
+
+/** O treinador de costas de quem joga, com o visual escolhido no site ("red@código"). */
+async function backOf(container: Container, userId: string, female: boolean): Promise<string> {
+  const state = (await container.campaigns?.get(userId).catch(() => undefined))?.state;
+  return heroOf(female) + lookSuffix(female, state?.look);
 }
 
 /**
@@ -814,7 +820,7 @@ export async function startBattle(container: Container, userId: string, spawn: A
   const wild = (JSON.parse(row.state) as { wild?: PokemonInstance }).wild;
   if (wild && !options.ghost && !options.raid && isRareWild(wild)) container.activity?.({ kind: "rare-wild", userId, pokemon: wild });
   // abertura animada: a healthbox do selvagem entra e o jogador joga a bola do primeiro Pokémon
-  const back = heroOf(trainer.gender === "female");
+  const back = await backOf(container, userId, trainer.gender === "female");
   const turn = { before: row.state, events: result.events, intro: { back } };
   return { payload: await battleCard(container, userId, result.view, log, { versionGroup: spawn.versionGroup, foeCaught: !options.ghost && owned.has(spawn.pokemon.species), turn, ...(options.safari ? { trainerBack: back } : {}), ...(options.field ? { background: options.field.background } : {}) }), row };
 }
@@ -866,7 +872,7 @@ export async function continueIntro(container: Container, userId: string): Promi
   // o treinador sai de cena mandando o Pokémon dele e o jogador joga a bola do primeiro
   const female = (await container.trainers.find(userId))?.gender === "female";
   const partyStatus = npc ? { player: npc.playerBalls.map(partyBallStatus), foe: npc.foeBalls.map(partyBallStatus) } : undefined;
-  const intro = { back: heroOf(female), ...(meta.partner ? { partner: meta.partner.back } : {}), fronts: foeFronts(meta), ...(partyStatus ? { partyStatus } : {}) };
+  const intro = { back: await backOf(container, userId, female), ...(meta.partner ? { partner: meta.partner.back } : {}), fronts: foeFronts(meta), ...(partyStatus ? { partyStatus } : {}) };
   return battleCard(container, userId, view, updated.log, { ...options, turn: { before: updated.state, events: introEvents, intro } });
 }
 
@@ -897,7 +903,7 @@ async function npcIntroCard(container: Container, userId: string, view: BattleVi
   const female = trainer?.gender === "female";
   const title = foeTitle(npc.meta);
   const challenge = challengeText(npc.meta);
-  const back = heroOf(female);
+  const back = await backOf(container, userId, female);
   const scene = battleSceneFromView(view, { versionGroup: options.versionGroup, environment: npc.meta.background, data: container.gameData, wild: false });
   const fronts = foeFronts(npc.meta);
   const partner = npc.meta.partner?.back;

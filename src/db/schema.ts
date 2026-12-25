@@ -90,7 +90,7 @@ export const guildSettings = pgTable("guild_settings", {
   region: text("region").notNull().default("kanto"),
   spawnChannelIds: json("spawn_channel_ids").$type<string[]>().notNull().default([]),
   spawnsEnabled: boolean("spawns_enabled").notNull().default(true),
-  /** O canal de jogo: os tópicos "Jogo de <nome>" de cada jogador nascem nele (null: no canal onde o .jogar foi usado). */
+  /** O canal de jogo: os tópicos "Jogo de <username>" de cada jogador nascem nele (null: no canal onde o .jogar foi usado). */
   gameChannelId: text("game_channel_id"),
   /** O canal de avisos: o "Acontecendo" do site em cartões agrupados (null: desligado). */
   announceChannelId: text("announce_channel_id"),

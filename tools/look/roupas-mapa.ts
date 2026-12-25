@@ -187,11 +187,15 @@ function walking(outfit: Outfit, id: string, leaf: Sheet, base: MapCell, frame: 
   const npc = npcFrame(outfit.npc, index);
   const cell = base.slice();
   const shirt = new Set<number>();
-  for (let at = (neck - 2) * SIZE; at < feet * SIZE; at++) {
+  // de frente e de costas, no passo a mão de trás sobe até a altura do queixo
+  const top = index >= 3 && facing !== "left" ? neck - 4 : neck - 2;
+  for (let at = top * SIZE; at < feet * SIZE; at++) {
     const x = at % SIZE;
     const y = Math.floor(at / SIZE);
     const color = npc[at]!;
     const mapped = outfit.cores[color];
+    // acima do ombro só entra a mão levantada, com a luva ou a manga (o contorno preto dali é o da cabeça do outro boneco)
+    if (y < neck - 2 && color !== ARM_LINE && !SKIN.has(color) && !((id === "rocket" || id === "giovanni") && mapped !== undefined)) continue;
     // no alto só entram os ombros, em volta da cabeça da base
     if (y < neck && (base[at]! >= 0 || !(mapped !== undefined || color === 0 || color === ARM_LINE || SKIN.has(color)))) continue;
     if (color <= 0 || color === ARM_LINE || SKIN.has(color)) {

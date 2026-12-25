@@ -10,7 +10,7 @@ Use `.cadastro` num canal onde o SlideDex está, escolha menino ou menina e acer
 
 ## Abra o jogo
 
-Use `.jogar`. O bot abre o seu tópico Jogo de (seu nome) no canal de jogo do servidor (ou reaproveita o que já existe) e a tela do jogo aparece lá, com a imagem do mapa, as setas e um menu com o que está na tela: pessoas para conversar, placas, portas e saídas. A tela, as batalhas, a loja, o PC e os avisos ficam no tópico, e o canal fica para a conversa. Abrir de novo apaga a tela anterior.
+Use `.jogar`. O bot abre o seu tópico Jogo de (seu username do Discord) no canal de jogo do servidor (ou reaproveita o que já existe) e a tela do jogo aparece lá, com a imagem do mapa, as setas e um menu com o que está na tela: pessoas para conversar, placas, portas e saídas. A tela, as batalhas, a loja, o PC e os avisos ficam no tópico, e o canal fica para a conversa. Abrir de novo apaga a tela anterior.
 
 ## Ande pelo mapa
 

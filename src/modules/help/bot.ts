@@ -35,7 +35,7 @@ export const BOT_HELP: BotHelpItem[] = [
   {
     id: "thread",
     title: "O seu tópico de jogo",
-    body: "{P}jogar abre o tópico Jogo de <nome>, só para o seu jogo: a tela, as batalhas e os avisos ficam lá, e o canal fica para a conversa. Abrir de novo apaga a tela anterior.",
+    body: "{P}jogar abre o tópico Jogo de <seu username>, só para o seu jogo: a tela, as batalhas e os avisos ficam lá, e o canal fica para a conversa. Abrir de novo apaga a tela anterior.",
     groups: ["field", "menu"],
   },
   {

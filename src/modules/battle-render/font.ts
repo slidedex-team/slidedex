@@ -70,8 +70,27 @@ export function resolveChar(char: string, charmap: Record<string, number>): numb
   return undefined;
 }
 
+/** Os emojis do Discord (os do app, "<:nome:id>", e os comuns), com o espaço que os separa do texto. */
+const EMOJI = /(?:<a?:\w+:\d+>|\p{Extended_Pictographic}[\uFE0F\p{Emoji_Modifier}]*(?:\u200D\p{Extended_Pictographic}[\uFE0F\p{Emoji_Modifier}]*)*)/gu;
+
+/**
+ * As mensagens do Discord também saem na tela do jogo, e a fonte dele não tem emoji: tira o emoji e o espaço que vinha
+ * com ele ("📋 Missão" vira "Missão"). Os que a fonte tem (♂, ♀) ficam.
+ */
+export function withoutEmoji(text: string, charmap: Record<string, number>): string {
+  if (!/[<\uFE0F\p{Extended_Pictographic}]/u.test(text)) return text;
+  const gone = "\0";
+  return text
+    .replace(EMOJI, (emoji) => (resolveChar(emoji.replace(/\uFE0F/g, ""), charmap) === undefined ? gone : emoji))
+    .replace(/\uFE0F/g, "")
+    .replace(/(^|\n)(?: *\0)+ */g, "$1")
+    .replace(/(?: *\0)+(?= *(?:\n|$|[.,!?:;)]))/g, "")
+    .replace(/(?: *\0)+ */g, " ");
+}
+
 // Texto com marcação mínima: \n, {LV_2}, {NO}, {SPACER}, {CLEAR_TO n}, {CLEAR n}, {FONT id}, {COLOR nome}.
-export function encodeText(text: string, charmap: Record<string, number>): TextToken[] {
+export function encodeText(source: string, charmap: Record<string, number>): TextToken[] {
+  const text = withoutEmoji(source, charmap);
   const tokens: TextToken[] = [];
   let i = 0;
   while (i < text.length) {

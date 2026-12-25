@@ -20,7 +20,7 @@ const HELP_PREFIX = "cmds";
 
 /** O que fica dentro do .jogar (sem comando próprio): os menus e os lugares do jogo. */
 export const IN_GAME = [
-  "🧵 **Tópico de jogo:** o jogo abre no seu tópico \"Jogo de <nome>\", com a tela, as batalhas, a loja, o PC e os avisos.",
+  "🧵 **Tópico de jogo:** o jogo abre no seu tópico \"Jogo de <seu username>\", com a tela, as batalhas, a loja, o PC e os avisos.",
   "🧭 **Viagem:** começa no mapa do site (botão **Viajar pelo site**); as paradas e a chegada avisam no seu tópico.",
   "🔔 **Avisos:** nas ⚙️ Opções, no tópico, por mensagem direta ou desligados.",
   "📋 **Menu:** Pokémon, Mochila, Pokédex, cartão, ⚙️ Opções (estilo e cena de batalha) e ❓ Ajuda do jogo, que abre no assunto da tela em que você está.",
