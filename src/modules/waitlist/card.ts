@@ -2,7 +2,7 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, type Cl
 import type { Container } from "../../core/container.js";
 import type { RoomRepository } from "../../db/repositories/RoomRepository.js";
 import { customId, defineButton } from "../../core/interactions/types.js";
-import { COLORS, ephemeral, errorNotice, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
+import { COLORS, ephemeral, errorNotice, gallery, text, v2, type V2Payload } from "../ui/v2.js";
 import { giftLines } from "../gifts/gifts.js";
 import { joinWaitlist, LAUNCH_AT, WAITLIST_GIFT, waitlistTotal } from "./waitlist.js";
 
@@ -14,26 +14,28 @@ const REFRESH_MS = 5_000;
 
 const LAUNCH = Math.floor(LAUNCH_AT / 1000);
 
-const countText = (total: number) => "-# 👥 " + (total === 0 ? "Seja o primeiro treinador da waitlist." : total === 1 ? "**1** treinador na waitlist." : "**" + total.toLocaleString("pt-BR") + "** treinadores na waitlist.");
+const countText = (total: number) => "-# " + (total === 0 ? "Seja o primeiro treinador da waitlist." : total === 1 ? "**1** treinador na waitlist." : "**" + total.toLocaleString("pt-BR") + "** treinadores na waitlist.");
 
-/** O anúncio do lançamento, como um teaser: o trailer, a mesa do Prof. Oak com os três iniciais, a data e o botão da waitlist. */
-export function announcementCard(container: Pick<Container, "gameData" | "emojis">, options: { videoUrl: string; siteUrl: string; total: number }): V2Payload {
-  const starters = [1, 4, 7].map((species) => container.emojis.pokemon(species)).join(" ");
-  const card = new ContainerBuilder()
-    .setAccentColor(COLORS.brand)
-    .addMediaGalleryComponents(gallery({ url: options.videoUrl, description: "Trailer do SlideDex" }))
-    .addTextDisplayComponents(text("Três Poké Balls na mesa do Professor Oak.", "# Uma delas é sua.", starters.trim() && "# " + starters))
-    .addSeparatorComponents(separator())
-    .addTextDisplayComponents(text("**SlideDex.** Kanto inteira, dentro do Discord.", "## Te vejo dia 10 de janeiro."))
-    .addActionRowComponents(
-      new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-        new ButtonBuilder().setCustomId(customId(PREFIX, "entrar")).setLabel("Entrar na waitlist").setStyle(ButtonStyle.Success),
-        new ButtonBuilder().setLabel("slidedex.site").setStyle(ButtonStyle.Link).setURL(options.siteUrl),
-      ),
-    )
-    .addTextDisplayComponents(text("-# Presente da waitlist: " + giftLines(container, WAITLIST_GIFT).join(" · ")))
-    .addTextDisplayComponents(text(countText(options.total)).setId(COUNT_ID));
-  return v2(card);
+/** O presente numa frase: "₽3.200, 5 Poké Balls e 1 Rare Candy". */
+function giftPhrase(container: Pick<Container, "gameData">): string {
+  const items = WAITLIST_GIFT.items.map(({ name, quantity }) => quantity + " " + (container.gameData.item(name)?.displayName ?? name) + (quantity > 1 ? "s" : ""));
+  return new Intl.ListFormat("pt-BR").format([...(WAITLIST_GIFT.money ? ["₽" + WAITLIST_GIFT.money.toLocaleString("pt-BR")] : []), ...items]);
+}
+
+/** O anúncio do lançamento, escrito como um post comum (sem card em volta): o que é, quando sai, o presente, o trailer e os botões. */
+export function announcementCard(container: Pick<Container, "gameData">, options: { videoUrl: string; siteUrl: string; total: number }): V2Payload {
+  return v2([
+    text(
+      "**O SlideDex sai dia 10 de janeiro.** É o Pokémon FireRed inteiro pra jogar aqui no Discord, com a galera do servidor no mesmo mapa.\n",
+      "Quem entrar na waitlist até lá ganha " + giftPhrase(container) + ".",
+    ),
+    gallery({ url: options.videoUrl, description: "Trailer do SlideDex" }),
+    new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
+      new ButtonBuilder().setCustomId(customId(PREFIX, "entrar")).setLabel("Entrar na waitlist").setStyle(ButtonStyle.Success),
+      new ButtonBuilder().setLabel("slidedex.site").setStyle(ButtonStyle.Link).setURL(options.siteUrl),
+    ),
+    text(countText(options.total)).setId(COUNT_ID),
+  ]);
 }
 
 type Json = Record<string, unknown>;

@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { image, sprite, sunk } from "../../modules/campaign/render.js";
@@ -223,6 +223,12 @@ export function imageRoutes(ctx: SiteContext, views: Pick<SiteViews, "groundOf">
     if (section === "fonte" && slug === "frlg.ttf" && parts.length === 2) {
       const body = await gameFont();
       return body ? { status: 200, type: "font/ttf", body, gzip: gzipSync(body), cache: ASSET_CACHE } : undefined;
+    }
+    // o trailer do lançamento (assets/trailer): o Discord busca daqui o vídeo do anúncio, em 1080p
+    if (section === "trailer" && slug && /^[a-z0-9-]+\.mp4$/.test(slug) && parts.length === 2) {
+      const file = path.join(paths.assets, "trailer", slug);
+      const info = await stat(file).catch(() => undefined);
+      return info?.isFile() ? { status: 200, type: "video/mp4", body: Buffer.alloc(0), cache: IMMUTABLE, file: { path: file, size: info.size } } : undefined;
     }
     if (section !== "img") return undefined;
     // o Prof. Oak do começo do jogo (graphics/oak_speech) para a waitlist: aberto para quem ainda não foi liberado

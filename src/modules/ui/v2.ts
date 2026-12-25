@@ -30,7 +30,7 @@ export const COLORS = {
 } as const;
 
 export type V2Payload = {
-  components: (ContainerBuilder | ActionRowBuilder<MessageActionRowComponentBuilder>)[];
+  components: (ContainerBuilder | TextDisplayBuilder | MediaGalleryBuilder | ActionRowBuilder<MessageActionRowComponentBuilder>)[];
   files: AttachmentBuilder[];
   flags: MessageFlags.IsComponentsV2;
   allowedMentions: { parse: []; repliedUser: false };

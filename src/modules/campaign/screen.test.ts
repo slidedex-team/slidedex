@@ -1187,6 +1187,58 @@ test("viagem: os botões antigos de Viajar no Discord só avisam que as viagens 
   assert.equal(saved.map, "MAP_ROUTE1");
 });
 
+test("Fly: o mapa da região toma a tela, o select leva o cursor até a cidade e só o botão voa", async () => {
+  const { container, session } = await setup();
+  const { playButton } = await import("../../commands/game/play.js");
+  const pidgeot = createPokemon(data, { species: 18, level: 40, versionGroup: "firered-leafgreen", otId: 1 });
+  pidgeot.moves[0] = { ...pidgeot.moves[0]!, move: "fly" };
+  await container.game.addPokemon("u1", pidgeot, null);
+  session.state.map = "MAP_VIRIDIAN_CITY";
+  session.state.player = { x: 20, y: 20, facing: "down", elevation: 3 };
+  session.state.session = { objects: {}, hidden: [], shown: [] };
+  session.state.vars.VAR_MAP_SCENE_PALLET_TOWN_OAK = 3;
+  session.state.flags.push("FLAG_BADGE03_GET", "FLAG_WORLD_MAP_PALLET_TOWN", "FLAG_WORLD_MAP_VIRIDIAN_CITY", "FLAG_WORLD_MAP_PEWTER_CITY");
+  await saveSession(session);
+  const edits: { components: unknown[]; files?: unknown[] }[] = [];
+  const click = (args: string[], values?: string[]) =>
+    playButton.execute(
+      {
+        user: { id: "u1", username: "Leaf" },
+        guildId: null,
+        guild: null,
+        channelId: "c",
+        message: { id: "m1" },
+        deferred: false,
+        replied: false,
+        values,
+        isStringSelectMenu: () => Boolean(values),
+        isButton: () => !values,
+        isModalSubmit: () => false,
+        deferUpdate: async () => undefined,
+        async editReply(payload: { components: unknown[]; files?: unknown[] }) {
+          edits.push(payload);
+          return { id: "m1" };
+        },
+      } as never,
+      ["u1", ...args],
+      container,
+    );
+  const last = () => json(edits.at(-1)!);
+  await click(["field"], ["f:fly"]);
+  assert.match(last(), /Voar para onde\?/);
+  assert.match(last(), /attachment:\/\/fly-map\.png/);
+  assert.equal(edits.at(-1)!.files!.length, 1, "só o mapa da região, sem a cena do lugar");
+  assert.doesNotMatch(last(), /flygo/, "sem cidade escolhida não tem o botão de voar");
+  await click(["fly"], ["HEAL_LOCATION_PEWTER_CITY"]);
+  assert.match(last(), /Voar para \*\*Pewter City\*\*\?/);
+  assert.match(last(), /jg:u1:flygo:HEAL_LOCATION_PEWTER_CITY/);
+  assert.equal((await container.campaigns.get("u1"))!.state.map, "MAP_VIRIDIAN_CITY", "escolher no select ainda não voa");
+  await click(["flygo", "HEAL_LOCATION_CERULEAN_CITY"]);
+  assert.match(last(), /Não dá para voar para lá/, "cidade ainda não visitada");
+  await click(["flygo", "HEAL_LOCATION_PEWTER_CITY"]);
+  assert.equal((await container.campaigns.get("u1"))!.state.map, "MAP_PEWTER_CITY");
+});
+
 test("Opções: o menu de campo tem Opções e o estilo de batalha troca entre TROCAR (Shift) e FIXO (Set) como no jogo", async () => {
   const { container, session } = await setup();
   const { playButton } = await import("../../commands/game/play.js");

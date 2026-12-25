@@ -40,6 +40,7 @@ const voar: Recorder = async (gender) => {
   await path.choose(/^Fly/);
   path.goal();
   await path.choose(/^Celadon City$/);
+  await path.press(/^Voar$/);
   await path.skip();
   path.goal();
   return path.lesson;

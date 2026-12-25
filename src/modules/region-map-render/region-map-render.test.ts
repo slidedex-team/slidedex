@@ -20,7 +20,7 @@ import {
   type RegionMapScreen,
   type RegionMapWorld,
 } from "./index.js";
-import { regionMapScreen } from "./campaignMap.js";
+import { flySpot, regionMapScreen } from "./campaignMap.js";
 import { placeGroups, placeOptions, townMapCard, townMapView } from "./townMap.js";
 
 const world = loadWorld().maps as unknown as RegionMapWorld;
@@ -104,6 +104,16 @@ test("Town Map e Fly sem as dicas do GBA: nada do {DPAD}MOVER, {A}TROCAR ou {A}O
     const bar = pixel(image, 18 * 8, 0);
     for (let y = 0; y < 11; y++) for (let x = 18 * 8; x < 29 * 8; x++) assert.deepEqual(pixel(image, x, y), bar, "dica em " + x + "," + y);
   }
+});
+
+test("Fly: cada destino cai na casa da asa dele no mapa da região", () => {
+  const world = loadWorld();
+  for (const location of world.healLocations) {
+    const region = regionOfMapsec((world.maps[location.map] as { mapsec?: string } | undefined)?.mapsec);
+    const spot = flySpot({}, location.id)!;
+    assert.equal(mapsecType(mapsecAt(region, "map", spot.x, spot.y), { flags: [] }, true), "not-visited", location.id);
+  }
+  assert.equal(flySpot({}, "HEAL_LOCATION_NADA"), undefined);
 });
 
 test("Town Map: o select de mapa leva o cursor para o SWITCH e o de lugar para a casa", () => {

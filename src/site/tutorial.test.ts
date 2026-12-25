@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { buildCommands } from "../commands/index.js";
@@ -8,6 +12,7 @@ import { authConfig, parseCookies, sessionCookie } from "./auth.js";
 import { CHAPTERS, LESSONS } from "./client/lessons.js";
 import { checkTyped, nextClick, shotScale, walkTo, type City, type Gender, type Recorded, type Screen } from "./client/tutorial.js";
 import { isOpen } from "./gate.js";
+import { byteRange, send } from "./http.js";
 import { ICONS } from "./icons.js";
 import { createSite } from "./server.js";
 
@@ -127,6 +132,33 @@ test("tutorial: as imagens de todas as telas existem, sem nada do Discord que o 
   for (const file of files) assert.ok(existsSync(path.join(FOLDER, file)), file);
   assert.doesNotMatch(text, /<@|<#|<t:/, "menções e horários viram texto na gravação");
   assert.doesNotMatch(text, /[1-3]23456789012345678/, "os IDs de teste não vão para o site");
+});
+
+test("trailer: o vídeo abre para qualquer um e sai aos pedaços (Range), como o Discord pede", async (t) => {
+  assert.ok(isOpen(["trailer", "teaser.mp4"]) && !isOpen(["trailer"]));
+  assert.deepEqual(byteRange("bytes=0-1", 10), { start: 0, end: 1 });
+  assert.deepEqual(byteRange("bytes=4-", 10), { start: 4, end: 9 });
+  assert.deepEqual(byteRange("bytes=-3", 10), { start: 7, end: 9 });
+  assert.deepEqual(byteRange("bytes=0-99", 10), { start: 0, end: 9 });
+  assert.equal(byteRange("bytes=10-", 10), null);
+  assert.equal(byteRange(undefined, 10), undefined);
+  const folder = await mkdtemp(path.join(tmpdir(), "trailer-"));
+  const file = path.join(folder, "teaser.mp4");
+  await writeFile(file, "0123456789");
+  const server = createServer((request, response) => send(request, response, { status: 200, type: "video/mp4", body: Buffer.alloc(0), cache: "public", file: { path: file, size: 10 } }));
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(async () => {
+    server.close();
+    await rm(folder, { recursive: true, force: true });
+  });
+  const get = (init: RequestInit = {}) => fetch("http://127.0.0.1:" + (server.address() as AddressInfo).port, { ...init, headers: { connection: "close", ...(init.headers as Record<string, string> | undefined) } });
+  const whole = await get();
+  assert.deepEqual([whole.status, whole.headers.get("accept-ranges"), whole.headers.get("content-length"), await whole.text()], [200, "bytes", "10", "0123456789"]);
+  const part = await get({ headers: { range: "bytes=2-4" } });
+  assert.deepEqual([part.status, part.headers.get("content-range"), await part.text()], [206, "bytes 2-4/10", "234"]);
+  const out = await get({ headers: { range: "bytes=50-" } });
+  assert.deepEqual([out.status, out.headers.get("content-range")], [416, "bytes */10"]);
+  assert.equal(await (await get({ method: "HEAD" })).text(), "");
 });
 
 test("tutorial: a página, as aulas e as imagens abrem até para quem não entrou, sem nada de ninguém, e nada fora da pasta", { skip }, async () => {

@@ -521,7 +521,7 @@ async function handleField(session: Session, interaction: StringSelectMenuIntera
   const move = key.slice(2) as FieldMove;
   if (QUEST_LOG_FIELD_MOVES.has(move)) await noteQuestLogFieldMove(session, move);
   const used = await kept(session, () => useFieldAction(session.host, key, rngOf(session)));
-  if (used.fly) return present(session, interaction, { fly: true });
+  if (used.fly) return present(session, interaction, { fly: {} });
   if (used.encounter) {
     await interaction.deferUpdate();
     if (await startWild(session, interaction, used.encounter, (payload) => interaction.editReply({ ...payload, attachments: [] }))) return;
@@ -635,7 +635,7 @@ async function travelingAction(session: Session, interaction: ComponentInteracti
     const name = session.container.gameData.item(item)?.displayName ?? item;
     return present(session, interaction, { notice: error ? "⚠️ " + error : "🧴 **" + name + "** vale até o fim da viagem: quando o efeito acabar, outro é usado sozinho." });
   }
-  const moving = ["go", "walk", "grass", "field", "fly", "pass", "sight", "jgo", "jcont", "jmenu", "jpick", "jquick"].includes(action ?? "");
+  const moving = ["go", "walk", "grass", "field", "fly", "flygo", "pass", "sight", "jgo", "jcont", "jmenu", "jpick", "jquick"].includes(action ?? "");
   return present(session, interaction, moving ? { notice: "🧭 Você está viajando. Para andar por conta própria, cancele a viagem." } : {});
 }
 
@@ -833,13 +833,18 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       case "field":
         if (!interaction.isStringSelectMenu() || state.script || state.frames.length) return present(session, interaction);
         return handleField(session, interaction);
-      case "fly": {
+      // o select leva o cursor do mapa até a cidade; o botão voa
+      case "fly":
         if (!interaction.isStringSelectMenu() || state.script || state.frames.length) return present(session, interaction);
+        return present(session, interaction, { fly: { to: interaction.values[0] } });
+      case "flygo": {
+        if (state.script || state.frames.length) return present(session, interaction);
         void busyOf(interaction)?.now();
+        const target = rest[0] ?? "";
         session.host.abilities = await fieldAbilities(session);
-        const flight = session.host.world.healLocations.find((entry) => entry.id === interaction.values[0]);
+        const flight = session.host.world.healLocations.find((entry) => entry.id === target);
         if (flight && session.host.abilities.moves.fly) await noteQuestLogFieldMove(session, "fly", flight.map);
-        const error = await flyTo(session.host, interaction.values[0] ?? "");
+        const error = await flyTo(session.host, target);
         return present(session, interaction, error ? { notice: error } : {});
       }
       case "stay":

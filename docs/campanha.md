@@ -147,7 +147,7 @@ O Belial vem da ROM hack *Satanic Lavender Town*, de 7G06 (2012), e não existe 
 ## Town Map e Voar
 
 - Usar o Town Map na mochila abre o mapa de Kanto ou das Sevii já liberadas, com o jogador, o cursor e o nome do lugar. Os selects trocam de mapa e apontam cidades, lugares e rotas.
-- Ao escolher para onde voar, aparece o mapa do Voar com as cidades visitadas.
+- Ao usar o Fly, o mapa da região toma a tela, com as cidades visitadas marcadas. O select leva o cursor até a cidade, com o nome na janela do jogo, e o botão **Voar** confirma.
 - Como no jogo, o Voar só vai para as cidades do mapa onde você está (Kanto, as ilhas 1 a 3, 4 e 5 ou 6 e 7): entre Kanto e as Sevii Islands, e de um grupo de ilhas para outro, só de Seagallop.
 
 ## Da última vez… (Quest Log)

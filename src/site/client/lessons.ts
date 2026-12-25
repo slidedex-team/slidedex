@@ -110,7 +110,7 @@ export const CHAPTERS: Chapter[] = [
       { id: "escuro", nome: "Flash", passos: ["Está escuro! Use o Flash no menu.", "Aperte Continuar."], fim: "Agora dá para ver tudo!" },
       { id: "quebrar", nome: "Rock Smash", passos: ["Uma pedra rachada! Vá até ela.", "Use o Rock Smash.", "Passe por onde ela estava."], fim: "Caminho livre!" },
       { id: "surfar", nome: "Surf", passos: ["Vá para o sul, até a água.", "Continue para o sul."], fim: "Com o Surf, a água é caminho!" },
-      { id: "voar", nome: "Fly", passos: ["Use o Fly no menu.", "Escolha Celadon City."], fim: "Chegou voando!" },
+      { id: "voar", nome: "Fly", passos: ["Use o Fly no menu.", "Escolha Celadon City no mapa e aperte Voar."], fim: "Chegou voando!" },
       { id: "ciclovia", nome: "Cycling Road", passos: ["Aqui se anda de bicicleta. Desça.", "Agora vá para o leste."], fim: "Peça a sua na Bike Shop de Cerulean!" },
       { id: "pescar", nome: "Pescar", passos: ["Pesque com a Old Rod.", "Jogue uma Poké Ball."], fim: "Magikarp na equipe!" },
       { id: "escondido", nome: "Item escondido", passos: ["Use o Itemfinder no menu.", "Tem algo aqui! Continue.", "Pegue o item."], fim: "Muitos itens ficam escondidos!" },

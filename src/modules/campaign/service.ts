@@ -1368,8 +1368,8 @@ export interface ScreenOptions {
   mart?: { mode: "buy" | "sell"; item?: string; /** Primeiro item da página do select (vender, quando passa de 25). */ page?: number; /** Bolso da mochila na venda. */ pocket?: string };
   /** Tela do PC: caixa à mostra, painel da equipe aberto e o Pokémon escolhido. */
   pc?: PcView;
-  /** Fly escolhido: a lista de cidades para onde voar. */
-  fly?: boolean;
+  /** Fly escolhido: o mapa da região, com o cursor na cidade escolhida no select. */
+  fly?: { to?: string | undefined };
   /** Multichoice: a opção em que o cursor está (▲ ▼). */
   choice?: number;
   /** Escolha na tela de equipe: o Pokémon em que o cursor está. */
@@ -1517,7 +1517,8 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const selling = pause?.kind === "mart" && options.mart?.mode === "sell";
   const idleRoutes = pause ? undefined : await visibleRoutes(session);
   const optionScreen = !pause && options.settings !== undefined ? await optionImage(session, Number(options.settings === true ? 0 : options.settings)) : undefined;
-  const image = optionScreen ?? (buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : selling ? await sellImage(session, trainer.money, options.mart) : pause?.kind === "party" ? await partyPickImage(session, options.party ?? 0, pause) : pause?.kind === "tutor" ? (pause.pokemonId === undefined ? await tutorPartyImage(session, pause.move, options.party ?? 0) : await forgetMoveImage(session, pause.pokemonId, options.move ?? 0)) : pause?.kind === "forget-move" ? await forgetMoveImage(session, pause.pokemonId, options.move ?? 0) : pause?.kind === "pc" ? await pcScreenImage(session, options.pc ?? {}) : pause?.kind === "slots" ? await slotImage(session, pause) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes), false, pause?.kind === "choice" ? choiceWindow(pause, options.choice) : undefined));
+  const flight = pause ? undefined : options.fly;
+  const image = flight ? undefined : optionScreen ?? (buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : selling ? await sellImage(session, trainer.money, options.mart) : pause?.kind === "party" ? await partyPickImage(session, options.party ?? 0, pause) : pause?.kind === "tutor" ? (pause.pokemonId === undefined ? await tutorPartyImage(session, pause.move, options.party ?? 0) : await forgetMoveImage(session, pause.pokemonId, options.move ?? 0)) : pause?.kind === "forget-move" ? await forgetMoveImage(session, pause.pokemonId, options.move ?? 0) : pause?.kind === "pc" ? await pcScreenImage(session, options.pc ?? {}) : pause?.kind === "slots" ? await slotImage(session, pause) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes), false, pause?.kind === "choice" ? choiceWindow(pause, options.choice) : undefined));
   const event = currentEvent();
   const sighting = state.region ? undefined : sightingIn(session.guild?.id);
   const raid = state.region ? undefined : raidIn(session.guild?.id);
@@ -1610,16 +1611,18 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     optionControls(session, card);
     return v2(card, files);
   }
-  if (options.fly) {
+  if (flight) {
+    // CB2_OpenFlyMap: o mapa toma a tela; escolher no select leva o cursor até a cidade (o nome aparece na janela) e o botão voa (o A do jogo)
     const places = flyMapDestinations(session.host);
-    card.addTextDisplayComponents(text("🕊️ Voar para onde?"));
-    const flyMap = await flyMapImage(state, session.host.female).catch(() => undefined);
+    const target = places.find((place) => place.id === flight.to);
+    const flyMap = await flyMapImage(state, session.host.female, target?.id).catch(() => undefined);
     if (flyMap) {
-      card.addMediaGalleryComponents(gallery({ url: flyMap.url, description: "Mapa do Fly" }));
+      card.addMediaGalleryComponents(gallery({ url: flyMap.url, description: "Mapa do Fly" + (target ? ": " + target.label : "") }));
       files.push(flyMap.file);
     }
-    card.addActionRowComponents(row(new StringSelectMenuBuilder().setCustomId(customId(PREFIX, userId, "fly")).setPlaceholder("Escolha a cidade").addOptions(places.slice(0, 25).map((place) => ({ label: place.label, value: place.id })))));
-    card.addActionRowComponents(row(button(userId, "Não voar", ["stay"])));
+    card.addTextDisplayComponents(text(target ? "🕊️ Voar para **" + target.label + "**?" : "🕊️ Voar para onde?"));
+    card.addActionRowComponents(row(new StringSelectMenuBuilder().setCustomId(customId(PREFIX, userId, "fly")).setPlaceholder("Escolha a cidade").addOptions(places.slice(0, 25).map((place) => ({ label: place.label, value: place.id, default: place.id === target?.id })))));
+    card.addActionRowComponents(row(...(target ? [button(userId, "Voar", ["flygo", target.id], ButtonStyle.Success, "🕊️")] : []), button(userId, "Não voar", ["stay"])));
     return v2(card, files);
   }
   // a seta parou na frente da passagem: entrar ou ficar (as setas e o menu continuam valendo embaixo)

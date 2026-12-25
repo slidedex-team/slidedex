@@ -1,4 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { createReadStream } from "node:fs";
+import { pipeline } from "node:stream";
 import { gzipSync } from "node:zlib";
 
 /** A resposta pronta de uma rota (o corpo já comprimido quando é texto). */
@@ -9,6 +11,8 @@ export interface Reply {
   gzip?: Buffer;
   cache: string;
   headers?: Record<string, string | string[]>;
+  /** Arquivo grande (o trailer): sai do disco aos pedaços, no lugar do body, e aceita Range. */
+  file?: { path: string; size: number };
 }
 
 export interface SiteRequest {
@@ -40,7 +44,30 @@ export const json = (data: unknown, status = 200) => textReply(JSON.stringify(da
 export const png = (body: Buffer, cache = ASSET_CACHE): Reply => ({ status: 200, type: "image/png", body, cache });
 export const redirect = (location: string, cookies: string[] = []): Reply => ({ status: 302, type: "text/plain; charset=utf-8", body: Buffer.from(""), cache: "no-store", headers: { location, ...(cookies.length ? { "set-cookie": cookies } : {}) } });
 
+/** O pedaço pedido no Range ("bytes=0-99", "bytes=100-" ou "bytes=-100"); undefined: o arquivo todo; null: fora do arquivo. */
+export function byteRange(header: string | undefined, size: number): { start: number; end: number } | undefined | null {
+  const match = /^bytes=(\d*)-(\d*)$/.exec(header ?? "");
+  if (!match || (!match[1] && !match[2])) return undefined;
+  const start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
+  const end = match[1] && match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
+  return start > end ? null : { start, end };
+}
+
+function sendFile(request: IncomingMessage, response: ServerResponse, reply: Reply, file: { path: string; size: number }): void {
+  const range = byteRange(request.headers.range, file.size);
+  const headers = { "content-type": reply.type, "cache-control": reply.cache, "accept-ranges": "bytes", "x-content-type-options": "nosniff" };
+  if (range === null) {
+    response.writeHead(416, { ...headers, "content-range": "bytes */" + file.size }).end();
+    return;
+  }
+  const { start, end } = range ?? { start: 0, end: file.size - 1 };
+  response.writeHead(range ? 206 : 200, { ...headers, "content-length": end - start + 1, ...(range ? { "content-range": "bytes " + start + "-" + end + "/" + file.size } : {}) });
+  if (request.method === "HEAD") response.end();
+  else pipeline(createReadStream(file.path, { start, end }), response, () => undefined);
+}
+
 export function send(request: IncomingMessage, response: ServerResponse, reply: Reply): void {
+  if (reply.file) return sendFile(request, response, reply, reply.file);
   const gzip = reply.gzip && /\bgzip\b/.test(String(request.headers["accept-encoding"] ?? ""));
   const body = gzip ? reply.gzip! : reply.body;
   const { vary: extra, ...headers } = reply.headers ?? {};

@@ -42,8 +42,27 @@ export function hoennMapScreen(state: CampaignState, gender: "male" | "female", 
   return { mode, cursor: view ?? here, ...(view ? {} : { mapsec }), ...(isOffHoennMap(maps[state.map]?.mapsec) ? {} : { player: here }), gender, flags: state.flags, frame: state.options?.windowFrame };
 }
 
-/** O mapa do Fly (CB2_OpenFlyMap, REGIONMAP_TYPE_FLY): o mapa onde o jogador está, com as asas nas cidades visitadas. */
-export async function flyMapImage(state: CampaignState, female: boolean): Promise<ReturnType<typeof attachment>> {
-  if (state.region === "hoenn") return attachment(await renderHoennMap(hoennMapScreen(state, female ? "female" : "male", "fly")), "fly-map.png");
-  return attachment(await renderRegionMap(regionMapScreen(state, female ? "female" : "male", "fly")), "fly-map.png");
+/** A casa do mapa da região onde fica um ponto de chegada do Fly. */
+export function flySpot(state: Pick<CampaignState, "region">, id: string): { x: number; y: number } | undefined {
+  const world = loadWorld(state.region);
+  const location = world.healLocations.find((entry) => entry.id === id);
+  if (!location) return undefined;
+  const maps = world.maps as unknown as RegionMapWorld;
+  const at = { flags: [], map: location.map, x: location.x, y: location.y, escapeWarp: undefined, dynamicWarp: undefined };
+  if (state.region === "hoenn") {
+    const { x, y } = hoennPlayerPosition(maps, { ...at, vars: {} });
+    return { x, y };
+  }
+  return playerPosition(maps, at);
+}
+
+/**
+ * O mapa do Fly (CB2_OpenFlyMap, REGIONMAP_TYPE_FLY): o mapa onde o jogador está, com as asas nas cidades visitadas. O
+ * cursor abre no jogador e vai para a cidade escolhida.
+ */
+export async function flyMapImage(state: CampaignState, female: boolean, target?: string): Promise<ReturnType<typeof attachment>> {
+  const gender = female ? "female" : "male";
+  const spot = target ? flySpot(state, target) : undefined;
+  if (state.region === "hoenn") return attachment(await renderHoennMap(hoennMapScreen(state, gender, "fly", spot)), "fly-map.png");
+  return attachment(await renderRegionMap(regionMapScreen(state, gender, "fly", spot && { region: playerOnRegionMap(state).region, ...spot })), "fly-map.png");
 }
