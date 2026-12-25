@@ -8,6 +8,12 @@ As dúvidas mais comuns de quem joga, com as respostas do jeito que o SlideDex f
 
 Use `.cadastro` para criar o seu treinador (menino ou menina e o relógio do jogo) e depois `.jogar` para abrir o jogo no seu tópico "Jogo de <seu username>". Lá dentro, tudo é feito pelas setas, pelo botão Procurar e pelos menus embaixo da imagem. Perdeu o rumo? O `.agora` mostra o próximo passo da história.
 
+## Onde está o meu presente?
+
+Os presentes (o da waitlist e os dos sorteios) ficam guardados no PC do jogo, no nome da sua conta do Discord, mesmo antes de você começar. No `.jogar`, use o PC do seu quarto ou o de um Centro Pokémon e aperte Retirar presente: o dinheiro vai para a carteira e os itens para a mochila. Cada presente sai uma vez só.
+
+Quem entrar na waitlist até o lançamento, em 10 de janeiro de 2027, ganha ₽3.200, 5 Poké Balls e 1 Rare Candy.
+
 ## Como pego a bicicleta (Bicycle)?
 
 A Bicycle custa ₽1.000.000 na loja de bicicletas de Cerulean City, mas dá para ganhar de graça: em Vermilion City, entre no Pokémon Fan Club, fale com o presidente do clube e ouça a história dele até o fim. Ele te dá o Bike Voucher. Leve o Bike Voucher à loja de bicicletas de Cerulean City e troque pela Bicycle. Com a Bicycle na mochila, você anda de bicicleta sozinho ao ar livre, mais rápido que correndo (em casas e cavernas segue a pé). Na Cycling Road (Routes 16, 17 e 18) você fica sempre montado.

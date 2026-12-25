@@ -13,6 +13,7 @@ import { PermissionFlagsBits } from "discord.js";
 import { accessCommand, accessUsage, isAccessAction } from "../../modules/access/commands.js";
 import { oakDisabled, setOakDisabled } from "../../modules/oak/oak.js";
 import { botItemNote, giveBotItem } from "../../modules/items/bagSpace.js";
+import { giftCommand, giftUsage } from "../../modules/gifts/command.js";
 
 const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
 
@@ -26,6 +27,7 @@ function usage(prefix: string): string {
     p + "item tirar @jogador <item> [quantidade|tudo]`",
     p + "dinheiro dar|tirar|definir @jogador <valor>`",
     p + "pokemon dar @jogador <espécie> [nível] [shiny]`",
+    giftUsage(prefix),
     p + "curar @jogador` cura a equipe",
     p + "memoria` mostra quanto de RAM o bot está usando",
     p + "backup` faz um backup dos saves agora e manda na sua DM",
@@ -57,7 +59,7 @@ export default defineCommand({
   name: "adm",
   description: "Comandos do dono do bot (itens, dinheiro e Pokémon dos jogadores).",
   aliases: ["admin", "dono"],
-  usage: "<ver|item|dinheiro|pokemon|curar|memoria|backup|erros|uso|canais|oak|banir|desbanir|banidos|registro|acesso|permitir|remover|fila|recusar|convite> ...",
+  usage: "<ver|item|dinheiro|pokemon|presente|curar|memoria|backup|erros|uso|canais|oak|banir|desbanir|banidos|registro|acesso|permitir|remover|fila|recusar|convite> ...",
   async execute({ message, args, prefix, container }) {
     // os canais do servidor: o dono do bot ou quem gerencia o servidor
     if (["canais", "canal", "canals"].includes(args[0]?.trim().toLowerCase() ?? "")) {
@@ -139,6 +141,12 @@ export default defineCommand({
     }
     if (group && ["uso", "usos", "estatisticas", "estatísticas", "stats"].includes(group.toLowerCase())) {
       await message.reply(await usageReport(container, Number(rest[0]) || 7));
+      return;
+    }
+    if (group && ["presente", "presentes"].includes(group.toLowerCase())) {
+      const result = await giftCommand(container, rest, prefix);
+      if (result.ok) container.logger.info("[adm] " + message.author.id + " presente: " + rest.join(" "));
+      await message.reply(result.ok ? notice(result.text, COLORS.success) : errorNotice(result.text));
       return;
     }
     const action = group === "ver" || group === "curar" ? undefined : rest.shift()?.toLowerCase();

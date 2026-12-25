@@ -78,6 +78,8 @@ export interface Container {
   moderation?: Moderation;
   /** O teste fechado: quem pode usar o bot e a waitlist (sem ela, o SlideDex está aberto para todo mundo). */
   access?: AccessList;
+  /** Alguém entrou na waitlist: os donos recebem o aviso. */
+  onWaitlist?: (entry: { userId: string; number: number; reason: string }) => void;
   /** Cópia dos saves (só com banco em arquivo): o .adm backup manda uma na hora. */
   backups?: Backups;
   /** Conta no canal de atividade (o logdex) o que os jogadores fazem: capturas, evoluções, insígnias, trocas… */

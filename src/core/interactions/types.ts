@@ -11,6 +11,8 @@ export interface ButtonHandler {
   modal?(interaction: ModalSubmitInteraction, args: string[], container: Container): Promise<void>;
   /** false: tela em tempo real (minijogos) que se atualiza sozinha, sem a ampulheta nem o download da imagem a cada clique. */
   busy?: false;
+  /** true: também atende quem ainda não está no teste fechado (o botão da waitlist). */
+  anyone?: true;
 }
 
 export function defineButton(handler: ButtonHandler): ButtonHandler {

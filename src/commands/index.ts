@@ -40,6 +40,7 @@ import { createOakCommand } from "./general/oak.js";
 import admin from "./admin/admin.js";
 import evento, { eventButton } from "./admin/evento.js";
 import { mysteryGiftButton } from "../modules/mysteryGift/player.js";
+import { waitlistButton } from "../modules/waitlist/card.js";
 import { playSlash } from "./game/playSlash.js";
 import { adminSlash, eventSlash } from "./admin/adminSlash.js";
 
@@ -75,5 +76,5 @@ export function buildCommands(): Command[] {
 }
 
 export function buildButtons(): ButtonHandler[] {
-  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, partyActionButton, heldItemButton, exportButton, pokedexButton, bagButton, bagCloseButton, bagGiveButton, bagPickSelect, bagItemSelect, bagUseButton, bagTossButton, playButton, battleButton, battleItemSelect, bagSelectMenu, useButton, useCursorButton, useCancelButton, useSelectMenu, learnButton, learnOpenButton, evolveButton, evolutionReplayButton, tradeButton, teachyTvButton, fameCheckerButton, townMapButton, mailButton, rankingButton, multiBattleButton, challengeButton, minigameButton, unionChatButton, chatWildButton, achievementsButton, hubButton, infoButton, helpButton, eventButton, mysteryGiftButton, createHelpButton(buildCommandSections, ownerSections)];
+  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, partyActionButton, heldItemButton, exportButton, pokedexButton, bagButton, bagCloseButton, bagGiveButton, bagPickSelect, bagItemSelect, bagUseButton, bagTossButton, playButton, battleButton, battleItemSelect, bagSelectMenu, useButton, useCursorButton, useCancelButton, useSelectMenu, learnButton, learnOpenButton, evolveButton, evolutionReplayButton, tradeButton, teachyTvButton, fameCheckerButton, townMapButton, mailButton, rankingButton, multiBattleButton, challengeButton, minigameButton, unionChatButton, chatWildButton, achievementsButton, hubButton, infoButton, helpButton, eventButton, mysteryGiftButton, waitlistButton, createHelpButton(buildCommandSections, ownerSections)];
 }

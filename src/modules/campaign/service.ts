@@ -113,6 +113,7 @@ import { guildChats } from "../unionRoomChat/service.js";
 import { wirelessCard } from "../unionRoomChat/wireless.js";
 import { mysteryGiftHost } from "../mysteryGift/host.js";
 import { mysteryGiftEnabled } from "../mysteryGift/script.js";
+import { giftLines, giftsOf } from "../gifts/gifts.js";
 import { flyMapImage } from "../region-map-render/campaignMap.js";
 import { isLinkRoom, linkedWith, linkModeOf, MODE_LABELS } from "./cableClub.js";
 import { avatarOf, faceToward, freeSpot, isPresent, MEET_KEY, MEET_NEED_TWO_MONS, meetDestination, meetGreeting, meetProblem, meetWindow, NO_MEET_MAPS, PLAYER_OBJECT, playerSpot, travelerSpot, type PlayerSpot } from "./meet.js";
@@ -2716,6 +2717,14 @@ function itemMention(container: Container, name: string): string {
   return (container.emojis.item(name, "") + " **" + (item?.displayName ?? name) + "**").trim();
 }
 
+/** Os presentes que esperam no PC (da waitlist, de um sorteio): o mais antigo primeiro, um de cada vez. */
+async function giftControls(session: Session, card: ContainerBuilder): Promise<void> {
+  const [gift, ...others] = await giftsOf(session.container.rooms, session.userId);
+  if (!gift) return;
+  card.addTextDisplayComponents(text("🎁 **" + gift.title + "**", ...giftLines(session.container, gift), others.length > 0 && "-# Mais " + others.length + (others.length === 1 ? " presente espera" : " presentes esperam") + " no PC."));
+  card.addActionRowComponents(row(button(session.userId, "Retirar presente", ["pcgift", gift.id], ButtonStyle.Success, "🎁")));
+}
+
 async function pcControls(session: Session, card: ContainerBuilder, view: PcView = {}): Promise<void> {
   const { container, userId, state } = session;
   const screen = pcScreen(session, view);
@@ -2735,6 +2744,7 @@ async function pcControls(session: Session, card: ContainerBuilder, view: PcView
         button(userId, "Desligar", ["off"]),
       ),
     );
+    await giftControls(session, card);
     return;
   }
   if (screen === "hof") {
@@ -2780,6 +2790,7 @@ async function pcControls(session: Session, card: ContainerBuilder, view: PcView
         button(userId, "Desligar", bedroom ? ["off"] : ["pcgo", "main"]),
       ),
     );
+    if (screen === "player") await giftControls(session, card);
     return;
   }
   const data = container.gameData;

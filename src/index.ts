@@ -65,6 +65,7 @@ import { AccessRepository } from "./db/repositories/AccessRepository.js";
 import { AccessList, accessBlock } from "./modules/access/access.js";
 import { SiteAccess } from "./modules/access/SiteAccess.js";
 import { WaitlistNews } from "./modules/access/news.js";
+import { giftEarlierEntries, giveWaitlistGift } from "./modules/waitlist/waitlist.js";
 import { resumeMinigameRooms } from "./commands/game/minigame.js";
 
 async function main() {
@@ -239,7 +240,10 @@ async function main() {
         moderation: container.moderation,
         ownerIds: () => permissions.ownerIds,
         logger,
-        onJoin: (entry) => waitlistNews.add(entry),
+        onJoin: (entry) => {
+          waitlistNews.add(entry);
+          giveWaitlistGift(rooms, entry.userId).catch((error: unknown) => logger.warn("Não consegui guardar o presente da waitlist de " + entry.userId, error));
+        },
       });
     campaigns.onSave = (userId) => sync.notify(userId);
     // um lugar fechou ou abriu: o caminho do site desvia (ou volta a passar) na hora
@@ -312,6 +316,8 @@ async function main() {
 
   // quem entrou na waitlist: um aviso só por DM aos donos, juntando os pedidos que chegam perto um do outro
   waitlistNews.send = dmOwners;
+  container.onWaitlist = (entry) => waitlistNews.add(entry);
+  if (container.access) giftEarlierEntries(rooms, container.access).catch((error: unknown) => logger.warn("Não consegui guardar os presentes da waitlist", error));
 
   // backup dos saves: todo dia às 4h de Brasília vai para storage/backups e, compactado, por DM aos donos (fora da
   // Square Cloud); na hora em que liga, se o último tem mais de um dia

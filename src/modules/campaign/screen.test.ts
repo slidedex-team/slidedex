@@ -8,6 +8,7 @@ import { BagRepository } from "../../db/repositories/BagRepository.js";
 import { BattleRepository } from "../../db/repositories/BattleRepository.js";
 import { CampaignRepository } from "../../db/repositories/CampaignRepository.js";
 import { PokemonRepository } from "../../db/repositories/PokemonRepository.js";
+import { RoomRepository } from "../../db/repositories/RoomRepository.js";
 import { TrainerRepository } from "../../db/repositories/TrainerRepository.js";
 import { paths } from "../../shared/paths.js";
 import { EmojiRegistry } from "../emojis/EmojiRegistry.js";
@@ -35,7 +36,7 @@ async function setup() {
   const pokemon = new PokemonRepository(db);
   const bag = new BagRepository(db);
   const game = new TrainerService(data, trainers, pokemon, bag);
-  const container = { gameData: data, text: translations, sprites, trainers, pokemon, bag, game, battles: new BattleRepository(db), campaigns: new CampaignRepository(db), emojis: new EmojiRegistry(), config: { discord: { prefix: "." } } } as unknown as Container;
+  const container = { gameData: data, text: translations, sprites, trainers, pokemon, bag, game, battles: new BattleRepository(db), campaigns: new CampaignRepository(db), rooms: new RoomRepository(db), emojis: new EmojiRegistry(), config: { discord: { prefix: "." } } } as unknown as Container;
   await game.register("u1", { trainerId: 1, secretId: 2 }, { gender: "female", clockOffset: 0 });
   const session = (await openSession(container, "u1", "Leaf", null)) as Session;
   return { container, session };
@@ -471,6 +472,50 @@ test("PC: MOVE POKéMON leva para outra caixa e vaga (ou troca os dois de lugar)
   const party = await container.game.party("u1");
   assert.equal(party[1]!.id, pikachu!.id);
   assert.equal((await slotsOf())![2], added[1]!.id);
+});
+
+test("tela do jogo: o presente espera no PC e sai uma vez só, com o dinheiro e os itens", async () => {
+  const { container, session } = await setup();
+  const rooms = container.rooms!;
+  const { playButton } = await import("../../commands/game/play.js");
+  const { sendGift } = await import("../gifts/gifts.js");
+  const { giveWaitlistGift } = await import("../waitlist/waitlist.js");
+  session.state.script = { stack: [], pause: { kind: "pc", where: "bedroom" } };
+  await saveSession(session);
+  assert.doesNotMatch(json(await buildScreen(session)), /presente/i, "sem presente, o PC fica como sempre foi");
+  await giveWaitlistGift(rooms, "u1");
+  await sendGift(rooms, "u1", { title: "Sorteio de Natal", items: [{ name: "potion", quantity: 990 }] });
+  assert.match(json(await buildScreen(session)), /Presente da waitlist.*3\.200.*5× Poké Ball.*1× Rare Candy.*Mais 1 presente espera.*Retirar presente/s);
+  const edits: string[] = [];
+  const click = (id: number) => {
+    const interaction = {
+      user: { id: "u1", username: "Leaf" }, guildId: null, guild: null, channelId: "c", message: { id: "m1" }, deferred: false, replied: false,
+      isStringSelectMenu: () => false, isButton: () => true, isModalSubmit: () => false,
+      async deferUpdate() { this.deferred = true; },
+      async editReply(payload: { components: unknown[] }) { edits.push(json(payload)); return { id: "m1" }; },
+    };
+    return playButton.execute(interaction as never, ["u1", "pcgift", String(id)], container);
+  };
+  const before = (await container.trainers.find("u1"))!.money;
+  const bag = await container.bag.get("u1");
+  await click(1);
+  assert.match(edits.at(-1)!, /Você retirou o presente: .*3\.200/);
+  assert.match(edits.at(-1)!, /Sorteio de Natal/, "o próximo presente aparece");
+  await click(1);
+  assert.match(edits.at(-1)!, /já foi retirado/);
+  // sem espaço (até 999 de cada), nada sai do PC; com espaço, sai
+  await container.bag.add("u1", "potion", 10);
+  await click(2);
+  assert.match(edits.at(-1)!, /Não há espaço na mochila.*Sorteio de Natal/s);
+  assert.equal((await container.bag.get("u1")).potion, 10);
+  await container.bag.take("u1", "potion", 10);
+  await click(2);
+  assert.doesNotMatch(edits.at(-1)!, /Retirar presente/);
+  assert.equal((await container.bag.get("u1")).potion, 990);
+  const after = await container.bag.get("u1");
+  assert.equal((await container.trainers.find("u1"))!.money, before + 3200);
+  assert.equal(after["poke-ball"], (bag["poke-ball"] ?? 0) + 5);
+  assert.equal(after["rare-candy"], (bag["rare-candy"] ?? 0) + 1);
 });
 
 test("tela do jogo: o PC do quarto abre direto o PC do jogador, com a Potion guardada", async () => {

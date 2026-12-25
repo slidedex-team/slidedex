@@ -35,7 +35,7 @@ export default defineEvent({
       await interaction.reply(ephemeral(errorNotice(bannedText(ban)))).catch(() => undefined);
       return;
     }
-    const closed = await accessBlock(client.container, interaction.user.id);
+    const closed = handler.anyone ? undefined : await accessBlock(client.container, interaction.user.id);
     if (closed) {
       await interaction.reply(ephemeral(errorNotice(closed))).catch(() => undefined);
       return;

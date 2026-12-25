@@ -74,6 +74,7 @@ import { scheduleSwap } from "../../modules/ui/stillSwaps.js";
 import { pokemonName } from "../../modules/pokemon/presentPokemon.js";
 import { PARTY_SIZE } from "../../modules/trainers/TrainerService.js";
 import { openMysteryGift } from "../../modules/mysteryGift/player.js";
+import { giftLines, giftsOf, takeGift } from "../../modules/gifts/gifts.js";
 import { chatLink, chatOpened, startUnionChat } from "../../modules/unionRoomChat/service.js";
 import { profileCard } from "../trainer/profile.js";
 import { claimSighting, releaseSighting } from "../../modules/sighting/service.js";
@@ -1238,6 +1239,8 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
       case "pcpage":
         if (state.script?.pause?.kind !== "pc") return present(session, interaction);
         return present(session, interaction, { pc: { screen: rest[0] === "deposit" ? "deposit" : "withdraw", page: Number(rest[1]) || 0, ...(rest[3] ? { pocket: rest[3] } : {}) } });
+      case "pcgift":
+        return pcGift(session, interaction, Number(rest[0]));
       case "pcq":
         return pcItemAction(session, interaction, rest[0] as PcScreenName, rest[1] ?? "", Number(rest[2]));
       // o HALL OF FAME do PC (HallOfFamePCBeginFade): o time (0 = o mais novo) e o Pokémon escolhido no select
@@ -1625,6 +1628,29 @@ async function pcItemAction(session: Session, interaction: ComponentInteraction,
     await addBagItem(container, userId, item.name, quantity);
   });
   return present(session, interaction, { notice: "📤 Você retirou " + quantity + "× " + label + ".", ...back });
+}
+
+/** Um presente sai do PC de uma vez: o dinheiro para a carteira e os itens para a mochila. Sem espaço, ele continua lá. */
+async function pcGift(session: Session, interaction: ComponentInteraction, giftId: number): Promise<void> {
+  const { container, userId, state } = session;
+  const { rooms } = container;
+  if (state.script?.pause?.kind !== "pc" || !rooms) return present(session, interaction);
+  const gift = (await giftsOf(rooms, userId)).find((entry) => entry.id === giftId);
+  if (!gift) return present(session, interaction, { notice: "Este presente já foi retirado." });
+  const full = Symbol("mochila cheia");
+  const taken = await kept(session, async () => {
+    if (!(await takeGift(rooms, userId, giftId))) return false;
+    if (gift.money) await container.trainers.earn(userId, gift.money);
+    // sem espaço para um dos itens, nada sai do PC: o erro desfaz a gravação inteira
+    for (const { name, quantity } of gift.items) if (!(await addBagItem(container, userId, name, quantity))) throw full;
+    return true;
+  }).catch((error: unknown) => {
+    if (error === full) return "full" as const;
+    throw error;
+  });
+  if (taken === "full") return present(session, interaction, { notice: "Não há espaço na mochila para tudo. O presente continua no PC." });
+  if (!taken) return present(session, interaction, { notice: "Este presente já foi retirado." });
+  return present(session, interaction, { notice: "🎁 Você retirou o presente: " + giftLines(container, gift).join(", ") + "." });
 }
 
 /** ItemStorage_Toss (player_pc.c do Emerald): a pergunta e, com o SIM, o item some do PC. */
