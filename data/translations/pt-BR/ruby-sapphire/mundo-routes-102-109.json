@@ -1,0 +1,62 @@
+{
+  "UnknownString_816D4A5": {
+    "en": "Fufufufu...\\nWatch me.",
+    "pt": "Fufufufu…\\nFique só olhando."
+  },
+  "UnknownString_816D4BB": {
+    "en": "Ta-daaaah! Awesome, huh?\\pThere are some ledges that you can't\\nclimb up, but you can jump down.",
+    "pt": "Ta-dááá! Incrível, né?\\pTem barrancos que não dá para subir,\\nmas dá para pular lá de cima."
+  },
+  "Route103_Text_16D5B6": {
+    "en": "Oh, hi, {PLAYER}{KUN}!\\p...Oh, I see, my dad gave you a\\nPOKéMON as a gift.\\pSince we're here, let's have a quick\\nbattle!\\pI'll give you a taste of what being a\\nTRAINER is like.",
+    "pt": "Ah, oi, {PLAYER}{KUN}!\\p…Ah, entendi, o meu pai te deu um\\nPokémon de presente.\\pJá que estamos aqui, vamos fazer uma\\nbatalha rapidinha!\\pVou te dar uma amostra do que é ser\\nTreinador."
+  },
+  "Route103_Text_16D688": {
+    "en": "MAY: I think I know why my dad has an\\neye out for you now.\\pI mean, you just got that POKéMON but\\nit already likes you.\\pYou might be able to befriend any\\nkind of POKéMON easily.\\pWell, it's time to head back to the\\nLAB.",
+    "pt": "May: Acho que sei por que meu pai\\nestá de olho em você.\\pQuer dizer, você acabou de ganhar\\nesse Pokémon, mas ele já gosta de\\lvocê.\\pTalvez você consiga fazer amizade\\ncom qualquer tipo de Pokémon\\lfacilmente.\\pBom, hora de voltar pro laboratório."
+  },
+  "Route104_Text_16DD91": {
+    "en": "This FLOWER SHOP started selling\\nsaplings recently.\\pIt made me so happy, I went overboard\\nshopping. I don't need this WHITE HERB\\lanymore. Would you take it, please?",
+    "pt": "Esta floricultura começou a vender\\nmudas há pouco tempo.\\pFiquei tão feliz que exagerei nas\\ncompras.\\pNão preciso mais desta White Herb.\\nVocê fica com ela, por favor?"
+  },
+  "Route104_MrBrineysHouse_Text_191BFD": {
+    "en": "MR. BRINEY: DEWFORD, here we come!\\pAnchors aweigh!\\nPEEKO, we're setting sail, my darling!",
+    "pt": "Mr. Briney: Dewford, aqui vamos nós!\\pLevantar âncora!\\nPeeko, vamos zarpar, minha querida!"
+  },
+  "UnknownString_8191F4F": {
+    "en": "MR. BRINEY: Ahoy!\\nWe've made land in PETALBURG!\\pYou just go on and tell me whenever\\nyou want to set sail!",
+    "pt": "Mr. Briney: Ahoy!\\nChegamos a Petalburg!\\pÉ só me avisar quando quiser zarpar!"
+  },
+  "Route104_MrBrineysHouse_Text_191FB9": {
+    "en": "PEEKO: Pii pihyoroo!",
+    "pt": "Peeko: Pii pihyoroo!"
+  },
+  "Route109_Text_16E0F9": {
+    "en": "MR. BRINEY: Aren't you delivering the\\nDEVON GOODS?\\pOr were you meaning to sail back to\\nDEWFORD?",
+    "pt": "Mr. Briney: Não vai entregar os\\nDevon Goods?\\pOu queria navegar de volta para\\nDewford?"
+  },
+  "Route109_Text_16E35B": {
+    "en": "Little kids can dart around so quickly...\\pYou don't dare take your eyes off them\\nfor an instant. It's very taxing.\\pMine's with my POKéMON, so they should\\nbe okay, but...",
+    "pt": "As crianças pequenas correm tão\\nrápido de um lado para o outro…\\pNão dá para tirar os olhos delas nem\\npor um instante. É muito cansativo.\\pA minha está com o meu Pokémon,\\nentão deve estar bem, mas…"
+  },
+  "UnknownString_819B787": {
+    "en": "SODA POP! The POKéMON favorite!\\nJust ¥300 a bottle! Want one?",
+    "pt": "Soda Pop! O favorito dos Pokémon!\\nSó ₽300 a garrafa! Quer uma?"
+  },
+  "UnknownString_819B7D2": {
+    "en": "Oh, dear!\\nYou don't have enough money.",
+    "pt": "Ah, puxa!\\nVocê não tem dinheiro suficiente."
+  },
+  "UnknownString_819B7F9": {
+    "en": "That's too bad.",
+    "pt": "Que pena."
+  },
+  "Route109_SeashoreHouse_Text_19B809": {
+    "en": "If you're looking for a battle on the\\nhigh seas, you'll find no hotter \\lTRAINER than me, matey!",
+    "pt": "Se está procurando batalha em\\nalto-mar, não vai achar Treinador\\lmais quente que eu, marujo!"
+  },
+  "Route109_SeashoreHouse_Text_19B988": {
+    "en": "I'm going to show you how great my\\nPOKéMON are, but don't cry!",
+    "pt": "Vou te mostrar como meus Pokémon são\\nincríveis, mas não vai chorar!"
+  }
+}
