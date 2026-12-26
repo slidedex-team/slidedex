@@ -64,6 +64,13 @@ export interface Shown {
   passo?: number;
   trip?: boolean;
   alto?: boolean;
+  /** o que cobre os pés em cada bloco em que ele pisa agora (o mato) */
+  pes?: { x: number; y: number; m: string }[];
+}
+
+function feetOf(tiles: { x: number; y: number; m?: string | undefined }[]): Pick<Shown, "pes"> {
+  const pes = tiles.flatMap(({ x, y, m }) => (m ? [{ x, y, m }] : []));
+  return pes.length ? { pes } : {};
 }
 
 /** Onde o boneco aparece agora: o canto do bloco, o lado, a forma e se está andando. */
@@ -71,7 +78,7 @@ export function currentSpot(person: { data: Player; anim: Walk | null }, now: nu
   const data = person.data;
   if (data.viagem?.caminho) {
     const spot = pathSpot(data.viagem, serverNow);
-    if (spot) return { v: spot.v, x: spot.x - 8, y: spot.y - 8, lado: spot.lado, forma: spot.forma, moving: Boolean(spot.passo) && !spot.stopped, ...(spot.passo ? { passo: spot.passo } : {}), ...(spot.alto ? { alto: true } : {}), trip: true };
+    if (spot) return { v: spot.v, x: spot.x - 8, y: spot.y - 8, lado: spot.lado, forma: spot.forma, moving: Boolean(spot.passo) && !spot.stopped, ...(spot.passo ? { passo: spot.passo } : {}), ...(spot.alto ? { alto: true } : {}), ...(spot.pes ? { pes: spot.pes } : {}), trip: true };
   }
   const anim = person.anim;
   if (anim) {
@@ -82,11 +89,11 @@ export function currentSpot(person: { data: Player; anim: Walk | null }, now: nu
       const b = anim.points[index + 1]!;
       const k = done - index;
       const lado: Facing = b.x !== a.x ? (b.x > a.x ? "right" : "left") : b.y < a.y ? "up" : "down";
-      return { v: data.view, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, lado, forma: data.forma ?? "", moving: true, passo: anim.step, ...(data.alto ? { alto: true } : {}) };
+      return { v: data.view, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, lado, forma: data.forma ?? "", moving: true, passo: anim.step, ...(a.e || b.e ? { alto: true } : {}), ...feetOf([a, b]) };
     }
     person.anim = null;
   }
-  return { v: data.view, x: data.x, y: data.y, lado: data.lado, forma: data.forma ?? "", moving: false, ...(data.alto ? { alto: true } : {}) };
+  return { v: data.view, x: data.x, y: data.y, lado: data.lado, forma: data.forma ?? "", moving: false, ...(data.alto ? { alto: true } : {}), ...feetOf([{ x: data.x, y: data.y, m: data.mato }]) };
 }
 
 /** O que o jogador está fazendo, como uma frase curta ("viajando para Viridian City", "em Pallet Town"). */

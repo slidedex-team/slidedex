@@ -132,7 +132,7 @@ test("site ao vivo: WebSocket com bike, surf e viagem de todos, ações com resp
     const [here] = hello.jogadores.find((entry: { voce?: boolean }) => entry.voce).tetos;
     assert.match(here.src, /^\/img\/mapa\/acima\/map_route1\.png\?v=/);
     assert.ok(hello.eu.voce.x >= here.x && hello.eu.voce.x < here.x + here.w && hello.eu.voce.y >= here.y && hello.eu.voce.y < here.y + here.h);
-    assert.equal(hello.jogadores.find((entry: { voce?: boolean }) => !entry.voce).alto, undefined, "em Kanto o telhado sempre cobre");
+    assert.equal(hello.jogadores.find((entry: { voce?: boolean }) => !entry.voce).alto, undefined, "na altura do chão o telhado cobre");
 
     // o bot salvou: o jogador de Bicycle chega a quem está com o mapa aberto, com o estado, sem esperar
     const sent = Date.now();

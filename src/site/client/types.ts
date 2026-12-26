@@ -17,8 +17,10 @@ export interface TrailPoint {
   s?: number;
   /** depois de um trecho escondido (caverna escura): não liga ao ponto anterior */
   g?: 1;
-  /** em cima de uma ponte de Hoenn: os telhados e copas não cobrem o boneco */
+  /** no alto (uma ponte, o platô da Safari Zone): os telhados e copas não cobrem o boneco */
   e?: 1;
+  /** o que cobre os pés ali: /img/mapa/pes/<m>.png */
+  m?: string;
 }
 
 /** O pedaço de cima de um mapa (telhados, copas) e onde ele fica na vista: cobre quem passa atrás. */
@@ -38,7 +40,7 @@ export interface Player {
   x: number;
   y: number;
   /** O caminho de verdade desde o lugar de antes (os cantos, bloco a bloco), para o boneco não atravessar parede. */
-  passos?: { x: number; y: number }[];
+  passos?: { x: number; y: number; e?: 1; m?: string }[];
   lado: Facing;
   menina: boolean;
   forma?: Form;
@@ -60,6 +62,8 @@ export interface Player {
   /** O que cobre o boneco onde ele está (ou no caminho da viagem); alto: em cima de uma ponte, nada cobre. */
   tetos?: Roof[];
   alto?: true;
+  /** O que cobre os pés dele onde está (o mato): /img/mapa/pes/<mato>.png. */
+  mato?: string;
   /** Numa caverna escura: o círculo aceso em volta dele (a imagem e o canto dela na vista); fora dele, a caverna é preta. */
   luz?: { src: string; x: number; y: number; raio: number };
 }

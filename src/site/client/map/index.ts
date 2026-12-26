@@ -6,10 +6,10 @@ import * as live from "../live.js";
 import { account, avatar, photoUrl } from "../account.js";
 import type { Player } from "../types.js";
 import { carryLag, currentSpot, FORM_ICON, FORMS, BALLOONS, nameOf, pathSpot, spriteUrl, statusIcon, statusLine, stepCounts, walkAhead, walkPath } from "./people.js";
-import { coverPerson, personLooks, personNode, placePerson, type Person } from "./sprites.js";
+import { coverPerson, guestChanged, guestOf, hidePerson, personLooks, personNode, placeLabel, placePerson, sortNames, type Person } from "./sprites.js";
 import { updateTiles as drawTiles } from "./tiles.js";
 import { inBox, screenBox } from "./cull.js";
-import { createScene } from "./scene.js";
+import { createScene, type Guest } from "./scene.js";
 import { darkBands, litPixels, seenInDark, type Darkness } from "./dark.js";
 import { mapChange } from "./follow.js";
 import { pinCanvas } from "./eventpin.js";
@@ -564,7 +564,7 @@ export function startMap(data: any, jogo: any = null): () => void {
   function renderStage() {
     const before = [...stage.children];
     pool = poolOf([...before, ...markerNodes.map((entry) => entry.node)]);
-    const stay = new Set<Element>([scene.canvas, walker, ...[...people.values()].map((person) => person.node)].filter((node): node is HTMLElement => Boolean(node)));
+    const stay = new Set<Element>([...scene.layers, walker, ...[...people.values()].map((person) => person.node)].filter((node): node is HTMLElement => Boolean(node)));
     for (const node of before) if (node !== img && node !== tileLayer && !born.has(node) && !stay.has(node)) node.remove();
     const order: Element[] = [];
     (stage as any).append = (...nodes: Element[]) => void order.push(...nodes);
@@ -581,7 +581,7 @@ export function startMap(data: any, jogo: any = null): () => void {
     layoutTags();
   }
   function buildStage() {
-    stage.append(scene.canvas);
+    stage.append(...scene.layers);
     scene.invalidate();
     scene.setView(view.id, view.anim || 0, view.v || "");
     scene.loadActors(actorsVersion());
@@ -815,6 +815,7 @@ export function startMap(data: any, jogo: any = null): () => void {
       if (before !== personLooks(entry)) {
         known.node?.remove();
         known.node = null;
+        known.label = undefined;
       }
     }
     if (following && people.has(following) && !followHere) {
@@ -844,20 +845,33 @@ export function startMap(data: any, jogo: any = null): () => void {
     if (picked === id) closePlayerCard();
     if (following === id) renderFollow();
   }
-  /** Põe cada boneco no lugar (chamado a cada quadro enquanto alguém anda; parado, nada muda). */
+  /** Na caverna escura cada boneco fica no próprio nó, em cima do círculo aceso dele; no resto, na camada das pessoas. */
+  const unlit = () => Boolean(view?.escura) && !(me && me.mapa === view.id && !me.escuro);
+  /** O seu boneco viajando, na camada das pessoas. */
+  let walkerGuest: Guest | null = null;
+  let namedAt = 0;
+  let namedZoom = 0;
+  /** Põe cada boneco no lugar (a cada quadro). Quem está fora da tela ou parado não mexe na página. */
   function placePeople(now = performance.now()) {
-    if (!view) return false;
-    let busy = false;
+    if (!view) return;
+    const dark = unlit();
+    const area = screenBox({ tx, ty, zoom, vw: room.vw, vh: room.vh }, 96);
+    const guests: Guest[] = [];
+    const off = hidden.has("players");
+    let changed = false;
     for (const person of people.values()) {
       const data = person.data;
       // viajando, o seu boneco é o da viagem (com o caminho e o Seguir)
       const own = data.voce && walker && walker.isConnected;
+      const since = person.anim?.start;
       const spot = own ? null : currentSpot(person, now, clock());
-      if (!spot || spot.v !== view.id) {
-        if (person.node) person.node.style.display = "none";
+      if (!spot || spot.v !== view.id || !inBox({ x: spot.x - 8, y: spot.y - 24, w: 32, h: 40 }, area)) {
+        if (person.spot) changed = true;
+        hidePerson(person);
         continue;
       }
-      if (spot.moving || data.viagem) busy = true;
+      if (!person.spot) changed = true;
+      person.spot = spot;
       // o palco foi montado de novo (história nova): o mesmo boneco volta, sem piscar
       if (person.node && (!person.node.isConnected || rendering)) stage.append(person.node);
       if (!person.node) {
@@ -865,12 +879,29 @@ export function startMap(data: any, jogo: any = null): () => void {
         person.node.hidden = hidden.has("players");
         person.node.classList.toggle("sel", data.id === picked);
         person.key = "";
+        person.put = undefined;
+        person.named = undefined;
         stage.append(person.node);
+        namedAt = 0;
       }
-      placePerson(person, spot);
+      if (dark) {
+        placePerson(person, spot);
+        continue;
+      }
+      placeLabel(person, spot);
+      if (off) continue;
+      const guest = guestOf(data, spot, now, since);
+      if (guestChanged(person.guest, guest)) changed = true;
+      person.guest = guest;
+      guests.push(guest);
     }
-    updateDark(now);
-    return busy;
+    if (walkerGuest && walker?.isConnected && !dark) guests.push(walkerGuest);
+    scene.setGuests(guests, changed);
+    if (now - namedAt > 250 || zoom !== namedZoom) {
+      namedAt = now;
+      namedZoom = zoom;
+      sortNames(people.values(), zoom, (id) => id === picked || id === following);
+    }
   }
   /**
    * Caverna escura: o servidor manda o mapa preto e, de cada jogador que está nela, só o círculo aceso em volta dele
@@ -903,11 +934,8 @@ export function startMap(data: any, jogo: any = null): () => void {
     placeLights();
     placePeople();
   }
-  function peopleFrame(time: number) {
-    if (!alive()) return;
-    requestAnimationFrame(peopleFrame);
-    if (document.hidden) return;
-    if ([...people.values()].some((person) => person.anim || person.data.viagem)) placePeople(time);
+  scene.onFrame((time) => {
+    placePeople(time);
     if (following && !followPaused) {
       const person = people.get(following);
       if (person) {
@@ -915,8 +943,7 @@ export function startMap(data: any, jogo: any = null): () => void {
         followWalker({ v: spot.v, x: spot.x + 8, y: spot.y + 8 });
       }
     }
-  }
-  requestAnimationFrame(peopleFrame);
+  });
 
   /**
    * A caverna escura em que você está sem Flash, como a tela do bot: preto fora do círculo em volta do seu boneco e,
@@ -946,11 +973,10 @@ export function startMap(data: any, jogo: any = null): () => void {
     stage.append(veil);
     updateDark();
   }
-  function updateDark(now = performance.now()) {
+  function updateDark() {
     const dark = darkness();
     if (!dark || !veil) return;
     // o círculo fica onde o bot salvou você: é ali que o servidor recortou a luz (o mapa em volta vem preto)
-    void now;
     const spot = me.voce;
     const cx = spot.x + 8;
     const cy = spot.y + 8;
@@ -984,23 +1010,34 @@ export function startMap(data: any, jogo: any = null): () => void {
   }
   function renderPlayersPanel() {
     panelTimer = 0;
-    const all = [...people.values()].map((person) => person.data).sort((a, b) => Number(Boolean(b.voce)) - Number(Boolean(a.voce)) || b.atualizado - a.atualizado);
-    const on = all.filter((player) => player.online);
-    const off = all.filter((player) => !player.online).slice(0, 30);
-    const row = (player: Player) =>
+    const all = [...people.values()].map((person) => person.data);
+    // quem joga fica em ordem de nome: pela hora do último passo, a lista trocava de lugar embaixo do dedo
+    const on = all.filter((player) => player.online).sort((a, b) => Number(Boolean(b.voce)) - Number(Boolean(a.voce)) || Number(Boolean(b.nome)) - Number(Boolean(a.nome)) || (a.nome ?? a.id).localeCompare(b.nome ?? b.id, "pt-BR"));
+    byId("panel-open-n").textContent = String(on.length);
+    if (playersPanel.hidden) return;
+    const off = all.filter((player) => !player.online).sort((a, b) => b.atualizado - a.atualizado).slice(0, 30);
+    const kept = new Map([...playersPanel.querySelectorAll<HTMLElement>(".prow")].map((node) => [node.dataset.sig, node]));
+    const row = (player: Player) => {
+      const sig = JSON.stringify([player.id, player.id === picked, player.foto, player.online ? statusLine(player) : ago(player.atualizado) + player.lugar, statusIcon(player), nameOf(player)]);
+      return kept.get(sig) ?? rowOf(player, sig);
+    };
+    const rowOf = (player: Player, sig: string) =>
       el(
         "button",
-        { type: "button", class: "prow" + (player.online ? "" : " off") + (player.id === picked ? " sel" : ""), onclick: () => focusPlayer(player.id, true) },
+        { type: "button", class: "prow" + (player.online ? "" : " off") + (player.id === picked ? " sel" : ""), "data-sig": sig, onclick: () => focusPlayer(player.id, true) },
         avatar(player, 40),
         el("span", { class: "mid" }, el("span", { class: "nm" }, nameOf(player)), el("span", { class: "st" }, icon(statusIcon(player)), el("span", null, player.online ? statusLine(player) : ago(player.atualizado) + " · " + player.lugar))),
         icon("chevron-right", "go"),
       );
     const parts: Node[] = [];
     parts.push(el("h4", null, "Jogando agora · " + on.length));
-    byId("panel-open-n").textContent = String(on.length);
     parts.push(...(on.length ? on.map(row) : [el("p", { class: "muted p-empty" }, "Ninguém jogando neste momento.")]));
     if (off.length) parts.push(el("h4", null, "Jogaram há pouco"), ...off.map(row));
+    const now = playersPanel.childNodes;
+    if (parts.length === now.length && parts.every((node, index) => node === now[index] || node.isEqualNode(now[index]!))) return;
+    const scrolled = playersPanel.scrollTop;
     playersPanel.replaceChildren(...parts);
+    playersPanel.scrollTop = scrolled;
   }
 
   /** Leva o mapa até o jogador (abre o prédio dele, se for o caso) e mostra o cartão. */
@@ -1274,8 +1311,9 @@ export function startMap(data: any, jogo: any = null): () => void {
   });
 
   /**
-   * Um jogador ou NPC parado na porta cobre o marcador dela: com mais de uma coisa embaixo do clique, um menu pequeno
-   * pergunta qual delas (a pessoa ou a porta). Devolve false quando só tem uma e o clique segue normal.
+   * Um jogador ou NPC parado na porta cobre o marcador dela, e num lugar cheio há vários jogadores no mesmo bloco: com
+   * mais de uma coisa embaixo do clique, um menu pequeno pergunta qual delas. De quem está em blocos diferentes vale o que
+   * aparece na frente. Devolve false quando só tem uma e o clique segue normal.
    */
   function pickStacked(event: MouseEvent): boolean {
     const seen = new Set<HTMLElement>();
@@ -1284,8 +1322,16 @@ export function startMap(data: any, jogo: any = null): () => void {
       if (node && !node.hidden && stage.contains(node) && !node.classList.contains("mk-gone")) seen.add(node);
     }
     // você aparece duas vezes (o boneco e o marcador "Você está aqui"): fica um só
-    const nodes = [...seen].filter((node) => !(node.classList.contains("you") && [...seen].some((other) => other.classList.contains("me"))));
+    const players = [...seen].flatMap((node) => (node.classList.contains("pl") ? [people.get(node.dataset.id ?? "")] : [])).filter((person): person is Person => Boolean(person?.spot));
+    const front = players.reduce<Person | null>((best, person) => (!best || person.spot!.y > best.spot!.y ? person : best), null);
+    const behind = new Set(players.filter((person) => Math.abs(person.spot!.y - front!.spot!.y) >= 8 || Math.abs(person.spot!.x - front!.spot!.x) >= 8).map((person) => person.node));
+    const nodes = [...seen].filter((node) => !behind.has(node) && !(node.classList.contains("you") && [...seen].some((other) => other.classList.contains("me"))));
+    if (nodes.length === 1 && front && nodes[0] === front.node) {
+      showPlayerCard(front.data.id);
+      return true;
+    }
     if (nodes.length < 2) return false;
+    nodes.sort((a, b) => Number(b.classList.contains("me")) - Number(a.classList.contains("me")) || Number(a.classList.contains("pl")) - Number(b.classList.contains("pl")) || (a.dataset.tip ?? "").localeCompare(b.dataset.tip ?? "", "pt-BR"));
     closePointMenu();
     const rect = viewport.getBoundingClientRect();
     const px = (event.clientX - rect.left - tx) / zoom;
@@ -1296,7 +1342,8 @@ export function startMap(data: any, jogo: any = null): () => void {
       const action = () => (node.classList.contains("pl") ? showPlayerCard(node.dataset.id ?? "") : marker ? selectMarker(marker) : showMe());
       return el("button", { type: "button", class: "ctx-opt", onclick: (click) => { click.stopPropagation(); closePointMenu(); action(); } }, label);
     });
-    pointMenu = el("div", { class: "ctx", role: "menu", style: "left:" + px + "px;top:" + py + "px;max-width:none" }, el("p", { class: "ctx-title" }, "O que tem aqui"), options);
+    pointMenu = el("div", { class: "ctx", role: "menu", style: "left:" + px + "px;top:" + py + "px;max-width:none" }, el("p", { class: "ctx-title" }, "O que tem aqui"), el("div", { class: "ctx-list" }, options));
+    pointMenu.addEventListener("wheel", (wheel) => wheel.stopPropagation());
     pointMenu.addEventListener("click", (click) => click.stopPropagation());
     pointMenu.addEventListener("pointerdown", (down) => down.stopPropagation());
     stage.append(pointMenu);
@@ -2144,6 +2191,7 @@ export function startMap(data: any, jogo: any = null): () => void {
     if (!spot || spot.v !== view.id) {
       if (walker) walker.remove();
       walker = null;
+      walkerGuest = null;
       return;
     }
     const form = FORMS[spot.forma] || FORMS[""];
@@ -2152,7 +2200,7 @@ export function startMap(data: any, jogo: any = null): () => void {
       if (walker) walker.remove();
       walker = el("div", { class: "walker", "data-tip": "Você, viajando", role: "img", "aria-label": "Você" }, el("span", { class: "walker-sprite" }));
       stage.append(walker);
-      for (const person of people.values()) if (person.data.voce && person.node) person.node.style.display = "none";
+      for (const person of people.values()) if (person.data.voce) hidePerson(person);
     } else if (rendering) stage.append(walker);
     // a tira da caminhada do jogo (passo, parado, outro passo, parado), de Bicycle ou surfando onde a viagem vai assim
     const body = walker.firstChild;
@@ -2170,7 +2218,14 @@ export function startMap(data: any, jogo: any = null): () => void {
       const cycle = (spot.forma === "surf" ? 1600 : Math.round(Math.min(1600, Math.max(240, spot.passo * 2)))) + "ms";
       if (body.style.animationDuration !== cycle) body.style.animationDuration = cycle;
     }
-    coverPerson(walker, spot.v, spot.x - 8 + form.dx, spot.y - 8 + form.dy, form.w, form.h, [...people.values()].find((person) => person.data.voce)?.data.tetos, spot.alto);
+    const dark = unlit();
+    walker.classList.toggle("drawn", !dark);
+    if (!dark) {
+      const self = [...people.values()].find((person) => person.data.voce)?.data;
+      const next = guestOf({ ...self, menina: own()?.menina, visual: own()?.visual, online: true, voce: true } as Player, { v: spot.v, x: spot.x - 8, y: spot.y - 8, lado: spot.lado, forma: spot.forma, moving: Boolean(spot.passo) && !now.stopped, passo: spot.passo, alto: spot.alto, ...(spot.pes ? { pes: spot.pes } : {}) }, performance.now());
+      if (guestChanged(walkerGuest ?? undefined, next)) scene.invalidatePeople();
+      walkerGuest = next;
+    } else coverPerson(walker, spot.v, spot.x - 8 + form.dx, spot.y - 8 + form.dy, form.w, form.h, [...people.values()].find((person) => person.data.voce)?.data.tetos, spot.alto);
     walker.style.transform = "translate(" + (spot.x - 8 + form.dx).toFixed(2) + "px," + (spot.y - 8 + form.dy).toFixed(2) + "px)";
     const you = stage.querySelector<HTMLElement>(".mk.you");
     if (you) {
@@ -3020,6 +3075,7 @@ export function startMap(data: any, jogo: any = null): () => void {
     for (const tab of tabs) tab.setAttribute("aria-selected", String(tab.dataset.ptab === name));
     playersPanel.hidden = name !== "jogadores";
     panel.hidden = name === "jogadores";
+    if (!playersPanel.hidden) renderPlayersPanel();
   }
   /** O lugar da aba Lugar quando ninguém escolheu um: o do meio da tela (dentro de um prédio, o próprio prédio). */
   function areaInSight() {

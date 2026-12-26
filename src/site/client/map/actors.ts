@@ -28,6 +28,10 @@ export interface Actor {
   l: Facing;
   w: number;
   h: number;
+  /** no alto: o pedaço de cima do mapa não cobre */
+  alto?: true;
+  /** o que cobre os pés no bloco dele (o mato) */
+  mato?: string;
   n: number;
   /** movement_type sem o MOVEMENT_TYPE_ */
   m: string;

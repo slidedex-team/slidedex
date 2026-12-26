@@ -3,8 +3,10 @@ import type { Player } from "../types.js";
 // um bloco a pé (16 quadros a 60 por segundo); de Bicycle e surfando, o dobro da velocidade
 export const STEP_MS: Record<string, number> = { "": 267, bike: 133, surf: 133, acro: 133, dive: 133 };
 
+export type Step = NonNullable<Player["passos"]>[number];
+
 export interface Walk {
-  points: { x: number; y: number }[];
+  points: Step[];
   start: number;
   step: number;
 }
@@ -16,12 +18,12 @@ export interface Walk {
  * caminho em linha reta. ahead: os blocos que a caminhada de antes ainda ia andar (o bot salvou de novo antes de o boneco
  * chegar): o caminho novo emenda no fim dela, sem pular.
  */
-export function walkPath(from: { x: number; y: number }, to: Player, now: number, ahead: { x: number; y: number }[] = []): Walk | null {
+export function walkPath(from: { x: number; y: number }, to: Player, now: number, ahead: Step[] = []): Walk | null {
   const sx = Math.round(from.x / 16) * 16;
   const sy = Math.round(from.y / 16) * 16;
   if (sx === to.x && sy === to.y && !ahead.length) return null;
   // os cantos do caminho viram os blocos, um por um
-  const tiles: { x: number; y: number }[] = [];
+  const tiles: Step[] = [];
   for (const corner of to.passos ?? []) {
     const last = tiles.at(-1);
     if (!last) {
@@ -31,10 +33,12 @@ export function walkPath(from: { x: number; y: number }, to: Player, now: number
     let { x, y } = last;
     while (x !== corner.x) tiles.push({ x: (x += Math.sign(corner.x - x) * 16), y });
     while (y !== corner.y) tiles.push({ x, y: (y += Math.sign(corner.y - y) * 16) });
+    Object.assign(tiles.at(-1)!, corner);
   }
   const end = tiles.at(-1);
   if (!end || end.x !== to.x || end.y !== to.y) return null;
   const last = ahead.at(-1);
+  const height = tiles[0]?.e ? { e: tiles[0].e } : {};
   const join = last ? tiles.findIndex((tile) => tile.x === last.x && tile.y === last.y) : -1;
   if (join >= 0) {
     const rest = [...ahead, ...tiles.slice(join + 1)];
@@ -52,12 +56,12 @@ export function walkPath(from: { x: number; y: number }, to: Player, now: number
   const rest = tiles.slice(at + 1);
   if (!rest.length) return null;
   // no meio de um passo: termina o passo até o bloco e segue dali (sem cortar a quina)
-  const head = from.x === sx && from.y === sy ? [{ x: sx, y: sy }] : [{ x: from.x, y: from.y }, { x: sx, y: sy }];
+  const head = from.x === sx && from.y === sy ? [tiles[at]!] : [{ x: from.x, y: from.y, ...height }, tiles[at]!];
   return { points: [...head, ...rest], start: now, step: Math.min(STEP_MS[to.forma ?? ""]!, 2500 / rest.length) };
 }
 
 /** Os blocos que a caminhada ainda vai andar daqui para a frente (o fim do passo de agora e os seguintes). */
-export function walkAhead(anim: Walk | null, now: number): { x: number; y: number }[] {
+export function walkAhead(anim: Walk | null, now: number): Step[] {
   if (!anim) return [];
   const index = Math.floor(Math.max(0, (now - anim.start) / anim.step));
   return index < anim.points.length - 1 ? anim.points.slice(index + 1) : [];
