@@ -137,6 +137,9 @@ export async function readRubyScripts(ruby: Source, version: "RUBY" | "SAPPHIRE"
 /** Os lugares que só trocaram de nome no Emerald. */
 const PLACES: Record<string, string> = { MAP_SOOTOPOLIS_CITY_HOUSE8: "MAP_SOOTOPOLIS_CITY_LOTAD_AND_SEEDOT_HOUSE", MAP_EVER_GRANDE_CITY_CORRIDOR4: "MAP_EVER_GRANDE_CITY_HALL4", MAP_UNDERWATER4: "MAP_UNDERWATER_ROUTE128" };
 
+/** Os scripts de campo com outro nome no pokeruby (e o golpe escrito em número): valem os do Emerald, que o motor conhece. */
+const FIELD: Record<string, string> = { S_PushableBoulder: "EventScript_StrengthBoulder", S_BreakableRock: "EventScript_RockSmash", S_CuttableTree: "EventScript_CutTree" };
+
 type RawMap = Record<string, any>;
 
 /** Um mapa de Ruby e Sapphire por cima do mesmo lugar do Emerald. */
@@ -152,6 +155,8 @@ export interface EditionWorld {
 
 /** Os mapas do Emerald em que só a equipe vilã muda de uma versão para a outra. */
 const TEAM = /^OBJ_EVENT_GFX_(AQUA|MAGMA)_MEMBER_|^OBJ_EVENT_GFX_(ARCHIE|MAXIE)$/;
+/** O líder de Sootopolis é o Wallace; o Juan só existe no Emerald. */
+const LEADER = "OBJ_EVENT_GFX_JUAN";
 const plain = (text: string) => text.replace(/\\[nlp]/g, " ").replace(/…/g, "...").replace(/--/g, " - ").replace(/\s+/g, " ").trim();
 
 /** data/generated/hoenn/ruby-sapphire.json: a camada de cada versão, que edition.ts põe por cima do mundo do Emerald. */
@@ -171,16 +176,16 @@ export async function scrapeRubySapphire(): Promise<void> {
     const all = await readRubyScripts(ruby, version, places);
     const world: EditionWorld = { maps: {}, scripts: {}, texts: {}, next: {}, lines: {} };
     // dois rótulos seguidos: o primeiro fica vazio e quem o usa quer o script do segundo
-    const filled = (label: string): string => (all.scripts[label] && !all.scripts[label]!.length && all.next[label] ? filled(all.next[label]!) : label);
+    const filled = (label: string): string => (all.texts[label] === undefined && !all.scripts[label]?.length && all.next[label] ? filled(all.next[label]!) : label);
     const own = (label: string) => STORY_MAPS.some((map) => label.startsWith(map + "_"));
     const known = (label: string) => all.scripts[label] !== undefined || all.texts[label] !== undefined || all.next[label] !== undefined;
     /** O rótulo com que o script entra no mundo: o do Emerald nos scripts comuns que os dois têm, ou o do pokeruby com RS_. */
-    const labelOf = (label: string) => (!known(label) || (!own(label) && (ours.scripts[label] || ours.texts[label] !== undefined)) ? label : RS + label);
+    const labelOf = (label: string) => FIELD[label] ?? (!known(label) || (!own(label) && (ours.scripts[label] || ours.texts[label] !== undefined)) ? label : RS + label);
     const queue: string[] = [];
     const use = (from: string) => {
       const label = filled(from);
       const name = labelOf(label);
-      if (name !== label) queue.push(label);
+      if (name === RS + label) queue.push(label);
       return name;
     };
     const token = (arg: string) => {
@@ -276,7 +281,7 @@ export async function scrapeRubySapphire(): Promise<void> {
       for (const bg of place.bgs) pair(bg.script, at(raw.bg_events, bg.x, bg.y)?.script);
       for (const coord of place.coords) pair(coord.script, at(raw.coord_events, coord.x, coord.y)?.script);
       pair(place.name + "_MapScripts", name + "_MapScripts");
-      if (!place.objects.some((object) => TEAM.test(object.gfx))) continue;
+      if (!place.objects.some((object) => TEAM.test(object.gfx) || object.gfx === LEADER)) continue;
       const mossdeep = raw.id === "MAP_MOSSDEEP_CITY";
       world.maps[raw.id] = {
         id: raw.id,
@@ -285,6 +290,7 @@ export async function scrapeRubySapphire(): Promise<void> {
         objects: place.objects
           .filter((object) => !(mossdeep && TEAM.test(object.gfx)))
           .map((object) => {
+            if (object.gfx === LEADER) return { ...object, gfx: "OBJ_EVENT_GFX_WALLACE", script: use("SootopolisCity_Gym_1F_EventScript_Wallace") };
             if (!TEAM.test(object.gfx)) return object;
             const script = at(raw.object_events, object.x, object.y)?.script as string | undefined;
             return { ...object, gfx: object.gfx.replace(/AQUA|MAGMA/, evil), ...(script && script !== "0x0" && known(script) ? { script: use(script) } : {}) };

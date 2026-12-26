@@ -1,0 +1,90 @@
+{
+  "SlateportCity_OceanicMuseum_1F_Text_OceanSoilDisplay": {
+    "en": "It's a sample of soil from the ocean\\nfloor.\\p“Over many years, the remains of\\nlife-forms settle at the bottom of\\lthe sea making sedimentary layers.\\p“By analyzing these layers, the\\nancient past is revealed.”",
+    "pt": "É uma amostra do solo do fundo do\\nmar.\\p\"Ao longo de muitos anos, os restos\\ndos seres vivos se depositam no\\lfundo do mar e formam camadas de\\lsedimento.\\p\"Analisando essas camadas,\\ndescobrimos o passado antigo.\""
+  },
+  "SlateportCity_OceanicMuseum_1F_Text_OceanicMinifact1": {
+    "en": "“OCEANIC MINI FACT 1\\nWhy is seawater blue?\\p“Light is composed of many colors.\\p“When light passes through water,\\nmost kinds of light lose color.\\p“However, blue light retains its\\ncolor, making the sea appear blue.”",
+    "pt": "\"MINICURIOSIDADE DO MAR 1\\nPor que a água do mar é azul?\\p\"A luz é feita de muitas cores.\\p\"Quando ela atravessa a água, a\\nmaioria das cores se perde.\\p\"Mas a luz azul mantém a cor, e por\\nisso o mar parece azul.\""
+  },
+  "SlateportCity_Harbor_Text_LoveToGoDeepUnderwaterSomeday": {
+    "en": "A journey to the bottom of the sea...\\nI wonder what it'd be like?\\pI'd love to go deep underwater like\\nthat some day.",
+    "pt": "Uma viagem ao fundo do mar…\\nComo será que é?\\pEu adoraria ir lá para o fundo um\\ndia."
+  },
+  "MossdeepCity_StevensHouse_Text_LetterFromSteven": {
+    "en": "It's a letter.\\p... ... ... ... ... ...\\pTo {PLAYER}{KUN}...\\pI've decided to do a little soul-\\nsearching and train on the road.\\pI don't plan to return home for some\\ntime.\\pI have a favor to ask of you.\\pI want you to take the POKé BALL on\\nthe desk.\\pInside it is a BELDUM, my favorite\\nPOKéMON.\\pI'm counting on you.\\pMay our paths cross some day.\\pSTEVEN STONE",
+    "pt": "É uma carta.\\p… … … … … …\\pPara {PLAYER}{KUN}…\\pDecidi refletir um pouco e treinar\\nna estrada.\\pNão pretendo voltar para casa tão\\ncedo.\\pQuero pedir um favor a você.\\pPegue a Poké Ball que está na\\nmesa.\\pDentro dela está um Beldum, o meu\\nPokémon favorito.\\pConto com você.\\pQue nossos caminhos se cruzem de\\nnovo um dia.\\pSteven Stone"
+  },
+  "UsedCutRockSmashText": {
+    "en": "{STR_VAR_1} used {STR_VAR_2}.",
+    "pt": "{STR_VAR_1} usou {STR_VAR_2}!"
+  },
+  "SootopolisCity_Text_YoullBeOkayRuby": {
+    "en": "STEVEN: You'll be okay. With your\\nPOKéMON, you'll get things done\\lwhatever happens.\\pI'm convinced of it!",
+    "pt": "Steven: Vai dar tudo certo. Com os\\nseus Pokémon, você dá conta de\\lqualquer coisa.\\pTenho certeza disso!"
+  },
+  "SeafloorCavern_Room9_Text_1B49AE": {
+    "en": "I...\\nI lost again?",
+    "pt": "Eu…\\nPerdi de novo?"
+  },
+  "MtPyre_Summit_Text_1B5E60": {
+    "en": "Urgggh...\\nBeaten by some kid again!",
+    "pt": "Urgggh…\\nUma criança me venceu de novo!"
+  },
+  "MtPyre_Summit_Text_1B5E27": {
+    "en": "Hey, I remember you from MT. CHIMNEY!\\nIt's payback time!",
+    "pt": "Ei, eu me lembro de você do\\nMt. Chimney! É hora da revanche!"
+  },
+  "MtPyre_Summit_Text_1B5DF1": {
+    "en": "You don't know anything.\\nQuit messing around with us!",
+    "pt": "Você não sabe de nada!\\nPare de se meter com a gente!"
+  },
+  "MtPyre_Summit_Text_1B5DDB": {
+    "en": "Dang...\\nToo strong...",
+    "pt": "Droga…\\nÉ forte demais…"
+  },
+  "MtPyre_Summit_Text_1B5DA2": {
+    "en": "What's up with you?\\nWhat does a single kid expect to do?",
+    "pt": "Qual é a sua?\\nO que uma criança sozinha acha que\\lvai fazer?"
+  },
+  "MtPyre_Summit_Text_1B639C": {
+    "en": "Yes...\\nThe two ORBS should remain here.\\pIt is how it should be for the good\\nof all HOENN...",
+    "pt": "Sim…\\nOs dois orbes devem ficar aqui.\\pÉ assim que tem que ser, para o bem\\nde toda Hoenn…"
+  },
+  "MtChimney_Text_19595C": {
+    "en": "{0x7A} JAGGED PATH\\nLAVARIDGE TOWN AHEAD",
+    "pt": "{0x7A} Jagged Path\\nLavaridge Town adiante"
+  },
+  "MtChimney_Text_1B3EBA": {
+    "en": "Bufoh!",
+    "pt": "Bufoh!"
+  },
+  "MtChimney_Text_1B41B0": {
+    "en": "Bushaa!",
+    "pt": "Bushaa!"
+  },
+  "MtChimney_Text_1B3503": {
+    "en": "Bushaa!",
+    "pt": "Bushaa!"
+  },
+  "MtChimney_Text_1B37B4": {
+    "en": "Bufoh!",
+    "pt": "Bufoh!"
+  },
+  "MtChimney_Text_1B3C07": {
+    "en": "Hehehe!\\pYou might have beaten me, but you don't\\nstand a chance against the BOSS!\\pIf you get lost now, you won't have to\\nface a sound whipping!",
+    "pt": "Hehehe!\\pVocê pode ter me vencido, mas não tem\\nchance contra o chefe!\\pSe sumir daqui agora, você escapa de\\nlevar uma surra!"
+  },
+  "MtChimney_Text_1B3BB8": {
+    "en": "Hehehe...\\nSo I lost...\\pI'm sure glad I never took you on back\\nat METEOR FALLS.",
+    "pt": "Hehehe…\\nEntão eu perdi…\\pAinda bem que não enfrentei você lá\\nem Meteor Falls."
+  },
+  "SlateportCity_Harbor_Text_BattleTowerItIs": {
+    "en": "BATTLE TOWER it is, then!",
+    "pt": "Então vamos para a Battle Tower!"
+  },
+  "UnknownString_81B4818": {
+    "en": "MAXIE: {PLAYER}{KUN}, come on, you have\\nto get out of here, too!",
+    "pt": "Maxie: {PLAYER}{KUN}, venha, você\\ntambém precisa sair daqui!"
+  }
+}

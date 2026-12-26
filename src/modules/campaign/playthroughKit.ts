@@ -480,7 +480,7 @@ const RS_SCRIPTS: Record<string, string> = {
   RusturfTunnel_EventScript_Grunt: "RusturfTunnel_EventScript_15C9EA",
   MtChimney_EventScript_Maxie: "MtChimney_EventScript_1B2CCB",
   Route119_WeatherInstitute_2F_EventScript_Shelly: "Route119_WeatherInstitute_2F_EventScript_163D2A",
-  AquaHideout_B2F_EventScript_Matt: "AquaHideout_B2F_EventScript_15D8E1",
+  AquaHideout_B2F_EventScript_Matt: "MagmaHideout_B2F_EventScript_15D8E1",
 };
 
 /** O script pelo nome; os do Ruby e do Sapphire têm RS_ na frente. */
@@ -729,7 +729,7 @@ export async function through(p: Player, next: string): Promise<void> {
     if ((await pushBoulders(p, door)) || (!sceneObjects(p.world, p.state).some((object) => isSmashRock(object.gfx)) && (await pushBoulders(p, door, 200000)))) break;
     // atrás das pedras do Strength pode haver uma do Rock Smash: abre caminho até ela, quebra e procura de novo
     const rocks = new Set(sceneObjects(p.world, p.state).filter((object) => isSmashRock(object.gfx)).map((object) => "o:" + object.id));
-    assert.ok(await pushBoulders(p, (key) => rocks.has(key)), "sem passagem de " + p.state.map + " para " + next);
+    assert.ok((await pushBoulders(p, (key) => rocks.has(key))) || (await pushBoulders(p, (key) => rocks.has(key), 200000)), "sem passagem de " + p.state.map + " para " + next);
   }
   await goKey(p, door, next);
 }

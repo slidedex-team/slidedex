@@ -44,6 +44,8 @@ function layerTexts(world: World, layer: EditionLayer, edition: EditionId): Reco
   const texts = Object.fromEntries(Object.entries(layer.texts).map(([label, en]) => [label, named(known(label, en) ?? en)]));
   // sem tradução, a fala continua a do Emerald
   for (const [label, own] of Object.entries(layer.lines)) if (known(own, layer.texts[own]!)) texts[label] = texts[own]!;
+  // as alunas que só o Emerald tem falam do líder de lá
+  for (const [label, text] of Object.entries(world.texts)) if (label.startsWith("SootopolisCity_Gym_B1F_") && !texts[label]) texts[label] = text.replaceAll("Juan", "Wallace");
   return texts;
 }
 
