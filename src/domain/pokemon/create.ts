@@ -27,7 +27,7 @@ export interface CreatePokemonOptions {
   /** "roll": sorteio de 8 em 65536; "personality": como no jogo, sai da personalidade com o ID/SID do treinador (IsShinyOtIdPersonality). */
   shiny?: boolean | "roll" | "personality";
   form?: string;
-  /** A versão do save: o Deoxys do LeafGreen é o Defense. */
+  /** A versão do save: o Deoxys tem a forma do cartucho. */
   edition?: EditionId | undefined;
   ball?: string;
   metLocation?: string;
@@ -52,7 +52,7 @@ export function createPokemon(data: PokemonDataSource, options: CreatePokemonOpt
   if (!learnset) throw new Error(`${species.displayName} não tem learnset em ${options.versionGroup}.`);
 
   const personality = rollPersonality(species.genderRate, options, rng);
-  const leafGreen = species.dex === SPECIES_DEOXYS && options.edition === "leafgreen";
+  const mark = species.dex === SPECIES_DEOXYS ? markOf(options.edition) : {};
   const form = resolveForm(species, personality, options.form, options.versionGroup, options.edition);
   const shiny = typeof options.shiny === "boolean" ? options.shiny : options.shiny === "personality" ? isShiny(options.otId >>> 0, personality) : chance(rng, SHINY_ODDS, 0x10000);
   const ivs = options.fixedIv === undefined ? randomIvs(rng) : { hp: options.fixedIv, attack: options.fixedIv, defense: options.fixedIv, spAttack: options.fixedIv, spDefense: options.fixedIv, speed: options.fixedIv };
@@ -61,7 +61,7 @@ export function createPokemon(data: PokemonDataSource, options: CreatePokemonOpt
   return {
     species: species.dex,
     form,
-    ...(leafGreen ? { leafGreen } : {}),
+    ...mark,
     personality,
     otId: options.otId >>> 0,
     shiny,
@@ -72,7 +72,7 @@ export function createPokemon(data: PokemonDataSource, options: CreatePokemonOpt
     nature: natureFromPersonality(personality),
     abilitySlot: species.abilities.length > 1 ? ((personality & 1) as 0 | 1) : 0,
     gender: genderFromPersonality(species.genderRate, personality),
-    moves: initialMoveset(data, levelUpOf(data, species, { versionGroup: options.versionGroup, ...(leafGreen ? { leafGreen } : {}) }), options.level),
+    moves: initialMoveset(data, levelUpOf(data, species, { versionGroup: options.versionGroup, ...mark }), options.level),
     heldItem,
     friendship: species.baseFriendship,
     ball: options.ball ?? "poke-ball",
@@ -137,18 +137,22 @@ export function wildHeldItem(species: SpeciesData, versionGroup: SpriteVersionGr
   return roll < WILD_ITEM_CHANCE_NOT_RARE ? items.common : items.rare;
 }
 
-/** O Deoxys é Attack no FireRed e Defense no LeafGreen (o da Birth Island de cada um); nos outros jogos fica a Normal. */
+/** O Deoxys é Attack no FireRed, Defense no LeafGreen, Speed no Emerald e Normal em Ruby e Sapphire (e em Hoenn antes de escolher a versão). */
 export function defaultForm(species: SpeciesData, versionGroup?: SpriteVersionGroup, edition?: EditionId): string {
   if (species.dex !== SPECIES_DEOXYS) return "default";
   if (edition === "leafgreen") return "defense";
+  if (edition === "emerald") return "speed";
   return versionGroup === "firered-leafgreen" ? "attack" : "normal";
 }
+
+const markOf = (edition: EditionId | undefined): Pick<PokemonInstance, "leafGreen" | "hoennForm"> =>
+  edition === "leafgreen" ? { leafGreen: true } : edition === "emerald" ? { hoennForm: "speed" } : edition === "ruby" || edition === "sapphire" ? { hoennForm: "normal" } : {};
 
 /** O Pokémon como ele fica no jogo em que entrou: o Deoxys pega a forma do cartucho, e os outros não mudam. */
 export function settledIn(pokemon: PokemonInstance, species: SpeciesData, versionGroup: SpriteVersionGroup, edition?: EditionId): PokemonInstance {
   if (species.dex !== SPECIES_DEOXYS) return pokemon;
-  const { leafGreen: _leafGreen, ...rest } = pokemon;
-  return { ...rest, form: defaultForm(species, versionGroup, edition), ...(edition === "leafgreen" ? { leafGreen: true as const } : {}) };
+  const { leafGreen: _leafGreen, hoennForm: _hoennForm, ...rest } = pokemon;
+  return { ...rest, form: defaultForm(species, versionGroup, edition), ...markOf(edition) };
 }
 
 function resolveForm(species: SpeciesData, personality: number, requested: string | undefined, versionGroup?: SpriteVersionGroup, edition?: EditionId): string {

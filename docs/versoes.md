@@ -21,7 +21,7 @@ Cada save é de uma versão do jogo, como um cartucho: **FireRed** ou **LeafGree
 | Surtos da TV | não há | Ruby e Sapphire têm os seus (Surskit e Skitty) |
 | Itens no chão, escondidos e do Pickup | iguais | Ruby e Sapphire não têm 28 itens que o Emerald pôs em 19 rotas, e o Pickup acha outros |
 | Caça-níqueis de Mauville | não muda | verde no Emerald, vermelho em Ruby, azul em Sapphire |
-| Deoxys | Attack no FireRed, Defense no LeafGreen | Speed |
+| Deoxys | Attack no FireRed, Defense no LeafGreen | Speed no Emerald, Normal em Ruby e Sapphire |
 | Textos da Pokédex | cada um com o seu (251 espécies) | cada um com o seu (383 espécies diferentes do Emerald; em 180 delas, Ruby e Sapphire têm o mesmo) |
 | História, mapas e líderes | iguais | cada versão tem a sua: a Equipe Magma e o Groudon em Ruby, a Equipe Aqua e o Kyogre em Sapphire, as duas equipes no Emerald. Em Ruby e Sapphire o Wallace é o Líder de Sootopolis e o Steven, o Campeão |
 | Presentes de personagens | iguais | a tenda da Trick House é vermelha em Ruby, azul em Sapphire e à escolha no Emerald; a Lanette dá o boneco do Seedot em Ruby e o do Lotad nas outras |

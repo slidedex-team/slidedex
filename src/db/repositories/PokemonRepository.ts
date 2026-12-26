@@ -55,8 +55,9 @@ export function toOwned(row: PokemonRow): OwnedPokemon {
       ...(row.isEgg ? { isEgg: true } : {}),
       ...(row.otName ? { otName: row.otName } : {}),
       ...(row.otGender === "male" || row.otGender === "female" ? { otGender: row.otGender } : {}),
-      // no banco basta a forma: só um save de LeafGreen guarda o Deoxys como Defense (settledIn)
+      // no banco basta a forma: Defense é de um save de LeafGreen, Speed do Emerald e Normal de Ruby e Sapphire (settledIn)
       ...(row.species === SPECIES_DEOXYS && row.form === "defense" ? { leafGreen: true as const } : {}),
+      ...(row.species === SPECIES_DEOXYS && (row.form === "speed" || row.form === "normal") ? { hoennForm: row.form } : {}),
       ...(row.condition ? { condition: row.condition } : {}),
       ...(row.ribbons?.length ? { ribbons: row.ribbons } : {}),
     },

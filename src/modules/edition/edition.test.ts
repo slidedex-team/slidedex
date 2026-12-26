@@ -160,6 +160,21 @@ test("versões: o Deoxys tem a forma do cartucho de quem recebe", () => {
   assert.deepEqual([moved.form, moved.leafGreen, pokemonStats(moved, species)], ["attack", undefined, pokemonStats(make("firered"), species)]);
 });
 
+test("versões: em Hoenn o Deoxys é Speed no Emerald e Normal em Ruby e Sapphire, com os atributos e os golpes de cada um", () => {
+  const species = data.species(386)!;
+  const make = (edition: EditionId) => createPokemon(data, { species: 386, level: 50, versionGroup: "emerald", otId: 1, edition }, seededRng(3));
+  const [emerald, ruby, sapphire] = [make("emerald"), make("ruby"), make("sapphire")];
+  assert.deepEqual([emerald.form, ruby.form, sapphire.form], ["speed", "normal", "normal"]);
+  assert.deepEqual([emerald, ruby].map((mon) => mon.moves.map((slot) => slot.move)), [["agility", "recover", "psycho-boost", "extreme-speed"], ["cosmic-power", "recover", "psycho-boost", "hyper-beam"]]);
+  assert.ok(pokemonStats(emerald, species).speed > pokemonStats(ruby, species).speed);
+  assert.deepEqual(pokemonStats(ruby, species), pokemonStats(ruby, species, { link: true }));
+  // o que vem do FireRed pega a forma do Emerald, e na volta é o Attack de novo
+  const fireRed = createPokemon(data, { species: 386, level: 50, versionGroup: "firered-leafgreen", otId: 1, edition: "firered" }, seededRng(3));
+  const moved = settledIn(fireRed, species, "emerald", "emerald");
+  assert.deepEqual([moved.form, pokemonStats(moved, species)], ["speed", pokemonStats(emerald, species)]);
+  assert.deepEqual(settledIn(moved, species, "firered-leafgreen", "firered"), fireRed);
+});
+
 test("versões: o Deoxys de quem já jogava pega a forma da versão escolhida", async () => {
   const container = await setup();
   await container.campaigns.save(PLAYER, newGame());
