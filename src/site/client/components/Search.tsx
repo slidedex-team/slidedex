@@ -35,6 +35,7 @@ const SHORTCUTS: Hit[] = [
   { titulo: "Pokédex", sub: "Os 386 Pokémon da Gen 3", href: "/pokedex" },
   { titulo: "Mapa ao vivo", sub: boot.config.regiao ? "Hoenn" : "Kanto e as Sevii Islands", href: "/mapa" },
   { titulo: "NPCs", sub: "Treinadores, líderes e lojas", href: "/npcs" },
+  { titulo: "Ranking", sub: "O pódio do servidor", href: "/ranking" },
   { titulo: "Como jogar", sub: "Aulas para digitar e clicar", href: "/tutorial" },
   { titulo: "Comandos", sub: "A lista de comandos e mais dicas", href: "/comandos" },
 ];

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { ButtonLink } from "../components/Button.js";
 import { Icon } from "../components/Icon.js";
+import { HelpTabs } from "../components/Tabs.js";
 import { toast } from "../components/Toasts.js";
 import { Heading, Page, PageHeader, Window } from "../components/Window.js";
 import { useTitle } from "../hooks/usePage.js";
@@ -89,7 +89,9 @@ export default function Comandos() {
   useTitle("Comandos");
   return (
     <Page>
-      <PageHeader title="Comandos e dicas" aside={<ButtonLink href="/tutorial" variant="red" icon="gamepad-2" game>Abrir o tutorial</ButtonLink>} />
+      <PageHeader title="Comandos" aside={<HelpTabs active="comandos" />}>
+        Escolha um comando para copiar e cole no Discord.
+      </PageHeader>
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
         <section>
           <h2 className="mb-4">Mais do jogo</h2>
@@ -106,7 +108,7 @@ export default function Comandos() {
             ))}
           </div>
         </section>
-        <Window as="aside" aria-label="Comandos" className="lg:sticky lg:top-[calc(var(--head)+16px)] lg:max-h-[calc(100dvh-var(--head)-32px)] lg:overflow-y-auto">
+        <Window as="aside" aria-label="Comandos" className="max-lg:order-first lg:sticky lg:top-[calc(var(--head)+16px)] lg:max-h-[calc(100dvh-var(--head)-32px)] lg:overflow-y-auto">
           <h2 className="mb-3">Comandos</h2>
           {COMMAND_GROUPS.map(([title, icon, rows]) => (
             <section key={title} className="mb-4 last:mb-0">

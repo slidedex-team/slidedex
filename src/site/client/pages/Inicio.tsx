@@ -141,12 +141,12 @@ function HeroPanel({ me }: { me: Me | undefined }) {
   if (me?.logado)
     return (
       <div className={box}>
-        {kicker("Ao vivo")}
+        {kicker("Primeiro passo")}
         <div className="flex items-center gap-4.5">
           {photo({ menina: false })}
           <div>
             <h2>Comece o seu jogo</h2>
-            <p className="mt-1 text-ink-2">Use .cadastro num canal com o SlideDex e escolha o seu personagem.</p>
+            <p className="mt-1 text-ink-2">O SlideDex é Pokémon dentro do Discord: você anda pelo mapa, captura, batalha e encontra a galera. Para começar, use .cadastro num canal com o bot.</p>
           </div>
         </div>
         <div className="mt-auto flex flex-wrap gap-2 [&>*]:max-md:flex-1">
@@ -223,8 +223,8 @@ function OnlineList({ players, ready }: { players: Player[]; ready: boolean }) {
       ) : (
         <p className="text-ink-2">Ninguém jogando agora.</p>
       )}
-      <Link to="/mapa?aba=jogadores" className="link mt-2">
-        Ver todos no mapa <Icon name="arrow-right" />
+      <Link to="/jogadores" className="link mt-2">
+        Ver todos os jogadores <Icon name="arrow-right" />
       </Link>
     </section>
   );

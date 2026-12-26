@@ -54,6 +54,7 @@
      de 1 quadro só se repete (repeat-y), então fica parado */
   .pc-icon { position: absolute; left: calc(var(--u) * -4); top: calc(var(--u) * -4); width: calc(var(--u) * 32); height: calc(var(--u) * 32); background-size: calc(var(--u) * 32) auto; background-repeat: repeat-y; pointer-events: none; animation: pcicon 268ms step-end infinite; }
   .pc-seat .pc-icon { --u: 1.5px; position: static; margin: -14px -8px -2px; }
+  @media (width < 22rem) { .pc-seat .pc-icon { --u: 1.25px; } }
   @media (width >= 84rem) and (height >= 40rem), (width >= 80rem) and (height >= 46rem) { .pc-seat .pc-icon { --u: 2px; } }
   @keyframes pcicon { 0%, 100% { background-position-y: 0; } 50% { background-position-y: calc(var(--u) * -32); } }
   @media (prefers-reduced-motion: reduce) { .pc-icon { animation: none; } }

@@ -32,7 +32,7 @@ const LAYERS: [string, string, string][] = [
 ];
 
 /** GET /api/eu/missoes: as missões de agora e onde dá para cumprir cada uma. */
-interface MissionView {
+export interface MissionView {
   id: string;
   periodo: "dia" | "semana";
   texto: string;
@@ -92,17 +92,21 @@ function MapMenu() {
             <Icon name="house" />
             Início
           </Link>
-          <Link role="menuitem" to="/ranking" className={item}>
-            <Icon name="trophy" />
-            Ranking
+          <Link role="menuitem" to="/jogadores" className={item}>
+            <Icon name="users" />
+            Jogadores
           </Link>
           <Link role="menuitem" to="/pokedex" className={item}>
             <Icon name="book-open" />
             Pokédex
           </Link>
+          <Link role="menuitem" to="/perfil" className={item}>
+            <Icon name="user-round" />
+            Você
+          </Link>
           <Link role="menuitem" to="/tutorial" className={item}>
-            <Icon name="sparkles" />
-            Como jogar
+            <Icon name="circle-help" />
+            Ajuda
           </Link>
           <button
             type="button"

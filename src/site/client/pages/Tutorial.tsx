@@ -3,6 +3,7 @@ import { guest } from "../boot.js";
 import { DiscordScreen } from "../components/DiscordScreen.js";
 import { Icon } from "../components/Icon.js";
 import { Skeleton } from "../components/Skeleton.js";
+import { HelpTabs } from "../components/Tabs.js";
 import { useMe } from "../hooks/useMe.js";
 import { useTitle } from "../hooks/usePage.js";
 import { useQuery } from "../hooks/useQuery.js";
@@ -467,7 +468,12 @@ export default function Tutorial() {
             <Link to={guest ? "/entrar" : "/"} data-reload={guest ? "" : undefined} className="tut-x" aria-label="Sair do tutorial">
               <Icon name="x" />
             </Link>
-            <h1>Como jogar</h1>
+            <h1 className={guest ? undefined : "max-md:sr-only"}>Como jogar</h1>
+            {guest ? null : (
+              <div className="ml-auto">
+                <HelpTabs active="tutorial" />
+              </div>
+            )}
           </div>
           <Course done={done} onOpen={go} />
         </>

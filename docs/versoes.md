@@ -7,7 +7,7 @@ Cada save é de uma versão do jogo, como um cartucho: **FireRed** ou **LeafGree
 ## Escolher
 
 - **No Discord:** o menu abre no fim do `.cadastro` e no primeiro `.jogar` de quem ainda não escolheu (uma batalha, cena ou viagem no meio termina antes). O `.versao` abre o mesmo menu a qualquer hora: compara as versões, mostra o que só aparece em cada uma e onde, o que falta, os prêmios e as trocas.
-- **No site:** a página **Versões** (`/versoes`, no menu da conta) mostra o mesmo e também escolhe, com o pedido `versao` para o bot.
+- **No site:** a página **Versões** (`/versoes`, na Pokédex e no menu da foto) mostra o mesmo e também escolhe, com o pedido `versao` para o bot.
 - **Quem já jogava** continua de onde parou, com a mesma equipe, mochila, dinheiro e insígnias. Até escolher, o save joga como FireRed (ou Emerald, em Hoenn).
 
 ## O que muda

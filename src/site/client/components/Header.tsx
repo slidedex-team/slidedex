@@ -4,30 +4,32 @@ import { useMe } from "../hooks/useMe.js";
 import { useOnline } from "../hooks/useLive.js";
 import { useTheme } from "../hooks/useTheme.js";
 import { Link, useLocation } from "../router.js";
+import type { Me } from "../types.js";
 import { Icon } from "./Icon.js";
 import { Skeleton } from "./Skeleton.js";
 import { openSearch } from "./Search.js";
 
 /** As telas do menu: a aba ativa no cabeçalho e na barra de baixo do celular. */
-export type Section = "inicio" | "mapa" | "ranking" | "pokedex" | "guia" | "voce";
+export type Section = "inicio" | "mapa" | "jogadores" | "pokedex" | "ajuda" | "voce";
 
-export function sectionOf(pathname: string): Section | null {
-  const first = pathname.split("/")[1] ?? "";
+/** O perfil de outra pessoa é de Jogadores; o de quem entrou (mine), de Você. */
+export function sectionOf(pathname: string, mine?: string | null): Section | null {
+  const [, first = "", name] = pathname.split("/");
   if (!first) return "inicio";
   if (first === "mapa") return "mapa";
-  if (first === "ranking" || first === "jogadores" || first === "torneio") return "ranking";
-  if (["pokedex", "golpes", "itens", "npcs"].includes(first)) return "pokedex";
-  if (first === "comandos" || first === "tutorial") return "guia";
-  if (first === "perfil" || first === "personagem" || first === "pokemon-box" || first === "versoes") return "voce";
+  if (["jogadores", "ranking", "torneio"].includes(first) || (first === "perfil" && name && name !== encodeURIComponent(mine ?? ""))) return "jogadores";
+  if (["pokedex", "golpes", "itens", "npcs", "versoes"].includes(first)) return "pokedex";
+  if (first === "comandos" || first === "tutorial") return "ajuda";
+  if (first === "perfil" || first === "personagem" || first === "pokemon-box") return "voce";
   return null;
 }
 
 const NAV: [Section, string, string][] = [
   ["inicio", "/", "Início"],
   ["mapa", "/mapa", "Mapa"],
-  ["ranking", "/ranking", "Ranking"],
+  ["jogadores", "/jogadores", "Jogadores"],
   ["pokedex", "/pokedex", "Pokédex"],
-  ["guia", "/tutorial", "Como jogar"],
+  ["ajuda", "/tutorial", "Ajuda"],
 ];
 
 /** A marca: a Poké Ball desenhada no CSS e o nome na fonte do jogo. */
@@ -49,12 +51,12 @@ export function Mark({ light = true, link = true }: { light?: boolean; link?: bo
   );
 }
 
-/** Quantos estão jogando agora (leva ao mapa). */
+/** Quantos estão jogando agora (leva a quem são). */
 function OnlineChip() {
   const { count, ready } = useOnline();
   if (!ready) return <Skeleton variant="rect" className="h-11 w-12 opacity-40 lg:w-24" />;
   return (
-    <Link to="/mapa" data-tip={count === 1 ? "1 pessoa jogando agora" : count + " pessoas jogando agora"} className="inline-flex h-11 items-center gap-2 rounded-md bg-black/20 px-3 text-read font-bold text-white no-shade hover:bg-black/30 max-md:px-2.5">
+    <Link to="/jogadores?online=1" data-tip={count === 1 ? "1 pessoa jogando agora" : count + " pessoas jogando agora"} className="inline-flex h-11 items-center gap-2 rounded-md bg-black/20 px-3 text-read font-bold text-white no-shade hover:bg-black/30 max-md:px-2.5">
       <span className="pulse shadow-[0_0_0_2px_rgba(255,255,255,.5)]" />
       <span className="tnum">{count}</span>
       <span className="max-lg:sr-only">online</span>
@@ -93,6 +95,13 @@ function SearchButton() {
     </>
   );
 }
+
+/** O que é só de quem joga: no menu da foto e no próprio perfil. */
+export const yours = (jogo: NonNullable<Me["jogo"]>): { to: string; icon: string; title: string; about: string }[] => [
+  { to: "/pokemon-box", icon: "monitor", title: "Pokémon Box", about: "Arrume as caixas" },
+  { to: "/personagem", icon: "shirt", title: "Personagem", about: "Mude o visual" },
+  { to: "/versoes", icon: "gamepad-2", title: "Versão", about: jogo.edicao ? "Pokémon " + EDITIONS[jogo.edicao].label : "Escolha a sua" },
+];
 
 export function AccountMenu() {
   const me = useMe();
@@ -148,36 +157,15 @@ export function AccountMenu() {
             </Link>
           ) : null}
           {me.jogo ? (
-            <Link role="menuitem" to="/mapa?eu=1" className={item}>
-              <Icon name="locate-fixed" />
-              <span>
-                Ir até mim<small className={sub}>{me.jogo.lugar}</small>
-              </span>
-            </Link>
-          ) : null}
-          {me.jogo ? (
-            <Link role="menuitem" to="/personagem" className={item}>
-              <Icon name="shirt" />
-              <span>
-                Personagem<small className={sub}>{me.jogo.menina ? "Mudar o visual da Leaf" : "Mudar o visual do Red"}</small>
-              </span>
-            </Link>
-          ) : null}
-          {me.jogo ? (
-            <Link role="menuitem" to="/versoes" className={item}>
-              <Icon name="gamepad-2" />
-              <span>
-                Versão<small className={sub}>{me.jogo.edicao ? "Pokémon " + EDITIONS[me.jogo.edicao].label : "Escolha a sua"}</small>
-              </span>
-            </Link>
-          ) : null}
-          {me.jogo ? (
-            <Link role="menuitem" to="/pokemon-box" className={item}>
-              <Icon name="monitor" />
-              <span>
-                Pokémon Box<small className={sub}>Arrume as caixas e leve entre os saves</small>
-              </span>
-            </Link>
+            yours(me.jogo).map(({ to, icon, title, about }) => (
+              <Link key={to} role="menuitem" to={to} className={item}>
+                <Icon name={icon} />
+                <span>
+                  {title}
+                  <small className={sub}>{about}</small>
+                </span>
+              </Link>
+            ))
           ) : (
             <Link role="menuitem" to="/tutorial" className={item}>
               <Icon name="sparkles" />
@@ -186,9 +174,11 @@ export function AccountMenu() {
               </span>
             </Link>
           )}
-          <Link role="menuitem" to="/jogadores" className={item}>
-            <Icon name="users" />
-            Jogadores do servidor
+          <Link role="menuitem" to="/tutorial" className={item + " md:hidden"}>
+            <Icon name="circle-help" />
+            <span>
+              Ajuda<small className={sub}>Como jogar e os comandos</small>
+            </span>
           </Link>
           <a role="menuitem" href="/sair" className={item}>
             <Icon name="log-out" />
@@ -203,7 +193,7 @@ export function AccountMenu() {
 /** O topo: a faixa vermelha do jogo (borda escura e o fio claro), o menu, a busca, quem está online, o tema e a conta. */
 export function Header() {
   const { pathname } = useLocation();
-  const active = sectionOf(pathname);
+  const active = sectionOf(pathname, useMe()?.perfil);
   return (
     <header className="site-head sticky top-0 z-40 h-(--head) border-b-4 border-top-dark bg-top shadow-[inset_0_-3px_0_var(--top-hi)]">
       <div className="mx-auto flex h-full max-w-[1240px] items-center gap-1.5 px-3 sm:px-4 md:gap-3 md:px-6 lg:px-7">
@@ -231,16 +221,16 @@ export function Header() {
   );
 }
 
-/** As abas do celular: Início, Mapa, Ranking, Pokédex e Você. */
+/** As abas do celular: as do menu, com Você no lugar da Ajuda (que fica dentro dele). */
 export function BottomTabs() {
   const { pathname } = useLocation();
   const me = useMe();
-  const active = sectionOf(pathname);
+  const active = sectionOf(pathname, me?.perfil);
   const you = me?.logado ? (me.perfil ? "/perfil/" + encodeURIComponent(me.perfil) : "/perfil") : "/entrar";
   const tabs: [Section, string, string, string][] = [
     ["inicio", "/", "Início", "house"],
     ["mapa", "/mapa", "Mapa", "map"],
-    ["ranking", "/ranking", "Ranking", "trophy"],
+    ["jogadores", "/jogadores", "Jogadores", "users"],
     ["pokedex", "/pokedex", "Pokédex", "book-open"],
     ["voce", you, "Você", "user-round"],
   ];
@@ -250,7 +240,7 @@ export function BottomTabs() {
         <Link
           key={section}
           to={href}
-          aria-current={section === active ? "page" : undefined}
+          aria-current={section === active || (section === "voce" && active === "ajuda") ? "page" : undefined}
           className="flex h-16 flex-col items-center justify-center gap-1 text-label font-bold text-ink-3 aria-[current=page]:text-red [&_.i]:size-[22px]"
         >
           <Icon name={icon} />
@@ -264,14 +254,8 @@ export function BottomTabs() {
 export function Footer() {
   return (
     <footer className="border-t-4 border-top-dark bg-raised pt-6 pb-[calc(var(--tab)+28px)] text-read text-ink-2 md:pb-9">
-      <div className="mx-auto flex max-w-[1240px] flex-wrap justify-between gap-4 px-4 sm:px-6 md:px-7">
-        <span className="max-w-3xl">SlideDex é um bot de Discord feito por fãs. Pokémon e os nomes relacionados são marcas da Nintendo, Game Freak e Creatures. Gráficos e dados dos projetos pokefirered e pokeemerald.</span>
-        <nav aria-label="Rodapé" className="flex flex-wrap gap-x-4 gap-y-1 font-bold [&>a]:py-1.5">
-          <Link to="/tutorial" className="hover:text-ink">Como jogar</Link>
-          <Link to="/comandos" className="hover:text-ink">Comandos</Link>
-          <Link to="/jogadores" className="hover:text-ink">Jogadores</Link>
-          <Link to="/npcs" className="hover:text-ink">NPCs</Link>
-        </nav>
+      <div className="mx-auto max-w-[1240px] px-4 sm:px-6 md:px-7">
+        <p className="max-w-3xl">SlideDex é um bot de Discord feito por fãs. Pokémon e os nomes relacionados são marcas da Nintendo, Game Freak e Creatures. Gráficos e dados dos projetos pokefirered, pokeemerald e pokeruby.</p>
       </div>
     </footer>
   );

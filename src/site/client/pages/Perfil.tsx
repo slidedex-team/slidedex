@@ -4,6 +4,7 @@ import { BadgeIcon, Tag } from "../components/Badge.js";
 import { ButtonLink, JoinServer } from "../components/Button.js";
 import { EmptyState } from "../components/EmptyState.js";
 import { CardGrid, Loading, Skeleton } from "../components/Skeleton.js";
+import { yours } from "../components/Header.js";
 import { Icon } from "../components/Icon.js";
 import { MiniMap } from "../components/MiniMap.js";
 import { PokemonSprite, TrainerPhoto } from "../components/Sprites.js";
@@ -15,6 +16,7 @@ import { useNow, useTitle } from "../hooks/usePage.js";
 import { useQuery } from "../hooks/useQuery.js";
 import { Link, navigate } from "../router.js";
 import type { MapMeta, Player } from "../types.js";
+import type { MissionView } from "./Mapa.js";
 import { navBox } from "./Pokemon.js";
 
 interface Mon {
@@ -97,16 +99,6 @@ function Card({ p, now }: { p: Profile; now: number }) {
             ) : (
               <Tag icon="clock">{"Visto " + ago(p.atualizado, now)}</Tag>
             )}
-            {p.voce ? (
-              <ButtonLink href="/personagem" size="xs" icon="shirt">
-                Mudar visual
-              </ButtonLink>
-            ) : null}
-            {p.voce ? (
-              <ButtonLink href="/pokemon-box" size="xs" icon="monitor">
-                Pokémon Box
-              </ButtonLink>
-            ) : null}
           </div>
         </div>
         <div className="box row-span-2 grid size-24 place-items-center self-start bg-bg-2 sm:size-32 md:size-40">
@@ -268,6 +260,34 @@ function Achievements({ list }: { list: NonNullable<Profile["conquistas"]> }) {
   );
 }
 
+/** No próprio perfil: todas as missões do dia e da semana, com o progresso. */
+function Missions() {
+  const me = useMe();
+  const { data } = useQuery<{ missoes: MissionView[] }>(me?.jogo ? "/api/eu/missoes" : null);
+  const list = data?.missoes ?? [];
+  if (!list.length) return null;
+  return (
+    <Section title="Missões" aside={<span className="text-read font-semibold text-ink-3">{list.filter((mission) => mission.feita).length + " de " + list.length}</span>}>
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+        {list.map((mission) => (
+          <div key={mission.id} className={"box grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 " + (mission.feita ? "bg-bg-2/60" : "bg-raised")}>
+            <div className="min-w-0">
+              <p className="font-extrabold">{mission.texto}</p>
+              <span className="block text-read text-ink-2">{mission.periodo === "dia" ? "Missão do dia" : "Missão da semana"}</span>
+              {mission.feita ? null : (
+                <span className="meter mt-1.5 block max-w-60">
+                  <i className="bg-amber" style={{ width: Math.round((mission.valor / mission.meta) * 100) + "%" }} />
+                </span>
+              )}
+            </div>
+            <span className="text-read font-bold text-ink-2 tnum">{mission.feita ? <Icon name="check" className="text-green" /> : mission.valor + "/" + mission.meta}</span>
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
 /** O lugar das partes do perfil enquanto ele carrega. */
 const ProfileLoading = () => (
   <Loading>
@@ -279,6 +299,25 @@ const ProfileLoading = () => (
     <CardGrid count={6} className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6" item="h-44" />
   </Loading>
 );
+
+/** No próprio perfil: o que é só seu (o mesmo do menu da foto) e, no celular, a Ajuda. */
+function Yours() {
+  const me = useMe();
+  if (!me?.jogo) return <Skeleton variant="card" className="h-16" />;
+  return (
+    <nav aria-label="Você" className="grid grid-cols-2 gap-2 md:grid-cols-3">
+      {[...yours(me.jogo), { to: "/tutorial", icon: "circle-help", title: "Ajuda", about: "Como jogar e os comandos" }].map(({ to, icon, title, about }) => (
+        <Link key={to} to={to} className={"box lift flex min-h-16 min-w-0 items-center gap-3 bg-raised px-3 py-2 [&_.i]:shrink-0 [&_.i]:text-red " + (to === "/tutorial" ? "md:hidden" : "")}>
+          <Icon name={icon} />
+          <span className="min-w-0">
+            <b className="block text-read font-extrabold">{title}</b>
+            <span className="block text-label text-ink-2">{about}</span>
+          </span>
+        </Link>
+      ))}
+    </nav>
+  );
+}
 
 /** O perfil: o Cartão de Treinador, onde ele está agora, a equipe, o placar e as conquistas. */
 export default function Perfil({ name }: { name: string }) {
@@ -324,11 +363,18 @@ export default function Perfil({ name }: { name: string }) {
   const got = (p.conquistas ?? []).filter((entry) => entry.tem).length;
   return (
     <Page>
-      {back}
+      {p.voce ? (
+        <div className="pt-5 md:pt-8">
+          <Yours />
+        </div>
+      ) : (
+        back
+      )}
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <Card p={p} now={now} />
         <Now p={p} meta={meta} now={now} />
       </div>
+      {p.voce ? <Missions /> : null}
       {p.equipe ? (
         <Section title="Equipe">
           <Team team={p.equipe} />
