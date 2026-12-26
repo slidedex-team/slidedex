@@ -71,7 +71,7 @@ Mudar a ordem da equipe vale como no jogo, com você livre no mapa: não dá dur
 
 | Comando | O que faz |
 |:--|:--|
-| `.site` (`website`, `link`) | Link do site com o mapa, a Pokédex e o guia. |
+| `.site` (`website`, `link`) | Link do site, com botões para o mapa, os jogadores, a Pokédex e o Como jogar. |
 | `.oak <pergunta>` (`professor`, `perguntar`) | Pergunte ao Prof. Oak como jogar o SlideDex: ele responde com uma IA presa a estes documentos e aos comandos do bot. Veja [Prof. Oak](#prof-oak). |
 | `.ajuda [comando]` (`help`, `comandos`) | Lista os comandos e o que dá para fazer dentro do `.jogar`, com um menu para ver como usar cada comando, ou explica um. |
 

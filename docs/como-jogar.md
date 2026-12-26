@@ -30,7 +30,7 @@ Em Opções (no menu "Para onde ir? O que fazer?" do `.jogar`), como no OPTION d
 
 ## Personagem
 
-Quem joga com a Leaf monta a própria foto de treinadora em Personagem (no menu da sua conta ou no seu perfil): roupa, cabelo, chapéu e sapatos, cada um com as cores que quiser (pele, olhos, cabelo, a parte de cima e a de baixo da roupa e o sapato). Ao salvar, a foto nova aparece no Cartão de Treinador, nas batalhas entre jogadores, no Hall da Fama e no site, e o boneco do mapa veste o mesmo visual em todas as direções, andando, correndo, de Bicycle e surfando (no `.jogar`, no mapa do site e nas listas). As costas na batalha continuam com o desenho do jogo. Quem joga com o Red monta o visual dele na mesma tela (roupa, cabelo, chapéu, sapato e cores), na foto e no boneco do mapa.
+Quem joga com a Leaf monta a própria foto de treinadora em Personagem (no menu da sua foto ou no topo do seu perfil): roupa, cabelo, chapéu e sapatos, cada um com as cores que quiser (pele, olhos, cabelo, a parte de cima e a de baixo da roupa e o sapato). Ao salvar, a foto nova aparece no Cartão de Treinador, nas batalhas entre jogadores, no Hall da Fama e no site, e o boneco do mapa veste o mesmo visual em todas as direções, andando, correndo, de Bicycle e surfando (no `.jogar`, no mapa do site e nas listas). As costas na batalha continuam com o desenho do jogo. Quem joga com o Red monta o visual dele na mesma tela (roupa, cabelo, chapéu, sapato e cores), na foto e no boneco do mapa.
 
 ## Escolha onde chegam os avisos
 
