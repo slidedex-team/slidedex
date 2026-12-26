@@ -1,0 +1,102 @@
+{
+  "MauvilleCity_Text_WallyWillYouBattleMe": {
+    "en": "WALLY: Oh! Hi, {PLAYER}!\\pI've gotten a lot stronger since we\\nmet.\\p{PLAYER}, I want you and my UNCLE to\\nunderstand that.\\p{PLAYER}, please, will you have a\\nbattle with me?",
+    "pt": "Wally: Ah! Oi, {PLAYER}!\\pEu fiquei muito mais forte desde\\nque a gente se conheceu.\\p{PLAYER}, quero que você e o\\nmeu tio entendam isso.\\p{PLAYER}, por favor, quer\\nbatalhar comigo?"
+  },
+  "MauvilleCity_Text_WattsonNeedFavorTakeKey": {
+    "en": "WATTSON: Oh, {PLAYER}{KUN}!\\nYou look like you have a lot of zip!\\lThat's a good thing, wahahahaha!\\pFine! I've decided!\\nI need a favor, {PLAYER}{KUN}!\\pMAUVILLE CITY has an underground\\nsector called NEW MAUVILLE.\\p{PLAYER}{KUN}, I'd like you to go there and\\nswitch off the GENERATOR.\\pThe GENERATOR has been running a bit\\nhaywire. It's getting unsafe.\\pHere, this is the KEY to get into NEW\\nMAUVILLE.",
+    "pt": "Wattson: Ah, {PLAYER}{KUN}! Você\\nparece ter energia de sobra!\\lIsso é bom, wahahahaha!\\pMuito bem! Está decidido! Preciso\\nde um favor, {PLAYER}{KUN}!\\pMauville City tem um setor\\nsubterrâneo chamado New Mauville.\\p{PLAYER}{KUN}, quero que você vá\\naté lá e desligue o gerador.\\pO gerador anda meio descontrolado.\\nEstá ficando perigoso.\\pTome, esta é a chave para\\nentrar em New Mauville."
+  },
+  "MauvilleCity_Text_WattsonYoungTakeCharge": {
+    "en": "WATTSON: Wahahahaha!\\pIt pleases me to no end to see the\\nyoung step up and take charge!",
+    "pt": "Wattson: Wahahahaha!\\pFico contente demais em ver\\nos jovens tomando a frente e\\lassumindo o comando!"
+  },
+  "MauvilleCity_Text_NurseHurtMonBackToHealth": {
+    "en": "You know, it's cool to have POKéMON\\nbattles and stuff...\\pBut if your POKéMON gets hurt, you\\nhave to nurse it back to health.",
+    "pt": "Sabe, é maneiro ter batalhas\\nPokémon e tal…\\pMas, se o seu Pokémon se\\nmachucar, você tem que cuidar\\ldele até ele ficar bom."
+  },
+  "MauvilleCity_Text_PokemonCanJumpYouOnBike": {
+    "en": "Even if you're riding a BIKE, wild\\nPOKéMON could jump you.",
+    "pt": "Mesmo andando de bicicleta,\\nPokémon selvagens podem pular\\lem cima de você."
+  },
+  "MauvilleCity_BikeShop_Text_ExplainBikesChooseWhichOne": {
+    "en": "RYDEL: Hm, hm... ... ... ... ...\\n... ... ... ... ... ... ... ...\\pYou're saying that you came all this\\nway from LITTLEROOT?\\pMy goodness!\\nThat's ridiculously far!\\pIf you had one of my BIKES, you could\\ngo anywhere easily while feeling the\\lgentle caress of the wind!\\pI'll tell you what!\\nI'll give you a BIKE!\\pOh, wait a second!\\pI forgot to tell you that there are\\ntwo kinds of BIKES!\\pThey are the MACH BIKE and the\\nACRO BIKE!\\pMACH BIKE is for cyclists who want\\nto feel the wind with their bodies!\\pAnd an ACRO BIKE is for those who\\nprefer technical rides!\\pI'm a real sweetheart, so you can\\nhave whichever one you like!\\pWhich one will you choose?",
+    "pt": "Rydel: Hum, hum… … … … …\\pEstá me dizendo que veio de\\nLittleroot até aqui?\\pMinha nossa! Isso é longe demais!\\pSe tivesse uma das minhas\\nbicicletas, iria a qualquer\\llugar com facilidade, sentindo\\lo carinho suave do vento!\\pVamos fazer o seguinte! Eu te\\ndou uma bicicleta!\\pAh, espere aí!\\pEsqueci de dizer que existem\\ndois tipos de bicicleta!\\pSão a Mach Bike e a Acro Bike!\\pA Mach Bike é para quem quer\\nsentir o vento no corpo!\\pE a Acro Bike é para quem prefere\\npedalar com técnica!\\pEu tenho um coração de ouro, então\\nvocê pode ficar com a que quiser!\\pQual delas você vai escolher?"
+  },
+  "MauvilleCity_BikeShop_Text_OhYourBikeIsInPC": {
+    "en": "Oh? What happened to that BIKE I\\ngave you?\\pOh, I get it, you stored it using your PC.\\pWell, take it out of PC storage,\\nand I'll be happy to exchange it!\\pMay the wind always be at your back\\non your adventure!",
+    "pt": "Ué? O que aconteceu com a\\nbicicleta que eu te dei?\\pAh, entendi, você guardou no PC.\\pBom, tire a bicicleta do PC, e\\neu troco com o maior prazer!\\pQue o vento sempre sopre a\\nfavor da sua aventura!"
+  },
+  "MauvilleCity_BikeShop_Text_SandySlopes": {
+    "en": "There are small sandy slopes throughout\\nthe HOENN region.\\pThe loose, crumbly sand makes it\\nimpossible to climb normally.\\pBut if you have a MACH BIKE, you can\\nzip up a sandy slope.\\pWant to read a different page?",
+    "pt": "Existem pequenas ladeiras de areia\\npor toda a região de Hoenn.\\pA areia fofa se desmancha, e não\\ndá para subir do jeito normal.\\pMas, com uma Mach Bike, você sobe\\na ladeira de areia voando.\\pQuer ler outra página?"
+  },
+  "MauvilleCity_BikeShop_Text_Wheelies": {
+    "en": "Press the B Button while riding, and the\\nfront wheel lifts up.\\pYou can zip around with the front\\nwheel up using the + Control Pad.\\pThis technique is called a wheelie.\\pWant to read a different page?",
+    "pt": "Puxe o guidão enquanto anda, e a\\nroda da frente se levanta.\\pDá para passear por aí só\\nna roda de trás.\\pEssa técnica se chama empinar.\\pQuer ler outra página?"
+  },
+  "MauvilleCity_BikeShop_Text_BunnyHops": {
+    "en": "Keeping the B Button pressed, your\\nBIKE can hop on the spot.\\pThis technique is called a bunny hop.\\pYou can ride while hopping, too.\\pWant to read a different page?",
+    "pt": "Continue puxando o guidão, e a\\nbicicleta pula no lugar.\\pEssa técnica se chama bunny hop.\\pTambém dá para andar pulando.\\pQuer ler outra página?"
+  },
+  "UnknownString_8181DB2": {
+    "en": "It's ¥1,000 for 50 COINS.\\nWould you like some?",
+    "pt": "São 50 fichas por ₽1000.\\nVai querer?"
+  },
+  "MauvilleCity_GameCorner_Text_GotTwoOfSameDollWantOne": {
+    "en": "I made a mistake and got two of the\\nsame DOLLS.\\pWould you like one of them?",
+    "pt": "Eu me enganei e peguei dois\\nbonecos iguais.\\pQuer um deles?"
+  },
+  "MauvilleCity_GameCorner_Text_HereYouGo2": {
+    "en": "There you go!",
+    "pt": "Pronto, aqui está!"
+  },
+  "MauvilleCity_GameCorner_Text_CoinsAreNeededToPlay": {
+    "en": "COINS are needed to play here in the\\nGAME CORNER.",
+    "pt": "É preciso ter fichas para jogar\\naqui no Game Corner."
+  },
+  "MauvilleCity_GameCorner_Text_HeresSomeSlotsInfo": {
+    "en": "Here's some information for you\\nabout the SLOTS.\\pThe more lightning bolts you stock, the\\nmore REEL TIME chances you get.\\pIn a game with the maximum five REEL\\nTIME chances...\\pIt is possible to receive four regular\\nbonuses, then a big bonus.\\pThe big bonus is 660 COINS, but it's\\nvery difficult to get.",
+    "pt": "Aqui vai uma informação sobre os\\ncaça-níqueis para você.\\pQuanto mais raios você acumular,\\nmais chances de Reel Time vai ter.\\pNum jogo com o máximo de cinco\\nchances de Reel Time…\\pDá para conseguir quatro bônus\\nnormais e depois um bônus grande.\\pO bônus grande é de 660 fichas, mas\\né muito difícil conseguir."
+  },
+  "MauvilleCity_GameCorner_Text_CantPlayWithNoCoinCase": {
+    "en": "You can't play if you don't have a\\nCOIN CASE.",
+    "pt": "Você não pode jogar sem\\num Coin Case."
+  },
+  "MauvilleCity_Gym_Text_GymGuideAdvice": {
+    "en": "Hey, how's it going, the CHAMPION-\\nbound {PLAYER}?\\pWATTSON, the LEADER of MAUVILLE\\nGYM, uses ELECTRIC-type POKéMON.\\pIf you challenge him with WATER-type\\nPOKéMON, he'll zap them! Bzzt!\\pAnd, he's put in switch-controlled doors\\nall over his GYM! Eccentric!\\pHey, go for it!",
+    "pt": "E aí, tudo bem, {PLAYER}, rumo\\nao título de Campeão?\\pO Wattson, Líder do Ginásio\\nde Mauville, usa Pokémon do\\ltipo Elétrico.\\pSe você o desafiar com Pokémon\\ndo tipo Água, eles vão levar\\lum choque! Bzzt!\\pE ele espalhou portas controladas\\npor interruptores pelo Ginásio\\linteiro! Que excêntrico!\\pEi, vai com tudo!"
+  },
+  "MauvilleCity_Gym_Text_KirkIntro": {
+    "en": "My electric soul, it'll shatter your\\ndreams whole, whoah-yeahah!",
+    "pt": "Minha alma elétrica vai despedaçar\\ntodos os seus sonhos, uou-yeah!"
+  },
+  "MauvilleCity_Gym_Text_KirkPostBattle": {
+    "en": "POKéMON and rock, it's all about heart,\\nwhoah yeah!",
+    "pt": "Pokémon e rock, os dois vêm\\ndo coração, uou-yeah!"
+  },
+  "MauvilleCity_Gym_Text_ShawnIntro": {
+    "en": "I trained under WATTSON!\\nThere ain't no way I'd lose easily!",
+    "pt": "Eu treinei com o Wattson! Não\\nvou perder tão fácil!"
+  },
+  "MauvilleCity_Gym_Text_ExplainShockWave": {
+    "en": "That TM34 there contains SHOCK WAVE.\\pIt's a trustworthy move that never\\nmisses! You can count on it!",
+    "pt": "Essa TM34 contém Shock Wave.\\pÉ um golpe confiável, que nunca\\nerra! Pode contar com ele!"
+  },
+  "MauvilleCity_House1_Text_TakeHMRockSmash": {
+    "en": "Woohoo, your POKéMON look pretty\\nstrong.\\pI like that!\\nHere, take this HM!",
+    "pt": "Uhuu, os seus Pokémon parecem bem\\nfortes.\\pGostei!\\nTome, leve esta HM!"
+  },
+  "MauvilleCity_House1_Text_ExplainRockSmash": {
+    "en": "That HM contains ROCK SMASH.\\pIf you come across large boulders\\nthat block your path...\\pWell, use that HM move and smash\\nit right out of your way!",
+    "pt": "Essa HM contém Rock Smash.\\pSe encontrar pedras grandes\\nbloqueando o caminho…\\pOra, use esse golpe de HM e quebre\\ntudo para tirar da frente!"
+  },
+  "MauvilleCity_House1_Text_MonCanFlyOutOfSmashedRock": {
+    "en": "Oh, yes, if you smash a rock, a POKéMON\\ncould come flying out.",
+    "pt": "Ah, sim, se você quebrar uma pedra,\\npode sair voando um Pokémon."
+  },
+  "MauvilleCity_House2_Text_UseCoinCaseAtGameCorner": {
+    "en": "That COIN CASE can be used at the\\nGAME CORNER.",
+    "pt": "Esse Coin Case pode ser usado\\nno Game Corner."
+  }
+}
