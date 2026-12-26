@@ -2,23 +2,24 @@ import { ContainerBuilder, type Guild } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
 import type { Container } from "../../core/container.js";
 import { EVENT_INFO, manualEvent, upcomingEvents, WEEKDAY_HOURS, WEEKEND_HOURS, type EventKind } from "../../modules/events/rules.js";
-import { announceEventNow, currentEvent, describeEvent, eventTitle, manualEventNow, startManualEvent, stopManualEvent } from "../../modules/events/service.js";
+import { announceEventNow, currentEvent, describeEvent, eventTitle, manualEventNow, startManualEvent, stopManualEvent, type EventAudience } from "../../modules/events/service.js";
 import { sightingIn, sightingLine } from "../../modules/sighting/service.js";
 import { nextRaidAt, RAID_HOURS } from "../../modules/raid/rules.js";
 import { raidIn, raidLine } from "../../modules/raid/service.js";
+import { editionOf } from "../../domain/games.js";
 import { COLORS, errorNotice, noticeCard, separator, text, v2, type V2Payload } from "../../modules/ui/v2.js";
 import { addHeading, withTabs } from "../../modules/ui/hub.js";
 
 const ts = (ms: number, style: string) => "<t:" + Math.floor(ms / 1000) + ":" + style + ">";
 
 /** O evento de agora (com o que ele faz e até quando) e a agenda dos próximos. */
-export function eventsCard(container: Container, owner = false, now = Date.now(), guildId?: string | null): V2Payload {
+export function eventsCard(container: Container, owner = false, now = Date.now(), guildId?: string | null, to?: EventAudience): V2Payload {
   const prefix = container.config.discord.prefix;
   const active = currentEvent(now);
   const card = addHeading(new ContainerBuilder().setAccentColor(active?.kind === "brilho" ? COLORS.shiny : COLORS.brand), "🎉 Eventos", "Todo dia das " + WEEKDAY_HOURS[0] + "h às " + WEEKDAY_HOURS[1] + "h (no fim de semana, das " + WEEKEND_HOURS[0] + "h), para todo mundo.", "eventos");
   card.addTextDisplayComponents(
     active
-      ? text("### Agora: " + eventTitle(container, active), describeEvent(container, active), "Até " + ts(active.end, "t") + " (" + ts(active.end, "R") + ").")
+      ? text("### Agora: " + eventTitle(container, active, true, to), describeEvent(container, active, true, to), "Até " + ts(active.end, "t") + " (" + ts(active.end, "R") + ").")
       : text("### Agora", "Nenhum evento valendo. O próximo começa " + ts(upcomingEvents(now, 1)[0]!.start, "R") + "."),
   );
   const sighting = sightingIn(guildId, now);
@@ -31,9 +32,15 @@ export function eventsCard(container: Container, owner = false, now = Date.now()
         : text("### Raid no servidor", "A próxima começa " + ts(nextRaidAt(now), "R") + ". O lugar e o chefe são avisados 15 minutos antes."),
     );
   const next = upcomingEvents(now, 6).filter((event) => event.start > now).slice(0, 5);
-  card.addSeparatorComponents(separator()).addTextDisplayComponents(text("### Próximos", ...next.map((event) => eventTitle(container, event) + " · " + ts(event.start, "f") + " até " + ts(event.end, "t"))));
+  card.addSeparatorComponents(separator()).addTextDisplayComponents(text("### Próximos", ...next.map((event) => eventTitle(container, event, true, to) + " · " + ts(event.start, "f") + " até " + ts(event.end, "t"))));
   if (owner) card.addTextDisplayComponents(text("-# Dono do bot: `" + prefix + "eventos comecar surto|brilho|exp [horas]` começa um agora (o Surto sorteia o lugar), `" + prefix + "eventos comecar raid` abre uma raid neste servidor, no lugar onde você está, e `" + prefix + "eventos parar` encerra o que você começou."));
   return v2(card);
+}
+
+/** A versão de quem pediu a agenda; quem ainda não joga vê o Surto de todas. */
+export async function audienceOf(container: Container, userId: string): Promise<EventAudience> {
+  const state = (await container.campaigns?.get(userId))?.state;
+  return state ? { edition: editionOf(state) } : {};
 }
 
 /** O Como funciona dos eventos: o horário e o que cada um faz. */
@@ -43,7 +50,7 @@ export function eventsInfo(): string[] {
     "Todo dia tem evento no jogo de todo mundo: das " + WEEKDAY_HOURS[0] + "h às " + WEEKDAY_HOURS[1] + "h nos dias de semana e das " + WEEKEND_HOURS[0] + "h às " + WEEKEND_HOURS[1] + "h no sábado e no domingo (horário de Brasília). O aviso sai no canal de avisos do servidor.",
     "✨ **Chuva de Brilho:** shiny 8 vezes mais comum.",
     "📈 **EXP em Dobro:** o dobro de EXP nas batalhas do jogo.",
-    "🌿 **Surto:** metade dos Pokémon do mato do lugar são da espécie do Surto, incluindo os que o FireRed não tem por lá.",
+    "🌿 **Surto:** metade dos Pokémon do mato do lugar são da espécie do Surto, um que a sua versão não tem por lá.",
     "### Aparição no servidor",
     "Às vezes um Pokémon forte aparece num lugar do servidor. Vá até lá no jogo e use **Enfrentar**: uma batalha por vez, e quem fugir ou perder deixa ele com o HP que sobrou para o próximo.",
     "### 🔥 Raid no servidor",
@@ -91,6 +98,6 @@ export default defineCommand({
       await message.reply(noticeCard(await ownerAction(container, args, { userId: message.author.id, guild: message.guild })));
       return;
     }
-    await message.reply(withTabs(eventsCard(container, owner, Date.now(), message.guildId), message.author.id, "eventos"));
+    await message.reply(withTabs(eventsCard(container, owner, Date.now(), message.guildId, await audienceOf(container, message.author.id)), message.author.id, "eventos"));
   },
 });

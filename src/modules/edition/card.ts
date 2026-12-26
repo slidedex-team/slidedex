@@ -15,7 +15,7 @@ export const EDITION_BUTTON = "versao";
 export type EditionTab = "so" | "faltam" | "premios" | "trocas";
 const TABS: { id: EditionTab; label: string; emoji: string }[] = [
   { id: "so", label: "Só aqui", emoji: "⭐" },
-  { id: "faltam", label: "Não aparecem", emoji: "🚫" },
+  { id: "faltam", label: "Não aparecem", emoji: "❌" },
   { id: "premios", label: "Prêmios", emoji: "🎁" },
   { id: "trocas", label: "Trocas", emoji: "🔁" },
 ];

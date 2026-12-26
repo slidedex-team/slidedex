@@ -233,6 +233,8 @@ test("tópico de jogo: nasce sem mensagem-semente, é reaproveitado, desarquivad
 test("jogar: a tela vai para o tópico do jogador, uma tela só (a anterior é apagada) e de dentro do tópico responde ali", async () => {
   const { container } = await setup();
   const { openGame } = await import("../../commands/game/play.js");
+  const { chooseEdition } = await import("../../commands/game/edition.js");
+  await chooseEdition(container, { id: "u1", username: "leaf" }, "firered");
   const fake = fakeGuild();
   const geral = fake.textChannel("geral");
   const replies: unknown[] = [];

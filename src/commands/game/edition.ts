@@ -2,8 +2,10 @@ import type { Client } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
 import type { Container } from "../../core/container.js";
 import { customId, defineButton } from "../../core/interactions/types.js";
-import { regionOf } from "../../db/saves.js";
+import { gameOf, regionOf } from "../../db/saves.js";
 import { EDITIONS, isEdition, type EditionId } from "../../domain/games.js";
+import { settledIn } from "../../domain/pokemon/create.js";
+import { SPECIES_DEOXYS } from "../../domain/pokemon/types.js";
 import { withCampaignLock } from "../../modules/campaign/lock.js";
 import { openSession, saveSession } from "../../modules/campaign/service.js";
 import { EDITION_BUTTON, editionCard, type EditionTab, type EditionView } from "../../modules/edition/card.js";
@@ -23,6 +25,9 @@ export async function chooseEdition(container: Container, user: { id: string; us
     if (session.state.edition) return { error: "Você já escolheu a sua versão: **Pokémon " + EDITIONS[session.state.edition].label + "**." };
     session.state.edition = edition;
     await saveSession(session);
+    // o Deoxys de quem já jogava pega a forma do cartucho escolhido
+    for (const owned of [...(await container.pokemon.party(user.id)), ...(await container.pokemon.boxed(user.id))])
+      if (owned.data.species === SPECIES_DEOXYS) await container.pokemon.update(owned.id, settledIn(owned.data, container.gameData.species(SPECIES_DEOXYS)!, gameOf(user.id), edition));
     return { edition };
   });
 }

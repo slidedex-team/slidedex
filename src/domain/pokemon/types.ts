@@ -47,6 +47,8 @@ export interface PokemonInstance {
    */
   otName?: string;
   otGender?: "male" | "female";
+  /** O Deoxys que está num save de LeafGreen: usa os atributos e os golpes por nível da Defense (domain/pokemon/deoxys.ts). */
+  leafGreen?: true;
   /** As condições de concurso e o brilho que os Pokéblocks deram; ausente: tudo em 0. */
   condition?: PokemonCondition;
   /** As fitas (MON_DATA_*_RIBBON), com os nomes de RIBBONS do PokéNav. */

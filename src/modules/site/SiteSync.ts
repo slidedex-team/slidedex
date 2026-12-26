@@ -143,6 +143,8 @@ export interface SiteSighting {
   shiny?: boolean;
   lugar: string;
   mapa: string;
+  /** onde quem joga em Hoenn encontra ele */
+  hoenn?: { lugar: string; mapa: string };
   hp: number;
   fim: number;
   /** alguém está batalhando com ele agora */

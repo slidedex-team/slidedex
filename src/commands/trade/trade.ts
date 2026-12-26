@@ -15,7 +15,7 @@ import { gameOf, regionOf } from "../../db/saves.js";
 import { withCampaignLocks } from "../../modules/campaign/lock.js";
 import { customId, defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
-import { defaultForm } from "../../domain/pokemon/create.js";
+import { settledIn } from "../../domain/pokemon/create.js";
 import { SPECIES_DEOXYS, type PokemonInstance } from "../../domain/pokemon/types.js";
 import { canOffer, receiveTraded, type TradeCheck } from "../../domain/trade/trade.js";
 import { moveMailWithTrade } from "../../modules/mail/mail.js";
@@ -120,7 +120,7 @@ async function linkProblem(container: Container, session: TradeSession): Promise
 async function arrivedIn(container: Container, userId: string, received: ReturnType<typeof receiveTraded>): Promise<ReturnType<typeof receiveTraded>> {
   if (received.pokemon.species !== SPECIES_DEOXYS) return received;
   const edition = (await container.campaigns?.get(userId))?.state.edition;
-  return { ...received, pokemon: { ...received.pokemon, form: defaultForm(container.gameData.species(SPECIES_DEOXYS)!, gameOf(userId), edition) } };
+  return { ...received, pokemon: settledIn(received.pokemon, container.gameData.species(SPECIES_DEOXYS)!, gameOf(userId), edition) };
 }
 
 function prune(container: Container): void {

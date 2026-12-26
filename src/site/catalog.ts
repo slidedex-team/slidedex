@@ -92,6 +92,10 @@ export interface Catalog {
   abilityByName: Map<string, AbilityData>;
   itemByConstant: Map<string, ItemData>;
   speciesSources: Map<number, Source[]>;
+  /** Os mesmos em todas as versões da região: o que não vale em todas diz em qual vale. */
+  versionSources: Map<number, Source[]>;
+  /** Os Pokémon dos scripts por mapa nas outras versões da região, se os scripts mudam. */
+  versionScriptMons: Map<EditionId, Map<string, MapScriptMon[]>>;
   /** Os Pokémon dos scripts por mapa (os mesmos de speciesSources, vistos pelo mapa). */
   mapScriptMons: Map<string, MapScriptMon[]>;
   itemSources: Map<string, Source[]>;
@@ -195,8 +199,6 @@ export async function loadCatalog(region: RegionId = "kanto", base?: Catalog): P
 
   const editions = editionsOf(region);
   const worldOf = new Map(editions.map((edition) => [edition, withEdition(world, edition)]));
-  /** Um jeito que não vale em todas as versões diz em quais vale. */
-  const tagged = (detail: string, has: ReadonlySet<EditionId>) => (has.size === editions.length ? detail : detail + " · " + editions.filter((edition) => has.has(edition)).map((edition) => EDITIONS[edition].label).join(" e "));
   const encounterCache = new Map<string, ReturnType<Catalog["encounters"]>>();
   const encounters = (mapId: string, edition: EditionId = baseEdition(region)) => {
     const map = worldOf.get(edition)?.maps[mapId];
@@ -224,64 +226,73 @@ export async function loadCatalog(region: RegionId = "kanto", base?: Catalog): P
     return result;
   };
 
-  const speciesSources = new Map<number, Source[]>();
-  const addSpecies = (dex: number, source: Source) => speciesSources.set(dex, [...(speciesSources.get(dex) ?? []), source]);
-  for (const map of Object.values(world.maps)) {
-    const ways = new Map<string, { dex: number; detail: string; has: Set<EditionId> }>();
-    for (const edition of editions) {
-      for (const table of encounters(map.id, edition)) {
-        for (const row of table.rows) {
-          const levels = row.min === row.max ? "nível " + row.min : "níveis " + row.min + " a " + row.max;
-          const detail = (table.method === "land" ? (map.type === "MAP_TYPE_UNDERGROUND" ? "Na caverna" : "No mato") : METHOD_DETAILS[table.method]) + ", " + levels + ", " + row.chance + "% de chance";
-          const way = ways.get(row.species.dex + detail) ?? { dex: row.species.dex, detail, has: new Set<EditionId>() };
-          way.has.add(edition);
-          ways.set(row.species.dex + detail, way);
+  /** Onde está cada Pokémon nas versões pedidas: por espécie e, os dos scripts, por mapa. */
+  const collect = (list: readonly EditionId[]) => {
+    const bySpecies = new Map<number, Source[]>();
+    const addSpecies = (dex: number, source: Source) => bySpecies.set(dex, [...(bySpecies.get(dex) ?? []), source]);
+    /** Um jeito que não vale em todas as versões diz em quais vale. */
+    const tagged = (detail: string, has: ReadonlySet<EditionId>) => (has.size === list.length ? detail : detail + " · " + list.filter((edition) => has.has(edition)).map((edition) => EDITIONS[edition].label).join(" e "));
+    for (const map of Object.values(world.maps)) {
+      const ways = new Map<string, { dex: number; detail: string; has: Set<EditionId> }>();
+      for (const edition of list) {
+        for (const table of encounters(map.id, edition)) {
+          for (const row of table.rows) {
+            const levels = row.min === row.max ? "nível " + row.min : "níveis " + row.min + " a " + row.max;
+            const detail = (table.method === "land" ? (map.type === "MAP_TYPE_UNDERGROUND" ? "Na caverna" : "No mato") : METHOD_DETAILS[table.method]) + ", " + levels + ", " + row.chance + "% de chance";
+            const way = ways.get(row.species.dex + detail) ?? { dex: row.species.dex, detail, has: new Set<EditionId>() };
+            way.has.add(edition);
+            ways.set(row.species.dex + detail, way);
+          }
         }
       }
+      for (const { dex, detail, has } of ways.values()) addSpecies(dex, { map: map.id, label: mapLabel(map.id), detail: tagged(detail, has) });
     }
-    for (const { dex, detail, has } of ways.values()) addSpecies(dex, { map: map.id, label: mapLabel(map.id), detail: tagged(detail, has) });
-  }
-  const speciesName = (constant: string) => speciesConst(constant)?.displayName ?? constant;
-  const scripted = new Map<string, { dex: number; source: Source; count: number; maps: readonly string[]; has?: Set<EditionId> }>();
-  // os scripts de Hoenn ainda são os do Emerald nas três versões
-  const scriptEditions = region === "kanto" ? editions : [baseEdition(region)];
-  for (const [mon, edition] of scriptEditions.flatMap((edition) => scriptMons(worldOf.get(edition)!.scripts, edition).map((mon) => [mon, edition] as const))) {
-    const entry = speciesConst(mon.species);
-    // o InitRoamer do Emerald solta a Latias ou o Latios (HOENN_SPECIALS), e não os cães
-    if (region === "hoenn" && mon.kind === "roamer") continue;
-    const map = mapOfScript(world, mon.script);
-    if (entry && !map && region === "hoenn") {
-      for (const place of mapsReaching(world, mon.script)) {
-        const source = { map: place, label: mapLabel(place), detail: scriptMonDetail(mon, speciesName, (constant) => constant) };
-        const key = entry.dex + "|" + source.map + "|" + source.detail;
-        const seen = scripted.get(key);
-        if (seen) seen.count++;
-        else scripted.set(key, { dex: entry.dex, source, count: 1, maps: [place] });
+    const scripted = new Map<string, { dex: number; source: Source; count: number; maps: readonly string[]; has?: Set<EditionId> }>();
+    // os scripts de Hoenn ainda são os do Emerald nas três versões
+    const scriptEditions = region === "kanto" ? list : [baseEdition(region)];
+    for (const [mon, edition] of scriptEditions.flatMap((edition) => scriptMons(worldOf.get(edition)!.scripts, edition).map((mon) => [mon, edition] as const))) {
+      const entry = speciesConst(mon.species);
+      // o InitRoamer do Emerald solta a Latias ou o Latios (HOENN_SPECIALS), e não os cães
+      if (region === "hoenn" && mon.kind === "roamer") continue;
+      const map = mapOfScript(world, mon.script);
+      if (entry && !map && region === "hoenn") {
+        for (const place of mapsReaching(world, mon.script)) {
+          const source = { map: place, label: mapLabel(place), detail: scriptMonDetail(mon, speciesName, (constant) => constant) };
+          const key = entry.dex + "|" + source.map + "|" + source.detail;
+          const seen = scripted.get(key);
+          if (seen) seen.count++;
+          else scripted.set(key, { dex: entry.dex, source, count: 1, maps: [place] });
+        }
       }
+      if (!entry || !map) continue;
+      const source =
+        mon.kind === "roamer"
+          ? { map: ROAMER_MAPS[0]!, label: "Rotas de Kanto", detail: "Vagando pelas rotas de Kanto, nível " + mon.level + ", só se o inicial foi o " + speciesName(mon.starter!) }
+          : { map, label: mapLabel(map), detail: scriptMonDetail(mon, speciesName, (constant) => itemByConstant.get(constant)?.displayName ?? constant) };
+      const key = entry.dex + "|" + source.map + "|" + source.detail;
+      const seen = scripted.get(key);
+      if (!seen) scripted.set(key, { dex: entry.dex, source, count: 1, maps: mon.kind === "roamer" ? ROAMER_MAPS : [map], has: new Set([edition]) });
+      else if (seen.has && !seen.has.has(edition)) seen.has.add(edition);
+      else if (!seen.has || seen.has.size === 1) seen.count++;
     }
-    if (!entry || !map) continue;
-    const source =
-      mon.kind === "roamer"
-        ? { map: ROAMER_MAPS[0]!, label: "Rotas de Kanto", detail: "Vagando pelas rotas de Kanto, nível " + mon.level + ", só se o inicial foi o " + speciesName(mon.starter!) }
-        : { map, label: mapLabel(map), detail: scriptMonDetail(mon, speciesName, (constant) => itemByConstant.get(constant)?.displayName ?? constant) };
-    const key = entry.dex + "|" + source.map + "|" + source.detail;
-    const seen = scripted.get(key);
-    if (!seen) scripted.set(key, { dex: entry.dex, source, count: 1, maps: mon.kind === "roamer" ? ROAMER_MAPS : [map], has: new Set([edition]) });
-    else if (!seen.has?.has(edition) && seen.has) seen.has.add(edition);
-    else if (!seen.has || seen.has.size === 1) seen.count++;
-  }
-  for (const special of region === "hoenn" ? HOENN_SPECIALS : []) {
-    const entry = speciesConst(special.species)!;
-    scripted.set(entry.dex + "|" + special.map, { dex: entry.dex, source: { map: special.map, label: special.label ?? mapLabel(special.map), detail: special.detail }, count: 1, maps: special.maps ?? [special.map] });
-  }
-  const mapScriptMons = new Map<string, MapScriptMon[]>();
-  for (const { dex, source: found, count, maps, has } of scripted.values()) {
-    const source = has && region === "kanto" ? { ...found, detail: tagged(found.detail, has) } : found;
-    const shown = count > 1 ? { ...source, detail: source.detail + " (são " + count + " no mapa)" } : source;
-    addSpecies(dex, shown);
-    // o cão que vaga aparece em todas as rotas por onde ele passa (sRoamerLocations)
-    for (const map of maps) mapScriptMons.set(map, [...(mapScriptMons.get(map) ?? []), { species: data.species(dex)!, detail: shown.detail }]);
-  }
+    for (const special of region === "hoenn" ? HOENN_SPECIALS : []) {
+      const entry = speciesConst(special.species)!;
+      scripted.set(entry.dex + "|" + special.map, { dex: entry.dex, source: { map: special.map, label: special.label ?? mapLabel(special.map), detail: special.detail }, count: 1, maps: special.maps ?? [special.map] });
+    }
+    const byMap = new Map<string, MapScriptMon[]>();
+    for (const { dex, source: found, count, maps, has } of scripted.values()) {
+      const source = has && region === "kanto" ? { ...found, detail: tagged(found.detail, has) } : found;
+      const shown = count > 1 ? { ...source, detail: source.detail + " (são " + count + " no mapa)" } : source;
+      addSpecies(dex, shown);
+      // o cão que vaga aparece em todas as rotas por onde ele passa (sRoamerLocations)
+      for (const map of maps) byMap.set(map, [...(byMap.get(map) ?? []), { species: data.species(dex)!, detail: shown.detail }]);
+    }
+    return { bySpecies, byMap };
+  };
+  const speciesName = (constant: string) => speciesConst(constant)?.displayName ?? constant;
+  const { bySpecies: speciesSources, byMap: mapScriptMons } = collect([baseEdition(region)]);
+  const { bySpecies: versionSources } = collect(editions);
+  const versionScriptMons = new Map((region === "kanto" ? editions : []).filter((edition) => edition !== baseEdition(region)).map((edition) => [edition, collect([edition]).byMap]));
 
   const itemSources = new Map<string, Source[]>();
   const martItems = new Map<string, ItemData[]>();
@@ -338,7 +349,9 @@ export async function loadCatalog(region: RegionId = "kanto", base?: Catalog): P
     abilityByName,
     itemByConstant,
     speciesSources,
+    versionSources,
     mapScriptMons,
+    versionScriptMons,
     itemSources,
     learners,
     machineMove,

@@ -157,7 +157,7 @@ export function grantExperience(core: BattleCore, partyIndex: number, amount: nu
   const gain = gainExperience(core.data, instance, amount);
   const fromLevel = instance.level;
   instance.experience = gain.pokemon.experience;
-  const levelUp = levelUpOf(core.data, species, instance.versionGroup, instance.form);
+  const levelUp = levelUpOf(core.data, species, instance);
   for (let level = fromLevel + 1; level <= gain.pokemon.level; level++) {
     const oldMaxHp = maxHpOf(core.data, instance);
     const oldSpDefense = side ? core.combatant(side).stats.spDefense : 0;

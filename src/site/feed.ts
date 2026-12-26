@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { SiteFeedEvent, SiteSighting, SiteTournament } from "../modules/site/SiteSync.js";
 import { leaderPath } from "../modules/activity/links.js";
+import type { RegionId } from "../domain/games.js";
 import type { Catalog } from "./catalog.js";
 import { html, type Html } from "./html.js";
 import { EVENT_INFO, EVENT_KINDS, type EventKind } from "../modules/events/rules.js";
@@ -91,9 +92,9 @@ export function parseTournaments(body: unknown): SiteTournament[] {
 }
 
 /** A aparição como o navegador recebe: com o nome e o slug da espécie (a imagem e o link da Pokédex). */
-export function sightingView(catalog: Catalog, sighting: SiteSighting): SiteSighting & { slug: string; nome: string } {
+export function sightingView(catalog: Catalog, { hoenn, ...sighting }: SiteSighting, region: RegionId = "kanto"): SiteSighting & { slug: string; nome: string } {
   const species = catalog.data.species(sighting.especie);
-  return { ...sighting, slug: species?.name ?? "", nome: species?.displayName ?? "#" + sighting.especie };
+  return { ...sighting, ...(region === "hoenn" ? hoenn : {}), slug: species?.name ?? "", nome: species?.displayName ?? "#" + sighting.especie };
 }
 
 /** Confere a lista de aparições de agora que chegou do bot. */
@@ -109,7 +110,9 @@ export function parseSightings(body: unknown): SiteSighting[] {
     const id = short(e.id, 30);
     const fim = typeof e.fim === "number" && Number.isFinite(e.fim) ? e.fim : undefined;
     if (!guild || !especie || !mapa || !lugar || !id || !fim) return [];
-    return [{ id, guildId: guild, especie, nivel: Math.max(1, Math.min(100, Number(e.nivel) || 1)), ...(e.shiny ? { shiny: true } : {}), lugar, mapa, hp: Math.max(0, Math.min(100, Math.round(Number(e.hp) || 0))), fim, ...(e.batalhando ? { batalhando: true } : {}), ...(e.raid ? { raid: true, inicio: typeof e.inicio === "number" && Number.isFinite(e.inicio) ? e.inicio : 0, treinadores: Math.max(0, Math.min(99, Math.trunc(Number(e.treinadores) || 0))) } : {}) }];
+    const twin = e.hoenn as { lugar?: unknown; mapa?: unknown } | undefined;
+    const there = short(twin?.lugar), thereMap = mapId(twin?.mapa);
+    return [{ id, guildId: guild, especie, nivel: Math.max(1, Math.min(100, Number(e.nivel) || 1)), ...(e.shiny ? { shiny: true } : {}), lugar, mapa, ...(there && thereMap ? { hoenn: { lugar: there, mapa: thereMap } } : {}), hp: Math.max(0, Math.min(100, Math.round(Number(e.hp) || 0))), fim, ...(e.batalhando ? { batalhando: true } : {}), ...(e.raid ? { raid: true, inicio: typeof e.inicio === "number" && Number.isFinite(e.inicio) ? e.inicio : 0, treinadores: Math.max(0, Math.min(99, Math.trunc(Number(e.treinadores) || 0))) } : {}) }];
   });
 }
 

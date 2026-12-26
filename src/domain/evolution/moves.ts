@@ -22,7 +22,7 @@ export type MoveDecision =
 /** Golpes do learnset de nível da espécie/versão do Pokémon exatamente naquele nível, na ordem do jogo. */
 export function levelUpMovesAt(data: Pick<PokemonDataSource, "species" | "learnset">, pokemon: PokemonInstance, level: number): string[] {
   const species = requireSpecies(data, pokemon.species);
-  const levelUp = levelUpOf(data, species, pokemon.versionGroup, pokemon.form);
+  const levelUp = levelUpOf(data, species, pokemon);
   return levelUp.filter((entry) => entry.level === level).map((entry) => entry.move);
 }
 

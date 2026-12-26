@@ -5,10 +5,12 @@ import { guildNames } from "../../commands/trainer/ranking.js";
 import type { Container } from "../../core/container.js";
 import { atomic } from "../../db/atomic.js";
 import { regionOf } from "../../db/saves.js";
+import type { RegionId } from "../../domain/games.js";
 import { maxHpOf } from "../../domain/evolution/stats.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import type { MajorStatus } from "../../domain/pokemon/types.js";
 import { loadWorld, mapLabel } from "../campaign/world.js";
+import { bestLevels, hoennSpot, spotFor, spotText, visitorsOf } from "../region/twin.js";
 import { currentMapsec } from "../pokemon/metLocation.js";
 import { shinyRolls } from "../events/service.js";
 import { monMention } from "../pokemon/monEmoji.js";
@@ -27,7 +29,6 @@ import {
   SIGHTING_TURN_MS,
   sightingBusy,
   sightingLevel,
-  sightingMapAllowed,
   sightingPlace,
   sightingSpecies,
   type Sighting,
@@ -58,14 +59,14 @@ export function sightingName(container: Container, sighting: Sighting, mention =
 }
 
 /** A linha da tela do jogo e do .eventos: quem, onde, o HP e até quando. */
-export function sightingLine(container: Container, sighting: Sighting): string {
-  return "🌟 " + (sighting.pokemon.shiny ? "✨ " : "") + sightingName(container, sighting) + " Nv. " + sighting.pokemon.level + " apareceu em **" + sighting.place + "** (HP " + hpPercent(sighting) + "%) até <t:" + Math.floor(sighting.end / 1000) + ":t>";
+export function sightingLine(container: Container, sighting: Sighting, region?: RegionId): string {
+  return "🌟 " + (sighting.pokemon.shiny ? "✨ " : "") + sightingName(container, sighting) + " Nv. " + sighting.pokemon.level + " apareceu em " + spotText(sighting, region) + " (HP " + hpPercent(sighting) + "%) até <t:" + Math.floor(sighting.end / 1000) + ":t>";
 }
 
 /** Pega a vez de batalhar. Ocupada por outro (ainda no tempo dele), devolve o erro com quem está nela. */
 export function claimSighting(guildId: string | null | undefined, userId: string, map: string, now = Date.now()): { sighting: Sighting } | { error: string } {
   const sighting = sightingIn(guildId, now);
-  if (!sighting || sighting.map !== map || regionOf(userId) !== "kanto") return { error: "O Pokémon do servidor não está mais aqui." };
+  if (!sighting || spotFor(sighting, regionOf(userId))?.map !== map) return { error: "O Pokémon do servidor não está mais aqui." };
   const busy = sightingBusy(sighting, userId, now);
   if (busy) return { error: "Outro treinador está batalhando com ele agora. Espere a batalha acabar (no máximo " + Math.ceil((sighting.battler!.until - now) / 60_000) + " min)." };
   const claimed = { ...sighting, battler: { userId, until: now + SIGHTING_TURN_MS } };
@@ -146,6 +147,7 @@ export function siteSighting(sighting: Sighting, now = Date.now()): SiteSighting
     ...(sighting.pokemon.shiny ? { shiny: true } : {}),
     lugar: sighting.place,
     mapa: sighting.map,
+    ...(sighting.hoenn ? { hoenn: { lugar: sighting.hoenn.place, mapa: sighting.hoenn.map } } : {}),
     hp: hpPercent(sighting),
     fim: sighting.end,
     ...(sightingBusy(sighting, "", now) ? { batalhando: true } : {}),
@@ -260,26 +262,12 @@ export class SightingHerald {
     const { container } = this;
     const rows = await container.campaigns.places();
     const members = await guildNames(guild, rows.map((row) => row.userId));
-    const players = rows.filter((row) => members.has(row.userId) && regionOf(row.userId) === "kanto");
-    const world = loadWorld();
-    const visits = new Map<string, number>();
-    const visitors = new Map<string, string[]>();
-    for (const row of players) {
-      for (const map of new Set([...row.visited, row.map])) {
-        if (!world.maps[map]?.encounters?.land || !sightingMapAllowed(map)) continue;
-        visits.set(map, (visits.get(map) ?? 0) + 1);
-        visitors.set(map, [...(visitors.get(map) ?? []), row.userId]);
-      }
-    }
-    const map = sightingPlace(visits, Math.random());
+    const visitors = await visitorsOf(container, "kanto", members);
+    const pick = (visits: Map<string, number>) => sightingPlace(visits, Math.random());
+    const map = pick(new Map([...visitors].map(([id, list]) => [id, list.length])));
     if (!map) return undefined;
-    const levels: number[] = [];
-    for (const userId of visitors.get(map) ?? []) {
-      const party = await container.pokemon.party(userId);
-      const best = Math.max(0, ...party.filter((owned) => !owned.data.isEgg).map((owned) => owned.data.level));
-      if (best) levels.push(best);
-    }
-    const level = sightingLevel(levels);
+    const hoenn = await hoennSpot(container, members, pick);
+    const level = sightingLevel([...(await bestLevels(container, "kanto", visitors.get(map)!)), ...(hoenn ? await bestLevels(container, "hoenn", hoenn.visitors) : [])]);
     const species = container.gameData.species(sightingSpecies(level, Math.random()));
     if (!species) return undefined;
     const shiny = Math.random() < 1 - (1 - 1 / SHINY_ODDS) ** shinyRolls(now);
@@ -291,6 +279,7 @@ export class SightingHerald {
       maxHp: maxHpOf(container.gameData, pokemon),
       map,
       place: mapLabel(map),
+      ...(hoenn ? { hoenn: hoenn.spot } : {}),
       start: now,
       end: now + SIGHTING_MS,
       state: "active",
@@ -330,7 +319,7 @@ export function sightingCard(container: Container, sighting: Sighting): Containe
     .addTextDisplayComponents(
       text(
         "## 🌟 Um " + (sighting.pokemon.shiny ? "✨ " : "") + sightingName(container, sighting) + " selvagem apareceu!",
-        "Ele está em **" + sighting.place + "**, no Nv. " + sighting.pokemon.level + ", até <t:" + end + ":t> (<t:" + end + ":R>). Vá até lá no `" + prefix + "jogar` e use o botão **Enfrentar** na tela do jogo.",
+        "Ele está em " + spotText(sighting) + ", no Nv. " + sighting.pokemon.level + ", até <t:" + end + ":t> (<t:" + end + ":R>). Vá até lá no `" + prefix + "jogar` e use o botão **Enfrentar** na tela do jogo.",
         "-# Uma batalha por vez. Se você fugir ou perder, ele fica com o HP que sobrou para o próximo. Quem capturar ou derrotar ganha " + SEASON_POINTS.sighting + " pontos na temporada, e quem ajudou a tirar o HP dele ganha a parte dele.",
       ),
     )
@@ -341,7 +330,7 @@ export function sightingCard(container: Container, sighting: Sighting): Containe
 export function sightingEndCard(container: Container, sighting: Sighting, rewards: { userId: string; money: number; share: number }[]): ContainerBuilder {
   const name = sightingName(container, sighting);
   const title =
-    sighting.state === "caught" ? "## 🎉 <@" + sighting.winner + "> capturou o " + name + "!" : sighting.state === "defeated" ? "## ⚔️ <@" + sighting.winner + "> derrotou o " + name + "!" : "## 💨 O " + name + " foi embora de " + sighting.place;
+    sighting.state === "caught" ? "## 🎉 <@" + sighting.winner + "> capturou o " + name + "!" : sighting.state === "defeated" ? "## ⚔️ <@" + sighting.winner + "> derrotou o " + name + "!" : "## 💨 O " + name + " foi embora de " + spotText(sighting).replaceAll("**", "");
   const helpers = rewards.map((reward) => "<@" + reward.userId + "> " + Math.round(reward.share * 100) + "% · ₽" + reward.money.toLocaleString("pt-BR"));
   return new ContainerBuilder()
     .setAccentColor(sighting.state === "gone" ? COLORS.neutral : COLORS.success)

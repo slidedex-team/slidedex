@@ -1,5 +1,6 @@
 import type { RaidFoe } from "../../domain/battle/index.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
+import type { TwinSpot } from "../region/twin.js";
 
 /** Quem já entrou na raid. */
 export interface RaidFighter {
@@ -18,10 +19,10 @@ export interface RaidFighter {
 }
 
 /**
- * Raid: duas vezes por dia um chefe forte aparece num lugar de Kanto para todo mundo de um servidor. Quem está lá entra e
+ * Raid: duas vezes por dia um chefe forte aparece para todo mundo de um servidor (num lugar de Kanto e, com Hoenn liberada, num de lá). Quem está lá entra e
  * batalha ao mesmo tempo que os outros, cada um na sua batalha, e todos tiram o mesmo HP. Só dá EXP: não dá para capturar.
  */
-export interface Raid {
+export interface Raid extends TwinSpot {
   id: string;
   guildId: string;
   /** o horário da agenda (ou "dono", a que o dono do bot começou) */
@@ -33,8 +34,6 @@ export interface Raid {
   /** barras cheias que ainda vêm depois da de agora, e quantas são ao todo */
   bars: number;
   maxBars: number;
-  map: string;
-  place: string;
   start: number;
   end: number;
   state: "active" | "defeated" | "gone";

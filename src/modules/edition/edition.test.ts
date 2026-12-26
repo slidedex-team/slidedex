@@ -13,7 +13,8 @@ import { TeamBattleRepository } from "../../db/repositories/TeamBattleRepository
 import { TrainerRepository } from "../../db/repositories/TrainerRepository.js";
 import { SaveRepository } from "../../db/saves.js";
 import { EDITIONS, editionOf, editionsOf, type EditionId } from "../../domain/games.js";
-import { createPokemon } from "../../domain/pokemon/create.js";
+import { createPokemon, settledIn } from "../../domain/pokemon/create.js";
+import { pokemonStats } from "../../domain/pokemon/stats.js";
 import { seededRng } from "../../domain/pokemon/rng.js";
 import { withEdition } from "../campaign/edition.js";
 import { newGame } from "../campaign/state.js";
@@ -126,4 +127,19 @@ test("versões: o Deoxys tem a forma do cartucho de quem recebe", () => {
   assert.equal(make("firered").form, "attack");
   assert.equal(make("leafgreen").form, "defense");
   assert.ok(make("leafgreen").moves.some((slot) => slot.move === "spikes"), "os golpes por nível são os da forma Defense");
+  const species = data.species(386)!;
+  assert.ok(pokemonStats(make("leafgreen"), species).defense > pokemonStats(make("firered"), species).defense);
+  // trocado para o outro jogo, vira o de lá
+  const moved = settledIn(make("leafgreen"), species, "firered-leafgreen", "firered");
+  assert.deepEqual([moved.form, moved.leafGreen, pokemonStats(moved, species)], ["attack", undefined, pokemonStats(make("firered"), species)]);
+});
+
+test("versões: o Deoxys de quem já jogava pega a forma da versão escolhida", async () => {
+  const container = await setup();
+  await container.campaigns.save(PLAYER, newGame());
+  const otId = container.game.otId((await container.trainers.find(PLAYER))!);
+  await container.game.addPokemon(PLAYER, createPokemon(data, { species: 386, level: 30, versionGroup: "firered-leafgreen", otId }, seededRng(1)), null);
+  assert.ok("edition" in (await chooseEdition(container, { id: PLAYER, username: "ash" }, "leafgreen")));
+  const [deoxys] = await container.pokemon.party(PLAYER);
+  assert.deepEqual([deoxys!.data.form, deoxys!.data.leafGreen], ["defense", true]);
 });

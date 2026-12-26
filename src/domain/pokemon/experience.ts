@@ -24,7 +24,7 @@ export function gainExperience(data: PokemonDataSource, instance: PokemonInstanc
   const cap = data.experienceForLevel(species.growthRate, MAX_LEVEL);
   const experience = Math.min(instance.experience + amount, cap);
   const level = Math.max(instance.level, levelForExperience(data, species.growthRate, experience));
-  const levelUp = levelUpOf(data, species, instance.versionGroup, instance.form);
+  const levelUp = levelUpOf(data, species, instance);
   const known = new Set(instance.moves.map((slot) => slot.move));
   const newMoves: string[] = [];
   for (let reached = instance.level + 1; reached <= level; reached++) {

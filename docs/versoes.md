@@ -26,7 +26,8 @@ A Pokédex (as áreas), as missões, os créditos, o mapa do site e os Surtos se
 
 - **Selvagens do chat:** o sorteio junta os Pokémon de todas as versões. Com Hoenn liberada, metade vem de lá. Qualquer pessoa pode pegar.
 - **Surtos:** onde a espécie do Surto já vive no mato de uma das versões, quem joga essa versão encontra outra no lugar ([Eventos](eventos.md)).
-- **Batalhas, trocas, raids e aparições** não olham a versão. O que falta na sua também vem trocando com quem joga outra.
+- **Aparições, raids e Surtos** valem nas duas regiões. Com Hoenn liberada, cada um tem um lugar em Kanto e outro em Hoenn; na aparição e na raid o Pokémon é o mesmo, com um HP só (`src/modules/region/twin.ts`).
+- **Batalhas e trocas** não olham a versão. O que falta na sua também vem trocando com quem joga outra.
 
 ## No código
 

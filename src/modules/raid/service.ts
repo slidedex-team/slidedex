@@ -1,10 +1,12 @@
 import type { Container } from "../../core/container.js";
 import { regionOf } from "../../db/saves.js";
+import type { RegionId } from "../../domain/games.js";
 import { playerQueue } from "../../core/playerQueue.js";
 import { afterCommit, atomic } from "../../db/atomic.js";
 import type { WildBattle } from "../../domain/battle/index.js";
 import type { BattleOutcome } from "../../domain/battle/types.js";
 import { expMultiplier } from "../events/service.js";
+import { spotFor, spotText } from "../region/twin.js";
 import { monMention } from "../pokemon/monEmoji.js";
 import { growRaid, RAID_CLAIM_MS, RAID_ROOM, raidCrowd, raidFoeOf, raidPercent, raidPool, type Raid, type RaidClaim } from "./rules.js";
 
@@ -96,7 +98,7 @@ export function resetRaids(): void {
 /** Entra na raid: a vaga é dele na hora. O undo devolve tudo se a batalha não começar. */
 export function enterRaid(guildId: string | null | undefined, userId: string, map: string, now = Date.now()): { raid: Raid; undo: () => void } | { error: string } {
   const raid = raidIn(guildId, now);
-  if (!raid || raid.map !== map || regionOf(userId) !== "kanto") return { error: "A raid não está mais aqui." };
+  if (!raid || spotFor(raid, regionOf(userId))?.map !== map) return { error: "A raid não está mais aqui." };
   if (now < raid.start) return { error: "A raid começa <t:" + Math.floor(raid.start / 1000) + ":R>. Espere aqui e entre na hora." };
   const known = raid.fighters[userId];
   if (raidCrowd(raid, now, userId) >= RAID_ROOM) return { error: "A raid está cheia: " + RAID_ROOM + " treinadores batalham ao mesmo tempo. Quando alguém sair, entra outro." };
@@ -238,9 +240,9 @@ export function raidName(container: Container, raid: Raid): string {
 }
 
 /** A linha da tela do jogo, do .eventos e do .agora. */
-export function raidLine(container: Container, raid: Raid, now = Date.now()): string {
+export function raidLine(container: Container, raid: Raid, now = Date.now(), region?: RegionId): string {
   const when = now < raid.start ? "começa <t:" + Math.floor(raid.start / 1000) + ":R>" : "HP " + raidPercent(raid) + "%, até <t:" + Math.floor(raid.end / 1000) + ":t>";
-  return "🔥 Raid de " + raidName(container, raid) + " Nv. " + raid.pokemon.level + " em **" + raid.place + "** (" + when + ")";
+  return "🔥 Raid de " + raidName(container, raid) + " Nv. " + raid.pokemon.level + " em " + spotText(raid, region) + " (" + when + ")";
 }
 
 const barsText = (bars: number) => bars + (bars === 1 ? " barra" : " barras");

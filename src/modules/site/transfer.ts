@@ -3,8 +3,7 @@ import { atomic } from "../../db/atomic.js";
 import type { OwnedPokemon } from "../../db/repositories/PokemonRepository.js";
 import { discordId, inRegion } from "../../db/saves.js";
 import { REGIONS, versionGroupOf, type RegionId } from "../../domain/games.js";
-import { defaultForm } from "../../domain/pokemon/create.js";
-import { SPECIES_DEOXYS } from "../../domain/pokemon/types.js";
+import { settledIn } from "../../domain/pokemon/create.js";
 import { pcBoxName, pcStorage } from "../campaign/service.js";
 import type { CampaignState } from "../campaign/state.js";
 import { isMail } from "../mail/mail.js";
@@ -121,7 +120,7 @@ export async function moveInBox(container: Container, userId: string, ownerName:
       if (!ownerName) throw new Error("Sem o nome do jogador, o treinador original iria errado.");
       const { trainer } = region;
       const stamped = stampOriginalTrainer(owned.data, { name: ownerName, gender: trainer.gender === "female" ? "female" : "male", otId: container.game.otId(trainer) });
-      const data = stamped.species === SPECIES_DEOXYS ? { ...stamped, form: defaultForm(container.gameData.species(stamped.species)!, versionGroupOf(to), (target === region ? source : target).state.edition) } : stamped;
+      const data = settledIn(stamped, container.gameData.species(stamped.species)!, versionGroupOf(to), (target === region ? source : target).state.edition);
       const index = await inRegion(to, () => container.trainers.reserveIndex(userId));
       if (!(await container.pokemon.changeSave(owned, userId + "." + from, userId + "." + to, index, data))) throw new Error("O Pokémon " + owned.id + " mudou de lugar no meio da transferência.");
       if (trainer.selectedPokemonId === owned.id) await inRegion(from, () => container.trainers.select(userId, null));

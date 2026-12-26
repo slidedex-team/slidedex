@@ -118,6 +118,7 @@ import { giftLines, giftsOf } from "../gifts/gifts.js";
 import { flyMapImage } from "../region-map-render/campaignMap.js";
 import { isLinkRoom, linkedWith, linkModeOf, MODE_LABELS } from "./cableClub.js";
 import { avatarOf, freeSpot, isPresent, PLAYER_OBJECT, playerSpot, travelerSpot, type PlayerSpot } from "./meet.js";
+import { spotFor } from "../region/twin.js";
 import { sightingIn, sightingLine, sightingName } from "../sighting/service.js";
 import { hpPercent, sightingBusy, type Sighting } from "../sighting/rules.js";
 import { raidClaims, raidIn, raidLine, raidName } from "../raid/service.js";
@@ -1484,9 +1485,11 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const flight = pause ? undefined : options.fly;
   const image = flight ? undefined : optionScreen ?? (buying ? await shopImage(session, pause.items, trainer.money, options.mart?.item) : selling ? await sellImage(session, trainer.money, options.mart) : pause?.kind === "party" ? await partyPickImage(session, options.party ?? 0, pause) : pause?.kind === "tutor" ? (pause.pokemonId === undefined ? await tutorPartyImage(session, pause.move, options.party ?? 0) : await forgetMoveImage(session, pause.pokemonId, options.move ?? 0)) : pause?.kind === "forget-move" ? await forgetMoveImage(session, pause.pokemonId, options.move ?? 0) : pause?.kind === "pc" ? await pcScreenImage(session, options.pc ?? {}) : pause?.kind === "slots" ? await slotImage(session, pause) : await sceneImage(session, snapshot(session.host, ""), idleRoutes && routeLabels(idleRoutes), false, pause?.kind === "choice" ? choiceWindow(pause, options.choice) : undefined));
   const event = currentEvent();
-  const sighting = state.region ? undefined : sightingIn(session.guild?.id);
-  const raid = state.region ? undefined : raidIn(session.guild?.id);
-  card.addTextDisplayComponents(text(header, event ? "-# " + eventTitle(container, event) + " até <t:" + Math.floor(event.end / 1000) + ":t>: " + describeEvent(container, event) : null, sighting && sighting.map !== state.map ? "-# " + sightingLine(container, sighting) + "." : null, raid && raid.map !== state.map ? "-# " + raidLine(container, raid) + "." : null));
+  const region = state.region ?? "kanto";
+  const audience = { edition: editionOf(state) };
+  const [sighting, raid] = [sightingIn(session.guild?.id), raidIn(session.guild?.id)].map((found) => found && spotFor(found, region) && found) as [Sighting | undefined, Raid | undefined];
+  const here = (found: Sighting | Raid) => spotFor(found, region)?.map === state.map;
+  card.addTextDisplayComponents(text(header, event ? "-# " + eventTitle(container, event, true, audience) + " até <t:" + Math.floor(event.end / 1000) + ":t>: " + describeEvent(container, event, true, audience) : null, sighting && !here(sighting) ? "-# " + sightingLine(container, sighting, region) + "." : null, raid && !here(raid) ? "-# " + raidLine(container, raid, undefined, region) + "." : null));
   if (image) {
     card.addMediaGalleryComponents(gallery({ url: image.url, description: optionScreen ? "Opções" : buying ? "Poké Mart" : pause?.kind === "party" || (pause?.kind === "tutor" && pause.pokemonId === undefined) ? "Equipe" : pause?.kind === "tutor" ? "Golpes" : pause?.kind === "forget-move" ? "Golpes" : pause?.kind === "pc" ? "PC" : pause?.kind === "slots" ? "Slot machine" : mapLabel(state.map) }));
     files.push(image.file);
@@ -1597,8 +1600,8 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
     card.addTextDisplayComponents(text(door ? "**" + door[2] + "**: entrar" + (door[1] ?? "") + "?" : "**" + passage.label + "?**"));
     card.addActionRowComponents(row(button(userId, "Sim", ["pass"], ButtonStyle.Primary, resolveEmoji(container, through?.destination.emoji ?? "🚪", "🚪")), button(userId, "Não", ["nopass"])));
   }
-  if (sighting && sighting.map === state.map && !state.journey) sightingControls(session, card, sighting);
-  if (raid && raid.map === state.map && !state.journey) raidControls(session, card, raid);
+  if (sighting && here(sighting) && !state.journey) sightingControls(session, card, sighting);
+  if (raid && here(raid) && !state.journey) raidControls(session, card, raid);
   const [claim] = state.journey ? [] : raidClaims(userId);
   if (claim) raidClaimControls(session, card, claim);
   if (state.journey && state.journey.until === undefined) await journeyPanel(session, card);

@@ -2,7 +2,7 @@
 
 [← Voltar ao README](../README.md) · [Todos os documentos](README.md)
 
-Todo dia, às 13h e às 20h de Brasília, um chefe aparece num lugar de Kanto para cada servidor. Quem está lá entra, e todo mundo batalha **ao mesmo tempo**, cada um na sua batalha, tirando o HP do mesmo chefe. A raid só dá **EXP**: o chefe não pode ser capturado.
+Todo dia, às 13h e às 20h de Brasília, um chefe aparece num lugar de Kanto (e, com Hoenn liberada, também num de lá) para cada servidor. Quem está lá entra, e todo mundo batalha **ao mesmo tempo**, cada um na sua batalha, tirando o HP do mesmo chefe. A raid só dá **EXP**: o chefe não pode ser capturado.
 
 ## Quando e onde
 

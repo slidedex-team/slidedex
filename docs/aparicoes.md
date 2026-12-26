@@ -2,7 +2,7 @@
 
 [← Voltar ao README](../README.md) · [Todos os documentos](README.md)
 
-De 2 a 3 vezes por dia, um Pokémon forte aparece num lugar de Kanto para todo mundo de um servidor. Ele é o mesmo para todos: quem vai até lá no jogo pode enfrentar, e quem fugir ou perder deixa ele com o HP e o status de como a batalha acabou, para o próximo. Ele some quando alguém captura ou derrota, ou depois de 3 horas.
+De 2 a 3 vezes por dia, um Pokémon forte aparece num lugar de Kanto (e, com Hoenn liberada, também num de lá) para todo mundo de um servidor. Ele é o mesmo para todos: quem vai até lá no jogo pode enfrentar, e quem fugir ou perder deixa ele com o HP e o status de como a batalha acabou, para o próximo. Ele some quando alguém captura ou derrota, ou depois de 3 horas.
 
 ## Quando e onde
 

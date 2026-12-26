@@ -11,6 +11,9 @@ import { COLORS, errorNotice, separator, text, v2, type V2Payload } from "../../
 import { addHeading, withTabs } from "../../modules/ui/hub.js";
 import { sightingIn, sightingLine } from "../../modules/sighting/service.js";
 import { raidIn, raidLine } from "../../modules/raid/service.js";
+import { regionOf } from "../../db/saves.js";
+import { editionOf } from "../../domain/games.js";
+import { spotFor, type TwinSpot } from "../../modules/region/twin.js";
 import { guildNames } from "./ranking.js";
 
 const ts = (ms: number, style: string) => "<t:" + Math.floor(ms / 1000) + ":" + style + ">";
@@ -41,9 +44,11 @@ export async function guideCard(container: Container, guild: Guild | null, userI
   }
 
   const event = currentEvent(now);
+  const region = regionOf(userId);
+  const audience = { edition: editionOf(campaign?.state ?? {}) };
   const eventLine = event
-    ? "🎉 Agora: " + eventTitle(container, event) + " até " + ts(event.end, "t") + ". " + describeEvent(container, event)
-    : "🎉 Próximo evento: " + eventTitle(container, upcomingEvents(now, 1)[0]!) + " " + ts(upcomingEvents(now, 1)[0]!.start, "R") + ".";
+    ? "🎉 Agora: " + eventTitle(container, event, true, audience) + " até " + ts(event.end, "t") + ". " + describeEvent(container, event, true, audience)
+    : "🎉 Próximo evento: " + eventTitle(container, upcomingEvents(now, 1)[0]!, true, audience) + " " + ts(upcomingEvents(now, 1)[0]!.start, "R") + ".";
   const doneOf = (group: { missions: { id: string }[]; saved: { done: string[] } }) => group.missions.filter((mission) => group.saved.done.includes(mission.id)).length;
   const daily = doneOf(missions.daily);
   const weekly = doneOf(missions.weekly);
@@ -65,6 +70,7 @@ export async function guideCard(container: Container, guild: Guild | null, userI
 
   const sighting = sightingIn(guild?.id, now);
   const raid = raidIn(guild?.id, now);
+  const inReach = (found: TwinSpot | undefined) => found && spotFor(found, region);
   const card = addHeading(new ContainerBuilder().setAccentColor(COLORS.brand), "🧭 O que fazer agora", intro ?? "Jogue com `" + prefix + "jogar`; o botão Ajuda do jogo tem dicas de onde você está.")
     .addTextDisplayComponents(text("### " + step.title, step.text))
     .addSeparatorComponents(separator())
@@ -72,8 +78,8 @@ export async function guideCard(container: Container, guild: Guild | null, userI
       text(
         "### Hoje",
         eventLine,
-        ...(sighting ? [sightingLine(container, sighting) + ". Vá até lá no `" + prefix + "jogar` para enfrentar."] : []),
-        ...(raid ? [raidLine(container, raid, now) + ". Vá até lá no `" + prefix + "jogar` e use **Entrar na raid**."] : []),
+        ...(sighting && inReach(sighting) ? [sightingLine(container, sighting, region) + ". Vá até lá no `" + prefix + "jogar` para enfrentar."] : []),
+        ...(raid && inReach(raid) ? [raidLine(container, raid, now, region) + ". Vá até lá no `" + prefix + "jogar` e use **Entrar na raid**."] : []),
         missionLine,
         seasonLine,
       ),

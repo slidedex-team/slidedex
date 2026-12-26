@@ -8,7 +8,7 @@ import { DARK_RADIUS } from "../modules/campaign/render.js";
 import { formatText, isDark, objectGfx, objectPosition, objectVisible, sceneObjects } from "../modules/campaign/script.js";
 import type { CampaignState, Facing } from "../modules/campaign/state.js";
 import { caveLadder, mapLabel, type World, type WorldMap } from "../modules/campaign/world.js";
-import type { Catalog } from "./catalog.js";
+import type { Catalog, MapScriptMon } from "./catalog.js";
 import { lazyTiles, TILE_LEVELS, type TileSet } from "./tiles.js";
 import type { IconName } from "./icons.js";
 import { interaction, type Interaction } from "./interact.js";
@@ -45,6 +45,8 @@ export interface Marker {
 
 type AreaEncounters = { method: string; rows: { dex: number; name: string; label: string; min: number; max: number; chance: number }[] }[];
 
+type AreaScripted = { dex: number; name: string; label: string; detail: string }[];
+
 export interface Area {
   map: string;
   label: string;
@@ -61,7 +63,9 @@ export interface Area {
   /** as versões da região em que os selvagens daqui são outros (fora a de base, que é a de encounters) */
   versions?: Partial<Record<EditionId, AreaEncounters>>;
   /** Presentes, compras, prêmios, ovos, encontros únicos, trocas e o cão que vaga (catalog.mapScriptMons). */
-  scripted: { dex: number; name: string; label: string; detail: string }[];
+  scripted: AreaScripted;
+  /** o mesmo nas versões da região em que é diferente */
+  scriptedVersions?: Partial<Record<EditionId, AreaScripted>>;
   places: { view: string; label: string }[];
 }
 
@@ -435,6 +439,9 @@ function areaFor(catalog: Catalog, map: WorldMap, box: { x: number; y: number; w
     .filter((edition) => catalog.encounters(map.id, edition) !== catalog.encounters(map.id))
     .map((edition) => [edition, tables(edition)] as const)
     .filter(([, own]) => JSON.stringify(own) !== JSON.stringify(base));
+  const scriptedOf = (mons: Map<string, MapScriptMon[]>): AreaScripted => (mons.get(map.id) ?? []).map((mon) => ({ dex: mon.species.dex, name: mon.species.name, label: mon.species.displayName, detail: mon.detail }));
+  const scripted = scriptedOf(catalog.mapScriptMons);
+  const otherScripted = [...catalog.versionScriptMons].map(([edition, mons]) => [edition, scriptedOf(mons)] as const).filter(([, own]) => JSON.stringify(own) !== JSON.stringify(scripted));
   return {
     map: map.id,
     label: mapLabel(map.id),
@@ -443,7 +450,8 @@ function areaFor(catalog: Catalog, map: WorldMap, box: { x: number; y: number; w
     ...(map.type === "MAP_TYPE_INDOOR" ? { indoor: true } : {}),
     encounters: base,
     ...(others.length ? { versions: Object.fromEntries(others) } : {}),
-    scripted: (catalog.mapScriptMons.get(map.id) ?? []).map((mon) => ({ dex: mon.species.dex, name: mon.species.name, label: mon.species.displayName, detail: mon.detail })),
+    scripted,
+    ...(otherScripted.length ? { scriptedVersions: Object.fromEntries(otherScripted) } : {}),
     places: map.warps
       .map((warp) => warp.dest)
       .filter((dest, index, list) => list.indexOf(dest) === index && views.get(dest)?.view === dest)

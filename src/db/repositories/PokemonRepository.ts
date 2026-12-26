@@ -1,6 +1,6 @@
 import { and, asc, count, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import type { Gender } from "../../domain/personality.js";
-import type { MajorStatus, PokemonInstance } from "../../domain/pokemon/types.js";
+import { SPECIES_DEOXYS, type MajorStatus, type PokemonInstance } from "../../domain/pokemon/types.js";
 import type { SpriteVersionGroup } from "../../domain/games.js";
 import type { Nature } from "../../domain/stats.js";
 import { cleanNickname } from "../../domain/pokemon/nickname.js";
@@ -55,6 +55,8 @@ export function toOwned(row: PokemonRow): OwnedPokemon {
       ...(row.isEgg ? { isEgg: true } : {}),
       ...(row.otName ? { otName: row.otName } : {}),
       ...(row.otGender === "male" || row.otGender === "female" ? { otGender: row.otGender } : {}),
+      // no banco basta a forma: só um save de LeafGreen guarda o Deoxys como Defense (settledIn)
+      ...(row.species === SPECIES_DEOXYS && row.form === "defense" ? { leafGreen: true as const } : {}),
       ...(row.condition ? { condition: row.condition } : {}),
       ...(row.ribbons?.length ? { ribbons: row.ribbons } : {}),
     },

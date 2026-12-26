@@ -102,6 +102,8 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
     }
     return areas;
   };
+  /** A versão de quem vê a agenda; quem ainda não joga vê o Surto com o Pokémon de todas. */
+  const eventEdition = (record: PlayerRecord | undefined) => record && editionOf(record.state);
   const missionPoints = regionPoints(maps.views, maps.region);
   const missionSpecies = (dex: number) => {
     const entry = catalog.data.species(dex);
@@ -194,15 +196,15 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
       const guilds = ctx.guildsOf(user?.id);
       return ok({ eventos: feed.all().filter((record) => feedVisible(record, guilds)).slice(0, 40).map((record) => feedEntry(catalog, record, name, data.placeOf)) });
     }
-    if (slug === "inicio" && one) return ok({ mapa: data.mapMeta(), semana: data.featured(), eventos: data.events(feed.all()) });
-    if (slug === "evento" && one) return ok(data.events(feed.all(), Date.now(), user && players.get(user.id)?.state.edition));
+    if (slug === "inicio" && one) return ok({ mapa: data.mapMeta(), semana: data.featured(), eventos: data.events(feed.all(), Date.now(), eventEdition(user && players.get(user.id))) });
+    if (slug === "evento" && one) return ok(data.events(feed.all(), Date.now(), eventEdition(user && players.get(user.id))));
     if (slug === "versoes" && one) {
       const record = user && players.get(user.id);
       return ok({ ...editionsView(catalog), sua: record?.state.edition ?? null, jogo: Boolean(record), pedido: (user && requests.pendingOf(user.id)) ?? null, resultado: (user && requests.resultOf(user.id)) ?? null });
     }
     if (slug === "aparicoes" && one) {
       const guilds = ctx.guildsOf(user?.id);
-      return ok({ aparicoes: feed.sightings().filter((sighting) => guilds.has(sighting.guildId)).map((sighting) => sightingView(catalog, sighting)), agora: Date.now() });
+      return ok({ aparicoes: feed.sightings().filter((sighting) => guilds.has(sighting.guildId)).map((sighting) => sightingView(catalog, sighting, catalog.world.region)), agora: Date.now() });
     }
     if (slug === "torneios" && one) {
       const guilds = ctx.guildsOf(user?.id);

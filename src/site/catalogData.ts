@@ -185,7 +185,7 @@ function evolutionTree(catalog: Catalog, species: SpeciesData): EvolutionNode | 
 
 /** A Pokédex: os 386 com o que a lista filtra (nome, número, tipos e se dá para pegar no jogo). */
 export function pokedexList(catalog: Catalog) {
-  return catalog.species.map((species) => ({ ...ref(species), tipos: species.types, ...(catalog.speciesSources.has(species.dex) ? { jogo: true as const } : {}) }));
+  return catalog.species.map((species) => ({ ...ref(species), tipos: species.types, ...(catalog.versionSources.has(species.dex) ? { jogo: true as const } : {}) }));
 }
 
 /** O resumo da gaveta (a Pokédex abre sem sair da lista). */
@@ -199,7 +199,7 @@ export function pokemonSummary(catalog: Catalog, species: SpeciesData) {
     tipos: species.types.map((type) => ({ id: type, nome: TYPE_LABELS[type], cor: typeColor(type) })),
     texto: t.speciesFlavor(species, "kanto") ?? t.speciesFlavor(species, "hoenn") ?? "",
     atributos: STAT_KEYS.map((key) => ({ nome: STAT_LABELS[key], valor: baseStatsOf(species)[key] })),
-    onde: (catalog.speciesSources.get(species.dex) ?? []).slice(0, 8).map((source) => ({ lugar: source.label, mapa: source.map, como: source.detail })),
+    onde: (catalog.versionSources.get(species.dex) ?? []).slice(0, 8).map((source) => ({ lugar: source.label, mapa: source.map, como: source.detail })),
   };
 }
 
@@ -251,7 +251,7 @@ export function pokemonDetail(catalog: Catalog, species: SpeciesData) {
       return { nome: ability?.displayName ?? name, texto: (ability && t.abilityDescription(ability)) ?? "" };
     }),
     fraquezas: groups.map(([value, label]) => ({ vezes: label, tipos: TYPES.filter((type) => catalog.data.effectiveness(type, species.types) === value) })).filter((entry) => entry.tipos.length),
-    onde: sources(catalog.speciesSources.get(species.dex)),
+    onde: sources(catalog.versionSources.get(species.dex)),
     evolucao: evolutionTree(catalog, species),
     golpes: learnset
       ? {

@@ -64,7 +64,7 @@ export function createLive(ctx: SiteContext, worlds: { kanto: LiveWorld; hoenn()
       // as aparições de agora: só as dos servidores de quem está vendo
       if (event.type === "event" && event.kind === "aparicoes") {
         const guilds = ctx.guildsOf(userId);
-        return [{ type: "event", kind: "aparicoes", data: (event.data as SiteSighting[]).filter((sighting) => guilds.has(sighting.guildId) && sighting.fim > Date.now()).map((sighting) => sightingView(catalog, sighting)) }];
+        return [{ type: "event", kind: "aparicoes", data: (event.data as SiteSighting[]).filter((sighting) => guilds.has(sighting.guildId) && sighting.fim > Date.now()).map((sighting) => sightingView(catalog, sighting, ctx.regionOf(userId))) }];
       }
       // os torneios: só os dos servidores de quem está vendo
       if (event.type === "event" && event.kind === "torneios") {

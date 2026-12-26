@@ -1,17 +1,16 @@
 import type { MajorStatus, PokemonInstance } from "../../domain/pokemon/types.js";
+import type { TwinSpot } from "../region/twin.js";
 
 /**
- * Aparições: de 2 a 3 vezes por dia, um Pokémon forte aparece num lugar de Kanto para todo mundo de um servidor. Quem
+ * Aparições: de 2 a 3 vezes por dia, um Pokémon forte aparece para todo mundo de um servidor (num lugar de Kanto e, com Hoenn liberada, num de lá). Quem
  * vai até lá no jogo pode enfrentar; fugir ou perder deixa ele com o HP e o status de como a batalha acabou, para o
  * próximo. Some quando alguém captura ou derrota, ou depois de 3 horas.
  */
-export interface Sighting {
+export interface Sighting extends TwinSpot {
   id: string;
   guildId: string;
   pokemon: PokemonInstance;
   maxHp: number;
-  map: string;
-  place: string;
   start: number;
   end: number;
   state: "active" | "caught" | "defeated" | "gone";

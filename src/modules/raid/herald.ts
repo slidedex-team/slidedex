@@ -2,14 +2,14 @@ import { ContainerBuilder, MessageFlags, type Client, type Guild } from "discord
 import { guildNames } from "../../commands/trainer/ranking.js";
 import { clockTurn } from "../../core/clockLease.js";
 import type { Container } from "../../core/container.js";
-import { regionOf } from "../../db/saves.js";
 import { maxHpOf } from "../../domain/evolution/stats.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { closeIfRaidOver, withBattleLock } from "../battle/BattleService.js";
 import { loadWorld, mapLabel } from "../campaign/world.js";
 import { hpBar } from "../emojis/hpBarEmojis.js";
+import { bestLevels, hoennSpot, spotText, visitorsOf, wildSpot } from "../region/twin.js";
 import { currentMapsec } from "../pokemon/metLocation.js";
-import { sightingMapAllowed, sightingPlace } from "../sighting/rules.js";
+import { sightingPlace } from "../sighting/rules.js";
 import { sightingIn } from "../sighting/service.js";
 import type { SiteFeedEvent, SiteSighting } from "../site/SiteSync.js";
 import { dexLink, linkRow, mapPath } from "../ui/siteLink.js";
@@ -107,7 +107,7 @@ export class RaidHerald {
   async startNow(guild: Guild, at: string | undefined, now = Date.now()): Promise<Raid | undefined> {
     await raidsReady(this.container);
     if (raidIn(guild.id, now)) return undefined;
-    return this.spawn(guild, { slot: "dono", start: now, now, ...(at && raidMap(at) ? { map: at } : {}) });
+    return this.spawn(guild, { slot: "dono", start: now, now, ...(at && wildSpot(at) ? { map: at } : {}) });
   }
 
   /** Cria a raid no servidor (nada se ninguém de lá passou por um lugar com mato). */
@@ -115,22 +115,14 @@ export class RaidHerald {
     const { container } = this;
     const rows = await container.campaigns.places();
     const members = await guildNames(guild, rows.map((row) => row.userId));
-    const visitors = new Map<string, string[]>();
-    for (const row of rows) {
-      if (!members.has(row.userId) || regionOf(row.userId) !== "kanto") continue;
-      for (const map of new Set([...row.visited, row.map])) if (raidMap(map)) visitors.set(map, [...(visitors.get(map) ?? []), row.userId]);
-    }
+    const visitors = await visitorsOf(container, "kanto", members);
     // a aparição tem o botão dela: a raid fica em outro lugar
-    const sighting = sightingIn(guild.id, when.now)?.map;
-    const visits = new Map([...visitors].filter(([map]) => map !== sighting || visitors.size === 1).map(([map, list]) => [map, list.length]));
-    const map = when.map ?? sightingPlace(visits, Math.random());
+    const sighting = sightingIn(guild.id, when.now);
+    const pick = (visits: Map<string, number>, taken: string | undefined) => sightingPlace(new Map([...visits].filter(([map]) => map !== taken || visits.size === 1)), Math.random());
+    const map = when.map ?? pick(new Map([...visitors].map(([id, list]) => [id, list.length])), sighting?.map);
     if (!map) return undefined;
-    const levels: number[] = [];
-    for (const userId of visitors.get(map) ?? []) {
-      const best = Math.max(0, ...(await container.pokemon.party(userId)).filter((owned) => !owned.data.isEgg).map((owned) => owned.data.level));
-      if (best) levels.push(best);
-    }
-    const level = raidLevel(levels);
+    const hoenn = await hoennSpot(container, members, (visits) => pick(visits, sighting?.hoenn?.map));
+    const level = raidLevel([...(await bestLevels(container, "kanto", visitors.get(map) ?? [])), ...(hoenn ? await bestLevels(container, "hoenn", hoenn.visitors) : [])]);
     const species = container.gameData.species(raidSpecies(level, Math.random()));
     if (!species) return undefined;
     const pokemon = createPokemon(container.gameData, { species: species.dex, level, versionGroup: "firered-leafgreen", otId: 0, shiny: false, heldItem: null, metLocation: currentMapsec(loadWorld(), map) });
@@ -145,6 +137,7 @@ export class RaidHerald {
       maxBars: RAID_BARS,
       map,
       place: mapLabel(map),
+      ...(hoenn ? { hoenn: hoenn.spot } : {}),
       start: when.start,
       end: when.start + RAID_MS,
       state: "active",
@@ -239,11 +232,6 @@ export class RaidHerald {
   }
 }
 
-/** Onde dá para ter raid: um lugar com mato, fora da Safari Zone e da Pokémon Tower. */
-function raidMap(map: string): boolean {
-  return Boolean(loadWorld().maps[map]?.encounters?.land) && sightingMapAllowed(map);
-}
-
 /** O que o site recebe: a raid vai na mesma lista das aparições, marcada como raid. */
 export function siteRaid(raid: Raid, now = Date.now()): SiteSighting {
   return {
@@ -253,6 +241,7 @@ export function siteRaid(raid: Raid, now = Date.now()): SiteSighting {
     nivel: raid.pokemon.level,
     lugar: raid.place,
     mapa: raid.map,
+    ...(raid.hoenn ? { hoenn: { lugar: raid.hoenn.place, mapa: raid.hoenn.map } } : {}),
     hp: raidPercent(raid),
     fim: raid.end,
     raid: true,
@@ -280,7 +269,7 @@ export function raidCard(container: Container, raid: Raid, now = Date.now()): Co
   return new ContainerBuilder().setAccentColor(COLORS.brand).addTextDisplayComponents(
     text(
       "## 🔥 Raid de " + raidName(container, raid) + " Nv. " + raid.pokemon.level,
-      waiting ? "Ele chega em **" + raid.place + "** <t:" + start + ":R>, às <t:" + start + ":t>." : "Ele está em **" + raid.place + "** até <t:" + end + ":t> (<t:" + end + ":R>).",
+      waiting ? "Ele chega em " + spotText(raid) + " <t:" + start + ":R>, às <t:" + start + ":t>." : "Ele está em " + spotText(raid) + " até <t:" + end + ":t> (<t:" + end + ":R>).",
       hpBar(container.emojis, raidPool(raid), full) + " " + raidPercent(raid) + "%" + (crowd ? " · " + crowd + (crowd === 1 ? " treinador" : " treinadores") + " na batalha" : ""),
       shares ? "Quem já tirou HP: " + shares : null,
       "Vá até lá no `" + prefix + "jogar` e use o botão **Entrar na raid**. Todo mundo batalha ao mesmo tempo (até " + RAID_ROOM + ") e tira o HP do mesmo chefe.",
@@ -295,7 +284,7 @@ export function raidEndCard(container: Container, raid: Raid): ContainerBuilder 
   return new ContainerBuilder().setAccentColor(won ? COLORS.success : COLORS.neutral).addTextDisplayComponents(
     text(
       won ? "## 🎉 O " + raidName(container, raid) + " da raid foi derrotado!" : "## 💨 O " + raidName(container, raid) + " da raid foi embora",
-      won ? "O último golpe foi de <@" + raid.winner + ">, em **" + raid.place + "**." : "Ele ainda tinha " + raidPercent(raid) + "% do HP. Na próxima, chame mais gente!",
+      won ? "O último golpe foi de <@" + raid.winner + ">, em " + spotText(raid) + "." : "Ele ainda tinha " + raidPercent(raid) + "% do HP. Na próxima, chame mais gente!",
       shares ? "Quem tirou HP: " + shares : null,
       won ? "-# Quem estava na batalha já recebeu a EXP. Quem ajudou e tinha saído recebe na tela do jogo, em até 7 dias." : null,
     ),

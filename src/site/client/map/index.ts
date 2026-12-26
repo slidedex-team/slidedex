@@ -1624,10 +1624,10 @@ export function startMap(data: any, jogo: any = null): () => void {
     }
     for (const mark of allMarks())
       if (mark.mapa === area.map) parts.push(el("p", { class: "ev-note " + mark.tom }, mark.especie ? el("img", { src: "/img/pokemon/" + mark.especie + "/icon.png", alt: "", width: 32, height: 32 }) : null, el("span", {}, el("b", {}, ...emojiNodes(mark.emoji + " " + mark.nome + " agora")), mark.efeito)));
-    const editions = Object.keys(area.versions ?? {}) as EditionId[];
     const own = editionSeen ?? me?.edicao;
     const wilds = (own && area.versions?.[own]) ?? area.encounters;
-    if (editions.length && area.encounters.length) {
+    const scripted = (own && area.scriptedVersions?.[own]) ?? area.scripted;
+    if (area.versions || area.scriptedVersions) {
       const base = data.region === "hoenn" ? "emerald" : "firered";
       const options: EditionId[] = editionsOf(data.region === "hoenn" ? "hoenn" : "kanto");
       parts.push(
@@ -1661,7 +1661,7 @@ export function startMap(data: any, jogo: any = null): () => void {
         ),
       );
     }
-    if (area.scripted?.length) {
+    if (scripted?.length) {
       parts.push(el("h3", {}, icon("gift"), "Presentes, prêmios, trocas e encontros únicos"));
       parts.push(
         el(
@@ -1671,7 +1671,7 @@ export function startMap(data: any, jogo: any = null): () => void {
           el(
             "tbody",
             {},
-            area.scripted.map((row) =>
+            scripted.map((row) =>
               el("tr", {}, el("td", {}, el("a", { href: "/pokedex/" + row.name }, el("img", { src: "/img/pokemon/" + row.name + "/icon.png", alt: "", width: 32, height: 32 }), row.label)), el("td", {}, row.detail)),
             ),
           ),

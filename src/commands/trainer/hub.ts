@@ -6,7 +6,7 @@ import { HUB_PREFIX, INFO_PREFIX, hubOf, withTabs, type HubTab } from "../../mod
 import { COLORS, ephemeral, errorNotice, noticeCard, v2, type V2Payload } from "../../modules/ui/v2.js";
 import { achievementsCard } from "./achievements.js";
 import { chatCard, chatInfo } from "./chat.js";
-import { eventsCard, eventsInfo } from "./events.js";
+import { audienceOf, eventsCard, eventsInfo } from "./events.js";
 import { guideCard } from "./guide.js";
 import { missionsCard, missionsInfo } from "./missions.js";
 import { profileCard } from "./profile.js";
@@ -26,7 +26,7 @@ async function tabCard(container: Container, tab: HubTab, userId: string, guild:
       return v2(tournamentCard(container, tournamentIn(guild?.id ?? ""), userId, admin));
     }
     case "eventos":
-      return eventsCard(container, owner, Date.now(), guild?.id);
+      return eventsCard(container, owner, Date.now(), guild?.id, await audienceOf(container, userId));
     case "conversa":
       return guild ? chatCard(container, guild.id, userId) : "A conversa é por servidor.";
     case "perfil": {

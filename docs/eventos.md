@@ -30,6 +30,23 @@ Os três tipos se revezam, um por dia:
 | Seafoam Islands | Slowpoke | Psyduck | 27 a 31 |
 | Pokémon Mansion | Magmar | Growlithe | 32 a 34 |
 
+Com Hoenn liberada, o mesmo Surto vale também para quem joga lá, em qualquer das três versões:
+
+| Em Kanto | Em Hoenn | Pokémon | Nível |
+| --- | --- | --- | --- |
+| Route 2 | Route 102 | Pikachu | 3 a 5 |
+| Route 3 | Route 104 | Surskit | 4 a 6 |
+| Route 4 | Route 116 | Meditite | 7 a 9 |
+| Route 24 | Route 110 | Roselia | 12 a 14 |
+| Route 25 | Route 117 | Eevee | 13 a 15 |
+| Route 7 | Route 112 | Vulpix | 14 a 16 |
+| Route 12 | Route 119 | Scyther | 25 a 27 |
+| Route 13 | Route 118 | Farfetch'd | 24 a 26 |
+| Route 15 | Route 121 | Chansey | 26 a 28 |
+| Safari Zone | Route 123 | Pinsir | 26 a 28 |
+| Seafoam Islands | Meteor Falls | Clefairy | 15 a 20 |
+| Pokémon Mansion | Jagged Pass | Magmar | 20 a 22 |
+
 O Surto vale andando pelo mato (a pé, de bicicleta ou na viagem) e no Sweet Scent. O Repel continua valendo (o nível do Surto entra na conta). Na água, na pesca e no Rock Smash nada muda.
 
 ## Onde aparece
