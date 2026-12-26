@@ -1,0 +1,266 @@
+{
+  "SootopolisCity_Text_WonderWhatWorldIsLike": {
+    "en": "I... I've never been out of this city.\\pI wonder what the world is like on the\\nother side of this round sky?",
+    "pt": "Eu… Eu nunca saí desta cidade.\\pComo será o mundo do outro lado\\ndeste céu redondo?"
+  },
+  "SootopolisCity_Text_NoOrdinaryTourist1": {
+    "en": "Hm!\\nYou've come all the way to SOOTOPOLIS?\\lYou're no ordinary tourist.\\pBut I suppose that doesn't make you an\\nextraordinary tourist, either.",
+    "pt": "Hm!\\nVocê veio até Sootopolis?\\lNão é um turista comum, não.\\pMas acho que isso também não faz de\\nvocê um turista extraordinário."
+  },
+  "SootopolisCity_Text_SootopolisSkyBeautiful": {
+    "en": "SOOTOPOLIS sprang up as a town in the\\ncrater of a volcano.\\pIf you look up at the sky, the lip of\\nthe crater is also visible.\\lSo, all you see is the sky in a circle.\\pBut that's what makes the sky above\\nSOOTOPOLIS the most beautiful.",
+    "pt": "Sootopolis nasceu como uma cidade na\\ncratera de um vulcão.\\pSe você olhar para o céu, também dá\\npara ver a borda da cratera.\\lPor isso, tudo o que se vê é o céu\\lnum círculo.\\pMas é isso que faz o céu de\\nSootopolis ser o mais bonito de\\ltodos."
+  },
+  "SootopolisCity_Text_YouCameInRainstorm": {
+    "en": "STEVEN: {PLAYER}{KUN}, you came, too?\\nIn this terrible rainstorm, yet...\\pOh, yes, can you hear out what my\\nfriend has to say?",
+    "pt": "Steven: {PLAYER}{KUN}, você também\\nveio? E ainda por cima com\\lesta tempestade terrível…\\pAh, sim, você pode ouvir o\\nque o meu amigo tem a dizer?"
+  },
+  "SootopolisCity_Text_MyNameIsWallaceDownpour": {
+    "en": "My name is WALLACE.\\nI'm this town's GYM LEADER.\\pI've also been entrusted with the\\nprotection of the CAVE OF ORIGIN.\\pThis downpour is caused by a power\\nemanating from the CAVE OF ORIGIN.",
+    "pt": "Meu nome é Wallace. Sou o\\nLíder do Ginásio desta cidade.\\pTambém me confiaram a\\nproteção da Cave of Origin.\\pEste aguaceiro é causado por um\\npoder que emana da Cave of Origin."
+  },
+  "SootopolisCity_Text_ThatIsTheBlueOrb": {
+    "en": "That... That is the BLUE ORB.\\pI see.\\nFollow me.",
+    "pt": "Isso… Isso é o Blue Orb.\\pEntendo.\\nSiga-me."
+  },
+  "SootopolisCity_Text_PeopleNeedRainToLive": {
+    "en": "STEVEN: This rain...\\pPeople and POKéMON need water to live...\\pBut why does this rain fill us with\\nso much dread?\\pThe rain clouds over SOOTOPOLIS will\\nkeep building and soon extend all\\lover HOENN...\\pIf that were to happen...",
+    "pt": "Steven: Esta chuva…\\pPessoas e Pokémon precisam\\nde água para viver…\\pMas por que esta chuva\\nnos enche de tanto medo?\\pAs nuvens de chuva sobre\\nSootopolis vão continuar crescendo\\le logo vão cobrir Hoenn inteira…\\pSe isso acontecer…"
+  },
+  "SootopolisCity_Text_CaveOfOriginWithBlueOrb": {
+    "en": "WALLACE: The CAVE OF ORIGIN is ahead.\\pNo one from SOOTOPOLIS is permitted\\nto enter the CAVE OF ORIGIN.\\pBut you must go.\\nTogether with your BLUE ORB.\\pYou must go regardless of what awaits\\nyou inside the CAVE...",
+    "pt": "Wallace: A Cave of Origin\\nfica logo à frente.\\pNinguém de Sootopolis tem permissão\\npara entrar na Cave of Origin.\\pMas você precisa ir.\\nJunto com o seu Blue Orb.\\pPrecisa ir, não importa o que\\nte espere dentro da caverna…"
+  },
+  "SootopolisCity_Text_NeverExpectedHoldingBlueOrb": {
+    "en": "STEVEN: {PLAYER}{KUN}, I never expected you\\nto be holding the BLUE ORB.\\pYou'll be okay. With your POKéMON,\\nyou'll get things done no matter what.\\pI'm convinced of it!",
+    "pt": "Steven: {PLAYER}{KUN}, eu nunca imaginei\\nque o Blue Orb estivesse com você.\\pVai dar tudo certo. Com os\\nseus Pokémon, você consegue,\\lhaja o que houver.\\pTenho certeza disso!"
+  },
+  "SootopolisCity_Text_YouMustGoWithBlueOrb": {
+    "en": "WALLACE: You must go together with\\nyour BLUE ORB.\\pYou must go regardless of what awaits\\nyou inside the CAVE...",
+    "pt": "Wallace: Você precisa ir\\njunto com o seu Blue Orb.\\pPrecisa ir, não importa o que\\nte espere dentro da caverna…"
+  },
+  "SootopolisCity_Text_YoullBeOkaySapphire": {
+    "en": "STEVEN: You'll be okay. With your\\nPOKéMON, you'll get things done\\lwhatever happens.\\pI'm convinced of it!",
+    "pt": "Steven: Vai dar tudo certo. Com\\nos seus Pokémon, você consegue,\\laconteça o que acontecer.\\pTenho certeza disso!"
+  },
+  "SootopolisCity_Text_YouCameInScorchingSun": {
+    "en": "STEVEN: {PLAYER}{KUN}, you came, too?\\nUnder this scorching sun, yet...\\pOh, yes, can you hear out what my\\nfriend has to say?",
+    "pt": "Steven: {PLAYER}{KUN}, você também\\nveio? E ainda por cima com\\leste sol escaldante…\\pAh, sim, você pode ouvir o\\nque o meu amigo tem a dizer?"
+  },
+  "SootopolisCity_Text_MyNameIsWallaceSunshine": {
+    "en": "My name is WALLACE.\\nI'm this town's GYM LEADER.\\pI've also been entrusted with the\\nprotection of the CAVE OF ORIGIN.\\pThis sunshine is caused by a power\\nemanating from the CAVE OF ORIGIN.",
+    "pt": "Meu nome é Wallace. Sou o\\nLíder do Ginásio desta cidade.\\pTambém me confiaram a\\nproteção da Cave of Origin.\\pEste sol forte é causado por um\\npoder que emana da Cave of Origin."
+  },
+  "SootopolisCity_Text_ThatIsTheRedOrb": {
+    "en": "That... That is the RED ORB.\\pI see.\\nFollow me.",
+    "pt": "Isso… Isso é o Red Orb.\\pEntendo.\\nSiga-me."
+  },
+  "SootopolisCity_Text_PeopleNeedSunlightToLive": {
+    "en": "STEVEN: This sunlight...\\pPeople and POKéMON need sunlight\\nto live...\\pBut why does this sunlight fill us\\nwith so much dread?\\pThe blazing sun over SOOTOPOLIS is\\nintensifying... Soon, all of HOENN\\lwill be under its withering glare...\\pIf that were to happen...",
+    "pt": "Steven: Esta luz do sol…\\pPessoas e Pokémon precisam\\nda luz do sol para viver…\\pMas por que esta luz nos\\nenche de tanto medo?\\pO sol escaldante sobre\\nSootopolis está cada vez mais\\lforte… Logo, Hoenn inteira vai\\ldefinhar sob o brilho dele…\\pSe isso acontecer…"
+  },
+  "SootopolisCity_Text_CaveOfOriginWithRedOrb": {
+    "en": "WALLACE: The CAVE OF ORIGIN is ahead.\\pNo one from SOOTOPOLIS is permitted\\nto enter the CAVE OF ORIGIN.\\pBut you must go. \\nTogether with your RED ORB.\\pYou must go regardless of what awaits\\nyou inside the CAVE...",
+    "pt": "Wallace: A Cave of Origin\\nfica logo à frente.\\pNinguém de Sootopolis tem permissão\\npara entrar na Cave of Origin.\\pMas você precisa ir.\\nJunto com o seu Red Orb.\\pPrecisa ir, não importa o que\\nte espere dentro da caverna…"
+  },
+  "SootopolisCity_Text_NeverExpectedHoldingRedOrb": {
+    "en": "STEVEN: {PLAYER}{KUN}, I never expected you\\nto be holding the RED ORB.\\pYou'll be okay. With your POKéMON,\\nyou'll get things done no matter what.\\pI'm convinced of it!",
+    "pt": "Steven: {PLAYER}{KUN}, eu nunca imaginei\\nque o Red Orb estivesse com você.\\pVai dar tudo certo. Com os\\nseus Pokémon, você consegue,\\lhaja o que houver.\\pTenho certeza disso!"
+  },
+  "SootopolisCity_Text_YouMustGoWithRedOrb": {
+    "en": "WALLACE: You must go together with\\nyour RED ORB.\\pYou must go regardless of what awaits\\nyou inside the CAVE...",
+    "pt": "Wallace: Você precisa ir\\njunto com o seu Red Orb.\\pPrecisa ir, não importa o que\\nte espere dentro da caverna…"
+  },
+  "SootopolisCity_Text_TheLegendWasTrue": {
+    "en": "The legend told by the old man on\\nMT. PYRE... It wasn't a made-up story.",
+    "pt": "A lenda que o velho do Mt. Pyre\\ncontou… Não era história inventada."
+  },
+  "SootopolisCity_Text_NaturalBalanceIsShifting": {
+    "en": "The natural balance of HOENN is going\\nthrough a wrenching shift...",
+    "pt": "O equilíbrio natural de Hoenn está\\npassando por uma mudança violenta…"
+  },
+  "SootopolisCity_Text_WeOweItAllToYou": {
+    "en": "STEVEN: {PLAYER}{KUN}, we owe it all to you.\\pThe sky above SOOTOPOLIS has returned\\nto normal. For that, WALLACE sends his\\lthanks, too.\\pAnd, that same WALLACE is waiting for\\nyou inside.\\pHe's strong.\\nBut the way you are now, you should be\\lon equal footing with him.\\pGive it your best shot.",
+    "pt": "Steven: {PLAYER}{KUN},\\ndevemos tudo a você.\\pO céu de Sootopolis voltou\\nao normal. O Wallace\\ltambém agradece por isso.\\pE esse mesmo Wallace está\\nte esperando lá dentro.\\pEle é forte. Mas, do jeito que\\nvocê está agora, deve lutar\\lcom ele de igual para igual.\\pDê o melhor de si."
+  },
+  "SootopolisCity_Text_AllLifeStartsAtTheCave": {
+    "en": "All life starts at the CAVE OF ORIGIN,\\nand it all ends on MT. PYRE...\\pWhere do people and POKéMON come\\nfrom? Where are we bound?",
+    "pt": "Toda a vida começa na Cave of\\nOrigin, e tudo termina no Mt. Pyre…\\pDe onde vêm as pessoas e os\\nPokémon? Para onde vamos?"
+  },
+  "SootopolisCity_Text_YoureGoingToChallengeWallace": {
+    "en": "Let me guess, you're going to challenge\\nWALLACE?\\pOh, you are really?\\nYou're awfully brave!",
+    "pt": "Deixa eu adivinhar: você\\nvai desafiar o Wallace?\\pAh, vai mesmo?\\nQue coragem!"
+  },
+  "SootopolisCity_Text_BecomeYourFan": {
+    "en": "Let me guess, you've beaten WALLACE!\\nOh, you did, really?\\pMaybe I'll become your fan!",
+    "pt": "Deixa eu adivinhar: você venceu\\no Wallace! Ah, venceu mesmo?\\pTalvez eu vire sua fã!"
+  },
+  "SootopolisCity_Text_NightSkyFavoriteScenery": {
+    "en": "A circle of a night sky framed by the\\ncrater of a volcano...\\pAnd in that ring, stars flicker and\\nblink as if they were alive...\\lIt's my favorite scenery.",
+    "pt": "Um círculo de céu noturno emoldurado\\npela cratera de um vulcão…\\pE, nesse anel, as estrelas tremulam\\ne piscam como se tivessem vida…\\lÉ a minha paisagem favorita."
+  },
+  "SootopolisCity_Text_WhereIsMyHouse": {
+    "en": "Hunh? Where is my house?",
+    "pt": "Hã? Cadê a minha casa?"
+  },
+  "SootopolisCity_Text_GymSign": {
+    "en": "SOOTOPOLIS CITY POKéMON GYM\\nLEADER: WALLACE\\p“Artist, and lover of WATER.”",
+    "pt": "Ginásio Pokémon de Sootopolis City\\nLíder: Wallace\\p\"Artista e amante da Água.\""
+  },
+  "SootopolisCity_Gym_1F_Text_GymGuideAdvice": {
+    "en": "Yo! How's it going, CHAMPION-\\nbound {PLAYER}?\\pSOOTOPOLIS's GYM LEADER WALLACE is\\na master of WATER-type POKéMON.\\pAnd, to get to WALLACE, an icy floor\\nwill hamper your progress...\\pListen, I'm sorry, but that's all the\\nadvice that I have for you.\\pThe rest of the way, you have to\\ngo for it yourself!",
+    "pt": "E aí! Tudo bem, {PLAYER}, rumo ao\\ntítulo de Campeão?\\pO Wallace, Líder do Ginásio de\\nSootopolis, é um mestre dos Pokémon\\ldo tipo Água.\\pE, para chegar até o\\nWallace, um piso de gelo vai\\latrapalhar o seu avanço…\\pOlha, desculpa, mas esse é todo o\\nconselho que eu tenho para você.\\pO resto do caminho é por sua conta!"
+  },
+  "SootopolisCity_Gym_1F_Text_GymGuidePostVictory": {
+    "en": "Yow! You've beaten even WALLACE, who\\nwas supposedly the best in all HOENN!\\pOkay! Check out your TRAINER's CARD.\\pIf you've gotten all the BADGES, you're\\nset for the POKéMON LEAGUE challenge!",
+    "pt": "Uau! Você venceu até o Wallace, que\\ndiziam ser o melhor de toda a Hoenn!\\pCerto! Dê uma olhada no seu Cartão\\nde Treinador.\\pSe você já tem todas as Insígnias,\\nestá tudo certo para desafiar a Liga\\lPokémon!"
+  },
+  "SootopolisCity_Gym_B1F_Text_AndreaIntro": {
+    "en": "I'll show you the sublime techniques\\nI learned from our LEADER WALLACE!",
+    "pt": "Vou te mostrar as técnicas\\nsublimes que aprendi com o\\lnosso Líder, Wallace!"
+  },
+  "SootopolisCity_Gym_B1F_Text_AndreaDefeat": {
+    "en": "Please forgive me, WALLACE...",
+    "pt": "Por favor, me perdoe, Wallace…"
+  },
+  "SootopolisCity_Gym_B1F_Text_CrissyIntro": {
+    "en": "You came all the way here, but you won't\\nget to see WALLACE.\\pNot if you lose to me, you won't!",
+    "pt": "Você veio até aqui, mas não vai\\nconseguir ver o Wallace.\\pNão se perder para mim!"
+  },
+  "SootopolisCity_Gym_B1F_Text_CrissyPostBattle": {
+    "en": "You might be good enough to avoid\\nbeing wiped out in one hit by WALLACE.",
+    "pt": "Talvez você tenha força\\npara não cair de um golpe\\lsó contra o Wallace."
+  },
+  "SootopolisCity_Gym_B1F_Text_BriannaIntro": {
+    "en": "The sight of WALLACE conducting a\\nbattle...\\pThe very beauty of it compelled me to\\nbecome a TRAINER.",
+    "pt": "Ver o Wallace\\nconduzindo uma batalha…\\pA beleza disso foi o que me levou a\\nvirar Treinadora."
+  },
+  "SootopolisCity_Gym_B1F_Text_ConniePostBattle": {
+    "en": "I'll tell you something good.\\pIf you want to reach WALLACE, you\\nneed to walk on each floor tile once.",
+    "pt": "Vou te contar uma coisa boa.\\pSe você quer chegar até o Wallace,\\nprecisa pisar em cada piso uma única\\lvez."
+  },
+  "SootopolisCity_Gym_1F_Text_OliviaIntro": {
+    "en": "I train my POKéMON together with\\nWALLACE.\\pDon't think I'm a pushover.",
+    "pt": "Eu treino meus Pokémon junto com o\\nWallace.\\pNão pense que sou fácil."
+  },
+  "SootopolisCity_Gym_1F_Text_OliviaDefeat": {
+    "en": "I was bowled right over...",
+    "pt": "Você passou por cima de mim…"
+  },
+  "SootopolisCity_Gym_1F_Text_MarissaPostBattle": {
+    "en": "I wish I can forget about lost causes\\nbefore I can manage an “Oops!”",
+    "pt": "Queria conseguir esquecer as causas\\nperdidas antes de dizer \"Opa!\""
+  },
+  "SootopolisCity_Gym_1F_Text_WallaceIntro": {
+    "en": "Allow me to formally introduce\\nmyself.\\pI am WALLACE.\\nThe GYM LEADER of SOOTOPOLIS.\\pThere's something about you...\\nA difference in your demeanor.\\pI think I sense that in you.\\pWhat happened inside the CAVE OF\\nORIGIN, and what you did, I will likely\\llearn through our upcoming battle.\\pNow, show me. Show me the power you\\nwield with your POKéMON.\\pAnd I, in turn, shall present you with\\na performance of illusions in water\\lby me and my POKéMON!",
+    "pt": "Permita que eu me\\napresente formalmente.\\pEu sou Wallace. O Líder\\ndo Ginásio de Sootopolis.\\pHá alguma coisa em você…\\nUma diferença no seu jeito.\\pAcho que é isso que sinto em você.\\pO que aconteceu dentro da Cave\\nof Origin, e o que você fez, eu\\ldevo descobrir na nossa batalha.\\pAgora, mostre-me. Mostre o poder\\nque você tem com os seus Pokémon.\\pE eu, por minha vez, vou te\\napresentar um espetáculo de\\lilusões na água, feito por\\lmim e pelos meus Pokémon!"
+  },
+  "SootopolisCity_Gym_1F_Text_WallaceDefeat": {
+    "en": "Bravo.\\pI realize now your authenticity and\\nmagnificence as a POKéMON TRAINER.\\pI find much joy in having met you and\\nyour POKéMON.\\pYou have proven yourself worthy of\\nthe RAIN BADGE. Accept it.",
+    "pt": "Bravo.\\pAgora percebo a sua\\nautenticidade e a sua grandeza\\lcomo Treinador Pokémon.\\pÉ uma grande alegria ter\\nconhecido você e os seus Pokémon.\\pVocê provou que merece\\na Rain Badge. Aceite-a."
+  },
+  "SootopolisCity_Gym_1F_Text_ReceivedRainBadge": {
+    "en": "{PLAYER} received the RAIN BADGE\\nfrom WALLACE.",
+    "pt": "{PLAYER} recebeu a Rain Badge\\ndo Wallace."
+  },
+  "SootopolisCity_Gym_1F_Text_ExplainRainBadgeTakeThis": {
+    "en": "Having that BADGE assures you the\\nfull obedience of all your POKéMON to\\levery command you make.\\pThe BADGE also allows the use of the\\nHM move WATERFALL to scale walls\\lof cascading water.\\pAnd, so that you never forget the\\nbattle we shared, take this...",
+    "pt": "Ter essa Insígnia vai garantir a\\nobediência total de todos os seus\\lPokémon a cada ordem sua.\\pA Insígnia também permite usar o\\ngolpe de HM Waterfall para escalar\\lparedes de água em queda.\\pE, para que você nunca se esqueça da\\nbatalha que travamos, leve isto…"
+  },
+  "SootopolisCity_Gym_1F_Text_ExplainWaterPulse": {
+    "en": "The TM I handed you contains\\nWATER PULSE.\\pIn use, it will occasionally confuse\\nthe target with ultrasonic waves.",
+    "pt": "A TM que te entreguei\\ncontém Water Pulse.\\pQuando usado, ele às vezes confunde\\no alvo com ondas ultrassônicas."
+  },
+  "SootopolisCity_Gym_1F_Text_WallacePostBattle": {
+    "en": "TRAINERS who have gathered all the\\nGYM BADGES of HOENN should make way\\lfor the ultimate destination.\\pThe POKéMON LEAGUE.\\pTravel to the easternmost reaches\\nof HOENN, to the island EVER GRANDE.\\lThe POKéMON LEAGUE is there.",
+    "pt": "Os Treinadores que reuniram todas as\\nInsígnias de Ginásio de Hoenn devem\\lseguir para o destino final.\\pA Liga Pokémon.\\pViaje até o extremo leste de Hoenn,\\naté a ilha de Ever Grande.\\lA Liga Pokémon fica lá."
+  },
+  "SootopolisCity_Gym_1F_Text_GymStatueCertified": {
+    "en": "SOOTOPOLIS CITY POKéMON GYM\\pWALLACE'S CERTIFIED TRAINERS:\\n{PLAYER}",
+    "pt": "Ginásio Pokémon de Sootopolis City\\pTreinadores certificados\\npelo Wallace:\\l{PLAYER}"
+  },
+  "SootopolisCity_House3_Text_WallaceHasManyFansDoYou": {
+    "en": "You're a POKéMON TRAINER, aren't you?\\pSOOTOPOLIS's GYM LEADER WALLACE has\\nmany fans.\\lDo you have any?",
+    "pt": "Você treina Pokémon, não treina?\\pO Wallace, Líder do Ginásio\\nde Sootopolis, tem muitos\\lfãs. Você tem algum?"
+  },
+  "SootopolisCity_House3_Text_LonesomeTryWorkingHarder": {
+    "en": "Oh, dear...\\nThat's a little lonesome.\\pTry working a little harder to get a\\nfan following.",
+    "pt": "Ah, puxa…\\nQue solidão.\\pTente se esforçar um pouco mais para\\nganhar uns fãs."
+  },
+  "SootopolisCity_House3_Text_TrainerFanClubWasWild": {
+    "en": "Dedicated fans come over from even\\nKANTO and JOHTO.\\pIt was really wild when I went to the\\nTRAINER FAN CLUB in LILYCOVE.",
+    "pt": "Vêm fãs dedicados até\\nde Kanto e Johto.\\pFoi uma loucura quando eu fui ao\\nFã-Clube de Treinadores, em\\lLilycove."
+  },
+  "SootopolisCity_House6_Text_FirstGuestInWhileTakeDoll": {
+    "en": "Hello! You're our first guest in a\\ngood while.\\pYou've brightened up my day, so I'll\\ngive you a big WAILMER DOLL.",
+    "pt": "Olá! Fazia um bom tempo que a gente\\nnão recebia visita.\\pVocê alegrou o meu dia, então vou te\\ndar um Wailmer Doll bem grandão."
+  },
+  "SootopolisCity_MonSizeRecordHouse_Text_PleaseShowMeBigShroomish": {
+    "en": "Do you know the POKéMON SHROOMISH?\\nIt's hardly ever seen in SOOTOPOLIS.\\pAnyway, I love big SHROOMISH.\\nThe bigger the better.\\pBut my younger brother, he says that\\nBARBOACH is bigger.\\pThat's silly. SHROOMISH has to be\\nbigger than that!\\pHuh? Do you have a SHROOMISH with you?\\nP-p-please, show me!",
+    "pt": "Você conhece o Pokémon Shroomish?\\nQuase nunca se vê um em Sootopolis.\\pEnfim, eu amo Shroomish grande.\\nQuanto maior, melhor.\\pMas o meu irmão mais novo diz que o\\nBarboach é maior.\\pQue bobagem.\\nO Shroomish só pode ser maior!\\pHã? Você tem um Shroomish aí?\\nP-p-por favor, me mostra!"
+  },
+  "SootopolisCity_MonSizeRecordHouse_Text_GoshMightBeBiggerThanBarboach": {
+    "en": "{STR_VAR_2} inches!\\nOh, my gosh, this is a big one!\\pIt might even beat the big BARBOACH\\nmy younger brother saw!\\pThanks for showing me.\\nThis is my thanks!",
+    "pt": "{STR_VAR_2} polegadas!\\nMinha nossa, esse é grande!\\pEle pode até ganhar do\\nBarboach enorme que o\\lmeu irmão mais novo viu!\\pObrigado por me mostrar.\\nIsto é o meu agradecimento!"
+  },
+  "SootopolisCity_MonSizeRecordHouse_Text_SeenBiggerShroomish": {
+    "en": "{STR_VAR_2} inches, is it?\\pHmm... I've seen a bigger SHROOMISH\\nthan this one.",
+    "pt": "{STR_VAR_2} polegadas, é?\\pHmm… Já vi um Shroomish\\nmaior que este."
+  },
+  "SootopolisCity_MonSizeRecordHouse_Text_ThatsNotShroomish": {
+    "en": "Oh, now this is quite something...\\nBut it's not a SHROOMISH!",
+    "pt": "Ah, isto é mesmo impressionante…\\nMas não é um Shroomish!"
+  },
+  "SootopolisCity_MonSizeRecordHouse_Text_DontHaveBigShroomish": {
+    "en": "You don't have a big SHROOMISH?\\nThat's too bad...\\pIf you get a big SHROOMISH, please\\ncome show me.",
+    "pt": "Você não tem um Shroomish grande?\\nQue pena…\\pSe conseguir um Shroomish grande,\\nvenha me mostrar, por favor."
+  },
+  "SootopolisCity_MonSizeRecordHouse_Text_BiggestShroomishInHistory": {
+    "en": "The biggest SHROOMISH in history!\\n{STR_VAR_2}'s {STR_VAR_3}-inch giant!\\pA SHROOMISH bigger than a BARBOACH\\nalways wanted!",
+    "pt": "O maior Shroomish da história!\\nO gigante de {STR_VAR_3} polegadas de\\l{STR_VAR_2}!\\pProcura-se sempre um Shroomish maior\\nque um Barboach!"
+  },
+  "SootopolisCity_MonSizeRecordHouse_Text_PleaseShowMeBigBarboach": {
+    "en": "Do you know the POKéMON BARBOACH?\\nIt's rarely seen in SOOTOPOLIS.\\pI love, I mean love, big BARBOACH!\\pMy big brother says that SHROOMISH is\\nbigger.\\pBut that's wrong! Everyone knows that\\nBARBOACH is a lot bigger.\\pHunh? Do you have a BARBOACH?\\nP-p-please show me!",
+    "pt": "Você conhece o Pokémon Barboach?\\nÉ raro ver um em Sootopolis.\\pEu amo, e amo mesmo,\\nBarboach grande!\\pO meu irmão mais velho diz que o\\nShroomish é maior.\\pMas está errado! Todo mundo sabe que\\no Barboach é muito maior.\\pHã? Você tem um Barboach?\\nP-p-por favor, me mostra!"
+  },
+  "SootopolisCity_MonSizeRecordHouse_Text_WowMightBeBiggerThanBarboach": {
+    "en": "{STR_VAR_2} inches!\\nWow, that is big!\\pIt might be even bigger than the huge\\nSHROOMISH my big brother saw.\\pThanks for showing me!\\nThis is my thanks!",
+    "pt": "{STR_VAR_2} polegadas!\\nUau, esse é grande!\\pPode ser até maior que o Shroomish\\nenorme que o meu irmão mais velho\\lviu.\\pObrigado por me mostrar!\\nIsto é o meu agradecimento!"
+  },
+  "SootopolisCity_House8_Text_BagIsFull": {
+    "en": "Whoops, looks like your BAG is full.",
+    "pt": "Opa, parece que a sua\\nMochila está cheia."
+  },
+  "SootopolisCity_MonSizeRecordHouse_Text_SeenBiggerBarboach": {
+    "en": "{STR_VAR_2} inches?\\pHmm... I've seen a bigger BARBOACH\\nthan this one here.",
+    "pt": "{STR_VAR_2} polegadas?\\pHmm… Já vi um Barboach\\nmaior que este aqui."
+  },
+  "SootopolisCity_MonSizeRecordHouse_Text_ThatsNotBarboach": {
+    "en": "Well, isn't this something!\\nBut it's no BARBOACH!",
+    "pt": "Ora, isto é impressionante!\\nMas não é um Barboach!"
+  },
+  "SootopolisCity_MonSizeRecordHouse_Text_DontHaveBigBarboach": {
+    "en": "Don't you have a big BARBOACH?\\nHow disappointing...\\pIf you get a big BARBOACH, please\\ncome show me!",
+    "pt": "Você não tem um Barboach grande?\\nQue decepção…\\pSe conseguir um Barboach grande,\\nvenha me mostrar, por favor!"
+  },
+  "SootopolisCity_MonSizeRecordHouse_Text_BiggestBarboachInHistory": {
+    "en": "The biggest BARBOACH in history!\\n{STR_VAR_2}'s {STR_VAR_3}-inch colossus!\\pA BARBOACH bigger than a SHROOMISH\\nalways wanted!",
+    "pt": "O maior Barboach da história!\\nO colosso de {STR_VAR_3} polegadas de\\l{STR_VAR_2}!\\pProcura-se sempre um Barboach\\nmaior que um Shroomish!"
+  },
+  "SootopolisCity_Mart_Text_TooScaryOutside": {
+    "en": "What... What is happening?",
+    "pt": "O quê… O que está acontecendo?"
+  },
+  "SootopolisCity_PokemonCenter_1F_Text_WallaceToughestInHoenn": {
+    "en": "WALLACE, this town's GYM LEADER, is a\\npowerful TRAINER.\\pHe's rumored to be the best in the\\nwhole HOENN region.\\pBut the ELITE FOUR...\\pThey're said to be even stronger than\\nWALLACE. How strong could they be?",
+    "pt": "O Wallace, Líder do Ginásio desta\\ncidade, é um Treinador poderoso.\\pDizem que ele é o melhor\\nde toda a região de Hoenn.\\pMas a Elite dos Quatro…\\pDizem que eles são ainda\\nmais fortes que o Wallace. O\\lquão fortes eles podem ser?"
+  },
+  "SootopolisCity_PokemonCenter_1F_Text_EveryoneTakenRefuge": {
+    "en": "Everyone in town has taken refuge\\nand won't come out of their homes.\\pThis weather..\\nCould it be the prelude to something?",
+    "pt": "Todo mundo na cidade se abrigou\\ne não quer sair de casa.\\pEste clima… Será o\\nprelúdio de alguma coisa?"
+  },
+  "SootopolisCity_PokemonCenter_1F_Text_ImReallyScared": {
+    "en": "I don't know why...\\nBut... I'm really scared...",
+    "pt": "Não sei por quê…\\nMas… Estou com muito medo…"
+  }
+}
