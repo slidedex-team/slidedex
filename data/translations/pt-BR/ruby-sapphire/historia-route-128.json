@@ -1,0 +1,26 @@
+{
+  "Route128_Text_171EE0": {
+    "en": "{EVIL_LEADER}: What happened...\\nWhat is this wretched scene...\\pDid I...make a horrible mistake?",
+    "pt": "{EVIL_LEADER}: O que aconteceu…\\nQue cena desoladora é esta…\\pSerá que eu…cometi um erro terrível?"
+  },
+  "Route128_Text_171F4B": {
+    "en": "{GOOD_LEADER}: Do you understand now,\\n{EVIL_LEADER}?\\pDo you finally see how disastrous\\nyour dream turned out to be?\\pWe have to hurry! We have to do\\nsomething before the situation goes\\lcompletely out of control!",
+    "pt": "{GOOD_LEADER}: Agora você entende, {EVIL_LEADER}?\\pFinalmente percebeu o desastre que o\\nseu sonho se tornou?\\pTemos que correr! Temos que fazer\\nalguma coisa antes que a situação\\lsaia completamente do controle!"
+  },
+  "Route128_Text_172008": {
+    "en": "{GOOD_LEADER}: {PLAYER}{KUN}...\\pWe, TEAM {GOOD_TEAM}, had been pursuing TEAM\\n{EVIL_TEAM} to prevent this from happening.\\pYou've been very helpful, but I fear\\nthe worst has happened...\\pIt's gone too far for a child like you\\nto manage...\\pLeave things to us, and get out of\\nhere while you still can!",
+    "pt": "{GOOD_LEADER}: {PLAYER}{KUN}…\\pNós, da Equipe {GOOD_TEAM}, estávamos\\nperseguindo a Equipe {EVIL_TEAM} para\\limpedir que isto acontecesse.\\pVocê ajudou muito, mas temo\\nque o pior tenha acontecido…\\pIsto foi longe demais para\\numa criança como você…\\pDeixe tudo conosco e saia\\ndaqui enquanto ainda pode!"
+  },
+  "Route128_Text_17210B": {
+    "en": "{GOOD_LEADER}: This defies belief...\\pA super-ancient POKéMON...\\pIts power is unbelievable.\\nIt has upset the balance of nature...",
+    "pt": "{GOOD_LEADER}: Isto é inacreditável…\\pUm Pokémon ultra-antigo…\\pO poder dele é inacreditável. Ele\\nabalou o equilíbrio da natureza…"
+  },
+  "Route128_Text_1721A2": {
+    "en": "This is terrible...\\pIf this doesn't stop, all HOENN...\\nNo, the whole world will drown.\\pThis huge rain cloud is spreading\\nfrom above SOOTOPOLIS?\\pWhat in the world is taking place there?\\pThere's no point arguing here...\\nSOOTOPOLIS should provide answers...",
+    "pt": "Isto é terrível…\\pSe isto não parar, toda a Hoenn…\\nNão, o mundo inteiro vai se afogar.\\pEsta enorme nuvem de chuva está se\\nespalhando a partir de Sootopolis?\\pO que será que está acontecendo lá?\\pNão adianta discutir aqui…\\nA resposta deve estar em Sootopolis…"
+  },
+  "Route128_Text_1722A1": {
+    "en": "This is terrible...\\pIf this doesn't stop, all of HOENN...\\nNo, the whole world will be parched.\\pThe cause of this calamity, the blazing\\nsun, is in the sky above SOOTOPOLIS...\\pWhat in the world is taking place there?\\pThere's no point arguing here...\\nSOOTOPOLIS should provide answers...",
+    "pt": "Isto é terrível…\\pSe isto não parar, toda a Hoenn…\\nNão, o mundo inteiro vai secar.\\pA causa desta calamidade,\\no sol escaldante, está no\\lcéu de Sootopolis…\\pO que será que está acontecendo lá?\\pNão adianta discutir aqui…\\nA resposta deve estar em Sootopolis…"
+  }
+}

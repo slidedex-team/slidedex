@@ -1,0 +1,242 @@
+{
+  "SlateportCity_Text_EnergyGuruSellWhatYouNeed": {
+    "en": "I'm the ENERGY GURU!\\nI'll go for it and sell you what you need!",
+    "pt": "Eu sou o Guru da Energia! Vou com\\ntudo e vendo o que você precisa!"
+  },
+  "SlateportCity_Text_BuyBricksSoDecorWontGetDirty": {
+    "en": "If you put DOLLS or CUSHIONS on the\\nfloor, they'll get dirty.\\pI'm going to buy some BRICKS so my\\nDOLLS and CUSHIONS won't get dirty\\lwhen I leave them out.",
+    "pt": "Se você puser bonecos ou almofadas\\nno chão, eles vão ficar sujos.\\pVou comprar uns tijolos para os meus\\nbonecos e almofadas não se sujarem\\lquando eu deixar à mostra."
+  },
+  "SlateportCity_Text_GoingToCompeteInPokemonContest": {
+    "en": "Yeah! I've waited so long for this!\\nPOKéMON CONTESTS!\\lI'm going to enter!\\pBut before I do, I have to catch some\\nPOKéMON!",
+    "pt": "É isso aí! Esperei tanto\\npor isto! Os Concursos\\lPokémon! Eu vou participar!\\pMas, antes disso, tenho\\nque capturar uns Pokémon!"
+  },
+  "SlateportCity_Text_VisitedMuseumOften": {
+    "en": "When I was a child, I visited the\\nMUSEUM often.\\pI used to dream about the mysteries of\\nthe sea after seeing the exhibits.",
+    "pt": "Quando eu era criança, visitava\\nsempre o Museu.\\pEu sonhava com os mistérios do mar\\ndepois de ver as exposições."
+  },
+  "SlateportCity_Text_EvilTeamHasPolicy": {
+    "en": "TEAM {EVIL_TEAM} has a policy of\\nassembling and dispersing at the\\loperation site.",
+    "pt": "A Equipe {EVIL_TEAM} tem a regra de se\\nreunir e se dispersar no local da\\loperação."
+  },
+  "SlateportCity_Text_BossIsBrilliant": {
+    "en": "Our BOSS is brilliant.\\pWhat would he want to do with a\\nMUSEUM now?",
+    "pt": "O nosso Chefe é brilhante.\\pO que será que ele quer com um\\nmuseu?"
+  },
+  "SlateportCity_Text_ShouldTakeItAll": {
+    "en": "If there's something we need in the\\nMUSEUM, we should take it all!",
+    "pt": "Se tiver alguma coisa que a gente\\nprecise no Museu, a gente devia\\llevar tudo!"
+  },
+  "SlateportCity_Text_SeaIsSoWet": {
+    "en": "The sea is just so vast...\\pCould the sea have been made by the\\ntears shed by POKéMON?",
+    "pt": "O mar é tão imenso…\\pSerá que o mar foi feito com as\\nlágrimas derramadas pelos Pokémon?"
+  },
+  "SlateportCity_Text_CantChangeTradeMonName": {
+    "en": "Any POKéMON you get in a trade, you\\ncan't change its nickname.\\pThe original TRAINER's love for that\\nPOKéMON is in the nickname.",
+    "pt": "Não dá para mudar o apelido de um\\nPokémon que você recebeu numa troca.\\pO amor do Treinador original por\\naquele Pokémon está no apelido."
+  },
+  "SlateportCity_Text_ContestHallBuiltRecently": {
+    "en": "A POKéMON CONTEST HALL opened in\\nSLATEPORT recently.\\pI plan on entering after I improve the\\ncondition of my POKéMON.",
+    "pt": "Um Salão de Concursos Pokémon\\nabriu há pouco tempo em Slateport.\\pPretendo participar depois de\\nmelhorar a condição do meu Pokémon."
+  },
+  "SlateportCity_Text_InterviewerSoCool": {
+    "en": "That lady interviewer is so cool and\\npretty.\\pWhen I grow up, I'm going to be an\\ninternational journalist!",
+    "pt": "Aquela entrevistadora é tão\\ndescolada e bonita.\\pQuando eu crescer, vou ser\\njornalista internacional!"
+  },
+  "SlateportCity_Text_EvilTeamWillAssumeControlOfSubmarine": {
+    "en": "Fufufu...\\nCAPT. STERN, I presume.\\pWe of TEAM {EVIL_TEAM} will assume\\ncontrol of your submarine!\\pYour objections are meaningless!\\nWe expect your total cooperation!\\pFufufu...\\nJust watch and learn what TEAM\\l{EVIL_TEAM} has planned!",
+    "pt": "Fufufu…\\nCapt. Stern, imagino.\\pNós, da Equipe {EVIL_TEAM}, vamos assumir\\no controle do seu submarino!\\pAs suas objeções não significam\\nnada!\\lEsperamos a sua total cooperação!\\pFufufu…\\nObserve e aprenda o que a Equipe\\l{EVIL_TEAM} planejou!"
+  },
+  "SlateportCity_Text_SternWhatWasAllThat": {
+    "en": "CAPT. STERN: What was that all about?\\pIt sounded like someone using a\\nmegaphone...\\pWhere did it come from?",
+    "pt": "Capt. Stern: O que foi tudo isso?\\pParecia alguém usando um megafone…\\pDe onde veio?"
+  },
+  "SlateportCity_Text_ContestHallSign": {
+    "en": "POKéMON CONTESTS\\nHYPER RANK REGISTRATION\\l“Let it burn! POKéMON TRAINERS!”",
+    "pt": "Concursos Pokémon\\nInscrições do Rank Hyper\\l\"Deixe o fogo arder,\\lTreinadores Pokémon!\""
+  },
+  "SlateportCity_Text_HarborSign": {
+    "en": "SLATEPORT HARBOR\\p“Enjoy a delightful cruise on the\\nferry S.S. TIDAL.”",
+    "pt": "Porto de Slateport\\p\"Aproveite um cruzeiro delicioso na\\nbalsa S.S. Tidal.\""
+  },
+  "SlateportCity_ContestHall_Text_17CB71": {
+    "en": "Want a tasty little bit of advice\\nfor CONTESTS?\\pUsing a certain move after another\\ncertain kind of move sometimes gets\\lyou extra attention.\\pIf you know what you're doing, you\\ncan score big in appeal.\\pOf course, your opponents might try\\ndisrupting your POKéMON's showing.",
+    "pt": "Quer um conselhinho saboroso para os\\nConcursos?\\pUsar certo golpe depois de outro\\ncerto tipo de golpe às vezes chama\\lmais atenção.\\pSe você souber o que está fazendo,\\ndá para marcar muitos pontos na\\lapresentação.\\pClaro, os oponentes podem tentar\\natrapalhar o seu Pokémon."
+  },
+  "SlateportCity_ContestHall_Text_17D0F9": {
+    "en": "Oh, hi! You must be a serious fan to get\\nthis close to the action.\\pI'll reward your enthusiasm with this\\nsage advice.\\pIf a move goes over really well,\\nthe audience will get excited.\\pThe POKéMON that makes its appeal\\nright when everyone's excited...\\pWell, you'd think something good has\\nto happen!",
+    "pt": "Ah, oi! Você deve ser um fã de\\nverdade para chegar tão perto da\\lação.\\pVou recompensar o seu entusiasmo com\\neste sábio conselho.\\pSe um golpe agradar muito, a plateia\\nvai se empolgar.\\pO Pokémon que se apresentar bem na\\nhora em que todos estão empolgados…\\pBom, é de se imaginar que algo bom\\nvai acontecer!"
+  },
+  "SlateportCity_ContestLobby_Text_WantToRaiseUltimateMon": {
+    "en": "I want to raise a POKéMON that's\\nthe ultimate in “great” for both\\lbattles and CONTESTS.\\pIt's vexing, trying to figure out\\nwhich moves I should make it learn.",
+    "pt": "Quero criar um Pokémon que\\nseja o máximo tanto nas\\lbatalhas quanto nos Concursos.\\pÉ um sufoco decidir quais\\ngolpes eu devo ensinar a ele."
+  },
+  "SlateportCity_ContestLobby_Text_DoYourFriendsHaveBerries": {
+    "en": "Do any of your friends have any\\nBERRIES?\\pYou can use that BERRY BLENDER and\\nmake {POKEBLOCK}S with your friends!\\pYou should try it - it's a lot of fun!",
+    "pt": "Algum dos seus amigos tem Berries?\\pVocê pode usar aquele Berry\\nBlender e fazer {POKEBLOCK}s\\lcom os seus amigos!\\pExperimente, é muito divertido!"
+  },
+  "SlateportCity_ContestLobby_Text_YouCanHavePokeblockCase": {
+    "en": "I have two, so you can have one!",
+    "pt": "Eu tenho dois, então\\npode ficar com um!"
+  },
+  "SlateportCity_ContestLobby_Text_ContestWinnerPostersOnWall": {
+    "en": "If you win a CONTEST, they put up a\\nposter of your POKéMON on the wall.\\pIt will have a portrait of your\\nPOKéMON and both your names.",
+    "pt": "Se você vencer um Concurso,\\neles colocam um pôster do\\lseu Pokémon na parede.\\pEle mostra um retrato do seu\\nPokémon e o nome de vocês dois."
+  },
+  "SlateportCity_Harbor_Text_YouAgainHideoutInLilycove": {
+    "en": "{EVIL_LEADER}: Fwahahaha...\\nI commiserate with you!\\pAll that effort you spent following\\nme here all the way from MT. PYRE.\\pBut now...\\nNo one can stop us! No one!\\pOr, will you follow us back to our\\nHIDEOUT in LILYCOVE CITY?\\pFwahahahaha...",
+    "pt": "{EVIL_LEADER}: Fwahahaha…\\nQue pena de você!\\pTanto esforço para me seguir\\naté aqui desde o Mt. Pyre.\\pMas agora…\\nNinguém pode nos deter! Ninguém!\\pOu vai nos seguir de volta até o\\nnosso Esconderijo em Lilycove City?\\pFwahahahaha…"
+  },
+  "SlateportCity_Harbor_Text_CaptSternWhyStealMySubmarine": {
+    "en": "CAPT. STERN: Why...\\pWhy would TEAM {EVIL_TEAM} steal my\\nSUBMARINE EXPLORER 1?\\pThey can't be after the slumbering\\nPOKéMON at the bottom of the sea...\\pBut even if I were to chase them,\\nI don't stand a chance against them...",
+    "pt": "Capt. Stern: Por quê…\\pPor que a Equipe {EVIL_TEAM} roubaria\\no meu Submarino Explorador 1?\\pNão é possível que estejam atrás do\\nPokémon que dorme no fundo do mar…\\pMas, mesmo que eu fosse atrás deles,\\nnão teria a menor chance…"
+  },
+  "SlateportCity_Harbor_Text_EvilTeamLeftNeedDive": {
+    "en": "CAPT. STERN: Oh, {PLAYER}{KUN}...\\pOkay... So TEAM {EVIL_TEAM} left before you\\ncould stop them...\\pOh, no, don't blame yourself.\\nYou're not responsible for this.\\pTrying to catch a submarine...\\nIt's impossible for most people.\\pYou would need a POKéMON that knows\\nhow to DIVE...\\pPerhaps if you went out to\\nMOSSDEEP CITY...\\pA lot of divers live out there, so\\nsomeone might teach you...",
+    "pt": "Capt. Stern: Oh, {PLAYER}{KUN}…\\pCerto… Então a Equipe {EVIL_TEAM} fugiu\\nantes que você pudesse impedir…\\pAh, não, não se culpe.\\nVocê não é responsável por isso.\\pTentar alcançar um submarino…\\nÉ impossível para quase todo mundo.\\pVocê precisaria de um Pokémon que\\nsaiba usar Dive…\\pTalvez se você for até Mossdeep\\nCity…\\pMuitos mergulhadores moram por lá,\\nentão alguém pode te ensinar…"
+  },
+  "SlateportCity_Harbor_Text_FinishedMakingFerry": {
+    "en": "CAPT. STERN: {PLAYER}{KUN}!\\pWe finally finished making the ferry\\nS.S. TIDAL!\\pWe couldn't have done it without your\\nfriend MR. BRINEY.\\pPlease go for a short cruise on it!",
+    "pt": "Capt. Stern: {PLAYER}{KUN}!\\pFinalmente terminamos a balsa S.S.\\nTidal!\\pNão teríamos conseguido sem o seu\\namigo Mr. Briney.\\pPor favor, faça um pequeno cruzeiro\\nnela!"
+  },
+  "SlateportCity_Harbor_Text_WouldYouTradeScanner": {
+    "en": "CAPT. STERN: Oh?\\n{PLAYER}{KUN}, that item you have...\\pThat's a SCANNER! That would sure\\nhelp us on our explorations.\\p{PLAYER}{KUN}, would you trade your\\nSCANNER for something?\\pLike say a DEEPSEATOOTH or a\\nDEEPSEASCALE that I have?",
+    "pt": "Capt. Stern: Oh?\\n{PLAYER}{KUN}, esse item que você tem…\\pÉ um Scanner! Ele ajudaria muito nas\\nnossas explorações.\\p{PLAYER}{KUN}, você trocaria o seu Scanner\\npor alguma coisa?\\pPor exemplo, um DeepSeaTooth ou uma\\nDeepSeaScale que eu tenho?"
+  },
+  "SlateportCity_NameRatersHouse_Text_CritiqueWhichMonNickname": {
+    "en": "Which POKéMON's nickname should\\nI divine?",
+    "pt": "O apelido de qual Pokémon\\neu devo desvendar?"
+  },
+  "SlateportCity_NameRatersHouse_Text_NameNoDifferentYetSuperior": {
+    "en": "Done! From now on, this POKéMON\\nshall be known as {STR_VAR_1}!\\pIt looks no different from before,\\nand yet, this is vastly superior!\\lHow fortunate for you!",
+    "pt": "Pronto! De agora em\\ndiante, este Pokémon será\\lconhecido como {STR_VAR_1}!\\pParece igual ao de antes, mas, ainda\\nassim, é muitíssimo superior!\\pQue sorte a sua!"
+  },
+  "SlateportCity_House_Text_NatureToDoWithStatGains": {
+    "en": "My POKéMON has a HASTY nature.\\pIt has higher SPEED compared to my\\nother POKéMON.\\pMaybe their nature has something to\\ndo with the stat gains of POKéMON.",
+    "pt": "O meu Pokémon tem a natureza Hasty.\\pA Velocidade dele é maior que a dos\\nmeus outros Pokémon.\\pTalvez a natureza tenha a ver com o\\naumento dos atributos dos Pokémon."
+  },
+  "SlateportCity_House_Text_NeedContestPass": {
+    "en": "You need a CONTEST PASS to enter a\\nCONTEST.\\pIt's easy to get. They give it to\\nanyone who has POKéMON.",
+    "pt": "Você precisa de um Contest Pass\\npara participar de um Concurso.\\pÉ fácil de conseguir. Eles dão a\\nqualquer pessoa que tenha Pokémon."
+  },
+  "SlateportCity_House_Text_HaveContestPass": {
+    "en": "Oh, a CONTEST PASS!\\nYou're going to be a contestant?",
+    "pt": "Ah, um Contest Pass! Você vai\\nparticipar de um Concurso?"
+  },
+  "SlateportCity_Mart_Text_SomeItemsOnlyAtMart": {
+    "en": "The MARKET does have some interesting\\nmerchandise.\\pBut there are some items you can only\\nget at a POKé MART.",
+    "pt": "O Mercado tem mesmo umas mercadorias\\ninteressantes.\\pMas certos itens você só acha num\\nPoké Mart."
+  },
+  "UnknownString_817E2A0": {
+    "en": "Please visit another time!",
+    "pt": "Venha nos visitar\\noutra hora, por favor!"
+  },
+  "SlateportCity_OceanicMuseum_1F_Text_EvilTeamExistForGoodOfAll": {
+    "en": "We, TEAM {EVIL_TEAM}, exist for the good\\nof all!",
+    "pt": "Nós, da Equipe {EVIL_TEAM}, existimos para\\no bem de todos!"
+  },
+  "SlateportCity_OceanicMuseum_1F_Text_OurBossIsntHere": {
+    "en": "We were told to assemble here, so\\nwe did, but...\\pOur BOSS, the lynchpin, isn't here.",
+    "pt": "Mandaram a gente se reunir aqui, e a\\ngente veio, mas…\\pO nosso Chefe, a peça principal, não\\nestá aqui."
+  },
+  "SlateportCity_OceanicMuseum_1F_Text_SternIsRoleModel": {
+    "en": "I get all giddy and gooey when I\\nsee the sea!\\pFor me, CAPT. STERN is the number\\none role model!",
+    "pt": "Fico todo bobo e derretido quando\\nvejo o mar!\\pPara mim, o Capt. Stern é o maior\\nexemplo que existe!"
+  },
+  "SlateportCity_OceanicMuseum_1F_Text_MustBePokemonWeDontKnow": {
+    "en": "The sea is vast without end, and\\ninfinitely deep...\\pThere must be many POKéMON that we\\ndon't know about.",
+    "pt": "O mar é imenso, sem fim, e\\ninfinitamente fundo…\\pDeve haver muitos Pokémon que a\\ngente nem conhece."
+  },
+  "SlateportCity_OceanicMuseum_1F_Text_RememberMeTakeThis": {
+    "en": "Aiyeeeh!\\nWhat are you doing here?\\pMe? I'm the TEAM {EVIL_TEAM} member you\\nthumped before, remember?\\pHere, take this!\\nYou have to forgive me!",
+    "pt": "Aiiieee!\\nO que você está fazendo aqui?\\pEu? Sou o membro da Equipe {EVIL_TEAM} que\\napanhou de você, lembra?\\pTome, fique com isto!\\nVocê tem que me perdoar!"
+  },
+  "SlateportCity_OceanicMuseum_1F_Text_YouScrewedUpOurPlans": {
+    "en": "Aww, darn it!\\nYou so screwed up our plans!\\pI was going to rip off something\\nto make up for it, but...\\pJust you wait!\\nYou'll get yours one day!",
+    "pt": "Ah, droga! Você estragou\\ntodos os nossos planos!\\pEu ia afanar alguma coisa\\npara compensar, mas…\\pEspere só! Um dia você\\nvai ter o que merece!"
+  },
+  "SlateportCity_OceanicMuseum_1F_Text_WhirlpoolExperiment": {
+    "en": "A blue fluid is spiraling inside a\\nglass vessel.\\p“This is an experiment to create a\\nWHIRLPOOL artificially using wind.”",
+    "pt": "Um líquido azul gira em espiral\\ndentro de um recipiente de vidro.\\p\"Esta é uma experiência para criar\\num redemoinho artificial usando o\\lvento.\""
+  },
+  "SlateportCity_OceanicMuseum_1F_Text_OceanicMinifact2": {
+    "en": "“OCEANIC MINI FACT 2\\nWhy is the sea salty?\\p“Seawater contains dissolved salt in\\nthe form of sodium and chlorine ions.\\p“These ions leach out of rocks and are\\ncarried out to sea by rain.\\p“The concentration of dissolved salt\\nmakes the sea salty.”",
+    "pt": "\"Minifato Oceânico 2\\nPor que o mar é salgado?\\p\"A água do mar contém sal\\ndissolvido, na forma de íons de\\lsódio e cloro.\\p\"Esses íons saem das rochas e são\\nlevados ao mar pela chuva.\\p\"A concentração de sal dissolvido\\ndeixa o mar salgado.\""
+  },
+  "SlateportCity_OceanicMuseum_1F_Text_OceanicMinifact3": {
+    "en": "“OCEANIC MINI FACT 3\\nWhich is bigger? The sea or land?\\p“The sea covers about 70% of the\\nplanet, and the rest is land.\\p“The sea is therefore more than twice\\nthe size of land.”",
+    "pt": "\"Minifato Oceânico 3\\nO que é maior? O mar ou a terra?\\p\"O mar cobre cerca de 70% do\\nplaneta, e o resto é terra.\\p\"Portanto, o mar tem mais que o\\ndobro do tamanho da terra.\""
+  },
+  "SlateportCity_OceanicMuseum_2F_Text_ThankYouForTheParts": {
+    "en": "Yes? If you're looking for STERN,\\nthat would be me.\\pAh! That must be the part I\\nordered from MR. STONE of DEVON.\\pThank you! That's great!\\nWe can prepare for our expedition now.",
+    "pt": "Sim? Se está procurando o Stern, sou\\neu.\\pAh! Essa deve ser a peça que\\nencomendei ao Mr. Stone, da Devon.\\pObrigado! Que ótimo!\\nAgora podemos preparar a nossa\\lexpedição."
+  },
+  "SlateportCity_OceanicMuseum_2F_Text_WereEvilTeam": {
+    "en": "We're TEAM {EVIL_TEAM}!\\pOur BOSS wants those parts!\\nShut your yap and fork them over!",
+    "pt": "Somos a Equipe {EVIL_TEAM}!\\pNosso Chefe quer aquelas peças! Cale\\na boca e passe elas pra cá!"
+  },
+  "SlateportCity_OceanicMuseum_2F_Text_ArchieWarning": {
+    "en": "I am TEAM AQUA's ARCHIE.\\pTell me, why do you meddle in the\\nnoble affairs of TEAM AQUA?\\pPOKéMON, people, all life depends on\\nthe sea.\\pSo, TEAM AQUA is dedicated to the\\nexpansion of the sea.\\pDon't you agree? What we are doing\\nis a magnificent undertaking.\\pAh, fine...\\nYou're still too young.\\pIt can't be helped that you do not\\nunderstand our ideals.\\pBut, if you ever oppose us again,\\nthere will be consequences!\\pHeed my warning!\\nFarewell!",
+    "pt": "Eu sou Archie, da Equipe Aqua.\\pDiga-me: por que você se mete nos\\nnobres assuntos da Equipe Aqua?\\pPokémon, pessoas, toda\\na vida depende do mar.\\pPor isso, a Equipe Aqua se\\ndedica à expansão do mar.\\pVocê não concorda? O que estamos\\nfazendo é um projeto magnífico.\\pAh, tudo bem…\\nVocê ainda é muito jovem.\\pÉ natural que não entenda\\nos nossos ideais.\\pMas, se voltar a se opor a\\nnós, vai haver consequências!\\pOuça bem o meu aviso! Adeus!"
+  },
+  "SlateportCity_OceanicMuseum_2F_Text_MaxieWarning": {
+    "en": "I am TEAM MAGMA's MAXIE.\\pWhy on earth do you feel compelled\\nto mess up TEAM MAGMA's plans?\\pPOKéMON, people, all life exists on land...\\pThat's why TEAM MAGMA is trying to\\nexpand the world's landmass.\\pDon't you agree? What we are doing\\nis a magnificent undertaking.\\pWell, no matter...\\nYou're young.\\pYour inability to understand our\\nnoble cause can't be helped...\\pBut, if you were to impede us ever\\nagain, you'll see no mercy from us!\\pKeep that firmly in mind!\\nFarewell!",
+    "pt": "Eu sou Maxie, da Equipe Magma.\\pPor que raios você\\ninsiste em atrapalhar os\\lplanos da Equipe Magma?\\pPokémon, pessoas, toda a\\nvida existe em terra firme…\\pÉ por isso que a Equipe Magma quer\\nexpandir a terra firme do mundo.\\pVocê não concorda? O que estamos\\nfazendo é um projeto magnífico.\\pBem, não importa…\\nVocê é jovem.\\pÉ inevitável que não compreenda\\na nossa nobre causa…\\pMas, se voltar a nos atrapalhar,\\nnão espere misericórdia!\\pGuarde bem isso na memória! Adeus!"
+  },
+  "UnknownString_817F404": {
+    "en": "{PLAYER} handed over the DEVON GOODS\\nto CAPT. STERN.",
+    "pt": "{PLAYER} entregou os Devon\\nGoods ao Capt. Stern."
+  },
+  "SlateportCity_OceanicMuseum_2F_Text_SternIveGotToGo": {
+    "en": "CAPT. STERN: Whoops!\\nThere's no time to lose!\\pWe have to set out on our ocean floor\\nexpedition really soon.\\pThanks, and excuse me!",
+    "pt": "Capt. Stern: Opa!\\nNão há tempo a perder!\\pTemos que partir logo na nossa\\nexpedição ao fundo do mar.\\pObrigado, e com licença!"
+  },
+  "SlateportCity_OceanicMuseum_2F_Text_WaterQualitySample1": {
+    "en": "“KANTO WATER QUALITY SAMPLE,” the\\nlabel says.\\pThe sea is all connected, but the\\nwater seems to differ by region.",
+    "pt": "\"Amostra de Qualidade da Água\\nde Kanto\", diz a etiqueta.\\pO mar é todo interligado, mas parece\\nque a água varia conforme a região."
+  },
+  "SlateportCity_OceanicMuseum_2F_Text_WaterQualitySample2": {
+    "en": "“JOHTO WATER QUALITY SAMPLE,” the\\nlabel says.\\pMaybe the water's saltiness differs\\nfrom one region to another...",
+    "pt": "\"Amostra de Qualidade da Água\\nde Johto\", diz a etiqueta.\\pTalvez o sal da água mude\\nde uma região para outra…"
+  },
+  "SlateportCity_OceanicMuseum_2F_Text_PressureExperiment": {
+    "en": "A rubber ball is expanding and shrinking.\\p“In the sea, the weight of water itself\\nexerts pressure.\\p“In shallow water, the pressure is not\\nvery heavy.\\p“However, in extremely deep water,\\nthe pressure can reach even tens of\\lthousands of tons on a small area.”",
+    "pt": "Uma bola de borracha se expande e se\\nencolhe.\\p\"No mar, o próprio peso da água\\nexerce pressão.\\p\"Em águas rasas, a pressão não é\\nmuito forte.\\p\"Porém, em águas extremamente\\nprofundas, ela pode chegar a dezenas\\lde milhares de toneladas numa área\\lpequena.\""
+  },
+  "SlateportCity_OceanicMuseum_2F_Text_SurfaceSeawaterDisplay": {
+    "en": "It's a display on the flow of\\nseawater.\\p“Toward the surface, seawater flows\\nas currents driven by the winds.”",
+    "pt": "É uma exposição sobre o movimento da\\nágua do mar.\\p\"Perto da superfície, a água do mar\\nse move em correntes empurradas\\lpelos ventos.\""
+  },
+  "SlateportCity_PokemonCenter_1F_Text_RaiseDifferentTypesOfPokemon": {
+    "en": "Want a tip for battling?\\pI'd say it's raising different kinds\\nof POKéMON in a balanced manner.\\pIt's no good to make just one\\nPOKéMON strong.\\pIf it has a type disadvantage, it\\nmight not stand a chance.",
+    "pt": "Quer uma dica de batalha?\\pEu diria que é criar tipos\\ndiferentes de Pokémon de um jeito\\lequilibrado.\\pNão adianta deixar só um Pokémon\\nforte.\\pSe ele estiver em desvantagem de\\ntipo, pode não ter a menor chance."
+  },
+  "SlateportCity_PokemonFanClub_Text_MeetChairman": {
+    "en": "Er-hem! I am the CHAIRMAN of the\\nPOKéMON FAN CLUB!\\pBeing the CHAIRMAN, I am naturally\\nthe most important!\\pNo one could best me when it comes\\nto raising POKéMON. No one!\\pIn any CONTEST, my victory is a\\nforegone conclusion!\\pBut, that would deprive others of\\ntheir enjoyment.\\pSo, I now while away my time\\nexamining the POKéMON of others.\\pIt is marvelous to witness how\\nothers have raised POKéMON.\\pThe contented faces of properly\\nraised POKéMON...\\pThe kind and loving gazes of their\\nTRAINERS...\\pMy heart is overwhelmed - there is\\nso much happiness.\\pOh, my! Excuse me! I seem to have\\nnattered on far too long!\\pPlease, do allow me to examine your\\nPOKéMON and see how it's grown.",
+    "pt": "Aham! Eu sou o Presidente\\ndo Fã-Clube Pokémon!\\pSendo o Presidente, eu sou,\\nnaturalmente, o mais importante!\\pNinguém me superaria quando o\\nassunto é criar Pokémon. Ninguém!\\pEm qualquer Concurso, a minha\\nvitória já estaria garantida!\\pMas isso tiraria a\\ndiversão dos outros.\\pPor isso, hoje passo o\\ntempo examinando os Pokémon\\ldas outras pessoas.\\pÉ maravilhoso ver como os\\noutros criaram os seus Pokémon.\\pA carinha satisfeita dos\\nPokémon bem criados…\\pO olhar bondoso e cheio de\\namor dos seus Treinadores…\\pO meu coração transborda,\\né tanta felicidade!\\pOh, minha nossa! Perdão!\\nAcho que tagarelei demais!\\pPor favor, deixe-me examinar o seu\\nPokémon e ver como ele cresceu."
+  },
+  "SlateportCity_PokemonFanClub_Text_ShowMePokemonThatLoveYou": {
+    "en": "I love seeing POKéMON that love\\ntheir TRAINERS.\\pPOKéMON are very sensitive to the\\nfeelings of their TRAINERS.\\pIf you treat your POKéMON with love\\nand care, they'll love you back.\\pWhen your POKéMON grow to love you,\\nplease come show me.",
+    "pt": "Eu amo ver Pokémon que amam os seus\\nTreinadores.\\pOs Pokémon são muito sensíveis aos\\nsentimentos dos seus Treinadores.\\pSe você tratar os seus Pokémon com\\namor e carinho, eles vão te amar\\ltambém.\\pQuando os seus Pokémon passarem a te\\namar, venha me mostrar, por favor."
+  },
+  "SlateportCity_PokemonFanClub_Text_TreatPokemonWithLove": {
+    "en": "POKéMON are very sensitive to the\\nfeelings of their TRAINERS.\\pIf you treat your POKéMON with love\\nand care, they'll love you back.",
+    "pt": "Os Pokémon são muito sensíveis aos\\nsentimentos dos seus Treinadores.\\pSe você tratar os seus Pokémon com\\namor e carinho, eles vão te amar\\ltambém."
+  },
+  "SlateportCity_SternsShipyard_1F_Text_DecidedToHelpDock": {
+    "en": "MR. BRINEY: Ah, {PLAYER}{KUN}!\\nIt's been too long!\\pAye, since I met you, this old seadog's\\nbeen feeling frisky!\\pSo I've decided to help DOCK make a\\nferry.\\pAye, after all, a ferry would be able\\nto carry a lot of people.\\pBut, you know, that DOCK is really\\nsomething special.\\pWith his knack for technology and\\nmy experience, I'm sure that we can\\lbuild one great ship, aye!",
+    "pt": "Mr. Briney: Ah, {PLAYER}{KUN}!\\nHá quanto tempo!\\pSim, desde que te conheci, este\\nvelho lobo do mar anda cheio de\\lenergia!\\pEntão resolvi ajudar o Dock a fazer\\numa balsa.\\pSim, afinal, uma balsa pode levar\\nmuita gente.\\pMas, sabe, esse Dock é mesmo\\nespecial.\\pCom o talento dele para a tecnologia\\ne a minha experiência, tenho certeza\\lde que vamos construir um grande\\lnavio, sim!"
+  },
+  "SlateportCity_SternsShipyard_1F_Text_SeaIsLikeLivingThing": {
+    "en": "The seasons, the weather, where the\\nmoon sits in the sky...\\pThese and other conditions make the\\nsea change its expression.\\pThat's right!\\nThe sea is like a living thing!",
+    "pt": "As estações, o clima, onde a lua\\nestá no céu…\\pEssas e outras condições fazem o mar\\nmudar de expressão.\\pIsso mesmo!\\nO mar é como um ser vivo!"
+  },
+  "SlateportCity_SternsShipyard_2F_Text_FloatsBecauseBuoyancy": {
+    "en": "Don't you think it's strange that a\\nship made of heavy iron floats?\\pIt floats because of a principle\\ncalled buoyancy.",
+    "pt": "Você não acha estranho que um navio\\nfeito de ferro pesado flutue?\\pEle flutua por causa de um princípio\\nchamado empuxo."
+  },
+  "UnknownString_817C882": {
+    "en": "The sea between SLATEPORT and\\nPACIFIDLOG has a fast-running tide.\\pOrdinary ships can't make headway\\nthrough there.\\pYou'd need substantial propulsion\\nto plow through those waters...",
+    "pt": "O mar entre Slateport e Pacifidlog\\ntem uma corrente muito veloz.\\pNavios comuns não\\nconseguem avançar por ali.\\pSeria preciso uma propulsão e\\ntanto para vencer aquelas águas…"
+  }
+}

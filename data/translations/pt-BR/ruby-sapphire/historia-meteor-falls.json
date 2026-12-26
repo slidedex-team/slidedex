@@ -1,0 +1,54 @@
+{
+  "MeteorFalls_1F_1R_Text_193237": {
+    "en": "Hehehe!\\pWith this METEORITE, MT. CHIMNEY\\nwill...",
+    "pt": "Hehehe!\\pCom este Meteorite,\\no Mt. Chimney vai…"
+  },
+  "MeteorFalls_1F_1R_Text_193268": {
+    "en": "Heh?\\pI don't know who you are, but if you get\\nin the way of TEAM {EVIL_TEAM}, don't\\lexpect any mercy!",
+    "pt": "Hã?\\pNão sei quem é você, mas, se\\nficar no caminho da Equipe {EVIL_TEAM},\\lnão espere misericórdia!"
+  },
+  "MeteorFalls_1F_1R_Text_1932C5": {
+    "en": "Hold it right there, TEAM {EVIL_TEAM}!\\pWe, TEAM {GOOD_TEAM}, won't allow you to\\nget away with your misdeeds!",
+    "pt": "Parados aí, Equipe {EVIL_TEAM}!\\pNós, da Equipe {GOOD_TEAM}, não vamos\\ndeixar vocês escaparem impunes!"
+  },
+  "MeteorFalls_1F_1R_Text_193320": {
+    "en": "Hehehe!\\nEven TEAM {GOOD_TEAM} joins us!\\pBut it's too much trouble to deal with\\nyou all...\\pHeh, it doesn't matter!\\pWe've got the METEORITE, so off to\\nMT. CHIMNEY we go!\\pHehehe! Be seeing you, you TEAM\\n{GOOD_TEAM} dingbats!",
+    "pt": "Hehehe! Até a Equipe {GOOD_TEAM} veio\\nnos fazer companhia!\\pMas dá trabalho demais lidar\\ncom todos vocês…\\pHeh, não importa!\\pJá temos o Meteorite, então\\nvamos para o Mt. Chimney!\\pHehehe! Até mais, seus patetas\\nda Equipe {GOOD_TEAM}!"
+  },
+  "MeteorFalls_1F_1R_Text_1933EC": {
+    "en": "And you are?\\p... ... ... ... ... ... ... ...\\n... ... ... ... ... ... ... ...\\pFine, so you are {PLAYER}{KUN}.\\pI am MAXIE. As the head of TEAM MAGMA,\\nI have dedicated myself to thwarting\\lthe dangerous plans of TEAM AQUA.\\pWhy? Because TEAM AQUA is a grave\\nthreat to us all.\\pThey have committed many destructive\\nacts in their bid to enlarge the sea.\\pWe, TEAM MAGMA, love dry land above\\nall! TEAM AQUA is our sworn enemy!",
+    "pt": "E quem é você?\\p… … … … … … … …\\n… … … … … … … …\\pCerto, então você é {PLAYER}{KUN}.\\pEu sou Maxie. Como líder da Equipe\\nMagma, tenho me dedicado a frustrar\\los planos perigosos da Equipe Aqua.\\pPor quê? Porque a Equipe Aqua é\\numa grave ameaça a todos nós.\\pEles já cometeram muitos\\natos de destruição para\\ltentar ampliar o mar.\\pNós, da Equipe Magma, amamos a\\nterra firme acima de tudo! A Equipe\\lAqua é a nossa inimiga jurada!"
+  },
+  "MeteorFalls_1F_1R_Text_193584": {
+    "en": "Who might you be?\\p... ... ... ... ... ... ... ...\\n... ... ... ... ... ... ... ...\\pAh, so you are {PLAYER}{KUN}.\\pI am ARCHIE. As the head of TEAM AQUA,\\nI have dedicated myself to thwarting\\lthe dangerous plans of TEAM MAGMA.\\pWhy? Because TEAM MAGMA is a grave\\nthreat to us all.\\pThey have committed many destructive\\nacts in their bid to expand the land.\\pWe, TEAM AQUA, love the sea above\\nall! TEAM MAGMA is our sworn enemy!",
+    "pt": "Quem seria você?\\p… … … … … … … …\\n… … … … … … … …\\pAh, então você é {PLAYER}{KUN}.\\pEu sou Archie. Como líder da Equipe\\nAqua, tenho me dedicado a frustrar\\los planos perigosos da Equipe Magma.\\pPor quê? Porque a Equipe Magma\\né uma grave ameaça a todos nós.\\pEles já cometeram muitos atos\\nde destruição para tentar\\lexpandir a terra firme.\\pNós, da Equipe Aqua, amamos o\\nmar acima de tudo! A Equipe\\lMagma é a nossa inimiga jurada!"
+  },
+  "MeteorFalls_1F_1R_Text_193720": {
+    "en": "{GOOD_LEADER}, we should give chase to\\nTEAM {EVIL_TEAM}...",
+    "pt": "{GOOD_LEADER}, é melhor irmos atrás\\nda Equipe {EVIL_TEAM}…"
+  },
+  "MeteorFalls_1F_1R_Text_193747": {
+    "en": "{GOOD_LEADER}: Yes, yes, we must!\\nWe've got to hurry.\\pThere's no telling what TEAM {EVIL_TEAM}\\nwill do at MT. CHIMNEY!",
+    "pt": "{GOOD_LEADER}: Sim, sim, vamos!\\nTemos que correr.\\pNão dá para saber o que a Equipe\\n{EVIL_TEAM} vai fazer no Mt. Chimney!"
+  },
+  "MeteorFalls_1F_1R_Text_1937AA": {
+    "en": "{GOOD_LEADER}: {PLAYER}{KUN}, you should keep\\nan eye out for TEAM {EVIL_TEAM}, too.\\pFarewell!",
+    "pt": "{GOOD_LEADER}: {PLAYER}{KUN}, é bom você também\\nficar de olho na Equipe {EVIL_TEAM}.\\pAdeus!"
+  },
+  "MeteorFalls_1F_1R_Text_1937EB": {
+    "en": "I... I'm COZMO...\\nI'm a PROFESSOR...\\pI usually study METEORITES in\\nFALLARBOR TOWN...\\pThen some people from TEAM {EVIL_TEAM}\\nmade me guide them to METEOR FALLS...\\pThey promised me that they would\\nexcavate METEORITES for me...\\pBut, I...\\nTEAM {EVIL_TEAM} tricked me...\\pOh... That METEORITE...\\nIt will never be mine now...\\pBut that TEAM {EVIL_TEAM}...\\pWhat are they going to do with that\\nMETEORITE at MT. CHIMNEY?",
+    "pt": "Eu… eu sou o Cozmo… Sou professor…\\pEu costumo estudar Meteorites\\nem Fallarbor Town…\\pAí umas pessoas da Equipe {EVIL_TEAM} me\\nfizeram guiá-las até Meteor Falls…\\pElas prometeram que iam\\nescavar Meteorites para mim…\\pMas eu… A Equipe {EVIL_TEAM} me enganou…\\pAh… Aquele Meteorite…\\nAgora ele nunca vai ser meu…\\pMas essa Equipe {EVIL_TEAM}…\\pO que eles vão fazer com aquele\\nMeteorite no Mt. Chimney?"
+  },
+  "MeteorFalls_1F_1R_Text_19396A": {
+    "en": "PROF. COZMO: That TEAM {EVIL_TEAM}...\\pWhat are they going to do with that\\nMETEORITE at MT. CHIMNEY?",
+    "pt": "Prof. Cozmo: Essa Equipe {EVIL_TEAM}…\\pO que eles vão fazer com aquele\\nMeteorite no Mt. Chimney?"
+  },
+  "MeteorFalls_1F_2R_Text_193A60": {
+    "en": "The road ahead remains long and harsh.\\pWhen will my POKéMON and I become the\\nbest?",
+    "pt": "O caminho à frente continua\\nlongo e duro.\\pQuando é que eu e meus Pokémon\\nvamos ser os melhores?"
+  },
+  "MeteorFalls_1F_2R_Text_193F59": {
+    "en": "JOHN: Well, well, what a young\\nTRAINER!\\pWill you battle with us? If so, you'll\\nhave to return with more POKéMON.",
+    "pt": "John: Ora, ora, que Treinador jovem!\\pVai batalhar com a gente? Se for,\\nvai ter que voltar com mais Pokémon."
+  }
+}

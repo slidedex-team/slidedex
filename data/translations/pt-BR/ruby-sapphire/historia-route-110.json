@@ -1,0 +1,42 @@
+{
+  "Route110_Text_16E6C0": {
+    "en": "TEAM {EVIL_TEAM}'s activities must be kept\\nsecret for now.",
+    "pt": "As atividades da Equipe\\n{EVIL_TEAM} precisam ficar em\\lsegredo por enquanto."
+  },
+  "Route110_Text_16E729": {
+    "en": "This is my first job after joining\\nTEAM {EVIL_TEAM}. I've got the shakes!",
+    "pt": "Este é o meu primeiro trabalho\\ndesde que entrei na Equipe {EVIL_TEAM}.\\lEstou tremendo de nervoso!"
+  },
+  "Route110_Text_16E76A": {
+    "en": "TEAM {EVIL_TEAM}'s actions will put a smile\\non everyone's face!",
+    "pt": "As ações da Equipe {EVIL_TEAM} vão botar\\num sorriso no rosto de todo mundo!"
+  },
+  "Route110_Text_16EA7B": {
+    "en": "BRENDAN: That's an ITEMFINDER.\\pUse it to root around for items that\\naren't visible.\\pIf it senses something, it emits a\\nsound.\\pAnyway, I'm off to look for new\\nPOKéMON.",
+    "pt": "Brendan: Isso é um Itemfinder.\\pUse para vasculhar atrás de itens\\nque não dá para ver.\\pSe ele sentir alguma coisa, faz um\\nsom.\\pEnfim, vou procurar Pokémon novos."
+  },
+  "Route110_Text_16EE30": {
+    "en": "I don't have a BIKE, so I'll take a\\nleisurely walk on the low road.",
+    "pt": "Eu não tenho bicicleta, então vou\\ndar um passeio tranquilo pelo\\lcaminho de baixo."
+  },
+  "Route110_Text_16F012": {
+    "en": "Your technique is remarkable.\\pI suggest you slow down just enough\\nto avoid collisions.",
+    "pt": "A sua técnica é notável.\\pSugiro diminuir a velocidade só o\\nbastante para evitar as batidas."
+  },
+  "Route110_Text_16F3B1": {
+    "en": "“TEAM {EVIL_TEAM} RULEZ!”\\pSomebody scribbled that on the sign...",
+    "pt": "\"Equipe {EVIL_TEAM} é 10!\"\\pAlguém rabiscou isso na placa…"
+  },
+  "UnknownString_816F657": {
+    "en": "I'm trying to make RED {POKEBLOCK}S!\\nI hope you do, too!",
+    "pt": "Estou tentando fazer\\n{POKEBLOCK}s vermelhos!\\lEspero que você também faça!"
+  },
+  "UnknownString_816F68A": {
+    "en": "Your BAG's BERRIES POCKET is full.\\pI'll give it to you another time.",
+    "pt": "O bolso de Berries da\\nsua Mochila está cheio.\\pEu te dou isto outra hora."
+  },
+  "UnknownString_816F6CF": {
+    "en": "I'm going to look for red BERRIES to\\nmake RED {POKEBLOCK}S.",
+    "pt": "Vou procurar Berries vermelhas\\npara fazer {POKEBLOCK}s vermelhos."
+  }
+}
