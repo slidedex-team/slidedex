@@ -75,6 +75,8 @@ export interface LiveHandlers<Player, Result> {
   user(request: IncomingMessage): string | undefined;
   /** Quem pode conectar (sem isso, todo mundo); os recusados recebem 401 antes do WebSocket abrir. */
   accept?(request: IncomingMessage): boolean;
+  /** Esta conta está pedindo demais (sem isso, ninguém): abrir o ao vivo monta a foto inteira do mapa. */
+  busy?(userId: string): boolean;
   hello(userId: string | undefined): Hello | Promise<Hello>;
   /** As mensagens que um evento do barramento vira para quem está vendo (cada um vê os nomes que pode ver). */
   project(event: BusEvent<Player, Result>, userId: string | undefined): ServerMessage[];
@@ -149,7 +151,7 @@ export class LiveServer<Player = unknown, Result = unknown> {
       return true;
     }
     const userId = this.handlers.user(request);
-    if (userId && [...this.sessions].filter((session) => session.userId === userId).length >= (this.options.tabs ?? TABS)) {
+    if (userId && (this.handlers.busy?.(userId) || [...this.sessions].filter((session) => session.userId === userId).length >= (this.options.tabs ?? TABS))) {
       socket.end("HTTP/1.1 429 Too Many Requests\r\nConnection: close\r\n\r\n");
       return true;
     }

@@ -208,7 +208,7 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
     }
     if (slug === "torneios" && one) {
       const guilds = ctx.guildsOf(user?.id);
-      return ok({ torneios: feed.tournaments().filter((tournament) => guilds.has(tournament.guildId)).map((tournament) => tournamentView(ctx.players, tournament)), voce: user?.id ?? null, agora: Date.now() });
+      return ok({ torneios: feed.tournaments().filter((tournament) => guilds.has(tournament.guildId)).map((tournament) => tournamentView(ctx.players, tournament, ctx.publicId)), voce: user ? ctx.publicId(user.id) : null, agora: Date.now() });
     }
     if (slug === "mapa" && one) return ok(data.mapData());
     if (slug === "mapa" && extra === "meta" && two) return ok(data.mapMeta());

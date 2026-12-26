@@ -10,16 +10,26 @@ export interface TournamentPlayerView {
   perfil?: string;
 }
 
-export type TournamentView = Omit<SiteTournament, "nomes"> & { jogadores: Record<string, TournamentPlayerView> };
+export type TournamentView = Omit<SiteTournament, "nomes" | "guildId"> & { jogadores: Record<string, TournamentPlayerView> };
 
-/** O torneio para quem é do servidor dele: os nomes vêm do servidor (quem vê está nele) e o boneco do jogo no site. */
-export function tournamentView(players: PlayerStore, tournament: SiteTournament): TournamentView {
-  const { nomes, ...rest } = tournament;
+/**
+ * O torneio para quem é do servidor dele: os nomes vêm do servidor (quem vê está nele) e o boneco do jogo no site. Cada
+ * pessoa vai com a chave pública dela (publicId): o ID do Discord e o do servidor não saem do site.
+ */
+export function tournamentView(players: PlayerStore, tournament: SiteTournament, publicId: (userId: string) => string): TournamentView {
+  const { nomes, guildId: _guildId, champion, runnerUp, ...rest } = tournament;
   const jogadores: Record<string, TournamentPlayerView> = {};
   for (const userId of tournament.players) {
     const record = players.get(userId);
     const visual = record ? visualOf(record) : undefined;
-    jogadores[userId] = { nome: nomes[userId] ?? record?.name ?? "Treinador", menina: record?.female ?? false, ...(visual ? { visual } : {}), ...(record?.name ? { perfil: record.name } : {}) };
+    jogadores[publicId(userId)] = { nome: nomes[userId] ?? record?.name ?? "Treinador", menina: record?.female ?? false, ...(visual ? { visual } : {}), ...(record?.name ? { perfil: record.name } : {}) };
   }
-  return { ...rest, jogadores };
+  return {
+    ...rest,
+    ...(champion ? { champion: publicId(champion) } : {}),
+    ...(runnerUp ? { runnerUp: publicId(runnerUp) } : {}),
+    players: tournament.players.map(publicId),
+    rounds: tournament.rounds.map((round) => round.map((match) => ({ ...match, a: publicId(match.a), b: match.b && publicId(match.b), ...(match.winner ? { winner: publicId(match.winner) } : {}), ready: match.ready.map(publicId) }))),
+    jogadores,
+  };
 }

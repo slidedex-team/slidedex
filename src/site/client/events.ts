@@ -26,7 +26,6 @@ export interface GameEvents {
 /** Uma aparição do servidor de agora: o Pokémon que todo mundo do servidor pode enfrentar, com o HP que sobrou. */
 export interface SightingView {
   id: string;
-  guildId: string;
   especie: number;
   nivel: number;
   shiny?: boolean;

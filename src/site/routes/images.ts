@@ -68,6 +68,9 @@ const PC_FILES: Record<string, string> = {
 /** A forma usada quando a espécie não tem a pasta default (o Unown começa no A, o Deoxys na Normal). */
 const POKEMON_FALLBACK_FORMS: Record<string, string[]> = { "0201-unown": ["a"], "0386-deoxys": ["normal"] };
 
+/** O arquivo de um nome do endereço ("constructor" e outros nomes que todo objeto tem não são arquivo). */
+const fileOf = (files: Record<string, string>, name: string): string | undefined => (Object.hasOwn(files, name) ? files[name] : undefined);
+
 /** Guarda as últimas `limit` promessas (o mais velho sai primeiro). */
 function memo<T>(limit: number) {
   const cache = new Map<string, Promise<T>>();
@@ -246,7 +249,7 @@ export function imageRoutes(ctx: SiteContext, views: Pick<SiteViews, "groundOf">
     if (slug === "versao" && parts.length === 3 && isEdition(extra?.replace(/\.png$/, ""))) return file("versao/" + extra, path.join(paths.assets, "editions", extra!.replace(/\.png$/, ""), "screen.png"), "image/png");
     // a arte do PC do jogo para a Pokémon Box: os 16 papéis de parede, as setas, a mão, o painel da equipe e o ovo
     if (slug === "pc" && extra?.endsWith(".png") && parts.length === 3) {
-      const asset = PC_FILES[extra.slice(0, -4)] ?? (/^papel-(\d|1[0-5])\.png$/.test(extra) ? "pc/wallpapers/" + extra.slice(6, -4) + ".png" : undefined);
+      const asset = fileOf(PC_FILES, extra.slice(0, -4)) ?? (/^papel-(\d|1[0-5])\.png$/.test(extra) ? "pc/wallpapers/" + extra.slice(6, -4) + ".png" : undefined);
       return asset ? file("pc/" + extra, path.join(paths.assets, asset), "image/png") : undefined;
     }
     // a arte do PC do Emerald para o save de Hoenn; o papel de parede da Walda é montado com as cores da frase
@@ -261,7 +264,8 @@ export function imageRoutes(ctx: SiteContext, views: Pick<SiteViews, "groundOf">
         return png(body);
       }
       const paper = /^papel-(\d|1[0-5])$/.exec(name);
-      const asset = paper ? "wallpapers/" + paper[1] + ".png" : PC_FILES[name]?.startsWith("pc/") ? PC_FILES[name].slice(3) : undefined;
+      const art = fileOf(PC_FILES, name);
+      const asset = paper ? "wallpapers/" + paper[1] + ".png" : art?.startsWith("pc/") ? art.slice(3) : undefined;
       return asset ? file("pc/hoenn/" + name, path.join(paths.assets, "hoenn", "pc", asset), "image/png") : undefined;
     }
     // o ícone do PC com os 2 quadros do jogo (assets/pc/icons, npm run assets); sem ele, o ícone de 1 quadro de sempre
@@ -400,7 +404,7 @@ export function imageRoutes(ctx: SiteContext, views: Pick<SiteViews, "groundOf">
     }
     if (slug === "pokemon" && parts.length === 4 && parts[3]?.endsWith(".png")) {
       const species = catalog.speciesBySlug.get(extra!);
-      const kind = POKEMON_FILES[parts[3].slice(0, -4)];
+      const kind = fileOf(POKEMON_FILES, parts[3].slice(0, -4));
       const spriteSlug = species && catalog.spriteSlug(species);
       if (spriteSlug && kind) {
         const asked = request.search.get("forma") ?? "";

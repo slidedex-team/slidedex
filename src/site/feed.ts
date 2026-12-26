@@ -91,8 +91,8 @@ export function parseTournaments(body: unknown): SiteTournament[] {
   });
 }
 
-/** A aparição como o navegador recebe: com o nome e o slug da espécie (a imagem e o link da Pokédex). */
-export function sightingView(catalog: Catalog, { hoenn, ...sighting }: SiteSighting, region: RegionId = "kanto"): SiteSighting & { slug: string; nome: string } {
+/** A aparição como o navegador recebe: com o nome e o slug da espécie (a imagem e o link da Pokédex), sem o ID do servidor. */
+export function sightingView(catalog: Catalog, { hoenn, guildId: _guildId, ...sighting }: SiteSighting, region: RegionId = "kanto"): Omit<SiteSighting, "guildId" | "hoenn"> & { slug: string; nome: string } {
   const species = catalog.data.species(sighting.especie);
   return { ...sighting, ...(region === "hoenn" ? hoenn : {}), slug: species?.name ?? "", nome: species?.displayName ?? "#" + sighting.especie };
 }
