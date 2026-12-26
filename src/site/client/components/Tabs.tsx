@@ -26,8 +26,8 @@ export function Tabs<T extends string>({ items, value, onChange, label, classNam
   );
 }
 
-/** As quatro listas da central de consulta: Pokémon, Golpes, Itens e NPCs. */
-export function CatalogTabs({ active }: { active: "pokedex" | "golpes" | "itens" | "npcs" }) {
+/** Tudo que é consulta do jogo: Pokémon, Golpes, Itens, NPCs e Versões. */
+export function CatalogTabs({ active }: { active: "pokedex" | "golpes" | "itens" | "npcs" | "versoes" }) {
   return (
     <Tabs
       label="Catálogo"
@@ -37,21 +37,36 @@ export function CatalogTabs({ active }: { active: "pokedex" | "golpes" | "itens"
         { id: "golpes", label: "Golpes", href: "/golpes" },
         { id: "itens", label: "Itens", href: "/itens" },
         { id: "npcs", label: "NPCs", href: "/npcs" },
+        { id: "versoes", label: "Versões", href: "/versoes" },
       ]}
     />
   );
 }
 
-/** Ranking e Jogadores: a comunidade do servidor. */
+/** Quem joga no servidor, o ranking e o torneio. */
 export function CommunityTabs({ active }: { active: "ranking" | "jogadores" | "torneio" }) {
   return (
     <Tabs
-      label="Comunidade"
+      label="Jogadores"
       value={active}
       items={[
+        { id: "jogadores", label: "Todos", href: "/jogadores" },
         { id: "ranking", label: "Ranking", href: "/ranking" },
-        { id: "jogadores", label: "Jogadores", href: "/jogadores" },
         { id: "torneio", label: "Torneio", href: "/torneio" },
+      ]}
+    />
+  );
+}
+
+/** A Ajuda: as aulas e a lista de comandos. */
+export function HelpTabs({ active }: { active: "tutorial" | "comandos" }) {
+  return (
+    <Tabs
+      label="Ajuda"
+      value={active}
+      items={[
+        { id: "tutorial", label: "Como jogar", href: "/tutorial" },
+        { id: "comandos", label: "Comandos", href: "/comandos" },
       ]}
     />
   );
