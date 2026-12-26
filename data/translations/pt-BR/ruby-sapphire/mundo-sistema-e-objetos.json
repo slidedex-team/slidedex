@@ -1,0 +1,30 @@
+{
+  "UseCutPromptText": {
+    "en": "This tree looks like it can be CUT down.\\pWould you like to CUT it?",
+    "pt": "Parece que esta árvore pode ser\\ncortada com Cut.\\pQuer usar Cut nela?"
+  },
+  "CannotUseCutText": {
+    "en": "This tree looks like it can be CUT down.",
+    "pt": "Parece que esta árvore pode ser\\ncortada com Cut."
+  },
+  "UsedStrengthText": {
+    "en": "{STR_VAR_1} used STRENGTH.\\p{STR_VAR_1}'s STRENGTH made it possible\\nto move boulders around.",
+    "pt": "{STR_VAR_1} usou Strength.\\pO Strength de {STR_VAR_1} permitiu\\nmover pedregulhos."
+  },
+  "CannotUseDiveText": {
+    "en": "The sea is deep here. A POKéMON may be\\nable to go underwater here.",
+    "pt": "O mar é fundo aqui. Um Pokémon\\ntalvez consiga ir para debaixo\\ld'água."
+  },
+  "UnderwaterCannotUseDiveText": {
+    "en": "Light is filtering down from above.\\nA POKéMON may be able to surface here.",
+    "pt": "A luz entra lá de cima.\\nUm Pokémon talvez consiga subir à\\lsuperfície aqui."
+  },
+  "SurfacingBlockedText": {
+    "en": "There is something in the way above.\\nDIVE can't be used here.",
+    "pt": "Tem alguma coisa no caminho lá em\\ncima.\\lNão dá para usar Dive aqui."
+  },
+  "SweetScentNothingHereText": {
+    "en": "There appears to be nothing here...",
+    "pt": "Parece que não há nada aqui…"
+  }
+}
