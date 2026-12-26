@@ -2,7 +2,7 @@
 
 [← Voltar ao README](../README.md) · [Todos os documentos](README.md)
 
-Quem joga com a **Leaf** monta a própria **treinadora**: a **foto** de frente de 64x64 do FireRed (a do Cartão de Treinador e do início das batalhas) e o **boneco do mapa**, com as mesmas peças e cores, em todas as direções e quadros (andando, correndo, de Bicycle e surfando). A tela fica no [site](site.md), em **Personagem** (no menu da conta e no botão **Mudar visual** do perfil). Só a foto de costas da batalha continua a da Leaf do jogo. Quem joga com o **Red** monta o [visual dele](#o-visual-do-red) na mesma tela.
+Quem joga com a **Leaf** monta a própria **treinadora**: a **foto** de frente de 64x64 do FireRed (a do Cartão de Treinador e do início das batalhas) e o **boneco do mapa**, com as mesmas peças e cores, em todas as direções e quadros (andando, correndo, de Bicycle e surfando). A tela fica no [site](site.md), em **Personagem** (no menu da sua foto e no topo do seu perfil). Só a foto de costas da batalha continua a da Leaf do jogo. Quem joga com o **Red** monta o [visual dele](#o-visual-do-red) na mesma tela.
 
 ## O visual do Red
 

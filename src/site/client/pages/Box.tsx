@@ -611,8 +611,8 @@ export default function BoxPage() {
     );
   else if (reply.body?.jogo === false)
     body = (
-      <EmptyState title="Você ainda não tem um PC" action={<ButtonLink href="/tutorial" variant="red" icon="sparkles">Como começar</ButtonLink>}>
-        O PC abre quando você começa o jogo no Discord.
+      <EmptyState title="Você ainda não tem um PC" action={<ButtonLink href="/tutorial" variant="red" icon="sparkles">Como jogar</ButtonLink>}>
+        O PC abre quando você começa o jogo: use .cadastro num canal com o SlideDex.
       </EmptyState>
     );
   else if (!pcs.kanto && !pcs.hoenn)

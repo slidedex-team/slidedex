@@ -310,7 +310,7 @@ function Yours() {
         <Link key={to} to={to} className={"box lift flex min-h-16 min-w-0 items-center gap-3 bg-raised px-3 py-2 [&_.i]:shrink-0 [&_.i]:text-red " + (to === "/tutorial" ? "md:hidden" : "")}>
           <Icon name={icon} />
           <span className="min-w-0">
-            <b className="block text-read font-extrabold">{title}</b>
+            <b className="block text-read font-extrabold max-[23rem]:text-label">{title}</b>
             <span className="block text-label text-ink-2">{about}</span>
           </span>
         </Link>

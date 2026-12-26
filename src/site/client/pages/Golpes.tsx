@@ -34,7 +34,7 @@ export default function Golpes() {
   return (
     <Page>
       <PageHeader title="Golpes" aside={<CatalogTabs active="golpes" />}>
-        {data ? data.golpes.length + " golpes da Gen 3. Clique no nome para ver o efeito completo e quem aprende." : <Skeleton className="inline-block h-[1em] w-[min(100%,26rem)] align-middle" />}
+        {data ? data.golpes.length + " golpes da Gen 3. Abra um para ver quem aprende." : <Skeleton className="inline-block h-[1em] w-[min(100%,26rem)] align-middle" />}
       </PageHeader>
       <div className="top-(--head) z-5 md:sticky -mx-4 mb-5 flex flex-wrap items-center gap-2.5 bg-bg/95 px-4 py-3 backdrop-blur-sm sm:mx-0 sm:px-0">
         <SearchInput value={filters.q} onChange={(value) => set("q", value)} placeholder="Buscar golpe" className="w-full sm:w-auto sm:flex-[1_1_260px]" />

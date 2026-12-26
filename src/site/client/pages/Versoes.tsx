@@ -236,7 +236,7 @@ export default function Versoes() {
   const mine = data.versoes.find((entry) => entry.id === data.sua);
   return (
     <Page>
-      <PageHeader title={"Versões de " + data.regiao} aside={<CatalogTabs active="versoes" />}>{mine ? "Você joga Pokémon " + mine.nome + ". O mapa e as missões do site seguem a sua versão." : "A mesma aventura, com Pokémon diferentes. Escolha uma para ver o que muda."}</PageHeader>
+      <PageHeader title={"Versões de " + data.regiao} aside={<CatalogTabs active="versoes" />}>{mine ? "Você joga Pokémon " + mine.nome + ". O mapa e as missões do site seguem a sua versão." : "A mesma aventura, com Pokémon diferentes em cada uma."}</PageHeader>
       <div className={"grid grid-cols-2 gap-2 sm:gap-4 " + (data.versoes.length > 2 ? "sm:grid-cols-3" : "")}>
         {data.versoes.map((entry) => (
           <button key={entry.id} type="button" aria-pressed={entry === version} aria-label={"Pokémon " + entry.nome} onClick={() => (setOpen(entry.id), setSure(false))} className={"win relative min-w-0 overflow-hidden p-0! transition-[filter,translate] " + (entry === version ? "-translate-y-0.5 ring-4 ring-red" : "brightness-60 hover:brightness-90")}>
@@ -259,7 +259,7 @@ export default function Versoes() {
         {mine ? null : !data.jogo ? (
           <div className="mt-5 border-t-2 border-line pt-4">
             <ButtonLink href="/tutorial" variant="red" icon="sparkles">
-              Começar a jogar
+              Como jogar
             </ButtonLink>
           </div>
         ) : sure ? (

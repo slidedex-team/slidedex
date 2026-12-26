@@ -137,8 +137,9 @@ export function AccountMenu() {
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-current={sectionOf(pathname, me.perfil) === "voce" ? "page" : undefined}
         onClick={() => setOpen(!open)}
-        className="inline-flex h-11 items-center gap-2 rounded-lg border-2 border-black/25 bg-black/15 py-0 pr-2.5 pl-1 text-read font-bold text-white no-shade hover:bg-black/25 max-md:border-0 max-md:bg-transparent max-md:px-0.5"
+        className="md:aria-[current=page]:bg-white md:aria-[current=page]:text-[#383840] inline-flex h-11 items-center gap-2 rounded-lg border-2 border-black/25 bg-black/15 py-0 pr-2.5 pl-1 text-read font-bold text-white no-shade hover:bg-black/25 max-md:border-0 max-md:bg-transparent max-md:px-0.5"
       >
         {me.avatar ? <img src={me.avatar} alt="" width={32} height={32} className="smooth size-8 rounded-full bg-bg-2" /> : <span className="av" style={{ ["--s" as string]: "32px" }} />}
         <span className="max-w-32 truncate max-lg:hidden">{me.nome ?? "Você"}</span>
@@ -167,7 +168,7 @@ export function AccountMenu() {
               </Link>
             ))
           ) : (
-            <Link role="menuitem" to="/tutorial" className={item}>
+            <Link role="menuitem" to="/perfil" className={item}>
               <Icon name="sparkles" />
               <span>
                 Começar a jogar<small className={sub}>Use .cadastro no Discord</small>

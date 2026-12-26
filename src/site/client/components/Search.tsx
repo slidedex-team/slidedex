@@ -31,11 +31,11 @@ export const openSearch = () => set(true);
 
 const GROUP_ICONS: Record<string, string> = { jogadores: "users", pokemon: "book-open", golpes: "zap", itens: "package", npcs: "message-square-quote", lugares: "map-pin" };
 const SHORTCUTS: Hit[] = [
-  { titulo: "Jogadores do servidor", sub: "Todos os treinadores, com insígnias e Pokédex", href: "/jogadores" },
-  { titulo: "Pokédex", sub: "Os 386 Pokémon da Gen 3", href: "/pokedex" },
   { titulo: "Mapa ao vivo", sub: boot.config.regiao ? "Hoenn" : "Kanto e as Sevii Islands", href: "/mapa" },
-  { titulo: "NPCs", sub: "Treinadores, líderes e lojas", href: "/npcs" },
+  { titulo: "Jogadores do servidor", sub: "Todos os treinadores, com insígnias e Pokédex", href: "/jogadores" },
   { titulo: "Ranking", sub: "O pódio do servidor", href: "/ranking" },
+  { titulo: "Pokédex", sub: "Os 386 Pokémon da Gen 3", href: "/pokedex" },
+  { titulo: "NPCs", sub: "Treinadores, líderes e lojas", href: "/npcs" },
   { titulo: "Como jogar", sub: "Aulas para digitar e clicar", href: "/tutorial" },
   { titulo: "Comandos", sub: "A lista de comandos e mais dicas", href: "/comandos" },
 ];

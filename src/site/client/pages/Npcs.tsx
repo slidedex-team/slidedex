@@ -170,7 +170,7 @@ export default function Npcs() {
   return (
     <Page>
       <PageHeader title="NPCs" aside={<CatalogTabs active="npcs" />}>
-        {data ? fmt(data.total) + " pessoas no mapa de Kanto e das Sevii Islands, " + fmt(data.batalham) + " delas para batalhar. Clique no lugar para ver no mapa." : <Skeleton className="inline-block h-[1em] w-[min(100%,26rem)] align-middle" />}
+        {data ? fmt(data.total) + " pessoas do mapa, " + fmt(data.batalham) + " delas para batalhar." : <Skeleton className="inline-block h-[1em] w-[min(100%,26rem)] align-middle" />}
       </PageHeader>
       <div className="top-(--head) z-5 md:sticky -mx-4 mb-5 flex flex-wrap items-center gap-2.5 bg-bg/95 px-4 py-3 backdrop-blur-sm sm:mx-0 sm:px-0">
         <SearchInput value={filters.q} onChange={(value) => set("q", value)} placeholder="Buscar nome, classe, lugar ou Pokémon" className="w-full sm:w-auto sm:flex-[1_1_260px]" />
@@ -193,7 +193,7 @@ export default function Npcs() {
         </Loading>
       ) : !groups.length ? (
         <EmptyState title="Ninguém encontrado" action={<button type="button" className="btn btn-ghost" onClick={clear}>Limpar filtros</button>}>
-          Ninguém encontrado com esses filtros.
+          Tente outro nome ou tire os filtros.
         </EmptyState>
       ) : (
         groups.map((place) => (

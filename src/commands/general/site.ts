@@ -17,14 +17,15 @@ export default defineCommand({
         text(
           "### 🌐 Site do SlideDex",
           url,
-          "No **mapa** você vê onde cada jogador está, o que cada pessoa fala e os Pokémon de cada rota. Também tem a **Pokédex**, os **golpes**, os **itens** e um guia de **como jogar**.",
-          "-# Entre com o Discord no site para ver o seu treinador no mapa.",
+          "No **mapa** você vê onde cada jogador está, o que cada pessoa fala e os Pokémon de cada rota. Em **Jogadores** ficam todos os treinadores e o ranking. Na **Pokédex**, também os golpes, os itens, os NPCs e as versões. Em **Ajuda**, como jogar e os comandos.",
+          "-# Entre com o Discord no site: o seu perfil, com as missões, e a Pokémon Box ficam na sua foto.",
         ),
       );
     const link = (label: string, path: string, emoji: string) => new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel(label).setEmoji(emoji).setURL(url + path);
     const buttons = new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
       link("Abrir o site", "/", "🌐"),
       link("Mapa", "/mapa", "🗺️"),
+      link("Jogadores", "/jogadores", "👥"),
       link("Pokédex", "/pokedex", "📕"),
       link("Como jogar", "/tutorial", "❓"),
     );

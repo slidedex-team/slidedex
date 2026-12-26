@@ -22,12 +22,12 @@ export function Heading({ children, className = "", level = 2, id }: { children:
 /** O cabeçalho de uma tela: o título grande, a linha de baixo e, do lado, as abas ou ações. */
 export function PageHeader({ title, children, aside }: { title: ReactNode; children?: ReactNode; aside?: ReactNode }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 pt-6 pb-5 md:pt-11 md:pb-7">
+    <header className="flex flex-col items-start justify-between gap-x-6 gap-y-4 lg:flex-row lg:items-end pt-6 pb-5 md:pt-11 md:pb-7">
       <div className="min-w-0">
         <h1>{title}</h1>
         {children ? <p className="mt-2 text-read text-ink-2">{children}</p> : null}
       </div>
-      {aside ? <div className="max-w-full">{aside}</div> : null}
+      {aside ? <div className="max-w-full lg:shrink-0">{aside}</div> : null}
     </header>
   );
 }

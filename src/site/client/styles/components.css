@@ -109,6 +109,7 @@
   .seg > [aria-selected="true"], .seg > [aria-selected="true"]:hover { background: var(--ink); color: var(--bg); --shc: transparent; }
   .seg > [aria-selected="true"]::before { content: "▶"; margin-right: 4px; }
   @media (width < 26rem) { .seg > button, .seg > a { padding: 0 7px; } }
+  @media (width < 22rem) { .seg > button, .seg > a { padding: 0 5px; } }
   .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 2px solid var(--fr-out); border-radius: 8px; background: var(--bg-raised); color: var(--ink-2); box-shadow: var(--box); font: var(--fs-r)/1 var(--font-game); white-space: nowrap; transition: background 0.15s, color 0.15s; }
   .chip:hover { background: var(--bg-2); color: var(--ink); }
   .chip[aria-pressed="true"], .chip[aria-selected="true"], .chip[aria-pressed="true"]:hover, .chip[aria-selected="true"]:hover { background: var(--ink); color: var(--bg); box-shadow: none; --shc: transparent; }

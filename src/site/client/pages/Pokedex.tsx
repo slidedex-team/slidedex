@@ -201,7 +201,7 @@ export default function Pokedex() {
       </div>
       <ChipGroup label="Tipo" items={[{ id: "", label: "Todos" }, ...tipos]} value={type} onChange={(id) => setType(id === type ? "" : id)} className="mb-5" />
       <p className="mb-3 text-read text-ink-3" aria-live="polite">
-        {!data ? <Skeleton className="inline-block h-[1em] w-24 align-middle" /> : shown.length === 1 ? "1 Pokémon" : fmt(shown.length) + " Pokémon"}
+        {!data || shown.length === data.pokemon.length ? null : shown.length === 1 ? "1 Pokémon" : fmt(shown.length) + " Pokémon"}
       </p>
       {error ? (
         <EmptyState title="Não deu para abrir a Pokédex">{error}</EmptyState>

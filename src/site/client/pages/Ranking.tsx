@@ -190,7 +190,7 @@ export default function RankingPage() {
       {header}
       {data.abas.length > 1 ? <Tabs label="Categoria" className="mb-6" value={data.aba} onChange={choose} items={data.abas} /> : null}
       {!data.aba || !rows.length ? (
-        <EmptyState title="Ninguém pontuou ainda" />
+        <EmptyState title="Ninguém pontuou ainda">Entra aqui quem captura, ganha insígnias, anda pelo mapa ou conversa no servidor.</EmptyState>
       ) : (
         <>
           {data.aba === "hall-of-fame" ? (
