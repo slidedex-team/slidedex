@@ -39,6 +39,7 @@ export function createLive(ctx: SiteContext, worlds: { kanto: LiveWorld; hoenn()
     user: (request) => ctx.user({ cookies: parseCookies(request.headers.cookie) })?.id,
     // o ao vivo é só de quem entrou e está no servidor, como o resto do site
     accept: (request) => "user" in ctx.access({ cookies: parseCookies(request.headers.cookie) }),
+    busy: (userId) => ctx.limits.account.take(userId) > 0,
     hello: (userId) => {
       const greet = ({ views }: LiveWorld) => {
         const own = userId ? (ctx.regionOf(userId) === "hoenn" ? worlds.hoennPlayers : players).get(userId) : undefined;
@@ -69,7 +70,7 @@ export function createLive(ctx: SiteContext, worlds: { kanto: LiveWorld; hoenn()
       // os torneios: só os dos servidores de quem está vendo
       if (event.type === "event" && event.kind === "torneios") {
         const guilds = ctx.guildsOf(userId);
-        return [{ type: "event", kind: "torneios", data: (event.data as SiteTournament[]).filter((tournament) => guilds.has(tournament.guildId)).map((tournament) => tournamentView(players, tournament)) }];
+        return [{ type: "event", kind: "torneios", data: (event.data as SiteTournament[]).filter((tournament) => guilds.has(tournament.guildId)).map((tournament) => tournamentView(players, tournament, ctx.publicId)) }];
       }
       if (event.type === "event") return !event.userId || event.userId === userId ? [{ type: "event", kind: event.kind, data: event.data }] : [];
       // cada um só recebe quem joga na região em que ele está

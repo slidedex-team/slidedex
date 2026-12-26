@@ -126,6 +126,7 @@ test("site: perfil, ranking, Acontecendo e Pokédex do servidor, com os nomes s�
   assert.equal((await json("/api/bot/aparicoes", { method: "POST", body: lista })).status, 401);
   assert.equal((await json("/api/bot/aparicoes", { method: "POST", authorization: BOT, body: lista })).body.recebidos, 2);
   const agora = (await json("/api/aparicoes", { cookies })).body.aparicoes;
+  assert.doesNotMatch(JSON.stringify(agora), /111111111111111111/, "o ID do servidor não chega ao navegador");
   assert.deepEqual(agora.map((sighting: { id: string; hp: number; nome: string; slug: string; batalhando?: boolean }) => [sighting.id, sighting.hp, sighting.nome, sighting.slug, sighting.batalhando]), [["a1", 63, "Snorlax", "snorlax", true]], "a que acabou some");
   assert.deepEqual((await json("/api/aparicoes", { cookies: far })).body.aparicoes, []);
   const capturou = { ...apareceu, at: Date.now() + 1, estado: "capturou", userId: "100000000000000002" };

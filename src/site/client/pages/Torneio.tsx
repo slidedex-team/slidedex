@@ -34,7 +34,6 @@ interface PlayerView {
 /** GET /api/torneios: o torneio de cada servidor de quem vê (os de agora e os que acabaram na última semana). */
 interface TournamentView {
   id: string;
-  guildId: string;
   servidor: string;
   status: "inscricoes" | "andamento" | "fim";
   closesAt: number;
@@ -224,10 +223,12 @@ function Status({ tournament, me, now }: { tournament: TournamentView; me: strin
 export default function Torneio() {
   useTitle("Torneio");
   const now = useNow(15_000);
-  const { data, error, status } = useQuery<{ torneios: TournamentView[]; voce: string | null }>("/api/torneios");
+  const { data, error, status, reload } = useQuery<{ torneios: TournamentView[]; voce: string | null }>("/api/torneios");
   const [live, setLive] = useState<TournamentView[] | undefined>(undefined);
   useLiveEvent("event", (event) => {
     if (event.kind === "torneios" && Array.isArray(event.data)) setLive(event.data as TournamentView[]);
+    // o site reiniciou com a página aberta: as chaves das pessoas mudaram, e a sua ("voce") vem na leitura
+    void reload();
   });
   const list = live ?? data?.torneios;
   const me = data?.voce ?? null;
@@ -281,7 +282,7 @@ export default function Torneio() {
       {header}
       <div className="flex flex-col gap-8">
         {sorted.map((tournament) => (
-          <section key={tournament.guildId + tournament.id} aria-label={"Torneio de " + tournament.servidor} className="flex flex-col gap-4">
+          <section key={tournament.servidor + tournament.id} aria-label={"Torneio de " + tournament.servidor} className="flex flex-col gap-4">
             {list.length > 1 || sorted.some((other) => other.servidor !== tournament.servidor) ? (
               <p className="flex items-center gap-2 text-read font-extrabold text-ink-2">
                 <Icon name="users" className="size-4!" />

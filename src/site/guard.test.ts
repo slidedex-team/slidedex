@@ -4,6 +4,7 @@ import type { AddressInfo } from "node:net";
 import { test } from "node:test";
 import { WebSocket } from "ws";
 import { siteBatches, type SitePlayer } from "../modules/site/SiteSync.js";
+import { until } from "../testing/until.js";
 import { authConfig, sessionCookie } from "./auth.js";
 import { clientIp, Pace, requestUrl, sameOrigin } from "./guard.js";
 import { createSite, createSiteServer } from "./server.js";
@@ -113,6 +114,15 @@ test("porta: nenhum pedido derruba o site, e o que vem de fora ou em excesso é 
     for (let i = 0; i < 500; i++) open[0]!.send("lixo");
     assert.equal(await closed, 1008);
     for (const socket of open) socket.terminate();
+
+    // abrir e fechar o ao vivo sem parar gasta o ritmo da conta, como qualquer pedido
+    await until(() => site.live.size === 0);
+    while (!site.limits.account.take(ASH));
+    const again = await live().then((socket) => (socket.terminate(), "abriu"), (error: Error) => error.message);
+    assert.match(again, /429/);
+
+    // nomes que todo objeto do JavaScript tem não são arquivo: 404, sem erro no log
+    for (const name of ["constructor", "__proto__", "toString"]) assert.equal((await fetch(base + "/img/pokemon/pikachu/" + name + ".png")).status, 404, name);
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
