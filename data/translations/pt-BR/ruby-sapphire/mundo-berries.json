@@ -1,0 +1,70 @@
+{
+  "Route111_Text_1C56F0": {
+    "en": "I watered my plants lots and lots!\\nA whole bunch of flowers bloomed!\\pAnd then a whole bunch of BERRIES\\nappeared!\\pHere you go!\\nYou can have this!",
+    "pt": "Eu reguei as minhas plantas um\\nmontão!\\lNasceu um monte de flores!\\pE aí apareceu um monte de Berries!\\pTome!\\nPode ficar com esta!"
+  },
+  "Route111_Text_1C5781": {
+    "en": "I'm going to try really hard and make\\nsome RED {POKEBLOCK}S!\\pI hope you try hard, too!",
+    "pt": "Vou me esforçar muito para fazer\\n{POKEBLOCK}s vermelhos!\\pEspero que você se esforce também!"
+  },
+  "Route114_Text_1C5803": {
+    "en": "I'm gathering BERRIES so I can win a\\nPOKéMON CONTEST.\\pIf you'd like, I'll share one with you.",
+    "pt": "Estou juntando Berries para vencer\\num Concurso Pokémon.\\pSe quiser, divido uma com você."
+  },
+  "Route114_Text_1C5861": {
+    "en": "Good luck to you, too!",
+    "pt": "Boa sorte para você também!"
+  },
+  "Route114_Text_1C5878": {
+    "en": "What BERRIES should I plant today?\\nWhat color {POKEBLOCK}S should I make?\\pFretting over stuff like that is fun\\nin its own way.",
+    "pt": "Que Berries devo plantar hoje?\\nDe que cor vão ser os meus\\l{POKEBLOCK}s?\\pQuebrar a cabeça com essas coisas\\ntambém tem a sua graça."
+  },
+  "Route120_Text_1C58F1": {
+    "en": "Give the case a shake, and out pops\\na {POKEBLOCK}...\\pAnd that {POKEBLOCK} is caught and eaten\\nby a POKéMON...\\pIt's an expression of love, isn't it?",
+    "pt": "É só sacudir o estojo, e lá salta um\\n{POKEBLOCK}…\\pE um Pokémon pega esse {POKEBLOCK} e\\ncome…\\pÉ uma expressão de amor, não é?"
+  },
+  "Route120_Text_1C5A4D": {
+    "en": "I'll get more BERRIES from the\\nBERRY MASTER.",
+    "pt": "Vou buscar mais Berries com o Mestre\\ndas Berries."
+  },
+  "Route104_PrettyPetalFlowerShop_Text_1C5EC6": {
+    "en": "Hello!\\pThis is the PRETTY PETAL flower shop.\\nSpreading flowers throughout the world!",
+    "pt": "Olá!\\pEsta é a floricultura Pretty Petal.\\nEspalhando flores pelo mundo todo!"
+  },
+  "Route104_PrettyPetalFlowerShop_Text_1C5F9D": {
+    "en": "BERRIES grow on trees that thrive\\nonly in dark, loamy soil.\\pIf you take some BERRIES, be sure to\\nplant one in the loamy soil again.\\pA planted BERRY will soon sprout,\\ngrow into a plant, flower beautifully,\\lthen grow BERRIES again.\\pI want to see the whole wide world\\nfilled with beautiful flowers.\\lThat's my dream.\\pPlease help me, {PLAYER}{KUN}. Plant BERRIES\\nand bring more flowers into the world.",
+    "pt": "As Berries crescem em árvores que só\\nvingam em terra escura e fofa.\\pSe você pegar algumas Berries, não\\ndeixe de plantar outra na terra\\lfofa.\\pA Berry plantada logo brota, vira\\numa planta, floresce lindamente e dá\\lBerries de novo.\\pEu quero ver o mundo inteiro cheio\\nde flores bonitas.\\lEsse é o meu sonho.\\pPor favor, me ajude, {PLAYER}{KUN}. Plante\\nBerries e traga mais flores ao\\lmundo."
+  },
+  "Route104_PrettyPetalFlowerShop_Text_1C62DA": {
+    "en": "I'm trying to be like my big sisters.\\nI'm growing flowers, too!\\pHere you go! It's for you!",
+    "pt": "Estou tentando ser como as minhas\\nirmãs mais velhas.\\lTambém estou cultivando flores!\\pTome!\\nÉ para você!"
+  },
+  "Route102_Text_1A16FB": {
+    "en": "{PLAYER} planted one {STR_VAR_1} BERRY in\\nthe soft, loamy soil.",
+    "pt": "{PLAYER} plantou uma {STR_VAR_1}\\nBerry na terra macia e fofa."
+  },
+  "Route102_Text_1A172C": {
+    "en": "One {STR_VAR_1} BERRY was planted here.",
+    "pt": "Uma {STR_VAR_1} Berry foi plantada\\naqui."
+  },
+  "Route102_Text_1A17C0": {
+    "en": "There are {STR_VAR_2} {STR_VAR_1} BERRIES!\\pDo you want to pick the\\n{STR_VAR_1} BERRIES?",
+    "pt": "Há {STR_VAR_2} {STR_VAR_1} Berries!\\pQuer colher as {STR_VAR_1} Berries?"
+  },
+  "Route102_Text_1A17FD": {
+    "en": "{PLAYER} picked the {STR_VAR_2} {STR_VAR_1} BERRIES.",
+    "pt": "{PLAYER} colheu {STR_VAR_2}\\n{STR_VAR_1} Berries."
+  },
+  "Route102_Text_1A181A": {
+    "en": "{PLAYER} put away the {STR_VAR_1} BERRIES\\nin the BAG's BERRIES POCKET.\\pThe soil returned to its soft and\\nloamy state.",
+    "pt": "{PLAYER} guardou as {STR_VAR_1}\\nBerries no bolso de Berries da\\lMochila.\\pA terra voltou a ficar macia e fofa."
+  },
+  "Route102_Text_1A1881": {
+    "en": "The BAG's BERRIES POCKET is full.\\pThe {STR_VAR_1} BERRIES couldn't be taken.",
+    "pt": "O bolso de Berries da Mochila está\\ncheio.\\pNão deu para pegar as {STR_VAR_1}\\nBerries."
+  },
+  "Route102_Text_1A18C5": {
+    "en": "{PLAYER} left the {STR_VAR_1} BERRIES\\nunpicked.",
+    "pt": "{PLAYER} deixou as {STR_VAR_1}\\nBerries no pé."
+  }
+}

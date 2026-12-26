@@ -1,0 +1,54 @@
+{
+  "FallarborTown_ContestLobby_Text_1A5DFC": {
+    "en": "Hello, there!\\pWe're accepting registrations for\\n{STR_VAR_1} Rank POKéMON CONTESTS.",
+    "pt": "Olá!\\pEstamos aceitando inscrições para os\\nConcursos Pokémon do {STR_VAR_1}\\lRank."
+  },
+  "LilycoveCity_ContestLobby_Text_ExplainContestRanks": {
+    "en": "There are four ranks of POKéMON\\nCONTESTS.\\pNORMAL, SUPER, HYPER and MASTER\\nare the four ranks.\\pIn the NORMAL Rank, any POKéMON may\\nenter.\\pAny POKéMON that won a NORMAL Rank\\nCONTEST may move up the SUPER Rank in\\lthe same category.\\pIn the same way, a SUPER Rank winner\\ncan move up to the HYPER Rank, and a\\lHYPER Rank winner can advance to the\\lMASTER Rank in the same category.\\pA POKéMON that won in the MASTER Rank\\nmay compete in the MASTER Rank as\\loften as its TRAINER wants.",
+    "pt": "Existem quatro Ranks de Concurso\\nPokémon.\\pSão eles: Normal, Super, Hyper e\\nMaster.\\pNo Normal Rank, qualquer Pokémon\\npode participar.\\pO Pokémon que vence um Concurso do\\nNormal Rank pode passar para o Super\\lRank da mesma categoria.\\pDa mesma forma, quem vence no Super\\nRank pode passar para o Hyper Rank,\\le quem vence no Hyper Rank pode\\lavançar para o Master Rank da mesma\\lcategoria.\\pUm Pokémon que venceu no Master Rank\\npode competir nele quantas vezes o\\lseu Treinador quiser."
+  },
+  "FallarborTown_ContestLobby_Text_1A6340": {
+    "en": "Anyone with a CONTEST PASS may enter.\\pYou may obtain a CONTEST PASS at the\\nNORMAL RANK CONTEST HALL in\\lVERDANTURF TOWN free of charge.\\pPlease obtain a CONTEST PASS and\\ncome again.",
+    "pt": "Quem tem um Contest Pass pode\\nparticipar.\\pVocê consegue um Contest Pass de\\ngraça no salão de Concursos do\\lNormal Rank, em Verdanturf Town.\\pPegue um Contest Pass e volte, por\\nfavor."
+  },
+  "LilycoveCity_ContestLobby_Text_RegistrationsFromFourNeedContestPass": {
+    "en": "I accept registrations only from four\\nlinked players for a POKéMON CONTEST.\\pAnyone with a CONTEST PASS may enter.\\pYou may obtain a CONTEST PASS at the\\nNORMAL RANK CONTEST HALL in\\lVERDANTURF TOWN free of charge.\\pPlease obtain a CONTEST PASS and\\ncome again.",
+    "pt": "Só aceito inscrições de quatro\\njogadores conectados para um\\lConcurso Pokémon.\\pQuem tem um Contest Pass pode\\nparticipar.\\pVocê consegue um Contest Pass de\\ngraça no salão de Concursos do\\lNormal Rank, em Verdanturf Town.\\pPegue um Contest Pass e volte, por\\nfavor."
+  },
+  "FallarborTown_ContestLobby_Text_1A64F4": {
+    "en": "Anyone with a CONTEST PASS may enter.\\pIf you don't have one, I can issue one\\nfor you right now.\\pWould you like me to issue you a\\nCONTEST PASS?",
+    "pt": "Quem tem um Contest Pass pode\\nparticipar.\\pSe você não tem, posso emitir um\\nagora mesmo.\\pQuer que eu emita um Contest Pass\\npara você?"
+  },
+  "FallarborTown_ContestLobby_Text_1A6590": {
+    "en": "Oh?\\pWe've already issued you a CONTEST\\nPASS, {PLAYER}.\\pPlease come back with your CONTEST\\nPASS.",
+    "pt": "Oh?\\pNós já emitimos um Contest Pass para\\nvocê, {PLAYER}.\\pVolte com o seu Contest Pass, por\\nfavor."
+  },
+  "FallarborTown_ContestLobby_Text_1A65EA": {
+    "en": "Please visit whenever you would like\\nto enter a CONTEST.",
+    "pt": "Venha nos visitar sempre que quiser\\nparticipar de um Concurso."
+  },
+  "LinkContestRoom1_Text_1A68F0": {
+    "en": "MC: Hello! We're just getting started\\nwith a {STR_VAR_3} Rank POKéMON\\l{STR_VAR_2} CONTEST!\\pThe participating TRAINERS and their\\nPOKéMON are as follows:",
+    "pt": "Apresentadora: Olá! Estamos\\ncomeçando agora um Concurso Pokémon\\lde {STR_VAR_2} do {STR_VAR_3} Rank!\\pOs Treinadores participantes e os\\nseus Pokémon são os seguintes:"
+  },
+  "LinkContestRoom1_Text_1A6976": {
+    "en": "MC: Hello! We're just getting started\\nwith a 4-player linked POKéMON\\l{STR_VAR_2} CONTEST!\\pThe participating TRAINERS and their\\nPOKéMON are as follows:",
+    "pt": "Apresentadora: Olá! Estamos\\ncomeçando agora um Concurso Pokémon\\lde {STR_VAR_2} com 4 jogadores\\lconectados!\\pOs Treinadores participantes e os\\nseus Pokémon são os seguintes:"
+  },
+  "LinkContestRoom1_Text_1A6C9D": {
+    "en": "Now, all that remains is the pulse-\\npounding proclamation of the winner.\\pThe JUDGE looks ready to make the\\nannouncement!",
+    "pt": "Agora só falta o anúncio do\\nvencedor, de fazer o coração\\ldisparar.\\pO juiz parece pronto para fazer o\\nanúncio!"
+  },
+  "LinkContestRoom1_Text_1A6D16": {
+    "en": "JUDGE: I will now declare the winner!",
+    "pt": "Juiz: Vou agora anunciar quem\\nvenceu!"
+  },
+  "LinkContestRoom1_Text_1A6D6A": {
+    "en": "We confer on you this RIBBON as your\\nprize!",
+    "pt": "Nós lhe concedemos esta Fita como\\nprêmio!"
+  },
+  "LinkContestRoom1_Text_1A6E1F": {
+    "en": "Please pick up your prize at the\\nreception counter later.\\lPlease do compete again!",
+    "pt": "Busque o seu prêmio na recepção mais\\ntarde, por favor.\\lVolte a competir!"
+  }
+}

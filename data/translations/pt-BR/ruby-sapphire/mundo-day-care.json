@@ -1,0 +1,30 @@
+{
+  "Route117_Text_1B2659": {
+    "en": "Ah, it's you!\\pWe were raising your POKéMON, and my\\ngoodness, were we surprised!\\pYour POKéMON had an EGG!\\pWe don't know how it got there,\\nbut your POKéMON had it.\\pYou do want it, yes?",
+    "pt": "Ah, é você!\\pEstávamos criando seus Pokémon e,\\nnossa, que surpresa tivemos!\\pSeu Pokémon tinha um ovo!\\pNão sabemos como ele foi parar lá,\\nmas seu Pokémon estava com ele.\\pVocê quer, não quer?"
+  },
+  "Route117_PokemonDayCare_Text_1B2947": {
+    "en": "Which POKéMON should we raise for you?",
+    "pt": "Qual Pokémon devemos criar para\\nvocê?"
+  },
+  "Route117_PokemonDayCare_Text_1B296E": {
+    "en": "Fine, we'll raise your {STR_VAR_1} for\\na while.\\pCome back for it later.",
+    "pt": "Certo, vamos criar o seu {STR_VAR_1}\\npor um tempo.\\pVolte para buscá-lo depois."
+  },
+  "Route117_PokemonDayCare_Text_1B2A4F": {
+    "en": "Will you take back the other one, too?",
+    "pt": "Vai levar o outro de volta\\ntambém?"
+  },
+  "Route117_PokemonDayCare_Text_1B2ACC": {
+    "en": "By level, your {STR_VAR_1} has grown\\nby {STR_VAR_2}.",
+    "pt": "O nível do seu {STR_VAR_1}\\naumentou em {STR_VAR_2}."
+  },
+  "Route117_PokemonDayCare_Text_1B2BBB": {
+    "en": "Oh? But you have just one POKéMON.\\pCome back another time.",
+    "pt": "Hã? Mas você só tem um\\nPokémon.\\pVolte outra hora."
+  },
+  "UnknownString_81B2C68": {
+    "en": "Huh?$\\pたまごの　ようすが‥\\p‥‥‥‥\\pおめでとう！\\nたまごから　{STR_VAR_1}が　うまれた！",
+    "pt": "Hã?\\pO ovo está diferente…\\p… … … …\\pParabéns!\\n{STR_VAR_1} nasceu do ovo!"
+  }
+}
