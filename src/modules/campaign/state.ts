@@ -74,7 +74,7 @@ export interface SceneFrame {
   text: string;
   speaker?: Speaker;
   map: string;
-  /** elevation: a altura (state.player.elevation); em Hoenn ela decide se a pessoa passa por cima ou por baixo da ponte. */
+  /** elevation: a altura (state.player.elevation); ela decide se a pessoa fica por cima ou por baixo da camada de cima (as pontes, o alto da Safari Zone). */
   player: Position & { elevation?: number };
   objects: (Position & { id: string; gfx: string; elevation?: number })[];
   /** showmonpic: foto do Pokémon numa janela na tela (posição em tiles da tela do GBA). */

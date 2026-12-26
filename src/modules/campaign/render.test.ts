@@ -4,7 +4,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { paths } from "../../shared/paths.js";
 import { composeOverworld, image } from "./render.js";
-import { cellAt, cellBehavior, loadWorld } from "./world.js";
+import { cellAt, cellBehavior, cellElevation, loadWorld } from "./world.js";
 
 const hasAssets = existsSync(path.join(paths.assets, "overworld"));
 
@@ -48,4 +48,20 @@ test("Mapa: o clima do mapa (névoa da Pokémon Tower, sombra da Viridian Forest
     if (i % 4 === 3) continue;
     assert.equal(dark.data[i], (((light.data[i]! >> 3) * 13) >> 4) << 3);
   }
+});
+
+test("Mapa: em Kanto, quem está no alto (altura 4) fica por cima da camada de cima, como no FireRed", { skip: !hasAssets && "sem assets" }, async () => {
+  const world = loadWorld();
+  const map = world.maps.MAP_SAFARI_ZONE_EAST!;
+  const spot = { x: 35, y: 17 };
+  assert.equal(cellElevation(cellAt(map, spot.x, spot.y)!), 4);
+  const camera = { originX: spot.x * 16 - 72, originY: spot.y * 16 - 72, viewW: 160, viewH: 144 };
+  const changed = async (elevation: number) => {
+    const frame = (hidePlayer: boolean) => composeOverworld(world, { map: map.id, player: { ...spot, facing: "down", elevation } as never, objects: [] }, camera, { female: false, hidePlayer });
+    const [shown, empty] = await Promise.all([frame(false), frame(true)]);
+    let count = 0;
+    for (let i = 0; i < shown.data.length; i += 4) if ([0, 1, 2].some((c) => shown.data[i + c] !== empty.data[i + c])) count++;
+    return count;
+  };
+  assert.ok((await changed(4)) > (await changed(3)) + 40, "no alto, a camada de cima não corta o boneco");
 });

@@ -783,7 +783,7 @@ export function snapshot(host: { world: World; state: CampaignState; localTime?:
   return {
     text: textValue,
     map: state.map,
-    player: { x: state.player.x, y: state.player.y, facing: state.player.facing, ...(host.world.region === "hoenn" ? { elevation: state.player.elevation } : {}) },
+    player: { x: state.player.x, y: state.player.y, facing: state.player.facing, elevation: state.player.elevation },
     objects: deoxysRock(state, sceneObjects(host.world, state)),
     ...(monPic ? { monPic } : {}),
     ...(playerHidden ? { playerHidden } : {}),

@@ -524,9 +524,8 @@ export async function composeOverworld(world: World, scene: Omit<SceneFrame, "te
     const cover = cell === undefined || surfing ? undefined : covers.get(cellBehavior(cell));
     if (cover) blit(canvas, cover, actor.x * 16 - originX, actor.y * 16 - originY, { sx: 0, sy: 0, width: 16, height: 16 });
   };
-  // sElevationToPriority: nas alturas pares de 4 a 12 (as pontes de Fortree e da Rota 120) a pessoa fica por cima da camada de cima
+  // sElevationToPriority (a mesma tabela no FireRed e no Emerald): nas alturas pares de 4 a 12 (o alto da Safari Zone, as pontes de Fortree e da Rota 120) a pessoa fica por cima da camada de cima
   const raised = (actor: (typeof actors)[number]) => {
-    if (!hoenn) return false;
     const cell = liveCell(map, scene.tiles, actor.x, actor.y);
     const elevation = actor.elevation ?? (cell === undefined ? 3 : cellElevation(cell));
     return elevation >= 4 && elevation <= 14 && (elevation % 2 === 0 || elevation === 13);
