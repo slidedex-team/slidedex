@@ -6,7 +6,7 @@ import { decodeLook, decodeRedLook } from "../modules/look/catalog.js";
 import { isEdition } from "../domain/games.js";
 import { cellElevation, liveCell, mapLabel, type World, type WorldMap } from "../modules/campaign/world.js";
 import type { SitePc } from "../modules/site/pc.js";
-import { parsePlace, type SiteRequest, type SiteResult } from "../modules/site/SiteRequests.js";
+import { MAX_REQUESTS, parsePlace, type SiteRequest, type SiteResult } from "../modules/site/SiteRequests.js";
 import { parsePc } from "./pc.js";
 import { darkMap, litFor, type MapSet } from "./map.js";
 import type { PlayerRecord, PlayerStore } from "./players.js";
@@ -245,8 +245,10 @@ export class TravelRequests {
   private readonly results = new Map<string, SiteResult & { at: number }>();
   /** Quando o bot buscou pela última vez. */
   private polledAt = 0;
+  /** A última entrega ao bot: se ela se perder no caminho, ele avisa e os pedidos voltam para a fila. */
+  private sent: SiteRequest[] = [];
   /** As buscas do bot penduradas esperando um pedido (long-poll): cada pedido novo acorda todas. */
-  private readonly waiters = new Set<() => void>();
+  private readonly waiters = new Set<(dropped?: boolean) => void>();
   /**
    * Os pedidos do PC (a página Pokémon Box), à parte dos de viagem: um por jogador, sem tirar a vez do pedido de viagem
    * dele. pcAsked: o pedido em andamento de cada um (o bot ainda não buscou ou ainda não respondeu); pcQueue: os que o bot
@@ -267,22 +269,26 @@ export class TravelRequests {
 
   /**
    * A busca do bot: devolve os pedidos na hora ou, sem nenhum, espera até waitMs por um (o bot recebe assim que a
-   * pessoa clica). Se o bot desconectar no meio (signal), os pedidos ficam para a próxima busca.
+   * pessoa clica). Se o bot desconectar no meio (signal), os pedidos ficam para a próxima busca; com again, a entrega
+   * anterior não chegou nele e vai de novo.
    */
-  async next(waitMs = 0, signal?: AbortSignal): Promise<SiteRequest[]> {
+  async next(waitMs = 0, signal?: AbortSignal, again = false): Promise<SiteRequest[]> {
     this.polledAt = Date.now();
+    if (again) this.requeue();
     if (waitMs > 0 && !this.pending.size && !this.pcQueue.size && !signal?.aborted) {
-      await new Promise<void>((resolve) => {
-        const wake = () => {
+      const dropped = await new Promise<boolean>((resolve) => {
+        const wake = (drop = false) => {
           clearTimeout(timer);
           this.waiters.delete(wake);
-          signal?.removeEventListener("abort", wake);
-          resolve();
+          signal?.removeEventListener("abort", stop);
+          resolve(drop);
         };
-        const timer = setTimeout(wake, waitMs);
+        const stop = () => wake();
+        const timer = setTimeout(stop, waitMs);
         this.waiters.add(wake);
-        signal?.addEventListener("abort", wake);
+        signal?.addEventListener("abort", stop);
       });
+      if (dropped) return [];
       this.polledAt = Date.now();
     }
     return signal?.aborted ? [] : this.take();
@@ -344,17 +350,31 @@ export class TravelRequests {
     return this.results.get(userId);
   }
 
-  /** O bot buscou: os pedidos saem da fila (cada um é feito uma vez). */
+  /** O bot buscou: os pedidos saem da fila (cada um é feito uma vez), até o tanto que ele lê por vez. */
   take(): SiteRequest[] {
     this.polledAt = Date.now();
-    const list = [...this.pending.values()].filter((request) => Date.now() - request.at <= REQUEST_TTL_MS);
+    const list = [...this.pending.values()].filter((request) => Date.now() - request.at <= REQUEST_TTL_MS).slice(0, MAX_REQUESTS);
     for (const request of list) this.pending.delete(request.userId);
     for (const userId of this.pcQueue) {
+      if (list.length >= MAX_REQUESTS) break;
+      this.pcQueue.delete(userId);
       const asked = this.pcAsked.get(userId);
       if (asked && Date.now() - asked.at <= REQUEST_TTL_MS) list.push(asked);
     }
-    this.pcQueue.clear();
+    if (list.length) this.sent = list;
     return list;
+  }
+
+  /** O que o bot não recebeu volta para a fila (menos o que já teve resposta ou deu lugar a um pedido mais novo). */
+  private requeue(): void {
+    // a busca que caiu ainda pode estar pendurada aqui: ela sai de mãos vazias, sem levar o próximo pedido
+    for (const drop of [...this.waiters]) drop(true);
+    for (const request of this.sent) {
+      if (request.acao === "pc" || request.acao === "mover") {
+        if (this.pcAsked.get(request.userId) === request) this.pcQueue.add(request.userId);
+      } else if (!this.pending.has(request.userId)) this.pending.set(request.userId, request);
+    }
+    this.sent = [];
   }
 
   /**
@@ -465,6 +485,7 @@ export class TravelRequests {
     for (const entry of list.slice(0, 200)) {
       const result = (entry ?? {}) as Partial<SiteResult>;
       if (typeof result.id !== "string" || typeof result.userId !== "string") continue;
+      this.sent = this.sent.filter((request) => request.id !== result.id);
       const pc = this.answerPc(result as SiteResult);
       if (pc !== undefined) {
         if (pc) count++;

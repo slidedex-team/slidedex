@@ -382,7 +382,7 @@ async function main() {
   const shutdown = async (signal: string) => {
     logger.info(`Recebi ${signal}, desligando...`);
     // quem está no meio de uma ação (a troca, o fim da batalha, uma compra) termina de gravar antes de tudo parar
-    const unfinished = await queuesIdle(5_000);
+    const [unfinished] = await Promise.all([queuesIdle(5_000), siteRequests?.stop()]);
     if (unfinished) logger.warn(`Desligando com ${unfinished} ação(ões) de jogador ainda no meio.`);
     // GIFs ainda tocando viram a imagem parada antes de sair (senão ficariam tocando para sempre)
     const swapped = await flushSwaps();

@@ -68,11 +68,14 @@ export function parsePlace(value: unknown): BoxPlace | undefined {
   return spot && (save === "kanto" || save === "hoenn") ? { save, ...spot } : undefined;
 }
 
+/** Quantos pedidos vão em cada busca. */
+export const MAX_REQUESTS = 200;
+
 /** Confere o que veio do site (o bot não confia em nada além do formato). */
 export function parseRequests(body: unknown): SiteRequest[] {
   const list = (body as { pedidos?: unknown })?.pedidos;
   if (!Array.isArray(list)) return [];
-  return list.slice(0, 200).flatMap((entry): SiteRequest[] => {
+  return list.slice(0, MAX_REQUESTS).flatMap((entry): SiteRequest[] => {
     const request = (entry ?? {}) as Partial<SiteRequest>;
     if (typeof request.id !== "string" || typeof request.userId !== "string" || !/^\d{5,25}$/.test(request.userId) || !ACTIONS.has(String(request.acao))) return [];
     return [
@@ -95,10 +98,24 @@ export function parseRequests(body: unknown): SiteRequest[] {
   });
 }
 
+/** O motivo de o site não ter atendido, numa linha só (o erro do fetch vem com a pilha inteira e a causa dentro). */
+export function siteFailure(error: unknown): string {
+  const { name, message, cause } = error as Error & { cause?: { code?: string; message?: string } };
+  if (name === "TimeoutError") return "ele não respondeu a tempo";
+  if (error instanceof SyntaxError) return "a resposta não veio em JSON";
+  const reason = cause?.code ?? cause?.message;
+  return reason ? "a conexão caiu: " + reason : String(message).split("\n")[0]!;
+}
+
+/** Quanto uma resposta espera o site voltar: depois disso, a página de quem pediu já desistiu dela. */
+const ANSWER_TTL_MS = 60_000;
+
 /**
  * Os pedidos feitos no site chegam ao bot na hora: o bot deixa uma busca pendurada no site (long-poll), que o site
  * responde assim que entra um pedido (ou vazia depois de uns 25 s, e o bot pendura outra). O site não precisa achar o
- * bot, e se o site cair o bot segue normal e tenta de novo. Cada pedido é feito uma vez e a resposta volta para o site.
+ * bot, e se o site cair o bot segue normal e tenta de novo. Cada pedido é feito uma vez e a resposta volta para o site: se
+ * a entrega se perdeu no caminho, o bot pede de novo (repetir), e a resposta que o site não recebeu vai antes da próxima
+ * busca.
  */
 export class SiteRequests {
   private running = false;
@@ -107,6 +124,13 @@ export class SiteRequests {
   private lastWarning = 0;
   /** A última busca falhou (o site fora do ar ou reiniciando). */
   private failed = false;
+  /** A última busca não chegou inteira: o site pode ter entregado pedidos que o bot não viu. */
+  private lost = false;
+  /** Os pedidos que o bot já começou (os últimos): o que chegar repetido não é feito de novo. */
+  private readonly done = new Set<string>();
+  /** As respostas que o site ainda não recebeu. */
+  private unsent: { at: number; result: SiteResult }[] = [];
+  private looping: Promise<void> = Promise.resolve();
 
   constructor(
     private readonly options: {
@@ -126,13 +150,17 @@ export class SiteRequests {
     if (this.running) return;
     this.running = true;
     this.controller = new AbortController();
-    void this.loop(this.controller.signal);
+    this.looping = this.loop(this.controller.signal);
   }
 
-  stop(): void {
+  /** Para de buscar e espera o pedido que já começou terminar e a resposta dele sair (até timeoutMs). */
+  async stop(timeoutMs = 5000): Promise<void> {
     this.running = false;
     this.controller?.abort();
     this.controller = undefined;
+    let timer: NodeJS.Timeout | undefined;
+    await Promise.race([this.looping, new Promise((resolve) => (timer = setTimeout(resolve, timeoutMs)))]);
+    clearTimeout(timer);
   }
 
   private async loop(signal: AbortSignal): Promise<void> {
@@ -151,22 +179,45 @@ export class SiteRequests {
     return this.options.url.replace(/\/$/, "") + path;
   }
 
+  private request(path: string, init: RequestInit): Promise<Response> {
+    return (this.options.fetch ?? fetch)(this.endpoint(path), { ...init, headers: { authorization: "Bearer " + this.options.token, "content-type": "application/json" } });
+  }
+
+  private async search(waitMs: number, signal?: AbortSignal): Promise<SiteRequest[]> {
+    const timeout = AbortSignal.timeout(waitMs + 10_000);
+    const query = [...(waitMs ? ["espera=" + waitMs] : []), ...(this.lost ? ["repetir=1"] : [])].join("&");
+    this.lost = true;
+    const response = await this.request("/api/bot/pedidos" + (query ? "?" + query : ""), { signal: signal ? AbortSignal.any([signal, timeout]) : timeout });
+    if (!response.ok) throw new Error("ele respondeu " + response.status);
+    const requests = parseRequests(await response.json());
+    this.lost = false;
+    return requests.filter((request) => !this.done.has(request.id));
+  }
+
+  /** Entrega as respostas que faltam; se o site não receber, elas ficam para a próxima vez. */
+  private async deliver(): Promise<void> {
+    this.unsent = this.unsent.filter(({ at }) => Date.now() - at < ANSWER_TTL_MS);
+    if (!this.unsent.length) return;
+    const response = await this.request("/api/bot/resultados", { method: "POST", body: JSON.stringify({ resultados: this.unsent.map(({ result }) => result) }), signal: AbortSignal.timeout(10_000) });
+    // o site leu e não aceitou: mandar igual de novo só seguraria os próximos pedidos
+    if (response.ok || response.status === 400 || response.status === 413) this.unsent = [];
+    if (!response.ok) throw new Error("ele respondeu " + response.status + " às respostas");
+  }
+
   /** Busca os pedidos (esperando até waitMs por um), faz cada um e devolve as respostas. Quantos foram feitos. */
   async poll(waitMs = 0, signal?: AbortSignal): Promise<number> {
     if (this.busy) return 0;
     this.busy = true;
     try {
-      const doFetch = this.options.fetch ?? fetch;
-      const headers = { authorization: "Bearer " + this.options.token, "content-type": "application/json" };
-      const timeout = AbortSignal.timeout(waitMs + 10_000);
-      const response = await doFetch(this.endpoint("/api/bot/pedidos" + (waitMs ? "?espera=" + waitMs : "")), { headers, signal: signal ? AbortSignal.any([signal, timeout]) : timeout });
-      if (!response.ok) throw new Error("O site respondeu " + response.status);
-      const requests = parseRequests(await response.json());
+      await this.deliver();
+      const requests = await this.search(waitMs, signal);
       this.failed = false;
       if (!requests.length) return 0;
+      for (const request of requests) this.done.add(request.id);
+      for (const id of [...this.done].slice(0, -1000)) this.done.delete(id);
       // o site guarda só o último pedido de viagem de cada jogador, mais os do PC (cada um entra na vez do jogador no bot)
-      const results: SiteResult[] = await Promise.all(
-        requests.map(async (request) => {
+      const results = await Promise.all(
+        requests.map(async (request): Promise<SiteResult> => {
           const result = await this.options.handle(request).catch((error: unknown) => {
             this.options.logger.warn("Pedido do site falhou", error);
             return { erro: "O bot não conseguiu fazer isso agora. Tente de novo." };
@@ -174,7 +225,9 @@ export class SiteRequests {
           return { id: request.id, userId: request.userId, ...result };
         }),
       );
-      await doFetch(this.endpoint("/api/bot/resultados"), { method: "POST", headers, body: JSON.stringify({ resultados: results }), signal: AbortSignal.timeout(10_000) });
+      const at = Date.now();
+      this.unsent.push(...results.map((result) => ({ at, result })));
+      await this.deliver();
       return requests.length;
     } catch (error) {
       if (signal?.aborted) return 0;
@@ -182,7 +235,7 @@ export class SiteRequests {
       // o site fora do ar não enche o log: um aviso a cada 10 minutos
       if (Date.now() - this.lastWarning > 600_000) {
         this.lastWarning = Date.now();
-        this.options.logger.warn("Não consegui buscar os pedidos do site", error);
+        this.options.logger.warn("Não consegui falar com o site para fazer os pedidos dele (" + siteFailure(error) + "). Tento de novo sozinho.");
       }
       return 0;
     } finally {

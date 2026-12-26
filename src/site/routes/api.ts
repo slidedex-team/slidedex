@@ -309,7 +309,7 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
       if (!ctx.fromBot(request)) return json({ erro: "sem permissão" }, 401);
       // long-poll: com ?espera=ms, a resposta sai assim que entra um pedido (o bot recebe o clique na hora)
       const wait = Math.min(30_000, Math.max(0, Number(request.search.get("espera")) || 0));
-      return json({ pedidos: await requests.next(wait, request.signal) });
+      return json({ pedidos: await requests.next(wait, request.signal, request.search.get("repetir") === "1") });
     }
     // o mapa inteiro (3,5 MB de texto) é igual para todo mundo: sai pronto e, com a versão no endereço, fica no navegador
     if (request.pathname === "/api/mapa") {
