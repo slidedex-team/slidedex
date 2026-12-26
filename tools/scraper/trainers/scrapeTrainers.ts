@@ -8,15 +8,15 @@ import type {
   TrainerData,
   TrainerLocation,
   TrainerMonData,
+  TrainerSet,
   TrainersFile,
   TrainerTextRefs,
-  TrainerVersionGroup,
   VersionTrainers,
 } from "../../../src/domain/trainers/types.js";
 import { paths } from "../../../src/shared/paths.js";
 import { DECOMP_COMMITS } from "../battle/scrapeBattleAssets.js";
 import { parseList, splitTopLevel, stripComments, type Defines } from "../decomp/cparse.js";
-import type { DecompRepo } from "../decomp/source.js";
+import type { SourceRepo } from "../decomp/source.js";
 import { writeFileAtomic } from "../lib/fs.js";
 import { GYMS, LEAGUE } from "./league.js";
 import {
@@ -33,6 +33,18 @@ import {
 } from "./parseTrainers.js";
 import { openDecompReader, type DecompReader } from "./reader.js";
 import {
+  parseRubyAiFlags,
+  parseRubyClassNames,
+  parseRubyMoney,
+  parseRubyPicFiles,
+  parseTrainerEyes,
+  parseTrainerSymbols,
+  POKERUBY_COMMIT,
+  RUBY_FILES,
+  rubyScript,
+  type RubyEdition,
+} from "./ruby.js";
+import {
   cleanGameText,
   indexScripts,
   introBeforeBattle,
@@ -44,7 +56,14 @@ import {
 
 export const TRAINERS_FILE = path.join(paths.gen3Data, "trainers.json");
 
-const GAMES: { versionGroup: TrainerVersionGroup; repo: DecompRepo }[] = [
+interface Game {
+  versionGroup: TrainerSet;
+  repo: SourceRepo;
+  /** pokeruby: os scripts são montados de um jeito em cada versão. */
+  edition?: RubyEdition;
+}
+
+const GAMES: Game[] = [
   { versionGroup: "firered-leafgreen", repo: "pokefirered" },
   { versionGroup: "emerald", repo: "pokeemerald" },
 ];
@@ -137,24 +156,28 @@ async function readMaps(reader: DecompReader): Promise<{ maps: MapInfo[]; sectio
     });
   }
   const sectionsJson = JSON.parse(await reader.read("src/data/region_map/region_map_sections.json")) as { map_sections: { id: string; name?: string }[] };
-  const sections = new Map(sectionsJson.map_sections.filter((entry) => entry.name).map((entry) => [entry.id, titleCase(entry.name!)]));
+  const sections = new Map(sectionsJson.map_sections.filter((entry) => entry.name).map((entry) => [entry.id, titleCase(entry.name!.replaceAll("{NAME_END}", ""))]));
   return { maps, sections };
 }
 
-async function readScripts(reader: DecompReader): Promise<ScriptIndex> {
+async function readScripts(reader: DecompReader, prepare: (source: string) => string): Promise<ScriptIndex> {
   const eventScripts = await reader.read("data/event_scripts.s");
   const includes = [...eventScripts.matchAll(/^\s*\.include\s+"([^"]+)"/gm)].map((match) => match[1]!).filter((file) => MAP_SCRIPT_FILES.test(file));
   await reader.prefetch(includes);
   const files = new Map<string, string>();
   for (const file of includes) {
     const text = await reader.tryRead(file);
-    if (text !== undefined) files.set(file, text);
+    if (text === undefined) continue;
+    files.set(file, prepare(text));
+    // pokeruby: data/text/tv.inc traz as falas de Gabby e Ty
+    for (const [, nested] of text.matchAll(/^\s*\.include\s+"([^"]+)"/gm)) if (MAP_SCRIPT_FILES.test(nested!) && !includes.includes(nested!)) includes.push(nested!);
   }
   return indexScripts(files);
 }
 
 /** Emerald gRematchTable (src/battle_setup.c) e FRLG sRematches (src/vs_seeker.c): [base, revanche1, ...] + mapa. */
-function parseRematchTables(repo: DecompRepo, source: string): { trainers: (string | null)[]; map: string }[] {
+function parseRematchTables(repo: SourceRepo, source: string): { trainers: (string | null)[]; map: string }[] {
+  if (repo === "pokeruby") return parseTrainerEyes(source);
   const clean = stripComments(source);
   if (repo === "pokeemerald") {
     return [...clean.matchAll(/=\s*REMATCH\(([^)]*)\)/g)].map((match) => {
@@ -174,13 +197,13 @@ function parseRematchTables(repo: DecompRepo, source: string): { trainers: (stri
 }
 
 /**
- * Inicial do jogador por valor de VAR_STARTER_MON. Emerald: sStarterMon (src/starter_choose.c).
+ * Inicial do jogador por valor de VAR_STARTER_MON. Emerald e Ruby: sStarterMon e sStarterMons (src/starter_choose.c).
  * FRLG: PalletTown_ProfessorOaksLab/scripts.inc (setvar PLAYER_STARTER_NUM, N + setvar PLAYER_STARTER_SPECIES, SPECIES_X).
  */
-async function starterSpecies(reader: DecompReader, repo: DecompRepo): Promise<string[]> {
-  if (repo === "pokeemerald") {
+async function starterSpecies(reader: DecompReader, repo: SourceRepo): Promise<string[]> {
+  if (repo !== "pokefirered") {
     const source = stripComments(await reader.read("src/starter_choose.c"));
-    const body = /sStarterMon\[[^\]]*\]\s*=\s*\{([^}]*)\}/.exec(source)?.[1] ?? "";
+    const body = /sStarterMons?\[[^\]]*\]\s*=\s*\{([^}]*)\}/.exec(source)?.[1] ?? "";
     return parseList(body);
   }
   const lab = await reader.read("data/maps/PalletTown_ProfessorOaksLab/scripts.inc");
@@ -210,6 +233,8 @@ function reachableLines(index: ScriptIndex, labels: readonly string[], maxDepth 
   return lines;
 }
 
+const sortTexts = (texts: Record<string, string>) => Object.fromEntries(Object.entries(texts).sort(([a], [b]) => a.localeCompare(b)));
+
 interface VersionResult {
   data: VersionTrainers;
   warnings: string[];
@@ -217,12 +242,13 @@ interface VersionResult {
 }
 
 function resolveItem(constant: string, aliases: Map<string, string>, lookup: GameDataLookup): ItemData | undefined {
-  return lookup.itemsByConstant.get(aliases.get(constant) ?? constant);
+  // pokeruby: ITEM_TM03_WATER_PULSE
+  return lookup.itemsByConstant.get(aliases.get(constant) ?? constant.replace(/^(ITEM_[TH]M\d\d)_\w+$/, "$1"));
 }
 
-async function scrapeVersion(game: (typeof GAMES)[number], lookup: GameDataLookup, battleFronts: Set<string>): Promise<VersionResult> {
-  const { versionGroup, repo } = game;
-  const commit = DECOMP_COMMITS[repo];
+async function scrapeVersion(game: Game, lookup: GameDataLookup, battleFronts: Set<string>): Promise<VersionResult> {
+  const { versionGroup, repo, edition } = game;
+  const commit = repo === "pokeruby" ? POKERUBY_COMMIT : DECOMP_COMMITS[repo];
   const reader = await openDecompReader(repo, commit, paths.cache);
   const warnings: string[] = [];
   const warn = (message: string) => warnings.push(`${versionGroup}: ${message}`);
@@ -242,11 +268,14 @@ async function scrapeVersion(game: (typeof GAMES)[number], lookup: GameDataLooku
     frontPicTables: "src/data/trainer_graphics/front_pic_tables.h",
     graphics: "src/data/graphics/trainers.h",
     charmap: "charmap.txt",
-    rematches: repo === "pokeemerald" ? "src/battle_setup.c" : "src/vs_seeker.c",
-  } as const;
-  await reader.prefetch(Object.values(sourceFiles));
+    rematches: repo === "pokefirered" ? "src/vs_seeker.c" : "src/battle_setup.c",
+    aiScripts: "",
+    version: "",
+    ...(repo === "pokeruby" ? RUBY_FILES : {}),
+  };
+  await reader.prefetch(Object.values(sourceFiles).filter(Boolean));
   const src = {} as Record<keyof typeof sourceFiles, string | undefined>;
-  for (const [key, file] of Object.entries(sourceFiles)) src[key as keyof typeof sourceFiles] = await reader.tryRead(file);
+  for (const [key, file] of Object.entries(sourceFiles)) if (file) src[key as keyof typeof sourceFiles] = await reader.tryRead(file);
   const need = (key: keyof typeof sourceFiles): string => {
     const text = src[key];
     if (text === undefined) throw new Error(`${repo}: ${sourceFiles[key]} não encontrado`);
@@ -257,9 +286,16 @@ async function scrapeVersion(game: (typeof GAMES)[number], lookup: GameDataLooku
   const aliases = tmHmAliases(src.tmsHms);
   const charmap: Charmap = parseFullCharmap(need("charmap"));
   const rawTrainers = parseTrainers(need("trainers"), need("parties"), defines);
-  const classNames = parseTrainerClassNames(need("classNames"));
-  const money = parseMoneyTable(need("battleMain"));
-  const picFiles = parseTrainerPicFiles(need("frontPicTables"), need("graphics"));
+  const ruby = edition && {
+    symbols: parseTrainerSymbols(need("version")),
+    aiFlags: parseRubyAiFlags(need("aiScripts")),
+    classNames: parseRubyClassNames(need("classNames"), defines),
+    money: parseRubyMoney(need("battleMain")),
+    picFiles: parseRubyPicFiles(need("frontPicTables"), need("graphics"), defines),
+  };
+  const classNames = ruby?.classNames ?? parseTrainerClassNames(need("classNames"));
+  const money = ruby?.money ?? parseMoneyTable(need("battleMain"));
+  const picFiles = ruby?.picFiles ?? parseTrainerPicFiles(need("frontPicTables"), need("graphics"));
   const speciesNames = new Map(
     [...need("speciesNames").matchAll(/\[(SPECIES_\w+)\]\s*=\s*_\("((?:[^"\\]|\\.)*)"\)/g)].map(([, constant, name]) => [constant!, name!]),
   );
@@ -278,7 +314,7 @@ async function scrapeVersion(game: (typeof GAMES)[number], lookup: GameDataLooku
   const { maps, sections } = await readMaps(reader);
   const mapsByName = new Map(maps.map((map) => [map.name, map]));
   const mapsById = new Map(maps.map((map) => [map.id, map]));
-  const index = await readScripts(reader);
+  const index = await readScripts(reader, (source) => (ruby ? rubyScript(source, edition, ruby.symbols) : source));
   const battlesByLabel = new Map<string, TrainerBattleCall[]>();
   const callsByTrainer = new Map<string, TrainerBattleCall[]>();
   for (const call of index.battles) {
@@ -440,7 +476,7 @@ async function scrapeVersion(game: (typeof GAMES)[number], lookup: GameDataLooku
       trainerClass: raw.trainerClass,
       className: classes[raw.trainerClass]?.name ?? raw.trainerClass,
       name: raw.name,
-      displayName: titleCase(raw.name),
+      displayName: titleCase(raw.name).trim(),
       gender: raw.female ? "female" : "male",
       encounterMusic: raw.encounterMusic,
       pic: raw.pic,
@@ -450,7 +486,7 @@ async function scrapeVersion(game: (typeof GAMES)[number], lookup: GameDataLooku
         if (!item) throw new Error(`${raw.id}: item ${constant} sem dados`);
         return item.name;
       }),
-      aiFlags: raw.aiFlags,
+      aiFlags: ruby ? ruby.aiFlags.filter((_flag, bit) => Number(raw.aiFlags[0] ?? 0) & (1 << bit)) : raw.aiFlags,
       doubleBattle: raw.doubleBattle,
       partyType: raw.partyType,
       party,
@@ -535,10 +571,28 @@ async function scrapeVersion(game: (typeof GAMES)[number], lookup: GameDataLooku
       trainers,
       gyms,
       league,
-      texts: Object.fromEntries(Object.entries(texts).sort(([a], [b]) => a.localeCompare(b))),
+      texts: sortTexts(texts),
+      ...(ruby ? { symbols: ruby.symbols } : {}),
     },
     warnings,
     unlocated,
+  };
+}
+
+/** Ruby e Sapphire têm os mesmos treinadores: o que muda é em qual das duas cada recruta aparece. */
+function joinEditions(ruby: VersionResult, sapphire: VersionResult): VersionResult {
+  const warnings = [...new Set([...ruby.warnings, ...sapphire.warnings])];
+  const other = new Map(sapphire.data.trainers.map((trainer) => [trainer.id, trainer]));
+  const trainers = ruby.data.trainers.map((trainer) => {
+    const theirs = other.get(trainer.id)!;
+    if (!trainer.locations.length) return theirs;
+    if (theirs.locations.length && JSON.stringify(theirs) !== JSON.stringify(trainer)) warnings.push(`ruby-sapphire: ${trainer.id} muda de uma versão para a outra`);
+    return trainer;
+  });
+  return {
+    data: { ...ruby.data, trainers, texts: sortTexts({ ...sapphire.data.texts, ...ruby.data.texts }) },
+    warnings,
+    unlocated: ruby.unlocated.filter((id) => sapphire.unlocated.includes(id)),
   };
 }
 
@@ -548,14 +602,17 @@ export async function scrapeTrainers(): Promise<TrainersFile> {
     versionGroups: Record<string, { trainerFronts: Record<string, string> }>;
   };
   const versionGroups = {} as TrainersFile["versionGroups"];
-  for (const game of GAMES) {
-    const fronts = new Set(Object.keys(battleAssets.versionGroups[game.versionGroup]?.trainerFronts ?? {}));
-    const { data, warnings, unlocated } = await scrapeVersion(game, lookup, fronts);
-    versionGroups[game.versionGroup] = data;
+  const frontsOf = (versionGroup: string) => new Set(Object.keys(battleAssets.versionGroups[versionGroup]?.trainerFronts ?? {}));
+  const hoenn = (edition: RubyEdition) => scrapeVersion({ versionGroup: "ruby-sapphire", repo: "pokeruby", edition }, lookup, frontsOf("emerald"));
+  const results: [TrainerSet, VersionResult][] = [];
+  for (const game of GAMES) results.push([game.versionGroup, await scrapeVersion(game, lookup, frontsOf(game.versionGroup))]);
+  results.push(["ruby-sapphire", joinEditions(await hoenn("ruby"), await hoenn("sapphire"))]);
+  for (const [versionGroup, { data, warnings, unlocated }] of results) {
+    versionGroups[versionGroup] = data;
     for (const warning of warnings) console.warn(`aviso: ${warning}`);
     const located = data.trainers.length - 1 - unlocated.length;
     console.log(
-      `${game.versionGroup}: ${data.trainers.length - 1} treinadores (${located} com local, ${unlocated.length} sem), ${data.gyms.length} ginásios, ` +
+      `${versionGroup}: ${data.trainers.length - 1} treinadores (${located} com local, ${unlocated.length} sem), ${data.gyms.length} ginásios, ` +
         `${data.league.length} membros da Liga, ${Object.keys(data.texts).length} textos, ${Object.keys(data.classes).length} classes`,
     );
   }

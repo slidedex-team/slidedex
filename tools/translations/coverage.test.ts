@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import type { GameDataBundle } from "../../src/domain/gamedata.js";
+import { loadTrainerCatalog } from "../../src/domain/trainers/data.js";
 import { collectTrainerTranslationSources } from "../../src/domain/trainers/translations.js";
 import type { TrainersFile } from "../../src/domain/trainers/types.js";
 import { collectTranslationSources, TRANSLATION_KINDS, type TranslationFile } from "../../src/domain/translations.js";
@@ -53,6 +54,18 @@ test("as classes e as falas dos treinadores do FireRed têm tradução (trainers
   const trainers = translations("trainers.json");
   assert.ok(priority.length + rest.length > 500);
   assert.deepEqual([...priority, ...rest].filter((source) => missing(trainers, source.key, source.en)).map((source) => source.key), []);
+});
+
+/** As falas novas de Ruby e Sapphire: historia-*.json e mundo-*.json. */
+const rubySapphire = existsSync(path.join(DIR, "ruby-sapphire")) ? readdirSync(path.join(DIR, "ruby-sapphire")) : [];
+const pending = ["historia-", "mundo-"].filter((area) => !rubySapphire.some((file) => file.startsWith(area)));
+
+test("as classes e as falas dos treinadores de Ruby e Sapphire têm português", { skip: pending.length ? "faltam as traduções de " + pending.join(" e ") : false }, async () => {
+  const catalog = await loadTrainerCatalog();
+  const { classes, texts } = catalog.version("ruby-sapphire");
+  const keys = [...Object.keys(classes), ...Object.keys(texts)].map((key) => "ruby-sapphire." + key);
+  assert.ok(keys.length > 1300);
+  assert.deepEqual(keys.filter((key) => !catalog.translations[key]?.pt.trim()), []);
 });
 
 test("Fame Checker, Ajuda e Trainer Tower têm tradução de cada texto", () => {

@@ -1,7 +1,7 @@
-import { createPokemon, movePp, withPersonality } from "../pokemon/create.js";
+import { createPokemon, initialMoveset, movePp, withPersonality } from "../pokemon/create.js";
 import { cryptoRng } from "../pokemon/rng.js";
 import { MAX_MON_MOVES, type PokemonDataSource, type PokemonInstance, type Rng } from "../pokemon/types.js";
-import type { TrainerData, TrainerVersionGroup } from "./types.js";
+import type { TrainerData, TrainerSet, TrainerVersionGroup } from "./types.js";
 
 /** include/constants/pokemon.h: MAX_PER_STAT_IVS. */
 export const MAX_PER_STAT_IVS = 31;
@@ -15,6 +15,8 @@ export interface TrainerPartyOptions {
   twoOpponents?: boolean;
   /** MON_DATA_MET_LOCATION (GetCurrentRegionMapSectionId no jogo). */
   metLocation?: string;
+  /** De onde sai o golpe por nível de quem não tem golpe escolhido: o conjunto do treinador, quando não é o da batalha. */
+  learnset?: TrainerSet;
 }
 
 /** fixedIV = partyData[i].iv * MAX_PER_STAT_IVS / 255 (divisão inteira, CreateNPCTrainerParty). */
@@ -83,7 +85,9 @@ export function createTrainerParty(
     const instance = withPersonality(created, species, personality);
     const moves = mon.moves
       ? mon.moves.slice(0, MAX_MON_MOVES).map((move) => ({ move, pp: movePp(data, move), ppUps: 0 }))
-      : instance.moves;
+      : options.learnset
+        ? initialMoveset(data, data.learnset(species.name, options.learnset)!.levelUp, mon.level)
+        : instance.moves;
     return {
       ...instance,
       otId: randomNonShinyOtId(personality, rng),

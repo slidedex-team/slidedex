@@ -7,6 +7,10 @@
 export const TRAINER_VERSION_GROUPS = ["firered-leafgreen", "emerald"] as const;
 export type TrainerVersionGroup = (typeof TRAINER_VERSION_GROUPS)[number];
 
+/** Os conjuntos de treinadores: os dos jogos de base e o de Ruby e Sapphire, que são batalhas do Emerald com outra gente. */
+export const TRAINER_SETS = [...TRAINER_VERSION_GROUPS, "ruby-sapphire"] as const;
+export type TrainerSet = (typeof TRAINER_SETS)[number];
+
 /** union TrainerMonPtr / partyFlags (include/data.h no Emerald, include/battle.h no FRLG). */
 export type TrainerPartyType = "NoItemDefaultMoves" | "NoItemCustomMoves" | "ItemDefaultMoves" | "ItemCustomMoves";
 
@@ -139,7 +143,7 @@ export interface LeagueMemberData {
 }
 
 export interface VersionTrainers {
-  repo: "pokefirered" | "pokeemerald";
+  repo: "pokefirered" | "pokeemerald" | "pokeruby";
   commit: string;
   classes: Record<string, TrainerClassData>;
   /** gTrainerMoneyTable na ordem do jogo; classe 0xFF = padrão. */
@@ -150,10 +154,12 @@ export interface VersionTrainers {
   league: LeagueMemberData[];
   /** Textos em inglês por label do script (data/maps/*, data/text/*). */
   texts: Record<string, string>;
+  /** pokeruby constants/version.inc: o mesmo nome no script é um treinador em cada versão (TRAINER_MUSEUM_2F_GRUNT_1). */
+  symbols?: Record<"ruby" | "sapphire", Record<string, string>>;
 }
 
 export interface TrainersFile {
   schemaVersion: 1;
   generatedAt: string;
-  versionGroups: Record<TrainerVersionGroup, VersionTrainers>;
+  versionGroups: Record<TrainerSet, VersionTrainers>;
 }
