@@ -9,6 +9,8 @@ import { TrainerRepository } from "../../db/repositories/TrainerRepository.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { seededRng } from "../../domain/pokemon/rng.js";
 import { GameData } from "../gamedata/GameData.js";
+import { encodeText, measureText } from "../battle-render/font.js";
+import { loadDefaultBattleAssets } from "../battle-render/scene.js";
 import { composeDexScreen, dexListTop, wrapFlavor } from "../pokedex-render/index.js";
 import { TrainerService } from "../trainers/TrainerService.js";
 import { dexCategory, formatHeight, formatWeight, habitatPages, hasPokedex, kantoCount, nationalCount, orderedRows, pokedexFlags } from "./dex.js";
@@ -16,7 +18,7 @@ import { Translations } from "../i18n/Translations.js";
 import { SpriteRepository } from "../sprites/SpriteRepository.js";
 import { cardOptions } from "../battle/BattleService.js";
 import type { BattleView } from "../../domain/battle/types.js";
-import { DEX_TEXT, decodeView, dexMenu, dexSprite, encodeView, menuStep, pokedexCard, type DexView } from "./present.js";
+import { DEX_TEXT, decodeView, dexMenu, dexSelection, dexSprite, encodeView, menuStep, pokedexCard, type DexView } from "./present.js";
 
 const data = await GameData.load();
 const species = (dex: number) => data.species(dex);
@@ -84,6 +86,28 @@ test("pic da Pokédex (DexScreen_GetDefaultPersonality): Unown na letra e Spinda
   const old = { seen: new Set([201, 327]), caught: new Set<number>() };
   assert.match(dexSprite(container, old, 201).pic ?? "", /0201-unown[\\/]a[\\/]firered-leafgreen[\\/]front\.png$/);
   assert.match(dexSprite(container, old, 327).pic ?? "", /0327-spinda[\\/]default[\\/]firered-leafgreen[\\/]front\.png$/);
+});
+
+test("pic da Pokédex: o Deoxys é Attack no FireRed e Defense no LeafGreen", async () => {
+  const container = { sprites: await SpriteRepository.load() } as unknown as Container;
+  const seen = flags([386], []);
+  assert.match(dexSprite(container, seen, 386, "firered-leafgreen", "firered").pic ?? "", /0386-deoxys[\\/]attack[\\/]firered-leafgreen[\\/]front\.png$/);
+  const leafGreen = dexSprite(container, seen, 386, "firered-leafgreen", "leafgreen");
+  assert.match(leafGreen.pic ?? "", /0386-deoxys[\\/]defense[\\/]firered-leafgreen[\\/]front\.png$/);
+  assert.match(leafGreen.icon ?? "", /0386-deoxys[\\/]defense[\\/]icon\.png$/);
+});
+
+test("os textos do FireRed e do LeafGreen cabem todos nas 4 linhas de 232 pixels da página", async () => {
+  const text = await Translations.load();
+  const fonts = await (await loadDefaultBattleAssets()).fontSet("firered-leafgreen");
+  const fits = (line: string) => measureText(encodeText(line, fonts.charmap), fonts.faces, "normal") <= 232;
+  const cut = (edition: "firered" | "leafgreen") =>
+    data.allSpecies.filter((entry) => {
+      const lines = wrapFlavor(text.speciesFlavor(entry, "kanto", edition) ?? "", fits);
+      return !lines.length || lines.length > 4 || !lines.every(fits);
+    });
+  assert.equal(data.allSpecies.length, 386);
+  for (const edition of ["firered", "leafgreen"] as const) assert.deepEqual(cut(edition).map((entry) => entry.dex + " " + entry.name), [], edition);
 });
 
 test("listas: numérica até o último visto, A a Z dos vistos, tipo/leves/menores só capturados", () => {
@@ -200,6 +224,36 @@ test("cartão da Pokédex: nenhum customId repetido em nenhuma tela (o Discord r
       if (args[0] !== "s" && args[0] !== "noop") assert.ok(decodeView(args), id);
     }
   }
+});
+
+test("habitat dos campos com a Pokédex completa: são 27 páginas, e o Ver mais do select leva às que passam de 25", async () => {
+  const all = new Set(Array.from({ length: 386 }, (_, index) => index + 1));
+  const container = {
+    gameData: data,
+    text: await Translations.load(),
+    sprites: await SpriteRepository.load(),
+    config: { discord: { prefix: "." } },
+    pokedex: { get: async () => ({ seen: all, caught: all }), markCaught: async () => {} },
+    pokemon: { ownedSpecies: async () => all, page: async () => ({ items: [], total: 0 }) },
+    campaigns: { get: async () => ({ state: { flags: ["FLAG_SYS_NATIONAL_DEX"] } }) },
+  } as unknown as Container;
+  const fields = await pokedexFlags(container, "u");
+  const pages = habitatPages(0, fields).map((page) => String(page.index));
+  assert.ok(pages.length > 25);
+  const turn = async (view: DexView) => {
+    type Node = { custom_id?: string; options?: { value: string; default?: boolean }[]; components?: Node[] };
+    const find = (nodes: Node[]): Node | undefined => nodes.map((node) => (node.custom_id?.startsWith("dex:u:s:hpage") ? node : find(node.components ?? []))).find(Boolean);
+    const menu = find((await pokedexCard(container, "u", "Treinador", view)).components.map((component) => component.toJSON() as Node))!;
+    return { kind: menu.custom_id!.slice("dex:u:s:".length), options: menu.options! };
+  };
+  const first = await turn({ screen: "habitat", habitat: 0, page: 3, slot: 1 });
+  assert.equal(first.options.length, 25);
+  const more = await dexSelection(container, "u", first.kind, first.options.at(-1)!.value);
+  assert.deepEqual(more, { screen: "habitat", habitat: 0, page: 3, slot: 1, part: 1 }, "o Ver mais não sai da página aberta");
+  const second = await turn(more);
+  assert.deepEqual([...first.options.slice(0, -1), ...second.options.slice(0, -1)].map((option) => option.value), pages);
+  const last = await turn({ screen: "habitat", habitat: 0, page: Number(pages.at(-1)), slot: 0 });
+  assert.equal(last.options.find((option) => option.default)?.value, pages.at(-1), "na última página o select já abre nela");
 });
 
 test("National Dex: a ordem nacional vai até o 386, as buscas incluem Johto e Hoenn e sem ela tudo para no 151", () => {

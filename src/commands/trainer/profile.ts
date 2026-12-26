@@ -15,7 +15,7 @@ import { hasAllHoennMons, hasAllKantoMons, hasAllMons, renderTrainerCard, traine
 import { attachment, COLORS, errorNotice, gallery, separator, text, v2, type V2Payload, ephemeral } from "../../modules/ui/v2.js";
 import { withTabs } from "../../modules/ui/hub.js";
 import { kantoCount, nationalCount, pokedexFlags } from "../../modules/pokedex/dex.js";
-import { achievement } from "../../modules/missions/rules.js";
+import { achievement, achievementEmoji } from "../../modules/missions/rules.js";
 import { profileOf, UNOWN_OFFSET } from "../../modules/campaign/script.js";
 import { UNOWN_FORMS } from "../../domain/personality.js";
 import { lookSuffix } from "../../modules/look/catalog.js";
@@ -96,7 +96,7 @@ export async function profileCard(container: Container, trainer: TrainerRow, nam
   const card = new ContainerBuilder().setAccentColor(COLORS.brand);
   const files = [];
   const title = achievement(trainer.title);
-  if (title) card.addTextDisplayComponents(text("### " + title.emoji + " " + title.title));
+  if (title) card.addTextDisplayComponents(text("### " + achievementEmoji(container.emojis, title) + " " + title.title));
   if (png) {
     const image = attachment(png, "cartao.png");
     files.push(image.file);

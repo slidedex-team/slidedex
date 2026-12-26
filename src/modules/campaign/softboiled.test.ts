@@ -16,7 +16,7 @@ import { SpriteRepository } from "../sprites/SpriteRepository.js";
 import { TrainerService } from "../trainers/TrainerService.js";
 import { hpOf } from "../trainers/presentParty.js";
 import { fieldActions, useFieldAction } from "./field.js";
-import { abilitiesOf, openSession, type Session } from "./service.js";
+import { abilitiesOf, buildScreen, openSession, type Session } from "./service.js";
 
 const data = await GameData.load();
 const translations = await Translations.load();
@@ -75,4 +75,27 @@ test("Softboiled: sem mais de 1/5 do HP, ou com quem recebe desmaiado, não apar
   session.host.abilities = await abilitiesOf(container, "u1", session.state);
   assert.ok(!fieldActions(session.host).some((action) => action.key.startsWith("f:soft-boiled")), "com 1/5 do HP ou menos o Chansey não dá");
   assert.equal(await session.host.shareHp?.(chansey.id, rattata.id), undefined, "e o host também recusa");
+});
+
+test("Softboiled na equipe toda: o Menu passa de 25 opções, e o Ver mais mostra as que faltam (Opções e Ajuda)", async () => {
+  const { container, session } = await setup();
+  for (let slot = 3; slot < 6; slot++) await container.game.addPokemon("u1", createPokemon(data, { species: 113, level: 30, versionGroup: "firered-leafgreen", otId: 1, shiny: false, heldItem: null }), null);
+  for (const owned of await container.game.party("u1")) await container.pokemon.update(owned.id, { hp: hpOf(container, owned.data).maxHp - 1, moves: [{ move: "soft-boiled", pp: 10, ppUps: 0 }] });
+  const values = async (field: number) => {
+    const found: string[] = [];
+    const visit = (node: { custom_id?: string; options?: { value: string }[]; components?: unknown[] }) => {
+      if (node.custom_id === "jg:u1:field") found.push(...node.options!.map((option) => option.value));
+      for (const child of node.components ?? []) visit(child as typeof node);
+    };
+    for (const component of (await buildScreen(session, { more: { field } })).components) visit((component as unknown as { toJSON(): never }).toJSON());
+    return found;
+  };
+  session.host.abilities = await abilitiesOf(container, "u1", session.state);
+  const [first, second] = [await values(0), await values(1)];
+  assert.equal(first.length, 25);
+  assert.equal(first.at(-1), "mais:1");
+  const all = [...first.slice(0, -1), ...second.slice(0, -1)];
+  assert.equal(all.filter((key) => key.startsWith("f:soft-boiled")).length, 30, "seis que dão, cinco que recebem de cada um");
+  assert.deepEqual(all.slice(-2), ["f:options", "f:help"]);
+  assert.equal(new Set(all).size, all.length);
 });

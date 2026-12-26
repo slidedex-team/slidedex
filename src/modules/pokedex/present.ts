@@ -3,22 +3,24 @@ import type { Container } from "../../core/container.js";
 import { customId } from "../../core/interactions/types.js";
 import { DEX_ROWS, dexListTop, renderDexScreen, type DexMenuItem, type DexScreen } from "../pokedex-render/index.js";
 import { renderDexAreaScreen, type DexAreaScreen } from "../pokedex-render/area.js";
-import { editionOf } from "../../domain/games.js";
+import { editionOf, type EditionId } from "../../domain/games.js";
+import { defaultForm } from "../../domain/pokemon/create.js";
 import { withEdition } from "../campaign/edition.js";
 import { loadWorld } from "../campaign/world.js";
 import type { BattleRenderVersionGroup } from "../battle-render/assets.js";
+import { foldOptions, foldPage, foldPartOf, type PickOption } from "../ui/picker.js";
 import { attachment, COLORS, gallery, text, v2, type V2Payload } from "../ui/v2.js";
 import { gameOf } from "../../db/saves.js";
 import { paths } from "../../shared/paths.js";
 import { lookSuffix } from "../look/catalog.js";
 import { spindaPic } from "../sprites/spinda.js";
 import { unownFormFromPersonality } from "../../domain/personality.js";
-import { SPECIES_UNOWN } from "../../domain/pokemon/types.js";
+import { SPECIES_DEOXYS, SPECIES_UNOWN } from "../../domain/pokemon/types.js";
 import { areaMarkers, DEX_ORDERS, dexCategory, dexData, dexLimit, dexName, formatHeight, formatWeight, habitatPages, inDex, kantoCount, KANTO_DEX_COUNT, nationalCount, NATIONAL_DEX_COUNT, orderedRows, pokedexFlags, sizeComparison, speciesAreas, unlockedSeviiAreas, type AreaContext, type DexFlags, type DexOrder, type DexRow } from "./dex.js";
 
 export const DEX_PREFIX = "dex";
 
-export type DexBack = { screen: "list"; order: DexOrder; cursor: number } | { screen: "habitat"; habitat: number; page: number; slot: number };
+export type DexBack = { screen: "list"; order: DexOrder; cursor: number } | { screen: "habitat"; habitat: number; page: number; slot: number; /** A parte do "Virar para a página…" à mostra (o "Ver mais"). */ part?: number };
 export type DexView = { screen: "menu"; cursor: number } | DexBack | { screen: "entry" | "area"; dex: number; from: DexBack | null } | { screen: "closed" };
 
 type MenuAction = { kind: "order"; order: DexOrder } | { kind: "habitat"; habitat: number } | { kind: "close" };
@@ -137,22 +139,23 @@ export function row(...items: (ButtonBuilder | StringSelectMenuBuilder)[]): Acti
   return new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(...items);
 }
 
-export function select(userId: string, kind: string, placeholder: string, options: { label: string; value: string; description?: string; default?: boolean }[]): StringSelectMenuBuilder {
+export function select(userId: string, kind: string, placeholder: string, options: (PickOption & { default?: boolean })[]): StringSelectMenuBuilder {
   return new StringSelectMenuBuilder()
     .setCustomId(customId(DEX_PREFIX, userId, "s", kind))
     .setPlaceholder(placeholder)
-    .addOptions(options.slice(0, 25).map((option) => ({ ...option, label: option.label.slice(0, 100) })));
+    .addOptions(options.slice(0, 25).map(({ description, emoji, ...option }) => ({ ...option, label: option.label.slice(0, 100), ...(description ? { description } : {}), ...(emoji ? { emoji } : {}) })));
 }
 
 /**
  * O pic de frente e o ícone da Pokédex. DexScreen_GetDefaultPersonality (pokedex_screen.c:2197) dá ao Unown e ao Spinda
  * a personalidade guardada (a letra do Unown e as manchas do Spinda) no LoadMonPicInWindow (2212), no
  * ListMenu_DrawMonIconGraphics (3058) e no CreateMonPicSprite_HandleDeoxys (3107); sem ela (os registros de antes), o
- * sprite padrão.
+ * sprite padrão. O Deoxys é o do cartucho: Attack no FireRed e Defense no LeafGreen.
  */
-export function dexSprite(container: Container, flags: DexFlags, dex: number, versionGroup: BattleRenderVersionGroup = "firered-leafgreen"): { pic?: string; icon?: string } {
+export function dexSprite(container: Container, flags: DexFlags, dex: number, versionGroup: BattleRenderVersionGroup = "firered-leafgreen", edition?: EditionId): { pic?: string; icon?: string } {
   const personality = flags.personalities?.get(dex);
-  const ref = (dex === SPECIES_UNOWN && personality !== undefined ? container.sprites.find(String(dex), unownFormFromPersonality(personality)) : undefined) ?? container.sprites.find(String(dex));
+  const form = dex === SPECIES_DEOXYS ? defaultForm({ dex }, versionGroup, edition) : dex === SPECIES_UNOWN && personality !== undefined ? unownFormFromPersonality(personality) : undefined;
+  const ref = (form ? container.sprites.find(String(dex), form) : undefined) ?? container.sprites.find(String(dex));
   if (!ref) return {};
   const path = container.sprites.resolve(ref, { facing: "front", shiny: false, gender: "male", animated: false, versionGroup })?.path;
   const icon = container.sprites.iconPath(ref);
@@ -180,6 +183,7 @@ function backTo(container: Container, flags: DexFlags, from: DexBack, dex: numbe
 /** A Pokédex do jogador na tela do jogo, com setas e select em cada tela. */
 export async function pokedexCard(container: Container, userId: string, ownerName: string, view: DexView): Promise<V2Payload> {
   const flags = await pokedexFlags(container, userId);
+  const edition = editionOf((await container.campaigns?.get(userId))?.state ?? {});
   const seen = kantoCount(flags.seen);
   const owned = kantoCount(flags.caught);
   const card = new ContainerBuilder().setAccentColor(COLORS.brand);
@@ -252,7 +256,7 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
       previous: pageAt > 0,
       next: pageAt < pages.length - 1,
       mons: (page?.mons ?? []).map((dex) => {
-        const { pic } = dexSprite(container, flags, dex);
+        const { pic } = dexSprite(container, flags, dex, "firered-leafgreen", edition);
         return { dex, name: dexName(species(dex)), caught: flags.caught.has(dex), ...(pic ? { pic } : {}) };
       }),
     };
@@ -260,9 +264,9 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
     const left: DexView | undefined = slot > 0 ? { ...view, page: page!.index, slot: slot - 1 } : pageAt > 0 ? { ...view, page: pages[pageAt - 1]!.index, slot: pages[pageAt - 1]!.mons.length - 1 } : undefined;
     const right: DexView | undefined = page && slot < page.mons.length - 1 ? { ...view, page: page.index, slot: slot + 1 } : pageAt < pages.length - 1 ? { ...view, page: pages[pageAt + 1]!.index, slot: 0 } : undefined;
     if (page) rowsOf.push(row(select(userId, "mon:" + view.habitat + ":" + page.index, "Abrir um Pokémon desta página", page.mons.map((dex) => ({ label: "Nº " + String(dex).padStart(3, "0") + " " + (species(dex)?.displayName ?? ""), value: String(dex), description: flags.caught.has(dex) ? "Capturado" : "Visto" })))));
-    // o campo tem 27 páginas e o select só 25: as mais perto da página aberta
-    const near = Math.max(0, Math.min(pages.length - 25, pageAt - 12));
-    if (pages.length > 1) rowsOf.push(row(select(userId, "hpage:" + view.habitat, "Virar para a página…", pages.slice(near, near + 25).map((entry, index) => ({ label: DEX_TEXT.page(near + index + 1, pages.length).replace("PÁG.", "Página") + ": " + entry.mons.map((dex) => species(dex)?.displayName ?? "").join(", "), value: String(entry.index), default: near + index === pageAt })))));
+    // o campo tem 27 páginas e o select só 25: a parte da página aberta, e as outras no "Ver mais"
+    const turn = pages.map((entry, index) => ({ label: DEX_TEXT.page(index + 1, pages.length).replace("PÁG.", "Página") + ": " + entry.mons.map((dex) => species(dex)?.displayName ?? "").join(", "), value: String(entry.index), default: index === pageAt }));
+    if (pages.length > 1) rowsOf.push(row(select(userId, "hpage:" + view.habitat + ":" + (page?.index ?? 0) + ":" + slot, "Virar para a página…", foldOptions(turn, view.part ?? foldPartOf(pageAt)))));
     // o Pokémon no select (abre a página dele), as páginas do habitat nos botões e o menu da Pokédex
     void left;
     void right;
@@ -283,8 +287,7 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
     const dex = view.dex;
     const info = species(dex);
     const caught = flags.caught.has(dex);
-    const pic = flags.seen.has(dex) ? dexSprite(container, flags, dex).pic : undefined;
-    const edition = editionOf((await container.campaigns?.get(userId))?.state ?? {});
+    const pic = flags.seen.has(dex) ? dexSprite(container, flags, dex, "firered-leafgreen", edition).pic : undefined;
     screen = {
       mode: "entry",
       labels: { height: DEX_TEXT.height, weight: DEX_TEXT.weight },
@@ -367,7 +370,7 @@ async function areaScreen(container: Container, userId: string, flags: DexFlags,
   };
   const info = container.gameData.species(dex);
   const caught = flags.caught.has(dex);
-  const sprite = dexSprite(container, flags, dex);
+  const sprite = dexSprite(container, flags, dex, "firered-leafgreen", editionOf(state ?? {}));
   return {
     labels: { size: DEX_TEXT.size, area: DEX_TEXT.area, unknown: DEX_TEXT.areaUnknown },
     mon: { dex, name: dexName(info), caught, types: info?.types ?? [], icon: sprite.icon, pic: sprite.pic },
@@ -419,7 +422,7 @@ function menuIndex(flags: DexFlags, action: MenuAction): number {
 
 /** O que cada select escolhe (o valor da opção e o tipo no customId). */
 export async function dexSelection(container: Container, userId: string, kind: string, value: string): Promise<DexView> {
-  const [name, a, b] = kind.split(":");
+  const [name, a, b, c] = kind.split(":");
   const n = Math.trunc(Number(value)) || 0;
   const flags = await pokedexFlags(container, userId);
   switch (name) {
@@ -433,8 +436,10 @@ export async function dexSelection(container: Container, userId: string, kind: s
       return { screen: "list", order: DEX_ORDERS[Number(a)] ?? "numerical", cursor: n };
     case "mon":
       return { screen: "entry", dex: n, from: backTo(container, flags, { screen: "habitat", habitat: Number(a), page: Number(b), slot: 0 }, n) };
-    case "hpage":
-      return { screen: "habitat", habitat: Number(a), page: n, slot: 0 };
+    case "hpage": {
+      const part = foldPage(value);
+      return part === undefined ? { screen: "habitat", habitat: Number(a), page: n, slot: 0 } : { screen: "habitat", habitat: Number(a), page: Number(b) || 0, slot: Number(c) || 0, part };
+    }
     default:
       return { screen: "menu", cursor: 1 };
   }

@@ -2843,7 +2843,7 @@ export function startMap(data: any, jogo: any = null): () => void {
     }
     const steps = (n: number) => n + (n === 1 ? " passo" : " passos");
     const rows: any[] = [];
-    if (c.repel.steps > 0) rows.push(el("div", { class: "cond-row" }, icon("shield"), el("span", null, "Repel: faltam " + steps(c.repel.steps), c.repel.againLabel ? el("small", null, "Quando acabar, usa outro " + c.repel.againLabel) : null)));
+    if (c.repel.steps > 0) rows.push(el("div", { class: "cond-row" }, el("img", { src: "/img/item/repel.png", alt: "", width: 24, height: 24 }), el("span", null, "Repel: faltam " + steps(c.repel.steps), c.repel.againLabel ? el("small", null, "Quando acabar, usa outro " + c.repel.againLabel) : null)));
     for (const mon of c.party) {
       if (mon.egg !== undefined || (mon.hp > 0 && !mon.status)) continue;
       const fainted = mon.hp <= 0;
@@ -2860,7 +2860,7 @@ export function startMap(data: any, jogo: any = null): () => void {
       );
     }
     if (c.surf) rows.push(el("div", { class: "cond-row" }, icon("waves"), el("span", null, "Surfando com " + c.surf)));
-    if (c.safari) rows.push(el("div", { class: "cond-row" }, icon("footprints"), el("span", null, "Safari Zone: " + c.safari.balls + " Safari Balls", el("small", null, "Faltam " + steps(c.safari.left ?? Math.max(0, 600 - c.safari.steps))))));
+    if (c.safari) rows.push(el("div", { class: "cond-row" }, el("img", { src: "/img/item/safari-ball.png", alt: "", width: 24, height: 24 }), el("span", null, "Safari Zone: " + c.safari.balls + " Safari Balls", el("small", null, "Faltam " + steps(c.safari.left ?? Math.max(0, 600 - c.safari.steps))))));
     for (const mon of c.party) if (mon.egg !== undefined) rows.push(el("div", { class: "cond-row" }, icon("egg"), el("span", null, "Ovo", el("small", null, EGG_TEXT[mon.egg] || ""))));
     if (c.eggWaiting) rows.push(el("div", { class: "cond-row" }, icon("egg"), el("span", null, "O velhinho da Day-Care de Four Island tem um Ovo para você")));
     condBox.replaceChildren(head, ...(rows.length ? rows : [el("p", { class: "cond-note" }, "Nada valendo agora: sem Repel e ninguém envenenado, paralisado, dormindo, queimado, congelado ou desmaiado.")]));

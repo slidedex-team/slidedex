@@ -57,6 +57,9 @@ export function foldOptions<T extends PickOption>(options: T[], page = 0): (T | 
   return [...part, turn];
 }
 
+/** A parte da lista em que a opção está (para abrir o select já nela). */
+export const foldPartOf = (index: number): number => Math.floor(index / FOLD);
+
 /** A parte da lista que o "Ver mais" pede; undefined quando a escolha é uma opção de verdade. */
 export function foldPage(value: string | undefined): number | undefined {
   return value?.startsWith(MORE) ? Number(value.slice(MORE.length)) || 0 : undefined;

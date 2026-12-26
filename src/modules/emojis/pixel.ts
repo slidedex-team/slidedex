@@ -38,6 +38,10 @@ export const GAME_EMOJIS: Record<string, string> = {
   "🏪": "place_mart",
   "🏟": "place_gym",
   "🏠": "place_house",
+  "🔬": "place_lab",
+  "✉": "i_orange_mail",
+  "🍬": "i_pokeblock_case",
+  "🐦": "p_85",
   "☠": "s_psn",
   "😵": "s_fnt",
 };

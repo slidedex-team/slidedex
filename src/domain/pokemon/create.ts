@@ -138,7 +138,7 @@ export function wildHeldItem(species: SpeciesData, versionGroup: SpriteVersionGr
 }
 
 /** O Deoxys é Attack no FireRed, Defense no LeafGreen, Speed no Emerald e Normal em Ruby e Sapphire (e em Hoenn antes de escolher a versão). */
-export function defaultForm(species: SpeciesData, versionGroup?: SpriteVersionGroup, edition?: EditionId): string {
+export function defaultForm(species: Pick<SpeciesData, "dex">, versionGroup?: SpriteVersionGroup, edition?: EditionId): string {
   if (species.dex !== SPECIES_DEOXYS) return "default";
   if (edition === "leafgreen") return "defense";
   if (edition === "emerald") return "speed";

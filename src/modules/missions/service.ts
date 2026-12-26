@@ -13,6 +13,7 @@ import {
   DAILY_BONUS,
   dailyMissions,
   featuredSpecies,
+  achievementEmoji,
   newAchievements,
   WEEKLY_BONUS,
   weeklyMissions,
@@ -137,7 +138,7 @@ export async function checkAchievements(container: Container, userId: string, no
   const candidates = newAchievements(await achievementStats(container, userId), unlocked.map((entry) => entry.id));
   const inserted = new Set(await repo.unlock(userId, candidates.map((entry) => entry.id), now));
   const fresh = candidates.filter((entry) => inserted.has(entry.id));
-  for (const entry of fresh) container.activity?.({ kind: "achievement", userId, title: entry.title, emoji: entry.emoji });
+  for (const entry of fresh) container.activity?.({ kind: "achievement", userId, title: entry.title, emoji: achievementEmoji(container.emojis, entry) });
   return fresh;
 }
 
@@ -180,7 +181,7 @@ export async function recordProgress(container: Container, event: ProgressEvent,
     });
     const fresh = await checkAchievements(container, userId, now);
     await addSeasonPoints(container, userId, seasonPointsOf(event, missionsDone, fresh.length), now);
-    for (const entry of fresh) lines.push("🏅 Conquista desbloqueada: " + entry.emoji + " **" + entry.title + "** (" + entry.description.replace(/\.$/, "") + "). Use como título no `" + container.config.discord.prefix + "conquistas`.");
+    for (const entry of fresh) lines.push("🏅 Conquista desbloqueada: " + achievementEmoji(container.emojis, entry) + " **" + entry.title + "** (" + entry.description.replace(/\.$/, "") + "). Use como título no `" + container.config.discord.prefix + "conquistas`.");
     return lines;
   });
 }

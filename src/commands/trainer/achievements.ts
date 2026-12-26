@@ -4,9 +4,9 @@ import { slashCommand } from "../../core/slash/build.js";
 import { defineSlash } from "../../core/slash/types.js";
 import type { Container } from "../../core/container.js";
 import { customId, defineButton } from "../../core/interactions/types.js";
-import { ACHIEVEMENTS, achievement, achievementProgress } from "../../modules/missions/rules.js";
+import { ACHIEVEMENTS, achievement, achievementEmoji, achievementProgress } from "../../modules/missions/rules.js";
 import { achievementStats, checkAchievements } from "../../modules/missions/service.js";
-import { COLORS, ephemeral, errorNotice, separator, text, v2, type V2Payload } from "../../modules/ui/v2.js";
+import { COLORS, componentEmoji, ephemeral, errorNotice, separator, text, v2, type V2Payload } from "../../modules/ui/v2.js";
 import { withTabs } from "../../modules/ui/hub.js";
 import { clip } from "../../shared/text.js";
 
@@ -22,7 +22,7 @@ export async function achievementsCard(container: Container, userId: string): Pr
   const date = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeZone: "America/Sao_Paulo" });
   // as que já tem (com a data) e as que faltam, com quanto já foi feito das que contam ("6/25")
   const stats = await achievementStats(container, userId);
-  const done = ACHIEVEMENTS.filter((entry) => unlocked.has(entry.id)).map((entry) => entry.emoji + " **" + entry.title + "** · " + entry.description + " _(" + date.format(unlocked.get(entry.id)!) + ")_");
+  const done = ACHIEVEMENTS.filter((entry) => unlocked.has(entry.id)).map((entry) => achievementEmoji(container.emojis, entry) + " **" + entry.title + "** · " + entry.description + " _(" + date.format(unlocked.get(entry.id)!) + ")_");
   const missing = ACHIEVEMENTS.filter((entry) => !unlocked.has(entry.id)).map((entry) => {
     const { value, goal } = achievementProgress(entry, stats);
     return "🔒 " + entry.title + " · " + entry.description + (goal > 1 ? " **" + value + "/" + goal + "**" : "");
@@ -33,7 +33,7 @@ export async function achievementsCard(container: Container, userId: string): Pr
     .addTextDisplayComponents(
       text(
         "## 🏅 Conquistas · " + unlocked.size + "/" + ACHIEVEMENTS.length,
-        title ? "Título no cartão: " + title.emoji + " **" + title.title + "**" : "Escolha uma conquista abaixo para virar o seu título no Cartão de Treinador.",
+        title ? "Título no cartão: " + achievementEmoji(container.emojis, title) + " **" + title.title + "**" : "Escolha uma conquista abaixo para virar o seu título no Cartão de Treinador.",
       ),
     )
     .addSeparatorComponents(separator())
@@ -42,7 +42,7 @@ export async function achievementsCard(container: Container, userId: string): Pr
   if (owned.length) {
     const options = [
       { label: "Sem título", value: NONE, default: !title },
-      ...owned.map((entry) => ({ label: entry.title, value: entry.id, description: clip(entry.description), emoji: entry.emoji, default: entry.id === title?.id })),
+      ...owned.map((entry) => ({ label: entry.title, value: entry.id, description: clip(entry.description), emoji: componentEmoji(achievementEmoji(container.emojis, entry))!, default: entry.id === title?.id })),
     ];
     for (let start = 0, page = 0; start < options.length; start += TITLE_OPTIONS, page++) {
       card.addActionRowComponents(

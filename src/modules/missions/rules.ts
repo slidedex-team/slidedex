@@ -213,20 +213,22 @@ export interface Achievement {
   title: string;
   description: string;
   emoji: string;
+  /** O ícone do jogo (o nome do app emoji) no lugar do emoji, quando há. */
+  icon?: string;
   unlocked(stats: AchievementStats): boolean;
 }
 
 const HOUR = 3_600_000;
 
 export const ACHIEVEMENTS: Achievement[] = [
-  { id: "caught-1", title: "Novato", emoji: "🎒", description: "Capturar o primeiro Pokémon.", unlocked: (s) => s.caught >= 1 },
+  { id: "caught-1", title: "Novato", emoji: "🎒", icon: "i_poke_ball", description: "Capturar o primeiro Pokémon.", unlocked: (s) => s.caught >= 1 },
   { id: "caught-25", title: "Colecionador", emoji: "📗", description: "Ter 25 espécies capturadas na Pokédex.", unlocked: (s) => s.caught >= 25 },
   { id: "caught-75", title: "Pesquisador", emoji: "📘", description: "Ter 75 espécies capturadas na Pokédex.", unlocked: (s) => s.caught >= 75 },
   { id: "caught-151", title: "Mestre de Kanto", emoji: "📕", description: "Ter 151 espécies capturadas na Pokédex.", unlocked: (s) => s.caught >= 151 },
   { id: "caught-250", title: "Enciclopédia Viva", emoji: "📚", description: "Ter 250 espécies capturadas na Pokédex.", unlocked: (s) => s.caught >= 250 },
-  { id: "badge-1", title: "Desafiante", emoji: "🪨", description: "Ganhar a primeira insígnia.", unlocked: (s) => s.badges >= 1 },
-  { id: "badge-4", title: "Meio Caminho", emoji: "🌈", description: "Ganhar 4 insígnias.", unlocked: (s) => s.badges >= 4 },
-  { id: "badge-8", title: "Oito Insígnias", emoji: "🌋", description: "Ganhar as 8 insígnias de Kanto.", unlocked: (s) => s.badges >= 8 },
+  { id: "badge-1", title: "Desafiante", emoji: "🪨", icon: "badge_1", description: "Ganhar a primeira insígnia.", unlocked: (s) => s.badges >= 1 },
+  { id: "badge-4", title: "Meio Caminho", emoji: "🌈", icon: "badge_4", description: "Ganhar 4 insígnias.", unlocked: (s) => s.badges >= 4 },
+  { id: "badge-8", title: "Oito Insígnias", emoji: "🌋", icon: "badge_8", description: "Ganhar as 8 insígnias de Kanto.", unlocked: (s) => s.badges >= 8 },
   { id: "champion", title: "Campeão", emoji: "👑", description: "Entrar no Hall da Fama.", unlocked: (s) => s.hallOfFame >= 1 },
   { id: "champion-5", title: "Lenda da Liga", emoji: "🏆", description: "Entrar 5 vezes no Hall da Fama.", unlocked: (s) => s.hallOfFame >= 5 },
   { id: "shiny-1", title: "Caçador de Shiny", emoji: "✨", description: "Ter um Pokémon shiny.", unlocked: (s) => s.shinies >= 1 },
@@ -280,6 +282,8 @@ export function achievementProgress(entry: Achievement, stats: Partial<Achieveme
   const goal = Number(goalText) || 1;
   return { value: Math.min(Math.floor((stats[kind.stat] ?? 0) / (kind.unit ?? 1)), goal), goal };
 }
+
+export const achievementEmoji = (emojis: { named?(name: string): string | undefined } | undefined, { icon, emoji }: Achievement): string => (icon && emojis?.named?.(icon)) || emoji;
 
 export function achievement(id: string | null | undefined): Achievement | undefined {
   return ACHIEVEMENTS.find((entry) => entry.id === id);
