@@ -211,7 +211,7 @@ const PHASES: Phase[] = [
     assert.ok(has(p, "FLAG_TEAM_AQUA_ESCAPED_IN_SUBMARINE"), "o submarino");
   }],
   ["Mossdeep, a Tate e o Liza", async (p) => {
-    await travel(p, "MAP_AQUA_HIDEOUT_1F");
+    if (p.state.edition === "emerald") await travel(p, "MAP_AQUA_HIDEOUT_1F");
     await travel(p, "MAP_MOSSDEEP_CITY");
     await travel(p, "MAP_MOSSDEEP_CITY_GYM");
     await spinTo(p, "o:obj1");
