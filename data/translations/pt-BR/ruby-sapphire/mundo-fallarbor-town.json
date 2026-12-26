@@ -1,0 +1,38 @@
+{
+  "FallarborTown_Text_ShadyFellowAtLab": {
+    "en": "What's up, what's up?\\pI saw a shady fellow scuttling in and\\nout of PROF. COZMO's LAB.",
+    "pt": "E aí, e aí?\\pVi um sujeito suspeito entrando e\\nsaindo às pressas do laboratório do\\lProf. Cozmo."
+  },
+  "FallarborTown_Text_ContestHallSign": {
+    "en": "POKéMON CONTESTS\\nSUPER RANK REGISTRATION\\p“Burst on to the POKéMON scene!”",
+    "pt": "Concursos Pokémon\\nInscrições para o Super Rank\\p\"Entre com tudo na cena Pokémon!\""
+  },
+  "FallarborTown_ContestLobby_Text_UsedToHaveSketch": {
+    "en": "They had a sketch of my POKéMON up\\non the wall over there, but they\\lchanged it with a new one already.\\pI'm going to enter my HANA in CONTESTS\\nso we can get her sketch up again!",
+    "pt": "Tinha um desenho do meu Pokémon ali\\nna parede, mas já trocaram por um\\lnovo.\\pVou inscrever a minha Hana nos\\nConcursos para o desenho dela voltar\\lpara lá!"
+  },
+  "FallarborTown_ContestLobby_Text_AreYouMakingPokeblock": {
+    "en": "Hi, are you making any {POKEBLOCK}S?\\pYou should come by with a bunch of\\nBERRIES sometime.",
+    "pt": "Oi, você anda fazendo {POKEBLOCK}s?\\pApareça um dia desses com um monte\\nde Berries."
+  },
+  "FallarborTown_ContestLobby_Text_ICreateSketches": {
+    "en": "You see how they display a sketch of\\na CONTEST winner here?\\pI sketch them!\\pIf any of your POKéMON wins a CONTEST,\\nI'd gladly make a sketch of it!",
+    "pt": "Viu que aqui eles expõem um desenho\\nde quem vence o Concurso?\\pSou eu que desenho!\\pSe algum dos seus Pokémon vencer um\\nConcurso, vou desenhá-lo com prazer!"
+  },
+  "FallarborTown_ContestLobby_Text_YourSketchIsUp": {
+    "en": "Hello! Congratulations!\\pI've put up a sketch of your POKéMON\\nright here for everyone to see!",
+    "pt": "Olá! Parabéns!\\pColoquei um desenho do seu Pokémon\\nbem aqui, para todo mundo ver!"
+  },
+  "FallarborTown_CozmosHouse_Text_MeteoriteWillNeverBeMineNow": {
+    "en": "PROF. COZMO: Oh...\\nI never should have let myself be\\lconned into telling TEAM {EVIL_TEAM} where\\lyou can find METEORITES...\\pThat METEORITE from METEOR FALLS...\\nIt's never going to be mine now...",
+    "pt": "Prof. Cozmo: Ah… Eu nunca\\ndevia ter me deixado enganar e\\lcontado à Equipe {EVIL_TEAM} onde se\\lencontram Meteorites…\\pAquele Meteorite de Meteor Falls…\\nAgora ele nunca mais vai ser meu…"
+  },
+  "FallarborTown_CozmosHouse_Text_IsThatMeteoriteMayIHaveIt": {
+    "en": "Oh!\\nHah?\\pThat item...\\pCould it be?\\pIs it the METEORITE that TEAM {EVIL_TEAM}\\ntook from METEOR FALLS?\\pPlease, may I have it?\\pI'm not asking for it for free.\\nHow about in exchange for this TM?",
+    "pt": "Ah! Hã?\\pEsse item…\\pSerá possível?\\pÉ o Meteorite que a Equipe {EVIL_TEAM}\\nlevou de Meteor Falls?\\pPor favor, posso ficar com ele?\\pNão estou pedindo de graça. Que\\ntal em troca desta TM?"
+  },
+  "FallarborTown_CozmosHouse_Text_CozmoWentToMeteorFalls": {
+    "en": "PROF. COZMO went off to METEOR FALLS\\non ROUTE 114 with some people from\\lTEAM {EVIL_TEAM}.",
+    "pt": "O Prof. Cozmo foi para Meteor\\nFalls, na Rota 114, com umas\\lpessoas da Equipe {EVIL_TEAM}."
+  }
+}
