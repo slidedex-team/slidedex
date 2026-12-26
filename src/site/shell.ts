@@ -29,8 +29,12 @@ export interface ShellOptions {
   description?: string;
   /** Os dados da tela para o primeiro desenho (os mesmos que a API dela devolve). */
   data?: unknown;
-  /** Leituras com versão no endereço que o navegador já começa a baixar junto com o script. */
+  /** Leituras que o navegador já começa a baixar junto com o script. */
   preload?: string[];
+  /** Imagens que a tela mostra primeiro (os blocos do mapa onde você está). */
+  images?: string[];
+  /** A tela que ocupa tudo no celular (o mapa, as aulas): sem a faixa de cima desde a primeira pintura. */
+  full?: "mapa" | "tutorial";
   /** A página de quem joga em Hoenn: o mapa de lá e a versão dele. */
   hoenn?: { mapa: string };
 }
@@ -45,13 +49,16 @@ export const THEME_BOOT_HASH = "sha256-" + createHash("sha256").update(THEME_BOO
 /** O JSON dentro da página (sem fechar o script por engano). */
 const inline = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
 
+/** A casca de quem já entrou (as telas com a faixa de cima); a de entrar e a waitlist são soltas. */
+const signedIn = (data: unknown) => Boolean(data && typeof data === "object" && "/api/eu" in data);
+
 export function shellPage(options: ShellOptions): string {
   const title = esc(options.title === "SlideDex" ? "SlideDex" : options.title + " · SlideDex");
   const description = esc(options.description ?? DESCRIPTION);
   const boot = { config: { look: LOOK_RENDER.version, img: IMAGE_VERSION, tipos: typeTable(), mapa: options.hoenn?.mapa ?? MAP_FILE.version, ...(options.hoenn ? { regiao: "hoenn" } : {}) }, ...(options.data === undefined ? {} : { dados: options.data }) };
   return [
     "<!doctype html>",
-    '<html lang="pt-BR">',
+    '<html lang="pt-BR"' + (options.full ? ' data-tela-cheia data-tela="' + options.full + '"' : signedIn(options.data) ? ' data-tela="site"' : "") + ">",
     "<head>",
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
@@ -69,6 +76,8 @@ export function shellPage(options: ShellOptions): string {
     ...(options.preload ?? []).map((url) => '<link rel="preload" href="' + esc(url) + '" as="fetch" crossorigin>'),
     '<link rel="stylesheet" href="' + asset("site.css") + '">',
     '<script src="' + asset("site.js") + '" defer></script>',
+    // depois do script: num celular lento, quem desenha a página vem antes das imagens
+    ...(options.images ?? []).map((url) => '<link rel="preload" href="' + esc(url) + '" as="image" fetchpriority="low">'),
     "</head>",
     '<body data-look="' + LOOK_RENDER.version + '">',
     '<div id="app"></div>',

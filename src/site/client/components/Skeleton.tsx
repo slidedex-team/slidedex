@@ -32,7 +32,7 @@ export function SkeletonText({ lines = 2, className = "" }: { lines?: number; cl
 /** A área que está carregando (avisa o leitor de tela uma vez, o resto é só desenho). */
 export function Loading({ children, label = "Carregando", className = "" }: { children: ReactNode; label?: string; className?: string }) {
   return (
-    <div role="status" aria-busy="true" aria-live="polite" className={className}>
+    <div role="status" aria-busy="true" aria-live="polite" className={"late " + className}>
       <span className="sr-only">{label}…</span>
       {children}
     </div>

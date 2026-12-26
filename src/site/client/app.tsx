@@ -1,4 +1,4 @@
-import { Suspense, useEffect, type ReactNode } from "react";
+import { Suspense, useLayoutEffect, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { guest } from "./boot.js";
 import { Footer, BottomTabs, Header } from "./components/Header.js";
@@ -26,6 +26,7 @@ import Ranking from "./pages/Ranking.js";
 import Waitlist from "./pages/Waitlist.js";
 import Torneio from "./pages/Torneio.js";
 import Tutorial from "./pages/Tutorial.js";
+import { startPrefetch } from "./prefetch.js";
 import { match, startRouter, useLocation } from "./router.js";
 import { startTooltips } from "./tooltip.js";
 
@@ -70,7 +71,7 @@ function App() {
   const { pathname, nav } = useLocation();
   const { screen, layout, key } = resolve(pathname);
   // o mapa no celular ocupa a tela toda: sem a faixa de cima e sem as abas de baixo (o menu fica na barra do mapa)
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.toggleAttribute("data-tela-cheia", layout === "full");
   }, [layout]);
   const body = (
@@ -122,5 +123,6 @@ function EventAlerts() {
 }
 
 startRouter();
+startPrefetch();
 startTooltips();
 createRoot(document.getElementById("app")!).render(<App />);

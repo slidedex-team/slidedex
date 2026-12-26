@@ -333,6 +333,9 @@
 .panel .travel{margin:14px 0 16px;padding:4px 14px 6px;border-radius:var(--r-m);background:var(--bg-2)}
 .panel .travel .places button,.panel .travel .btn{background:var(--bg-raised)}
 .panel .travel h3{margin-top:12px}
+.travel-wait{display:grid;align-content:start;gap:8px;min-height:120px;margin:10px 0}
+.travel-wait .skel{display:block;height:14px;border-radius:4px}
+.travel-wait .skel:last-child{width:60%}
 .travel-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
 .pick-repel{height:38px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line-2);background:var(--bg-raised);color:var(--ink);font:var(--fs-r)/1 var(--gba);cursor:pointer}
 .travel-note{display:flex;gap:8px;align-items:flex-start;background:var(--bg-raised);border-radius:12px;padding:9px 12px;font-size:var(--fs-r)}

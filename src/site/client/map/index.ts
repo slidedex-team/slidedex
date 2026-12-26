@@ -51,8 +51,9 @@ export function showPlaceOnMap(map: string): boolean {
 /**
  * O mapa em tela cheia: os blocos de Kanto e das Sevii Islands, as pessoas, placas e portas de cada lugar, quem está
  * jogando agora (ao vivo) e, para quem entrou, o mapa no ponto da história dele e a viagem a pé pelo site.
+ * jogo: o seu jogo (GET /api/eu/mapa), já pedido antes; com ele o mapa abre direto onde você está.
  */
-export function startMap(data: any): () => void {
+export function startMap(data: any, jogo: any = null): () => void {
   // ao sair da tela (o React desmonta o mapa), tudo para: os eventos da página, o ao vivo, os quadros e os relógios
   const stop = new AbortController();
   const alive = () => !stop.signal.aborted;
@@ -289,6 +290,7 @@ export function startMap(data: any): () => void {
   }
   // a Poké Ball girando enquanto o cômodo ou os blocos do lugar novo carregam (o lugar anterior não fica esticado atrás)
   let loadingTiles = "";
+  const SHARP_MS = 900;
   function setLoading(on) {
     loader.hidden = !on;
     mapx.classList.toggle("loading", on);
@@ -296,11 +298,16 @@ export function startMap(data: any): () => void {
   }
   function watchCoarse() {
     const id = loadingTiles;
-    const coarse = [...tileLayer.querySelectorAll<HTMLImageElement>("img.mt")].filter((node) => node.style.zIndex === "0");
+    const tiles = [...tileLayer.querySelectorAll<HTMLImageElement>("img.mt")];
+    const coarse = tiles.filter((node) => node.style.zIndex === "0");
     if (!coarse.length) return;
-    void Promise.all(coarse.map((node) => node.decode().catch(() => undefined))).then(() => {
-      if (alive() && loadingTiles === id) setLoading(false);
-    });
+    const ready = (nodes: HTMLImageElement[]) => Promise.all(nodes.map((node) => node.decode().catch(() => undefined)));
+    // o mapa aparece já nítido; na internet lenta, depois de um tempo aparece o borrado e os detalhes entram por cima
+    void ready(coarse)
+      .then(() => Promise.race([ready(tiles), new Promise((resolve) => setTimeout(resolve, SHARP_MS))]))
+      .then(() => {
+        if (alive() && loadingTiles === id) setLoading(false);
+      });
   }
   // a imagem de um cômodo: escondida até carregar (sem mostrar a anterior esticada no tamanho novo)
   let bust = 0;
@@ -1012,6 +1019,14 @@ export function startMap(data: any): () => void {
     if (mobile.matches) setSheet("peek");
   }
 
+  /** Abre o mapa já no lugar do jogador (vindo do perfil dele, ou seguindo ele desde antes). */
+  function openOnPlayer(id: string) {
+    const spot = currentSpot(people.get(id)!, performance.now(), clock());
+    if (data.views[spot.v]) openView(spot.v, { x: spot.x + 8, y: spot.y + 8, area: spot.v === data.region }, "replace");
+    else openView(data.region, undefined, "replace");
+    focusPlayer(id, false);
+  }
+
   /** O cartão do jogador: o que está fazendo, as insígnias, o título e a equipe, com Ver perfil e Seguir. */
   let playerCard: HTMLElement | null = null;
   function showPlayerCard(id: string) {
@@ -1326,15 +1341,14 @@ export function startMap(data: any): () => void {
    * Vai até o jogador (ou até o boneco, se ele está viajando) já com zoom de perto: umas 13 casas na menor medida.
    * panel: abre o painel "Você está aqui" (acompanhando você de um mapa para outro, o painel fica como estava).
    */
-  function goToMe(panel = true) {
+  function goToMe(panel = true, opening = false) {
     if (lens) return focusPlayer(lens.id, false);
     if (!me || !me.voce) return;
     // a viagem ainda não chegou: quando chegar, se ele está andando, vai até o boneco
     if (!travel) loadTravel().then(() => walkerSpot() && goToMe(panel));
-    const spot = walkerSpot();
-    if (spot) follow = true;
-    const where = spot && data.views[spot.v] ? { view: spot.v, x: spot.x, y: spot.y } : { view: me.voce.view, x: me.voce.x + 8, y: me.voce.y + 8 };
-    if (view.id !== where.view) openView(where.view, { x: where.x, y: where.y, area: where.view === data.region });
+    if (walkerSpot()) follow = true;
+    const where = mySpot()!;
+    if (!view || view.id !== where.view) openView(where.view, { x: where.x, y: where.y, area: where.view === data.region }, opening ? "replace" : "push");
     else {
       reloadImage(true);
       renderStage();
@@ -1350,6 +1364,16 @@ export function startMap(data: any): () => void {
       jumpLabel.textContent = area.label;
       setUrl(area.map);
     }
+  }
+
+  /** O ponto do mapa em que você está agora; viajando, o do boneco no caminho (o ao vivo já traz, antes de a viagem chegar). */
+  function mySpot(): { view: string; x: number; y: number } | null {
+    const spot = walkerSpot();
+    if (spot && data.views[spot.v]) return { view: spot.v, x: spot.x, y: spot.y };
+    const self = [...people.values()].find((person) => person.data.voce && person.data.viagem);
+    const live = self && currentSpot(self, performance.now(), clock());
+    if (live && data.views[live.v]) return { view: live.v, x: live.x + 8, y: live.y + 8 };
+    return me && me.voce ? { view: me.voce.view, x: me.voce.x + 8, y: me.voce.y + 8 } : null;
   }
 
   /** O que o seu personagem está fazendo agora (a pé, de Bicycle, surfando, viajando, em batalha). */
@@ -1676,7 +1700,13 @@ export function startMap(data: any): () => void {
   let follow = false;
   /** O que mudou desde a última busca da viagem (para não redesenhar o painel à toa a cada poucos segundos). */
   let travelSig = "";
-  function loadTravel(query = "") {
+  let travelAsked: Promise<any> | null = null;
+  function loadTravel(query = ""): Promise<any> {
+    // o painel, o ir até você e a abertura do mapa pedem juntos: vai um pedido só
+    if (query) return askTravel(query);
+    return (travelAsked ??= askTravel("").finally(() => (travelAsked = null)));
+  }
+  function askTravel(query: string): Promise<any> {
     if (!own()) return Promise.resolve(null);
     const sent = Date.now();
     return fetch("/api/eu/viagem" + query, { credentials: "same-origin", cache: "no-store" })
@@ -1766,7 +1796,7 @@ export function startMap(data: any): () => void {
   /** O pedaço do painel "Você está aqui" com a viagem: em andamento, parada, ou a lista de lugares. */
   function travelParts() {
     const parts = [el("h3", {}, icon("footprints"), "Viajar a pé")];
-    if (!travel) return [...parts, el("p", { class: "muted small" }, "Carregando…")];
+    if (!travel) return [...parts, el("div", { class: "travel-wait", role: "status" }, el("span", { class: "sr-only" }, "Carregando a viagem"), el("span", { class: "skel" }), el("span", { class: "skel" }), el("span", { class: "skel" }))];
     if (!travel.bot && !waiting) parts.push(el("p", { class: "travel-note bad" }, icon("ban"), el("span", {}, "O bot não está respondendo agora (pode estar reiniciando). A viagem que já estava andando continua quando ele voltar.")));
     const note = resultNode();
     if (note) parts.push(note);
@@ -2842,33 +2872,40 @@ export function startMap(data: any): () => void {
     };
   }
 
-  account().then((reply) => {
-    if (!reply?.jogo) return;
-    fetch("/api/eu/mapa", { credentials: "same-origin" })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((reply) => {
-        if (!reply || !reply.jogo) return;
-        me = reply.jogo;
-        updateCondition(me.condicao);
-        loadPlayers();
-        loadTravel();
-        syncMarkers();
-        setupMine();
-        reloadImage();
-        renderStage();
-        // abrindo o mapa (sem um lugar nem um jogador na URL), ele já vai até você
-        if (wantsMe || (!opened.get("local") && !opened.get("jogador") && !(following && people.has(following)))) {
-          // o "Ver todos no mapa" do início: vai até você, mas a aba que fica aberta é a lista de jogadores
-          if (opened.get("aba") === "jogadores") {
-            goToMe(false);
-            showMe(false);
-            showPlayersTab();
-          } else goToMe();
-        }
-        else if (selected) selectMarker(selected);
-      })
-      .catch(() => {});
-  });
+  /** O seu jogo chegou: o mapa passa a ser o do ponto da história em que você está. */
+  function takeMine(jogo: any) {
+    me = jogo;
+    syncMarkers();
+    updateCondition(me.condicao);
+    setupMine();
+  }
+  /** Abrindo o mapa sem um lugar nem um jogador na URL (e sem seguir ninguém), ele vai até você. */
+  const opensOnMe = () => Boolean(me && me.voce && data.views[me.voce.view]) && (wantsMe || (!opened.get("local") && !opened.get("jogador") && !(following && people.has(following))));
+  function openOnMe(opening = false) {
+    // o "Ver todos no mapa" do início: vai até você, mas a aba que fica aberta é a lista de jogadores
+    if (opened.get("aba") === "jogadores") {
+      goToMe(false, opening);
+      showMe(false);
+      showPlayersTab();
+    } else goToMe(true, opening);
+  }
+  // a resposta não veio a tempo de abrir o mapa: tenta outra vez, com ele já na tela
+  if (!jogo)
+    account().then((reply) => {
+      if (!reply?.jogo) return;
+      fetch("/api/eu/mapa", { credentials: "same-origin", cache: "no-store" })
+        .then((response) => (response.ok ? response.json() : null))
+        .then((reply) => {
+          if (!alive() || !reply || !reply.jogo) return;
+          takeMine(reply.jogo);
+          loadTravel();
+          reloadImage();
+          renderStage();
+          if (opensOnMe()) openOnMe();
+          else if (selected) selectMarker(selected);
+        })
+        .catch(() => {});
+    });
 
   /** A imagem do lugar atual de novo (outro momento da história, ou depois de um erro). */
   function reloadImage(keepVisible = false) {
@@ -3196,14 +3233,22 @@ export function startMap(data: any): () => void {
     if (live.isOpen()) {
       streamOpen = true;
       backup(false);
-      setPlayers([...live.players.values()], true);
+      skew = live.clock() - Date.now();
     }
+    // os jogadores que a página já tem (do ao vivo ou da casca): o mapa nasce com eles no lugar
+    if (live.players.size) setPlayers([...live.players.values()], true);
   }
   listen(document, "visibilitychange", () => {
     if (!document.hidden) poll();
   });
   listen(document, "visibilitychange", loadPlayers);
   fillJump();
+  // tudo de volta ao começo do jogo antes (o mapa guardado pode vir de uma visita anterior a esta tela)
+  syncMarkers();
+  if (jogo) {
+    takeMine(jogo);
+    tripSig = me.viagem;
+  }
   const local = new URLSearchParams(location.search).get("local");
   // vindo da página NPCs: abre o lugar com a pessoa no meio e o painel dela aberto
   const npc = new URLSearchParams(location.search).get("npc");
@@ -3216,8 +3261,13 @@ export function startMap(data: any): () => void {
     openView(tile.view, { x: tile.x + 8, y: tile.y + 8, area: tile.view === data.region }, "replace");
     zoom = Math.max(zoom, snap(Math.min(viewport.clientWidth, viewport.clientHeight) / (16 * 13)));
     centerOn(tile.x + 8, tile.y + 8);
-  } else if (local && data.views[local] && local !== data.region) openView(local, undefined, "replace");
-  else {
+  } else if (opensOnMe()) openOnMe(true);
+  else if (local && data.views[local] && local !== data.region) openView(local, undefined, "replace");
+  else if (wantsPlayer && people.has(wantsPlayer)) openOnPlayer(wantsPlayer);
+  else if (!local && following && people.has(following) && !followPaused) {
+    openOnPlayer(following);
+    renderFollow();
+  } else {
     const area = local && data.views[data.region].areas.find((entry) => entry.map === local);
     openView(data.region, area ? { ...centerOf(area), area: true } : undefined, "replace");
   }

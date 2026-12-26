@@ -45,6 +45,8 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
   let view: TileView | null = null;
   let center = { x: 0, y: 0 };
   let followId: string | null = null;
+  // começou a seguir (ou a pessoa foi para longe, como no Fly): vai direto até ela; só a caminhada desliza
+  let arrived = false;
   let vw = root.clientWidth;
   let vh = root.clientHeight;
   let stopped = false;
@@ -152,10 +154,12 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
       if (person.data.id === followId) {
         if (spot.v !== view.id && meta.views[spot.v]) setView(spot.v);
         const target = { x: spot.x + 8, y: spot.y + 8 };
-        if (Math.hypot(target.x - center.x, target.y - center.y) > 1) {
-          center = { x: center.x + (target.x - center.x) * 0.08, y: center.y + (target.y - center.y) * 0.08 };
+        const far = Math.hypot(target.x - center.x, target.y - center.y);
+        if (far > 1) {
+          center = !arrived || far > 240 ? target : { x: center.x + (target.x - center.x) * 0.08, y: center.y + (target.y - center.y) * 0.08 };
           paint();
         }
+        arrived = true;
       }
       if (spot.v !== view.id || !seenByMe(person.data)) {
         if (person.node) person.node.style.display = "none";
@@ -203,6 +207,7 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
       paint();
     },
     follow(id) {
+      if (id !== followId) arrived = false;
       followId = id;
     },
     get view() {

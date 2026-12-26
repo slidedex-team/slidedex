@@ -8,6 +8,9 @@
   html { overflow-y: scroll; scrollbar-gutter: stable; }
   /* o mapa ocupa a janela inteira, até a borda */
   html[data-tela-cheia] { overflow: hidden; scrollbar-gutter: auto; }
+  /* antes de o app desenhar: a faixa de cima já no lugar, e no mapa o verde com a Poké Ball girando (nada de página vazia) */
+  html[data-tela="site"] #app:empty::before { content: ""; display: block; height: var(--head); border-bottom: 4px solid var(--top-dark); background: var(--color-top); box-shadow: inset 0 -3px 0 var(--top-hi); }
+  html[data-tela="mapa"] #app:empty { display: grid; place-items: center; height: 100dvh; background: var(--color-grass); }
   /* todo o texto na fonte do jogo, no tamanho de leitura (theme.css: cada pixel do GBA num número inteiro de pixels da tela) */
   body {
     font: var(--fs-r)/1.25 var(--font-game);
@@ -161,7 +164,11 @@
   .skel.border-2 { background-color: var(--bg-2); }
   @keyframes skel { from { background-position: 100% 0; } to { background-position: 0 0; } }
   /* a Poké Ball desenhada no CSS (a marca do topo e, girando, o carregando) */
-  .ball, .spinner { --s: 22px; display: inline-block; flex: none; width: var(--s); height: var(--s); border: calc(var(--s) / 9) solid #282828; border-radius: 50%; background: radial-gradient(circle, #fff 0 14%, #293131 15% 25%, transparent 26%), linear-gradient(transparent calc(50% - var(--s) / 18), #293131 0 calc(50% + var(--s) / 18), transparent 0), linear-gradient(#f05040 50%, #fff 50%); }
+  .ball, .spinner, html[data-tela="mapa"] #app:empty::before { --s: 22px; display: inline-block; flex: none; width: var(--s); height: var(--s); border: calc(var(--s) / 9) solid #282828; border-radius: 50%; background: radial-gradient(circle, #fff 0 14%, #293131 15% 25%, transparent 26%), linear-gradient(transparent calc(50% - var(--s) / 18), #293131 0 calc(50% + var(--s) / 18), transparent 0), linear-gradient(#f05040 50%, #fff 50%); }
+  html[data-tela="mapa"] #app:empty::before { content: ""; --s: 40px; animation: spin 0.9s steps(8) infinite; }
+  /* o esqueleto só aparece se a leitura demorar: a que chega na hora não pisca */
+  .late { animation: late 0.12s 0.14s both; }
+  @keyframes late { from { opacity: 0; } }
   .spinner { --s: 20px; animation: spin 0.9s steps(8) infinite; }
   /* a aba do topo escolhida: a seta do menu do jogo */
   .nav-link[aria-current="page"]::before { content: "▶"; margin-right: 2px; font-size: var(--fs-1); }

@@ -17,7 +17,9 @@ export function MiniMap({ meta, focus, follow, names = true, className = "" }: {
     if (!meta || !root.current) return;
     const map = createMini(root.current, meta, { zoom: 2, names, ...(version ? { version } : {}), ...(me?.versao ? { story: me.versao } : {}) });
     mini.current = map;
-    map.focus(meta.region, meta.inicio.x, meta.inicio.y);
+    // nasce no lugar de quem ele mostra (o começo do jogo só quando não há ninguém)
+    if (focus) map.focus(focus.view, focus.x, focus.y);
+    else map.focus(meta.region, meta.inicio.x, meta.inicio.y);
     return () => {
       map.destroy();
       mini.current = null;
@@ -28,6 +30,8 @@ export function MiniMap({ meta, focus, follow, names = true, className = "" }: {
   const target = focus ? focus.view + ":" + Math.round(focus.x) + ":" + Math.round(focus.y) : "";
   useEffect(() => {
     if (!mini.current || !focus) return;
+    // seguindo a pessoa, quem anda com o mapa é o desenho (de passo em passo, sem pular)
+    if (follow && mini.current.view === focus.view) return;
     mini.current.focus(focus.view, focus.x, focus.y);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target, meta]);

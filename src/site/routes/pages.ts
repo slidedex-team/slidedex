@@ -4,6 +4,7 @@ import type { SiteContext } from "../context.js";
 import type { SiteData } from "../data.js";
 import { HTML_CACHE, htmlReply, IMMUTABLE, PRIVATE, redirect, textReply, type Reply, type Route, type SiteRequest } from "../http.js";
 import { mapFileUrl, shellPage } from "../shell.js";
+import type { SiteViews } from "../views.js";
 import type { SiteApi } from "./api.js";
 
 /** Uma página: o título e a descrição (o Discord mostra ao colar o link) e as leituras da API que vão dentro da casca. */
@@ -19,8 +20,12 @@ export interface PageSpec {
   status?: number;
   /** Dados que podem ir até para quem ainda não entrou (a tela de entrar: se o login está configurado). */
   open?: Record<string, unknown>;
-  /** Leituras grandes, iguais para todo mundo e com versão no endereço: baixam fora da casca e ficam no navegador. */
+  /** Leituras grandes: baixam fora da casca, junto com o script (o mapa inteiro e o seu jogo nele). */
   preload?: string[];
+  /** Imagens que a tela mostra primeiro. */
+  images?: string[];
+  /** Ocupa a tela toda no celular. */
+  full?: "mapa" | "tutorial";
 }
 
 /** O que toda página leva: quem entrou (o cabeçalho e as saudações) e os jogadores (o "online" e o mapa pequeno). */
@@ -46,7 +51,7 @@ export const DESCRIPTIONS = {
  * As páginas do site: cada endereço devolve a casca (src/site/shell.ts) com o título, a descrição e os dados da tela; o
  * React desenha. As iguais para todo mundo ficam prontas na memória. Também serve os arquivos de /static.
  */
-export function pageRoutes(ctx: SiteContext, data: SiteData, api: SiteApi, statics: StaticFiles): { route: Route; notFound: (request: SiteRequest) => Promise<Reply>; render: (request: SiteRequest, spec: PageSpec) => Promise<Reply> } {
+export function pageRoutes(ctx: SiteContext, data: SiteData, api: SiteApi, statics: StaticFiles, views: Pick<SiteViews, "groundOf">): { route: Route; notFound: (request: SiteRequest) => Promise<Reply>; render: (request: SiteRequest, spec: PageSpec) => Promise<Reply> } {
   const { catalog, players } = ctx;
   const hoenn = catalog.world.region === "hoenn" ? { mapa: data.mapFile().version } : undefined;
   const shared = new Map<string, Record<string, unknown>>();
@@ -70,7 +75,7 @@ export function pageRoutes(ctx: SiteContext, data: SiteData, api: SiteApi, stati
       const me = (reads["/api/eu"] as { body?: { perfil?: string | null } } | undefined)?.body;
       if (me?.perfil) await readAll(request, ["/api/perfil/" + encodeURIComponent(me.perfil)], reads);
     }
-    const body = shellPage({ title: spec.title, ...(spec.description ? { description: spec.description } : {}), data: reads, ...(spec.preload ? { preload: spec.preload } : {}), ...(hoenn ? { hoenn } : {}) });
+    const body = shellPage({ title: spec.title, ...(spec.description ? { description: spec.description } : {}), data: reads, ...(spec.preload ? { preload: spec.preload } : {}), ...(spec.images ? { images: spec.images } : {}), ...(spec.full ? { full: spec.full } : {}), ...(hoenn ? { hoenn } : {}) });
     return htmlReply(body, spec.status ?? 200, PRIVATE);
   }
 
@@ -83,6 +88,22 @@ export function pageRoutes(ctx: SiteContext, data: SiteData, api: SiteApi, stati
     }
     return render(request, spec, hit);
   };
+  /** As primeiras imagens do mapa de quem abre: a região inteira nos blocos pequenos, ou o prédio em que você está. */
+  async function firstTiles(request: SiteRequest): Promise<string[]> {
+    const user = ctx.user(request);
+    const record = user ? players.get(user.id) : undefined;
+    const asked = request.search.get("local");
+    const map = asked && request.search.get("eu") !== "1" ? asked : record?.state.map;
+    const id = (map && ctx.maps.place(map)?.view) || catalog.world.region;
+    const view = data.mapMeta().views[id];
+    if (!view) return [];
+    const version = "?v=" + (await views.groundOf(record)) + "-" + (view.v ?? "");
+    if (!view.tiles) return ["/img/mapa/" + id + ".png" + version];
+    const level = view.tiles.levels.length - 1;
+    const { w, h } = view.tiles.levels[level]!;
+    const [columns, rows] = [Math.ceil(w / view.tiles.size), Math.ceil(h / view.tiles.size)];
+    return Array.from({ length: columns * rows }, (_, index) => "/img/mapa/" + id + "/t/" + level + "/" + (index % columns) + "_" + Math.floor(index / columns) + ".png" + version);
+  }
   const anonymous: SiteRequest = { method: "GET", pathname: "/", search: new URLSearchParams(), cookies: {} };
   const notFound = (request: SiteRequest) => render(request, { title: "Não encontrado", status: 404 });
 
@@ -102,9 +123,9 @@ export function pageRoutes(ctx: SiteContext, data: SiteData, api: SiteApi, stati
       if (section === "golpes") return cached("/golpes", request, { title: "Golpes", description: DESCRIPTIONS.golpes, reads: ["/api/golpes"] });
       if (section === "itens") return cached("/itens", request, { title: "Itens", description: DESCRIPTIONS.itens, reads: ["/api/itens"] });
       if (section === "npcs") return cached("/npcs", request, { title: "NPCs", description: DESCRIPTIONS.npcs, reads: ["/api/npcs"] });
-      if (section === "tutorial") return cached("/tutorial", request, { title: "Como jogar", description: DESCRIPTIONS.tutorial });
+      if (section === "tutorial") return cached("/tutorial", request, { title: "Como jogar", description: DESCRIPTIONS.tutorial, full: "tutorial" });
       if (section === "comandos") return cached("/comandos", request, { title: "Comandos", description: DESCRIPTIONS.comandos });
-      if (section === "mapa") return cached("/mapa", request, { title: "Mapa", description: hoenn ? DESCRIPTIONS.mapaHoenn : DESCRIPTIONS.mapa, preload: [mapFileUrl(hoenn?.mapa)] });
+      if (section === "mapa") return cached("/mapa", request, { title: "Mapa", description: hoenn ? DESCRIPTIONS.mapaHoenn : DESCRIPTIONS.mapa, preload: [mapFileUrl(hoenn?.mapa), "/api/eu/mapa"], images: await firstTiles(request), full: "mapa" });
       if (section === "personagem") return render(request, { title: "Personagem", description: DESCRIPTIONS.personagem, reads: ["/api/eu/visual"] });
       // o PC vem do bot na hora: a casca não espera por ele (a tela pede e mostra o carregando)
       if (section === "pokemon-box") return render(request, { title: "Pokémon Box", description: DESCRIPTIONS.box });

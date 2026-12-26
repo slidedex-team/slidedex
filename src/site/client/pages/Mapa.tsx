@@ -1,6 +1,5 @@
-import { memo, useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { boot } from "../boot.js";
 import { EmptyState } from "../components/EmptyState.js";
 import { AccountMenu } from "../components/Header.js";
 import { openSearch } from "../components/Search.js";
@@ -19,10 +18,8 @@ import { useTheme } from "../hooks/useTheme.js";
 import { Link, useLocation } from "../router.js";
 import { useQuery } from "../hooks/useQuery.js";
 import { setMapMarks, showPlaceOnMap, startMap } from "../map/index.js";
+import { arrive, MAP_URL, type Arrival } from "../map/arrival.js";
 import { CARD_OPENED, NOW_OPENED } from "../map/corner.js";
-
-/** O mapa inteiro, com a versão no endereço (o mesmo que a casca já manda baixar). */
-const MAP_URL = "/api/mapa" + (boot.config.mapa ? "?v=" + boot.config.mapa : "");
 
 const LAYERS: [string, string, string][] = [
   ["players", "users", "Jogadores"],
@@ -139,8 +136,8 @@ function MapMenu() {
  * A moldura do mapa em tela cheia. Quem desenha e mexe nela é o motor imperativo (client/map/index.ts), pelos ids: o
  * React monta uma vez e não toca mais (memo, sem estado), e ao sair da tela o motor para tudo.
  */
-const Frame = memo(function Frame({ data }: { data: unknown }) {
-  useEffect(() => startMap(structuredClone(data)), [data]);
+const Frame = memo(function Frame({ data, jogo }: { data: unknown; jogo: unknown }) {
+  useLayoutEffect(() => startMap(data, jogo), [data, jogo]);
   return (
     <div className="mapx" id="mapx">
       <div className="viewport" id="viewport">
@@ -466,7 +463,7 @@ function NowCard() {
 function NowSlot() {
   const mobile = useMobile();
   const [slot, setSlot] = useState<HTMLElement | null>(null);
-  useEffect(() => setSlot(document.getElementById("sheet-top")), []);
+  useLayoutEffect(() => setSlot(document.getElementById("sheet-top")), []);
   return mobile && slot ? createPortal(<NowCard />, slot) : <NowCard />;
 }
 
@@ -477,13 +474,21 @@ export default function Mapa() {
   // o mapa nasce uma vez com os dados que vieram primeiro (conferir de novo por trás não pode recomeçar o mapa)
   const kept = useRef<unknown>(undefined);
   if (data && !kept.current) kept.current = data;
+  const [arrival, setArrival] = useState<Arrival | null>(null);
+  useEffect(() => {
+    let on = true;
+    void arrive().then((reply) => on && setArrival(reply));
+    return () => {
+      on = false;
+    };
+  }, []);
   if (error && !kept.current)
     return (
       <EmptyState title="Não deu para abrir o mapa" action={<button type="button" className="btn btn-ghost" onClick={() => void reload()}>Tentar de novo</button>}>
         {error}
       </EmptyState>
     );
-  if (!kept.current)
+  if (!kept.current || !arrival)
     return (
       <div className="grid h-full place-items-center bg-grass">
         <Spinner size={40} label="Abrindo o mapa" />
@@ -491,7 +496,7 @@ export default function Mapa() {
     );
   return (
     <div className="relative h-full">
-      <Frame data={kept.current} />
+      <Frame data={kept.current} jogo={arrival.jogo} />
       <NowSlot />
     </div>
   );

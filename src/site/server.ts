@@ -72,6 +72,8 @@ export interface SiteOptions {
   open?: boolean;
   /** Depois de quanto tempo sem ninguém de Hoenn no site o mundo de lá sai da memória. */
   hoennRestMs?: number;
+  /** No ar: o mundo de Hoenn sobe junto com o site e fica (quem joga lá não espera a página). */
+  keepHoenn?: boolean;
 }
 
 /** Os jogadores de Hoenn ficam num arquivo ao lado do de Kanto. */
@@ -110,7 +112,10 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
   const community = createCommunity(ctx, views);
   const data = createSiteData(ctx);
   MAP_FILE.version = data.mapFile().version;
-  /** O mundo de Hoenn: só é montado quando alguém que joga lá abre o site (a memória do site é pouca para os dois sempre). */
+  /**
+   * O mundo de Hoenn: montar leva uns segundos. No ar ele fica sempre pronto (keepHoenn, uns 40 MB), para ninguém
+   * esperar a página; sem isso, só é montado quando alguém que joga lá abre o site e sai depois de um descanso.
+   */
   let hoenn: { views: SiteViews; place: SiteData["placeOf"]; routes: Route[] } | undefined;
   let opening: Promise<NonNullable<typeof hoenn>> | undefined;
   let hoennUsed = 0;
@@ -135,7 +140,7 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
         },
       };
       const hoennApi = apiRoutes(world, hoennViews, hoennCommunity, hoennData);
-      const hoennPages = pageRoutes(world, hoennData, hoennApi, statics);
+      const hoennPages = pageRoutes(world, hoennData, hoennApi, statics, hoennViews);
       hoenn = { views: hoennViews, place: hoennData.placeOf, routes: [accessRoutes(world, hoennPages.render), hoennApi.route, authRoutes(world, hoennPages.render), imageRoutes(world, hoennViews), hoennPages.route] };
       return hoenn;
     })();
@@ -145,7 +150,8 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
   const live = createLive(ctx, { kanto: { views, place: data.placeOf }, hoenn: () => hoenn, openHoenn, hoennPlayers });
   // sem ninguém de Hoenn há um tempo (nem com a página aberta), o mundo de lá sai da memória e volta no próximo pedido
   const restMs = options.hoennRestMs ?? 15 * 60_000;
-  setInterval(() => {
+  if (options.keepHoenn) setTimeout(() => void openHoenn().catch((error: unknown) => console.error("[site] erro ao adiantar Hoenn", error)), 3000).unref();
+  else setInterval(() => {
     if (!hoenn || Date.now() - hoennUsed < restMs || live.some((userId) => ctx.regionOf(userId) === "hoenn")) return;
     hoenn = opening = undefined;
     forgetWorld("hoenn");
@@ -153,7 +159,7 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
     globalThis.gc?.();
   }, Math.min(restMs, 60_000)).unref();
   const api = apiRoutes(ctx, views, community, data);
-  const pages = pageRoutes(ctx, data, api, statics);
+  const pages = pageRoutes(ctx, data, api, statics, views);
   const kantoRoutes: Route[] = [accessRoutes(ctx, pages.render), api.route, authRoutes(ctx, pages.render), imageRoutes(ctx, views), pages.route];
   /** De quem é o pedido: o de quem entrou ou, no mapa da viagem que o bot busca, o do jogador do endereço. */
   const regionOf = (request: SiteRequest, parts: string[]) => {
@@ -304,7 +310,7 @@ async function main(): Promise<void> {
   sharp.cache(false);
   limitImages(IMAGE_BUDGET);
   const storage = path.join(paths.root, "storage", "site");
-  const site = await createSite({ playersFile: path.join(storage, "jogadores.json"), feedFile: path.join(storage, "eventos.json"), accessFile: path.join(storage, "acesso.json"), open: process.env.SLIDEDEX_ABERTO?.trim() === "1" });
+  const site = await createSite({ playersFile: path.join(storage, "jogadores.json"), feedFile: path.join(storage, "eventos.json"), accessFile: path.join(storage, "acesso.json"), open: process.env.SLIDEDEX_ABERTO?.trim() === "1", keepHoenn: true });
   // o esbuild só monta o app e carrega o código na subida; o processo dele ficaria aberto com uns 50 MB
   await stopEsbuild();
   const port = Number(process.env.PORT ?? 80);

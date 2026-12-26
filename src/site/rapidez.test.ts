@@ -8,6 +8,7 @@ import { paths } from "../shared/paths.js";
 import { authConfig, parseCookies, sessionCookie } from "./auth.js";
 import { loadCatalog } from "./catalog.js";
 import { createCurrentCases, interaction } from "./interact.js";
+import { readsOf } from "./client/reads.js";
 import type { PlayerRecord } from "./players.js";
 import { createSite, type SiteRequest } from "./server.js";
 import { stateVersion } from "./status.js";
@@ -111,4 +112,44 @@ test("rapidez: o mapa baixa fora da página com a versão no endereço, e as ima
   const pallet = site.maps.place("MAP_PALLET_TOWN")!;
   const far = [Math.floor(pallet.ox / 256), Math.floor(pallet.oy / 256)] as const;
   assert.equal(await mine.tile(0, ...far), await common.tile(0, ...far));
+});
+
+test("rapidez: a casca do mapa já pede o seu jogo e as primeiras imagens de onde você está, e a de fora do mapa não", { skip: !hasAssets && "sem assets (npm run assets)" }, async () => {
+  const site = await createSite({ env: ENV });
+  const get = (url: string) => site.handle(request(url));
+  const page = async (url: string) => (await get(url)).body.toString();
+  const images = (html: string) => [...html.matchAll(/<link rel="preload" href="([^"]+)" as="image"/g)].map((found) => found[1]!.replaceAll("&amp;", "&"));
+  site.players.put([record()]);
+  const ground = JSON.parse((await get("/api/eu")).body.toString()).mapa as string;
+  const map = JSON.parse((await get("/api/mapa")).body.toString());
+
+  const outside = await page("/mapa");
+  assert.ok(outside.includes('<link rel="preload" href="/api/eu/mapa" as="fetch" crossorigin>'), "sem isso o mapa abria na cidade do começo e pulava para você");
+  assert.ok(outside.includes('data-tela-cheia data-tela="mapa"'), "a tela cheia vale desde a primeira pintura");
+  const level = map.views.kanto.tiles.levels.length - 1;
+  assert.equal(images(outside)[0], "/img/mapa/kanto/t/" + level + "/0_0.png?v=" + ground + "-" + map.views.kanto.v, "o mesmo endereço que o mapa pede");
+  for (const url of images(outside)) assert.equal((await get(url)).status, 200, url);
+  assert.ok(outside.indexOf("site.js") < outside.indexOf('as="image"'), "o script vem antes das imagens");
+
+  site.players.put([record({ map: "MAP_CELADON_CITY_POKEMON_CENTER_1F", player: { x: 7, y: 5, facing: "down", elevation: 3 } })]);
+  const room = "MAP_CELADON_CITY_POKEMON_CENTER_1F";
+  const inside = images(await page("/mapa"));
+  assert.equal(inside.length, 1);
+  assert.ok(inside[0]!.startsWith("/img/mapa/" + room + ".png?v=") && inside[0]!.endsWith("-" + map.views[room].v), inside[0]);
+  assert.ok(images(await page("/mapa?local=MAP_PALLET_TOWN"))[0]!.startsWith("/img/mapa/kanto/t/"), "com um lugar no endereço, as imagens são as dele");
+
+  const other = await page("/golpes");
+  assert.ok(other.includes('data-tela="site"') && !images(other).length);
+  assert.ok(!(await site.handle({ ...request("/entrar"), cookies: {} })).body.toString().includes("data-tela"), "a tela de entrar não tem a faixa de cima");
+});
+
+test("rapidez: o que o link adianta é uma leitura que existe, para cada tela do site", { skip: !hasAssets && "sem assets (npm run assets)" }, async () => {
+  const site = await createSite({ env: ENV });
+  site.players.put([record()]);
+  for (const href of ["/", "/pokedex", "/pokedex/pikachu", "/golpes", "/golpes/tackle", "/itens", "/itens/potion", "/npcs", "/ranking", "/ranking?aba=chat-week", "/jogadores", "/torneio", "/personagem", "/perfil/Ash"]) {
+    const reads = readsOf(href);
+    assert.ok(reads.length, href);
+    for (const url of reads) assert.equal((await site.handle(request(url))).status, 200, href + " → " + url);
+  }
+  assert.deepEqual(readsOf("/comandos"), []);
 });
