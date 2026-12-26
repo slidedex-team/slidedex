@@ -63,7 +63,7 @@ Quem tem **Gerenciar servidor** (ou o dono do bot) escolhe os canais com o `.adm
 | `DISCORD_GUILD_ID` | No bot, o servidor de onde os comandos de barra saem ao ligar (eles estão desligados). No site, os servidores aceitos no login e contados na Semana do chat (um ou vários, separados por vírgula). |
 | `DATABASE_URL` | Banco PostgreSQL (`postgresql://…`; obrigatório) ou `pglite:<pasta>` para rodar localmente. Aceita também `SQUARE_DB_URL`. |
 | `DATABASE_CA_CERT` / `DATABASE_CLIENT_CERT` / `DATABASE_CLIENT_KEY` | Certificados do PostgreSQL da Square Cloud (o PEM, o PEM em base64 ou o caminho do arquivo). Aceita também `SQUARE_DB_CA_CRT`, `SQUARE_DB_PEM` e `SQUARE_DB_KEY`. |
-| `BOT_OWNER_IDS` | IDs extras com permissão de dono, separados por vírgula. O dono do app no Developer Portal já entra sozinho. |
+| `BOT_OWNER_IDS` | Quem usa o `.adm` e o painel `/admin` do site, separados por vírgula. Sem ela, valem os dois donos escritos em `src/config/env.ts` e mais ninguém; com ela, só os IDs dela. |
 | `LOG_LEVEL` | `debug`, `info` (padrão), `warn` ou `error`. |
 | `MEMORY_LIMIT_MB` | Limite de RAM do plano (padrão 1024, o `MEMORY` do `squarecloud.app`), usado no aviso de memória. |
 | `LOG_CHANNEL_ID` | Canal da atividade dos jogadores (padrão: o logdex do servidor oficial). Vazio desliga. Veja [abaixo](#canal-de-atividade). |

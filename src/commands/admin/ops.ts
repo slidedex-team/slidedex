@@ -6,6 +6,7 @@ import { mapLabel } from "../../modules/campaign/world.js";
 import { parseDuration, untilText } from "../../modules/moderation/moderation.js";
 import { unstick } from "../../modules/moderation/unstuck.js";
 import { BROADCAST_MAX, broadcastTargets, changeBroadcast, sendBroadcast } from "../../modules/ops/broadcast.js";
+import { noteAdmin } from "../../modules/ops/adminLog.js";
 import { healthReport } from "../../modules/ops/health.js";
 import { PAUSABLE, type Pausable } from "../../modules/ops/pause.js";
 import { savedPlayer } from "../../modules/ops/playerSave.js";
@@ -158,7 +159,28 @@ async function broadcastCommand(container: Container, message: Message, body: st
 }
 
 /** "slidedex-2026-12-25_07-00.json.gz" -> a hora do backup em ms. */
-const backupTime = (name: string) => Date.parse(name.replace(/^slidedex-([\d-]+)_(\d\d)-(\d\d)\.json\.gz$/, "$1T$2:$3:00Z"));
+export const backupTime = (name: string) => Date.parse(name.replace(/^slidedex-([\d-]+)_(\d\d)-(\d\d)\.json\.gz$/, "$1T$2:$3:00Z"));
+
+/** O save da pessoa num backup e agora, para conferir antes de voltar. undefined: ela não estava nele. */
+export async function compareSave(container: Container, target: string, name: string) {
+  const snapshot = await container.backups!.read(name);
+  const saved = savedPlayer(snapshot, saveKey(target));
+  if (!saved) return undefined;
+  const [current, page, badges] = await Promise.all([container.trainers.find(target), container.pokemon.page(target, 0, 1), container.campaigns.badges(target)]);
+  return { snapshot, saved, now: { badges: badges.filter(Boolean).length, pokemon: page.total, money: current?.money ?? 0 } };
+}
+
+/** Volta o save de uma pessoa: guarda um backup de agora (voltar errado também tem volta), solta ela e põe no Centro Pokémon. */
+export async function restoreSave(container: Container, target: string, snapshot: Awaited<ReturnType<NonNullable<Container["backups"]>["read"]>>, guildId: string | null) {
+  await container.backups!.run();
+  const free = await releasePlayer(container, target, guildId);
+  const result = await withCampaignLock(target, () => container.backups!.restorePlayer(snapshot, saveKey(target)));
+  if (!result) return undefined;
+  await unstick(container, target, guildId);
+  container.game.onPartyOrder?.(target);
+  if (!free.ok) container.logger.info("[adm] soltar antes do save de " + target + ": " + free.text);
+  return result;
+}
 
 async function saveCommand(container: Container, target: string, args: string[], guildId: string | null, prefix: string): Promise<Result> {
   const { backups } = container;
@@ -172,27 +194,17 @@ async function saveCommand(container: Container, target: string, args: string[],
   const name = Number.isInteger(pick) ? names[pick - 1] : undefined;
   if (!name) return { ok: false, text: "Escolha um número de 1 a " + names.length + "." };
   if (!(await container.trainers.find(target))) return { ok: false, text: who + " não tem cadastro agora." };
-  const key = saveKey(target);
   const stamp = "<t:" + Math.floor(backupTime(name) / 1000) + ":f>";
   // o número muda quando um backup novo entra: a confirmação leva a hora do backup que a pessoa viu
   const code = name.replace(/\D/g, "");
-  const snapshot = await backups.read(name);
-  const saved = savedPlayer(snapshot, key);
-  if (!saved) return { ok: false, text: who + " não estava no backup de " + stamp + "." };
+  const compared = await compareSave(container, target, name);
+  if (!compared) return { ok: false, text: who + " não estava no backup de " + stamp + "." };
   if (args[1]?.toLowerCase() !== YES || args[2] !== code) {
-    const current = await container.trainers.find(target);
-    const total = (await container.pokemon.page(target, 0, 1)).total;
-    const badges = (await container.campaigns.badges(target)).filter(Boolean).length;
-    return { ok: true, text: ["### 💾 " + who + " em " + stamp, "**No backup:** " + saved.badges + " insígnias, " + saved.pokemon + " Pokémon, ₽" + saved.money.toLocaleString("pt-BR") + ", em " + mapLabel(saved.map), "**Agora:** " + badges + " insígnias, " + total + " Pokémon, ₽" + (current?.money ?? 0).toLocaleString("pt-BR"), "Tudo o que a pessoa fez depois dessa hora se perde. O que ela trocou depois continua com o dono novo. Antes de voltar, eu guardo um backup de agora.", "Para voltar: " + command + pick + " " + YES + " " + code + "`"].join("\n") };
+    const { saved, now: current } = compared;
+    return { ok: true, text: ["### 💾 " + who + " em " + stamp, "**No backup:** " + saved.badges + " insígnias, " + saved.pokemon + " Pokémon, ₽" + saved.money.toLocaleString("pt-BR") + ", em " + mapLabel(saved.map), "**Agora:** " + current.badges + " insígnias, " + current.pokemon + " Pokémon, ₽" + current.money.toLocaleString("pt-BR"), "Tudo o que a pessoa fez depois dessa hora se perde. O que ela trocou depois continua com o dono novo. Antes de voltar, eu guardo um backup de agora.", "Para voltar: " + command + pick + " " + YES + " " + code + "`"].join("\n") };
   }
-  // o estado de agora fica guardado: voltar errado também tem volta
-  await backups.run();
-  const free = await releasePlayer(container, target, guildId);
-  const result = await withCampaignLock(target, () => backups.restorePlayer(snapshot, key));
+  const result = await restoreSave(container, target, compared.snapshot, guildId);
   if (!result) return { ok: false, text: "Não consegui voltar o save de " + who + "." };
-  await unstick(container, target, guildId);
-  container.game.onPartyOrder?.(target);
-  if (!free.ok) container.logger.info("[adm] soltar antes do save de " + target + ": " + free.text);
   return { ok: true, text: "✅ O save de " + who + " voltou para " + stamp + ", com " + result.pokemon + " Pokémon, no último Centro Pokémon." + (result.traded ? "\n- " + result.traded + " não voltaram porque foram trocados depois." : "") + (result.kept ? "\n- " + result.kept + " que chegaram por troca continuam com a pessoa." : "") + "\n-# O estado de antes está no backup mais novo: `" + prefix + "adm save " + target + "`." };
 }
 
@@ -205,8 +217,13 @@ export async function opsCommand(container: Container, message: Message, args: s
   const [word = "", ...rest] = args;
   const action = ACTIONS[word.toLowerCase()];
   const by = message.author.id;
-  const log = (result: Result) => {
-    if (result.ok) container.logger.info("[adm] " + by + " " + args.join(" ").slice(0, 300));
+  const log = async (result: Result) => {
+    if (!result.ok) return result;
+    container.logger.info("[adm] " + by + " " + args.join(" ").slice(0, 300));
+    // só o que mudou algo vai para o histórico: mostrar como fica, antes do confirmar, não muda nada
+    const words = rest.map((entry) => entry.toLowerCase());
+    const changed = action === "portas" || action === "hoenn" || action === "save" ? words.includes(YES) : action !== "anunciar" || [YES, "editar", "apagar"].includes(words[0] ?? "");
+    if (changed) await noteAdmin(container, by, prefix + "adm " + args.join(" "), "comando", now);
     return result;
   };
   switch (action) {

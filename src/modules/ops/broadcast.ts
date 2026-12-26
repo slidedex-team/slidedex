@@ -3,7 +3,7 @@ import type { Container } from "../../core/container.js";
 import { COLORS, text } from "../ui/v2.js";
 
 /** O último recado do dono (.adm anunciar): o texto e onde ele saiu, para corrigir ou apagar. */
-interface Broadcast {
+export interface Broadcast {
   text: string;
   at: number;
   messages: { channelId: string; messageId: string }[];
@@ -18,6 +18,9 @@ const payload = (body: string) => ({
   flags: MessageFlags.IsComponentsV2 as const,
   allowedMentions: { parse: [] as [] },
 });
+
+/** O último recado, se ainda dá para corrigir ou apagar. */
+export const lastBroadcast = async (container: Container): Promise<Broadcast | undefined> => container.rooms?.get<Broadcast>("config", ID);
 
 /** Os canais de avisos que recebem o recado, e quantos servidores ficam sem (não escolheram um canal). */
 export async function broadcastTargets(client: Client, container: Container): Promise<{ channels: string[]; without: number }> {

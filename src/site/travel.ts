@@ -239,6 +239,15 @@ const PC_KEEP_MS = 120_000;
 /** A resposta do PC de um jogador: o PC (só para ele; com os dois saves, os dois) e como foi a mudança de lugar, ou o erro, e quando chegou. */
 export type PcReply = ({ pc: SitePc; hoenn?: SitePc; aviso?: string; recusa?: string } | { erro: string }) & { at: number };
 
+/** A resposta do painel dos donos: o que o bot leu ou fez, ou o motivo de não ter feito. */
+export type PanelReply = Pick<SiteResult, "erro" | "aviso" | "adm">;
+/** Os ids do painel começam assim: a resposta deles nunca entra nas dos outros pedidos. */
+const PANEL_ID = "adm-";
+/** Quanto a tela espera por um pedido que o bot já pegou (um backup ou um presente para todos demora). */
+const PANEL_WAIT_MS = 60_000;
+const PANEL_MAX = 40;
+const PANEL_SLOW = "O bot ainda está fazendo isso. Antes de repetir, confira no Histórico se já terminou.";
+
 /** Os pedidos do site esperando o bot buscar (um por jogador: o último vale) e a última resposta de cada um. */
 export class TravelRequests {
   private readonly pending = new Map<string, SiteRequest>();
@@ -259,6 +268,8 @@ export class TravelRequests {
   /** O último PC de cada um (só na memória e por pouco tempo) e quem está esperando por ele. */
   private readonly pcs = new Map<string, PcReply>();
   private readonly pcWaiters = new Map<string, Set<() => void>>();
+  /** Os pedidos do painel dos donos: cada um espera a própria resposta, que só volta para quem pediu. */
+  private readonly panels = new Map<string, { request: SiteRequest; queued: boolean; done: (reply: PanelReply) => void }>();
   /** Cada resposta do bot (o site avisa na hora o navegador de quem pediu). */
   onResult: ((result: SiteResult & { at: number }) => void) | undefined;
 
@@ -275,7 +286,7 @@ export class TravelRequests {
   async next(waitMs = 0, signal?: AbortSignal, again = false): Promise<SiteRequest[]> {
     this.polledAt = Date.now();
     if (again) this.requeue();
-    if (waitMs > 0 && !this.pending.size && !this.pcQueue.size && !signal?.aborted) {
+    if (waitMs > 0 && !this.pending.size && !this.pcQueue.size && ![...this.panels.values()].some((panel) => panel.queued) && !signal?.aborted) {
       const dropped = await new Promise<boolean>((resolve) => {
         const wake = (drop = false) => {
           clearTimeout(timer);
@@ -361,6 +372,12 @@ export class TravelRequests {
       const asked = this.pcAsked.get(userId);
       if (asked && Date.now() - asked.at <= REQUEST_TTL_MS) list.push(asked);
     }
+    for (const panel of this.panels.values()) {
+      if (list.length >= MAX_REQUESTS) break;
+      if (!panel.queued) continue;
+      panel.queued = false;
+      list.push(panel.request);
+    }
     if (list.length) this.sent = list;
     return list;
   }
@@ -370,11 +387,39 @@ export class TravelRequests {
     // a busca que caiu ainda pode estar pendurada aqui: ela sai de mãos vazias, sem levar o próximo pedido
     for (const drop of [...this.waiters]) drop(true);
     for (const request of this.sent) {
-      if (request.acao === "pc" || request.acao === "mover") {
+      const panel = this.panels.get(request.id);
+      if (panel) panel.queued = true;
+      else if (request.acao === "adm") continue;
+      else if (request.acao === "pc" || request.acao === "mover") {
         if (this.pcAsked.get(request.userId) === request) this.pcQueue.add(request.userId);
       } else if (!this.pending.has(request.userId)) this.pending.set(request.userId, request);
     }
     this.sent = [];
+  }
+
+  /** Um pedido do painel dos donos (a rota já conferiu que é um): espera o bot responder, sem segurar os outros pedidos. */
+  panel(userId: string, dados: Record<string, unknown>, signal?: AbortSignal): Promise<PanelReply> {
+    const now = Date.now();
+    if (!this.online(now)) return Promise.resolve({ erro: BOT_OFFLINE });
+    if (this.panels.size >= PANEL_MAX) return Promise.resolve({ erro: "O painel está com muitos pedidos ao mesmo tempo. Espere um instante." });
+    const request: SiteRequest = { id: PANEL_ID + randomUUID().slice(0, 12), userId, acao: "adm", dados, at: now };
+    return new Promise((resolve) => {
+      const done = (reply: PanelReply) => {
+        clearTimeout(timer);
+        signal?.removeEventListener("abort", left);
+        this.panels.delete(request.id);
+        resolve(reply);
+      };
+      const late = () => {
+        if (this.panels.get(request.id)?.queued) return done({ erro: BOT_SILENT });
+        timer = setTimeout(() => done({ erro: PANEL_SLOW }), PANEL_WAIT_MS - REQUEST_TTL_MS);
+      };
+      const left = () => done({ erro: BOT_SILENT });
+      let timer = setTimeout(late, REQUEST_TTL_MS);
+      signal?.addEventListener("abort", left);
+      this.panels.set(request.id, { request, queued: true, done });
+      for (const wake of [...this.waiters]) wake();
+    });
   }
 
   /**
@@ -486,6 +531,13 @@ export class TravelRequests {
       const result = (entry ?? {}) as Partial<SiteResult>;
       if (typeof result.id !== "string" || typeof result.userId !== "string") continue;
       this.sent = this.sent.filter((request) => request.id !== result.id);
+      if (result.id.startsWith(PANEL_ID)) {
+        const panel = this.panels.get(result.id);
+        if (panel?.request.userId !== result.userId) continue;
+        panel.done({ ...(typeof result.erro === "string" ? { erro: result.erro.slice(0, 600) } : {}), ...(typeof result.aviso === "string" ? { aviso: result.aviso.slice(0, 600) } : {}), ...(result.adm !== undefined ? { adm: result.adm } : {}) });
+        count++;
+        continue;
+      }
       const pc = this.answerPc(result as SiteResult);
       if (pc !== undefined) {
         if (pc) count++;

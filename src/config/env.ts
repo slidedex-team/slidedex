@@ -3,6 +3,9 @@ import { z } from "zod";
 import { readPem, type DatabaseTls } from "../db/client.js";
 import { paths } from "../shared/paths.js";
 
+/** Quem manda no bot (o .adm e o painel do site): o Ueslei e o Erick. BOT_OWNER_IDS troca a lista inteira. */
+const OWNERS = "764259870563631114,532970259422904340";
+
 const snowflake = z.string().regex(/^\d{17,20}$/, "precisa ser um ID do Discord (snowflake)");
 
 const EnvSchema = z.object({
@@ -11,7 +14,7 @@ const EnvSchema = z.object({
   DISCORD_CLIENT_ID: snowflake,
   DISCORD_GUILD_ID: z.preprocess((value) => (value === "" ? undefined : value), snowflake.optional()),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
-  BOT_OWNER_IDS: z.string().default(""),
+  BOT_OWNER_IDS: z.preprocess((value) => (typeof value === "string" && !value.trim() ? undefined : value), z.string().default(OWNERS)),
   SITE_URL: z.string().url().default("https://slidedex.squareweb.app"),
   SITE_SYNC_TOKEN: z.preprocess((value) => (value === "" ? undefined : value), z.string().min(16).optional()),
   // o teste fechado: só quem está na lista de acesso usa o bot e o site; "1" abre para todo mundo (o lançamento)

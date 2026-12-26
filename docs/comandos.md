@@ -88,6 +88,8 @@ O `.oak <pergunta>` responde dúvidas sobre como jogar, na voz do Prof. Oak, em 
 
 O `.adm` (`admin`, `dono`) e o `.evento` só aparecem na ajuda para quem tem permissão de dono (veja `BOT_OWNER_IDS` em [Configuração](configuracao.md)). O `.adm canais` e o `.adm oak` valem também para quem tem **Gerenciar servidor**.
 
+Quase tudo do `.adm` também dá para fazer no [painel do site](site.md#painel-dos-donos-admin), em `/admin`, e as duas coisas ficam no mesmo histórico.
+
 | Subcomando | O que faz |
 |:--|:--|
 | `.adm ver\|item\|dinheiro\|pokemon\|curar ...` | Ver um jogador e mexer nos itens, no dinheiro e nos Pokémon dele, ou curar a equipe. |

@@ -14,8 +14,11 @@ export interface SiteRequest {
    * "batalhar" e "trocar": o convite para outro treinador do mapa (commands/battle/siteMeet.ts).
    * "versao": a escolha da versão do save (commands/game/edition.ts), com ela em item.
    * "acesso": alguém entrou na waitlist (o bot busca na hora, sem esperar os 5 minutos).
+   * "adm": o painel dos donos (commands/admin/panel.ts), com o que ele pede em dados.
    */
-  acao: "partir" | "cancelar" | "continuar" | "repel" | "fila" | "limparfila" | "visual" | "versao" | "pc" | "mover" | "batalhar" | "trocar" | "acesso";
+  acao: "partir" | "cancelar" | "continuar" | "repel" | "fila" | "limparfila" | "visual" | "versao" | "pc" | "mover" | "batalhar" | "trocar" | "acesso" | "adm";
+  /** O que o painel dos donos leu ou mandou fazer. O bot confere cada campo. */
+  dados?: Record<string, unknown>;
   /** Quem é chamado para a batalha ou a troca (o ID do Discord, que não volta para o navegador), e o formato da batalha. */
   com?: string;
   formato?: "single" | "double";
@@ -43,6 +46,8 @@ export interface SiteResult {
   hoenn?: SitePc;
   /** O Pokémon não mudou de lugar: o motivo. */
   recusa?: string;
+  /** A resposta do painel dos donos: só vai para o dono que pediu. */
+  adm?: unknown;
 }
 
 /** Espera ms (ou até o stop). */
@@ -58,7 +63,7 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-const ACTIONS = new Set(["partir", "cancelar", "continuar", "repel", "fila", "limparfila", "visual", "versao", "pc", "mover", "batalhar", "trocar", "acesso"]);
+const ACTIONS = new Set(["partir", "cancelar", "continuar", "repel", "fila", "limparfila", "visual", "versao", "pc", "mover", "batalhar", "trocar", "acesso", "adm"]);
 const VIAS = new Set(["mato", "treinadores", "desafiar"]);
 
 /** Um lugar da Box que veio de fora: o save e a vaga. */
@@ -66,6 +71,14 @@ export function parsePlace(value: unknown): BoxPlace | undefined {
   const save = (value as { save?: unknown } | null | undefined)?.save;
   const spot = parsePcSpot(value);
   return spot && (save === "kanto" || save === "hoenn") ? { save, ...spot } : undefined;
+}
+
+/** Quanto cabe num pedido do painel dos donos (o aviso aos servidores é o maior). */
+export const MAX_PANEL = 12_000;
+
+/** O pedido do painel, se é um objeto que cabe. */
+export function parsePanel(value: unknown): Record<string, unknown> | undefined {
+  return value && typeof value === "object" && !Array.isArray(value) && JSON.stringify(value).length <= MAX_PANEL ? (value as Record<string, unknown>) : undefined;
 }
 
 /** Quantos pedidos vão em cada busca. */
@@ -92,6 +105,7 @@ export function parseRequests(body: unknown): SiteRequest[] {
         ...(request.de === "kanto" || request.de === "hoenn" ? { de: request.de } : {}),
         ...(typeof request.alvo === "string" ? { alvo: request.alvo.slice(0, 8) } : {}),
         ...(((para) => (para ? { para } : {}))(parsePlace(request.para))),
+        ...(((dados) => (dados ? { dados } : {}))(request.acao === "adm" ? parsePanel(request.dados) : undefined)),
         at: Number(request.at) || Date.now(),
       },
     ];
@@ -131,6 +145,8 @@ export class SiteRequests {
   /** As respostas que o site ainda não recebeu. */
   private unsent: { at: number; result: SiteResult }[] = [];
   private looping: Promise<void> = Promise.resolve();
+  /** Os pedidos do painel dos donos em andamento: um backup ou um presente para todos demora, e ninguém espera por eles. */
+  private readonly panels = new Set<Promise<void>>();
 
   constructor(
     private readonly options: {
@@ -159,7 +175,7 @@ export class SiteRequests {
     this.controller?.abort();
     this.controller = undefined;
     let timer: NodeJS.Timeout | undefined;
-    await Promise.race([this.looping, new Promise((resolve) => (timer = setTimeout(resolve, timeoutMs)))]);
+    await Promise.race([Promise.all([this.looping, ...this.panels]), new Promise((resolve) => (timer = setTimeout(resolve, timeoutMs)))]);
     clearTimeout(timer);
   }
 
@@ -197,11 +213,32 @@ export class SiteRequests {
   /** Entrega as respostas que faltam; se o site não receber, elas ficam para a próxima vez. */
   private async deliver(): Promise<void> {
     this.unsent = this.unsent.filter(({ at }) => Date.now() - at < ANSWER_TTL_MS);
-    if (!this.unsent.length) return;
-    const response = await this.request("/api/bot/resultados", { method: "POST", body: JSON.stringify({ resultados: this.unsent.map(({ result }) => result) }), signal: AbortSignal.timeout(10_000) });
+    const batch = this.unsent;
+    if (!batch.length) return;
+    const response = await this.request("/api/bot/resultados", { method: "POST", body: JSON.stringify({ resultados: batch.map(({ result }) => result) }), signal: AbortSignal.timeout(10_000) });
     // o site leu e não aceitou: mandar igual de novo só seguraria os próximos pedidos
-    if (response.ok || response.status === 400 || response.status === 413) this.unsent = [];
+    if (response.ok || response.status === 400 || response.status === 413) this.unsent = this.unsent.filter((entry) => !batch.includes(entry));
     if (!response.ok) throw new Error("ele respondeu " + response.status + " às respostas");
+  }
+
+  private async run(request: SiteRequest): Promise<SiteResult> {
+    const result = await this.options.handle(request).catch((error: unknown) => {
+      this.options.logger.warn("Pedido do site falhou", error);
+      return { erro: "O bot não conseguiu fazer isso agora. Tente de novo." };
+    });
+    return { id: request.id, userId: request.userId, ...result };
+  }
+
+  /** Faz o pedido do painel por fora da fila e entrega assim que termina (se o site cair, a resposta vai na próxima busca). */
+  private runPanel(request: SiteRequest): void {
+    const task: Promise<void> = this.run(request)
+      .then((result) => {
+        this.unsent.push({ at: Date.now(), result });
+        return this.deliver();
+      })
+      .catch(() => {})
+      .finally(() => this.panels.delete(task));
+    this.panels.add(task);
   }
 
   /** Busca os pedidos (esperando até waitMs por um), faz cada um e devolve as respostas. Quantos foram feitos. */
@@ -216,15 +253,8 @@ export class SiteRequests {
       for (const request of requests) this.done.add(request.id);
       for (const id of [...this.done].slice(0, -1000)) this.done.delete(id);
       // o site guarda só o último pedido de viagem de cada jogador, mais os do PC (cada um entra na vez do jogador no bot)
-      const results = await Promise.all(
-        requests.map(async (request): Promise<SiteResult> => {
-          const result = await this.options.handle(request).catch((error: unknown) => {
-            this.options.logger.warn("Pedido do site falhou", error);
-            return { erro: "O bot não conseguiu fazer isso agora. Tente de novo." };
-          });
-          return { id: request.id, userId: request.userId, ...result };
-        }),
-      );
+      for (const request of requests) if (request.acao === "adm") this.runPanel(request);
+      const results = await Promise.all(requests.filter((request) => request.acao !== "adm").map((request) => this.run(request)));
       const at = Date.now();
       this.unsent.push(...results.map((result) => ({ at, result })));
       await this.deliver();

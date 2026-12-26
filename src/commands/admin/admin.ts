@@ -3,8 +3,10 @@ import { defineCommand } from "../../core/commands/types.js";
 import type { Container } from "../../core/container.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { MAX_LEVEL } from "../../domain/pokemon/types.js";
+import { noteAdmin } from "../../modules/ops/adminLog.js";
 import { memoryReport, memorySnapshot } from "../../modules/ops/memory.js";
 import { setErrorChannel } from "../../modules/ops/errorChannel.js";
+import { linkRow } from "../../modules/ui/siteLink.js";
 import { COLORS, errorNotice, notice } from "../../modules/ui/v2.js";
 import { channelSettings } from "../../modules/playerThreads/channels.js";
 import { usageReport } from "../../modules/usage/report.js";
@@ -153,7 +155,11 @@ export default defineCommand({
     }
     if (group && ["presente", "presentes"].includes(group.toLowerCase())) {
       const result = await giftCommand(container, rest, prefix);
-      if (result.ok) container.logger.info("[adm] " + message.author.id + " presente: " + rest.join(" "));
+      if (result.ok) {
+        container.logger.info("[adm] " + message.author.id + " presente: " + rest.join(" "));
+        const crowd = /^(todos|ativos)$/i.test(rest[0] ?? "");
+        if (!crowd || rest.some((word) => word.toLowerCase() === "confirmar")) await noteAdmin(container, message.author.id, prefix + "adm presente " + rest.join(" "));
+      }
       await message.reply(result.ok ? notice(result.text, COLORS.success) : errorNotice(result.text));
       return;
     }
@@ -169,9 +175,12 @@ export default defineCommand({
       return;
     }
     const who = "<@" + targetId + ">";
-    const log = (what: string) => container.logger.info("[adm] " + message.author.id + " " + what + " para " + targetId);
+    const log = async (what: string) => {
+      container.logger.info("[adm] " + message.author.id + " " + what + " para " + targetId);
+      await noteAdmin(container, message.author.id, what.includes(targetId) ? what : what + " de " + who);
+    };
     const done = async (text: string) => {
-      log(text);
+      await log(text);
       await message.reply(notice(text, COLORS.success));
     };
 
@@ -230,7 +239,7 @@ export default defineCommand({
         if (action === "ver" || action === "tirar" || action === "devolver") {
           const number = Number(rest[0] ?? (action === "ver" ? 1 : NaN));
           const result = action === "ver" ? await listPokemon(container, targetId, number, prefix) : action === "tirar" ? await takePokemon(container, targetId, number, message.author.id, prefix) : await givePokemonBack(container, targetId, number, prefix);
-          if (result.ok && action !== "ver") log("pokemon " + action + " " + number);
+          if (result.ok && action !== "ver") await log("pokemon " + action + " " + number);
           await message.reply(result.ok ? notice(result.text, COLORS.success) : errorNotice(result.text));
           return;
         }

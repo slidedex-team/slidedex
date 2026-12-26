@@ -23,7 +23,8 @@ interface Taken {
 const PAGE = 20;
 const FOREVER = 100 * 365 * 86_400_000;
 const nameOf = (container: Container, data: PokemonInstance) => container.emojis.pokemon(data.species) + " **" + (data.isEgg ? "Ovo" : (container.gameData.species(data.species)?.displayName ?? "?")) + "** Nv. " + data.level + (data.shiny ? " ✨" : "");
-const takenFrom = async (container: Container, userId: string) => ((await container.rooms?.list<Taken & { id: number }>("pokemon-tirado")) ?? []).filter((entry) => entry.save === saveIn(userId, regionOf(userId))).sort((a, b) => b.at - a.at);
+/** Os que os donos tiraram do save ativo da pessoa, do mais novo para o mais antigo. */
+export const takenFrom = async (container: Container, userId: string) => ((await container.rooms?.list<Taken & { id: number }>("pokemon-tirado")) ?? []).filter((entry) => entry.save === saveIn(userId, regionOf(userId))).sort((a, b) => b.at - a.at);
 
 /** .adm pokemon ver: os Pokémon da pessoa, com o número que o tirar usa. */
 export async function listPokemon(container: Container, userId: string, page: number, prefix: string): Promise<Result> {

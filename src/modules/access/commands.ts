@@ -1,6 +1,7 @@
-import type { Message } from "discord.js";
+import type { Client, Message } from "discord.js";
 import type { Container } from "../../core/container.js";
 import type { AccessRow } from "../../db/schema.js";
+import { noteAdmin } from "../ops/adminLog.js";
 import { inviteLink, type AccessList } from "./access.js";
 
 type Action = "permitir" | "remover" | "fila" | "recusar" | "acesso" | "situacao" | "convite";
@@ -61,8 +62,8 @@ export function idsOf(tokens: string[]): { ids: string[]; wrong: string[] } {
 export const plainQuote = (text: string): string => text.slice(0, 160).replace(/[`*_~|<>[\]()#@:\\/]/g, "\\$&");
 
 /** O aviso por mensagem direta (quem fechou as DMs vê a resposta no site e no próximo comando). */
-async function tell(message: Message, userId: string, content: string): Promise<boolean> {
-  const user = await message.client?.users.fetch(userId).catch(() => undefined);
+async function tell(client: Pick<Client, "users"> | undefined, userId: string, content: string): Promise<boolean> {
+  const user = await client?.users.fetch(userId).catch(() => undefined);
   return Boolean(await user?.send({ content }).catch(() => undefined));
 }
 
@@ -85,6 +86,30 @@ async function inviteCommand(access: AccessList, message: Message, prefix: strin
   await access.setInvite(link);
   const ends = invite.expiresAt ? "\n⚠️ Esse convite vence " + stamp(invite.expiresAt) + ". Prefira um que não expira." : "";
   return { ok: true, text: "🚪 Pronto: quem for liberado e ainda não joga vê no site o botão para entrar em **" + plainQuote(invite.guild.name) + "**." + ends };
+}
+
+/** Libera, tira o acesso ou recusa uma pessoa (o .adm e o painel do site), e avisa quem foi liberado. */
+export async function decideAccess(container: Container, client: Pick<Client, "users"> | undefined, by: string, id: string, action: "permitir" | "remover" | "recusar", now = Date.now()): Promise<{ done: boolean; text: string }> {
+  const access = container.access!;
+  const { prefix } = container.config.discord;
+  const who = "<@" + id + ">";
+  if (container.permissions.isOwner(id)) return { done: false, text: "👑 " + who + " é dono do bot e sempre pode usar." };
+  const before = (await access.get(id))?.status;
+  if (action === "permitir") {
+    if (before === "allowed") return { done: false, text: "✅ " + who + " já estava liberado." };
+    await access.decide(id, "allowed", by, now);
+    const invite = await access.invite();
+    const sent = await tell(client, id, "🎉 **Você foi convocado para o teste do SlideDex!**\nUse `" + prefix + "cadastro` num canal com o bot para começar a sua aventura em Kanto. O site também já abriu para você: " + container.config.site.url.replace(/\/$/, ""));
+    return { done: true, text: "✅ " + who + " está liberado no bot e no site." + (sent ? " Avisei por DM." : " Não consegui avisar por DM: a pessoa fechou as mensagens ou não está num servidor com o bot." + (invite ? " Convite: " + invite : "")) };
+  }
+  if (action === "remover") {
+    if (before !== "allowed") return { done: false, text: who + " não estava liberado." };
+    await access.decide(id, "removed", by, now);
+    return { done: true, text: "🔒 " + who + " não usa mais o bot nem o site. O save continua guardado." };
+  }
+  if (before !== "waiting") return { done: false, text: who + (before === "allowed" ? " já está liberado. Para tirar o acesso, use `" + prefix + "adm remover`." : " não está na waitlist.") };
+  await access.decide(id, "refused", by, now);
+  return { done: true, text: "🔒 " + who + " vai ver no site que não foi convocado desta vez." };
 }
 
 /** Um subcomando da lista de acesso, só do dono do bot: devolve o texto da resposta. */
@@ -132,36 +157,9 @@ export async function accessCommand(container: Container, message: Message, args
   }
 
   const lines: string[] = [];
-  const invite = await access.invite();
-  for (const id of ids.slice(0, MAX_IDS)) {
-    const who = "<@" + id + ">";
-    const before = (await access.get(id))?.status;
-    if (container.permissions.isOwner(id)) lines.push("👑 " + who + " é dono do bot e sempre pode usar.");
-    else if (action === "permitir") {
-      if (before === "allowed") {
-        lines.push("✅ " + who + " já estava liberado.");
-        continue;
-      }
-      await access.decide(id, "allowed", by, now);
-      const sent = await tell(message, id, "🎉 **Você foi convocado para o teste do SlideDex!**\nUse `" + prefix + "cadastro` num canal com o bot para começar a sua aventura em Kanto. O site também já abriu para você: " + container.config.site.url.replace(/\/$/, ""));
-      lines.push("✅ " + who + " está liberado no bot e no site." + (sent ? " Avisei por DM." : " Não consegui avisar por DM: a pessoa fechou as mensagens ou não está num servidor com o bot." + (invite ? " Convite: " + invite : "")));
-    } else if (action === "remover") {
-      if (before !== "allowed") {
-        lines.push(who + " não estava liberado.");
-        continue;
-      }
-      await access.decide(id, "removed", by, now);
-      lines.push("🔒 " + who + " não usa mais o bot nem o site. O save continua guardado.");
-    } else {
-      if (before !== "waiting") {
-        lines.push(who + (before === "allowed" ? " já está liberado. Para tirar o acesso, use `" + prefix + "adm remover`." : " não está na waitlist."));
-        continue;
-      }
-      await access.decide(id, "refused", by, now);
-      lines.push("🔒 " + who + " vai ver no site que não foi convocado desta vez.");
-    }
-  }
+  for (const id of ids.slice(0, MAX_IDS)) lines.push((await decideAccess(container, message.client, by, id, action, now)).text);
   if (ids.length > MAX_IDS) lines.push("-# Só os " + MAX_IDS + " primeiros: mande os outros em outra mensagem.");
   container.logger.info("[acesso] " + by + " " + action + ": " + ids.slice(0, MAX_IDS).join(" "));
+  await noteAdmin(container, by, prefix + "adm " + action + " " + ids.slice(0, MAX_IDS).map((id) => "<@" + id + ">").join(" "), "comando", now);
   return { ok: true, text: lines.join("\n") };
 }

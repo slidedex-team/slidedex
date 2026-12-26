@@ -22,6 +22,7 @@ import { BadRequest, BOT_BODY, BROWSER_BODY, htmlReply, json, PRIVATE, readBody,
 import { attachLive, type EventBus, type LiveServer } from "./live.js";
 import { buildMapViews, type MapSet } from "./map.js";
 import { PlayerStore, type PlayerRecord } from "./players.js";
+import { adminRoutes } from "./routes/admin.js";
 import { apiRoutes } from "./routes/api.js";
 import { authRoutes } from "./routes/auth.js";
 import { imageRoutes } from "./routes/images.js";
@@ -105,6 +106,7 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
   const maps = await buildMapViews(catalog);
   const players = new PlayerStore(options.playersFile);
   const hoennPlayers = new PlayerStore(hoennFile(options.playersFile), "hoenn");
+  const saves = { kanto: players, hoenn: hoennPlayers };
   const feed = new FeedStore(options.feedFile);
   const ctx = createContext({ env, catalog, maps, players, hoenn: hoennPlayers, requests: new TravelRequests(), feed, list: options.accessFile ? new AccessStore(options.accessFile === "memoria" ? undefined : options.accessFile, memberGuilds(env), options.open) : undefined });
   if (ctx.list) ctx.list.onJoin = (userId) => ctx.requests.wakeAccess(userId);
@@ -141,7 +143,7 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
       };
       const hoennApi = apiRoutes(world, hoennViews, hoennCommunity, hoennData);
       const hoennPages = pageRoutes(world, hoennData, hoennApi, statics, hoennViews);
-      hoenn = { views: hoennViews, place: hoennData.placeOf, routes: [accessRoutes(world, hoennPages.render), hoennApi.route, authRoutes(world, hoennPages.render), imageRoutes(world, hoennViews), hoennPages.route] };
+      hoenn = { views: hoennViews, place: hoennData.placeOf, routes: [accessRoutes(world, hoennPages.render), adminRoutes(world, saves, hoennPages.render), hoennApi.route, authRoutes(world, hoennPages.render), imageRoutes(world, hoennViews), hoennPages.route] };
       return hoenn;
     })();
     opening.catch(() => (opening = undefined));
@@ -160,7 +162,7 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
   }, Math.min(restMs, 60_000)).unref();
   const api = apiRoutes(ctx, views, community, data);
   const pages = pageRoutes(ctx, data, api, statics, views);
-  const kantoRoutes: Route[] = [accessRoutes(ctx, pages.render), api.route, authRoutes(ctx, pages.render), imageRoutes(ctx, views), pages.route];
+  const kantoRoutes: Route[] = [accessRoutes(ctx, pages.render), adminRoutes(ctx, saves, pages.render), api.route, authRoutes(ctx, pages.render), imageRoutes(ctx, views), pages.route];
   /** De quem é o pedido: o de quem entrou ou, no mapa da viagem que o bot busca, o do jogador do endereço. */
   const regionOf = (request: SiteRequest, parts: string[]) => {
     if (request.method === "POST" && !request.pathname.startsWith("/api/eu/")) return "kanto";

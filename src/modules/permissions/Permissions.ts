@@ -4,11 +4,13 @@ export class Permissions {
   private readonly owners = new Set<string>();
   private loading: Promise<void> | undefined;
 
-  constructor(extraOwnerIds: string[] = []) {
-    for (const id of extraOwnerIds) this.owners.add(id);
+  /** Com a lista de donos (config/env.ts), só ela vale: o dono do app no Discord não entra por fora. */
+  constructor(ownerIds: string[] = []) {
+    for (const id of ownerIds) this.owners.add(id);
+    if (ownerIds.length) this.loading = Promise.resolve();
   }
 
-  /** Pergunta ao Discord quem é o dono do app: uma vez só, mesmo com mais de um lugar esperando (se falhar, a próxima tenta de novo). */
+  /** Sem a lista, pergunta ao Discord quem é o dono do app: uma vez só, mesmo com mais de um lugar esperando (se falhar, a próxima tenta de novo). */
   loadApplicationOwners(client: Client): Promise<void> {
     this.loading ??= this.fetchOwners(client).catch((error: unknown) => {
       this.loading = undefined;

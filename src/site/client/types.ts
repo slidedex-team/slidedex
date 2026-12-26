@@ -88,6 +88,8 @@ export interface Me {
   nome?: string;
   avatar?: string;
   perfil?: string | null;
+  /** Um dono do bot: o menu mostra o painel. */
+  dono?: true;
   /** O convite do servidor do Discord, só para quem foi liberado e ainda não joga. */
   convite?: string;
   /** A versão das imagens do seu mapa (o do seu jogo): só muda quando o desenho muda. */

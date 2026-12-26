@@ -16,21 +16,24 @@
 
   /* o painel: a caixa e, do lado, o save e a equipe; no computador, o save vai para cima */
   .pc-panel { display: grid; grid-template: "box head" auto "box team" 1fr / auto calc(var(--u) * 48); gap: 6px 8px; }
-  @media (width >= 84rem) and (40rem <= height < 46rem) { .pc-panel { grid-template-columns: auto 94px; } }
+  @media (width >= 84rem) and (40rem <= height < 46rem) { .pc-panel { grid-template-columns: auto 104px; } }
   .pc-head { grid-area: head; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .pc-box { grid-area: box; width: calc(var(--u) * 160); height: calc(var(--u) * 144); }
-  .pc-team { grid-area: team; display: grid; grid-template: repeat(3, minmax(0, 1fr)) / 1fr 1fr; gap: 3px; min-height: 0; position: relative; }
+  .pc-team { grid-area: team; display: grid; grid-template: repeat(3, minmax(0, 1fr)) / 1fr 1fr; gap: 3px; min-height: 0; position: relative; padding: 5px; border: 2px solid var(--fr-out); border-radius: 8px; background: var(--fr-in); box-shadow: inset 0 0 0 1px var(--fr-hi), inset 0 0 0 3px var(--fr-body), var(--sh-1); }
   .pc-saves { display: flex; flex-direction: column; border: 2px solid var(--fr-out); border-radius: 8px; overflow: hidden; background: var(--bg-raised); }
   .pc-saves button { min-height: 32px; padding: 0 4px; font: var(--fs-1)/1 var(--font-game); color: var(--ink-2); }
   .pc-saves [aria-pressed="true"] { background: var(--ink); color: var(--bg); --shc: transparent; }
   .pc-head .pc-list { display: none; }
   @media (width >= 80rem) and (height >= 46rem) {
-    .pc-panel { grid-template: "head head" auto "box team" auto / auto 94px; gap: 8px; }
+    .pc-panel { grid-template: "head head" auto "box team" auto / auto 104px; gap: 8px; }
     .pc-head { flex-direction: row; align-items: center; justify-content: space-between; min-height: 40px; }
     .pc-saves { flex-direction: row; }
     .pc-saves button { min-height: 36px; padding: 0 16px; font-size: var(--fs-r); }
     .pc-head .pc-list { display: inline-flex; margin-left: auto; }
-    .pc-team { grid-template: repeat(6, minmax(0, 1fr)) / 1fr; gap: 4px; }
+  }
+  /* com espaço, a equipe é uma fila só, com o nível e o PS do lado do ícone */
+  @media (width >= 84rem) and (height >= 40rem), (width >= 80rem) and (height >= 46rem) {
+    .pc-team { grid-template: repeat(6, minmax(0, 1fr)) / 1fr; padding: 6px; }
   }
 
   .pc-art { position: relative; background-repeat: no-repeat; background-size: 100% 100%; }
@@ -38,14 +41,27 @@
   .pc-slot { width: calc(var(--u) * 24); height: calc(var(--u) * 24); border-radius: calc(var(--u) * 3); }
   .pc-slot[data-mon] { touch-action: none; cursor: grab; }
   .pc-slot:not([data-mon], .target) { cursor: default; }
-  .pc-seat { position: relative; width: auto; height: auto; border: 2px solid var(--line); border-radius: 8px; background: var(--bg-raised); display: grid; place-items: center; }
+  .pc-seat { position: relative; width: auto; height: auto; border-radius: 4px; background: var(--bg-raised); box-shadow: inset 0 -2px 0 var(--line-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; overflow: hidden; }
+  .pc-seat:not([data-mon]) { background: color-mix(in srgb, var(--bg-2) 60%, transparent); box-shadow: inset 0 2px 0 var(--line); }
+  .pc-seat[data-mon]:hover { background: var(--bg-2); }
+  .pc-vitals { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; padding: 0 3px; pointer-events: none; }
+  .pc-level { font: var(--fs-1)/1 var(--font-game); color: var(--ink); white-space: nowrap; }
+  .pc-level small { display: none; font-size: var(--fs-1); color: var(--ink-3); }
+  .pc-vitals .meter { width: 100%; height: 3px; border-width: 1px; box-sizing: border-box; min-height: 5px; }
+  @media (width >= 84rem) and (height >= 40rem), (width >= 80rem) and (height >= 46rem) {
+    .pc-seat { flex-direction: row; justify-content: flex-start; gap: 0; padding-right: 5px; }
+    .pc-vitals { flex: 1; min-width: 0; align-items: stretch; padding: 0; gap: 4px; }
+    .pc-level { text-align: right; }
+    .pc-level small { display: inline; margin-right: 2px; }
+    .pc-vitals .meter { min-height: 6px; }
+  }
   .pc-slot:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
   .pc-slot.dim .pc-icon { opacity: 0.3; filter: grayscale(1); }
   .pc-slot.lifted .pc-icon { opacity: 0.35; }
-  .pc-seat.chosen { border-color: var(--red); }
+  .pc-seat.chosen { box-shadow: inset 0 0 0 2px var(--red); }
   .pc.holding, .pc.holding * { cursor: grabbing; }
   .pc-box .pc-slot.target:not([data-mon]) { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55); }
-  .pc-seat.target:not([data-mon]) { border-style: dashed; border-color: var(--ink-3); }
+  .pc-seat.target:not([data-mon]) { background: var(--bg-raised); box-shadow: none; outline: 2px dashed var(--ink-3); outline-offset: -3px; }
   .pc-slot.over, .pc-box .pc-slot.over { background: rgba(255, 255, 255, 0.6); box-shadow: inset 0 0 0 2px var(--red); }
   .pc-team.locked .pc-icon { opacity: 0.55; }
   .pc-lock { position: absolute; right: 4px; bottom: 4px; width: 18px; height: 18px; padding: 2px; border-radius: 4px; background: var(--ink); color: var(--bg); pointer-events: none; }

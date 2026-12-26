@@ -91,6 +91,22 @@ interface Table {
   onPlace: (place: Place) => void;
 }
 
+/** O nível e o PS de quem está na equipe, como no menu Pokémon do jogo. */
+function Vitals({ entry }: { entry: Exclude<Entry, { ovo: true }> }) {
+  const share = entry.ps.max ? entry.ps.atual / entry.ps.max : 0;
+  return (
+    <span className="pc-vitals" aria-hidden="true">
+      <span className="pc-level">
+        <small>Nv.</small>
+        {entry.nivel}
+      </span>
+      <span className="meter">
+        <i className={share <= 0.2 ? "bg-red" : share <= 0.5 ? "bg-amber" : "bg-green"} style={{ width: Math.round(share * 100) + "%" }} />
+      </span>
+    </span>
+  );
+}
+
 /** Uma vaga (de caixa ou da equipe): o botão recebe o toque, e o arrasto acha a vaga pelo data-place. */
 function Cell({ place, entry, table, className, style, label }: { place: Place; entry: Entry | null; table: Table; className: string; style?: CSSProperties; label: string }) {
   const id = placeId(place);
@@ -111,6 +127,7 @@ function Cell({ place, entry, table, className, style, label }: { place: Place; 
       onClick={() => table.onPlace(place)}
     >
       {entry ? <span className="pc-icon" style={{ backgroundImage: "url(" + iconOf(entry) + ")" }} /> : null}
+      {entry && "party" in place && !entry.ovo ? <Vitals entry={entry} /> : null}
     </button>
   );
 }

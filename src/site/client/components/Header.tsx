@@ -174,6 +174,14 @@ export function AccountMenu() {
               </span>
             </Link>
           )}
+          {me.dono ? (
+            <Link role="menuitem" to="/admin" className={item}>
+              <Icon name="crown" />
+              <span>
+                Painel<small className={sub}>Só para os donos do bot</small>
+              </span>
+            </Link>
+          ) : null}
           <Link role="menuitem" to="/tutorial" className={item + " md:hidden"}>
             <Icon name="circle-help" />
             <span>

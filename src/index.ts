@@ -62,6 +62,7 @@ import { abilitiesOf, REPELS, setJourneyRouteSource } from "./modules/campaign/s
 import { conditionOf } from "./modules/campaign/condition.js";
 import { siteJourney } from "./modules/campaign/journeyService.js";
 import { siteMeet } from "./commands/battle/siteMeet.js";
+import { ownerPanel } from "./commands/admin/panel.js";
 import { siteEdition } from "./commands/game/edition.js";
 import { flushSwaps } from "./modules/ui/stillSwaps.js";
 import { startMemoryWatch } from "./modules/ops/memory.js";
@@ -239,6 +240,7 @@ async function main() {
           await siteAccess?.push();
           return { aviso: "ok" };
         }
+        if (request.acao === "adm") return ownerPanel(client, container, request.userId, request.dados);
         const closed = await siteBlock(container, request.userId);
         if (closed) return { erro: closed };
         container.usage?.record("site:" + request.acao, request.userId);

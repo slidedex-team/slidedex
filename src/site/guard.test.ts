@@ -117,8 +117,10 @@ test("porta: nenhum pedido derruba o site, e o que vem de fora ou em excesso é 
 
     // abrir e fechar o ao vivo sem parar gasta o ritmo da conta, como qualquer pedido
     await until(() => site.live.size === 0);
-    while (!site.limits.account.take(ASH));
+    const { take } = site.limits.account;
+    site.limits.account.take = (key) => (key === ASH ? 1 : 0);
     const again = await live().then((socket) => (socket.terminate(), "abriu"), (error: Error) => error.message);
+    site.limits.account.take = take;
     assert.match(again, /429/);
 
     // nomes que todo objeto do JavaScript tem não são arquivo: 404, sem erro no log

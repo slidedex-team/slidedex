@@ -5,6 +5,7 @@ import { Footer, BottomTabs, Header } from "./components/Header.js";
 import { SearchDialog } from "./components/Search.js";
 import { Toasts } from "./components/Toasts.js";
 import { useEventAlerts } from "./events.js";
+import Admin from "./pages/Admin.js";
 import Comandos from "./pages/Comandos.js";
 import Entrar from "./pages/Entrar.js";
 import Golpe from "./pages/Golpe.js";
@@ -55,6 +56,7 @@ const ROUTES: [string, (params: Record<string, string>) => ReactNode, Layout?][]
   ["/personagem", () => <Personagem />],
   ["/pokemon-box", () => <Box />],
   ["/versoes", () => <Versoes />],
+  ["/admin", () => <Admin />],
   ["/entrar", () => <Entrar />, "bare"],
   ["/waitlist", () => <Waitlist />, "bare"],
   ["/banido", () => <Waitlist />, "bare"],

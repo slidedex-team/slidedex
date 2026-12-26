@@ -33,9 +33,11 @@ export function parseAccess(body: unknown): SiteAccessBody | undefined {
   const ids = (list: unknown) => (list as unknown[]).filter((id): id is string => typeof id === "string" && ID.test(id));
   const entries = (list: unknown) => (list as unknown[]).map((entry) => (entry ?? {}) as Record<string, unknown>).filter((entry) => typeof entry.id === "string" && ID.test(entry.id));
   const convite = inviteLink(input.convite);
+  const donos = Array.isArray(input.donos) ? ids(input.donos) : [];
   return {
     ...(input.aberto === true ? { aberto: true as const } : {}),
     ...(convite ? { convite } : {}),
+    ...(donos.length ? { donos } : {}),
     liberados: ids(input.liberados),
     encerrados: ids(input.encerrados),
     fila: entries(input.fila).map((entry) => ({ id: String(entry.id), numero: Number(entry.numero) || 0, em: Number(entry.em) || 0, situacao: entry.situacao === "recusado" ? "recusado" : "esperando" })),
@@ -94,6 +96,11 @@ export class AccessStore {
   /** As portas estão abertas para todo mundo (os bans continuam valendo). */
   get open(): boolean {
     return this.forcedOpen || this.list?.aberto === true;
+  }
+
+  /** Um dono do bot: só para ele o painel (/admin) existe. */
+  owner(userId: string): boolean {
+    return this.list?.donos?.includes(userId) === true;
   }
 
   /** Entra só porque as portas estão abertas, sem estar na lista: o site ainda confere o servidor da pessoa. */
