@@ -2419,6 +2419,7 @@ async function slotImage(session: Session, pause: Extract<NonNullable<CampaignSt
     payout: last?.payout ?? 0,
     ...(last ? { wins: last.wins } : {}),
     ...(pause.help ? { help: true } : {}),
+    leafGreen: editionOf(session.state) === "leafgreen",
   }).catch((error: unknown) => {
     session.container.logger?.warn("Falha ao desenhar a slot machine", error);
     return undefined;

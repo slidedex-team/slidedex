@@ -9,6 +9,8 @@ import { TrainerRepository } from "../../db/repositories/TrainerRepository.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { seededRng } from "../../domain/pokemon/rng.js";
 import { GameData } from "../gamedata/GameData.js";
+import { encodeText, measureText } from "../battle-render/font.js";
+import { loadDefaultBattleAssets } from "../battle-render/scene.js";
 import { composeDexScreen, dexListTop, wrapFlavor } from "../pokedex-render/index.js";
 import { TrainerService } from "../trainers/TrainerService.js";
 import { dexCategory, formatHeight, formatWeight, habitatPages, hasPokedex, kantoCount, nationalCount, orderedRows, pokedexFlags } from "./dex.js";
@@ -84,6 +86,28 @@ test("pic da Pokédex (DexScreen_GetDefaultPersonality): Unown na letra e Spinda
   const old = { seen: new Set([201, 327]), caught: new Set<number>() };
   assert.match(dexSprite(container, old, 201).pic ?? "", /0201-unown[\\/]a[\\/]firered-leafgreen[\\/]front\.png$/);
   assert.match(dexSprite(container, old, 327).pic ?? "", /0327-spinda[\\/]default[\\/]firered-leafgreen[\\/]front\.png$/);
+});
+
+test("pic da Pokédex: o Deoxys é Attack no FireRed e Defense no LeafGreen", async () => {
+  const container = { sprites: await SpriteRepository.load() } as unknown as Container;
+  const seen = flags([386], []);
+  assert.match(dexSprite(container, seen, 386, "firered-leafgreen", "firered").pic ?? "", /0386-deoxys[\\/]attack[\\/]firered-leafgreen[\\/]front\.png$/);
+  const leafGreen = dexSprite(container, seen, 386, "firered-leafgreen", "leafgreen");
+  assert.match(leafGreen.pic ?? "", /0386-deoxys[\\/]defense[\\/]firered-leafgreen[\\/]front\.png$/);
+  assert.match(leafGreen.icon ?? "", /0386-deoxys[\\/]defense[\\/]icon\.png$/);
+});
+
+test("os textos do FireRed e do LeafGreen cabem todos nas 4 linhas de 232 pixels da página", async () => {
+  const text = await Translations.load();
+  const fonts = await (await loadDefaultBattleAssets()).fontSet("firered-leafgreen");
+  const fits = (line: string) => measureText(encodeText(line, fonts.charmap), fonts.faces, "normal") <= 232;
+  const cut = (edition: "firered" | "leafgreen") =>
+    data.allSpecies.filter((entry) => {
+      const lines = wrapFlavor(text.speciesFlavor(entry, "kanto", edition) ?? "", fits);
+      return !lines.length || lines.length > 4 || !lines.every(fits);
+    });
+  assert.equal(data.allSpecies.length, 386);
+  for (const edition of ["firered", "leafgreen"] as const) assert.deepEqual(cut(edition).map((entry) => entry.dex + " " + entry.name), [], edition);
 });
 
 test("listas: numérica até o último visto, A a Z dos vistos, tipo/leves/menores só capturados", () => {

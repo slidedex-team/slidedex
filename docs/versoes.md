@@ -16,6 +16,7 @@ Cada save é de uma versão do jogo, como um cartucho: **FireRed** ou **LeafGree
 | --- | --- | --- |
 | Selvagens (mato, água, pesca, Rock Smash) | sim | sim |
 | Prêmios do Game Corner | sim | iguais |
+| Caça-níqueis (gabinete, símbolos e tabela) | sim | igual |
 | Trocas com personagens | três (Route 5, Route 11 e Route 18) | iguais |
 | Deoxys | Attack no FireRed, Defense no LeafGreen | Speed |
 | Textos da Pokédex | cada um com o seu (251 espécies) | cada um com o seu (383 espécies diferentes do Emerald; em 180 delas, Ruby e Sapphire têm o mesmo) |

@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { paths } from "../../shared/paths.js";
 import { encodeGif } from "../battle-anim/gif.js";
 import { blit, createImage, encodePng, fillRect, flipHorizontal, type Rgb, type RgbaImage } from "../battle-render/image.js";
 import { image } from "../campaign/render.js";
@@ -25,6 +27,8 @@ export interface SlotScreen {
   wins?: readonly boolean[];
   /** ◀▶ COMBOS: a tabela de combinações por cima. */
   help?: boolean;
+  /** O gabinete, os símbolos e o Clefairy são outros no LeafGreen (o #if de slot_machine.c). */
+  leafGreen?: boolean;
 }
 
 const DIR = "assets/slot-machine/";
@@ -109,8 +113,10 @@ export function slotFrames(screen: SlotScreen): number {
   }
 }
 
-async function assets() {
-  const load = (name: string) => image(DIR + name + ".png");
+async function assets(leafGreen = false) {
+  // os dígitos são os mesmos nos dois; sem a pasta do LeafGreen (assets gerados antes dela), fica a do FireRed
+  const own = leafGreen && existsSync(paths.resolve(DIR + "leafgreen"));
+  const load = (name: string) => image(DIR + (own && !name.startsWith("digit-") ? "leafgreen/" : "") + name + ".png");
   const [cabinet, lit, match, lights, combos, button, icons, clefairy, digits] = await Promise.all([
     load("cabinet"),
     load("cabinet-lit"),
@@ -234,7 +240,7 @@ function composeFrame(screen: SlotScreen, a: Assets, frame: number): RgbaImage {
 }
 
 export async function composeSlotFrames(screen: SlotScreen): Promise<RgbaImage[]> {
-  const a = await assets();
+  const a = await assets(screen.leafGreen);
   const count = slotFrames(screen);
   return Array.from({ length: count }, (_, frame) => composeFrame(screen, a, frame));
 }

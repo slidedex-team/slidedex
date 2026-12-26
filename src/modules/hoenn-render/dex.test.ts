@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { RgbaImage } from "../battle-render/image.js";
 import { composeEmeraldDexScreen, cryWave, emeraldDexData, type EmeraldDexMon, type EmeraldDexRow, type EmeraldDexScreen } from "./dex.js";
+import { GameData } from "../gamedata/GameData.js";
+import { Translations } from "../i18n/Translations.js";
+import { emeraldKit, wrap } from "./kit.js";
 import { composeHoennMap } from "../region-map-render/hoenn.js";
 import type { RegionMapWorld } from "../region-map-render/index.js";
 import { hoennPlaceNames, hoennPlayerPosition, hoennSectionAt, hoennSectionType, isOffHoennMap, visibleSection } from "./region.js";
@@ -12,6 +15,14 @@ const mon = (extra: Partial<EmeraldDexMon> = {}): EmeraldDexMon => ({ number: 1,
 const row = (number: number, seen = true): EmeraldDexRow => ({ ...mon({ number }), seen });
 const list = (extra: Partial<Extract<EmeraldDexScreen, { mode: "list" }>> = {}): EmeraldDexScreen => ({ mode: "list", rows: [row(1), row(2, false), row(3)], cursor: 0, counts: { hoenn: { seen: 2, owned: 2 } }, ...extra });
 const entry = (caught: boolean, extra: object = {}): EmeraldDexScreen => ({ mode: "entry", mon: { ...mon({ caught }), category: "POKéMON LAGARTIXA", height: "0,5 m", weight: "5,0 kg", flavor: "Uma descrição." }, ...extra });
+
+test("os textos do Emerald, do Ruby e do Sapphire cabem nas 4 linhas de 224 pixels, na fonte normal ou na estreita", async () => {
+  const [data, text, kit] = [await GameData.load(), await Translations.load(), await emeraldKit()];
+  for (const edition of ["emerald", "ruby", "sapphire"] as const) {
+    const cut = data.allSpecies.filter((entry) => wrap(kit, "narrow", text.speciesFlavor(entry, "hoenn", edition) ?? "", 224, 99).split("\n").length > 4);
+    assert.deepEqual(cut.map((entry) => entry.dex + " " + entry.name), [], edition);
+  }
+});
 
 test("a Pokédex do Emerald: cada tela sai em 240x160 e diferente das outras", async () => {
   const values = { name: "ABC", color: "VERDE", type1: "FOGO", type2: "NENHUM", order: "ORDEM", mode: "HOENN" };

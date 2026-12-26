@@ -3,7 +3,8 @@ import type { Container } from "../../core/container.js";
 import { customId } from "../../core/interactions/types.js";
 import { DEX_ROWS, dexListTop, renderDexScreen, type DexMenuItem, type DexScreen } from "../pokedex-render/index.js";
 import { renderDexAreaScreen, type DexAreaScreen } from "../pokedex-render/area.js";
-import { editionOf } from "../../domain/games.js";
+import { editionOf, type EditionId } from "../../domain/games.js";
+import { defaultForm } from "../../domain/pokemon/create.js";
 import { withEdition } from "../campaign/edition.js";
 import { loadWorld } from "../campaign/world.js";
 import type { BattleRenderVersionGroup } from "../battle-render/assets.js";
@@ -14,7 +15,7 @@ import { paths } from "../../shared/paths.js";
 import { lookSuffix } from "../look/catalog.js";
 import { spindaPic } from "../sprites/spinda.js";
 import { unownFormFromPersonality } from "../../domain/personality.js";
-import { SPECIES_UNOWN } from "../../domain/pokemon/types.js";
+import { SPECIES_DEOXYS, SPECIES_UNOWN } from "../../domain/pokemon/types.js";
 import { areaMarkers, DEX_ORDERS, dexCategory, dexData, dexLimit, dexName, formatHeight, formatWeight, habitatPages, inDex, kantoCount, KANTO_DEX_COUNT, nationalCount, NATIONAL_DEX_COUNT, orderedRows, pokedexFlags, sizeComparison, speciesAreas, unlockedSeviiAreas, type AreaContext, type DexFlags, type DexOrder, type DexRow } from "./dex.js";
 
 export const DEX_PREFIX = "dex";
@@ -149,11 +150,12 @@ export function select(userId: string, kind: string, placeholder: string, option
  * O pic de frente e o ícone da Pokédex. DexScreen_GetDefaultPersonality (pokedex_screen.c:2197) dá ao Unown e ao Spinda
  * a personalidade guardada (a letra do Unown e as manchas do Spinda) no LoadMonPicInWindow (2212), no
  * ListMenu_DrawMonIconGraphics (3058) e no CreateMonPicSprite_HandleDeoxys (3107); sem ela (os registros de antes), o
- * sprite padrão.
+ * sprite padrão. O Deoxys é o do cartucho: Attack no FireRed e Defense no LeafGreen.
  */
-export function dexSprite(container: Container, flags: DexFlags, dex: number, versionGroup: BattleRenderVersionGroup = "firered-leafgreen"): { pic?: string; icon?: string } {
+export function dexSprite(container: Container, flags: DexFlags, dex: number, versionGroup: BattleRenderVersionGroup = "firered-leafgreen", edition?: EditionId): { pic?: string; icon?: string } {
   const personality = flags.personalities?.get(dex);
-  const ref = (dex === SPECIES_UNOWN && personality !== undefined ? container.sprites.find(String(dex), unownFormFromPersonality(personality)) : undefined) ?? container.sprites.find(String(dex));
+  const form = dex === SPECIES_DEOXYS ? defaultForm({ dex }, versionGroup, edition) : dex === SPECIES_UNOWN && personality !== undefined ? unownFormFromPersonality(personality) : undefined;
+  const ref = (form ? container.sprites.find(String(dex), form) : undefined) ?? container.sprites.find(String(dex));
   if (!ref) return {};
   const path = container.sprites.resolve(ref, { facing: "front", shiny: false, gender: "male", animated: false, versionGroup })?.path;
   const icon = container.sprites.iconPath(ref);
@@ -181,6 +183,7 @@ function backTo(container: Container, flags: DexFlags, from: DexBack, dex: numbe
 /** A Pokédex do jogador na tela do jogo, com setas e select em cada tela. */
 export async function pokedexCard(container: Container, userId: string, ownerName: string, view: DexView): Promise<V2Payload> {
   const flags = await pokedexFlags(container, userId);
+  const edition = editionOf((await container.campaigns?.get(userId))?.state ?? {});
   const seen = kantoCount(flags.seen);
   const owned = kantoCount(flags.caught);
   const card = new ContainerBuilder().setAccentColor(COLORS.brand);
@@ -253,7 +256,7 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
       previous: pageAt > 0,
       next: pageAt < pages.length - 1,
       mons: (page?.mons ?? []).map((dex) => {
-        const { pic } = dexSprite(container, flags, dex);
+        const { pic } = dexSprite(container, flags, dex, "firered-leafgreen", edition);
         return { dex, name: dexName(species(dex)), caught: flags.caught.has(dex), ...(pic ? { pic } : {}) };
       }),
     };
@@ -284,8 +287,7 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
     const dex = view.dex;
     const info = species(dex);
     const caught = flags.caught.has(dex);
-    const pic = flags.seen.has(dex) ? dexSprite(container, flags, dex).pic : undefined;
-    const edition = editionOf((await container.campaigns?.get(userId))?.state ?? {});
+    const pic = flags.seen.has(dex) ? dexSprite(container, flags, dex, "firered-leafgreen", edition).pic : undefined;
     screen = {
       mode: "entry",
       labels: { height: DEX_TEXT.height, weight: DEX_TEXT.weight },
@@ -368,7 +370,7 @@ async function areaScreen(container: Container, userId: string, flags: DexFlags,
   };
   const info = container.gameData.species(dex);
   const caught = flags.caught.has(dex);
-  const sprite = dexSprite(container, flags, dex);
+  const sprite = dexSprite(container, flags, dex, "firered-leafgreen", editionOf(state ?? {}));
   return {
     labels: { size: DEX_TEXT.size, area: DEX_TEXT.area, unknown: DEX_TEXT.areaUnknown },
     mon: { dex, name: dexName(info), caught, types: info?.types ?? [], icon: sprite.icon, pic: sprite.pic },

@@ -138,7 +138,7 @@ export function wildHeldItem(species: SpeciesData, versionGroup: SpriteVersionGr
 }
 
 /** O Deoxys é Attack no FireRed e Defense no LeafGreen (o da Birth Island de cada um); nos outros jogos fica a Normal. */
-export function defaultForm(species: SpeciesData, versionGroup?: SpriteVersionGroup, edition?: EditionId): string {
+export function defaultForm(species: Pick<SpeciesData, "dex">, versionGroup?: SpriteVersionGroup, edition?: EditionId): string {
   if (species.dex !== SPECIES_DEOXYS) return "default";
   if (edition === "leafgreen") return "defense";
   return versionGroup === "firered-leafgreen" ? "attack" : "normal";

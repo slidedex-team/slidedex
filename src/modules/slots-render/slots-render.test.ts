@@ -19,6 +19,15 @@ test("slot machine: apostando é um PNG 240x160 ampliado 3x; girando e no prêmi
   assert.equal((await renderSlotScreen({ ...base, phase: "win", payout: 300, wins: [false, false, true, false, false] })).animated, true);
 });
 
+test("slot machine: o LeafGreen tem o gabinete e a tabela dele", { skip: !existsSync(path.join(paths.assets, "slot-machine", "leafgreen")) }, async () => {
+  for (const help of [false, true]) {
+    const screen = { phase: "bet" as const, reels: [19, 5, 10], stopped: 0, bet: 1, coins: 120, payout: 0, help };
+    const [fireRed] = await composeSlotFrames(screen);
+    const [leafGreen] = await composeSlotFrames({ ...screen, leafGreen: true });
+    assert.notDeepEqual(leafGreen!.data, fireRed!.data);
+  }
+});
+
 test("slot machine: os rolos parados não mudam entre os quadros e os que giram mudam", { skip: !hasAssets }, async () => {
   const frames = await composeSlotFrames({ phase: "spin", reels: [0, 0, 0], stopped: 1, bet: 3, coins: 7, payout: 0 });
   const column = (frame: number, x0: number) => {
