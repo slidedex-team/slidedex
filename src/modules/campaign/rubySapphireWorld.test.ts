@@ -5,6 +5,7 @@ import { mapEntry } from "./engine.js";
 import { has, hoennPlayer } from "./playthroughKit.js";
 import { runSilently } from "./script.js";
 import { loadWorld } from "./world.js";
+import { hoennMapScreen } from "../region-map-render/campaignMap.js";
 
 const base = loadWorld("hoenn");
 const EDITIONS = ["ruby", "sapphire"] as const;
@@ -62,5 +63,14 @@ test("Ruby e Sapphire: toda porta e todo warp leva a um mapa que existe, e o ch�
     }
     for (const map of Object.values(world.maps)) if (!base.maps[map.id] || map.warps !== base.maps[map.id]!.warps) for (const warp of map.warps) assert.ok(warp.dest === "MAP_DYNAMIC" || world.maps[warp.dest]?.warps[warp.destWarp], edition + ": porta de " + map.id + " para " + warp.dest);
     for (const floor of ["1F", "2F", "3F", "4F", "5F"]) assert.ok(!JSON.stringify(world.scripts.scripts["SkyPillar_" + floor + "_OnTransition"]).includes("CleanFloor"), edition + ": Sky Pillar " + floor);
+  }
+});
+
+test("Ruby e Sapphire: os mapas que só eles têm aparecem no mapa de Hoenn, no lugar certo", () => {
+  for (const edition of EDITIONS) {
+    const world = withEdition(base, edition);
+    const at = (map: string) => hoennMapScreen({ ...hoennPlayer(world).state, edition, map }, "male", "wall").cursor;
+    for (const map of Object.keys(world.maps).filter((id) => !base.maps[id])) assert.notDeepEqual(at(map), { x: 0, y: 0 }, edition + " " + map);
+    assert.deepEqual(at("MAP_MAGMA_HIDEOUT_1F"), { x: 19, y: 3 }, edition + ": o esconderijo fica em Lilycove");
   }
 });

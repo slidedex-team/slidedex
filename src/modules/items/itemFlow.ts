@@ -1,4 +1,4 @@
-import { regionOf } from "../../db/saves.js";
+import { editionOf } from "../../domain/games.js";
 import { gameOf } from "../../db/saves.js";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, StringSelectMenuBuilder, type MessageActionRowComponentBuilder } from "discord.js";
 import type { Container } from "../../core/container.js";
@@ -20,6 +20,7 @@ import { attachment, COLORS, componentEmoji, gallery, text, v2, type V2Payload }
 import { bumpEvolutionCard, newReplayId, renderEvolutionClip, replayButton, storeEvolutionReplay } from "../evolution/evolutionClip.js";
 import { evolvesFreely } from "../pokedex/dex.js";
 import { notTheTimeText } from "../campaign/itemAdvice.js";
+import { withEdition } from "../campaign/edition.js";
 import { loadWorld } from "../campaign/world.js";
 import { noteBagItem } from "../campaign/emerald/decorEffects.js";
 import { countInTurn, lockedCampaign } from "../campaign/gameStats.js";
@@ -305,8 +306,8 @@ async function noteSecretBaseItem(container: Container, userId: string, item: st
 
 /** GetCurrentRegionMapSectionId: o mapa onde o jogador está na campanha (o metLocation igual soma +1 de amizade). */
 async function locationOf(container: Container, userId: string): Promise<string | undefined> {
-  const map = (await container.campaigns?.get(userId))?.state.map;
-  return map ? currentMapsec(loadWorld(regionOf(userId)), map) : undefined;
+  const state = (await container.campaigns?.get(userId))?.state;
+  return state ? currentMapsec(withEdition(loadWorld(state.region), editionOf(state)), state.map) : undefined;
 }
 
 /** O golpe da TM ou HM entrou: FRIENDSHIP_EVENT_LEARN_TMHM (party_menu.c:4287, 4306 e 4811). */

@@ -1,4 +1,6 @@
 import type { CampaignState } from "../campaign/state.js";
+import { editionOf } from "../../domain/games.js";
+import { withEdition } from "../campaign/edition.js";
 import { loadWorld } from "../campaign/world.js";
 import { attachment } from "../ui/v2.js";
 import { hoennPlayerPosition, isOffHoennMap } from "../hoenn-render/region.js";
@@ -37,7 +39,7 @@ export function placeUnderCursor(state: CampaignState, region: RegionKey, x: num
 
 /** O mapa de Hoenn com o cursor no jogador (como abre) ou numa casa. */
 export function hoennMapScreen(state: CampaignState, gender: "male" | "female", mode: HoennMapScreen["mode"], view?: { x: number; y: number }): HoennMapScreen {
-  const maps = loadWorld("hoenn").maps as unknown as RegionMapWorld;
+  const maps = withEdition(loadWorld("hoenn"), editionOf(state)).maps as unknown as RegionMapWorld;
   const { mapsec, ...here } = hoennPlayerPosition(maps, { ...regionMapPlayer(state), vars: state.vars });
   return { mode, cursor: view ?? here, ...(view ? {} : { mapsec }), ...(isOffHoennMap(maps[state.map]?.mapsec) ? {} : { player: here }), gender, flags: state.flags, frame: state.options?.windowFrame };
 }

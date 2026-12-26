@@ -228,7 +228,8 @@ export async function scrapeRubySapphire(): Promise<void> {
       const tables = wild.wild_encounter_groups.find((group) => group.label === "gWildMonHeaders")!.encounters.find((entry) => entry.map === raw.id && entry.base_label.endsWith(version === "RUBY" ? "_Ruby" : "_Sapphire"));
       const pick = (block?: RawMap) => block && { rate: block.encounter_rate, mons: block.mons.map((mon: RawMap) => ({ min: mon.min_level, max: mon.max_level, species: mon.species })) };
       const encounters = tables ? (Object.fromEntries(Object.entries({ land: pick(tables.land_mons), water: pick(tables.water_mons), fishing: pick(tables.fishing_mons), rockSmash: pick(tables.rock_smash_mons) }).filter(([, table]) => table)) as OverworldEncounters) : null;
-      const weather = place && !drawn ? {} : { type: raw.map_type, mapsec: raw.region_map_section, connections: [], allowCycling: false, allowEscaping: true, allowRunning: true, ...(raw.requires_flash ? { requiresFlash: true as const } : {}) };
+      // a seção 66 é a mesma nos dois jogos: MAPSEC_EVIL_TEAM_HIDEOUT aqui, MAPSEC_AQUA_HIDEOUT_OLD no Emerald, que tem a tabela dos nomes
+      const weather = place && !drawn ? {} : { type: raw.map_type, mapsec: raw.region_map_section === "MAPSEC_EVIL_TEAM_HIDEOUT" ? "MAPSEC_AQUA_HIDEOUT_OLD" : raw.region_map_section, connections: [], allowCycling: false, allowEscaping: true, allowRunning: true, ...(raw.requires_flash ? { requiresFlash: true as const } : {}) };
       world.maps[raw.id] = {
         id: raw.id,
         name,
