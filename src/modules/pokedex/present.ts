@@ -7,6 +7,7 @@ import { editionOf } from "../../domain/games.js";
 import { withEdition } from "../campaign/edition.js";
 import { loadWorld } from "../campaign/world.js";
 import type { BattleRenderVersionGroup } from "../battle-render/assets.js";
+import { foldOptions, foldPage, foldPartOf, type PickOption } from "../ui/picker.js";
 import { attachment, COLORS, gallery, text, v2, type V2Payload } from "../ui/v2.js";
 import { gameOf } from "../../db/saves.js";
 import { paths } from "../../shared/paths.js";
@@ -18,7 +19,7 @@ import { areaMarkers, DEX_ORDERS, dexCategory, dexData, dexLimit, dexName, forma
 
 export const DEX_PREFIX = "dex";
 
-export type DexBack = { screen: "list"; order: DexOrder; cursor: number } | { screen: "habitat"; habitat: number; page: number; slot: number };
+export type DexBack = { screen: "list"; order: DexOrder; cursor: number } | { screen: "habitat"; habitat: number; page: number; slot: number; /** A parte do "Virar para a página…" à mostra (o "Ver mais"). */ part?: number };
 export type DexView = { screen: "menu"; cursor: number } | DexBack | { screen: "entry" | "area"; dex: number; from: DexBack | null } | { screen: "closed" };
 
 type MenuAction = { kind: "order"; order: DexOrder } | { kind: "habitat"; habitat: number } | { kind: "close" };
@@ -137,11 +138,11 @@ export function row(...items: (ButtonBuilder | StringSelectMenuBuilder)[]): Acti
   return new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(...items);
 }
 
-export function select(userId: string, kind: string, placeholder: string, options: { label: string; value: string; description?: string; default?: boolean }[]): StringSelectMenuBuilder {
+export function select(userId: string, kind: string, placeholder: string, options: (PickOption & { default?: boolean })[]): StringSelectMenuBuilder {
   return new StringSelectMenuBuilder()
     .setCustomId(customId(DEX_PREFIX, userId, "s", kind))
     .setPlaceholder(placeholder)
-    .addOptions(options.slice(0, 25).map((option) => ({ ...option, label: option.label.slice(0, 100) })));
+    .addOptions(options.slice(0, 25).map(({ description, emoji, ...option }) => ({ ...option, label: option.label.slice(0, 100), ...(description ? { description } : {}), ...(emoji ? { emoji } : {}) })));
 }
 
 /**
@@ -260,9 +261,9 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
     const left: DexView | undefined = slot > 0 ? { ...view, page: page!.index, slot: slot - 1 } : pageAt > 0 ? { ...view, page: pages[pageAt - 1]!.index, slot: pages[pageAt - 1]!.mons.length - 1 } : undefined;
     const right: DexView | undefined = page && slot < page.mons.length - 1 ? { ...view, page: page.index, slot: slot + 1 } : pageAt < pages.length - 1 ? { ...view, page: pages[pageAt + 1]!.index, slot: 0 } : undefined;
     if (page) rowsOf.push(row(select(userId, "mon:" + view.habitat + ":" + page.index, "Abrir um Pokémon desta página", page.mons.map((dex) => ({ label: "Nº " + String(dex).padStart(3, "0") + " " + (species(dex)?.displayName ?? ""), value: String(dex), description: flags.caught.has(dex) ? "Capturado" : "Visto" })))));
-    // o campo tem 27 páginas e o select só 25: as mais perto da página aberta
-    const near = Math.max(0, Math.min(pages.length - 25, pageAt - 12));
-    if (pages.length > 1) rowsOf.push(row(select(userId, "hpage:" + view.habitat, "Virar para a página…", pages.slice(near, near + 25).map((entry, index) => ({ label: DEX_TEXT.page(near + index + 1, pages.length).replace("PÁG.", "Página") + ": " + entry.mons.map((dex) => species(dex)?.displayName ?? "").join(", "), value: String(entry.index), default: near + index === pageAt })))));
+    // o campo tem 27 páginas e o select só 25: a parte da página aberta, e as outras no "Ver mais"
+    const turn = pages.map((entry, index) => ({ label: DEX_TEXT.page(index + 1, pages.length).replace("PÁG.", "Página") + ": " + entry.mons.map((dex) => species(dex)?.displayName ?? "").join(", "), value: String(entry.index), default: index === pageAt }));
+    if (pages.length > 1) rowsOf.push(row(select(userId, "hpage:" + view.habitat + ":" + (page?.index ?? 0) + ":" + slot, "Virar para a página…", foldOptions(turn, view.part ?? foldPartOf(pageAt)))));
     // o Pokémon no select (abre a página dele), as páginas do habitat nos botões e o menu da Pokédex
     void left;
     void right;
@@ -419,7 +420,7 @@ function menuIndex(flags: DexFlags, action: MenuAction): number {
 
 /** O que cada select escolhe (o valor da opção e o tipo no customId). */
 export async function dexSelection(container: Container, userId: string, kind: string, value: string): Promise<DexView> {
-  const [name, a, b] = kind.split(":");
+  const [name, a, b, c] = kind.split(":");
   const n = Math.trunc(Number(value)) || 0;
   const flags = await pokedexFlags(container, userId);
   switch (name) {
@@ -433,8 +434,10 @@ export async function dexSelection(container: Container, userId: string, kind: s
       return { screen: "list", order: DEX_ORDERS[Number(a)] ?? "numerical", cursor: n };
     case "mon":
       return { screen: "entry", dex: n, from: backTo(container, flags, { screen: "habitat", habitat: Number(a), page: Number(b), slot: 0 }, n) };
-    case "hpage":
-      return { screen: "habitat", habitat: Number(a), page: n, slot: 0 };
+    case "hpage": {
+      const part = foldPage(value);
+      return part === undefined ? { screen: "habitat", habitat: Number(a), page: n, slot: 0 } : { screen: "habitat", habitat: Number(a), page: Number(b) || 0, slot: Number(c) || 0, part };
+    }
     default:
       return { screen: "menu", cursor: 1 };
   }

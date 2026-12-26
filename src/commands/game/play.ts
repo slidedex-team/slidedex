@@ -800,6 +800,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         return handleGo(session, interaction, "e:" + (rest[0] ?? ""));
       case "field":
         if (!interaction.isStringSelectMenu() || state.script || state.frames.length) return present(session, interaction);
+        if (foldPage(interaction.values[0]) !== undefined) return present(session, interaction, { more: { field: foldPage(interaction.values[0])! } });
         return handleField(session, interaction);
       // o select leva o cursor do mapa até a cidade; o botão voa
       case "fly":

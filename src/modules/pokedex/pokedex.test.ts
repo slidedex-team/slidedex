@@ -16,7 +16,7 @@ import { Translations } from "../i18n/Translations.js";
 import { SpriteRepository } from "../sprites/SpriteRepository.js";
 import { cardOptions } from "../battle/BattleService.js";
 import type { BattleView } from "../../domain/battle/types.js";
-import { DEX_TEXT, decodeView, dexMenu, dexSprite, encodeView, menuStep, pokedexCard, type DexView } from "./present.js";
+import { DEX_TEXT, decodeView, dexMenu, dexSelection, dexSprite, encodeView, menuStep, pokedexCard, type DexView } from "./present.js";
 
 const data = await GameData.load();
 const species = (dex: number) => data.species(dex);
@@ -200,6 +200,36 @@ test("cartão da Pokédex: nenhum customId repetido em nenhuma tela (o Discord r
       if (args[0] !== "s" && args[0] !== "noop") assert.ok(decodeView(args), id);
     }
   }
+});
+
+test("habitat dos campos com a Pokédex completa: são 27 páginas, e o Ver mais do select leva às que passam de 25", async () => {
+  const all = new Set(Array.from({ length: 386 }, (_, index) => index + 1));
+  const container = {
+    gameData: data,
+    text: await Translations.load(),
+    sprites: await SpriteRepository.load(),
+    config: { discord: { prefix: "." } },
+    pokedex: { get: async () => ({ seen: all, caught: all }), markCaught: async () => {} },
+    pokemon: { ownedSpecies: async () => all, page: async () => ({ items: [], total: 0 }) },
+    campaigns: { get: async () => ({ state: { flags: ["FLAG_SYS_NATIONAL_DEX"] } }) },
+  } as unknown as Container;
+  const fields = await pokedexFlags(container, "u");
+  const pages = habitatPages(0, fields).map((page) => String(page.index));
+  assert.ok(pages.length > 25);
+  const turn = async (view: DexView) => {
+    type Node = { custom_id?: string; options?: { value: string; default?: boolean }[]; components?: Node[] };
+    const find = (nodes: Node[]): Node | undefined => nodes.map((node) => (node.custom_id?.startsWith("dex:u:s:hpage") ? node : find(node.components ?? []))).find(Boolean);
+    const menu = find((await pokedexCard(container, "u", "Treinador", view)).components.map((component) => component.toJSON() as Node))!;
+    return { kind: menu.custom_id!.slice("dex:u:s:".length), options: menu.options! };
+  };
+  const first = await turn({ screen: "habitat", habitat: 0, page: 3, slot: 1 });
+  assert.equal(first.options.length, 25);
+  const more = await dexSelection(container, "u", first.kind, first.options.at(-1)!.value);
+  assert.deepEqual(more, { screen: "habitat", habitat: 0, page: 3, slot: 1, part: 1 }, "o Ver mais não sai da página aberta");
+  const second = await turn(more);
+  assert.deepEqual([...first.options.slice(0, -1), ...second.options.slice(0, -1)].map((option) => option.value), pages);
+  const last = await turn({ screen: "habitat", habitat: 0, page: Number(pages.at(-1)), slot: 0 });
+  assert.equal(last.options.find((option) => option.default)?.value, pages.at(-1), "na última página o select já abre nela");
 });
 
 test("National Dex: a ordem nacional vai até o 386, as buscas incluem Johto e Hoenn e sem ela tudo para no 151", () => {

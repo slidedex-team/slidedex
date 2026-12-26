@@ -1348,8 +1348,8 @@ export interface ScreenOptions {
   move?: number;
   /** Union Room: o outro jogador escolhido (o menu de trocar e batalhar com ele). */
   union?: string;
-  /** A parte da lista à mostra num select que passou de 25 (o "Ver mais" do Para onde ir e o da Union Room). */
-  more?: { go?: number; union?: number };
+  /** A parte da lista à mostra num select que passou de 25 (o "Ver mais" do Para onde ir, o do Menu e o da Union Room). */
+  more?: { go?: number; field?: number; union?: number };
   /** A janela OPTION do jogo; o número é a linha dela em que o cursor fica. */
   settings?: true | number;
 }
@@ -1605,7 +1605,7 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   const [claim] = state.journey ? [] : raidClaims(userId);
   if (claim) raidClaimControls(session, card, claim);
   if (state.journey && state.journey.until === undefined) await journeyPanel(session, card);
-  mapControls(session, card, routes, false, options.more?.go);
+  mapControls(session, card, routes, false, options.more);
   // as viagens começam só pelo site: o botão abre o mapa (Viajar até aqui)
   if (!state.journey && canJourney(session.host)) card.addActionRowComponents(row(siteTravelButton(container)));
   if (state.map === UNION_ROOM) await unionControls(session, card, options.union, options.more?.union);
@@ -1666,7 +1666,7 @@ function searchSpot(state: CampaignState, map: WorldMap | undefined): { where: s
   return { where: "no mato", emoji: "🌿" };
 }
 
-function mapControls(session: Session, card: ContainerBuilder, routes: Route[], disabled = false, page = 0): void {
+function mapControls(session: Session, card: ContainerBuilder, routes: Route[], disabled = false, more: NonNullable<ScreenOptions["more"]> = {}): void {
   const { state, userId, container } = session;
   const here = session.host.world.maps[state.map]!;
   const walks = routes.filter((route) => route.destination.key.startsWith("e:"));
@@ -1694,7 +1694,7 @@ function mapControls(session: Session, card: ContainerBuilder, routes: Route[], 
               value: route.destination.key.slice(0, 100),
               description: route.destination.soon ? "Em breve" : route.steps === 0 ? "Aqui do lado" : route.steps + (route.steps === 1 ? " passo" : " passos") + " · ~" + Math.max(1, Math.round(travelMs(route.steps, here, state) / 1000)) + " s",
               ...(componentEmoji(resolveEmoji(container, route.destination.emoji, "🔴")) ? { emoji: componentEmoji(resolveEmoji(container, route.destination.emoji, "🔴"))! } : {}),
-            })), page),
+            })), more.go),
           ),
       ),
     );
@@ -1713,10 +1713,11 @@ function mapControls(session: Session, card: ContainerBuilder, routes: Route[], 
           .setPlaceholder("📋 Menu: Opções, Ajuda…")
           .setDisabled(disabled)
           .addOptions(
-            actions.slice(0, 25).map((action) => {
+            // com Softboiled ou Milk Drink na equipe toda, quem dá e quem recebe já passam de 25 opções
+            foldOptions(actions.map((action) => {
               const emoji = componentEmoji(resolveEmoji(container, action.emoji, "💿"));
               return { label: action.label.slice(0, 100), value: action.key, description: clip(action.description), ...(emoji ? { emoji } : {}) };
-            }),
+            }), more.field),
           ),
       ),
     );
