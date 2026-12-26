@@ -54,6 +54,9 @@ const POKEMON_FILES: Record<string, string> = {
   icon: "icon.png",
 };
 
+/** A arte de quem ainda não entrou (data/acesso): a tela de título e o Prof. Oak. */
+const ACCESS_ART = new Set(["oak", "plataforma", "fundo", "logo", "press-start", "charizard", "venusaur", "chamas", "folhas", "risco"].map((name) => name + ".png"));
+
 /** A arte do PC (assets/pc e assets/egg, do pokefirered) que a Pokémon Box usa. */
 const PC_FILES: Record<string, string> = {
   setas: "pc/arrows.png",
@@ -235,8 +238,8 @@ export function imageRoutes(ctx: SiteContext, views: Pick<SiteViews, "groundOf">
       return info?.isFile() ? { status: 200, type: "video/mp4", body: Buffer.alloc(0), cache: IMMUTABLE, file: { path: file, size: info.size } } : undefined;
     }
     if (section !== "img") return undefined;
-    // o Prof. Oak do começo do jogo (graphics/oak_speech) para a waitlist: aberto para quem ainda não foi liberado
-    if (slug === "acesso" && ["oak.png", "plataforma.png", "fundo.png"].includes(extra ?? "") && parts.length === 3) return file("acesso/" + extra, paths.resolve("data/acesso/" + extra), "image/png");
+    // a tela de título (graphics/title_screen) para entrar e o Prof. Oak (graphics/oak_speech) para a waitlist: abertos sem login
+    if (slug === "acesso" && ACCESS_ART.has(extra ?? "") && parts.length === 3) return file("acesso/" + extra, paths.resolve("data/acesso/" + extra), "image/png");
     if (slug === "ui" && extra === "janela.png" && parts.length === 3) {
       const body = await uiFrame();
       return body ? png(body) : undefined;

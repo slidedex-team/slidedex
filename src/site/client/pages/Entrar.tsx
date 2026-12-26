@@ -1,13 +1,10 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { boot } from "../boot.js";
-import { ButtonLink } from "../components/Button.js";
-import { Mark } from "../components/Header.js";
 import { Icon } from "../components/Icon.js";
-import { Skeleton, Spinner } from "../components/Skeleton.js";
-import { pokemonImg } from "../components/Sprites.js";
+import { Spinner } from "../components/Skeleton.js";
 import { useTitle } from "../hooks/usePage.js";
-import { useTheme } from "../hooks/useTheme.js";
 import { useLocation } from "../router.js";
+import { titleMotes, type TitleGame } from "../titleMotes.js";
 
 /** O logo do Discord (só no botão de entrar). */
 const DISCORD_PATH =
@@ -22,75 +19,107 @@ const LOGIN_ERRORS: Record<string, { title: string; text: string; again: string;
   incompleto: { icon: "ban", title: "O login não foi concluído", text: "A janela do Discord fechou antes de terminar. Tente entrar de novo.", again: "Tentar de novo" },
 };
 
-/** Os iniciais de Kanto em volta da Poké Ball (as imagens fixas do jogo são as únicas abertas sem login). */
-const STARTERS = ["bulbasaur", "charmander", "squirtle"];
+/** O Pokémon da capa de cada versão, no tamanho do cartucho. */
+const COVER: Record<TitleGame, { mon: string; width: number; height: number }> = {
+  firered: { mon: "charizard", width: 111, height: 100 },
+  leafgreen: { mon: "venusaur", width: 110, height: 85 },
+};
+/** Quanto tempo cada versão fica na tela, e quanto dura o escurecer entre as duas (o mesmo do CSS). */
+const TURN_MS = 14_000;
+const FADE_MS = 500;
 
-function Starter({ slug }: { slug: string }) {
-  const [ready, setReady] = useState(false);
+/** A tela de título de uma versão por vez, com o Pokémon da capa e o que se move atrás dele. */
+function Cover({ game, dark }: { game: TitleGame; dark: boolean }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => titleMotes(canvas.current!, game), [game]);
+  const { mon, width, height } = COVER[game];
   return (
-    <span className="relative grid size-24 place-items-center md:size-32">
-      {ready ? null : <Skeleton variant="circle" className="absolute inset-3" />}
-      <img className={"px relative size-full transition-opacity duration-300 " + (ready ? "opacity-100" : "opacity-0")} src={pokemonImg(slug)} alt="" width={96} height={96} onLoad={() => setReady(true)} />
-    </span>
+    <div className="title-cover" data-dark={dark || undefined} aria-hidden="true">
+      <canvas ref={canvas} />
+      <img key={mon} className="title-mon" src={"/img/acesso/" + mon + ".png"} alt="" width={width} height={height} style={{ width: "calc(var(--u) * " + width + ")" }} />
+    </div>
   );
 }
 
 /**
- * Entrar: o site é só de quem está no servidor do bot no Discord. Sem o cabeçalho do site (não dá para navegar sem
- * entrar): o logo, o tema, o que é o SlideDex, o botão do Discord e, se algo deu errado, o motivo e o que fazer. Depois
- * de entrar, a pessoa volta para a página que tentou abrir (?volta=).
+ * Entrar: o site é só de quem está no servidor do bot no Discord. É a tela de título do FireRed e do LeafGreen (uma de cada
+ * vez), com o logo do SlideDex; o Press Start abre o Discord e, se algo deu errado, a janela do jogo diz o motivo e o que
+ * fazer. Sem o cabeçalho do site (não dá para navegar sem entrar). Depois de entrar, a pessoa volta para a página que
+ * tentou abrir (?volta=).
  */
 export default function Entrar() {
   useTitle("Entrar");
   const { search } = useLocation();
-  const { theme, toggle } = useTheme();
   const [going, setGoing] = useState(false);
+  const [game, setGame] = useState<TitleGame>(() => (Math.random() < 0.5 ? "firered" : "leafgreen"));
+  const [dark, setDark] = useState(false);
+  const enter = useRef<HTMLAnchorElement>(null);
   const error = LOGIN_ERRORS[search.get("erro") ?? ""];
   const open = boot.dados?.["/entrar"]?.body as { configurado?: boolean; teste?: boolean } | undefined;
   const enabled = open?.configurado !== false;
   /** O teste fechado: qualquer conta entra, e quem não foi convocado cai na waitlist. */
   const beta = Boolean(open?.teste);
   const back = search.get("volta");
-  const go = (other = false) => {
-    const params = new URLSearchParams();
-    if (back) params.set("volta", back);
-    if (other) params.set("outra", "1");
-    const query = params.toString();
-    return "/entrar/ir" + (query ? "?" + query : "");
-  };
+  const params = new URLSearchParams();
+  if (back) params.set("volta", back);
+  if (error?.other) params.set("outra", "1");
+  const query = params.toString();
+
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let swap = 0;
+    const turn = setInterval(() => {
+      setDark(true);
+      swap = window.setTimeout(() => {
+        setGame((now) => (now === "firered" ? "leafgreen" : "firered"));
+        setDark(false);
+      }, FADE_MS);
+    }, TURN_MS);
+    return () => {
+      clearInterval(turn);
+      clearTimeout(swap);
+    };
+  }, []);
+
+  useEffect(() => {
+    const start = (event: KeyboardEvent) => {
+      if (event.key === "Enter" && !event.repeat && event.target === document.body) enter.current?.click();
+    };
+    const returned = () => setGoing(false);
+    addEventListener("keydown", start);
+    addEventListener("pageshow", returned);
+    return () => {
+      removeEventListener("keydown", start);
+      removeEventListener("pageshow", returned);
+    };
+  }, []);
+
   return (
-    <div className="grid min-h-dvh grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(400px,520px)]">
-      <div className="relative flex h-[34dvh] min-h-56 items-end justify-center overflow-hidden border-b-4 border-top-dark bg-grass md:h-auto md:items-center md:border-r-4 md:border-b-0">
-        <div className="absolute inset-0 opacity-25 [background-image:radial-gradient(circle_at_center,#fff_0_2px,transparent_3px)] [background-size:28px_28px]" aria-hidden="true" />
-        <div className="relative mb-4 flex items-end gap-1 md:mb-0 md:gap-4" aria-hidden="true">
-          {STARTERS.map((slug) => (
-            <Starter key={slug} slug={slug} />
-          ))}
+    <div className="title" data-game={game} data-going={going || undefined}>
+      <div className="title-top" />
+      <div className="title-stage">
+        <Cover game={game} dark={dark} />
+        <div className="title-head">
+          <h1 className="title-logo">
+            <img src="/img/acesso/logo.png" alt="SlideDex" width={179} height={36} />
+          </h1>
+          <p>Pokémon FireRed e LeafGreen dentro do Discord, com a galera toda no mesmo mapa.</p>
         </div>
       </div>
-      <div className="flex flex-col gap-8 bg-bg px-5 pt-6 pb-[calc(24px+env(safe-area-inset-bottom))] md:px-12 md:pt-10 md:pb-10">
-        <div className="flex items-center justify-between gap-3">
-          <div className="rounded-lg border-2 border-top-dark bg-top px-3 py-2 shadow-[inset_0_-3px_0_var(--top-hi)]">
-            <Mark link={false} />
-          </div>
-          <button type="button" className="grid size-11 place-items-center rounded-md text-ink-2 hover:bg-bg-2" aria-label={theme === "dark" ? "Usar o modo claro" : "Usar o modo escuro"} aria-pressed={theme === "dark"} onClick={toggle}>
-            <Icon name={theme === "dark" ? "sun" : "moon"} />
-          </button>
-        </div>
-        <div className="my-auto flex max-w-md flex-col gap-5">
-          <h1>{beta ? "Kanto está em teste fechado." : "Kanto é do nosso servidor."}</h1>
-          <p className="text-read text-ink-2">Pokémon FireRed dentro do Discord, com a galera toda no mesmo mapa.</p>
-          {error ? (
-            <div role="alert" className="win grid grid-cols-[auto_minmax(0,1fr)] gap-3 p-4 [&>.i]:mt-0.5 [&>.i]:text-red">
-              <Icon name={error.icon as "lock"} />
-              <div>
-                <p className="text-read font-extrabold">{error.title}</p>
-                <span className="text-read text-ink-2">{error.text}</span>
-              </div>
+      <div className="title-band">
+        {error ? (
+          <div role="alert" className="win grid grid-cols-[auto_minmax(0,1fr)] gap-3 p-4 text-left text-ink [&>.i]:mt-0.5 [&>.i]:text-red">
+            <Icon name={error.icon as "lock"} />
+            <div>
+              <p className="text-read">{error.title}</p>
+              <span className="text-read text-ink-2">{error.text}</span>
             </div>
-          ) : null}
-          {enabled ? (
-            <a className="btn btn-discord btn-game" href={go(Boolean(error?.other))} aria-busy={going} onClick={() => setGoing(true)}>
+          </div>
+        ) : null}
+        {enabled ? (
+          <a ref={enter} className="title-start" href={"/entrar/ir" + (query ? "?" + query : "")} aria-busy={going} onClick={() => setGoing(true)}>
+            <img src="/img/acesso/press-start.png" alt="" width={87} height={5} />
+            <span className="btn btn-discord btn-game">
               {going ? (
                 <Spinner size={22} label="Abrindo o Discord" />
               ) : (
@@ -99,23 +128,23 @@ export default function Entrar() {
                 </svg>
               )}
               <span>{going ? "Abrindo o Discord…" : error ? error.again : "Entrar com o Discord"}</span>
-            </a>
-          ) : (
-            <p className="rounded-lg bg-amber-soft px-4 py-3 font-semibold text-amber-ink">O login com o Discord ainda não foi configurado neste site.</p>
-          )}
-          <ButtonLink href="/tutorial" data-reload="" icon="gamepad-2">
-            Aprender a jogar
-          </ButtonLink>
-          <p className="flex items-start gap-2 text-read text-ink-2 [&>.i]:mt-0.5 [&>.i]:shrink-0">
-            <Icon name="users" />
-            <span>{beta ? "Ainda não foi convocado? Entre e peça a sua vaga." : "Use a conta que está no nosso servidor."}</span>
-          </p>
+            </span>
+          </a>
+        ) : (
+          <p className="rounded-lg bg-amber-soft px-4 py-3 text-amber-ink">O login com o Discord ainda não foi configurado neste site.</p>
+        )}
+        <p>{beta ? "Kanto está em teste fechado. Ainda não foi convocado? Entre e peça a sua vaga." : "Use a conta que está no nosso servidor."}</p>
+        <div className="title-links">
+          <a href="/tutorial" data-reload="">
+            Como jogar
+          </a>
+          <details>
+            <summary>Privacidade</summary>
+            <p>O Discord passa o seu nome, o seu avatar e a sua lista de servidores. {beta ? "Só ficam guardados os servidores em que o SlideDex está." : "A lista serve para conferir se você está no nosso."}</p>
+          </details>
         </div>
-        <details className="max-w-md text-read text-ink-2">
-          <summary className="cursor-pointer hover:text-ink">Privacidade</summary>
-          <p className="mt-2">O Discord passa o seu nome, o seu avatar e a sua lista de servidores. {beta ? "Só ficam guardados os servidores em que o SlideDex está." : "A lista serve para conferir se você está no nosso."}</p>
-        </details>
       </div>
+      <p className="title-foot">Feito por fãs. Pokémon é da Nintendo, Game Freak e Creatures.</p>
     </div>
   );
 }

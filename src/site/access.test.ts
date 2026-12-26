@@ -82,7 +82,7 @@ test("teste fechado no site: do login à waitlist, a convocação, o fim do aces
     const html = await waitlist.text();
     assert.match(html, /"situacao":"fora"/);
     assert.doesNotMatch(html, /api\/mapa|api\/jogadores|764259870563631114/);
-    for (const art of ["oak", "plataforma", "fundo"]) assert.equal((await get("/img/acesso/" + art + ".png")).status, 200, art);
+    for (const art of ["oak", "plataforma", "fundo", "logo", "press-start", "charizard", "venusaur", "chamas", "folhas", "risco"]) assert.equal((await get("/img/acesso/" + art + ".png")).status, 200, art);
     assert.equal((await get("/img/acesso/..%2Flook%2Fred-folha.png")).status, 404);
     assert.equal((await get("/entrar", stranger)).headers.get("location"), "/waitlist");
     // sem login: a waitlist pede para entrar
