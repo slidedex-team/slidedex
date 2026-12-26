@@ -15,6 +15,8 @@ export interface Spot {
   k?: number;
   stopped?: boolean;
   alto?: boolean;
+  /** o que cobre os pés em cada bloco do passo de agora (o canto do bloco) */
+  pes?: { x: number; y: number; m: string }[];
 }
 
 export interface Trip {
@@ -64,6 +66,8 @@ export function pathSpot(trip: Trip, now: number): Spot | null {
     spot.k = k;
   }
   if (from.e || (spot.k !== undefined && to?.e)) spot.alto = true;
+  const covers = [from, ...(spot.k !== undefined && to ? [to] : [])].flatMap((point) => (point.m ? [{ x: point.x - 8, y: point.y - 8, m: point.m }] : []));
+  if (covers.length) spot.pes = covers;
   spot.stopped = Boolean(trip.ate && now >= trip.ate && (!trip.chegada || trip.ate < trip.chegada - 1000));
   return spot;
 }

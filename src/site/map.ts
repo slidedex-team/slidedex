@@ -105,6 +105,8 @@ export interface MapSet {
   render(viewId: string, state: CampaignState | undefined): Promise<Buffer | undefined>;
   /** A região no momento da história de alguém (sem jogo: como no começo), já cortada em blocos. */
   renderTiles(state: CampaignState | undefined): Promise<TileSet>;
+  /** O pedaço de cima de um mapa (telhados, copas, o alto das portas) no momento da história de alguém. */
+  renderAbove(mapId: string, state: CampaignState | undefined): Promise<Buffer | undefined>;
   /** Desenha aos poucos, sem ninguém pedir, os blocos do nível de detalhe do zoom afastado (os mais lentos de desenhar na hora). */
   warm(): Promise<void>;
   /**
@@ -806,6 +808,10 @@ export async function buildMapViews(catalog: Catalog): Promise<MapSet> {
       if (scene.key === startScene.key) return regionTiles;
       const changed = playable.filter((layer) => scene.changes.get(layer.id) !== startScene.changes.get(layer.id));
       return sharedTiles(await regionTilesFor(state), regionTiles, changed);
+    },
+    async renderAbove(mapId, state) {
+      const map = placed.get(mapId)?.map;
+      return map && litFor(map, state) ? encodePng((await layersOf(map, await mapState(catalog, mapId, state))).above) : undefined;
     },
     light,
     async warm() {

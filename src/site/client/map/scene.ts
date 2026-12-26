@@ -34,8 +34,10 @@ export interface Guest {
   frame: number;
   off: boolean;
   me: boolean;
-  /** Em cima de uma ponte de Hoenn: o pedaço de cima do mapa não cobre. */
+  /** No alto (uma ponte, o platô da Safari Zone): o pedaço de cima do mapa não cobre. */
   raised: boolean;
+  /** O que cobre os pés em cada bloco em que ele pisa (o mato): o canto do bloco e a imagem (/img/mapa/pes/<m>.png). */
+  feet: { x: number; y: number; m: string }[];
   roofs: Roof[];
 }
 
@@ -99,6 +101,9 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
   const pictures = new Map<string, HTMLImageElement>();
   const faded = new Map<string, HTMLCanvasElement>();
   const aboves = new Map<string, { x: number; y: number; src: string; img: HTMLImageElement | null }>();
+  /** O pedaço de cima dos mapas com blocos trocados no jogo de quem vê (as portas do Silph Co), pelo endereço sem a versão. */
+  const swapped = new Map<string, string>();
+  const pathOf = (src: string) => src.slice(0, src.indexOf("?"));
   const grounds: ((ground: string) => void)[] = [];
   /** quando o balão "!!" de cada um apareceu (performance.now); -Infinity: já estava lá quando o mapa abriu */
   const pops = new Map<string, number>();
@@ -264,7 +269,12 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
       if (!actor.revanche) pops.delete(actor.id);
       else if (!pops.has(actor.id)) pops.set(actor.id, animate && !reduce.matches ? now : -Infinity);
     for (const id of pops.keys()) if (!seen.has(id)) pops.delete(id);
+    swapped.clear();
     for (const [mapId, place] of Object.entries(reply.mapas)) {
+      if (place.acima.includes("&jogo=1")) {
+        if (subject) place.acima += "&de=" + encodeURIComponent(subject);
+        swapped.set(pathOf(place.acima), place.acima);
+      }
       const known = aboves.get(mapId);
       if (known?.src !== place.acima) aboves.set(mapId, { x: place.x, y: place.y, src: place.acima, img: null });
     }
@@ -473,19 +483,16 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
       c.globalAlpha = guest.off && !guest.me ? 0.55 : 1;
       blit(guest.off && !guest.me ? fade(ready ? guest.src : guest.still, img) : img, frame * guest.w, 0, guest.w, guest.h, guest.x, guest.y);
       c.globalAlpha = 1;
+      for (const { x, y, m } of guest.feet) drawFeet(x, y, m);
     };
-    const order: { y: number; x: number; rank: number; actor?: (typeof shown)[number]; guest?: Guest }[] = shown.map((actor) => ({ y: actor.spot.y, x: actor.spot.x, rank: 0, actor }));
-    for (const guest of guests) if (!guest.raised) order.push({ y: guest.foot, x: guest.x, rank: guest.me ? 2 : 1, guest });
-    order.sort((p, q) => p.y - q.y || p.rank - q.rank || p.x - q.x);
-    for (const { actor, guest } of order) {
-      if (guest) {
-        drawGuest(guest);
-        continue;
-      }
-      const { state, spot } = actor!;
+    const drawFeet = (x: number, y: number, m: string) => {
+      const img = picture("/img/mapa/pes/" + m + ".png");
+      if (img.complete && img.naturalWidth) blit(img, 0, 0, 16, 16, x, y);
+    };
+    const drawActor = ({ state, spot }: (typeof shown)[number]) => {
       const a = state.a;
       const sheet = sheetOf(a.g);
-      if (!sheet.complete || !sheet.naturalWidth || state.alpha <= 0) continue;
+      if (!sheet.complete || !sheet.naturalWidth || state.alpha <= 0) return;
       const x = spot.x + 8 - a.w / 2;
       const y = spot.y + 16 - a.h;
       c.globalAlpha = state.alpha;
@@ -500,11 +507,18 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
         c.drawImage(sheet, spot.frame * a.w, 0, a.w, a.h, 0, y0, x1 - x0, y1 - y0);
         c.restore();
       } else blit(sheet, spot.frame * a.w, 0, a.w, a.h, x, y);
+      if (a.mato && Math.abs(spot.x - a.x) < 16 && Math.abs(spot.y - a.y) < 16) drawFeet(a.x, a.y, a.mato);
       c.globalAlpha = 1;
-    }
+    };
+    const order = [
+      ...shown.map((actor) => ({ y: actor.spot.y, x: actor.spot.x, rank: 0, raised: Boolean(actor.state.a.alto), draw: () => drawActor(actor) })),
+      ...guests.map((guest) => ({ y: guest.foot, x: guest.x, rank: guest.me ? 2 : 1, raised: guest.raised, draw: () => drawGuest(guest) })),
+    ].sort((p, q) => p.y - q.y || p.rank - q.rank || p.x - q.x);
+    for (const person of order) if (!person.raised) person.draw();
     // o pedaço de cima do mapa (telhado, copa, ponte) por cima de quem passa embaixo
     for (const { state, spot } of shown) {
       const a = state.a;
+      if (a.alto) continue;
       const place = aboveOf(a.id);
       if (!place?.img?.complete || !place.img.naturalWidth) continue;
       const left = Math.max(Math.floor(spot.x + 8 - a.w / 2), place.x);
@@ -516,7 +530,7 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
     for (const guest of guests) {
       if (guest.raised) continue;
       for (const roof of guest.roofs) {
-        const img = picture(roof.src);
+        const img = picture(swapped.get(pathOf(roof.src)) ?? roof.src);
         if (!img.complete || !img.naturalWidth) continue;
         const left = Math.max(Math.floor(guest.x), roof.x);
         const top = Math.max(Math.floor(guest.y), roof.y);
@@ -526,7 +540,7 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
       }
     }
     topsShown = showAnim && animated(area, true, blit) > 0;
-    for (const guest of guests) if (guest.raised) drawGuest(guest);
+    for (const person of order) if (person.raised) person.draw();
     // o balão "!!" de quem quer revanche (VS Seeker): no OAM com prioridade 1, por cima até do pedaço de cima do mapa
     for (const { state, spot } of shown) {
       const a = state.a;

@@ -83,6 +83,7 @@ export function guestOf(data: Player, spot: Shown, now: number, since = 0): Gues
     off: !data.online,
     me: Boolean(data.voce),
     raised: Boolean(spot.alto),
+    feet: spot.pes ?? [],
     roofs: (data.tetos ?? []).filter((roof) => roof.v === spot.v && x + form.w > roof.x && x < roof.x + roof.w && y + form.h > roof.y && y < roof.y + roof.h),
   };
 }

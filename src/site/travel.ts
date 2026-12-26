@@ -4,7 +4,7 @@ import type { Walker } from "../modules/campaign/engine.js";
 import { biking } from "../modules/campaign/script.js";
 import { decodeLook, decodeRedLook } from "../modules/look/catalog.js";
 import { isEdition } from "../domain/games.js";
-import { cellElevation, liveCell, mapLabel, type World, type WorldMap } from "../modules/campaign/world.js";
+import { cellBehavior, cellElevation, liveCell, mapLabel, type World, type WorldMap } from "../modules/campaign/world.js";
 import type { SitePc } from "../modules/site/pc.js";
 import { parsePlace, type SiteRequest, type SiteResult } from "../modules/site/SiteRequests.js";
 import { parsePc } from "./pc.js";
@@ -21,8 +21,10 @@ export interface TrailPoint {
   a?: "a" | "b" | "s";
   /** Logo depois de um trecho escondido (caverna escura): a linha e o boneco não ligam este ponto ao anterior. */
   g?: 1;
-  /** Em cima de uma ponte de Hoenn: o pedaço de cima do mapa não cobre o boneco. */
+  /** No alto (aboveRoofs): o pedaço de cima do mapa não cobre o boneco. */
   e?: 1;
+  /** O que cobre os pés ali (feetCover). */
+  m?: string;
 }
 
 /** O pedaço de cima de um mapa (telhados, copas) e onde ele fica na vista: cobre quem passa atrás. */
@@ -50,14 +52,33 @@ export function hideTrail(points: TrailPoint[], hidden: (point: TrailPoint) => b
 }
 
 /**
- * sElevationToPriority: em Hoenn, nas alturas pares de 4 a 14 (as pontes de Fortree e da Rota 120) a pessoa fica por cima
- * do pedaço de cima do mapa, como na tela do bot (campaign/render.ts); em Kanto ele sempre cobre.
+ * ObjectEventUpdateElevation: a altura de quem está no bloco. Na escada (0) e embaixo ou em cima de uma ponte (15) fica a
+ * de antes.
  */
-export function aboveRoofs(world: World, map: WorldMap, x: number, y: number): boolean {
-  if (world.region !== "hoenn") return false;
+export function heightAt(map: WorldMap, x: number, y: number, before = 3): number {
   const cell = liveCell(map, undefined, x, y);
   const elevation = cell === undefined ? 3 : cellElevation(cell);
-  return elevation >= 4 && elevation <= 14 && (elevation % 2 === 0 || elevation === 13);
+  return elevation === 0 || elevation === 15 ? before : elevation;
+}
+
+/**
+ * sElevationToPriority (a mesma tabela no FireRed e no Emerald): nas alturas pares de 4 a 14 (o alto da Safari Zone e da
+ * Cerulean Cave, as pontes de Fortree e da Rota 120) a pessoa fica por cima do pedaço de cima do mapa.
+ */
+export const aboveRoofs = (elevation: number): boolean => elevation >= 4 && elevation <= 14 && (elevation % 2 === 0 || elevation === 13);
+
+/** O que cobre os pés de quem pisa no bloco, como na tela do bot: o mato e, em Hoenn, também a fonte termal. */
+export const FEET_COVERS: Record<string, { gfx: string; behaviors: string[] }> = {
+  t: { gfx: "TALL_GRASS", behaviors: ["MB_TALL_GRASS", "MB_CYCLING_ROAD_PULL_DOWN_GRASS"] },
+  l: { gfx: "LONG_GRASS", behaviors: ["MB_LONG_GRASS"] },
+  s: { gfx: "SHORT_GRASS", behaviors: ["MB_SHORT_GRASS"] },
+  h: { gfx: "HOT_SPRINGS_WATER", behaviors: ["MB_HOT_SPRINGS"] },
+};
+export function feetCover(world: World, map: WorldMap, x: number, y: number): string | undefined {
+  const cell = liveCell(map, undefined, x, y);
+  if (cell === undefined) return undefined;
+  const behavior = cellBehavior(cell);
+  return Object.keys(FEET_COVERS).find((key) => world.graphics[FEET_COVERS[key]!.gfx] && FEET_COVERS[key]!.behaviors.some((name) => world.behaviors[name] === behavior));
 }
 
 /** O caminho da viagem no mapa do site. Numa caverna escura ele só aparece para quem está nela com Flash (como no bot). */
@@ -70,13 +91,16 @@ export function trail(host: Walker, plan: JourneyPlan, maps: MapSet): TrailPoint
   // os blocos do plano na mesma ordem do journeyTrail: a água vem do bloco, a Bicycle do mapa (biking, como na tela do bot)
   const nodes = plan.legs.flatMap((leg) => leg.path.map((node) => ({ map: leg.map, water: Boolean(node.water) })));
   const bike = new Map<string, boolean>();
+  let height = host.state.player.elevation || 3;
   journeyTrail(host, plan).forEach((point, index) => {
     const where = maps.place(point.map);
     if (!where) return;
     const map = host.world.maps[point.map];
     if (!bike.has(point.map)) bike.set(point.map, Boolean(map && biking(map, { ...host.state, map: point.map, surfing: false })));
     const avatar = nodes[index]?.water ? "s" : bike.get(point.map) ? (host.state.region && host.state.bike === "acro" ? "a" : "b") : undefined;
-    points.push({ v: where.view, x: where.ox + point.x * 16 + 8, y: where.oy + point.y * 16 + 8, t: point.t, ...(avatar ? { a: avatar } : {}), ...(map && aboveRoofs(host.world, map, point.x, point.y) ? { e: 1 as const } : {}) });
+    if (map) height = heightAt(map, point.x, point.y, height);
+    const cover = map && avatar !== "s" ? feetCover(host.world, map, point.x, point.y) : undefined;
+    points.push({ v: where.view, x: where.ox + point.x * 16 + 8, y: where.oy + point.y * 16 + 8, t: point.t, ...(avatar ? { a: avatar } : {}), ...(aboveRoofs(height) ? { e: 1 as const } : {}), ...(cover ? { m: cover } : {}) });
   });
   return hideTrail(points, (point) => hidden(point.v));
 }

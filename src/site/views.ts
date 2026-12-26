@@ -18,10 +18,13 @@ import { darkMap, litFor, startState, type Marker, type MapView } from "./map.js
 import { darknessOf, groundVersion, isOnline, playerStatus, START_VERSION, stateVersion } from "./status.js";
 import { storyStates } from "./story.js";
 import type { Condition } from "../modules/campaign/condition.js";
-import { aboveRoofs, hideTrail, hostOf, type Roof, trail, type TrailPoint } from "./travel.js";
+import { aboveRoofs, feetCover, heightAt, hideTrail, hostOf, type Roof, trail, type TrailPoint } from "./travel.js";
 
 /** A Arvorezinha e a pedra rachada não viram nem andam (os outros quadros são a animação do Cut e do Rock Smash). */
 const STILL_GFX = new Set(["OBJ_EVENT_GFX_CUT_TREE", "OBJ_EVENT_GFX_ROCK_SMASH_ROCK", "OBJ_EVENT_GFX_CUTTABLE_TREE", "OBJ_EVENT_GFX_BREAKABLE_ROCK"]);
+
+/** Um bloco do caminho de quem andou: e e m como no TrailPoint. */
+type StepPoint = Pick<TrailPoint, "x" | "y" | "e" | "m">;
 
 /** Até quantos passos o boneco anda pelo caminho de verdade (mais que isso, entrou numa porta ou viajou: pula). */
 const WALK_STEPS = 30;
@@ -151,6 +154,9 @@ export function createViews(ctx: SiteContext) {
           const place = maps.place(mapId)!;
           if (darkMap(map) && !(state && litFor(map, state))) continue;
           const there = story?.get(mapId) ?? startState(catalog, mapId);
+          // com blocos trocados pela história (as portas do Silph Co), o pedaço de cima também é o do jogo de quem vê
+          const swapped = there.session.tiles && Object.keys(there.session.tiles).length ? createHash("sha1").update(JSON.stringify(there.session.tiles)).digest("hex").slice(0, 8) : "";
+          if (swapped) mapas[mapId] = { x: place.ox, y: place.oy, acima: aboveUrl(map) + "-" + swapped + "&jogo=1" };
           for (const object of map.objects) {
             if (object.movement === "MOVEMENT_TYPE_INVISIBLE") continue;
             const id = mapId + ":" + object.id;
@@ -171,6 +177,7 @@ export function createViews(ctx: SiteContext) {
             const end = scene?.path.at(-1);
             const spot = visible || !end ? objectPosition(there, object) : { x: end[0], y: end[1], facing: scene!.facing };
             const cut = cuts.get(id);
+            const cover = feetCover(catalog.world, map, spot.x, spot.y);
             // SetUpTrainerMovement: o treinador que te viu (ou com quem a batalha começou) fica te encarando até você sair do mapa
             const movement = visible && there.session.facing?.includes(object.id) ? "FACE_" + spot.facing.toUpperCase() : object.movement.replace(/^MOVEMENT_TYPE_/, "");
             atores.push({
@@ -185,6 +192,8 @@ export function createViews(ctx: SiteContext) {
               m: movement,
               ...(object.rangeX ? { rx: object.rangeX } : {}),
               ...(object.rangeY ? { ry: object.rangeY } : {}),
+              ...(aboveRoofs(heightAt(map, spot.x, spot.y, object.elevation || 3)) ? { alto: true } : {}),
+              ...(cover ? { mato: cover } : {}),
               ...(STILL_GFX.has(gfx) ? { parado: true } : {}),
               ...(visible && walks(movement) ? { a: walkMask(map, object, spot, there, state && state.map === mapId ? state.player : undefined) } : {}),
               ...(scene ? { cena: { n: scene.n, p: scene.path.map(([x, y]) => [place.ox + x * 16, place.oy + y * 16]) } } : {}),
@@ -380,12 +389,12 @@ export function createViews(ctx: SiteContext) {
    * O caminho de verdade entre o lugar de antes e o de agora de quem andou sem viajar (o boneco anda por ele, contornando
    * paredes e árvores, em vez de ir em linha reta). Só no mesmo mapa e perto (até 30 passos); sem caminho, o boneco pula.
    */
-  const spots = new Map<string, { at: number; map: string; x: number; y: number; passos?: { x: number; y: number }[] }>();
-  const stepsOf = (record: PlayerRecord): { x: number; y: number }[] | undefined => {
+  const spots = new Map<string, { at: number; map: string; x: number; y: number; passos?: StepPoint[] }>();
+  const stepsOf = (record: PlayerRecord): StepPoint[] | undefined => {
     const last = spots.get(record.userId);
     if (last?.at === record.updatedAt) return last.passos;
     const { map, player } = record.state;
-    let passos: { x: number; y: number }[] | undefined;
+    let passos: StepPoint[] | undefined;
     const far = last ? Math.abs(last.x - player.x) + Math.abs(last.y - player.y) : 0;
     const where = maps.place(map);
     if (last && where && last.map === map && far > 0 && far <= WALK_STEPS && !record.state.journey) {
@@ -393,7 +402,14 @@ export function createViews(ctx: SiteContext) {
       const from = { ...host, state: { ...host.state, player: { ...host.state.player, x: last.x, y: last.y } } };
       const plan = planJourney(from, { map, x: player.x, y: player.y });
       const path = plan?.legs.length === 1 && plan.steps <= WALK_STEPS + 10 ? plan.legs[0]!.path : undefined;
-      if (path?.length) passos = path.map((node) => ({ x: where.ox + node.x * 16, y: where.oy + node.y * 16 }));
+      const there = catalog.world.maps[map]!;
+      let height = record.state.player.elevation || 3;
+      if (path?.length)
+        passos = path.map((node) => {
+          height = heightAt(there, node.x, node.y, height);
+          const cover = node.water ? undefined : feetCover(catalog.world, there, node.x, node.y);
+          return { x: where.ox + node.x * 16, y: where.oy + node.y * 16, ...(aboveRoofs(height) ? { e: 1 as const } : {}), ...(cover ? { m: cover } : {}) };
+        });
     }
     spots.set(record.userId, { at: record.updatedAt, map, x: player.x, y: player.y, ...(passos ? { passos } : {}) });
     return passos;
@@ -440,6 +456,7 @@ export function createViews(ctx: SiteContext) {
     // numa caverna escura, cada um aparece para os outros só como o círculo aceso em volta dele (mesmo com Flash)
     const dark = map && darkMap(map) && (!self || isDark(map, record.state as CampaignState));
     const passos = journey ? undefined : stepsOf(record);
+    const cover = map && !record.state.surfing ? feetCover(catalog.world, map, record.state.player.x, record.state.player.y) : undefined;
     const luz = dark ? { src: "/img/mapa/luz/" + ctx.publicId(record.userId) + ".png?v=" + record.state.player.x + "_" + record.state.player.y + "_" + stateVersion(record), x: where.ox + record.state.player.x * 16 + 8 - DARK_RADIUS, y: where.oy + record.state.player.y * 16 + 8 - DARK_RADIUS, raio: DARK_RADIUS } : undefined;
     const canto = { v: where.view, x: where.ox + record.state.player.x * 16, y: where.oy + record.state.player.y * 16 };
     const tetos = roofsOver([canto, ...(passos ?? []).map((point) => ({ v: where.view, ...point })), ...(caminho ?? []).map((point) => ({ v: point.v, x: point.x - 8, y: point.y - 8 }))]);
@@ -459,7 +476,8 @@ export function createViews(ctx: SiteContext) {
       atualizado: record.updatedAt,
       ...(journey && caminho?.length ? { viagem: { destino: journey.label, saida: journey.clock, ...(journey.until !== undefined ? { ate: journey.until } : {}), ...(journey.eta !== undefined ? { chegada: journey.eta } : {}), caminho } } : {}),
       ...(tetos.length ? { tetos } : {}),
-      ...(map && aboveRoofs(catalog.world, map, record.state.player.x, record.state.player.y) ? { alto: true } : {}),
+      ...(map && aboveRoofs(heightAt(map, record.state.player.x, record.state.player.y, record.state.player.elevation || 3)) ? { alto: true } : {}),
+      ...(cover ? { mato: cover } : {}),
       ...(luz ? { luz } : {}),
       ...(passos && !dark ? { passos } : {}),
       ...(self ? { voce: true } : {}),

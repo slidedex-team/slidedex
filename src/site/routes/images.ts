@@ -15,6 +15,7 @@ import { gameFont } from "../font.js";
 import { ASSET_CACHE, HTML_CACHE, IMMUTABLE, json, png, PRIVATE, type Reply, type Route, type SiteRequest } from "../http.js";
 import { routeImage } from "../routeImage.js";
 import { stateVersion } from "../status.js";
+import { FEET_COVERS } from "../travel.js";
 import type { SiteViews } from "../views.js";
 import { friendsWallpaper } from "../../modules/hoenn-render/wallpaper.js";
 import { WALDA } from "../pc.js";
@@ -337,9 +338,20 @@ export function imageRoutes(ctx: SiteContext, views: Pick<SiteViews, "groundOf">
       const atlas = catalog.world.tileAnims.atlas;
       return atlas ? file("anim-atlas", paths.resolve(atlas), "image/png", IMMUTABLE) : undefined;
     }
+    // o que cobre os pés de quem está no mato (e, em Hoenn, na fonte termal)
+    if (slug === "mapa" && extra === "pes" && parts[3]?.endsWith(".png") && parts.length === 4) {
+      const info = catalog.world.graphics[FEET_COVERS[parts[3].slice(0, -4)]?.gfx ?? ""];
+      return info ? file("pes/" + info.file, paths.resolve(info.file), "image/png") : undefined;
+    }
     // o pedaço de cima de cada mapa (telhados, copas): o site desenha por cima das pessoas
     if (slug === "mapa" && extra === "acima" && parts[3]?.endsWith(".png") && parts.length === 4) {
       const map = catalog.world.maps[parts[3].slice(0, -4).toUpperCase()];
+      if (map && request.search.get("jogo")) {
+        const user = ctx.user(request);
+        const subject = user ? await stateFor(user.id, request.search.get("de")) : { state: undefined, version: await views.groundOf(undefined) };
+        const body = subject && (await personal(subject.version + "/acima/" + map.id, () => maps.renderAbove(map.id, subject.state)));
+        return body ? png(body, PERSONAL) : undefined;
+      }
       return map ? file("acima/" + map.id, paths.resolve(map.above), "image/png") : undefined;
     }
     // a folha inteira de cada pessoa do mapa (parada e andando para cada lado), para o site animar

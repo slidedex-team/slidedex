@@ -2222,7 +2222,7 @@ export function startMap(data: any, jogo: any = null): () => void {
     walker.classList.toggle("drawn", !dark);
     if (!dark) {
       const self = [...people.values()].find((person) => person.data.voce)?.data;
-      const next = guestOf({ ...self, menina: own()?.menina, visual: own()?.visual, online: true, voce: true } as Player, { v: spot.v, x: spot.x - 8, y: spot.y - 8, lado: spot.lado, forma: spot.forma, moving: Boolean(spot.passo) && !now.stopped, passo: spot.passo, alto: spot.alto }, performance.now());
+      const next = guestOf({ ...self, menina: own()?.menina, visual: own()?.visual, online: true, voce: true } as Player, { v: spot.v, x: spot.x - 8, y: spot.y - 8, lado: spot.lado, forma: spot.forma, moving: Boolean(spot.passo) && !now.stopped, passo: spot.passo, alto: spot.alto, ...(spot.pes ? { pes: spot.pes } : {}) }, performance.now());
       if (guestChanged(walkerGuest ?? undefined, next)) scene.invalidatePeople();
       walkerGuest = next;
     } else coverPerson(walker, spot.v, spot.x - 8 + form.dx, spot.y - 8 + form.dy, form.w, form.h, [...people.values()].find((person) => person.data.voce)?.data.tetos, spot.alto);
