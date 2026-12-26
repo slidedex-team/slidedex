@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
+import type { EditionId } from "../../../domain/games.js";
 import { seededRng } from "../../../domain/pokemon/rng.js";
 import { paths } from "../../../shared/paths.js";
+import { slotsPacks } from "../../hoenn-render/slots.js";
 import { loadScenePacks } from "../../hoenn-scenes/machine.js";
 import { newSlots, playRound, Slots, SlotsMatch, SlotsSymbol, type SlotsState } from "../../hoenn-scenes/slots.js";
 import { mapEntry } from "../engine.js";
@@ -155,4 +157,15 @@ test("slots de Mauville: os cliques, a ajuda e sair com a aposta de volta e o av
   assert.equal(p.state.script, undefined);
   assert.equal(tvOf(p.state).gamer, undefined);
   assert.ok(coins >= 2);
+});
+
+test("slots de Mauville: a máquina é vermelha em Ruby, azul em Sapphire e a de sempre no Emerald", { skip }, async () => {
+  const cabinet = async (edition: EditionId) => {
+    const { data, symbols } = (await slotsPacks(edition)).graphics;
+    const { offset } = symbols.gSlotMachineMenu_Pal!;
+    const color = new DataView(data.buffer, data.byteOffset).getUint16(offset + 4 * 2, true);
+    return [color & 31, (color >> 5) & 31, color >> 10];
+  };
+  assert.deepEqual([await cabinet("ruby"), await cabinet("sapphire"), await cabinet("emerald")], [[27, 5, 0], [14, 21, 31], [16, 26, 21]]);
+  assert.equal(await slotsPacks("emerald"), await loadScenePacks());
 });

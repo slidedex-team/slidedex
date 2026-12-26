@@ -1,6 +1,8 @@
+import type { EditionId } from "../../domain/games.js";
 import { encodeGifFrames } from "../battle-anim/gif.js";
 import { blit, createImage, encodePng, type RgbaImage } from "../battle-render/image.js";
-import { loadScenePacks } from "../hoenn-scenes/machine.js";
+import { editionDetails } from "../campaign/editionDetails.js";
+import { loadScenePacks, type ScenePacks } from "../hoenn-scenes/machine.js";
 import { playRound, Slots, type SlotsRound, type SlotsState } from "../hoenn-scenes/slots.js";
 import { drawWindow, emeraldKit, print, windowInk, type TileWindow } from "./kit.js";
 
@@ -17,14 +19,26 @@ const LOOP_FRAMES = 63;
 /** O painel (INSERT BET) já montado. */
 const SETTLE = 90;
 
+/** Os gráficos da máquina, com as cores de Ruby ou de Sapphire por cima das do Emerald. */
+export async function slotsPacks(edition: EditionId | undefined): Promise<ScenePacks> {
+  const packs = await loadScenePacks();
+  const colors = editionDetails(edition)?.slots;
+  if (!colors) return packs;
+  const data = packs.graphics.data.slice();
+  const view = new DataView(data.buffer);
+  for (const [name, changes] of Object.entries(colors)) for (const [index, color] of changes) view.setUint16(packs.graphics.symbols[name]!.offset + index * 2, color, true);
+  return { ...packs, graphics: { ...packs.graphics, data } };
+}
+
 export interface SlotsClip {
+  edition?: EditionId;
   round: SlotsRound;
   /** "play": do último aperto (ou da aposta) até os rolos girarem ou a rodada acabar; "loop": os rolos girando, sem fim. */
   mode: "play" | "loop";
 }
 
-export async function renderSlotsBody({ round, mode }: SlotsClip, scale: number): Promise<Buffer> {
-  const packs = await loadScenePacks();
+export async function renderSlotsBody({ edition, round, mode }: SlotsClip, scale: number): Promise<Buffer> {
+  const packs = await slotsPacks(edition);
   const frames: RgbaImage[] = [];
   let count = 0;
   const every = (step: number) => (image: () => RgbaImage) => {
@@ -41,6 +55,7 @@ export async function renderSlotsBody({ round, mode }: SlotsClip, scale: number)
 }
 
 export interface SlotsStill {
+  edition?: EditionId;
   state: SlotsState;
   bet: number;
   /** Sem fichas: a mensagem do fim de jogo. */
@@ -50,8 +65,8 @@ export interface SlotsStill {
 }
 
 /** A máquina parada, esperando a aposta. */
-export async function renderSlotsStill({ state, bet, message, help }: SlotsStill, scale = 3): Promise<Buffer> {
-  const game = new Slots(await loadScenePacks(), state);
+export async function renderSlotsStill({ edition, state, bet, message, help }: SlotsStill, scale = 3): Promise<Buffer> {
+  const game = new Slots(await slotsPacks(edition), state);
   const kit = await emeraldKit();
   if (help) {
     game.openHelp();

@@ -59,6 +59,27 @@ function unmatched(ours: Spot[], theirs: Spot[]): { extra: Spot[]; missing: Spot
   return { extra: moved.filter((spot) => !take((other) => other.item === spot.item)), missing: left };
 }
 
+/** As paletas do caça-níqueis com um arquivo por versão (graphics.c e slot_machine.c), pelo nome que o Emerald dá a cada uma. */
+const SLOT_PALETTES: Record<string, { ruby: string; sapphire: string }> = {
+  gSlotMachineMenu_Pal: { ruby: "slot_machine/ruby", sapphire: "slot_machine/sapphire" },
+  gSlotMachineReelTimeMisc_Pal: { ruby: "slot_machine/spr2_ruby", sapphire: "slot_machine/spr2_sapphire" },
+  gSlotMachineReelTimeMachine_Pal: { ruby: "slot_machine/spr3_ruby", sapphire: "slot_machine/spr3_sapphire" },
+  "graphics/slot_machine/flashing_lights_inside.pal|.gbapal|": { ruby: "unknown/ruby_83EDD3E", sapphire: "unknown/sapphire_83EDD96" },
+  "graphics/slot_machine/flashing_lights_middle.pal|.gbapal|": { ruby: "unknown/ruby_83EDD5E", sapphire: "unknown/sapphire_83EDDB6" },
+  "graphics/slot_machine/flashing_lights_outside.pal|.gbapal|": { ruby: "unknown/ruby_83EDD7E", sapphire: "unknown/sapphire_83EDDD6" },
+};
+
+/** Só as cores que uma versão tem diferentes da outra: as demais são da arte de Ruby e Sapphire, que não é a do Emerald. */
+async function slotColors(ruby: DecompSource<"pokeruby">, edition: "ruby" | "sapphire"): Promise<EditionDetails["slots"]> {
+  const colors = async (file: string) => [...(await ruby.read("graphics/" + file + ".pal")).matchAll(/^(\d+) (\d+) (\d+)\s*$/gm)].map(([, r, g, b]) => (Number(r) >> 3) | ((Number(g) >> 3) << 5) | ((Number(b) >> 3) << 10));
+  const slots: EditionDetails["slots"] = {};
+  for (const [name, files] of Object.entries(SLOT_PALETTES)) {
+    const [own, other] = [await colors(files[edition]), await colors(files[edition === "ruby" ? "sapphire" : "ruby"])];
+    slots[name] = own.flatMap((color, index) => (color === other[index] ? [] : [[index, color] as [number, number]]));
+  }
+  return slots;
+}
+
 /**
  * data/generated/hoenn/ruby-sapphire-details.json: o que muda em Ruby e Sapphire fora da história. Os mapas são os do
  * Emerald, então o item que só mudou de lugar fica onde o mapa do Emerald o põe; o que Ruby e Sapphire não têm sai.
@@ -112,11 +133,12 @@ export async function scrapeRubySapphireDetails(): Promise<void> {
     if (drop.length || added.length) items[map.id] = { drop, ...(added.length ? { add: added } : {}) };
   }
 
+  const slots = { ruby: await slotColors(ruby, "ruby"), sapphire: await slotColors(ruby, "sapphire") };
   const details = Object.fromEntries(
     (["ruby", "sapphire"] as const).map((edition) => {
       const names = versionNames(version, edition === "sapphire");
       const [, whenSapphire, whenRuby] = /#ifdef SAPPHIRE\s+#define ROAMER_SPECIES (\w+)\s+#else\s+#define ROAMER_SPECIES (\w+)/.exec(species)!;
-      return [edition, { team: names.get("MUS_EVIL_TEAM") === "MUS_ENCOUNTER_AQUA" ? "aqua" : "magma", legend: names.get("SPECIES_GROUDON_OR_KYOGRE")!, roamer: edition === "sapphire" ? whenSapphire! : whenRuby!, trades, outbreaks, items, scripts } satisfies EditionDetails];
+      return [edition, { team: names.get("MUS_EVIL_TEAM") === "MUS_ENCOUNTER_AQUA" ? "aqua" : "magma", legend: names.get("SPECIES_GROUDON_OR_KYOGRE")!, roamer: edition === "sapphire" ? whenSapphire! : whenRuby!, trades, outbreaks, items, scripts, slots: slots[edition] } satisfies EditionDetails];
     }),
   );
   await writeFileAtomic(path.join(folder, "ruby-sapphire-details.json"), JSON.stringify(details));

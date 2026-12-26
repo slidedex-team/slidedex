@@ -19,6 +19,8 @@ export interface EditionDetails {
   /** os itens que o mapa do Emerald tem a mais (o script da Poké Ball ou a flag do escondido) e os que faltam nele */
   items: Record<string, { drop: string[]; add?: Omit<WorldObject, "id">[] }>;
   scripts: World["scripts"]["scripts"];
+  /** as cores do caça-níqueis que Ruby e Sapphire têm diferentes entre si: a paleta do Emerald, a posição e a cor (BGR555) */
+  slots: Record<string, [index: number, color: number][]>;
 }
 
 let details: Partial<Record<EditionId, EditionDetails>> | undefined;
