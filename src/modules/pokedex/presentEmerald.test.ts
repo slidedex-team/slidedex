@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Container } from "../../core/container.js";
+import type { EditionId } from "../../domain/games.js";
 import { GameData } from "../gamedata/GameData.js";
 import { Translations } from "../i18n/Translations.js";
 import { SpriteRepository } from "../sprites/SpriteRepository.js";
@@ -66,6 +67,27 @@ test("Pokédex do Emerald: a busca sem resultado fica na tela dela, e o TAMANHO 
   const size = (json: string) => (JSON.parse(json) as { components?: { components?: { label?: string; disabled?: boolean }[] }[] }[]).flatMap((card) => card.components ?? []).flatMap((line) => line.components ?? []).find((item) => item.label === "Tamanho")?.disabled;
   assert.equal(size(await open(container([TORCHIC], [TREECKO]), { screen: "entry", dex: TORCHIC, filter })), true);
   assert.equal(size(await open(container([TORCHIC], [TREECKO]), { screen: "entry", dex: TREECKO, filter })), false);
+});
+
+test("Pokédex do Emerald: cada versão lê o seu texto, e quem ainda não escolheu lê o do Emerald", async () => {
+  const read = async (edition?: EditionId) => {
+    const shown: (string | undefined)[] = [];
+    const own = Object.assign(Object.create(text) as Translations, {
+      speciesFlavor: (...args: Parameters<Translations["speciesFlavor"]>) => {
+        shown.push(text.speciesFlavor(...args));
+        return shown.at(-1);
+      },
+    });
+    const state = { region: "hoenn", flags: [], vars: {}, map: "MAP_LITTLEROOT_TOWN", player: { x: 5, y: 5 }, ...(edition ? { edition } : {}) };
+    const box = { ...container([], [PIKACHU]), text: own, campaigns: { get: async () => ({ state }) } } as unknown as Container;
+    await open(box, { screen: "entry", dex: PIKACHU, filter: emeraldFilter(flags()) });
+    assert.equal(shown.length, 1);
+    return shown[0]!;
+  };
+  assert.match(await read("ruby"), /Berry escurecida/);
+  assert.match(await read("sapphire"), /acorda sonolento/);
+  assert.match(await read("emerald"), /equivale à de um raio/);
+  assert.equal(await read(), await read("emerald"));
 });
 
 test("Pokédex do Emerald: sem a National Dex só as de Hoenn, com o número de lá", () => {

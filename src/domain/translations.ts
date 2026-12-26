@@ -1,4 +1,4 @@
-import type { RegionId } from "./games.js";
+import { EDITIONS, type EditionId, type RegionId } from "./games.js";
 import type { GameDataBundle } from "./gamedata.js";
 
 export const TRANSLATION_KINDS = ["species-flavor", "species-genus", "moves", "items", "abilities", "effects"] as const;
@@ -26,9 +26,10 @@ export function regionFlavorText(flavor: Partial<Record<string, string>>, region
   return REGION_FLAVOR_VERSIONS[region].map((version) => flavor[version]).find(Boolean);
 }
 
-/** O texto da Pokédex do LeafGreen, quando não é o mesmo que o de Kanto (o do FireRed). */
-export function leafGreenFlavorText(flavor: Partial<Record<string, string>>): string | undefined {
-  return flavor.leafgreen && flavor.leafgreen !== regionFlavorText(flavor, "kanto") ? flavor.leafgreen : undefined;
+/** O texto da Pokédex de uma versão, quando não é o mesmo que o da região dela (o do FireRed ou o do Emerald). */
+export function editionFlavorText(flavor: Partial<Record<string, string>>, edition: EditionId): string | undefined {
+  const own = flavor[edition];
+  return own && own !== regionFlavorText(flavor, EDITIONS[edition].region) ? own : undefined;
 }
 
 export function moveDescriptionSource(flavor: Partial<Record<string, string>>): string | undefined {
@@ -53,8 +54,10 @@ export function collectTranslationSources(data: Pick<GameDataBundle, "species" |
       const en = regionFlavorText(species.flavorText, region);
       if (en) sources["species-flavor"].push({ key: `${species.dex}.${region}`, en, context: species.displayName });
     }
-    const leafGreen = leafGreenFlavorText(species.flavorText);
-    if (leafGreen) sources["species-flavor"].push({ key: `${species.dex}.leafgreen`, en: leafGreen, context: species.displayName });
+    for (const edition of Object.keys(EDITIONS) as EditionId[]) {
+      const en = editionFlavorText(species.flavorText, edition);
+      if (en) sources["species-flavor"].push({ key: `${species.dex}.${edition}`, en, context: species.displayName });
+    }
     if (species.genus) genera.set(species.genus, [...(genera.get(species.genus) ?? []), species.displayName]);
   }
   for (const [genus, names] of genera) {

@@ -18,7 +18,7 @@ Cada save é de uma versão do jogo, como um cartucho: **FireRed** ou **LeafGree
 | Prêmios do Game Corner | sim | iguais |
 | Trocas com personagens | três (Route 5, Route 11 e Route 18) | iguais |
 | Deoxys | Attack no FireRed, Defense no LeafGreen | Speed |
-| Textos da Pokédex | cada um com o seu (251 espécies) | o do Emerald nas três, por enquanto |
+| Textos da Pokédex | cada um com o seu (251 espécies) | cada um com o seu (383 espécies diferentes do Emerald; em 180 delas, Ruby e Sapphire têm o mesmo) |
 | História, mapas, líderes e itens | iguais | a do Emerald nas três, por enquanto |
 
 A Pokédex (as áreas e os textos), as missões, os créditos, o mapa do site e os Surtos seguem a versão de cada um.
