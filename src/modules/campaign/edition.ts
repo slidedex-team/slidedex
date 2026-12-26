@@ -20,21 +20,35 @@ interface EditionLayer {
   scripts: World["scripts"]["scripts"];
   texts: Record<string, string>;
   next: Record<string, string>;
+  /** as falas do Emerald que nesta versão são outras: rótulo de lá -> rótulo da camada */
+  lines: Record<string, string>;
 }
 
-const plain = (text: string) => text.replace(/\\[nlp]/g, " ").replace(/\s+/g, " ").trim();
+/** Os nomes que o cartucho escreve no lugar dos códigos ({EVIL_TEAM} do charmap do pokeruby). */
+const CARTRIDGE_NAMES: Partial<Record<EditionId, Record<string, string>>> = {
+  ruby: { EVIL_TEAM: "Magma", GOOD_TEAM: "Aqua", EVIL_LEADER: "Maxie", GOOD_LEADER: "Archie", EVIL_LEGENDARY: "Groudon", GOOD_LEGENDARY: "Kyogre" },
+  sapphire: { EVIL_TEAM: "Aqua", GOOD_TEAM: "Magma", EVIL_LEADER: "Archie", GOOD_LEADER: "Maxie", EVIL_LEGENDARY: "Kyogre", GOOD_LEGENDARY: "Groudon" },
+};
+
+const plain = (text: string) => text.replace(/\\[nlp]/g, " ").replace(/…/g, "...").replace(/--/g, " - ").replace(/\s+/g, " ").trim();
 
 /** Os textos da camada em português: os de data/translations/pt-BR/ruby-sapphire, ou os do Emerald quando a fala é a mesma. */
-function layerTexts(world: World, layer: EditionLayer): Record<string, string> {
+function layerTexts(world: World, layer: EditionLayer, edition: EditionId): Record<string, string> {
   const folder = path.join(paths.translations, "pt-BR", "ruby-sapphire");
   const files = existsSync(folder) ? readdirSync(folder).filter((file) => file.endsWith(".json")).sort() : [];
   const translated = Object.assign({}, ...files.map((file) => JSON.parse(readFileSync(path.join(folder, file), "utf8")))) as Record<string, { en: string; pt: string }>;
   const emerald = new Map(Object.entries(world.scripts.texts).map(([label, en]) => [plain(en), world.texts[label]!]));
-  return Object.fromEntries(Object.entries(layer.texts).map(([label, en]) => [label, translated[label.slice("RS_".length)]?.pt ?? emerald.get(plain(en)) ?? en]));
+  const names = CARTRIDGE_NAMES[edition] ?? {};
+  const named = (text: string) => text.replace(/\{((?:EVIL|GOOD)_[A-Z]+)\}/g, (code, name: string) => names[name] ?? code);
+  const known = (label: string, en: string) => translated[label.slice("RS_".length)]?.pt ?? emerald.get(plain(en));
+  const texts = Object.fromEntries(Object.entries(layer.texts).map(([label, en]) => [label, named(known(label, en) ?? en)]));
+  // sem tradução, a fala continua a do Emerald
+  for (const [label, own] of Object.entries(layer.lines)) if (known(own, layer.texts[own]!)) texts[label] = texts[own]!;
+  return texts;
 }
 
 /** O mundo do Emerald com os mapas, os scripts e as falas da história de Ruby ou Sapphire por cima. */
-function withLayer(world: World, layer: EditionLayer): World {
+function withLayer(world: World, layer: EditionLayer, edition: EditionId): World {
   const maps = { ...world.maps };
   for (const [id, { objects, ...map }] of Object.entries(layer.maps)) maps[id] = { ...maps[id], ...map, objects: objects.map(({ localId, ...object }) => ({ ...object, id: localId })) } as WorldMap;
   const { scripts } = world;
@@ -42,7 +56,7 @@ function withLayer(world: World, layer: EditionLayer): World {
     ...world,
     maps,
     scripts: { ...scripts, scripts: { ...scripts.scripts, ...layer.scripts }, texts: { ...scripts.texts, ...layer.texts }, next: { ...scripts.next, ...layer.next } },
-    texts: { ...world.texts, ...layerTexts(world, layer) },
+    texts: { ...world.texts, ...layerTexts(world, layer, edition) },
   };
 }
 
@@ -64,7 +78,7 @@ export function withEdition(world: World, edition: EditionId): World {
   if (!own) {
     const diff = editionDiff(edition);
     const layer = world.region === "hoenn" ? editionLayer(edition) : undefined;
-    const base = layer ? withLayer(world, layer) : world;
+    const base = layer ? withLayer(world, layer, edition) : world;
     const maps = { ...base.maps };
     for (const [id, encounters] of Object.entries(diff?.encounters ?? {})) if (maps[id]) maps[id] = { ...maps[id]!, encounters };
     own = { ...base, edition, maps, scripts: { ...base.scripts, scripts: { ...base.scripts.scripts, ...diff?.scripts } } };

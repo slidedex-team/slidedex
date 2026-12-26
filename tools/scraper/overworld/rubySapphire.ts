@@ -130,6 +130,7 @@ export async function readRubyScripts(ruby: Source, version: "RUBY" | "SAPPHIRE"
     parse(text);
     for (const nested of includesOf(text)) files.add(nested);
   }
+  for (const [label, text] of Object.entries(all.texts)) if (text.includes("$")) all.texts[label] = text.slice(0, text.indexOf("$"));
   return all;
 }
 
@@ -145,7 +146,13 @@ export interface EditionWorld {
   scripts: Record<string, ScriptCommand[]>;
   texts: Record<string, string>;
   next: Record<string, string>;
+  /** as falas do Emerald que nesta versão são outras, nos mapas que continuam os do Emerald: rótulo de lá -> rótulo daqui */
+  lines: Record<string, string>;
 }
+
+/** Os mapas do Emerald em que só a equipe vilã muda de uma versão para a outra. */
+const TEAM = /^OBJ_EVENT_GFX_(AQUA|MAGMA)_MEMBER_|^OBJ_EVENT_GFX_(ARCHIE|MAXIE)$/;
+const plain = (text: string) => text.replace(/\\[nlp]/g, " ").replace(/…/g, "...").replace(/--/g, " - ").replace(/\s+/g, " ").trim();
 
 /** data/generated/hoenn/ruby-sapphire.json: a camada de cada versão, que edition.ts põe por cima do mundo do Emerald. */
 export async function scrapeRubySapphire(): Promise<void> {
@@ -157,16 +164,21 @@ export async function scrapeRubySapphire(): Promise<void> {
   const ours = JSON.parse(await readFile(path.join(folder, "campaign-scripts.json"), "utf8")) as CampaignScripts;
   const layouts = JSON.parse(await readFile(path.join(folder, "ruby-sapphire-layouts.json"), "utf8")) as Record<string, RubyLayout>;
   const wild = JSON.parse(await ruby.read("src/data/wild_encounters.json")) as { wild_encounter_groups: { label: string; encounters: RawMap[] }[] };
+  const groups = JSON.parse(await ruby.read("data/maps/map_groups.json")) as Record<string, string[]> & { group_order: string[] };
+  const places = groups.group_order.flatMap((group) => groups[group]!);
   const worlds: Record<string, EditionWorld> = {};
   for (const version of ["RUBY", "SAPPHIRE"] as const) {
-    const all = await readRubyScripts(ruby, version, STORY_MAPS);
-    const world: EditionWorld = { maps: {}, scripts: {}, texts: {}, next: {} };
+    const all = await readRubyScripts(ruby, version, places);
+    const world: EditionWorld = { maps: {}, scripts: {}, texts: {}, next: {}, lines: {} };
+    // dois rótulos seguidos: o primeiro fica vazio e quem o usa quer o script do segundo
+    const filled = (label: string): string => (all.scripts[label] && !all.scripts[label]!.length && all.next[label] ? filled(all.next[label]!) : label);
     const own = (label: string) => STORY_MAPS.some((map) => label.startsWith(map + "_"));
     const known = (label: string) => all.scripts[label] !== undefined || all.texts[label] !== undefined || all.next[label] !== undefined;
     /** O rótulo com que o script entra no mundo: o do Emerald nos scripts comuns que os dois têm, ou o do pokeruby com RS_. */
     const labelOf = (label: string) => (!known(label) || (!own(label) && (ours.scripts[label] || ours.texts[label] !== undefined)) ? label : RS + label);
     const queue: string[] = [];
-    const use = (label: string) => {
+    const use = (from: string) => {
+      const label = filled(from);
       const name = labelOf(label);
       if (name !== label) queue.push(label);
       return name;
@@ -222,6 +234,69 @@ export async function scrapeRubySapphire(): Promise<void> {
       const entry = name + "_MapScripts";
       world.scripts[entry] = (all.scripts[entry] ?? []).map(([op, ...args]) => [op, ...args.map(token)] as ScriptCommand);
     }
+    const evil = version === "RUBY" ? "MAGMA" : "AQUA";
+    const paired = new Set<string>();
+    /** Anda junto pelo script do Emerald e pelo do pokeruby, e anota as falas que mudaram. */
+    const pair = (mine: string | null | undefined, theirs: string | null | undefined): void => {
+      if (!mine || !theirs || paired.has(mine)) return;
+      const label = filled(theirs);
+      const text = all.texts[label];
+      if (ours.texts[mine] !== undefined && text !== undefined) {
+        paired.add(mine);
+        if (plain(ours.texts[mine]!) === plain(text)) return;
+        world.lines[mine] = RS + label;
+        world.texts[RS + label] = text;
+        return;
+      }
+      const [a, b] = [ours.scripts[mine], all.scripts[label] && modernize(all.scripts[label]!)];
+      const foe = (commands: ScriptCommand[]) => commands.find(([op]) => op.startsWith("trainerbattle"))?.[1];
+      // no mesmo lugar pode estar outro treinador
+      if (!a || !b || foe(a) !== foe(b) || mine.startsWith("GabbyAndTy")) return;
+      paired.add(mine);
+      const same = a.length === b.length && a.every(([op], index) => op === b[index]![0]);
+      const links = (commands: ScriptCommand[], has: (arg: string) => boolean) => commands.flatMap(([, ...args]) => args.filter(has));
+      if (same) a.forEach(([, ...args], index) => args.forEach((arg, at) => pair(arg, b[index]![at + 1])));
+      else
+        for (const [left, right] of [
+          [links(a, (arg) => ours.texts[arg] !== undefined), links(b, (arg) => all.texts[arg] !== undefined)],
+          [links(a, (arg) => ours.scripts[arg] !== undefined), links(b, (arg) => all.scripts[arg] !== undefined)],
+        ] as const)
+          if (left.length === right.length) left.forEach((arg, index) => pair(arg, right[index]));
+      if (ours.next[mine] && all.next[label]) pair(ours.next[mine], all.next[label]);
+    };
+    // primeiro o que tem o mesmo nome nos dois jogos, depois o que está no mesmo lugar
+    for (const label of [...Object.keys(all.texts), ...Object.keys(all.scripts)]) if (ours.texts[label] !== undefined || ours.scripts[label]) pair(label, label);
+    for (const name of places) {
+      if (STORY_MAPS.includes(name)) continue;
+      const raw = JSON.parse(await ruby.read("data/maps/" + name + "/map.json")) as RawMap;
+      const place = base.maps[raw.id];
+      if (!place) continue;
+      const at = (list: RawMap[] | undefined, x: number, y: number) => (list ?? []).find((entry) => Number(entry.x) === x && Number(entry.y) === y);
+      for (const object of place.objects) pair(object.script, at(raw.object_events, object.x, object.y)?.script);
+      for (const bg of place.bgs) pair(bg.script, at(raw.bg_events, bg.x, bg.y)?.script);
+      for (const coord of place.coords) pair(coord.script, at(raw.coord_events, coord.x, coord.y)?.script);
+      pair(place.name + "_MapScripts", name + "_MapScripts");
+      if (!place.objects.some((object) => TEAM.test(object.gfx))) continue;
+      const mossdeep = raw.id === "MAP_MOSSDEEP_CITY";
+      world.maps[raw.id] = {
+        id: raw.id,
+        name: place.name,
+        // a Team Magma só invade o Space Center no Emerald
+        objects: place.objects
+          .filter((object) => !(mossdeep && TEAM.test(object.gfx)))
+          .map((object) => {
+            if (!TEAM.test(object.gfx)) return object;
+            const script = at(raw.object_events, object.x, object.y)?.script as string | undefined;
+            return { ...object, gfx: object.gfx.replace(/AQUA|MAGMA/, evil), ...(script && script !== "0x0" && known(script) ? { script: use(script) } : {}) };
+          }),
+        warps: place.warps.map((warp) => (version === "RUBY" && warp.dest === "MAP_AQUA_HIDEOUT_1F" ? { ...warp, dest: "MAP_MAGMA_HIDEOUT_1F" } : warp)),
+        coords: place.coords.filter((coord) => !(mossdeep && coord.var === "VAR_MOSSDEEP_CITY_STATE")),
+        bgs: place.bgs,
+      };
+    }
+    // a porta do esconderijo em Lilycove é a mesma do Emerald nas duas versões
+    const door = base.maps.MAP_LILYCOVE_CITY!.warps.findIndex((warp) => warp.dest === "MAP_AQUA_HIDEOUT_1F");
+    for (const map of Object.values(world.maps)) if (/_HIDEOUT_1F$/.test(map.id)) map.warps = map.warps.map((warp) => (warp.dest === "MAP_LILYCOVE_CITY" ? { ...warp, destWarp: door } : warp));
     const seen = new Set<string>();
     while (queue.length) {
       const label = queue.pop()!;
@@ -238,7 +313,7 @@ export async function scrapeRubySapphire(): Promise<void> {
       if (all.next[label] && !(last && ["end", "return", "goto", "step_end"].includes(last))) world.next[RS + label] = use(all.next[label]!);
     }
     worlds[version.toLowerCase()] = world;
-    console.log(version + ": " + Object.keys(world.maps).length + " mapas, " + Object.keys(world.scripts).length + " scripts, " + Object.keys(world.texts).length + " textos");
+    console.log(version + ": " + Object.keys(world.maps).length + " mapas, " + Object.keys(world.scripts).length + " scripts, " + Object.keys(world.texts).length + " textos, " + Object.keys(world.lines).length + " falas trocadas");
   }
   await writeFileAtomic(path.join(folder, "ruby-sapphire.json"), JSON.stringify(worlds));
 }
