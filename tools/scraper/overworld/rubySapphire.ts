@@ -120,7 +120,7 @@ export async function readRubyScripts(ruby: Source, version: "RUBY" | "SAPPHIRE"
   // constants/version.inc: os nomes que valem uma coisa em cada versão (SPECIES_GROUDON_OR_KYOGRE)
   const names = await ruby.read("constants/version.inc");
   const events = await ruby.read("data/event_scripts.s");
-  const parse = (text: string) => parseScriptFile(names.replace(/\.endc/g, ".endif") + "\n" + text, all, defined);
+  const parse = (text: string) => parseScriptFile((names + "\n" + text).replace(/\.endc\b/g, ".endif"), all, defined);
   parse(events);
   const includesOf = (text: string) => [...text.matchAll(/\.include "(data\/(?:(?:scripts|text)\/[^"]+|(?:item_ball|field_move)_scripts\.inc))"/g)].map((match) => match[1]!);
   const files = new Set([...includesOf(events), ...maps.flatMap((map) => ["data/maps/" + map + "/scripts.inc", "data/maps/" + map + "/text.inc"])]);
@@ -346,6 +346,20 @@ export async function scrapeRubySapphire(): Promise<void> {
       const label = "SkyPillar_" + floor + "_OnTransition";
       world.scripts[label] = ours.scripts[label]!.filter((command) => !command.includes("VAR_SKY_PILLAR_STATE"));
     }
+    // os presentes que no Emerald a pessoa escolhe e no cartucho a versão decide
+    const tent: ScriptCommand[] = [["givedecoration", version === "RUBY" ? "DECOR_RED_TENT" : "DECOR_BLUE_TENT"], ["return"]];
+    world.scripts.Route110_TrickHouseEnd_EventScript_ChooseTent = tent;
+    world.scripts.Route110_TrickHouseEntrance_EventScript_ChooseTent = tent;
+    if (version === "RUBY") {
+      const lanette = "Route114_LanettesHouse_EventScript_Lanette";
+      world.scripts[lanette] = ours.scripts[lanette]!.map((command) => command.map((arg) => (arg === "DECOR_LOTAD_DOLL" ? "DECOR_SEEDOT_DOLL" : arg)) as ScriptCommand);
+    }
+    // a notícia da TV já diz a cor de quem vaga: a mãe não pergunta
+    const news = version === "RUBY" ? "UnknownString_8172C50" : "UnknownString_8172D30";
+    world.texts[RS + news] = all.texts[news]!;
+    world.lines.PlayersHouse_1F_Text_LatiEmergencyNewsFlash = RS + news;
+    const flash = "PlayersHouse_1F_EventScript_GetSSTicketAndSeeLatiTV";
+    world.scripts[flash] = ours.scripts[flash]!.filter((command) => !command.includes("PlayersHouse_1F_Text_WhatColorDidTheySay") && !command.includes("MULTI_TV_LATI") && !(command[0] === "copyvar" && command[1] === "VAR_0x8004"));
     worlds[version.toLowerCase()] = world;
     console.log(version + ": " + Object.keys(world.maps).length + " mapas, " + Object.keys(world.scripts).length + " scripts, " + Object.keys(world.texts).length + " textos, " + Object.keys(world.lines).length + " falas trocadas");
   }

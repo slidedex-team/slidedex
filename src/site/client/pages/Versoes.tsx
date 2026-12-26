@@ -291,11 +291,11 @@ export default function Versoes() {
         <dl className="grid gap-x-8 gap-y-4 text-read md:grid-cols-2 [&_dd]:text-ink-2 [&_dt]:font-bold">
           <div>
             <dt>O que muda</dt>
-            <dd>{"Os Pokémon do mato, da água e das cavernas" + (version.historia ? ", a equipe vilã e o lendário da história, quem vaga pelas rotas depois da Liga, três trocas com personagens e alguns itens das rotas." : ", os prêmios do Game Corner, três trocas com personagens e a forma do Deoxys.")}</dd>
+            <dd>{"Os Pokémon do mato, da água e das cavernas" + (version.historia ? ", a história (a equipe vilã, o lendário, o Líder de Sootopolis e o Campeão), quem vaga pelas rotas depois da Liga, três trocas com personagens e alguns itens das rotas." : ", os prêmios do Game Corner, três trocas com personagens e a forma do Deoxys.")}</dd>
           </div>
           <div>
             <dt>O que é igual</dt>
-            <dd>{version.historia ? "O mapa, as lojas e os prêmios do Game Corner. Por enquanto, parte da história de Ruby e Sapphire ainda é a do Emerald." : "A história, o mapa, os Ginásios, a Liga e os itens."}</dd>
+            <dd>{version.historia ? "O mapa, as lojas e os prêmios do Game Corner. A Battle Frontier e o Match Call, que eram só do Emerald, valem nas três." : "A história, o mapa, os Ginásios, a Liga e os itens."}</dd>
           </div>
           <div>
             <dt>E o que falta na sua?</dt>

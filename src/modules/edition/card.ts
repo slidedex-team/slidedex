@@ -51,10 +51,10 @@ const listPt = (names: string[]) => (names.length < 2 ? (names[0] ?? "") : names
 
 /** O que muda e o que não muda, para quem nunca jogou saber o que está escolhendo. */
 function howItWorks(region: RegionId, chosen: EditionId | undefined): string {
-  const changes = region === "kanto" ? "os Pokémon que aparecem no mato, na água e nas cavernas, os prêmios do Game Corner, três trocas com personagens e a forma do Deoxys" : "os Pokémon que aparecem no mato, na água e nas cavernas, a equipe vilã e o lendário da história, quem vaga pelas rotas depois da Liga, três trocas com personagens e alguns itens das rotas";
+  const changes = region === "kanto" ? "os Pokémon que aparecem no mato, na água e nas cavernas, os prêmios do Game Corner, três trocas com personagens e a forma do Deoxys" : "os Pokémon que aparecem no mato, na água e nas cavernas, a história (a equipe vilã, o lendário, o Líder de Sootopolis e o Campeão), quem vaga pelas rotas depois da Liga, três trocas com personagens e alguns itens das rotas";
   return [
     "**O que muda:** " + changes + ".",
-    "**O que é igual:** " + (region === "hoenn" ? "o mapa, as lojas e os prêmios do Game Corner. Por enquanto, parte da história de Ruby e Sapphire ainda é a do Emerald." : "a história, o mapa, os Ginásios, a Liga e os itens."),
+    "**O que é igual:** " + (region === "hoenn" ? "o mapa, as lojas e os prêmios do Game Corner. A Battle Frontier e o Match Call, que eram só do Emerald, valem nas três." : "a história, o mapa, os Ginásios, a Liga e os itens."),
     "**E o que falta na sua versão?** Dá para conseguir trocando com quem joga outra versão, com os selvagens do chat e nos Surtos. Batalhas, trocas, eventos e raids juntam todas as versões.",
     chosen ? null : "**Dá para mudar depois?** Não. A versão vale para o seu save de " + REGIONS[region].label + " até o fim.",
   ].filter(Boolean).join("\n");

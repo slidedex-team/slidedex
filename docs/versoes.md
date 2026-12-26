@@ -23,7 +23,9 @@ Cada save é de uma versão do jogo, como um cartucho: **FireRed** ou **LeafGree
 | Caça-níqueis de Mauville | não muda | verde no Emerald, vermelho em Ruby, azul em Sapphire |
 | Deoxys | Attack no FireRed, Defense no LeafGreen | Speed |
 | Textos da Pokédex | cada um com o seu (251 espécies) | cada um com o seu (383 espécies diferentes do Emerald; em 180 delas, Ruby e Sapphire têm o mesmo) |
-| História, mapas e líderes | iguais | a do Emerald nas três, por enquanto |
+| História, mapas e líderes | iguais | cada versão tem a sua: a Equipe Magma e o Groudon em Ruby, a Equipe Aqua e o Kyogre em Sapphire, as duas equipes no Emerald. Em Ruby e Sapphire o Wallace é o Líder de Sootopolis e o Steven, o Campeão |
+| Presentes de personagens | iguais | a tenda da Trick House é vermelha em Ruby, azul em Sapphire e à escolha no Emerald; a Lanette dá o boneco do Seedot em Ruby e o do Lotad nas outras |
+| Battle Frontier, Match Call e Mirage Tower | não há | nas três, mesmo sendo só do Emerald no original |
 
 A Pokédex (as áreas e os textos), as missões, os créditos, o mapa do site e os Surtos seguem a versão de cada um.
 

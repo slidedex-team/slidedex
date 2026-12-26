@@ -110,3 +110,29 @@ test("Ruby e Sapphire: as áreas antigas da Safari Zone têm os selvagens de sem
     for (const map of ["MAP_SAFARI_ZONE_NORTHEAST", "MAP_SAFARI_ZONE_SOUTHEAST"]) assert.deepEqual(land(edition, map), land("emerald", map));
   }
 });
+
+test("Ruby e Sapphire: a versão decide a tenda da Trick House, o boneco da Lanette e a cor da notícia na TV", async () => {
+  const own = { ruby: ["DECOR_RED_TENT", "DECOR_SEEDOT_DOLL", /voador azul/, "SPECIES_LATIOS"], sapphire: ["DECOR_BLUE_TENT", "DECOR_LOTAD_DOLL", /voador vermelho/, "SPECIES_LATIAS"] } as const;
+  for (const edition of ["ruby", "sapphire"] as const) {
+    const [tent, doll, color, species] = own[edition];
+    const { scripts, texts } = { scripts: worldOf(edition).scripts.scripts, texts: worldOf(edition).texts };
+    const gifts = (label: string) => scripts[label]!.filter(([op]) => op === "givedecoration").map(([, gift]) => gift);
+    assert.deepEqual(gifts("Route110_TrickHouseEnd_EventScript_ChooseTent"), [tent]);
+    assert.deepEqual(gifts("Route110_TrickHouseEntrance_EventScript_ChooseTent"), [tent]);
+    assert.deepEqual(gifts("Route114_LanettesHouse_EventScript_Lanette"), [doll]);
+    assert.match(texts.PlayersHouse_1F_Text_LatiEmergencyNewsFlash!.replace(/\\[nlp]/g, " "), color);
+
+    const p = hoennPlayer(edition);
+    p.createMon = (wanted, level) => createPokemon(data, { species: wanted, level, versionGroup: "emerald", otId: 1, shiny: false }, seededRng(1));
+    Object.assign(p.state, { map: "MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F" });
+    await startScript(p, "PlayersHouse_1F_EventScript_GetSSTicketAndSeeLatiTV", mapEntry);
+    await settle(p);
+    for (let guard = 0; guard < 60 && p.state.script; guard++) {
+      await resumeScript(p);
+      await settle(p);
+    }
+    assert.equal(p.state.script, undefined, edition + ": a cena da TV termina sem pergunta");
+    assert.equal(p.state.roamer?.pokemon.species, dexOf(species));
+  }
+  assert.match(JSON.stringify(worldOf("emerald").scripts.scripts.PlayersHouse_1F_EventScript_GetSSTicketAndSeeLatiTV), /MULTI_TV_LATI/);
+});
