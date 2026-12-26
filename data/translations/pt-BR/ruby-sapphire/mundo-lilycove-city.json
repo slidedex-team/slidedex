@@ -1,0 +1,82 @@
+{
+  "LilycoveCity_CoveLilyMotel_1F_Text_NoGuestsWithEvilTeam": {
+    "en": "Oh, sorry, sorry!\\nI was too involved in watching TV!\\pSince that TEAM {EVIL_TEAM} came to town,\\nthe tourists have been staying away.",
+    "pt": "Ah, desculpe, desculpe! Eu estava\\nmuito entretido vendo TV!\\pDesde que aquela Equipe {EVIL_TEAM} chegou\\nà cidade, os turistas sumiram."
+  },
+  "LilycoveCity_CoveLilyMotel_1F_Text_HeardEvilTeamHideoutBusted": {
+    "en": "Oh, sorry, sorry!\\nI was too involved in watching TV!\\pI heard that someone busted the\\nTEAM {EVIL_TEAM} HIDEOUT.\\pThanks to that, we just booked a\\nreservation from a big group.\\pIt was a company called... Uh...\\nGAME something...",
+    "pt": "Ah, desculpe, desculpe! Eu estava\\nmuito entretido vendo TV!\\pOuvi dizer que alguém acabou com\\no Esconderijo da Equipe {EVIL_TEAM}.\\pGraças a isso, acabamos de receber\\na reserva de um grupo grande.\\pEra de uma empresa chamada…\\nHã… Game alguma coisa…"
+  },
+  "LilycoveCity_CoveLilyMotel_1F_Text_BetterGetWorkingOnGuestsDinner": {
+    "en": "Oh, sorry, sorry!\\nI was too involved in watching TV.\\pOh, yes. A big group of guests arrived\\na little while ago.\\pThey booked in as GAME FREAK, so I\\nguess they must make games.\\pUh-oh, I'd better get working on\\ntheir dinner!",
+    "pt": "Ah, desculpe, desculpe! Eu estava\\nmuito entretido vendo TV.\\pAh, sim. Um grupo grande de\\nhóspedes chegou agora há pouco.\\pEles se registraram como Game Freak,\\nentão acho que devem fazer jogos.\\pOpa, é melhor eu começar a\\npreparar o jantar deles!"
+  },
+  "LilycoveCity_CoveLilyMotel_2F_Text_GirlsAreCute": {
+    "en": "The girl TUBERS, they're cute, hey?\\nTo battle against a cute TUBER...\\pWhoop, it drives me wild!\\pAnd the TWINS! Aren't they cute?\\nA 2-on-2 battle with TWINS...\\pWhoop, it's unbearably fun!",
+    "pt": "As meninas de boia são fofas, né?\\nBatalhar contra uma menina de boia\\lfofa…\\pUhu, eu vou à loucura!\\pE as Gêmeas! Não são fofas? Uma\\nbatalha 2 contra 2 com as Gêmeas…\\pUhu, é tão divertido que nem\\naguento!"
+  },
+  "LilycoveCity_Harbor_Text_BattleTowerItIs": {
+    "en": "BATTLE TOWER it is, then!",
+    "pt": "Então vamos à Battle Tower!"
+  },
+  "LilycoveCity_Harbor_Text_SailorFerryUnavailable": {
+    "en": "Until they finish making the ferry, we\\nsailors have nothing to do...\\pI wish they'd get a move on, the folks\\nat the SHIPYARD in SLATEPORT.",
+    "pt": "Enquanto não terminam a balsa,\\nnós, marinheiros, não temos\\lnada para fazer…\\pQueria que o pessoal do estaleiro\\nde Slateport se apressasse."
+  },
+  "LilycoveCity_House3_Text_LearnFromMasterOfPokeblocks": {
+    "en": "Oh, my, my! Are you traveling alone?\\nBut you're so young! Good for you!\\pI'm sure my kids could learn a thing\\nor two from you!\\pMe? I'm a master of {POKEBLOCK}S.\\pIf I get serious just a little, why, I\\ncan concoct great {POKEBLOCK}S.\\pWould you like to learn from me, a\\nmaster of {POKEBLOCK}S?",
+    "pt": "Ah, puxa vida! Você está viajando\\nsó com os seus Pokémon? Mas é\\ltão jovem! Parabéns!\\pTenho certeza de que os meus\\nfilhos podiam aprender uma\\lcoisinha ou outra com você!\\pEu? Eu sou mestra em {POKEBLOCK}s.\\pÉ só eu me empenhar um pouquinho que\\npreparo {POKEBLOCK}s excelentes.\\pQuer aprender comigo, a mestra\\ndos {POKEBLOCK}s?"
+  },
+  "LilycoveCity_House3_Text_ExplainPokeblocks": {
+    "en": "Oh, good! You're a smart soul!\\nThis is a bit long, so listen up!\\pAre you ready?\\pIf you look at {POKEBLOCK}S, you should see\\nthat they are rated on how they feel.\\pThe lower the feel rating,\\nthe better it is. Don't forget this!\\pA good {POKEBLOCK} has a low feel\\nrating and a high level.\\pA POKéMON can eat more good\\n{POKEBLOCK}S than ordinary ones, too.\\pAnd this is important.\\pIf you want to make smooth {POKEBLOCK}S,\\nuse different kinds of BERRIES.\\pDon't be stingy - the kinds of BERRIES\\naffect the smoothness of {POKEBLOCK}S.\\pAnd another thing.\\pThe more people blending BERRIES, the\\nsmoother the {POKEBLOCK}S.\\pThat's why you should talk to other\\npeople and make {POKEBLOCK}S together.\\pThat's about all you need to know to\\nmake good {POKEBLOCK}S.\\pIf everyone had POKéMON they love,\\nsmooth {POKEBLOCK}S, and a loving family,\\lthe world would be a happier place.\\pDon't give up, dear!",
+    "pt": "Ah, que bom! Você é inteligente!\\nÉ uma explicação meio longa,\\lentão preste atenção!\\pTudo pronto?\\pSe você olhar os {POKEBLOCK}s,\\nvai ver que eles têm uma\\lnota de textura.\\pQuanto menor a nota de textura,\\nmelhor. Não se esqueça disso!\\pUm bom {POKEBLOCK} tem textura\\nbaixa e nível alto.\\pE um Pokémon consegue comer mais\\n{POKEBLOCK}s bons do que comuns.\\pE isto é importante.\\pSe quiser {POKEBLOCK}s macios, use\\ntipos diferentes de Berries.\\pNão seja mão de vaca: os tipos\\nde Berries influenciam a maciez\\ldos {POKEBLOCK}s.\\pE mais uma coisa.\\pQuanto mais gente misturando\\nBerries, mais macios ficam\\los {POKEBLOCK}s.\\pPor isso, fale com outras pessoas\\ne façam {POKEBLOCK}s juntos.\\pÉ só isso que você precisa saber\\npara fazer bons {POKEBLOCK}s.\\pSe todo mundo tivesse Pokémon\\nqueridos, {POKEBLOCK}s macios e\\luma família carinhosa, o mundo\\lseria um lugar mais feliz.\\pNão desista, meu bem!"
+  },
+  "LilycoveCity_House3_Text_LikeMixingAtRecordCorner": {
+    "en": "We like mixing stuff at the RECORD\\nCORNER.\\pBut what gets mixed up?",
+    "pt": "A gente gosta de misturar as\\ncoisas no Record Corner.\\pMas o que será que se mistura?"
+  },
+  "LilycoveCity_House3_Text_GoingToEnterContest": {
+    "en": "I want to brag about how tough my\\nPOKéMON is, so we're going to enter a\\lCONTEST together.",
+    "pt": "Quero me gabar de como o meu\\nPokémon é forte, então a gente vai\\lparticipar de um Concurso junto."
+  },
+  "LilycoveCity_MoveDeletersHouse_Text_MonOnlyKnowsOneMove": {
+    "en": "{STR_VAR_1} seems to know only one\\nmove...",
+    "pt": "Parece que {STR_VAR_1} só conhece um\\ngolpe…"
+  },
+  "LilycoveCity_MoveDeletersHouse_Text_ComeAgain": {
+    "en": "Come again if there are other moves\\nto be forgotten.",
+    "pt": "Volte se houver outros golpes para\\nesquecer."
+  },
+  "UnknownString_818A10A": {
+    "en": "I'm going to get X ATTACK to raise\\nATTACK during battle.\\pThat way, I'll be guaranteed to win!",
+    "pt": "Vou comprar um X Attack para\\naumentar o Ataque durante a batalha.\\pAssim, a minha vitória está\\ngarantida!"
+  },
+  "UnknownString_818A168": {
+    "en": "FULL HEAL is a little expensive,\\nbut it is convenient.\\pJust one of these can cure any\\nPOKéMON status problem.",
+    "pt": "O Full Heal é um pouco caro, mas é\\nprático.\\pBasta um para curar qualquer\\nproblema de status de um Pokémon."
+  },
+  "LilycoveCity_PokemonTrainerFanClub_Text_HearingAboutToughNewTrainer": {
+    "en": "I've been hearing things about a\\ntough new TRAINER.\\pThis TRAINER's supposed to be beating\\nGYM LEADERS, even.\\pDo you know anything about this\\nnew TRAINER?",
+    "pt": "Tenho ouvido falar de um Treinador\\nnovo que é muito forte.\\pDizem que esse Treinador vence\\naté Líderes de Ginásio.\\pVocê sabe alguma coisa sobre ele?"
+  },
+  "LilycoveCity_PokemonTrainerFanClub_Text_YourFatherNeverGaveUpSoKeepOnBattling": {
+    "en": "Even when things turned bleak, your\\nfather never gave up.\\pThis I know to be true.\\pYou never give up even if you lose!\\nSo keep on battling!",
+    "pt": "Mesmo quando a coisa ficava feia,\\no seu pai nunca desistia.\\pDisso eu tenho certeza.\\pVocê também não desiste,\\nmesmo quando perde! Então\\lcontinue batalhando!"
+  },
+  "LilycoveCity_PokemonTrainerFanClub_Text_WeDiscussStrongestTrainers": {
+    "en": "Everyone here, we're all huge fans\\nof POKéMON battles.\\pWe discuss who we consider to be\\nthe strongest of all TRAINERS.\\pIf you were to become famous, we\\nmight even become your fans!",
+    "pt": "Aqui, todos nós somos grandes\\nfãs de batalhas Pokémon.\\pA gente discute quem é o mais\\nforte de todos os Treinadores.\\pSe um dia você ficar famoso, a gente\\npode até virar seu fã-clube!"
+  },
+  "LilycoveCity_PokemonTrainerFanClub_Text_AlwaysCheerForYou": {
+    "en": "I'll always cheer for you, {PLAYER}!\\nAlways, always!\\pI don't want to see you lose ever,\\n{PLAYER}.\\pBecause I know you're really, really\\nstrong, {PLAYER}!",
+    "pt": "Eu sempre vou torcer por você,\\n{PLAYER}! Sempre, sempre!\\pNão quero te ver perder\\nnunca, {PLAYER}.\\pPorque eu sei que você é muito,\\nmuito forte, {PLAYER}!"
+  },
+  "LilycoveCity_PokemonTrainerFanClub_Text_OnlyOneWhoCheersForYou": {
+    "en": "Even if I'm the only one...\\pYou'll always be the only one I\\ncheer for, {PLAYER}!\\pBecause I believe in you, {PLAYER}!",
+    "pt": "Mesmo que eu seja o único…\\pEu sempre vou torcer só por\\nvocê, {PLAYER}!\\pPorque eu acredito em\\nvocê, {PLAYER}!"
+  },
+  "LilycoveCity_PokemonTrainerFanClub_Text_YoureAmazingAfterAll": {
+    "en": "{PLAYER}!\\nYou are amazing after all!\\pEver since I set eyes on you, I knew\\nthat you were great.\\pIt looks like my eyes didn't deceive me.",
+    "pt": "{PLAYER}! Você é mesmo incrível!\\pDesde que te vi pela primeira\\nvez, eu sabia do seu valor.\\pParece que os meus olhos\\nnão me enganaram."
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "LilycoveCity_LilycoveMuseum_1F_Text_BigPokeBallCarvedFromStone": {
+    "en": "It's a big POKé BALL carved from a\\nblack stone.\\pIt was apparently used in festivals\\nin the olden days.",
+    "pt": "É uma grande Poké Ball esculpida\\nnuma pedra negra.\\pParece que era usada em festivais\\nnos tempos antigos."
+  },
+  "LilycoveCity_LilycoveMuseum_1F_Text_HeardMuseumGotNewPaintings": {
+    "en": "I'd heard that this ART MUSEUM got\\nin some new paintings.\\pSo, naturally I hurried over.\\pAre the new paintings up on the\\nsecond floor?",
+    "pt": "Ouvi dizer que este museu de arte\\nrecebeu uns quadros novos.\\pEntão, claro, vim correndo.\\pOs quadros novos ficam no\\nsegundo andar?"
+  },
+  "LilycoveCity_LilycoveMuseum_2F_Text_ExplainExhibitHall": {
+    "en": "As you can plainly see, there is not a\\nsingle painting on exhibit.\\pHere, I don't wish to exhibit works of\\nso-called classical art.\\pSuch classical works you can see on\\nour ground floor.\\pI wish to exhibit work that is far\\ndifferent from the classics.\\pArt, after all, is not restricted to old,\\nfamous works!\\pThis exhibit hall, I wish to fill it with...\\pModern and vibrant artworks of\\nPOKéMON seemingly ready to spring\\lforth into glorious life!",
+    "pt": "Como você pode ver, não há um\\núnico quadro em exposição.\\pAqui, eu não quero expor obras\\nda chamada arte clássica.\\pEssas obras clássicas você pode\\nver no nosso térreo.\\pEu quero expor obras bem\\ndiferentes dos clássicos.\\pAfinal, a arte não se resume a\\nobras antigas e famosas!\\pEste salão, eu quero encher com…\\pObras modernas e vibrantes de\\nPokémon que pareçam prestes\\la saltar para a vida!"
+  },
+  "LilycoveCity_LilycoveMuseum_2F_Text_PleaseObtainPaintingsForExhibit": {
+    "en": "I beg your pardon. I didn't intend\\nto monopolize the conversation.\\pNow, as you are young, and yet\\nobviously well traveled...\\pYou must encounter lively POKéMON\\nand works of art depicting them.\\pIf you were to come across such a\\npainting, may we ask you to obtain\\lthe artist's permission to exhibit\\lit here?",
+    "pt": "Peço perdão. Eu não queria\\nmonopolizar a conversa.\\pBem, você é jovem, mas é evidente\\nque já viajou muito…\\pDeve encontrar Pokémon cheios\\nde vida e obras de arte\\lque os retratam.\\pSe encontrar um quadro assim,\\npodemos pedir que consiga\\la permissão do artista para\\lexpô-lo aqui?"
+  },
+  "UnknownString_8188148": {
+    "en": "{PLAYER} received a GLASS ORNAMENT.",
+    "pt": "{PLAYER} recebeu um Glass Ornament."
+  },
+  "LilycoveCity_LilycoveMuseum_2F_Text_ItsYellowPictureFrame": {
+    "en": "It's a picture frame with yellow-colored\\nadornments.",
+    "pt": "É uma moldura com enfeites amarelos."
+  },
+  "LilycoveCity_LilycoveMuseum_2F_Text_ItsBluePictureFrame": {
+    "en": "It's a picture frame with blue-colored\\nadornments.",
+    "pt": "É uma moldura com enfeites azuis."
+  },
+  "LilycoveCity_LilycoveMuseum_2F_Text_ItsRedPictureFrame": {
+    "en": "It's a picture frame with red-colored\\nadornments.",
+    "pt": "É uma moldura com enfeites\\nvermelhos."
+  },
+  "LilycoveCity_LilycoveMuseum_2F_Text_ItsGreenPictureFrame": {
+    "en": "It's a picture frame with green-colored\\nadornments.",
+    "pt": "É uma moldura com enfeites verdes."
+  },
+  "LilycoveCity_LilycoveMuseum_2F_Text_NewPaintingsRatherAmusing": {
+    "en": "Well... So this is where they show the\\ntopical POKéMON paintings.\\pI see, these new paintings are indeed\\nrather amusing.",
+    "pt": "Ora… Então é aqui que mostram\\nos quadros de Pokémon de que\\ltodo mundo fala.\\pEntendo, estes quadros novos\\nsão mesmo bem divertidos."
+  }
+}
