@@ -1,0 +1,22 @@
+{
+  "SSTidalCorridor_Text_199268": {
+    "en": "The horizon spreads beyond the\\nporthole.",
+    "pt": "O horizonte se estende além da\\nescotilha."
+  },
+  "SSTidalCorridor_Text_199291": {
+    "en": "MR. BRINEY: Welcome aboard, {PLAYER}{KUN}!\\pThey made me honorary captain of the\\nS.S. TIDAL!\\pYou can call me CAPTAIN BRINEY now!\\pYou know, I retired once before, but\\nwhen I saw this majestic ship...\\pLet me just say, it stirred my sleeping\\nsoul as a sailor!",
+    "pt": "Mr. Briney: Boas-vindas a bordo,\\n{PLAYER}{KUN}!\\pEles me fizeram capitão honorário do\\nS.S. Tidal!\\pAgora você pode me chamar de Capitão\\nBriney!\\pSabe, eu já tinha me aposentado, mas\\nquando vi este navio majestoso…\\pSó digo que ele despertou a minha\\nalma adormecida de marinheiro!"
+  },
+  "SSTidalRooms_Text_19956B": {
+    "en": "It's a bed.\\nLet's take a rest.",
+    "pt": "É uma cama.\\nVamos descansar um pouco."
+  },
+  "SSTidalRooms_Text_19958A": {
+    "en": "Go back and forth between LILYCOVE\\nand SLATEPORT, that's what I do.\\pIt's my hobby - going from port to port\\nto take in POKéMON CONTESTS.",
+    "pt": "Ir e voltar entre Lilycove e\\nSlateport, é isso que eu faço.\\pÉ o meu passatempo: ir de porto em\\nporto para ver os Concursos Pokémon."
+  },
+  "SSTidalRooms_Text_199C1A": {
+    "en": "SNATCH steals the foe's move in\\nadvance, and then uses the snatched\\lmove on the foe.",
+    "pt": "Snatch rouba com antecedência o\\ngolpe do oponente e depois usa o\\lgolpe roubado contra ele."
+  }
+}
