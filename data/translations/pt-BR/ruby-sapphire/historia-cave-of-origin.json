@@ -1,0 +1,34 @@
+{
+  "UnknownString_81B4F03": {
+    "en": "{PLAYER}'s BLUE ORB suddenly began\\nglowing!${PLAYER}'s BLUE ORB suddenly began\\nglowing!",
+    "pt": "O Blue Orb de {PLAYER} começou\\na brilhar de repente!"
+  },
+  "UnknownString_81B4F29": {
+    "en": "KYOGRE appears to have settled\\ninto sleep again...$KYOGRE appears to have settled\\ninto sleep again...",
+    "pt": "Parece que o Kyogre voltou a dormir…"
+  },
+  "UnknownString_81B4F5C": {
+    "en": "ARCHIE: This...$ARCHIE: This...",
+    "pt": "Archie: Isto…"
+  },
+  "UnknownString_81B4F6C": {
+    "en": "ARCHIE: ... ... ... ... ... ...\\n... ... ... ... ... ... ... ...\\pThis is good-bye.\\nThis is the last you've seen of me...$ARCHIE: ... ... ... ... ... ...\\n... ... ... ... ... ... ... ...\\pThis is good-bye.\\nThis is the last you've seen of me...",
+    "pt": "Archie: … … … … … …\\n… … … … … … … …\\pIsto é um adeus. É a\\núltima vez que você me vê…"
+  },
+  "CaveOfOrigin_B4F_Text_1B4FE4": {
+    "en": "{PLAYER}'s RED ORB suddenly began\\nglowing!",
+    "pt": "O Red Orb de {PLAYER} começou\\na brilhar de repente!"
+  },
+  "CaveOfOrigin_B4F_Text_1B5009": {
+    "en": "GROUDON appears to have settled\\ninto sleep again...",
+    "pt": "Parece que o Groudon\\nvoltou a dormir…"
+  },
+  "UnknownString_81B503D": {
+    "en": "MAXIE: This...",
+    "pt": "Maxie: Isto…"
+  },
+  "UnknownString_81B504C": {
+    "en": "MAXIE: ... ... ... ... ... ...\\n... ... ... ... ... ... ... ...\\pThis is good-bye.\\nThis is the last you've seen of me...",
+    "pt": "Maxie: … … … … … …\\n… … … … … … … …\\pIsto é um adeus. É a\\núltima vez que você me vê…"
+  }
+}

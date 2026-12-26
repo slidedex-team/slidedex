@@ -34,6 +34,7 @@ A Pokédex (as áreas e os textos), as missões, os créditos, o mapa do site e 
 
 - `src/domain/games.ts`: as versões (`EDITIONS`) e a de um save (`editionOf`). `state.edition` só existe em quem já escolheu.
 - `src/modules/campaign/edition.ts`: `withEdition` devolve o mundo da região com os selvagens e os scripts da versão trocados. As diferenças ficam em `data/generated/editions.json`, tiradas do pokefirered e do pokeruby por `npx tsx tools/scraper/cli.ts editions`.
+- `src/domain/trainers/rubySapphire.ts`: quem é cada treinador do Emerald em Ruby e Sapphire. `cat.trainerIn(versão, nome, mapa)` devolve o do cartucho (conjunto `ruby-sapphire` de `data/generated/gen3/trainers.json`, tirado do pokeruby) e, sem ele, o do Emerald.
 - `src/modules/edition/facts.ts`: o que cada versão tem de diferente, calculado dos dados. O menu do bot (`card.ts`, `render.ts`) e o site (`src/site/editions.ts`) leem daqui.
 - `assets/editions/<versão>`: a arte da tela de título, fora do git (`npx tsx tools/scraper/cli.ts edition-art`).
 - Quem precisa de tudo que existe na região (o chat) usa `editionWorlds`. Quem precisa do jogo de uma pessoa usa `withEdition(loadWorld(região), editionOf(state))`.

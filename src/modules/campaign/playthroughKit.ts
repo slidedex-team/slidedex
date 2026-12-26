@@ -475,9 +475,20 @@ export async function reach(p: Player, map: string, key: string): Promise<void> 
   }
 }
 
+/** Os personagens da história que o pokeruby deixou sem nome. */
+const RS_SCRIPTS: Record<string, string> = {
+  RusturfTunnel_EventScript_Grunt: "RusturfTunnel_EventScript_15C9EA",
+  MtChimney_EventScript_Maxie: "MtChimney_EventScript_1B2CCB",
+  Route119_WeatherInstitute_2F_EventScript_Shelly: "Route119_WeatherInstitute_2F_EventScript_163D2A",
+  AquaHideout_B2F_EventScript_Matt: "AquaHideout_B2F_EventScript_15D8E1",
+};
+
+/** O script pelo nome; os do Ruby e do Sapphire têm RS_ na frente. */
+const sameScript = (found: string | null | undefined, script: string) => found === script || found === "RS_" + (RS_SCRIPTS[script] ?? script);
+
 /** Fala com quem tem esse script no mapa atual (se não está ao alcance, vai pelas portas até onde está). */
 export async function talkTo(p: Player, script: string, answers: Answers = {}): Promise<void> {
-  const object = currentMap(p).objects.find((entry) => entry.script === script);
+  const object = currentMap(p).objects.find((entry) => sameScript(entry.script, script));
   assert.ok(object, script + " não está em " + p.state.map);
   const near = () => reachable(p).some((entry) => entry.destination.key === "o:" + object.id);
   if (!near()) await clearObstacles(p);
@@ -489,7 +500,7 @@ export const has = (p: Player, flag: string) => p.state.flags.includes(flag);
 
 /** Olha uma coisa do mapa (placa, lata, estátua) pelo script dela. */
 export async function check(p: Player, script: string, answers: Answers = {}): Promise<void> {
-  const index = currentMap(p).bgs.findIndex((bg) => bg.script === script);
+  const index = currentMap(p).bgs.findIndex((bg) => sameScript(bg.script, script));
   assert.ok(index >= 0, script + " não está em " + p.state.map);
   await goKey(p, (key) => key === "b:" + index, script, answers);
 }

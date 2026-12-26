@@ -1,0 +1,38 @@
+{
+  "Route119_Text_171214": {
+    "en": "MAY: Use FLY, and your POKéMON will\\ninstantly carry you to any town you've\\lalready visited.\\pBut, to use FLY, you have to get the\\nGYM BADGE from FORTREE CITY.\\lThat's important, so don't forget.\\pYou should FLY home and visit\\nLITTLEROOT for a change.\\pI bet your mom's worried about you,\\n{PLAYER}{KUN}.\\pWell, let's meet again somewhere!",
+    "pt": "May: Use Fly, e o seu Pokémon vai te\\nlevar na hora para qualquer cidade\\lque você já visitou.\\pMas, para usar Fly, você tem que\\nganhar a Insígnia do Ginásio de\\lFortree City.\\lIsso é importante, então não\\lesqueça.\\pVocê devia usar Fly para voltar para\\ncasa e visitar Littleroot, para\\lvariar.\\pAposto que a sua mãe está preocupada\\ncom você, {PLAYER}{KUN}.\\pBom, a gente se vê de novo por aí!"
+  },
+  "Route119_Text_171698": {
+    "en": "Tch... It's a no-go...\\pThe tall grass snares BIKE tires.\\nThere's no way you can cycle here.",
+    "pt": "Tch…\\nNão vai dar…\\pA grama alta prende os pneus da\\nbicicleta.\\lNão tem como pedalar aqui."
+  },
+  "Route119_WeatherInstitute_1F_Text_19EB8A": {
+    "en": "The BOSS got interested in the\\nresearch they have going here, so he\\lsent us out.\\pYou quit meddling!",
+    "pt": "O Chefe se interessou pela pesquisa\\nque estão fazendo aqui, então mandou\\la gente.\\pPare de se intrometer!"
+  },
+  "Route119_WeatherInstitute_1F_Text_19EE25": {
+    "en": "Hello!\\nWe've been saved by your actions!\\pWhat I don't understand is what on\\nearth the {EVIL_TEAM}S were up to.",
+    "pt": "Olá!\\nVocê nos salvou!\\pO que eu não entendo é o que diabos\\nesse pessoal da {EVIL_TEAM} estava\\laprontando."
+  },
+  "Route119_WeatherInstitute_2F_Text_19EF3E": {
+    "en": "If the POKéMON they made here can\\ncontrol the weather freely, then we of\\lTEAM {EVIL_TEAM} definitely need it!",
+    "pt": "Se o Pokémon que fizeram aqui pode\\ncontrolar o clima livremente,\\lentão nós da Equipe {EVIL_TEAM}\\lprecisamos dele com certeza!"
+  },
+  "Route119_WeatherInstitute_2F_Text_19EFA3": {
+    "en": "We're TEAM {EVIL_TEAM}!\\nWe appear wherever anything rare is\\lfound!",
+    "pt": "Somos a Equipe {EVIL_TEAM}! Aparecemos\\nonde houver qualquer coisa rara!"
+  },
+  "Route119_WeatherInstitute_2F_Text_19EFE9": {
+    "en": "You don't have any idea what we of\\nTEAM {EVIL_TEAM} are working towards!\\lYou stay out of our way!",
+    "pt": "Você não faz ideia do objetivo da\\nEquipe {EVIL_TEAM}! Fique fora do nosso\\lcaminho!"
+  },
+  "Route119_WeatherInstitute_2F_Text_19F042": {
+    "en": "Ahahahaha!\\pYou're going to meddle in TEAM {EVIL_TEAM}'s\\naffairs?\\pYou're either absolutely fearless,\\nsimply ignorant, or both!\\pYou're so cute, you're disgusting!\\nI'll put you down, kiddy!",
+    "pt": "Ahahahaha!\\pVocê vai se meter nos assuntos da\\nEquipe {EVIL_TEAM}?\\pOu você não tem medo de nada, ou não\\nfaz ideia de onde se meteu, ou as\\lduas coisas!\\pÉ tanta fofura que chega a dar nojo!\\nVou acabar com você, criança!"
+  },
+  "Route119_WeatherInstitute_2F_Text_19F11B": {
+    "en": "Ahahahaha!\\nWe got meddled with unexpectedly!\\pWe're out of options.\\nWe'll have to pull out.\\pBut this isn't the last you'll see of\\nTEAM {EVIL_TEAM}! We have other plans!\\lDon't you forget it!",
+    "pt": "Ahahahaha! Alguém se intrometeu\\nquando a gente menos esperava!\\pNão temos mais opção.\\nVamos ter que recuar.\\pMas esta não é a última vez que você\\nvê a Equipe {EVIL_TEAM}! Temos outros\\lplanos! Não se esqueça disso!"
+  }
+}

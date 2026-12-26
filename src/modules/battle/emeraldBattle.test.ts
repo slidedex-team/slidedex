@@ -13,10 +13,11 @@ import { seededRng } from "../../domain/pokemon/rng.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import { EmojiRegistry } from "../emojis/EmojiRegistry.js";
 import { GameData } from "../gamedata/GameData.js";
+import { highlightNames } from "../presentation/highlightNames.js";
 import type { ActiveSpawn } from "../spawns/SpawnService.js";
 import { TrainerService } from "../trainers/TrainerService.js";
 import { battleAction, battleMenu, outcomeCode, startBattle } from "./BattleService.js";
-import { findTrainers, npcAction, npcBattleView, restoreNpc, startNpcBattle, stevenPartner, type NpcCommand } from "./npcBattle.js";
+import { findTrainers, npcAction, npcBattleView, restoreNpc, startNpcBattle, stevenPartner, trainerCatalog, trainerSpeech, type NpcCommand } from "./npcBattle.js";
 
 /** As telas e o fim das batalhas do Emerald (docs/hoenn-batalha.md). */
 
@@ -155,6 +156,21 @@ test("Dois treinadores em Hoenn: os dois desafiam, cada um manda e perde com a s
   assert.ok(logs[won + 1]!.startsWith("*“") && logs[won + 2]!.startsWith("*“"), logs.slice(won).join("\n"));
   const prize = [maxie!, tabitha!].reduce((sum, trainer) => sum + 4 * trainer.party.at(-1)!.level * trainer.baseMoney, 0);
   assert.equal((await trainers.find("u1"))!.money - money, prize);
+});
+
+test("Dois treinadores num save de Sapphire: o time e a fala de cada um vêm do conjunto dele, do cartucho ou do Emerald", async () => {
+  const { container, battles } = await setup(mon(260, 90, { otId: PLAYER_OT, moves: [{ move: "surf", pp: 15, ppUps: 3 }] }));
+  await container.game.addPokemon("u1", mon(257, 90, { otId: PLAYER_OT, moves: [{ move: "slash", pp: 20, ppUps: 3 }] }), null);
+  const cat = await trainerCatalog();
+  // o Andrew é dos dois jogos; o Dawson só do Emerald; o recruta tem outro nome em cada um
+  const pairs = [["TRAINER_GRUNT_PETALBURG_WOODS", "TRAINER_ANDREW"], ["TRAINER_DAWSON", "TRAINER_GRUNT_PETALBURG_WOODS"]] as const;
+  for (const [first, second] of pairs) {
+    const [trainer, trainer2] = [cat.trainerIn("sapphire", first)!, cat.trainerIn("sapphire", second)!];
+    const started = await startNpcBattle(container, { userId: "u1", playerName: "Ana", guildId: "g", channelId: "c", versionGroup: "emerald", trainer, trainer2, seed: 9 });
+    assert.ok("row" in started);
+    const logs = (await playOut(container, battles)).join("\n");
+    for (const entry of [trainer, trainer2]) assert.ok(logs.includes(highlightNames(container, trainerSpeech(cat.text("emerald", entry, "defeat"), "Ana")!)), entry.id + "\n" + logs);
+  }
 });
 
 test("Batalha com o Steven: ele é anunciado primeiro, o jogador leva os escolhidos e só os dele voltam salvos", async () => {

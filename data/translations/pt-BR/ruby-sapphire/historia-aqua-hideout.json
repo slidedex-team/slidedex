@@ -1,0 +1,30 @@
+{
+  "AquaHideout_1F_Text_196AFD": {
+    "en": "What? What? What do you want with \\nTEAM {EVIL_TEAM}?\\pOur BOSS isn't here! He's gone off to\\nsnatch something important!\\p... ...\\nWhere did he go?\\pWahaha! Do you really think I'd tell\\nyou something that crucial?",
+    "pt": "O quê? O quê? O que você quer\\ncom a Equipe {EVIL_TEAM}?\\pO nosso Chefe não está! Foi pegar\\numa coisa muito importante!\\p… … Aonde ele foi?\\pWahaha! Acha mesmo que eu ia te\\ncontar uma coisa tão crucial?"
+  },
+  "AquaHideout_1F_Text_196BC5": {
+    "en": "What? What? What do you want with \\nTEAM {EVIL_TEAM}?\\pOur BOSS isn't here!\\nHe's gone off to jack a submarine!\\p... ...\\nWhere did he go?\\pWahaha! Do you really think I'd tell\\nyou something that crucial?",
+    "pt": "O quê? O quê? O que você quer\\ncom a Equipe {EVIL_TEAM}?\\pO nosso Chefe não está! Foi\\nroubar um submarino!\\p… … Aonde ele foi?\\pWahaha! Acha mesmo que eu ia te\\ncontar uma coisa tão crucial?"
+  },
+  "AquaHideout_1F_Text_196C83": {
+    "en": "What? What? What do you want with \\nTEAM {EVIL_TEAM}?\\pOur BOSS isn't here! He's on his way to\\nMT. PYRE on ROUTE 122!\\p... ...\\nWhy did he go?\\pWahaha! Do you really think I'd tell\\nyou something that crucial?",
+    "pt": "O quê? O quê? O que você quer\\ncom a Equipe {EVIL_TEAM}?\\pO nosso Chefe não está! Está a\\ncaminho do Mt. Pyre, na Route 122!\\p… … Por que ele foi?\\pWahaha! Acha mesmo que eu ia te\\ncontar uma coisa tão crucial?"
+  },
+  "AquaHideout_1F_Text_196D46": {
+    "en": "What? What? What do you want with\\nTEAM {EVIL_TEAM}?\\pOur BOSS isn't here!\\nHe's on his way to SLATEPORT CITY!\\p... ...\\nWhy did he go?\\pWahaha! Do you really think I'd tell\\nyou something that crucial?",
+    "pt": "O quê? O quê? O que você quer\\ncom a Equipe {EVIL_TEAM}?\\pO nosso Chefe não está! Está a\\ncaminho de Slateport City!\\p… … Por que ele foi?\\pWahaha! Acha mesmo que eu ia te\\ncontar uma coisa tão crucial?"
+  },
+  "AquaHideout_1F_Text_196E3D": {
+    "en": "I took the loss for the TEAM, but\\nI did my job...",
+    "pt": "Perdi pela Equipe, mas fiz\\no meu trabalho…"
+  },
+  "AquaHideout_B1F_Text_197056": {
+    "en": "If you scurry too much, other TEAM\\n{EVIL_TEAM} members might get you.",
+    "pt": "Se ficar correndo demais por\\naí, outros membros da Equipe\\l{EVIL_TEAM} podem te pegar."
+  },
+  "AquaHideout_B2F_Text_197093": {
+    "en": "Hehehe...\\pGot here already, did you?\\nWe underestimated you!\\pBut this is it!\\pI'm a cut above the GRUNTS you've seen\\nso far.\\pI'm not stalling for time. I'm going\\nto pulverize you!",
+    "pt": "Hehehe…\\pJá chegou aqui, é? Nós te\\nsubestimamos!\\pMas acabou!\\pEstou um nível acima dos recrutas\\nque você viu até agora.\\pNão estou ganhando tempo.\\nVou te pulverizar!"
+  }
+}

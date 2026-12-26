@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { encodeGameString, parseFullCharmap, parseParties, tmHmAliases } from "./parseTrainers.js";
+import { parseRubyAiFlags, parseTrainerSymbols, rubyScript } from "./ruby.js";
 import { humanizeMapName, titleCase } from "./scrapeTrainers.js";
 import { cleanGameText, indexScripts, parseTrainerBattle, postBattleText, reachableBattles } from "./scripts.js";
 
@@ -63,6 +64,20 @@ test("scripts: o object event da rota chega à batalha em data/scripts/trainers.
   for (const call of index.battles) byLabel.set(call.label, [...(byLabel.get(call.label) ?? []), call]);
   assert.deepEqual(reachableBattles(index, "Route3_EventScript_Ben", byLabel).map(({ call }) => call.macro + " " + call.trainer), ["trainerbattle_single TRAINER_YOUNGSTER_BEN", "trainerbattle_rematch TRAINER_YOUNGSTER_BEN"]);
   assert.deepEqual(reachableBattles(index, "Common_EventScript_Battle", byLabel), []);
+});
+
+test("scripts: rótulos seguidos são o mesmo texto", () => {
+  const { texts } = indexScripts(new Map([["data/text/gabby_and_ty.inc", ["Route111_Text::", "Route118_Text::", '\t.string "Hi!\\n"', '\t.string "Again!$"', "", "Other_Text::", '\t.string "Bye!$"'].join("\n")]]));
+  assert.deepEqual([...texts], [["Route111_Text", "Hi!\\nAgain!$"], ["Route118_Text", "Hi!\\nAgain!$"], ["Other_Text", "Bye!$"]]);
+});
+
+test("pokeruby: cada versão monta o script com os seus treinadores", () => {
+  const symbols = parseTrainerSymbols([".ifdef SAPPHIRE", ".set TRAINER_WOODS_GRUNT, TRAINER_GRUNT_9", ".else", ".set TRAINER_WOODS_GRUNT, TRAINER_GRUNT_36", ".endif"].join("\n"));
+  assert.deepEqual(symbols, { ruby: { TRAINER_WOODS_GRUNT: "TRAINER_GRUNT_36" }, sapphire: { TRAINER_WOODS_GRUNT: "TRAINER_GRUNT_9" } });
+  const source = ["\ttrainerbattle_single TRAINER_WOODS_GRUNT, A, B", ".ifdef SAPPHIRE", "\tmsgbox Sea", ".else", "\tmsgbox Land", ".endif"].join("\n");
+  assert.deepEqual(rubyScript(source, "ruby", symbols).split("\n").filter(Boolean), ["\ttrainerbattle_single TRAINER_GRUNT_36, A, B", "\tmsgbox Land"]);
+  assert.deepEqual(rubyScript(source, "sapphire", symbols).split("\n").filter(Boolean), ["\ttrainerbattle_single TRAINER_GRUNT_9, A, B", "\tmsgbox Sea"]);
+  assert.deepEqual(parseRubyAiFlags("BattleAIs::\n\t.4byte AI_CheckBadMove\n\t.4byte AI_CheckViability\n\t.4byte AI_TryToFaint\n\n"), ["AI_SCRIPT_CHECK_BAD_MOVE", "AI_SCRIPT_CHECK_VIABILITY", "AI_SCRIPT_TRY_TO_FAINT"]);
 });
 
 test("charmap, macros de party e aliases de TM", () => {

@@ -1,0 +1,46 @@
+{
+  "EverGrandeCity_ChampionsRoom_Text_IntroSpeech": {
+    "en": "STEVEN: Welcome, {PLAYER}{KUN}.\\pI was looking forward to seeing you\\nhere one day.\\pYou... What did you see on your\\njourney with POKéMON?\\pWhat did you feel, meeting so many\\nother TRAINERS like you?\\pWhat has awoken in you?\\nI want you to hit me with it all!\\pNow, bring it!",
+    "pt": "Steven: Boas-vindas, {PLAYER}{KUN}.\\pEu esperava ansioso pelo\\ndia em que veria você aqui.\\pVocê… O que viu na sua\\njornada com os Pokémon?\\pO que sentiu ao conhecer tantos\\noutros Treinadores como você?\\pO que despertou em você? Quero\\nque me atinja com tudo isso!\\pAgora, venha!"
+  },
+  "EverGrandeCity_ChampionsRoom_Text_Defeat": {
+    "en": "I, the CHAMPION, fall in defeat...\\pKudos to you, {PLAYER}{KUN}!\\pYou are a truly noble POKéMON\\nTRAINER!",
+    "pt": "Eu, o Campeão, caio em derrota…\\pMeus parabéns, {PLAYER}{KUN}!\\pVocê é um Treinador Pokémon\\nverdadeiramente nobre!"
+  },
+  "EverGrandeCity_ChampionsRoom_Text_PostBattleSpeech": {
+    "en": "STEVEN: Congratulations!\\pThe feelings you have for your\\nPOKéMON...\\pAnd the POKéMON that responded to\\nthose feelings with all their might...\\pThey came together as one, and created\\nan even greater power.\\pAnd thus, you were able to grasp\\nvictory today!\\pYou are rightfully the HOENN region's\\nnew...",
+    "pt": "Steven: Parabéns!\\pO sentimento que você\\ntem pelos seus Pokémon…\\pE os Pokémon que responderam a esse\\nsentimento com todas as forças…\\pTudo isso se uniu num só e\\ncriou um poder ainda maior.\\pE foi assim que você conseguiu\\nalcançar a vitória hoje!\\pPor direito, o novo título\\nda região de Hoenn é seu…"
+  },
+  "EverGrandeCity_ChampionsRoom_Text_MayItsAlreadyOver": {
+    "en": "MAY: Huh? What, what, what?\\p{PLAYER}{KUN}...\\nCould it be that...\\lIt's already over?",
+    "pt": "May: Hã? O quê, o quê, o quê?\\p{PLAYER}{KUN}… Será que… já acabou?"
+  },
+  "EverGrandeCity_ChampionsRoom_Text_StevenComeWithMe": {
+    "en": "STEVEN: {PLAYER}{KUN}...\\pNo, the new CHAMPION!\\pCome with me.",
+    "pt": "Steven: {PLAYER}{KUN}…\\pNão… O título de\\nCampeão agora é seu!\\pVenha comigo."
+  },
+  "EverGrandeCity_ChampionsRoom_Text_StevenWaitOutside": {
+    "en": "STEVEN: I'm sorry, but...\\pFrom here on, only those TRAINERS who\\nhave become CHAMPIONS may enter.\\pYou'll have to wait outside with the\\nPROFESSOR.",
+    "pt": "Steven: Sinto muito, mas…\\pDaqui em diante, só podem entrar os\\nTreinadores que chegaram a Campeão.\\pVocê vai ter que esperar lá\\nfora com o Professor."
+  },
+  "EverGrandeCity_ChampionsRoom_Text_BrendanCongratulations": {
+    "en": "BRENDAN: ... ... ... ... ... ...\\n... ... ... ... ... ... ... ...\\pIt can't be helped if that's the rule.\\p{PLAYER}, way to go!\\nCongratulations!",
+    "pt": "Brendan: … … … … … …\\n… … … … … … … …\\pSe é a regra, não tem jeito.\\p{PLAYER}, mandou bem! Parabéns!"
+  },
+  "EverGrandeCity_GlaciasRoom_Text_IntroSpeech": {
+    "en": "Welcome, my name is GLACIA of the\\nELITE FOUR.\\pI've traveled from afar to HOENN so\\nthat I may hone my ice skills.\\pBut all I have seen are challenges by\\nweak TRAINERS and their POKéMON.\\pWhat about you?\\pIt would please me to no end if I could\\ngo all out against you!",
+    "pt": "Boas-vindas. Meu nome é Glacia,\\nda Elite dos Quatro.\\pVim de longe até Hoenn para\\naprimorar as minhas habilidades\\lcom o gelo.\\pMas só vi desafios de Treinadores\\nfracos e seus Pokémon.\\pE você?\\pEu ficaria imensamente feliz se\\npudesse dar tudo de mim contra você!"
+  },
+  "EverGrandeCity_HallOfFame_Text_HereWeHonorLeagueChampions": {
+    "en": "STEVEN: This room...\\pThis is where we keep records of\\nPOKéMON that prevailed through\\lharsh battles.\\pIt is here that the LEAGUE CHAMPIONS\\nare honored.",
+    "pt": "Steven: Esta sala…\\pÉ aqui que guardamos os registros\\ndos Pokémon que triunfaram em\\lbatalhas duríssimas.\\pÉ aqui que os Campeões da Liga\\nsão homenageados."
+  },
+  "EverGrandeCity_HallOfFame_Text_LetsRecordYouAndYourPartnersNames": {
+    "en": "STEVEN: Come on, let's record your\\nname as a TRAINER who triumphed over\\lthe POKéMON LEAGUE, and the names of\\lthe partners who battled with you.",
+    "pt": "Steven: Venha, vamos registrar\\no seu nome, como o Treinador\\lque triunfou na Liga Pokémon,\\le o nome dos parceiros que\\lbatalharam com você."
+  },
+  "EverGrandeCity_SidneysRoom_Text_190728": {
+    "en": "Welcome, challenger!\\nI'm SIDNEY of the ELITE FOUR.\\pI like that look you're giving me.\\nI guess you'll give me a good match.\\lThat's good! Looking real good!\\pAll right! You and me, let's enjoy a\\nbattle that can only be staged here\\lin the POKéMON LEAGUE!",
+    "pt": "Que bom que veio me desafiar! Eu\\nsou o Sidney, da Elite dos Quatro.\\pGosto desse seu olhar. Acho que\\nvocê vai me dar uma boa luta.\\lIsso é bom! Muito bom mesmo!\\pMuito bem! Você e eu, vamos curtir\\numa batalha que só pode acontecer\\laqui, na Liga Pokémon!"
+  }
+}

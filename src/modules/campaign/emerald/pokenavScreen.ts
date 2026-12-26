@@ -1,5 +1,6 @@
 import { ButtonStyle, type ButtonBuilder } from "discord.js";
 import type { PokemonInstance } from "../../../domain/pokemon/types.js";
+import { editionOf } from "../../../domain/games.js";
 import type { OwnedPokemon } from "../../../db/repositories/PokemonRepository.js";
 import { composeEmeraldPokenavScreen, POKENAV_SEARCH_OPTIONS, POKENAV_TEXT, RIBBONS, ribbonGrid, type EmeraldPokenavScreen, type PokenavCondition, type RibbonId } from "../../hoenn-render/pokenav.js";
 import { HOENN_MAP_HEIGHT, HOENN_MAP_WIDTH, hoennPlaceNames, hoennSectionName, hoennTowns } from "../../hoenn-render/region.js";
@@ -154,8 +155,8 @@ async function ribbonsPage(session: Session, view: ViewAt<"ribbons">): Promise<P
 }
 
 /** GetMatchCallTrainerPic: a foto da batalha, ou a do contato que não luta. */
-async function entryPic({ female }: ScriptHost, { contact, rematch }: PhoneEntry): Promise<string | undefined> {
-  const file = rematch ? (await trainerCatalog()).trainer("emerald", rematch.trainers[0]!)?.picFile : contact?.type === "rival" ? (female ? "brendan" : "may") : contact?.id.toLowerCase();
+async function entryPic({ female, state }: ScriptHost, { contact, rematch }: PhoneEntry): Promise<string | undefined> {
+  const file = rematch ? (await trainerCatalog()).trainerIn(editionOf(state), rematch.trainers[0]!)?.picFile : contact?.type === "rival" ? (female ? "brendan" : "may") : contact?.id.toLowerCase();
   return file ? "assets/battle/emerald/trainers/front/" + file + ".png" : undefined;
 }
 

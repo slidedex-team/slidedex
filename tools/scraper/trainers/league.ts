@@ -1,4 +1,4 @@
-import type { TrainerVersionGroup } from "../../../src/domain/trainers/types.js";
+import type { TrainerSet } from "../../../src/domain/trainers/types.js";
 
 /**
  * Ordem dos ginásios e da Liga de cada jogo. A ordem, o líder e o mapa vêm dos scripts dos ginásios
@@ -23,7 +23,7 @@ export interface LeagueDefinition {
   mapName: string;
 }
 
-export const GYMS: Record<TrainerVersionGroup, GymDefinition[]> = {
+export const GYMS: Record<TrainerSet, GymDefinition[]> = {
   "firered-leafgreen": [
     { order: 1, leader: "TRAINER_LEADER_BROCK", badge: "Boulder Badge", mapPrefix: "PewterCity_Gym", type: "rock" },
     { order: 2, leader: "TRAINER_LEADER_MISTY", badge: "Cascade Badge", mapPrefix: "CeruleanCity_Gym", type: "water" },
@@ -44,14 +44,24 @@ export const GYMS: Record<TrainerVersionGroup, GymDefinition[]> = {
     { order: 7, leader: "TRAINER_TATE_AND_LIZA_1", badge: "Mind Badge", mapPrefix: "MossdeepCity_Gym", type: "psychic" },
     { order: 8, leader: "TRAINER_JUAN_1", badge: "Rain Badge", mapPrefix: "SootopolisCity_Gym", type: "water" },
   ],
+  "ruby-sapphire": [
+    { order: 1, leader: "TRAINER_ROXANNE", badge: "Stone Badge", mapPrefix: "RustboroCity_Gym", type: "rock" },
+    { order: 2, leader: "TRAINER_BRAWLY", badge: "Knuckle Badge", mapPrefix: "DewfordTown_Gym", type: "fighting" },
+    { order: 3, leader: "TRAINER_WATTSON", badge: "Dynamo Badge", mapPrefix: "MauvilleCity_Gym", type: "electric" },
+    { order: 4, leader: "TRAINER_FLANNERY", badge: "Heat Badge", mapPrefix: "LavaridgeTown_Gym", type: "fire" },
+    { order: 5, leader: "TRAINER_NORMAN", badge: "Balance Badge", mapPrefix: "PetalburgCity_Gym", type: "normal" },
+    { order: 6, leader: "TRAINER_WINONA", badge: "Feather Badge", mapPrefix: "FortreeCity_Gym", type: "flying" },
+    { order: 7, leader: "TRAINER_TATE_AND_LIZA", badge: "Mind Badge", mapPrefix: "MossdeepCity_Gym", type: "psychic" },
+    { order: 8, leader: "TRAINER_WALLACE", badge: "Rain Badge", mapPrefix: "SootopolisCity_Gym", type: "water" },
+  ],
 };
 
 /**
  * FRLG: PokemonLeague_*Room/scripts.inc (revanche após FLAG_SYS_CAN_LINK_WITH_RS; o Campeão é o rival e a variante
  * sai de VAR_STARTER_MON em PokemonLeague_ChampionsRoom_EventScript_Battle/Rematch).
- * Emerald: EverGrandeCity_*Room/scripts.inc (sem revanche da Elite Four).
+ * Emerald, Ruby e Sapphire: EverGrandeCity_*Room/scripts.inc (sem revanche da Elite Four).
  */
-export const LEAGUE: Record<TrainerVersionGroup, LeagueDefinition[]> = {
+export const LEAGUE: Record<TrainerSet, LeagueDefinition[]> = {
   "firered-leafgreen": [
     { role: "elite-four", name: "Lorelei", trainers: ["TRAINER_ELITE_FOUR_LORELEI"], rematches: ["TRAINER_ELITE_FOUR_LORELEI_2"], mapName: "PokemonLeague_LoreleisRoom" },
     { role: "elite-four", name: "Bruno", trainers: ["TRAINER_ELITE_FOUR_BRUNO"], rematches: ["TRAINER_ELITE_FOUR_BRUNO_2"], mapName: "PokemonLeague_BrunosRoom" },
@@ -71,5 +81,12 @@ export const LEAGUE: Record<TrainerVersionGroup, LeagueDefinition[]> = {
     { role: "elite-four", name: "Glacia", trainers: ["TRAINER_GLACIA"], rematches: [], mapName: "EverGrandeCity_GlaciasRoom" },
     { role: "elite-four", name: "Drake", trainers: ["TRAINER_DRAKE"], rematches: [], mapName: "EverGrandeCity_DrakesRoom" },
     { role: "champion", name: "Wallace", trainers: ["TRAINER_WALLACE"], rematches: [], mapName: "EverGrandeCity_ChampionsRoom" },
+  ],
+  "ruby-sapphire": [
+    { role: "elite-four", name: "Sidney", trainers: ["TRAINER_SIDNEY"], rematches: [], mapName: "EverGrandeCity_SidneysRoom" },
+    { role: "elite-four", name: "Phoebe", trainers: ["TRAINER_PHOEBE"], rematches: [], mapName: "EverGrandeCity_PhoebesRoom" },
+    { role: "elite-four", name: "Glacia", trainers: ["TRAINER_GLACIA"], rematches: [], mapName: "EverGrandeCity_GlaciasRoom" },
+    { role: "elite-four", name: "Drake", trainers: ["TRAINER_DRAKE"], rematches: [], mapName: "EverGrandeCity_DrakesRoom" },
+    { role: "champion", name: "Steven", trainers: ["TRAINER_STEVEN"], rematches: [], mapName: "EverGrandeCity_ChampionsRoom" },
   ],
 };

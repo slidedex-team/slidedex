@@ -96,7 +96,12 @@ export interface RawTrainer {
   party: RawTrainerMon[];
 }
 
+/** O pokeruby diz o tipo pelo campo da union: .party = {.ItemCustomMoves = gTrainerParty_Steven }. */
 const PARTY_MACROS: Record<string, TrainerPartyType> = {
+  NoItemDefaultMoves: "NoItemDefaultMoves",
+  NoItemCustomMoves: "NoItemCustomMoves",
+  ItemDefaultMoves: "ItemDefaultMoves",
+  ItemCustomMoves: "ItemCustomMoves",
   NO_ITEM_DEFAULT_MOVES: "NoItemDefaultMoves",
   NO_ITEM_CUSTOM_MOVES: "NoItemCustomMoves",
   ITEM_DEFAULT_MOVES: "ItemDefaultMoves",
@@ -127,7 +132,7 @@ function matchingBrace(source: string, open: number): number {
 export function parseParties(source: string, defines: Defines): Map<string, RawTrainerMon[]> {
   const clean = expandObjectMacros(stripComments(source));
   const parties = new Map<string, RawTrainerMon[]>();
-  for (const match of clean.matchAll(/static\s+const\s+struct\s+TrainerMon\w+\s+(\w+)\s*\[\s*\]\s*=\s*\{/g)) {
+  for (const match of clean.matchAll(/(?:static\s+)?const\s+struct\s+TrainerMon\w+\s+(\w+)\s*\[\s*\]\s*=\s*\{/g)) {
     const open = match.index + match[0].length - 1;
     const body = clean.slice(open + 1, matchingBrace(clean, open));
     parties.set(
@@ -143,7 +148,7 @@ export function parseParties(source: string, defines: Defines): Map<string, RawT
         };
         return {
           iv: number("iv"),
-          lvl: number("lvl"),
+          lvl: number(fields.level === undefined ? "lvl" : "level"),
           species: fields.species ?? "SPECIES_NONE",
           heldItem: fields.heldItem && fields.heldItem !== "ITEM_NONE" ? fields.heldItem : null,
           moves: fields.moves ? parseList(fields.moves) : null,
@@ -161,7 +166,7 @@ export function parseTrainers(trainersSource: string, partiesSource: string, def
     const index = defines.get(id);
     if (index === undefined) throw new Error(`Constante ${id} sem valor`);
     const fields = parseStruct(value);
-    const partyMatch = /^(\w+)\s*\(\s*(\w+)\s*\)/.exec(fields.party ?? "");
+    const partyMatch = /^(\w+)\s*\(\s*(\w+)\s*\)/.exec(fields.party ?? "") ?? /^\{\s*\.(\w+)\s*=\s*(?!NULL\b)(\w+)\s*\}/.exec(fields.party ?? "");
     const partyType = partyMatch ? PARTY_MACROS[partyMatch[1]!] : "NoItemDefaultMoves";
     if (!partyType) throw new Error(`${id}: party ${fields.party} desconhecida`);
     const partySymbol = partyMatch?.[2] ?? null;

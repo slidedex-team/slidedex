@@ -37,6 +37,8 @@ export function indexScripts(files: ReadonlyMap<string, string>): ScriptIndex {
   const battles: TrainerBattleCall[] = [];
   for (const [file, source] of files) {
     let current: ScriptBlock | null = null;
+    // rótulos seguidos são o mesmo texto (Route111_Text_1ABF50, Route118_Text_1ABF50... no pokeruby)
+    let shared: string[] = [];
     let lineNumber = 0;
     for (const raw of source.split(/\r?\n/)) {
       lineNumber++;
@@ -44,6 +46,7 @@ export function indexScripts(files: ReadonlyMap<string, string>): ScriptIndex {
       if (label) {
         const block: ScriptBlock = { label: label[1]!, file, lines: [], next: null };
         if (current) current.next = block.label;
+        shared = current && !current.lines.length && !texts.has(current.label) ? [...shared, block.label] : [block.label];
         if (!blocks.has(block.label)) blocks.set(block.label, block);
         current = block;
         continue;
@@ -51,7 +54,7 @@ export function indexScripts(files: ReadonlyMap<string, string>): ScriptIndex {
       if (!current) continue;
       const string = STRING_LINE.exec(raw);
       if (string) {
-        texts.set(current.label, (texts.get(current.label) ?? "") + string[1]!);
+        for (const name of shared) texts.set(name, (texts.get(name) ?? "") + string[1]!);
         continue;
       }
       const line = raw.replace(/@.*$/, "").trim();
@@ -142,8 +145,11 @@ export function jumpTargets(line: string): string[] {
   return args(match[2]!, "").filter(isLabel);
 }
 
-/** pokefirered: os scripts dos treinadores comuns (Route3_EventScript_Ben e afins), chamados pelo object event do mapa. */
-const TRAINER_SCRIPTS = "data/scripts/trainers.inc";
+/**
+ * pokefirered: os scripts dos treinadores comuns (Route3_EventScript_Ben e afins), chamados pelo object event do mapa.
+ * pokeruby: as cenas de Mt. Chimney e do alto de Mt. Pyre.
+ */
+const TRAINER_SCRIPTS = new Set(["data/scripts/trainers.inc", "data/scripts/magma_chimney.inc", "data/scripts/magma_summit.inc"]);
 
 export interface ReachedBattle {
   call: TrainerBattleCall;
@@ -164,7 +170,7 @@ export function reachableBattles(index: ScriptIndex, start: string, battlesByLab
     if (seen.has(key) || depth > maxDepth) return;
     seen.add(key);
     const block = index.blocks.get(label);
-    if (!block || !(block.file.startsWith("data/maps/") || block.file === TRAINER_SCRIPTS)) return;
+    if (!block || !(block.file.startsWith("data/maps/") || TRAINER_SCRIPTS.has(block.file))) return;
     for (const call of battlesByLabel.get(label) ?? []) found.push(starter === undefined ? { call } : { call, starter });
     let switchOnStarter = false;
     let ended = false;
@@ -228,7 +234,7 @@ export function introBeforeBattle(index: ScriptIndex, call: TrainerBattleCall): 
   return undefined;
 }
 
-const KEPT_PLACEHOLDERS = new Set(["PLAYER", "RIVAL", "STR_VAR_1", "STR_VAR_2", "STR_VAR_3"]);
+const KEPT_PLACEHOLDERS = new Set(["PLAYER", "RIVAL", "STR_VAR_1", "STR_VAR_2", "STR_VAR_3", "EVIL_TEAM"]);
 
 /**
  * Texto do jogo (.string) para exibição: \p vira quebra de linha (nova caixa de texto), \n e \l viram espaço,
