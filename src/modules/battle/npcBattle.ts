@@ -8,7 +8,7 @@ import { MULTI_PARTY_SIZE, type AnyBattleState, type FrontierFacility, type Pyra
 import { battleReport, type BattleReport } from "../../domain/battle/results.js";
 import { adjustFriendship, isLeagueTrainerClass } from "../../domain/battle/friendship.js";
 import type { BattleField, BattleView, BattlerId, BattlerView, FieldEvent } from "../../domain/battle/types.js";
-import type { SpriteVersionGroup } from "../../domain/games.js";
+import { isRubySapphire, type EditionId, type SpriteVersionGroup } from "../../domain/games.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
 import { cryptoRng, lcgRng } from "../../domain/pokemon/rng.js";
 import { createPokemon, movePp, withPersonality } from "../../domain/pokemon/create.js";
@@ -439,7 +439,7 @@ export function stevenPartner(container: Container): NpcPartner {
  */
 export async function startNpcBattle(
   container: Container,
-  input: { trainer2?: TrainerData; partner?: NpcPartner; members?: number[]; userId: string; playerName: string; guildId: string; channelId: string; versionGroup: SpriteVersionGroup; trainer: TrainerData; title?: string; early?: boolean; /** gRngValue do jogador: a equipe e a batalha saem dele */ seed?: number; /** OPTION: "set" não pergunta se quer trocar */ battleStyle?: "shift" | "set"; /** de onde a batalha começou: o terreno (efeitos) e o fundo do mapa */ field?: BattleField; /** GetCurrentRegionMapSectionId: o lugar da batalha (amizade) */ location?: string },
+  input: { trainer2?: TrainerData; partner?: NpcPartner; members?: number[]; userId: string; playerName: string; guildId: string; channelId: string; versionGroup: SpriteVersionGroup; /** a versão do save */ edition?: EditionId | undefined; trainer: TrainerData; title?: string; early?: boolean; /** gRngValue do jogador: a equipe e a batalha saem dele */ seed?: number; /** OPTION: "set" não pergunta se quer trocar */ battleStyle?: "shift" | "set"; /** de onde a batalha começou: o terreno (efeitos) e o fundo do mapa */ field?: BattleField; /** GetCurrentRegionMapSectionId: o lugar da batalha (amizade) */ location?: string },
 ): Promise<{ error: string } | { row: BattleRow }> {
   const vg = trainerVersionGroup(input.versionGroup);
   const { trainer, trainer2, partner } = input;
@@ -475,6 +475,7 @@ export async function startNpcBattle(
     player: { id: input.userId, name: input.playerName, party: playerParty, bag, otId: container.game.otId(player), ...(container.campaigns ? { badges: await container.campaigns.badges(input.userId) } : {}) },
     trainer: { id: trainer.id, name: title, party, aiFlags: trainer.aiFlags, items: trainer.items },
     versionGroup: vg,
+    ...(isRubySapphire(input.edition) ? { rubySapphire: true } : {}),
     environment: input.field?.environment ?? environmentFor(background),
     ...(input.field?.weather ? { weather: input.field.weather } : {}),
     prizeMoney: prizeOf(trainer) + (trainer2 ? prizeOf(trainer2) : 0),

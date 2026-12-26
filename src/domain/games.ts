@@ -55,6 +55,8 @@ export function editionOf(save: { region?: "hoenn"; edition?: string }): Edition
   return isEdition(save.edition) && EDITIONS[save.edition].region === region ? save.edition : baseEdition(region);
 }
 
+export const isRubySapphire = (edition: EditionId | undefined): boolean => edition === "ruby" || edition === "sapphire";
+
 export function isSpriteVersionGroup(value: string): value is SpriteVersionGroup {
   return (SPRITE_VERSION_GROUPS as readonly string[]).includes(value);
 }

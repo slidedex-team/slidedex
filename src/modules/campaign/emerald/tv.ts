@@ -1,6 +1,8 @@
 import { getVar, hasFlag, setFlag, type ScriptHost } from "../script.js";
 import type { TowerInterview } from "./interviews.js";
 import type { BattleReport } from "../../../domain/battle/results.js";
+import { editionOf } from "../../../domain/games.js";
+import { editionDetails } from "../editionDetails.js";
 import { chance, random16 } from "./random.js";
 import type { Outbreak } from "../../events/rules.js";
 import type { CampaignState } from "../state.js";
@@ -247,7 +249,8 @@ export function tryRandomOutbreak(host: Who & Roller): void {
   if (!hasFlag(host.state, "FLAG_SYS_GAME_CLEAR") || tv.shows.some((show) => show?.kind === "MASS_OUTBREAK") || !chance(host, 200)) return;
   const slot = normalSlot(tv);
   if (slot === undefined) return;
-  const outbreak = OUTBREAKS[random16(host) % OUTBREAKS.length]!;
+  const list = editionDetails(editionOf(host.state))?.outbreaks ?? OUTBREAKS;
+  const outbreak = list[random16(host) % list.length]!;
   putShow(host, slot, "MASS_OUTBREAK", { ...outbreak, days: 1 }, true);
 }
 

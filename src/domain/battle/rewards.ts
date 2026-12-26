@@ -130,7 +130,7 @@ export function pickup(core: BattleCore, party: PokemonInstance[] = (core.state 
     if (core.random() % 10 !== 0) return;
     const roll = core.random() % 100;
     // GetBattlePyramidPickupItemId
-    const item = pyramid ? pyramid.pickup.items[pyramid.pickup.chances.findIndex((chance) => chance > roll)]! : pickupItem(state.versionGroup, roll, instance.level);
+    const item = pyramid ? pyramid.pickup.items[pyramid.pickup.chances.findIndex((chance) => chance > roll)]! : pickupItem(state.rubySapphire ? "ruby-sapphire" : state.versionGroup, roll, instance.level);
     instance.heldItem = item;
     core.message("picked-up", { partyIndex, item });
   });

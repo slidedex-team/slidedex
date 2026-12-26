@@ -1,5 +1,6 @@
 import { EDITIONS, editionsOf, type EditionId } from "../../domain/games.js";
 import { withEdition } from "../campaign/edition.js";
+import { editionDetails } from "../campaign/editionDetails.js";
 import { EDITION_TRADES, tradeNamed } from "../campaign/ingameTrades.js";
 import { editionChoices } from "../campaign/script.js";
 import { loadWorld, mapLabel, type World } from "../campaign/world.js";
@@ -14,6 +15,8 @@ export interface EditionFacts {
   missing: EditionMon[];
   prizes: { species: string; coins: number }[];
   trades: { wanted: string; given: string; place: string }[];
+  /** Hoenn: a equipe vilã e o lendário da história, e quem vaga pelas rotas depois da Liga (no Emerald, um dos dois, à escolha) */
+  story?: { teams: ("aqua" | "magma")[]; legend: string; roamers: string[] };
 }
 
 export interface EditionMon {
@@ -30,7 +33,15 @@ const TRADE_PLACES: Record<string, string> = {
   INGAME_TRADE_NIDORAN: "Route 5 (túnel)",
   INGAME_TRADE_NIDORINOA: "Route 11",
   INGAME_TRADE_LICKITUNG: "Route 18",
+  INGAME_TRADE_SEEDOT: "Rustboro City",
+  INGAME_TRADE_PLUSLE: "Fortree City",
+  INGAME_TRADE_HORSEA: "Pacifidlog Town",
 };
+
+function storyOf(id: EditionId): NonNullable<EditionFacts["story"]> {
+  const details = editionDetails(id);
+  return details ? { teams: [details.team], legend: details.legend, roamers: [details.roamer] } : { teams: ["aqua", "magma"], legend: "SPECIES_RAYQUAZA", roamers: ["SPECIES_LATIAS", "SPECIES_LATIOS"] };
+}
 
 type Places = Map<string, Omit<EditionMon, "species">>;
 
@@ -70,7 +81,8 @@ export function editionFacts(id: EditionId): EditionFacts {
     only: storyFirst(only),
     missing: storyFirst([...missing]),
     prizes: region === "kanto" ? prizesOf(id) : [],
-    trades: region === "kanto" ? Object.keys(EDITION_TRADES.leafgreen!).flatMap((name) => ((trade) => (trade ? [{ wanted: trade.wanted, given: trade.given, place: TRADE_PLACES[name]! }] : []))(tradeNamed(name, id))) : [],
+    trades: Object.keys(EDITION_TRADES[region === "kanto" ? "leafgreen" : "ruby"]!).flatMap((name) => ((trade) => (trade ? [{ wanted: trade.wanted, given: trade.given, place: TRADE_PLACES[name]! }] : []))(tradeNamed(name, id))),
+    ...(region === "hoenn" ? { story: storyOf(id) } : {}),
   };
   cache.set(id, facts);
   return facts;

@@ -2,6 +2,7 @@ import { cryptoRng } from "../../../domain/pokemon/rng.js";
 import { HOENN_ROAMER_LEVEL, initRoamer } from "../roamer.js";
 import { getVar, pushScriptText, scriptText, scriptValue, setFlag, type Outcome } from "../script.js";
 import type { CampaignState } from "../state.js";
+import { editionDetails } from "../editionDetails.js";
 import type { EmeraldContext, EmeraldPart } from "./parts.js";
 import { gabbyOf, gameStat, newsOnAir, notAnotherOutbreak, otherSeenSpecies, playersHouseNews, pokeNewsActive, putRecordMixShow, randomActiveShow, setTelevisions, tvOf } from "./tv.js";
 import { random16 } from "./random.js";
@@ -172,8 +173,13 @@ export const TV_PART: EmeraldPart = {
         return "next";
       }
       case "InitRoamer": {
-        // MULTI_TV_LATI: vermelho (0) é a Latias e azul (1), o Latios
-        const species = host.speciesDex(Number(getVar(state, "VAR_0x8004")) ? "SPECIES_LATIOS" : "SPECIES_LATIAS");
+        // MULTI_TV_LATI: vermelho (0) é a Latias e azul (1), o Latios. Em Ruby e Sapphire é a versão que decide (ROAMER_SPECIES)
+        const own = editionDetails(host.world.edition)?.roamer;
+        if (own) {
+          state.vars.VAR_ROAMER_POKEMON = Number(own === "SPECIES_LATIOS");
+          result(state.vars.VAR_ROAMER_POKEMON);
+        }
+        const species = host.speciesDex(own ?? (Number(getVar(state, "VAR_0x8004")) ? "SPECIES_LATIOS" : "SPECIES_LATIAS"));
         const pokemon = species ? host.createMon?.(species, HOENN_ROAMER_LEVEL) : undefined;
         if (pokemon) initRoamer(state, pokemon, host.rng ?? cryptoRng);
         return "next";

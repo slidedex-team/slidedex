@@ -66,6 +66,8 @@ export interface NpcBattleInput {
    */
   partner?: Omit<NpcTrainerInput, "aiFlags" | "items">;
   versionGroup: SpriteVersionGroup;
+  /** O save é de Ruby ou Sapphire (o Pickup). */
+  rubySapphire?: boolean;
   environment: BattleEnvironment;
   /** Prêmio base sem Amulet Coin (Cmd_getmoneyreward: 4 x nível do último Pokémon x (dupla ? 2 : 1) x gTrainerMoneyTable). */
   prizeMoney: number;
@@ -134,6 +136,7 @@ export class NpcBattle extends TrainerBattle {
       ...(input.seed !== undefined ? { seed: input.seed } : {}),
       rules: { bagItems: !input.frontier || input.frontier === "pyramid" },
     }, !!trainer2);
+    if (input.rubySapphire) state.rubySapphire = true;
     // BattleAI_HandleItemUseBeforeAISetup: só os itens de gTrainerBattleOpponent_A, e nenhum com BATTLE_TYPE_INGAME_PARTNER
     const items = partner ? [] : (input.trainer.items ?? []).slice(0, 4).filter((item): item is string => !!item);
     const foe = partner ? 2 : 1;

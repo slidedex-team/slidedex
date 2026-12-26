@@ -60,6 +60,8 @@ export interface WildBattleInput {
   wild: PokemonInstance;
   bag: Record<string, number>;
   versionGroup: SpriteVersionGroup;
+  /** O save é de Ruby ou Sapphire (o Pickup). */
+  rubySapphire?: boolean;
   environment: BattleEnvironment;
   alreadyCaught: (species: number) => boolean;
   seed?: number;

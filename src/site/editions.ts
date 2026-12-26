@@ -20,6 +20,7 @@ export function editionsView(catalog: Catalog) {
         so: mons(facts.only),
         faltam: mons(facts.missing),
         premios: facts.prizes.map((prize) => ({ ...ref(prize.species), fichas: prize.coins })),
+        ...(facts.story ? { historia: { equipes: facts.story.teams, lendario: ref(facts.story.legend), vagam: facts.story.roamers.map(ref) } } : {}),
         trocas: facts.trades.map((trade) => ({ da: ref(trade.wanted), recebe: ref(trade.given), lugar: trade.place })),
       };
     }),

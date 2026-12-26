@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { baseEdition, editionsOf, type EditionId, type RegionId } from "../../domain/games.js";
 import { paths } from "../../shared/paths.js";
+import { editionDetails, type EditionDetails } from "./editionDetails.js";
 import { loadWorld, type World, type WorldMap } from "./world.js";
 
 /** O que muda no mundo de uma versão (data/generated/editions.json, de tools/scraper/overworld/editions.ts). */
@@ -46,6 +47,16 @@ function withLayer(world: World, layer: EditionLayer): World {
   };
 }
 
+/** Os itens do chão e os escondidos de Ruby e Sapphire nos mapas do Emerald. */
+function withItems(world: World, { items, scripts }: EditionDetails): World {
+  const maps = { ...world.maps };
+  for (const [id, { drop, add = [] }] of Object.entries(items)) {
+    const map = maps[id]!;
+    maps[id] = { ...map, objects: [...map.objects.filter((object) => !drop.includes(object.script)), ...add.map((object) => ({ ...object, id: object.script }))], bgs: map.bgs.filter((bg) => !bg.flag || !drop.includes(bg.flag)) };
+  }
+  return { ...world, maps, scripts: { ...world.scripts, scripts: { ...world.scripts.scripts, ...scripts } } };
+}
+
 let layers: Partial<Record<EditionId, EditionLayer>> | undefined;
 const editionLayer = (edition: EditionId): EditionLayer | undefined =>
   (layers ??= JSON.parse(readFileSync(path.join(paths.generatedData, "hoenn", "ruby-sapphire.json"), "utf8")) as Partial<Record<EditionId, EditionLayer>>)[edition];
@@ -64,7 +75,9 @@ export function withEdition(world: World, edition: EditionId): World {
   if (!own) {
     const diff = editionDiff(edition);
     const layer = world.region === "hoenn" ? editionLayer(edition) : undefined;
-    const base = layer ? withLayer(world, layer) : world;
+    const details = editionDetails(edition);
+    const story = layer ? withLayer(world, layer) : world;
+    const base = details ? withItems(story, details) : story;
     const maps = { ...base.maps };
     for (const [id, encounters] of Object.entries(diff?.encounters ?? {})) if (maps[id]) maps[id] = { ...maps[id]!, encounters };
     own = { ...base, edition, maps, scripts: { ...base.scripts, scripts: { ...base.scripts.scripts, ...diff?.scripts } } };

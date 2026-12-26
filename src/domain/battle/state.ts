@@ -133,6 +133,8 @@ export interface FieldState {
   started: boolean;
   progress: TurnProgress | null;
   versionGroup: SpriteVersionGroup;
+  /** O save é de Ruby ou Sapphire: o Pickup usa a tabela deles. */
+  rubySapphire?: true;
   environment: BattleEnvironment;
   /** GetCurrentRegionMapSectionId: onde a batalha acontece (o metLocation igual soma +1 nos ganhos de amizade). */
   location?: string;
