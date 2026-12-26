@@ -1,0 +1,30 @@
+{
+  "Text_DiscountSaleToday": {
+    "en": "Welcome!\\pWe're having a discount sale today!",
+    "pt": "Boas-vindas!\\pHoje estamos com uma liquidação!"
+  },
+  "gText_NurseJoy_Welcome": {
+    "en": "Hello, and welcome to the POKéMON\\nCENTER.\\pWe restore your tired POKéMON to\\nfull health.\\pWould you like to rest your POKéMON?",
+    "pt": "Olá, boas-vindas ao Centro Pokémon.\\pNós recuperamos totalmente os seus\\nPokémon cansados.\\pQuer que os seus Pokémon descansem?"
+  },
+  "gText_NurseJoy_ThankYouForWaiting": {
+    "en": "Thank you for waiting.\\pWe've restored your POKéMON to\\nfull health.",
+    "pt": "Obrigada por esperar.\\pOs seus Pokémon estão totalmente\\nrecuperados."
+  },
+  "UnknownString_81A0B57": {
+    "en": "Welcome to the POKéMON CABLE CLUB\\nTRADE CENTER.",
+    "pt": "Boas-vindas ao Centro de Trocas do\\nPokémon Cable Club."
+  },
+  "UnknownString_81A0B87": {
+    "en": "Welcome to the POKéMON CABLE CLUB\\nCOLOSSEUM.",
+    "pt": "Boas-vindas ao Colosseum do Pokémon\\nCable Club."
+  },
+  "UnknownString_81A0BB4": {
+    "en": "Welcome to the POKéMON CABLE CLUB\\nTIME CAPSULE.",
+    "pt": "Boas-vindas à Cápsula do Tempo do\\nPokémon Cable Club."
+  },
+  "UnusedMixRecordsPromptText": {
+    "en": "Would you like to mix records with other\\nTRAINERS?",
+    "pt": "Quer misturar os recordes com outros\\nTreinadores?"
+  }
+}
