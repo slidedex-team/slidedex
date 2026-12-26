@@ -1,0 +1,86 @@
+{
+  "LittlerootTown_Text_IfYouGoInGrassPokemonWillJumpOut": {
+    "en": "If you go in the tall grass at the sides\\nof this road, wild POKéMON will appear.",
+    "pt": "Se você entrar na grama alta dos\\nlados desta estrada, vão aparecer\\lPokémon selvagens."
+  },
+  "LittlerootTown_Text_DangerousIfYouDontHavePokemon": {
+    "en": "It's not safe to go out there if you\\ndon't have any POKéMON with you.",
+    "pt": "Não é seguro sair por aí sem nenhum\\nPokémon com você."
+  },
+  "LittlerootTown_Text_CanYouGoSeeWhatsHappening": {
+    "en": "I can hear someone shouting down the\\nroad here.\\pWhat should I do? What should we do?\\nSomebody has to go help...",
+    "pt": "Dá para ouvir alguém gritando mais\\nadiante na estrada.\\pO que eu faço? O que a gente faz?\\nAlguém tem que ir ajudar…"
+  },
+  "LittlerootTown_Text_YouSavedBirch": {
+    "en": "Boy, am I glad you went and rescued\\nthe PROFESSOR.",
+    "pt": "Puxa, que bom que você foi lá e\\nsalvou o professor."
+  },
+  "PlayersHouse_1F_Text_Machoke1": {
+    "en": "Gyao, gyao gyaoh...",
+    "pt": "Gyao, gyao gyaoh…"
+  },
+  "PlayersHouse_1F_Text_Machoke2": {
+    "en": "Gwagwah gwah...",
+    "pt": "Gwagwah gwah…"
+  },
+  "PlayersHouse_1F_Text_PortsInSlateportLilycove": {
+    "en": "DAD: Hm, a TICKET for a ferry?\\pIf I recall, there are ferry ports in\\nSLATEPORT and LILYCOVE.\\p{PLAYER}, if you have ambition as a\\nTRAINER, go to the BATTLE TOWER.\\pIt should teach you that there is\\nno end to a TRAINER's chosen path.",
+    "pt": "Pai: Hum, um Ticket para uma balsa?\\pSe não me engano, há portos de balsa\\nem Slateport e Lilycove.\\p{PLAYER}, se você tem ambição como\\nTreinador, vá à Battle Tower.\\pLá você vai aprender que o caminho\\nescolhido por um Treinador não tem\\lfim."
+  },
+  "UnknownString_8172C50": {
+    "en": "We bring you a special news bulletin.\\pWe've received reports of a blue FLYING\\nPOKéMON in various HOENN locales.\\pThe identity of this POKéMON has not\\nyet been determined.\\pWe now return you to your regular\\nmovie presentation.",
+    "pt": "Interrompemos a programação para um\\nboletim especial.\\pRecebemos relatos de um Pokémon\\nvoador azul em vários lugares de\\lHoenn.\\pA identidade desse Pokémon ainda não\\nfoi determinada.\\pVoltamos agora à programação normal\\nde filmes."
+  },
+  "UnknownString_8172D30": {
+    "en": "We bring you a special news bulletin.\\pWe've received reports of a red FLYING\\nPOKéMON in various HOENN locales.\\pThe identity of this POKéMON has not\\nyet been determined.\\pWe now return you to your regular\\nmovie presentation.",
+    "pt": "Interrompemos a programação para um\\nboletim especial.\\pRecebemos relatos de um Pokémon\\nvoador vermelho em vários lugares de\\lHoenn.\\pA identidade desse Pokémon ainda não\\nfoi determinada.\\pVoltamos agora à programação normal\\nde filmes."
+  },
+  "UnknownString_8172E0F": {
+    "en": "Gau gau!",
+    "pt": "Gau gau!"
+  },
+  "UnknownString_8172F31": {
+    "en": "The bookshelf is lined entirely with\\nbooks on POKéMON.\\pIt's {PLAYER}'s prized collection.",
+    "pt": "A estante está cheia só de livros\\nsobre Pokémon.\\pÉ a coleção preciosa de {PLAYER}."
+  },
+  "RivalsHouse_1F_Text_RivalIsUpstairsIThink": {
+    "en": "Our {STR_VAR_1} is upstairs, I think.",
+    "pt": "{STR_VAR_1} está lá em cima, eu\\nacho."
+  },
+  "RivalsHouse_1F_Text_WhereHasHusbandGone": {
+    "en": "Where has my husband gone?\\nJust when {PLAYER}{KUN} is visiting, too...\\pThat man can never sit still for long...\\nHe might be at his LAB.",
+    "pt": "Onde foi parar o meu marido?\\nLogo agora que {PLAYER}{KUN} veio\\lvisitar…\\pAquele homem não para quieto por\\nmuito tempo…\\lTalvez esteja no laboratório."
+  },
+  "RivalsHouse_1F_Text_WentOutSomewhere": {
+    "en": "Oh, {RIVAL} has gone out somewhere.\\pLike father, like child.\\n{RIVAL} can't stay quietly at home.",
+    "pt": "Ah, {RIVAL} saiu para algum lugar.\\pPuxou ao pai.\\n{RIVAL} não aguenta ficar em casa."
+  },
+  "RivalsHouse_2F_Text_MayGettingReady": {
+    "en": "POKéMON fully restored!\\nItems ready, and... Huh?",
+    "pt": "Pokémon totalmente recuperados!\\nItens prontos e… Hã?"
+  },
+  "UnknownString_8173A76": {
+    "en": "It's lined with POKéMON picture books.",
+    "pt": "Está cheia de livros ilustrados\\nsobre Pokémon."
+  },
+  "UnknownString_8173A9D": {
+    "en": "POKéMON SPECIES & HABITATS...\\nHUMAN & POKéMON COEXISTENCE...\\lPOKéMONOLOGY FOR BEGINNERS...\\pIt's brimming with books written by\\nPROF. BIRCH.",
+    "pt": "\"Espécies e Habitats dos Pokémon\"…\\n\"A Convivência entre Humanos e\\lPokémon\"…\\l\"Pokémonologia para Iniciantes\"…\\pEstá abarrotada de livros escritos\\npelo Prof. Birch."
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_MightBeGoodIdeaToGoSeeRival": {
+    "en": "PROF. BIRCH: If you work at POKéMON\\nand gain experience, I think you'll make\\la darn good TRAINER.\\pMy kid, {RIVAL}, is out on ROUTE 103\\nstudying POKéMON.\\pIt might not be a bad idea for you to\\ngo see {RIVAL}. What do you think?",
+    "pt": "Prof. Birch: Se você se dedicar aos\\nPokémon e ganhar experiência, acho\\lque vai longe como Treinador.\\p{RIVAL}, da minha família, está na\\nRota 103 estudando Pokémon.\\pTalvez não seja má ideia você ir até\\nlá ver {RIVAL}. O que acha?"
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_BirchRivalRoute103": {
+    "en": "PROF. BIRCH: {RIVAL} should be on\\nROUTE 103 somewhere.\\pIf you or your POKéMON get tired,\\nget some rest at home.",
+    "pt": "Prof. Birch: {RIVAL} deve estar em\\nalgum lugar da Rota 103.\\pSe você ou os seus Pokémon ficarem\\ncansados, descansem um pouco em\\lcasa."
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_CountlessPokemonAwait": {
+    "en": "PROF. BIRCH: Countless POKéMON await\\nyou!\\pArgh, I'm getting the itch to get out\\nand do fieldwork again!",
+    "pt": "Prof. Birch: Inúmeros Pokémon\\nesperam por você!\\pArgh, está me dando aquela\\ncoceira de sair para o trabalho\\lde campo de novo!"
+  },
+  "LittlerootTown_ProfessorBirchsLab_Text_BrendanGotPokedexTooTakeThese": {
+    "en": "BRENDAN: Huh...\\nSo you got a POKéDEX, too.\\pWell then, here.\\nI'll give you this.",
+    "pt": "Brendan: Hã… Então você também\\nganhou uma Pokédex.\\pBom, então toma. Vou te\\ndar isto aqui."
+  }
+}
