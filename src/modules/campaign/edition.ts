@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { baseEdition, editionsOf, type EditionId, type RegionId } from "../../domain/games.js";
 import { paths } from "../../shared/paths.js";
@@ -14,6 +14,42 @@ let diffs: Partial<Record<EditionId, EditionDiff>> | undefined;
 export const editionDiff = (edition: EditionId): EditionDiff | undefined =>
   (diffs ??= JSON.parse(readFileSync(path.join(paths.generatedData, "editions.json"), "utf8")) as Partial<Record<EditionId, EditionDiff>>)[edition];
 
+/** A camada de Ruby e Sapphire (data/generated/hoenn/ruby-sapphire.json, de tools/scraper/overworld/rubySapphire.ts). */
+interface EditionLayer {
+  maps: Record<string, Omit<Partial<WorldMap>, "objects"> & { id: string; objects: (Omit<WorldMap["objects"][number], "id"> & { localId: string })[] }>;
+  scripts: World["scripts"]["scripts"];
+  texts: Record<string, string>;
+  next: Record<string, string>;
+}
+
+const plain = (text: string) => text.replace(/\\[nlp]/g, " ").replace(/\s+/g, " ").trim();
+
+/** Os textos da camada em português: os de data/translations/pt-BR/ruby-sapphire, ou os do Emerald quando a fala é a mesma. */
+function layerTexts(world: World, layer: EditionLayer): Record<string, string> {
+  const folder = path.join(paths.translations, "pt-BR", "ruby-sapphire");
+  const files = existsSync(folder) ? readdirSync(folder).filter((file) => file.endsWith(".json")).sort() : [];
+  const translated = Object.assign({}, ...files.map((file) => JSON.parse(readFileSync(path.join(folder, file), "utf8")))) as Record<string, { en: string; pt: string }>;
+  const emerald = new Map(Object.entries(world.scripts.texts).map(([label, en]) => [plain(en), world.texts[label]!]));
+  return Object.fromEntries(Object.entries(layer.texts).map(([label, en]) => [label, translated[label.slice("RS_".length)]?.pt ?? emerald.get(plain(en)) ?? en]));
+}
+
+/** O mundo do Emerald com os mapas, os scripts e as falas da história de Ruby ou Sapphire por cima. */
+function withLayer(world: World, layer: EditionLayer): World {
+  const maps = { ...world.maps };
+  for (const [id, { objects, ...map }] of Object.entries(layer.maps)) maps[id] = { ...maps[id], ...map, objects: objects.map(({ localId, ...object }) => ({ ...object, id: localId })) } as WorldMap;
+  const { scripts } = world;
+  return {
+    ...world,
+    maps,
+    scripts: { ...scripts, scripts: { ...scripts.scripts, ...layer.scripts }, texts: { ...scripts.texts, ...layer.texts }, next: { ...scripts.next, ...layer.next } },
+    texts: { ...world.texts, ...layerTexts(world, layer) },
+  };
+}
+
+let layers: Partial<Record<EditionId, EditionLayer>> | undefined;
+const editionLayer = (edition: EditionId): EditionLayer | undefined =>
+  (layers ??= JSON.parse(readFileSync(path.join(paths.generatedData, "hoenn", "ruby-sapphire.json"), "utf8")) as Partial<Record<EditionId, EditionLayer>>)[edition];
+
 const built = new WeakMap<World, Map<EditionId, World>>();
 
 /**
@@ -27,9 +63,11 @@ export function withEdition(world: World, edition: EditionId): World {
   let own = versions.get(edition);
   if (!own) {
     const diff = editionDiff(edition);
-    const maps = { ...world.maps };
+    const layer = world.region === "hoenn" ? editionLayer(edition) : undefined;
+    const base = layer ? withLayer(world, layer) : world;
+    const maps = { ...base.maps };
     for (const [id, encounters] of Object.entries(diff?.encounters ?? {})) if (maps[id]) maps[id] = { ...maps[id]!, encounters };
-    own = { ...world, edition, maps, scripts: { ...world.scripts, scripts: { ...world.scripts.scripts, ...diff?.scripts } } };
+    own = { ...base, edition, maps, scripts: { ...base.scripts, scripts: { ...base.scripts.scripts, ...diff?.scripts } } };
     versions.set(edition, own);
   }
   return own;

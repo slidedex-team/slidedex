@@ -9,6 +9,7 @@ import { compileCampaignScripts, writeCampaignScripts } from "./scripts.js";
 import { decodeIndexedPng, parseJascPalette, sliceTiles, type IndexedImage, type Palette, type RgbaImage } from "../battle/gba.js";
 import type { RegionId } from "../../../src/domain/games.js";
 import { tmHmAliases } from "../trainers/parseTrainers.js";
+import { RUBY_LAYOUTS, type RubyLayout } from "./rubySapphire.js";
 import { behaviorEncounters, EMERALD_CODE_METATILES, EMERALD_TILESET_ANIMS, enumValues, type TilesetAnim } from "./emerald.js";
 
 /**
@@ -897,6 +898,29 @@ export async function scrapeOverworld(region: RegionId = "kanto"): Promise<Overw
       rgba.data.set([color[0], color[1], color[2], 255], i * 4);
     }
     await writer.write("fossils/" + fossil + ".png", rgba);
+  }
+
+  // os mapas que só Ruby e Sapphire têm: os blocos do pokeruby com os tilesets do Emerald, que desenham igual
+  if (hoenn) {
+    const ruby = await DecompSource.open("pokeruby", path.join(paths.cache, "decomp"));
+    const theirs = (JSON.parse(await ruby.read("data/layouts/layouts.json")) as { layouts: typeof layouts }).layouts;
+    const drawn: Record<string, RubyLayout> = {};
+    for (const [name, id] of RUBY_LAYOUTS) {
+      const layout = theirs.find((entry) => entry?.id === id)!;
+      const picture = await drawLayout(layout, await ruby.readBinary(layout.blockdata_filepath), layout.width, layout.height);
+      const edge = await drawLayout(layout, await ruby.readBinary(layout.border_filepath), 2, 2);
+      const file = "maps/rs-" + name;
+      drawn[name] = {
+        width: layout.width,
+        height: layout.height,
+        below: await writer.write(file + "-below.png", picture.below),
+        above: await writer.write(file + "-above.png", picture.above),
+        border: { width: 2, height: 2, below: await writer.write(file + "-border-below.png", edge.below), above: await writer.write(file + "-border-above.png", edge.above), ...(edge.anim.length ? { anim: edge.anim } : {}) },
+        ...(picture.anim.length ? { anim: picture.anim } : {}),
+        cells: picture.cells,
+      };
+    }
+    await writeFileAtomic(path.join(generated, "ruby-sapphire-layouts.json"), JSON.stringify(drawn));
   }
 
   const atlas: RgbaImage = { width: ANIM_COLUMNS * 16, height: Math.max(1, Math.ceil(atlasFrames.length / ANIM_COLUMNS)) * 16, data: new Uint8Array(0) };

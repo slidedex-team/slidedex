@@ -41,6 +41,13 @@ const SPECIAL_ALIASES: Record<string, string> = {
   GetDaycareCostAndPrepareString: "GetDaycareCost",
   MoveDeleterChooseMoveToForget: "SelectMoveDeleterMove",
   ShowEasyChatProfile: "ShowEasyChatMessage",
+  // os nomes do pokeruby
+  sub_80818A4: "DoOrbEffect",
+  sub_80818FC: "FadeOutOrbEffect",
+  sub_8081924: "Script_FadeOutMapMusic",
+  ScrSpecial_StartGroudonKyogreBattle: "StartLegendaryBattle",
+  ScrSpecial_StartRayquazaBattle: "StartLegendaryBattle",
+  ScrSpecial_HealPlayerParty: "HealPlayerParty",
 };
 
 export const emeraldCommandName = (op: string): string => COMMAND_ALIASES[op] ?? op;
