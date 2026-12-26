@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { EDITIONS } from "../../../domain/games.js";
 import { useMe } from "../hooks/useMe.js";
 import { useOnline } from "../hooks/useLive.js";
 import { useTheme } from "../hooks/useTheme.js";
@@ -17,7 +18,7 @@ export function sectionOf(pathname: string): Section | null {
   if (first === "ranking" || first === "jogadores" || first === "torneio") return "ranking";
   if (["pokedex", "golpes", "itens", "npcs"].includes(first)) return "pokedex";
   if (first === "comandos" || first === "tutorial") return "guia";
-  if (first === "perfil" || first === "personagem" || first === "pokemon-box") return "voce";
+  if (first === "perfil" || first === "personagem" || first === "pokemon-box" || first === "versoes") return "voce";
   return null;
 }
 
@@ -159,6 +160,14 @@ export function AccountMenu() {
               <Icon name="shirt" />
               <span>
                 Personagem<small className={sub}>{me.jogo.menina ? "Mudar o visual da Leaf" : "Mudar o visual do Red"}</small>
+              </span>
+            </Link>
+          ) : null}
+          {me.jogo ? (
+            <Link role="menuitem" to="/versoes" className={item}>
+              <Icon name="gamepad-2" />
+              <span>
+                Versão<small className={sub}>{me.jogo.edicao ? "Pokémon " + EDITIONS[me.jogo.edicao].label : "Escolha a sua"}</small>
               </span>
             </Link>
           ) : null}

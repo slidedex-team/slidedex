@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { isJourneyVia } from "../modules/campaign/journey.js";
 import { newGame, newHoennGame, type CampaignState, type Journey } from "../modules/campaign/state.js";
-import type { RegionId } from "../domain/games.js";
+import { isEdition, type RegionId } from "../domain/games.js";
 import { lookCode, parseLook, parseRedLook, type LeafLook, type RedLook } from "../modules/look/catalog.js";
 import type { SiteActivity, SiteMon, SiteProfile, SiteScene, SiteState, SiteTravel } from "../modules/site/SiteSync.js";
 import type { Condition } from "../modules/campaign/condition.js";
@@ -348,6 +348,7 @@ export function parsePlayers(body: unknown): PlayerRecord[] {
           ...(journey ? { journey } : {}),
           ...(state.options?.dodgeTrainers === true ? { options: { dodgeTrainers: true } } : {}),
           ...savedLook(Boolean(record.female), state.look),
+          ...(isEdition(state.edition) ? { edition: state.edition } : {}),
           ...(scene ? { session: scene } : {}),
           ...(state.region === "hoenn" ? parseHoenn(state) : {}),
         },

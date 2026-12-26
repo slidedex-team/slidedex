@@ -12,7 +12,7 @@ import { savedPlayer } from "../../modules/ops/playerSave.js";
 import { releasePlayer } from "./release.js";
 
 type Result = { ok: boolean; text: string };
-type Action = "ajuda" | "pausar" | "voltar" | "pausas" | "portas" | "anunciar" | "saude" | "soltar" | "save";
+type Action = "ajuda" | "pausar" | "voltar" | "pausas" | "portas" | "hoenn" | "anunciar" | "saude" | "soltar" | "save";
 
 /** Os comandos de emergência do .adm (e os nomes que também valem). */
 const ACTIONS: Record<string, Action> = {
@@ -28,6 +28,7 @@ const ACTIONS: Record<string, Action> = {
   despausar: "voltar",
   portas: "portas",
   porta: "portas",
+  hoenn: "hoenn",
   anunciar: "anunciar",
   anuncio: "anunciar",
   anúncio: "anunciar",
@@ -58,6 +59,7 @@ export function opsUsage(prefix: string): string {
     "-# O quê: " + Object.keys(PAUSABLE).join(", ") + ". Ex.: `" + prefix + "adm pausar trocas 30m Arrumando um erro`.",
     p + "voltar <o quê>` tira a pausa (" + p + "voltar tudo` tira todas) e " + p + "pausas` mostra o que cada uma para",
     p + "portas` abre o jogo para todo mundo, ou volta a ser só da lista, sem reiniciar",
+    p + "hoenn` libera Hoenn para todo mundo que joga (até lá só você entra), ou tranca de novo",
     p + "anunciar <texto>` manda um aviso aos servidores; " + p + "anunciar editar <texto>` corrige e " + p + "anunciar apagar` apaga",
     p + "soltar @jogador` tira de batalha, troca, minijogo, viagem ou cena travada e leva ao Centro Pokémon",
     p + "save @jogador` volta o progresso de uma pessoa para um dos backups",
@@ -107,6 +109,21 @@ async function doorsCommand(container: Container, by: string, args: string[], pr
   }
   await access.setOpen(word === "abrir", by, now);
   return { ok: true, text: word === "abrir" ? "🔓 **O SlideDex está aberto para todo mundo**, no bot e no site. Se algo der errado, " + command("fechar") + " fecha de novo." : "🔒 O SlideDex voltou a ser só de quem está na lista. O progresso de todo mundo continua guardado." };
+}
+
+/** Hoenn abre para todos na mesma hora, quando o dono quiser: quem zera Kanto antes não passa na frente. */
+async function hoennCommand(container: Container, by: string, args: string[], prefix: string, now: number): Promise<Result> {
+  const { access } = container;
+  if (!access) return { ok: false, text: "A lista de acesso está desligada neste bot." };
+  const open = await access.hoennOpen();
+  const [word, sure] = args.map((arg) => arg.toLowerCase());
+  const command = (what: string) => "`" + prefix + "adm hoenn " + what + "`";
+  if (word !== "abrir" && word !== "fechar") return { ok: true, text: open ? "🔓 Hoenn está **liberada**: quem tem personagem em Kanto troca de região com `" + prefix + "regiao`. " + command("fechar") + " tranca a entrada." : "🔒 Hoenn está **trancada**: só você entra. " + command("abrir") + " libera para todo mundo que joga." };
+  if ((word === "abrir") === open) return { ok: true, text: open ? "🔓 Hoenn já está liberada." : "🔒 Hoenn já está trancada." };
+  if (sure !== YES)
+    return { ok: true, text: word === "abrir" ? "⚠️ Isso libera **Hoenn para todo mundo que joga**, na mesma hora. Cada um fica com um save em cada região e troca quando quiser com `" + prefix + "regiao`. O jogo continua " + ((await access.isOpen()) ? "aberto para todos" : "só para quem está na lista") + ".\nPara liberar: " + command("abrir " + YES) : "⚠️ Isso tranca a entrada em Hoenn. Quem já está lá continua jogando e pode voltar para Kanto, e ninguém perde o save.\nPara trancar: " + command("fechar " + YES) };
+  await access.setHoenn(word === "abrir", by, now);
+  return { ok: true, text: word === "abrir" ? "🔓 **Hoenn está liberada!** Quem joga já pode ir com `" + prefix + "regiao`. Para avisar os servidores: `" + prefix + "adm anunciar <texto>`." : "🔒 Hoenn voltou a ficar trancada. Os saves de lá continuam guardados." };
 }
 
 async function broadcastCommand(container: Container, message: Message, body: string, prefix: string, now: number): Promise<Result> {
@@ -205,6 +222,8 @@ export async function opsCommand(container: Container, message: Message, args: s
       return pausesList(container, now);
     case "portas":
       return log(await doorsCommand(container, by, rest, prefix, now));
+    case "hoenn":
+      return log(await hoennCommand(container, by, rest, prefix, now));
     case "anunciar": {
       // o texto como foi escrito, com as linhas (os argumentos perdem as quebras)
       const typed = /(?:anunciar|an[uú]ncio|recado)\s([\s\S]*)$/i.exec(message.content ?? "")?.[1];

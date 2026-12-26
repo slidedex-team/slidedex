@@ -5,6 +5,7 @@ import { RoomRepository } from "./RoomRepository.js";
 
 const INVITE = "convite";
 const DOORS = "portas";
+const HOENN_DOORS = "portas-hoenn";
 const FOREVER = 100 * 365 * 86_400_000;
 
 /** A lista de quem pode usar o SlideDex no teste fechado e a waitlist. */
@@ -33,6 +34,16 @@ export class AccessRepository {
   async setDoors(open: boolean, by: string, at: number): Promise<void> {
     if (open) await this.rooms.save("config", DOORS, { by, at }, at + FOREVER);
     else await this.rooms.delete("config", DOORS);
+  }
+
+  /** Hoenn liberada para quem joga (.adm hoenn abrir). */
+  async hoennOpen(): Promise<boolean> {
+    return Boolean(await this.rooms.get("config", HOENN_DOORS));
+  }
+
+  async setHoenn(open: boolean, by: string, at: number): Promise<void> {
+    if (open) await this.rooms.save("config", HOENN_DOORS, { by, at }, at + FOREVER);
+    else await this.rooms.delete("config", HOENN_DOORS);
   }
 
   all(): Promise<AccessRow[]> {

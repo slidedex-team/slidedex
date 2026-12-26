@@ -20,6 +20,7 @@ import { cryptoRng } from "../../domain/pokemon/rng.js";
 import { attachment, COLORS, errorNotice, gallery, notice, text, v2, type V2Payload, ephemeral, noticeCard, errorCard } from "../ui/v2.js";
 import { renderGenderChoice, type TrainerGender } from "./render.js";
 import { pauseBlock } from "../ops/pause.js";
+import { editionCard } from "../edition/card.js";
 
 export const GENDER_LABELS: Record<TrainerGender, string> = { male: "Menino", female: "Menina" };
 
@@ -175,16 +176,11 @@ async function finishClock(interaction: ComponentInteraction, container: Contain
     await container.game.register(userId, { trainerId: cryptoRng.next32() & 0xffff, secretId: cryptoRng.next32() & 0xffff }, { gender, clockOffset });
     if (!hoenn) container.activity?.({ kind: "registered", userId, female: gender === "female" });
   }
-  const prefix = container.config.discord.prefix;
-  await interaction.update({
-    ...noticeCard(
-      hoenn
-        ? "**" + interaction.user.username + "** chegou a Hoenn! O seu personagem é o mesmo de Kanto, com o mesmo visual · relógio em **" + formatClock(time) + "**.\nUse `" + prefix + "jogar` para começar: você está no caminhão da mudança, a caminho de Littleroot Town."
-        : `Cadastro completo! **${interaction.user.username}** · ${GENDER_LABELS[gender]} · relógio em **${formatClock(time)}**.\nUse \`${prefix}jogar\` para começar: você acorda no seu quarto em Pallet Town.`,
-      COLORS.success,
-    ),
-    attachments: [],
-  });
+  const intro = hoenn
+    ? "**" + interaction.user.username + "** chegou a Hoenn! O seu personagem é o mesmo de Kanto, com o mesmo visual · relógio em **" + formatClock(time) + "**. Falta escolher a versão: depois você começa no caminhão da mudança, a caminho de Littleroot Town."
+    : `Cadastro completo! **${interaction.user.username}** · ${GENDER_LABELS[gender]} · relógio em **${formatClock(time)}**. Falta escolher a versão: depois você acorda no seu quarto em Pallet Town.`;
+  await interaction.deferUpdate();
+  await interaction.editReply({ ...(await editionCard(container, userId, { intro })), attachments: [] });
 }
 
 export const clockButton = defineButton({

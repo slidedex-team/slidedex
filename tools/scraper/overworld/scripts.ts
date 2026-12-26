@@ -140,10 +140,10 @@ export function parseScriptFile(source: string, into: CampaignScripts, defined =
  * Compila os scripts e textos que a campanha usa: os dos mapas da campanha e tudo o que eles alcançam nos scripts
  * comuns (event_scripts.s e data/scripts, data/text).
  */
-export async function compileCampaignScripts(source: DecompSource, mapNames: string[], roots: string[], sharedScripts = new Map<string, string>()): Promise<CampaignScripts & { missing: string[] }> {
+export async function compileCampaignScripts(source: DecompSource, mapNames: string[], roots: string[], sharedScripts = new Map<string, string>(), build?: Set<string>): Promise<CampaignScripts & { missing: string[] }> {
   const all: CampaignScripts = { scripts: {}, texts: {}, next: {} };
   const emerald = source.repo === "pokeemerald";
-  const defined = emerald ? EMERALD_DEFINED : DEFINED;
+  const defined = build ?? (emerald ? EMERALD_DEFINED : DEFINED);
   const events = await source.read("data/event_scripts.s");
   parseScriptFile(events, all, defined);
   // um arquivo incluído pode incluir outros (secret_base.inc traz os textos dos treinadores e o TM Secret Power)

@@ -1,3 +1,5 @@
+import { EDITIONS, type EditionId } from "../../domain/games.js";
+
 /**
  * Os eventos do SlideDex: uma janela por dia (à noite nos dias de semana, a tarde e a noite no fim de semana) com um
  * efeito no jogo de todo mundo. Agenda fixa (dá para saber o próximo sem guardar nada) e o dono do bot pode começar um
@@ -10,6 +12,8 @@ export interface Outbreak {
   map: string;
   /** a constante do jogo (SPECIES_*), como nas tabelas de encontro */
   species: string;
+  /** quem joga outra versão encontra outra espécie, quando a do Surto já vive ali no jogo dela */
+  versions?: Partial<Record<EditionId, string>>;
   min: number;
   max: number;
   /** Os golpes com que eles aparecem (só o surto da TV de Hoenn). */
@@ -43,23 +47,32 @@ export const EXP_MULTIPLIER = 2;
 export const OUTBREAK_PERCENT = 50;
 
 /**
- * Os Surtos: Pokémon que no FireRed não aparecem no mato desse lugar (os exclusivos do LeafGreen e os raros), no nível
- * da área. Todos com mato no mapa (o teste confere).
+ * Os Surtos: Pokémon que não aparecem no mato desse lugar na versão de quem joga (os exclusivos da outra versão e os
+ * raros), no nível da área. Todos com mato no mapa (o teste confere).
  */
 export const OUTBREAKS: readonly Outbreak[] = [
   { map: "MAP_ROUTE2", species: "SPECIES_PIKACHU", min: 4, max: 6 },
-  { map: "MAP_ROUTE3", species: "SPECIES_SANDSHREW", min: 6, max: 8 },
+  { map: "MAP_ROUTE3", species: "SPECIES_SANDSHREW", versions: { leafgreen: "SPECIES_EKANS" }, min: 6, max: 8 },
   { map: "MAP_ROUTE4", species: "SPECIES_CLEFAIRY", min: 8, max: 10 },
-  { map: "MAP_ROUTE24", species: "SPECIES_BELLSPROUT", min: 12, max: 14 },
+  { map: "MAP_ROUTE24", species: "SPECIES_BELLSPROUT", versions: { leafgreen: "SPECIES_ODDISH" }, min: 12, max: 14 },
   { map: "MAP_ROUTE25", species: "SPECIES_EEVEE", min: 12, max: 14 },
-  { map: "MAP_ROUTE7", species: "SPECIES_VULPIX", min: 18, max: 20 },
+  { map: "MAP_ROUTE7", species: "SPECIES_VULPIX", versions: { leafgreen: "SPECIES_GROWLITHE" }, min: 18, max: 20 },
   { map: "MAP_ROUTE12", species: "SPECIES_SCYTHER", min: 24, max: 26 },
   { map: "MAP_ROUTE13", species: "SPECIES_FARFETCHD", min: 24, max: 26 },
   { map: "MAP_ROUTE15", species: "SPECIES_CHANSEY", min: 25, max: 27 },
-  { map: "MAP_SAFARI_ZONE_CENTER", species: "SPECIES_PINSIR", min: 23, max: 25 },
-  { map: "MAP_SEAFOAM_ISLANDS_1F", species: "SPECIES_SLOWPOKE", min: 27, max: 31 },
-  { map: "MAP_POKEMON_MANSION_1F", species: "SPECIES_MAGMAR", min: 32, max: 34 },
+  { map: "MAP_SAFARI_ZONE_CENTER", species: "SPECIES_PINSIR", versions: { leafgreen: "SPECIES_SCYTHER" }, min: 23, max: 25 },
+  { map: "MAP_SEAFOAM_ISLANDS_1F", species: "SPECIES_SLOWPOKE", versions: { leafgreen: "SPECIES_PSYDUCK" }, min: 27, max: 31 },
+  { map: "MAP_POKEMON_MANSION_1F", species: "SPECIES_MAGMAR", versions: { leafgreen: "SPECIES_GROWLITHE" }, min: 32, max: 34 },
 ];
+
+/** O Surto como a versão da pessoa o vê. */
+export function outbreakFor(outbreak: Outbreak, edition: EditionId | undefined): Outbreak {
+  const species = edition && outbreak.versions?.[edition];
+  return species ? { ...outbreak, species } : outbreak;
+}
+
+/** Todas as espécies do Surto (a de cada versão), sem repetir. */
+export const outbreakSpecies = (outbreak: Outbreak): string[] => [...new Set([outbreak.species, ...Object.values(outbreak.versions ?? {})])];
 
 /** Dias de semana das 19h às 23h; sábado e domingo do meio-dia às 23h (horário de Brasília). */
 export const WEEKDAY_HOURS: readonly [number, number] = [19, 23];
@@ -107,11 +120,11 @@ export function manualEvent(kind: EventKind, now: number, hours: number, outbrea
 }
 
 /** O que o evento faz, em uma frase (o nome da espécie e do lugar vêm de quem chama). */
-export function eventEffect(event: GameEvent, names: { species?: string; place?: string } = {}): string {
+export function eventEffect(event: GameEvent, names: { species?: string; place?: string; versions?: Partial<Record<EditionId, string>> } = {}): string {
   const bold = (name: string) => (name.includes("**") ? name : "**" + name + "**");
   switch (event.kind) {
     case "surto":
-      return "Metade dos Pokémon do mato de " + bold(names.place ?? event.outbreak?.map ?? "") + " são " + bold(names.species ?? event.outbreak?.species ?? "") + " (Nv. " + event.outbreak?.min + " a " + event.outbreak?.max + ").";
+      return "Metade dos Pokémon do mato de " + bold(names.place ?? event.outbreak?.map ?? "") + " são " + bold(names.species ?? event.outbreak?.species ?? "") + " (Nv. " + event.outbreak?.min + " a " + event.outbreak?.max + ")." + Object.entries(names.versions ?? {}).map(([edition, species]) => " No " + EDITIONS[edition as EditionId].label + ", " + bold(species) + ".").join("");
     case "brilho":
       return "Shiny " + SHINY_ROLLS + " vezes mais comum nos selvagens do jogo e do chat.";
     case "experiencia":

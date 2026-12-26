@@ -1,7 +1,8 @@
 import type { LevelUpMove, SpeciesData } from "../gamedata.js";
-import type { SpriteVersionGroup } from "../games.js";
+import type { EditionId, SpriteVersionGroup } from "../games.js";
 import { genderFromPersonality, hasFixedGender, isShiny, UNOWN_FORMS, unownFormFromPersonality, type Gender } from "../personality.js";
 import { natureFromPersonality, type Nature, type StatBlock } from "../stats.js";
+import { levelUpOf } from "./deoxys.js";
 import { chance, cryptoRng, random16 } from "./rng.js";
 import {
   MAX_LEVEL,
@@ -26,6 +27,8 @@ export interface CreatePokemonOptions {
   /** "roll": sorteio de 8 em 65536; "personality": como no jogo, sai da personalidade com o ID/SID do treinador (IsShinyOtIdPersonality). */
   shiny?: boolean | "roll" | "personality";
   form?: string;
+  /** A versão do save: o Deoxys do LeafGreen é o Defense. */
+  edition?: EditionId | undefined;
   ball?: string;
   metLocation?: string;
   heldItem?: string | null | "wild";
@@ -49,7 +52,7 @@ export function createPokemon(data: PokemonDataSource, options: CreatePokemonOpt
   if (!learnset) throw new Error(`${species.displayName} não tem learnset em ${options.versionGroup}.`);
 
   const personality = rollPersonality(species.genderRate, options, rng);
-  const form = resolveForm(species, personality, options.form, options.versionGroup);
+  const form = resolveForm(species, personality, options.form, options.versionGroup, options.edition);
   const shiny = typeof options.shiny === "boolean" ? options.shiny : options.shiny === "personality" ? isShiny(options.otId >>> 0, personality) : chance(rng, SHINY_ODDS, 0x10000);
   const ivs = options.fixedIv === undefined ? randomIvs(rng) : { hp: options.fixedIv, attack: options.fixedIv, defense: options.fixedIv, spAttack: options.fixedIv, spDefense: options.fixedIv, speed: options.fixedIv };
   const heldItem = options.heldItem === "wild" ? wildHeldItem(species, options.versionGroup, rng) : (options.heldItem ?? null);
@@ -67,7 +70,7 @@ export function createPokemon(data: PokemonDataSource, options: CreatePokemonOpt
     nature: natureFromPersonality(personality),
     abilitySlot: species.abilities.length > 1 ? ((personality & 1) as 0 | 1) : 0,
     gender: genderFromPersonality(species.genderRate, personality),
-    moves: initialMoveset(data, learnset.levelUp, options.level),
+    moves: initialMoveset(data, levelUpOf(data, species, options.versionGroup, form), options.level),
     heldItem,
     friendship: species.baseFriendship,
     ball: options.ball ?? "poke-ball",
@@ -132,15 +135,16 @@ export function wildHeldItem(species: SpeciesData, versionGroup: SpriteVersionGr
   return roll < WILD_ITEM_CHANCE_NOT_RARE ? items.common : items.rare;
 }
 
-/** O Deoxys do FireRed nasce na forma Attack (a da Birth Island); nos outros jogos fica a Normal. */
-export function defaultForm(species: SpeciesData, versionGroup?: SpriteVersionGroup): string {
+/** O Deoxys é Attack no FireRed e Defense no LeafGreen (o da Birth Island de cada um); nos outros jogos fica a Normal. */
+export function defaultForm(species: SpeciesData, versionGroup?: SpriteVersionGroup, edition?: EditionId): string {
   if (species.dex !== SPECIES_DEOXYS) return "default";
+  if (edition === "leafgreen") return "defense";
   return versionGroup === "firered-leafgreen" ? "attack" : "normal";
 }
 
-function resolveForm(species: SpeciesData, personality: number, requested: string | undefined, versionGroup?: SpriteVersionGroup): string {
+function resolveForm(species: SpeciesData, personality: number, requested: string | undefined, versionGroup?: SpriteVersionGroup, edition?: EditionId): string {
   if (species.dex === SPECIES_UNOWN) return unownFormFromPersonality(personality);
-  const fallback = defaultForm(species, versionGroup);
+  const fallback = defaultForm(species, versionGroup, edition);
   if (requested === undefined || requested === fallback) return fallback;
   if (species.forms.some((form) => form.key === requested)) return requested;
   throw new RangeError(`${species.displayName} não tem a forma "${requested}".`);

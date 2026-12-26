@@ -3,6 +3,7 @@ import { canJourney, isJourneyVia, JOURNEY_QUEUE, JOURNEY_VIA_NAMES, JOURNEY_VIA
 import type { Walker } from "../modules/campaign/engine.js";
 import { biking } from "../modules/campaign/script.js";
 import { decodeLook, decodeRedLook } from "../modules/look/catalog.js";
+import { isEdition } from "../domain/games.js";
 import { cellElevation, liveCell, mapLabel, type World, type WorldMap } from "../modules/campaign/world.js";
 import type { SitePc } from "../modules/site/pc.js";
 import { parsePlace, type SiteRequest, type SiteResult } from "../modules/site/SiteRequests.js";
@@ -224,7 +225,7 @@ export function travelInfo(world: World, maps: MapSet, players: PlayerStore, req
   };
 }
 
-const ACTIONS = new Set<SiteRequest["acao"]>(["partir", "cancelar", "continuar", "repel", "fila", "limparfila", "visual", "batalhar", "trocar"]);
+const ACTIONS = new Set<SiteRequest["acao"]>(["partir", "cancelar", "continuar", "repel", "fila", "limparfila", "visual", "versao", "batalhar", "trocar"]);
 /** O pedido como o navegador recebe: sem o ID do Discord de quem foi chamado. */
 const shown = ({ com: _com, ...pedido }: SiteRequest): SiteRequest => pedido;
 const BOT_SILENCE_MS = 20_000;
@@ -299,8 +300,9 @@ export class TravelRequests {
     const via = acao === "partir" && isJourneyVia(input.via) ? input.via : undefined;
     if (!ACTIONS.has(acao)) return { erro: "Pedido desconhecido." };
     const lugar = typeof input.lugar === "string" ? input.lugar.slice(0, 60) : undefined;
-    const item = acao === "visual" ? (decodeLook(input.item) || decodeRedLook(input.item) ? String(input.item) : undefined) : typeof input.item === "string" && /^(super-|max-)?repel$/.test(input.item) ? input.item : undefined;
+    const item = acao === "versao" ? (isEdition(input.item) ? input.item : undefined) : acao === "visual" ? (decodeLook(input.item) || decodeRedLook(input.item) ? String(input.item) : undefined) : typeof input.item === "string" && /^(super-|max-)?repel$/.test(input.item) ? input.item : undefined;
     if (acao === "visual" && !item) return { erro: "Visual inválido." };
+    if (acao === "versao" && !item) return { erro: "Escolha uma das versões." };
     if ((acao === "partir" || acao === "fila") && !lugar) return { erro: "Escolha para onde viajar." };
     const meeting = acao === "batalhar" || acao === "trocar";
     const com = meeting && typeof input.com === "string" && /^\d{5,25}$/.test(input.com) && input.com !== userId ? input.com : undefined;

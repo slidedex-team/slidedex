@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { editionOf } from "../domain/games.js";
 import { cellCollision, cellElevation, liveCell, mapLabel, type WorldMap, type WorldObject } from "../modules/campaign/world.js";
 import { maskSpan, walks } from "./client/map/actors.js";
 import { paths } from "../shared/paths.js";
@@ -339,6 +340,7 @@ export function createViews(ctx: SiteContext) {
     return {
       ...base,
       jogo: {
+        edicao: editionOf(record.state),
         versao: stateVersion(record),
         chao: await groundOf(record),
         lugar: mapLabel(state.map, record.female),

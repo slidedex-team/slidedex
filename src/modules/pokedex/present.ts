@@ -3,6 +3,8 @@ import type { Container } from "../../core/container.js";
 import { customId } from "../../core/interactions/types.js";
 import { DEX_ROWS, dexListTop, renderDexScreen, type DexMenuItem, type DexScreen } from "../pokedex-render/index.js";
 import { renderDexAreaScreen, type DexAreaScreen } from "../pokedex-render/area.js";
+import { editionOf } from "../../domain/games.js";
+import { withEdition } from "../campaign/edition.js";
 import { loadWorld } from "../campaign/world.js";
 import type { BattleRenderVersionGroup } from "../battle-render/assets.js";
 import { attachment, COLORS, gallery, text, v2, type V2Payload } from "../ui/v2.js";
@@ -359,7 +361,7 @@ async function areaScreen(container: Container, userId: string, flags: DexFlags,
   const context: AreaContext = {
     flags: state?.flags ?? [],
     roamer: state?.roamer ? { species: state.roamer.pokemon.species, active: state.roamer.active, map: state.roamer.map } : undefined,
-    maps: loadWorld().maps as unknown as AreaContext["maps"],
+    maps: withEdition(loadWorld(), editionOf(state ?? {})).maps as unknown as AreaContext["maps"],
     dexOf: speciesDex(container),
   };
   const info = container.gameData.species(dex);

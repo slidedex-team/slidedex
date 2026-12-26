@@ -10,13 +10,13 @@ import { hasFlag, SAFARI_FLAG, snapshot } from "../campaign/script.js";
 import { buildScreen, openSession, saveSession, withCampaignLock } from "../campaign/service.js";
 import { deliverScreen } from "../playerThreads/notify.js";
 import { playerThread } from "../playerThreads/threads.js";
-import { loadWorld } from "../campaign/world.js";
 import { monMention } from "../pokemon/monEmoji.js";
 import { spriteFor } from "../pokemon/presentPokemon.js";
 import { dexLink, linkButton } from "../ui/siteLink.js";
 import { COLORS, ephemeral, errorNotice, gallery, noticeCard, separator, text, v2, type V2Payload } from "../ui/v2.js";
 import { FEATURED_WEIGHT, featuredSpecies } from "../missions/rules.js";
-import { pickWild, weekKey, WILD_TTL_MS, wildLevel, wildPool, type WildEntry } from "./rules.js";
+import { regionWildPool } from "./pool.js";
+import { pickWild, weekKey, WILD_TTL_MS, wildLevel, type WildEntry } from "./rules.js";
 
 /** O Pokémon selvagem que apareceu no canal porque o papo estava animado (um por canal, guardado no banco até ir embora). */
 interface ChatWild {
@@ -43,7 +43,6 @@ const saveWild = (container: Container, wild: ChatWild) => {
 const dropWild = (container: Container, wild: ChatWild) => container.rooms?.delete("chat-wild", wild.channelId).catch(() => undefined);
 
 const wilds = new Map<string, ChatWild>();
-let pool: WildEntry[] | undefined;
 /** Quando saiu o último selvagem do chat em cada servidor (para o intervalo mínimo do .adm canais aparicoes). */
 const lastSpawn = new Map<string, number>();
 
@@ -52,11 +51,8 @@ export function wildIntervalOk(last: number | undefined, now: number, minutes: n
   return !minutes || last === undefined || now - last >= minutes * 60_000;
 }
 
-/** Os selvagens do FireRed que o chat sorteia (o Pokémon da semana sai daqui também). */
-export function chatWildPool(container: Container): WildEntry[] {
-  pool ??= wildPool(Object.values(loadWorld().maps), (constant) => container.gameData.species(constant.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-"))?.dex);
-  return pool;
-}
+/** Os selvagens de Kanto que o chat sorteia, os do FireRed e os do LeafGreen juntos (o Pokémon da semana sai daqui também). */
+export const chatWildPool = (container: Container): WildEntry[] => regionWildPool(container.gameData);
 
 export function chatWildIn(channelId: string): boolean {
   const wild = wilds.get(channelId);
@@ -99,7 +95,9 @@ export async function spawnChatWild(container: Container, channel: SendableChann
   if (!pool.length) return false;
   // o Pokémon da semana aparece mais
   const featured = featuredSpecies(weekKey(now), pool);
-  const picked = pickWild(pool.map((entry) => (entry.dex === featured ? { ...entry, weight: entry.weight * FEATURED_WEIGHT } : entry)), cryptoRng);
+  // com Hoenn liberada, metade das vezes vem um de lá: quem clica primeiro pega, em qualquer região
+  const visiting = (await container.access?.hoennOpen?.().catch(() => false)) && cryptoRng.next32() % 2 === 0;
+  const picked = pickWild(visiting ? regionWildPool(container.gameData, "hoenn") : pool.map((entry) => (entry.dex === featured ? { ...entry, weight: entry.weight * FEATURED_WEIGHT } : entry)), cryptoRng);
   const wild: ChatWild = { id: now.toString(36), guildId, channelId: channel.id, dex: picked.dex, min: picked.min, expiresAt: now + WILD_TTL_MS, ...(picked.dex === featured ? { featured: true } : {}) };
   wilds.set(channel.id, wild);
   const sent = await channel.send(await wildCard(container, wild)).catch((error: unknown) => {
@@ -171,9 +169,6 @@ async function claim(container: Container, interaction: Parameters<typeof chatWi
   const here = session.host.world.maps[state.map];
   if (!wildCanFind(here && wildEncounters(here, state), Boolean(state.surfing)))
     return "Ele só encontra você onde aparecem Pokémon selvagens no jogo: no mato, numa caverna ou surfando. Vá para uma rota ou caverna no `" + prefix + "jogar` e clique de novo.";
-  // como nas trocas, um Pokémon de fora da Pokédex de Hoenn só entra lá com a National Dex
-  if (state.region && !hasFlag(state, "FLAG_SYS_NATIONAL_DEX") && !container.gameData.species(wild.dex)?.pokedex.hoenn)
-    return "Esse Pokémon não vive em Hoenn. Com a National Dex você pode enfrentar ele aqui também.";
   const party = (await container.pokemon.party(userId)).filter((owned) => !owned.data.isEgg);
   if (!party.length) return "Você ainda não tem Pokémon. Comece a aventura com `" + prefix + "jogar`.";
   if (!party.some((owned) => (owned.data.hp ?? 1) > 0)) return "A sua equipe está toda desmaiada. Passe num Centro Pokémon antes.";

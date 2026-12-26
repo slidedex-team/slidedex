@@ -2,6 +2,7 @@ import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { image, sprite, sunk } from "../../modules/campaign/render.js";
+import { isEdition } from "../../domain/games.js";
 import type { Facing } from "../../modules/campaign/state.js";
 import { blit, createImage, encodePng, flipHorizontal, type RgbaImage } from "../../modules/battle-render/image.js";
 import { decodeLook, decodeRedLook, RED_CODE } from "../../modules/look/catalog.js";
@@ -241,6 +242,8 @@ export function imageRoutes(ctx: SiteContext, views: Pick<SiteViews, "groundOf">
       const body = await uiText(request.search.get("t") ?? "", request.search.get("c") ?? "menu");
       return body ? png(body) : undefined;
     }
+    // a tela de título de cada versão (a página Versões)
+    if (slug === "versao" && parts.length === 3 && isEdition(extra?.replace(/\.png$/, ""))) return file("versao/" + extra, path.join(paths.assets, "editions", extra!.replace(/\.png$/, ""), "screen.png"), "image/png");
     // a arte do PC do jogo para a Pokémon Box: os 16 papéis de parede, as setas, a mão, o painel da equipe e o ovo
     if (slug === "pc" && extra?.endsWith(".png") && parts.length === 3) {
       const asset = PC_FILES[extra.slice(0, -4)] ?? (/^papel-(\d|1[0-5])\.png$/.test(extra) ? "pc/wallpapers/" + extra.slice(6, -4) + ".png" : undefined);

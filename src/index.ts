@@ -62,6 +62,7 @@ import { abilitiesOf, REPELS, setJourneyRouteSource } from "./modules/campaign/s
 import { conditionOf } from "./modules/campaign/condition.js";
 import { siteJourney } from "./modules/campaign/journeyService.js";
 import { siteMeet } from "./commands/battle/siteMeet.js";
+import { siteEdition } from "./commands/game/edition.js";
 import { flushSwaps } from "./modules/ui/stillSwaps.js";
 import { startMemoryWatch } from "./modules/ops/memory.js";
 import { Backups, nextBackupAt } from "./modules/ops/backup.js";
@@ -241,7 +242,7 @@ async function main() {
         const closed = await siteBlock(container, request.userId);
         if (closed) return { erro: closed };
         container.usage?.record("site:" + request.acao, request.userId);
-        const result = request.acao === "batalhar" || request.acao === "trocar" ? await siteMeet(client, container, request) : await siteJourney(container, request);
+        const result = request.acao === "versao" ? await siteEdition(client, container, request) : request.acao === "batalhar" || request.acao === "trocar" ? await siteMeet(client, container, request) : await siteJourney(container, request);
         await sync.flush();
         return result;
       },

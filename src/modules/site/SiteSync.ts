@@ -29,7 +29,7 @@ export interface SiteTravel {
 export type SiteScene = Pick<CampaignState["session"], "objects" | "hidden" | "shown" | "tiles" | "revealed" | "moves" | "facing" | "rematches">;
 
 /** Os campos do save que o site recebe. */
-export type SiteState = Pick<CampaignState, "map" | "player" | "flags" | "vars" | "objectPerm" | "visited" | "surfing" | "journey" | "options" | "look" | "region" | "bike" | "bikeOff"> & {
+export type SiteState = Pick<CampaignState, "map" | "player" | "flags" | "vars" | "objectPerm" | "visited" | "surfing" | "journey" | "options" | "look" | "edition" | "region" | "bike" | "bikeOff"> & {
   session?: SiteScene;
   /** Hoenn: a Berry e a fase de cada árvore (os minutos ficam no bot). */
   berryTrees?: Record<string, { berry: string; stage: number }>;
@@ -199,7 +199,7 @@ export interface SiteSyncSource {
 }
 
 export function sitePlayer(row: CampaignRow, female: boolean, profile: { name: string; guilds: string[] } = { name: "", guilds: [] }, travel?: SiteTravel, stats?: SiteProfile): SitePlayer {
-  const { map, player, flags, vars, objectPerm, visited, surfing, journey, options, region, bike, bikeOff, berryTrees } = row.state;
+  const { map, player, flags, vars, objectPerm, visited, surfing, journey, options, edition, region, bike, bikeOff, berryTrees } = row.state;
   // o visual da Leaf ou o do Red (só as cores); o código de antes, de texto, não vale mais
   const look = female ? parseLook(row.state.look) : parseRedLook(row.state.look);
   const activity = siteActivity(row.state);
@@ -210,7 +210,7 @@ export function sitePlayer(row: CampaignRow, female: boolean, profile: { name: s
     female,
     guilds: profile.guilds,
     updatedAt: row.updatedAt.getTime(),
-    state: { map, player, flags, vars, objectPerm, ...(visited ? { visited } : {}), ...(surfing ? { surfing } : {}), ...(journey ? { journey } : {}), ...(options?.dodgeTrainers ? { options: { dodgeTrainers: true } } : {}), ...(look ? { look } : {}), ...(scene ? { session: scene } : {}), ...(region ? { region, ...(bike ? { bike } : {}), ...(bikeOff ? { bikeOff } : {}), ...(berryTrees ? { berryTrees: Object.fromEntries(Object.entries(berryTrees).map(([id, { berry, stage }]) => [id, { berry, stage }])) } : {}) } : {}) },
+    state: { map, player, flags, vars, objectPerm, ...(visited ? { visited } : {}), ...(surfing ? { surfing } : {}), ...(journey ? { journey } : {}), ...(options?.dodgeTrainers ? { options: { dodgeTrainers: true } } : {}), ...(look ? { look } : {}), ...(edition ? { edition } : {}), ...(scene ? { session: scene } : {}), ...(region ? { region, ...(bike ? { bike } : {}), ...(bikeOff ? { bikeOff } : {}), ...(berryTrees ? { berryTrees: Object.fromEntries(Object.entries(berryTrees).map(([id, { berry, stage }]) => [id, { berry, stage }])) } : {}) } : {}) },
     ...(activity ? { activity } : {}),
     ...(travel ? { travel } : {}),
     ...(stats ? { profile: stats } : {}),

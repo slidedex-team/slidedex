@@ -32,7 +32,7 @@ export async function campaignMaps(source: DecompSource): Promise<string[]> {
 }
 
 /** Gráficos de personagem que o bot desenha além dos NPCs dos mapas (o jogador). */
-const FIELD_SCRIPT_ROOTS = [
+export const FIELD_SCRIPT_ROOTS = [
   "EventScript_EggHatch",
   "SafariZone_EventScript_TimesUp",
   "SafariZone_EventScript_OutOfBalls",

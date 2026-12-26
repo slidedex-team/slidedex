@@ -1,6 +1,6 @@
 # Hoenn
 
-Hoenn é o Pokémon Emerald dentro do SlideDex, com a mesma regra de Kanto: **fidelidade total ao jogo**, com o pokeemerald como fonte. Está em construção e fechado para os jogadores (veja [Abrir](#abrir)).
+Hoenn é o Pokémon Emerald dentro do SlideDex, com a mesma regra de Kanto: **fidelidade total ao jogo**, com o pokeemerald como fonte. Fica trancada até o dono do bot liberar para todo mundo de uma vez (veja [Abrir](#abrir)).
 
 ## Um save por região
 
@@ -47,7 +47,7 @@ Cada jogador tem um save por região, como dois cartuchos. O de Kanto não muda.
 
 ## Abrir
 
-Hoenn é do dono do bot e dos autorizados do teste fechado (.adm autorizados, canPlay em src/modules/region/switch.ts). O .regiao troca de save. Com o bot aberto para todo mundo (`.adm portas abrir` ou SLIDEDEX_ABERTO=1), só o dono entra até essa regra mudar.
+Hoenn abre para todo mundo ao mesmo tempo, quando o dono do bot usa `.adm hoenn abrir confirmar` (`canPlay` em `src/modules/region/switch.ts`, guardado em rooms config `portas-hoenn`). Vencer a Liga de Kanto não abre, e `.adm portas abrir` também não. Até lá só o dono entra, e o `.regiao` nem responde para os outros. Quem estava em Hoenn quando ela foi trancada ainda volta para Kanto. Depois de aberta, cada pessoa joga as duas e troca quando quiser pelo `.regiao`. A versão de Hoenn (Emerald, Ruby ou Sapphire) é escolhida ao começar lá ([Versões](versoes.md)).
 
 - **Trocas:** quem está em Hoenn sem a National Dex troca os da Pokédex de Hoenn. Entre as regiões, o jogador de Kanto precisa ter ligado a máquina do Celio e o de Hoenn precisa ter vencido a Liga, como no jogo.
 - **No mapa:** quem está em Kanto e quem está em Hoenn só se veem na Union Room e nas salas do Cable Club. Raids e aparições continuam só em Kanto.

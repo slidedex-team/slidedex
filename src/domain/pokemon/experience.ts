@@ -1,4 +1,5 @@
 import type { GrowthRate } from "../gamedata.js";
+import { levelUpOf } from "./deoxys.js";
 import { MAX_LEVEL, type PokemonDataSource, type PokemonInstance } from "./types.js";
 
 export interface ExperienceGain {
@@ -23,7 +24,7 @@ export function gainExperience(data: PokemonDataSource, instance: PokemonInstanc
   const cap = data.experienceForLevel(species.growthRate, MAX_LEVEL);
   const experience = Math.min(instance.experience + amount, cap);
   const level = Math.max(instance.level, levelForExperience(data, species.growthRate, experience));
-  const levelUp = data.learnset(species.name, instance.versionGroup)?.levelUp ?? [];
+  const levelUp = levelUpOf(data, species, instance.versionGroup, instance.form);
   const known = new Set(instance.moves.map((slot) => slot.move));
   const newMoves: string[] = [];
   for (let reached = instance.level + 1; reached <= level; reached++) {

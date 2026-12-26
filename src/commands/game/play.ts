@@ -8,6 +8,7 @@ import { atomic } from "../../db/atomic.js";
 import { customId, defineButton, type ComponentInteraction } from "../../core/interactions/types.js";
 import { busyOf } from "../../core/interactions/busy.js";
 import { createWildMon } from "../../modules/campaign/wildMon.js";
+import { editionCard } from "../../modules/edition/card.js";
 import { roamerAfterBattle } from "../../modules/campaign/roamer.js";
 import { battleAction, battleCard, cardOptions, currentBattleView, expireIfIdle, scheduleStillSwap, startBattle, startRaidReward, withBattleLock } from "../../modules/battle/BattleService.js";
 import { monMention } from "../../modules/pokemon/monEmoji.js";
@@ -232,7 +233,7 @@ async function startWild(session: Session, interaction: { channelId: string; gui
   const nature = safari && session.state.region && !shared ? feederNature(session.state, rng) : undefined;
   const pokemon = shared
     ? { ...shared.pokemon, metLocation }
-    : createWildMon(container.gameData, { species, level: encounter.level, versionGroup: gameOf(userId), otId, metLocation, ...(encounter.marowak ? { marowak: true, mother: ghost === "unveiled" } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.scripted ? { scripted: true } : {}), ...(roamer ? { roamer: roamer.pokemon } : {}), ...(encounter.letter !== undefined ? { letter: encounter.letter } : {}), ...(nature ? { nature } : {}), ...(encounter.moves ? { moves: encounter.moves } : {}), rolls: shinyRolls() }, rng);
+    : createWildMon(container.gameData, { species, level: encounter.level, versionGroup: gameOf(userId), edition: session.host.world.edition, otId, metLocation, ...(encounter.marowak ? { marowak: true, mother: ghost === "unveiled" } : {}), ...(encounter.legendary ? { legendary: true } : {}), ...(encounter.scripted ? { scripted: true } : {}), ...(roamer ? { roamer: roamer.pokemon } : {}), ...(encounter.letter !== undefined ? { letter: encounter.letter } : {}), ...(nature ? { nature } : {}), ...(encounter.moves ? { moves: encounter.moves } : {}), rolls: shinyRolls() }, rng);
   const pyramid = team && inBattlePyramid(session.state.map) ? pyramidBattle(session.state) : undefined;
   const wild = team ? (pyramid ? pyramidWildMon : pikeWildMon)(session.state, container.gameData, pokemon, rng) : pokemon;
   const field = fieldOf(session, encounter.legendary ? species.dex : undefined);
@@ -1855,7 +1856,9 @@ export async function openGame(container: Container, request: PlayRequest): Prom
     // o Continuar do jogo (TryStartQuestLogPlayback): voltando depois de um tempo, "Da última vez…" antes do mapa
     const recap = questLogDue(opened.state) ? await questLogScreen(opened, notice) : undefined;
     noteQuestLogActivity(opened.state);
-    const payload = recap ?? (await buildScreen(opened, notice ? { notice } : {}));
+    // quem ainda não escolheu a versão escolhe antes de continuar (uma batalha ou cena no meio termina primeiro)
+    const choosing = !opened.state.edition && !opened.state.script && !opened.state.travel && !opened.state.frames.length;
+    const payload = choosing ? await editionCard(container, userId) : (recap ?? (await buildScreen(opened, notice ? { notice } : {})));
     const previous = await container.campaigns.get(userId).catch(() => undefined);
     const place = guild ? await ensurePlayerThread(container, guild, { id: userId, username: request.username }, channel) : undefined;
     const moved = Boolean(place && place.thread.id !== channel?.id);

@@ -18,6 +18,7 @@ import type { BlenderNpc } from '../minigames/berryBlender.js';
 import type { Contest, ContestLook, ContestStep } from './emerald/contestRules.js';
 import type { QuestLogState } from './questLog.js';
 import type { CableLink } from './cableClub.js';
+import type { EditionId } from '../../domain/games.js';
 import type { LinkRecord } from './emerald/fanClub.js';
 import type { Trend } from './emerald/trend.js';
 import type { TvState } from './emerald/tv.js';
@@ -535,6 +536,8 @@ export interface CampaignState {
   version: 1;
   /** A região do save; sem ela, Kanto. */
   region?: "hoenn";
+  /** A versão que a pessoa escolheu nesta região (domain/games.ts, EDITIONS); sem ela, a de base (FireRed, Emerald). */
+  edition?: EditionId;
   map: string;
   player: Position & { elevation: number };
   flags: string[];

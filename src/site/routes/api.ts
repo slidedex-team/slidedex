@@ -1,4 +1,7 @@
+import { editionOf, type EditionId } from "../../domain/games.js";
+import { withEdition } from "../../modules/campaign/edition.js";
 import { mapLabel } from "../../modules/campaign/world.js";
+import { editionsView } from "../editions.js";
 import { COLOR_LABELS, COLOR_PARTS, COLORS, DEFAULT_LOOK, DEFAULT_RED_LOOK, encodeLook, encodeRedLook, isLookCode, lookOf, PART_LABELS, PIECE_PARTS, PIECES, RED_COLORS, RED_PIECES, redLookOf, type LookColor, type LookPiece } from "../../modules/look/catalog.js";
 import { avatarUrl } from "../auth.js";
 import { itemDetail, moveDetail, pokemonDetail, pokemonSummary } from "../catalogData.js";
@@ -87,10 +90,18 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
 
   // os lugares com Pokémon selvagem (a região e os de dentro, um por mapa) e a espécie de cada número, para as missões no mapa
   const shown = new Set(maps.views.flatMap((view) => view.areas.filter((area) => !area.soon).map((area) => area.map)));
-  const missionAreas = missionAreasOf(
-    Object.values(catalog.world.maps).filter((map) => shown.has(map.id)).map((map) => ({ id: map.id, label: mapLabel(map.id), encounters: map.encounters })),
-    (constant) => catalog.data.species(constant.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-"))?.dex,
-  );
+  const areasByEdition = new Map<EditionId, ReturnType<typeof missionAreasOf>>();
+  const missionAreas = (edition: EditionId) => {
+    let areas = areasByEdition.get(edition);
+    if (!areas) {
+      areas = missionAreasOf(
+        Object.values(withEdition(catalog.world, edition).maps).filter((map) => shown.has(map.id)).map((map) => ({ id: map.id, label: mapLabel(map.id), encounters: map.encounters })),
+        (constant) => catalog.data.species(constant.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-"))?.dex,
+      );
+      areasByEdition.set(edition, areas);
+    }
+    return areas;
+  };
   const missionPoints = regionPoints(maps.views, maps.region);
   const missionSpecies = (dex: number) => {
     const entry = catalog.data.species(dex);
@@ -118,13 +129,13 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
       if (!user) return ok({ configurado: true, logado: false });
       const record = players.get(user.id);
       const convite = record ? undefined : ctx.list?.inviteFor(user.id);
-      return ok({ configurado: true, logado: true, ...(convite ? { convite } : {}), nome: user.name, avatar: avatarUrl(user), perfil: record?.name || null, mapa: await views.groundOf(record), versao: record ? stateVersion(record) : START_VERSION, jogo: record ? { lugar: mapLabel(record.state.map), atualizado: record.updatedAt, menina: record.female, ...(record.region ? { regiao: record.region } : {}), ...(visualOf(record) ? { visual: visualOf(record) } : {}), ...playerStatus(catalog.world, record) } : null });
+      return ok({ configurado: true, logado: true, ...(convite ? { convite } : {}), nome: user.name, avatar: avatarUrl(user), perfil: record?.name || null, mapa: await views.groundOf(record), versao: record ? stateVersion(record) : START_VERSION, jogo: record ? { lugar: mapLabel(record.state.map), atualizado: record.updatedAt, menina: record.female, ...(record.region ? { regiao: record.region } : {}), ...(visualOf(record) ? { visual: visualOf(record) } : {}), ...(record.state.edition ? { edicao: record.state.edition } : {}), ...playerStatus(catalog.world, record) } : null });
     }
     if (slug === "eu" && extra === "missoes" && two) {
       if (!user) return fail("Entre com o Discord.", 401);
       const record = players.get(user.id);
       if (!record) return ok({ jogo: false, missoes: [] });
-      const missoes = missionsView(user.id, record.profile?.missions, { now: Date.now(), areas: missionAreas, visited: record.state.visited, can: canEncounter(record.travel?.abilities), points: missionPoints, here: record.state.map, species: missionSpecies });
+      const missoes = missionsView(user.id, record.profile?.missions, { now: Date.now(), areas: missionAreas(editionOf(record.state)), visited: record.state.visited, can: canEncounter(record.travel?.abilities), points: missionPoints, here: record.state.map, species: missionSpecies });
       return ok({ jogo: true, missoes });
     }
     if (slug === "eu" && extra === "atores" && two) {
@@ -184,7 +195,11 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
       return ok({ eventos: feed.all().filter((record) => feedVisible(record, guilds)).slice(0, 40).map((record) => feedEntry(catalog, record, name, data.placeOf)) });
     }
     if (slug === "inicio" && one) return ok({ mapa: data.mapMeta(), semana: data.featured(), eventos: data.events(feed.all()) });
-    if (slug === "evento" && one) return ok(data.events(feed.all()));
+    if (slug === "evento" && one) return ok(data.events(feed.all(), Date.now(), user && players.get(user.id)?.state.edition));
+    if (slug === "versoes" && one) {
+      const record = user && players.get(user.id);
+      return ok({ ...editionsView(catalog), sua: record?.state.edition ?? null, jogo: Boolean(record), pedido: (user && requests.pendingOf(user.id)) ?? null, resultado: (user && requests.resultOf(user.id)) ?? null });
+    }
     if (slug === "aparicoes" && one) {
       const guilds = ctx.guildsOf(user?.id);
       return ok({ aparicoes: feed.sightings().filter((sighting) => guilds.has(sighting.guildId)).map((sighting) => sightingView(catalog, sighting)), agora: Date.now() });

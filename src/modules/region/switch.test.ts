@@ -55,7 +55,7 @@ test("região: enquanto Hoenn está fechado só o dono do bot troca, e para os o
   assert.equal(await run(PLAYER, "hoenn"), "");
   assert.match(JSON.stringify(await switchRegion(container, PLAYER, "hoenn")), /ainda não abriu/);
   assert.equal(regionOf(PLAYER), "kanto");
-  assert.match(await run(OWNER), /jogando em \*\*Kanto\*\*/);
+  assert.match(await run(OWNER), /\*\*Kanto\*\* · você está aqui[\s\S]*Ir para Hoenn/);
 });
 
 test("região: entrar em Hoenn só pede o relógio: o personagem é o de Kanto, o treinador é novo e o de Kanto não muda", async () => {
@@ -138,17 +138,22 @@ test("região: não troca no meio de uma batalha, viagem, cena, sala ou troca", 
   assert.deepEqual(await switchRegion(container, OWNER, "hoenn"), { region: "hoenn", started: false });
 });
 
-test("região: o autorizado do teste fechado entra em Hoenn e volta, e quem perde o acesso não entra mais", async () => {
+test("região: Hoenn abre para todos quando o dono libera, e trancando de novo quem está lá ainda volta para Kanto", async () => {
   const { container, run } = await setup();
-  const allowed = new Set([PLAYER]);
-  Object.assign(container, { access: { isOpen: async () => false, allowed: async (id: string) => allowed.has(id) } });
-  assert.match(await run(PLAYER), /jogando em \*\*Kanto\*\*/);
-  assert.deepEqual(await switchRegion(container, PLAYER, "hoenn"), { region: "hoenn", started: false });
-  assert.equal(regionOf(PLAYER), "hoenn");
-  assert.deepEqual(await switchRegion(container, PLAYER, "kanto"), { region: "kanto", started: true });
-  allowed.clear();
+  let open = false;
+  // estar na lista do teste fechado (ou ter vencido a Liga) não adianta a entrada de ninguém
+  Object.assign(container, { access: { isOpen: async () => false, allowed: async () => true, hoennOpen: async () => open } });
   assert.equal(await run(PLAYER, "hoenn"), "");
   assert.match(JSON.stringify(await switchRegion(container, PLAYER, "hoenn")), /ainda não abriu/);
-  Object.assign(container, { access: { isOpen: async () => false, allowed: async () => Promise.reject(new Error("banco fora do ar")) } });
+  open = true;
+  assert.match(await run(PLAYER), /\*\*Kanto\*\* · você está aqui/);
+  assert.deepEqual(await switchRegion(container, PLAYER, "hoenn"), { region: "hoenn", started: false });
+  assert.equal(regionOf(PLAYER), "hoenn");
+  open = false;
+  assert.match(await run(PLAYER), /Ir para Kanto/, "quem já estava em Hoenn não fica preso");
+  assert.deepEqual(await switchRegion(container, PLAYER, "kanto"), { region: "kanto", started: true });
+  assert.equal(await run(PLAYER, "hoenn"), "");
+  assert.match(JSON.stringify(await switchRegion(container, PLAYER, "hoenn")), /ainda não abriu/);
+  Object.assign(container, { access: { hoennOpen: async () => Promise.reject(new Error("banco fora do ar")) } });
   assert.match(JSON.stringify(await switchRegion(container, PLAYER, "hoenn")), /ainda não abriu/);
 });

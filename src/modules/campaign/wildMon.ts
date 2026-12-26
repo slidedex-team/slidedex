@@ -1,5 +1,5 @@
 import type { SpeciesData } from "../../domain/gamedata.js";
-import type { SpriteVersionGroup } from "../../domain/games.js";
+import type { EditionId, SpriteVersionGroup } from "../../domain/games.js";
 import { createPokemon, movePp, wildHeldItem } from "../../domain/pokemon/create.js";
 import { random16 } from "../../domain/pokemon/rng.js";
 import { SPECIES_UNOWN, type PokemonDataSource, type PokemonInstance, type Rng } from "../../domain/pokemon/types.js";
@@ -11,6 +11,8 @@ export interface WildMonSource {
   level: number;
   /** O jogo do save (padrão: o FireRed). */
   versionGroup?: SpriteVersionGroup;
+  /** A versão do save, quando não é a de base. */
+  edition?: EditionId | undefined;
   /** CreateMon com OT_ID_PLAYER_ID: o ID/SID do jogador decide se ele é shiny. */
   otId: number;
   metLocation: string;
@@ -49,7 +51,7 @@ export function createWildMon(data: PokemonDataSource, source: WildMonSource, rn
   // GenerateWildMon: nas câmaras de Tanoby o Unown vem com a letra do espaço da tabela (GenerateUnownPersonalityByLetter)
   const letter = species.dex === SPECIES_UNOWN && source.letter !== undefined ? { unownLetter: source.letter } : {};
   // SetWildMonHeldItem (pokemon.c:6034) não vale na BATTLE_TYPE_LEGENDARY: o lendário fica sem item e sem o Random() % 100
-  const wild = () => createPokemon(data, { species: species.dex, level: source.level, versionGroup, otId: source.otId, shiny: "personality", heldItem: source.legendary ? null : "wild", metLocation: source.metLocation, ...wildNature, ...mother, ...letter }, rng);
+  const wild = () => createPokemon(data, { species: species.dex, level: source.level, versionGroup, edition: source.edition, otId: source.otId, shiny: "personality", heldItem: source.legendary ? null : "wild", metLocation: source.metLocation, ...wildNature, ...mother, ...letter }, rng);
   // Chuva de Brilho (evento): a personalidade é sorteada de novo até dar shiny, até o limite de vezes
   let created = wild();
   for (let roll = 1; roll < (source.rolls ?? 1) && !created.shiny; roll++) created = wild();

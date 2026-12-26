@@ -12,9 +12,10 @@ export interface SiteRequest {
    * "pc": a página Pokémon Box pede o PC de quem entrou.
    * "mover": leva um Pokémon para outro lugar da Box, no mesmo save ou no da outra região (modules/site/transfer.ts).
    * "batalhar" e "trocar": o convite para outro treinador do mapa (commands/battle/siteMeet.ts).
+   * "versao": a escolha da versão do save (commands/game/edition.ts), com ela em item.
    * "acesso": alguém entrou na waitlist (o bot busca na hora, sem esperar os 5 minutos).
    */
-  acao: "partir" | "cancelar" | "continuar" | "repel" | "fila" | "limparfila" | "visual" | "pc" | "mover" | "batalhar" | "trocar" | "acesso";
+  acao: "partir" | "cancelar" | "continuar" | "repel" | "fila" | "limparfila" | "visual" | "versao" | "pc" | "mover" | "batalhar" | "trocar" | "acesso";
   /** Quem é chamado para a batalha ou a troca (o ID do Discord, que não volta para o navegador), e o formato da batalha. */
   com?: string;
   formato?: "single" | "double";
@@ -57,7 +58,7 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-const ACTIONS = new Set(["partir", "cancelar", "continuar", "repel", "fila", "limparfila", "visual", "pc", "mover", "batalhar", "trocar", "acesso"]);
+const ACTIONS = new Set(["partir", "cancelar", "continuar", "repel", "fila", "limparfila", "visual", "versao", "pc", "mover", "batalhar", "trocar", "acesso"]);
 const VIAS = new Set(["mato", "treinadores", "desafiar"]);
 
 /** Um lugar da Box que veio de fora: o save e a vaga. */

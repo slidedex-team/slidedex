@@ -117,9 +117,10 @@ async function linkProblem(container: Container, session: TradeSession): Promise
 }
 
 /** A forma do Deoxys é a do jogo em que ele está. */
-function arrivedIn(container: Container, userId: string, received: ReturnType<typeof receiveTraded>): ReturnType<typeof receiveTraded> {
+async function arrivedIn(container: Container, userId: string, received: ReturnType<typeof receiveTraded>): Promise<ReturnType<typeof receiveTraded>> {
   if (received.pokemon.species !== SPECIES_DEOXYS) return received;
-  return { ...received, pokemon: { ...received.pokemon, form: defaultForm(container.gameData.species(SPECIES_DEOXYS)!, gameOf(userId)) } };
+  const edition = (await container.campaigns?.get(userId))?.state.edition;
+  return { ...received, pokemon: { ...received.pokemon, form: defaultForm(container.gameData.species(SPECIES_DEOXYS)!, gameOf(userId), edition) } };
 }
 
 function prune(container: Container): void {
@@ -295,8 +296,8 @@ async function settleTrade(container: Container, session: TradeSession): Promise
   // o OT (MON_DATA_OT_NAME/OT_GENDER) viaja com o Pokémon: quem ainda não tinha o nome guardado leva o de quem manda
   const [trainerA, trainerB] = await Promise.all([container.trainers.find(a.userId), container.trainers.find(b.userId)]);
   const stamp = (data: PokemonInstance, name: string, trainer: typeof trainerA) => (trainer ? stampOriginalTrainer(data, { name, gender: trainer.gender === "female" ? "female" : "male", otId: container.game.otId(trainer) }) : data);
-  const toB = arrivedIn(container, b.userId, receiveTraded(container.gameData, stamp(sentA.data, a.name, trainerA), await evolvesFreely(container, b.userId)));
-  const toA = arrivedIn(container, a.userId, receiveTraded(container.gameData, stamp(sentB.data, b.name, trainerB), await evolvesFreely(container, a.userId)));
+  const toB = await arrivedIn(container, b.userId, receiveTraded(container.gameData, stamp(sentA.data, a.name, trainerA), await evolvesFreely(container, b.userId)));
+  const toA = await arrivedIn(container, a.userId, receiveTraded(container.gameData, stamp(sentB.data, b.name, trainerB), await evolvesFreely(container, a.userId)));
   const ok = await container.pokemon.trade(
     { id: sentA.id, ownerId: a.userId, newIndex: await container.trainers.reserveIndex(b.userId), data: toB.pokemon },
     { id: sentB.id, ownerId: b.userId, newIndex: await container.trainers.reserveIndex(a.userId), data: toA.pokemon },

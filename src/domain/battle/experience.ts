@@ -1,3 +1,4 @@
+import { levelUpOf } from "../pokemon/deoxys.js";
 import { gainExperience } from "../pokemon/experience.js";
 import { pokemonStats } from "../pokemon/stats.js";
 import { MAX_LEVEL, MAX_MON_MOVES, SPECIES_DEOXYS, type PokemonInstance } from "../pokemon/types.js";
@@ -156,7 +157,7 @@ export function grantExperience(core: BattleCore, partyIndex: number, amount: nu
   const gain = gainExperience(core.data, instance, amount);
   const fromLevel = instance.level;
   instance.experience = gain.pokemon.experience;
-  const levelUp = core.data.learnset(species.name, instance.versionGroup)?.levelUp ?? [];
+  const levelUp = levelUpOf(core.data, species, instance.versionGroup, instance.form);
   for (let level = fromLevel + 1; level <= gain.pokemon.level; level++) {
     const oldMaxHp = maxHpOf(core.data, instance);
     const oldSpDefense = side ? core.combatant(side).stats.spDefense : 0;

@@ -17,6 +17,8 @@ import { scrapeBerryCrushAssets } from "./minigames/scrapeBerryCrush.js";
 import { scrapeDodrioAssets } from "./minigames/scrapeDodrio.js";
 import { scrapeUnionRoomAssets } from "./unionRoom/scrapeUnionRoom.js";
 import { scrapeOverworld } from "./overworld/scrapeOverworld.js";
+import { scrapeEditions } from "./overworld/editions.js";
+import { scrapeEditionArt } from "./overworld/editionArt.js";
 import { scrapeEvolutionAssets } from "./evolution/scrapeEvolution.js";
 import { scrapeTradeAssets } from "./trade/scrapeTrade.js";
 import { scrapeShopAssets } from "./shop/scrapeShop.js";
@@ -160,6 +162,12 @@ async function main() {
       break;
     case "overworld":
       await scrapeOverworld();
+      break;
+    case "editions":
+      await scrapeEditions();
+      break;
+    case "edition-art":
+      await scrapeEditionArt();
       break;
     case "overworld-hoenn":
       await scrapeOverworld("hoenn");

@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { DEFAULT_REGION, type RegionId } from "../../domain/games.js";
+import { DEFAULT_REGION, type EditionId, type RegionId } from "../../domain/games.js";
 import { paths } from "../../shared/paths.js";
 import { addSecretBases } from "./emerald/secretBaseData.js";
 import { addTelevisions } from "./emerald/tvData.js";
@@ -135,6 +135,8 @@ export interface ScriptBundle {
 
 export interface World {
   region: RegionId;
+  /** A versão, quando não é a de base da região (edition.ts). */
+  edition?: EditionId;
   maps: Record<string, WorldMap>;
   scenery: Record<string, WorldScenery>;
   graphics: Record<string, WorldGraphics>;

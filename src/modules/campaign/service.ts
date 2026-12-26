@@ -10,7 +10,8 @@ import { safariSteps } from "./emerald/safari.js";
 import { emeraldScreen } from "./emerald/screens.js";
 import { visitorClass } from "./emerald/visitingHouse.js";
 import { discordId, gameOf, inRegion, regionOf } from "../../db/saves.js";
-import type { RegionId } from "../../domain/games.js";
+import { editionOf, EDITIONS, type RegionId } from "../../domain/games.js";
+import { withEdition } from "./edition.js";
 import { notTheTimeText } from "./itemAdvice.js";
 import { withCampaignLock } from "./lock.js";
 import { remember } from "../../core/boundedMap.js";
@@ -399,7 +400,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
   const userId = trainer.userId;
   const rng = syncGameRng(state);
   const playerOt = { name: playerName, gender: trainer.gender === "female" ? ("female" as const) : ("male" as const) };
-  const world = withTrainerHill(withPyramid(loadWorld(state.region), state), state);
+  const world = withTrainerHill(withPyramid(withEdition(loadWorld(state.region), editionOf(state)), state), state);
   const versionGroup = gameOf(userId);
   const female = trainer.gender === "female";
   // BufferRivalName do Emerald: o rival é a outra criança (May para o Brendan, Brendan para a May)
@@ -443,7 +444,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     bagItems: () => container.bag.get(userId),
     createMon(dex, level) {
       // CreateMon(mon, species, level, USE_RANDOM_IVS, FALSE, 0, OT_ID_PLAYER_ID, 0): Random32 para o PID e os IVs
-      return createPokemon(data, { species: dex, level, versionGroup, otId: container.game.otId(trainer), shiny: "personality", heldItem: null }, rng);
+      return createPokemon(data, { species: dex, level, versionGroup, edition: world.edition, otId: container.game.otId(trainer), shiny: "personality", heldItem: null }, rng);
     },
     async giveMon(dex, level) {
       // ScriptGiveMon -> GiveMonToPlayer: com a equipe e as 14 caixas cheias é MON_CANT_GIVE (VAR_RESULT = 2)
@@ -452,6 +453,7 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
         species: dex,
         level,
         versionGroup,
+        edition: world.edition,
         otId: container.game.otId(trainer),
         shiny: "personality",
         ball: "poke-ball",
@@ -770,7 +772,7 @@ export async function openSession(container: Container, userId: string, playerNa
   host.serverRecords = () => serverRecords(container, userId, guild);
   if (state.region === "hoenn") updatePerDay(host);
   host.mysteryGift = mysteryGiftHost(container, userId, guildId, host.rng);
-  const outbreak = televisedOutbreak(state) ?? currentOutbreak();
+  const outbreak = televisedOutbreak(state) ?? currentOutbreak(undefined, editionOf(state));
   if (outbreak) host.outbreak = outbreak;
   const closed = await container.moderation?.closedMaps(userId, guildId).catch(() => undefined);
   if (closed?.size) host.closed = new Map([...closed].map(([map, lock]) => [map, closedText(lock)]));
@@ -2378,7 +2380,7 @@ async function creditsScreen(session: Session, header: string): Promise<V2Payloa
     return undefined;
   });
   const timing = rendered ? await gifEnding(rendered.gif).catch(() => undefined) : undefined;
-  return animatedScreen(session, header, rendered, "creditos", "Créditos", "🎬 Créditos: Pokémon " + (state.region ? "Emerald" : "FireRed") + ", Game Freak. THE END", (timing?.durationMs ?? 170_000) + 1500);
+  return animatedScreen(session, header, rendered, "creditos", "Créditos", "🎬 Créditos: Pokémon " + EDITIONS[editionOf(state)].label + ", Game Freak. THE END", (timing?.durationMs ?? 170_000) + 1500);
 }
 
 /** ShowDiploma: o diploma com o nome do jogador; "Continuar" (o A) volta ao script. */

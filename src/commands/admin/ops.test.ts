@@ -104,7 +104,7 @@ const gate = (container: Container, userId: string, command = "jogar", now = Dat
 
 test(".adm emergencia: só o dono usa, e as duas listas cabem numa mensagem", async () => {
   const { run } = await setup();
-  for (const command of ["emergencia", "pausar tudo", "portas abrir confirmar", "anunciar oi", "saude", "soltar " + GARY, "save " + GARY, "presente todos confirmar 10 | x"]) assert.match(await run(command, ASH), /Só o dono do bot/, command);
+  for (const command of ["emergencia", "pausar tudo", "portas abrir confirmar", "hoenn abrir confirmar", "anunciar oi", "saude", "soltar " + GARY, "save " + GARY, "presente todos confirmar 10 | x"]) assert.match(await run(command, ASH), /Só o dono do bot/, command);
   const help = await run("emergencia");
   assert.match(help, /Se algo der errado/);
   assert.ok(help.length < 2000, "cabe: " + help.length);
@@ -162,7 +162,6 @@ test("pausa: o prazo do torneio que acabaria vai para a frente, o que está long
 test(".adm portas: abre para todo mundo só com a confirmação, sem abrir Hoenn, e fecha de novo", async () => {
   const { db, container, run, isOwner } = await setup();
   assert.match((await accessBlock(container, ASH)) ?? "", /teste fechado/);
-  assert.equal(await canPlay(container, TESTER, "hoenn"), true);
   assert.match(await run("portas abrir"), /todo mundo agora[\s\S]*portas abrir confirmar/);
   assert.ok(await accessBlock(container, ASH), "sem confirmar nada muda");
   assert.match(await run("portas abrir confirmar"), /aberto para todo mundo/);
@@ -175,6 +174,21 @@ test(".adm portas: abre para todo mundo só com a confirmação, sem abrir Hoenn
   assert.equal(await accessBlock(container, TESTER), undefined, "a lista volta a valer");
   const forced = { ...container, access: new AccessList(new AccessRepository(db), isOwner, true) } as Container;
   assert.equal(await accessBlock(forced, ASH), undefined);
+});
+
+test(".adm hoenn: ninguém entra antes de o dono liberar, e aí abre para todos sem mexer nas portas", async () => {
+  const { db, container, run, isOwner } = await setup();
+  assert.equal(await canPlay(container, OWNER, "hoenn"), true);
+  assert.equal(await canPlay(container, TESTER, "hoenn"), false, "nem quem está no teste fechado");
+  assert.match(await run("hoenn"), /trancada/);
+  assert.match(await run("hoenn abrir"), /todo mundo que joga[\s\S]*hoenn abrir confirmar/);
+  assert.equal(await canPlay(container, TESTER, "hoenn"), false, "sem confirmar nada muda");
+  assert.match(await run("hoenn abrir confirmar"), /Hoenn está liberada/);
+  assert.equal(await canPlay(container, TESTER, "hoenn"), true);
+  assert.ok(await accessBlock(container, ASH), "o jogo continua só da lista");
+  assert.equal(await new AccessList(new AccessRepository(db), isOwner).hoennOpen(), true, "o reinício não tranca");
+  assert.match(await run("hoenn fechar confirmar"), /trancada/);
+  assert.equal(await canPlay(container, TESTER, "hoenn"), false);
 });
 
 test(".adm anunciar: mostra antes, sai com as linhas nos canais de avisos, corrige e apaga", async () => {

@@ -16,6 +16,7 @@ import { pinCanvas } from "./eventpin.js";
 import { spread } from "./pinpixels.js";
 import { emojiNodes } from "../components/Emoji.js";
 import { boot } from "../boot.js";
+import { EDITIONS, editionsOf, type EditionId } from "../../../domain/games.js";
 
 /**
  * O que fica marcado nos lugares do mapa (quem manda são as faixas do canto, no Mapa.tsx): o lugar do Surto e o das
@@ -141,6 +142,8 @@ export function startMap(data: any, jogo: any = null): () => void {
     return spot.x >= area.x && spot.x < area.x + area.w && spot.y >= area.y && spot.y < area.y + area.h ? spot : null;
   })();
   let me: any = null;
+  // a versão que a pessoa pediu para ver nos lugares; sem pedir, a dela
+  let editionSeen: EditionId | null = null;
   /**
    * Vendo pelo jogo de outro jogador (de quem divide servidor com você): o mapa, as pessoas, as portas e as árvores
    * ficam como estão na história dele. me passa a ser o jogo dele; o seu fica guardado em mine até voltar.
@@ -1621,7 +1624,21 @@ export function startMap(data: any, jogo: any = null): () => void {
     }
     for (const mark of allMarks())
       if (mark.mapa === area.map) parts.push(el("p", { class: "ev-note " + mark.tom }, mark.especie ? el("img", { src: "/img/pokemon/" + mark.especie + "/icon.png", alt: "", width: 32, height: 32 }) : null, el("span", {}, el("b", {}, ...emojiNodes(mark.emoji + " " + mark.nome + " agora")), mark.efeito)));
-    for (const table of area.encounters) {
+    const editions = Object.keys(area.versions ?? {}) as EditionId[];
+    const own = editionSeen ?? me?.edicao;
+    const wilds = (own && area.versions?.[own]) ?? area.encounters;
+    if (editions.length && area.encounters.length) {
+      const base = data.region === "hoenn" ? "emerald" : "firered";
+      const options: EditionId[] = editionsOf(data.region === "hoenn" ? "hoenn" : "kanto");
+      parts.push(
+        el(
+          "div",
+          { class: "ver-row", role: "group", "aria-label": "Versão do jogo" },
+          options.map((id) => el("button", { type: "button", class: "ver-btn", "aria-pressed": String(id === (own ?? base)), onclick: () => ((editionSeen = id), showArea(area)) }, EDITIONS[id].label)),
+        ),
+      );
+    }
+    for (const table of wilds) {
       parts.push(el("h3", {}, icon(METHOD_ICONS[table.method] || "sprout"), METHOD_LABELS[table.method] || table.method));
       parts.push(
         el(

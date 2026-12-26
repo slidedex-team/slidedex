@@ -2,10 +2,12 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { paths } from "../shared/paths.js";
 import { loadTrainerCatalog } from "../domain/trainers/index.js";
+import type { EditionId } from "../domain/games.js";
 import { mapLabel } from "../modules/campaign/world.js";
-import { weekKey, wildPool } from "../modules/chat/rules.js";
+import { regionWildPool } from "../modules/chat/pool.js";
+import { weekKey } from "../modules/chat/rules.js";
 import { featuredSpecies } from "../modules/missions/rules.js";
-import { EVENT_INFO, eventAt, eventEffect, upcomingEvents, type EventKind, type GameEvent, type Outbreak } from "../modules/events/rules.js";
+import { EVENT_INFO, eventAt, eventEffect, outbreakFor, OUTBREAKS, upcomingEvents, type EventKind, type GameEvent, type Outbreak } from "../modules/events/rules.js";
 import type { FeedRecord } from "./feed.js";
 import { itemsList, movesList, pokedexList } from "./catalogData.js";
 import type { SiteContext } from "./context.js";
@@ -36,22 +38,28 @@ export function createSiteData(ctx: SiteContext, shared: { npcIndex?: () => Prom
   };
 
   /** O Pokémon da semana (o mesmo do bot: o mais comum dos selvagens do chat, sorteado pela semana). */
-  let pool: ReturnType<typeof wildPool> | undefined;
   const featured = () => {
-    pool ??= wildPool(Object.values(catalog.world.maps), (constant) => catalog.data.species(constant.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-"))?.dex);
+    const pool = regionWildPool(catalog.data);
     const species = pool.length ? catalog.data.species(featuredSpecies(weekKey(Date.now()), pool)) : undefined;
     return species ? { slug: species.name, nome: species.displayName } : null;
   };
 
   /** O evento para o navegador: o nome, o que faz (texto simples), até quando e, no Surto, a espécie e o lugar. */
-  const eventView = (kind: EventKind, start: number, end: number, outbreak?: Outbreak, from?: { especie?: number; lugar?: string }) => {
-    const species = outbreak ? catalog.data.species(outbreak.species.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-")) : from?.especie ? catalog.data.species(from.especie) : undefined;
+  const eventView = (edition: EditionId | undefined, kind: EventKind, start: number, end: number, scheduled?: Outbreak, from?: { especie?: number; lugar?: string }) => {
+    const speciesOf = (constant: string) => catalog.data.species(constant.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-"));
+    // o Surto começado pelo dono chega só com a espécie e o lugar: é um dos da lista, com a espécie de cada versão
+    const known = scheduled ?? OUTBREAKS.find((entry) => from?.especie !== undefined && speciesOf(entry.species)?.dex === from.especie && mapLabel(entry.map) === from.lugar);
+    // quem já escolheu a versão vê o Pokémon da sua; sem versão, os dois
+    const outbreak = known && outbreakFor(known, edition);
+    const versions = known && Object.fromEntries(Object.entries(known.versions ?? {}).map(([id, constant]) => [id, speciesOf(constant)?.displayName ?? constant]));
+    const others = edition ? [] : Object.values(versions ?? {});
+    const species = outbreak ? speciesOf(outbreak.species) : from?.especie ? catalog.data.species(from.especie) : undefined;
     const place = outbreak ? mapLabel(outbreak.map) : from?.lugar;
     const event = { id: "", kind, start, end, ...(outbreak ? { outbreak } : {}) } as GameEvent;
-    const effect = kind === "surto" && !outbreak ? "Metade dos Pokémon do mato de " + (place ?? "") + " são " + (species?.displayName ?? "") + "." : eventEffect(event, { species: species?.displayName ?? "", place: place ?? "" });
+    const effect = kind === "surto" && !outbreak ? "Metade dos Pokémon do mato de " + (place ?? "") + " são " + (species?.displayName ?? "") + "." : eventEffect(event, { species: species?.displayName ?? "", place: place ?? "", ...(edition || !versions ? {} : { versions }) });
     return {
       tipo: kind,
-      nome: EVENT_INFO[kind].name + (kind === "surto" && species ? " de " + species.displayName : ""),
+      nome: EVENT_INFO[kind].name + (kind === "surto" && species ? " de " + [species.displayName, ...others].join(" ou ") : ""),
       emoji: EVENT_INFO[kind].emoji,
       efeito: effect.replace(/\*\*/g, ""),
       inicio: start,
@@ -64,20 +72,20 @@ export function createSiteData(ctx: SiteContext, shared: { npcIndex?: () => Prom
    * O evento de agora e os próximos da agenda. O de agora vem do que o bot avisou (o começado pelo dono do bot vale no
    * lugar do da agenda); sem aviso, o da agenda.
    */
-  const events = (records: FeedRecord[], now = Date.now()) => {
+  const events = (records: FeedRecord[], now = Date.now(), edition?: EditionId) => {
     const told = records.find((record): record is Extract<FeedRecord, { tipo: "evento" }> => record.tipo === "evento" && record.at <= now && now < record.fim);
     const scheduled = eventAt(now);
     const agora = told
       ? scheduled && scheduled.kind === told.evento && Math.abs(scheduled.start - told.at) < 120_000
-        ? eventView(scheduled.kind, scheduled.start, scheduled.end, scheduled.outbreak)
-        : eventView(told.evento, told.at, told.fim, undefined, { ...(told.especie ? { especie: told.especie } : {}), ...(told.lugar ? { lugar: told.lugar } : {}) })
+        ? eventView(edition, scheduled.kind, scheduled.start, scheduled.end, scheduled.outbreak)
+        : eventView(edition, told.evento, told.at, told.fim, undefined, { ...(told.especie ? { especie: told.especie } : {}), ...(told.lugar ? { lugar: told.lugar } : {}) })
       : scheduled
-        ? eventView(scheduled.kind, scheduled.start, scheduled.end, scheduled.outbreak)
+        ? eventView(edition, scheduled.kind, scheduled.start, scheduled.end, scheduled.outbreak)
         : null;
     const proximos = upcomingEvents(now, 5)
       .filter((event) => event.start > now)
       .slice(0, 3)
-      .map((event) => eventView(event.kind, event.start, event.end, event.outbreak));
+      .map((event) => eventView(edition, event.kind, event.start, event.end, event.outbreak));
     return { agora, proximos };
   };
 

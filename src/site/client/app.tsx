@@ -23,6 +23,7 @@ import Box from "./pages/Box.js";
 import Pokedex from "./pages/Pokedex.js";
 import Pokemon from "./pages/Pokemon.js";
 import Ranking from "./pages/Ranking.js";
+import Versoes from "./pages/Versoes.js";
 import Waitlist from "./pages/Waitlist.js";
 import Torneio from "./pages/Torneio.js";
 import Tutorial from "./pages/Tutorial.js";
@@ -53,6 +54,7 @@ const ROUTES: [string, (params: Record<string, string>) => ReactNode, Layout?][]
   ["/perfil/:nome", ({ nome }) => <Perfil name={nome!} />],
   ["/personagem", () => <Personagem />],
   ["/pokemon-box", () => <Box />],
+  ["/versoes", () => <Versoes />],
   ["/entrar", () => <Entrar />, "bare"],
   ["/waitlist", () => <Waitlist />, "bare"],
   ["/banido", () => <Waitlist />, "bare"],

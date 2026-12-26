@@ -3,6 +3,7 @@ import type { TrainerRecords } from "./emerald/tvMix.js";
 import type { CampaignState, HallOfFameTeam, Facing, FieldAbilities, Position, ScriptPause, ScriptRun, SceneFrame, SecretBase, Speaker } from "./state.js";
 import { battleStartCounters, DIR_VALUES } from "./state.js";
 import type { Outbreak } from "../events/rules.js";
+import type { EditionId } from "../../domain/games.js";
 import type { PokemonInstance, Rng } from "../../domain/pokemon/types.js";
 import { cryptoRng, randomCall } from "../../domain/pokemon/rng.js";
 import type { BattleDataSource } from "../../domain/battle/data.js";
@@ -347,6 +348,12 @@ const DAYCARE_COMPATIBILITY_TEXT: Record<number, string> = {
   20: "Os dois não parecem gostar\nmuito um do outro.",
   0: "Os dois preferem brincar com outros\nPokémon do que um com o outro.",
 };
+
+/** Os multichoice que mudam com a versão (o #if do list_menu dos prêmios). */
+const EDITION_CHOICES: Partial<Record<EditionId, Record<string, string[]>>> = {
+  leafgreen: { MULTICHOICE_GAME_CORNER_POKEMON_PRIZES: ["Abra (120 fichas)", "Clefairy (750 fichas)", "Pinsir (2.500 fichas)", "Dratini (4.600 fichas)", "Porygon (6.500 fichas)", "Não, obrigado"] },
+};
+export const editionChoices = (id: string, edition?: EditionId): string[] => (edition && EDITION_CHOICES[edition]?.[id]) ?? MULTICHOICES[id] ?? ["Sim", "Não"];
 
 /** Opções dos multichoice usados até Viridian (data/text/multichoice). */
 export const MULTICHOICES: Record<string, string[]> = {
@@ -1284,7 +1291,7 @@ async function command(host: ScriptHost, run: ScriptRun, entry: MapEntry, name: 
         return Number.isFinite(value) ? value : 0;
       };
       const extra = op === "multichoicedefault" ? { cursor: number(args[3]) } : op === "multichoicegrid" ? { columns: Math.max(1, number(args[3])) } : {};
-      return pause(host, run, { kind: "choice", options: MULTICHOICES[id] ?? ["Sim", "Não"], x: number(args[0]), y: number(args[1]), ...extra });
+      return pause(host, run, { kind: "choice", options: editionChoices(id, host.world.edition), x: number(args[0]), y: number(args[1]), ...extra });
     }
     case "applymovement":
       for (let left = applyMovement(host, args[0]!, args[1]!); left; left = applyMovement(host, args[0]!, args[1]!, left.next)) await entry.enterMap(host, left.map, left.x, left.y, left.facing, true);
@@ -2426,7 +2433,7 @@ async function special(host: ScriptHost, run: ScriptRun, called: string, resultV
     case "ShowDiploma":
       return collectText ? pause(host, run, { kind: "diploma", national: Boolean((await host.pokedex()).all) }) : "next";
     case "GetInGameTradeSpeciesInfo": {
-      const trade = tradeNamed(String(getVar(state, "VAR_0x8004")));
+      const trade = tradeNamed(String(getVar(state, "VAR_0x8004")), host.world.edition);
       const wanted = trade ? host.speciesDex(trade.wanted) : undefined;
       const given = trade ? host.speciesDex(trade.given) : undefined;
       if (wanted) state.strVars.STR_VAR_1 = host.speciesName(wanted);
@@ -2450,7 +2457,7 @@ async function special(host: ScriptHost, run: ScriptRun, called: string, resultV
       return "next";
     }
     case "DoInGameTradeScene": {
-      const trade = tradeNamed(String(getVar(state, "VAR_0x8008")));
+      const trade = tradeNamed(String(getVar(state, "VAR_0x8008")), host.world.edition);
       const member = (await host.party())[Number(getVar(state, "VAR_0x800A"))];
       const given = trade ? host.speciesDex(trade.given) : undefined;
       if (!trade || !member || !given) return "next";

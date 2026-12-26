@@ -1,0 +1,37 @@
+# Versões
+
+[← Voltar ao README](../README.md) · [Todos os documentos](README.md)
+
+Cada save é de uma versão do jogo, como um cartucho: **FireRed** ou **LeafGreen** em Kanto; **Emerald**, **Ruby** ou **Sapphire** em Hoenn. A pessoa escolhe uma vez por região, e a escolha não muda depois.
+
+## Escolher
+
+- **No Discord:** o menu abre no fim do `.cadastro` e no primeiro `.jogar` de quem ainda não escolheu (uma batalha, cena ou viagem no meio termina antes). O `.versao` abre o mesmo menu a qualquer hora: compara as versões, mostra o que só aparece em cada uma e onde, o que falta, os prêmios e as trocas.
+- **No site:** a página **Versões** (`/versoes`, no menu da conta) mostra o mesmo e também escolhe, com o pedido `versao` para o bot.
+- **Quem já jogava** continua de onde parou, com a mesma equipe, mochila, dinheiro e insígnias. Até escolher, o save joga como FireRed (ou Emerald, em Hoenn).
+
+## O que muda
+
+| | FireRed e LeafGreen | Emerald, Ruby e Sapphire |
+| --- | --- | --- |
+| Selvagens (mato, água, pesca, Rock Smash) | sim | sim |
+| Prêmios do Game Corner | sim | iguais |
+| Trocas com personagens | três (Route 5, Route 11 e Route 18) | iguais |
+| Deoxys | Attack no FireRed, Defense no LeafGreen | Speed |
+| História, mapas, líderes e itens | iguais | a do Emerald nas três, por enquanto |
+
+A Pokédex (as áreas), as missões, os créditos, o mapa do site e os Surtos seguem a versão de cada um.
+
+## Ninguém fica de fora
+
+- **Selvagens do chat:** o sorteio junta os Pokémon de todas as versões. Com Hoenn liberada, metade vem de lá. Qualquer pessoa pode pegar.
+- **Surtos:** onde a espécie do Surto já vive no mato de uma das versões, quem joga essa versão encontra outra no lugar ([Eventos](eventos.md)).
+- **Batalhas, trocas, raids e aparições** não olham a versão. O que falta na sua também vem trocando com quem joga outra.
+
+## No código
+
+- `src/domain/games.ts`: as versões (`EDITIONS`) e a de um save (`editionOf`). `state.edition` só existe em quem já escolheu.
+- `src/modules/campaign/edition.ts`: `withEdition` devolve o mundo da região com os selvagens e os scripts da versão trocados. As diferenças ficam em `data/generated/editions.json`, tiradas do pokefirered e do pokeruby por `npx tsx tools/scraper/cli.ts editions`.
+- `src/modules/edition/facts.ts`: o que cada versão tem de diferente, calculado dos dados. O menu do bot (`card.ts`, `render.ts`) e o site (`src/site/editions.ts`) leem daqui.
+- `assets/editions/<versão>`: a arte da tela de título, fora do git (`npx tsx tools/scraper/cli.ts edition-art`).
+- Quem precisa de tudo que existe na região (o chat) usa `editionWorlds`. Quem precisa do jogo de uma pessoa usa `withEdition(loadWorld(região), editionOf(state))`.

@@ -6,12 +6,10 @@ import { activeRoomOf } from "../minigames/MinigameService.js";
 import { activeTeamBattle } from "../multibattle/MultiBattleService.js";
 import { needsKanto } from "../registration/flow.js";
 
-/** Hoenn é para o dono e os autorizados do teste fechado (.adm autorizados); com o bot aberto para todos, só o dono entra. */
+/** Hoenn abre para todos juntos, quando o dono libera (.adm hoenn abrir): até lá ninguém entra antes, só ele. */
 export async function canPlay(container: Container, userId: string, region: RegionId): Promise<boolean> {
   if (region === "kanto" || container.permissions.isOwner(userId)) return true;
-  const { access } = container;
-  if (!access || (await access.isOpen().catch(() => true))) return false;
-  return access.allowed(userId).catch(() => false);
+  return (await container.access?.hoennOpen().catch(() => false)) ?? false;
 }
 
 /** O que prende a pessoa no save de agora: nada pode ficar pela metade num save enquanto ela joga o outro. */

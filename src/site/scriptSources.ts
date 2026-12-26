@@ -1,4 +1,5 @@
 import type { ScriptBundle } from "../modules/campaign/world.js";
+import type { EditionId } from "../domain/games.js";
 import { tradeNamed } from "../modules/campaign/ingameTrades.js";
 import { ROAMER_LEVEL, ROAMER_LOCATIONS, roamerSpeciesName } from "../modules/campaign/roamer.js";
 
@@ -114,7 +115,7 @@ function exchangeOf(bundle: ScriptBundle, label: string, species: string): strin
 }
 
 /** Todos os Pokémon que os scripts do FireRed (campaign-scripts.json, o ramo FIRERED do pokefirered) entregam ou põem para lutar. */
-export function scriptMons(bundle: ScriptBundle): ScriptMon[] {
+export function scriptMons(bundle: ScriptBundle, edition?: EditionId): ScriptMon[] {
   const edges = predecessors(bundle);
   const result: ScriptMon[] = [];
   for (const [label, commands] of Object.entries(bundle.scripts)) {
@@ -134,7 +135,7 @@ export function scriptMons(bundle: ScriptBundle): ScriptMon[] {
         result.push({ kind: "static", script: label, species: args[0], level: Number(args[1]) });
       }
       if (command === "setvar" && args[0] === "VAR_0x8008" && args[1]?.startsWith("INGAME_TRADE_")) {
-        const trade = tradeNamed(args[1]);
+        const trade = tradeNamed(args[1], edition);
         if (trade && reaches(bundle, label, ([next, name]) => next === "special" && name === "CreateInGameTradePokemon")) {
           result.push({ kind: "trade", script: label, species: trade.given, level: null, trade: { wanted: trade.wanted, nickname: trade.nickname, ot: trade.ot } });
         }

@@ -8,8 +8,10 @@ import { fetchWithRetry } from "../lib/http.js";
 const run = promisify(execFile);
 
 export type DecompRepo = "pokeemerald" | "pokefirered";
+/** O pokeruby entra só pelas diferenças das versões (overworld/editions.ts). */
+export type SourceRepo = DecompRepo | "pokeruby";
 
-async function resolveCommit(repo: DecompRepo, ref: string): Promise<string> {
+async function resolveCommit(repo: SourceRepo, ref: string): Promise<string> {
   if (/^[0-9a-f]{40}$/.test(ref)) return ref;
   try {
     const { stdout } = await run("git", ["ls-remote", `https://github.com/pret/${repo}.git`, ref], { timeout: 30_000 });
@@ -21,14 +23,14 @@ async function resolveCommit(repo: DecompRepo, ref: string): Promise<string> {
   return ref;
 }
 
-export class DecompSource {
+export class DecompSource<R extends SourceRepo = DecompRepo> {
   private constructor(
-    readonly repo: DecompRepo,
+    readonly repo: R,
     readonly commit: string,
     private readonly cacheDir: string,
   ) {}
 
-  static async open(repo: DecompRepo, cacheRoot: string, ref = "master"): Promise<DecompSource> {
+  static async open<R extends SourceRepo>(repo: R, cacheRoot: string, ref = "master"): Promise<DecompSource<R>> {
     const commit = await resolveCommit(repo, ref);
     return new DecompSource(repo, commit, path.join(cacheRoot, repo, commit));
   }

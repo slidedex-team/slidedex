@@ -3,6 +3,8 @@ import { heroOf, lookSuffix } from "../look/catalog.js";
 import type { Container } from "../../core/container.js";
 import { SPECIES_UNOWN } from "../../domain/pokemon/types.js";
 import type { CampaignState } from "../campaign/state.js";
+import { editionOf } from "../../domain/games.js";
+import { withEdition } from "../campaign/edition.js";
 import { loadWorld } from "../campaign/world.js";
 import { EMERALD_DEX_TEXT, renderEmeraldDexScreen, type DexSearchField, type EmeraldDexMon, type EmeraldDexScreen } from "../hoenn-render/dex.js";
 import { hoennMapScreen } from "../region-map-render/campaignMap.js";
@@ -211,7 +213,7 @@ function areaOf(container: Container, state: CampaignState | undefined, gender: 
   const areas = emeraldSpeciesAreas(dex, {
     flags: state?.flags ?? [],
     roamer: state?.roamer ? { species: state.roamer.pokemon.species, active: state.roamer.active, map: state.roamer.map } : undefined,
-    maps: loadWorld("hoenn").maps as unknown as AreaContext["maps"],
+    maps: withEdition(loadWorld("hoenn"), editionOf(state ?? { region: "hoenn" })).maps as unknown as AreaContext["maps"],
     dexOf: speciesDex(container),
   });
   const player = state && hoennMapScreen(state, gender, "wall").player;

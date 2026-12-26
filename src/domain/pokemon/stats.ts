@@ -1,17 +1,17 @@
 import type { SpeciesData, SpeciesForm } from "../gamedata.js";
 import { calcStat, STAT_KEYS, type StatBlock } from "../stats.js";
+import { DEOXYS_FIRERED_BASE_STATS, DEOXYS_LEAFGREEN_BASE_STATS } from "./deoxys.js";
 import { SPECIES_DEOXYS, SPECIES_SHEDINJA, type PokemonInstance } from "./types.js";
 
-/** sDeoxysBaseStats do FireRed (pokemon.c:1642): a forma Attack, que o GetDeoxysStat usa fora de link battle. */
-export const DEOXYS_FIRERED_BASE_STATS: StatBlock = { hp: 50, attack: 180, defense: 20, speed: 150, spAttack: 180, spDefense: 20 };
+export { DEOXYS_FIRERED_BASE_STATS };
 
 /**
- * Os atributos base que o jogo usa: o Deoxys tem a forma Attack do FireRed em qualquer forma guardada (GetMonData de
+ * Os atributos base que o jogo usa: o Deoxys tem a forma do cartucho, Attack no FireRed e Defense no LeafGreen (GetMonData de
  * MON_DATA_ATK a MON_DATA_SPDEF chama o GetDeoxysStat, pokemon.c:2921-2941 e 6157); na link battle o GetDeoxysStat
  * devolve 0 e valem os atributos guardados, os da forma Normal (gSpeciesInfo). O HP sempre sai do gSpeciesInfo.
  */
 export function baseStatsOf(species: SpeciesData, form?: string, options: { link?: boolean } = {}): StatBlock {
-  if (species.dex === SPECIES_DEOXYS) return options.link ? species.baseStats : { ...DEOXYS_FIRERED_BASE_STATS, hp: species.baseStats.hp };
+  if (species.dex === SPECIES_DEOXYS) return options.link ? species.baseStats : { ...(form === "defense" ? DEOXYS_LEAFGREEN_BASE_STATS : DEOXYS_FIRERED_BASE_STATS), hp: species.baseStats.hp };
   return (form === undefined ? undefined : speciesForm(species, form)?.baseStats) ?? species.baseStats;
 }
 

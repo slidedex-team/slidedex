@@ -8,6 +8,10 @@ As dúvidas mais comuns de quem joga, com as respostas do jeito que o SlideDex f
 
 Use `.cadastro` para criar o seu treinador (menino ou menina e o relógio do jogo) e depois `.jogar` para abrir o jogo no seu tópico "Jogo de <seu username>". Lá dentro, tudo é feito pelas setas, pelo botão Procurar e pelos menus embaixo da imagem. Perdeu o rumo? O `.agora` mostra o próximo passo da história.
 
+## Qual versão eu escolho, FireRed ou LeafGreen?
+
+A história, o mapa, os Ginásios e a Liga são iguais. Mudam os Pokémon selvagens, os prêmios do Game Corner, três trocas com personagens e a forma do Deoxys. O FireRed tem, por exemplo, Ekans, Growlithe, Psyduck e Scyther; o LeafGreen tem Sandshrew, Vulpix, Slowpoke e Pinsir. Use `.versao` para comparar tudo e ver onde cada um fica, no Discord ou na página Versões do site. A escolha vale para o save inteiro e não muda depois. O que falta na sua vem trocando com quem joga a outra, nos selvagens do chat e em alguns Surtos.
+
 ## Onde está o meu presente?
 
 Os presentes (o da waitlist e os dos sorteios) ficam guardados no PC do jogo, no nome da sua conta do Discord, mesmo antes de você começar. No `.jogar`, use o PC do seu quarto ou o de um Centro Pokémon e aperte Retirar presente: o dinheiro vai para a carteira e os itens para a mochila. Cada presente sai uma vez só.

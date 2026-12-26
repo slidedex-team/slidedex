@@ -14,7 +14,7 @@ import type { IconName } from "./icons.js";
 import { interaction, type Interaction } from "./interact.js";
 import { storyState } from "./story.js";
 import { litPixels } from "./client/map/dark.js";
-import { REGIONS } from "../domain/games.js";
+import { editionsOf, REGIONS, type EditionId } from "../domain/games.js";
 import { paths } from "../shared/paths.js";
 
 /** Coisas clicáveis no mapa do site, em pixels da imagem (1 bloco = 16 px). */
@@ -43,6 +43,8 @@ export interface Marker {
   item?: { name: string; label: string };
 }
 
+type AreaEncounters = { method: string; rows: { dex: number; name: string; label: string; min: number; max: number; chance: number }[] }[];
+
 export interface Area {
   map: string;
   label: string;
@@ -55,7 +57,9 @@ export interface Area {
   oy?: number;
   soon?: boolean;
   indoor?: boolean;
-  encounters: { method: string; rows: { dex: number; name: string; label: string; min: number; max: number; chance: number }[] }[];
+  encounters: AreaEncounters;
+  /** as versões da região em que os selvagens daqui são outros (fora a de base, que é a de encounters) */
+  versions?: Partial<Record<EditionId, AreaEncounters>>;
   /** Presentes, compras, prêmios, ovos, encontros únicos, trocas e o cão que vaga (catalog.mapScriptMons). */
   scripted: { dex: number; name: string; label: string; detail: string }[];
   places: { view: string; label: string }[];
@@ -420,17 +424,25 @@ function markersFor(catalog: Catalog, placed: Placed, locate: (map: string) => P
 
 function areaFor(catalog: Catalog, map: WorldMap, box: { x: number; y: number; w: number; h: number }, views: Map<string, Placed>): Area {
   const origin = views.get(map.id);
+  const tables = (edition?: EditionId): AreaEncounters =>
+    catalog.encounters(map.id, edition).map((table) => ({
+      // nas cavernas o encontro "land" é no chão da caverna, não no mato
+      method: table.method === "land" && map.type === "MAP_TYPE_UNDERGROUND" ? "cave" : table.method,
+      rows: table.rows.map((row) => ({ dex: row.species.dex, name: row.species.name, label: row.species.displayName, min: row.min, max: row.max, chance: row.chance })),
+    }));
+  const base = tables();
+  const others = editionsOf(catalog.world.region)
+    .filter((edition) => catalog.encounters(map.id, edition) !== catalog.encounters(map.id))
+    .map((edition) => [edition, tables(edition)] as const)
+    .filter(([, own]) => JSON.stringify(own) !== JSON.stringify(base));
   return {
     map: map.id,
     label: mapLabel(map.id),
     ...box,
     ...(origin && (origin.ox !== box.x || origin.oy !== box.y) ? { ox: origin.ox, oy: origin.oy } : {}),
     ...(map.type === "MAP_TYPE_INDOOR" ? { indoor: true } : {}),
-    encounters: catalog.encounters(map.id).map((table) => ({
-      // nas cavernas o encontro "land" é no chão da caverna, não no mato
-      method: table.method === "land" && map.type === "MAP_TYPE_UNDERGROUND" ? "cave" : table.method,
-      rows: table.rows.map((row) => ({ dex: row.species.dex, name: row.species.name, label: row.species.displayName, min: row.min, max: row.max, chance: row.chance })),
-    })),
+    encounters: base,
+    ...(others.length ? { versions: Object.fromEntries(others) } : {}),
     scripted: (catalog.mapScriptMons.get(map.id) ?? []).map((mon) => ({ dex: mon.species.dex, name: mon.species.name, label: mon.species.displayName, detail: mon.detail })),
     places: map.warps
       .map((warp) => warp.dest)

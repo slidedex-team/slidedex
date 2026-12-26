@@ -20,7 +20,8 @@ Os comandos de barra (`/`) estão desligados por enquanto: o bot tira do Discord
 | Comando | O que faz |
 |:--|:--|
 | `.jogar` (`play`, `jogo`, `mapa`) | Abre o jogo no seu tópico "Jogo de <username>" (criado ou reaproveitado no canal de jogo; abrir de novo apaga a tela anterior) no mapa onde você está, com o menu para andar, falar, examinar e usar itens e golpes de campo. Veja [Campanha](campanha.md#controles-do-jogar). |
-| `.regiao [kanto\|hoenn]` (`região`, `region`) | Mostra em que região você está jogando e troca de uma para a outra. Cada região tem o seu próprio save, e dá para voltar quando quiser. Hoenn é para os autorizados do teste fechado. |
+| `.regiao [kanto\|hoenn]` (`região`, `region`) | Mostra em que região você está jogando e troca de uma para a outra. Cada região tem o seu próprio save, e dá para voltar quando quiser. Só responde depois que o dono do bot libera Hoenn (`.adm hoenn abrir`). |
+| `.versao` (`versão`, `versoes`, `versões`, `version`) | Mostra as [versões](versoes.md) da sua região, o que muda em cada uma e a que você joga. Quem ainda não escolheu escolhe aqui. |
 | `.viagem` (`viajar`, `trajeto`, `rota`) | Mostra a viagem como um trajeto do Google Maps, com Atualizar, Continuar e Cancelar. Sem viagem, leva ao mapa do site, onde as viagens começam (o bot não começa mais viagens). Veja [Viagem](viagem.md#o-comando-viagem). |
 
 ## Treinador
@@ -96,6 +97,7 @@ O `.adm` (`admin`, `dono`) e o `.evento` só aparecem na ajuda para quem tem per
 | `.adm pausar <o quê> [tempo] [motivo]` | Para uma parte sem desligar o bot: `tudo` (manutenção), `batalhas` (entre jogadores), `trocas`, `minijogos`, `selvagens` (os do chat), `eventos` (raids, aparições, torneio, Hora do Rush), `presentes`, `cadastro` ou `site` (o que se faz por ele; as páginas abrem). O dono continua podendo usar, para testar, e o `.adm` da moderação também vale. Sem tempo, até o `voltar`. O prazo do torneio que acabaria numa pausa vai para a frente. Ex.: `.adm pausar trocas 30m Arrumando um erro`. |
 | `.adm voltar <o quê>` e `.adm pausas` | Tira a pausa (`voltar tudo` tira todas) e mostra o que está pausado e o que cada pausa para. |
 | `.adm portas [abrir\|fechar]` | Abre o jogo para todo mundo, no bot e no site, sem reiniciar, ou volta a ser só de quem está na lista. Pede para `confirmar`. Quem foi banido continua de fora com as portas abertas. |
+| `.adm hoenn [abrir\|fechar]` | Libera Hoenn para todo mundo de uma vez, ou tranca de novo. Pede para `confirmar`. Abrir as portas do jogo não abre Hoenn. Com ela trancada, só o dono entra, e quem já estava lá pode voltar para Kanto. |
 | `.adm anunciar <texto>` | Mostra como o aviso fica e, com `.adm anunciar confirmar`, manda no canal de avisos de cada servidor, sem marcar ninguém. `.adm anunciar editar <texto>` corrige e `.adm anunciar apagar` apaga o último, por até 30 dias. |
 | `.adm soltar @jogador` | Encerra o que travou (batalha, batalha entre jogadores, troca, minijogo, viagem, cena) e leva a pessoa ao último Centro Pokémon. Ninguém perde Pokémon, item ou dinheiro. |
 | `.adm save @jogador [número]` | Lista os backups, mostra como o save da pessoa estava e, com a confirmação que ele escreve, volta só ela para aquela hora (história, mochila, dinheiro, Pokédex e Pokémon). Antes guarda um backup de agora. O que ela trocou depois fica com o dono novo, e missões, conquistas e pontos não mudam. |

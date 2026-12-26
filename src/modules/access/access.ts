@@ -23,6 +23,7 @@ export class AccessList {
   private loading: Promise<void> | undefined;
   private inviteUrl: string | undefined;
   private doors = false;
+  private hoenn = false;
   /** A lista mudou: o site recebe a nova na hora. */
   onChange: (() => void) | undefined;
 
@@ -45,6 +46,7 @@ export class AccessList {
     const rows = await this.repository.all();
     this.inviteUrl = await this.repository.invite();
     this.doors = await this.repository.doorsOpen();
+    this.hoenn = await this.repository.hoennOpen();
     for (const row of rows) this.rows.set(row.userId, row);
   }
 
@@ -61,6 +63,19 @@ export class AccessList {
     await this.repository.setDoors(open, by, now);
     this.doors = open;
     this.onChange?.();
+  }
+
+  /** O dono já liberou Hoenn (.adm hoenn abrir)? Até lá, só ele entra. */
+  async hoennOpen(): Promise<boolean> {
+    await this.load();
+    return this.hoenn;
+  }
+
+  /** Libera ou tranca a entrada em Hoenn, na hora e sem reiniciar. */
+  async setHoenn(open: boolean, by: string, now = Date.now()): Promise<void> {
+    await this.load();
+    await this.repository.setHoenn(open, by, now);
+    this.hoenn = open;
   }
 
   /** Está na lista de quem foi liberado (com as portas abertas ou não). */

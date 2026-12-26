@@ -8,6 +8,7 @@ const READS: [RegExp, (part: string, search: URLSearchParams) => string[]][] = [
   [/^\/ranking$/, (_, search) => ["/api/ranking" + (search.get("aba") ? "?aba=" + encodeURIComponent(search.get("aba")!) : "")]],
   [/^\/jogadores$/, () => ["/api/treinadores"]],
   [/^\/torneio$/, () => ["/api/torneios"]],
+  [/^\/versoes$/, () => ["/api/versoes"]],
   [/^\/personagem$/, () => ["/api/eu/visual"]],
 ];
 

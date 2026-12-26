@@ -1,13 +1,14 @@
 import { clockTurn } from "../../core/clockLease.js";
 import { ContainerBuilder, MessageFlags, type Client } from "discord.js";
 import type { Container } from "../../core/container.js";
+import type { EditionId } from "../../domain/games.js";
 import { mapLabel } from "../campaign/world.js";
 import { monMention } from "../pokemon/monEmoji.js";
 import type { SiteFeedEvent } from "../site/SiteSync.js";
 import { dexLink, linkRow, mapPath } from "../ui/siteLink.js";
 import { COLORS, text } from "../ui/v2.js";
 import { pauseBlock } from "../ops/pause.js";
-import { EVENT_INFO, eventAt, eventEffect, EXP_MULTIPLIER, SHINY_ROLLS, type GameEvent, type Outbreak } from "./rules.js";
+import { EVENT_INFO, eventAt, eventEffect, EXP_MULTIPLIER, outbreakFor, outbreakSpecies, SHINY_ROLLS, type GameEvent, type Outbreak } from "./rules.js";
 
 /** O evento que o dono do bot começou (guardado no banco até acabar). */
 let manual: GameEvent | undefined;
@@ -22,15 +23,17 @@ export function currentEvent(now = Date.now()): GameEvent | undefined {
   return eventAt(now, manual);
 }
 
-export function currentOutbreak(now = Date.now()): Outbreak | undefined {
+export function currentOutbreak(now = Date.now(), edition?: EditionId): Outbreak | undefined {
   const event = currentEvent(now);
-  return event?.kind === "surto" ? event.outbreak : undefined;
+  return event?.kind === "surto" && event.outbreak ? outbreakFor(event.outbreak, edition) : undefined;
 }
+
+const speciesOf = (container: Container, constant: string) => container.gameData.species(constant.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-"));
 
 /** A espécie (número da Pokédex) é a do Surto de agora: capturar conta na missão e na conquista do Surto. */
 export function isOutbreakSpecies(container: Container, species: number, now = Date.now()): boolean {
   const outbreak = currentOutbreak(now);
-  return Boolean(outbreak) && outbreakNames(container, outbreak, false).dex === species;
+  return Boolean(outbreak) && outbreakSpecies(outbreak!).some((constant) => speciesOf(container, constant)?.dex === species);
 }
 
 /** Quantas vezes a personalidade do selvagem é sorteada atrás de um shiny (1 fora da Chuva de Brilho). */
@@ -52,17 +55,21 @@ export function manualEventNow(now = Date.now()): GameEvent | undefined {
 }
 
 /** O nome da espécie e o lugar do Surto, para os textos. */
-export function outbreakNames(container: Container, outbreak: Outbreak | undefined, mention = true): { species?: string; place?: string; dex?: number } {
+export function outbreakNames(container: Container, outbreak: Outbreak | undefined, mention = true): { species?: string; place?: string; dex?: number; versions?: Partial<Record<EditionId, string>> } {
   if (!outbreak) return {};
-  const species = container.gameData.species(outbreak.species.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-"));
-  const name = species?.displayName ?? outbreak.species;
-  return { species: species && mention ? monMention(container, species.dex, name) : name, place: mapLabel(outbreak.map), ...(species ? { dex: species.dex } : {}) };
+  const nameOf = (constant: string) => {
+    const species = speciesOf(container, constant);
+    return species ? (mention ? monMention(container, species.dex, species.displayName) : species.displayName) : constant;
+  };
+  const dex = speciesOf(container, outbreak.species)?.dex;
+  const versions = Object.entries(outbreak.versions ?? {}).map(([edition, constant]) => [edition, nameOf(constant)]);
+  return { species: nameOf(outbreak.species), place: mapLabel(outbreak.map), ...(dex ? { dex } : {}), ...(versions.length ? { versions: Object.fromEntries(versions) as Partial<Record<EditionId, string>> } : {}) };
 }
 
 export function eventTitle(container: Container, event: GameEvent, mention = true): string {
   const info = EVENT_INFO[event.kind];
   const names = outbreakNames(container, event.outbreak, mention);
-  return info.emoji + " " + info.name + (event.kind === "surto" && names.species ? " de " + names.species : "");
+  return info.emoji + " " + info.name + (event.kind === "surto" && names.species ? " de " + [names.species, ...Object.values(names.versions ?? {})].join(" ou ") : "");
 }
 
 export function describeEvent(container: Container, event: GameEvent, mention = true): string {

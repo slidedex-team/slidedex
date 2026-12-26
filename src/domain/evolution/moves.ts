@@ -1,4 +1,5 @@
 import { movePp } from "../pokemon/create.js";
+import { levelUpOf } from "../pokemon/deoxys.js";
 import { MAX_MON_MOVES, type MoveSlot, type PokemonDataSource, type PokemonInstance } from "../pokemon/types.js";
 import { requireSpecies } from "./stats.js";
 import { HM_MOVES } from "./types.js";
@@ -21,7 +22,7 @@ export type MoveDecision =
 /** Golpes do learnset de nível da espécie/versão do Pokémon exatamente naquele nível, na ordem do jogo. */
 export function levelUpMovesAt(data: Pick<PokemonDataSource, "species" | "learnset">, pokemon: PokemonInstance, level: number): string[] {
   const species = requireSpecies(data, pokemon.species);
-  const levelUp = data.learnset(species.name, pokemon.versionGroup)?.levelUp ?? [];
+  const levelUp = levelUpOf(data, species, pokemon.versionGroup, pokemon.form);
   return levelUp.filter((entry) => entry.level === level).map((entry) => entry.move);
 }
 

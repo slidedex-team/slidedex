@@ -1,3 +1,4 @@
+import type { EditionId } from "../../domain/games.js";
 import type { AnimMeta } from "./map/actors.js";
 /** O que o servidor manda para o navegador (src/site/views.ts, community.ts e feed.ts). */
 
@@ -93,7 +94,7 @@ export interface Me {
   mapa?: string;
   /** A versão da sua história (as pessoas, as situações): muda mais que as imagens. */
   versao?: string;
-  jogo?: { lugar: string; atualizado: number; menina: boolean; visual?: string; regiao?: "hoenn"; forma?: Form; estado?: string; balao?: string } | null;
+  jogo?: { lugar: string; atualizado: number; menina: boolean; visual?: string; regiao?: "hoenn"; /** a versão escolhida (sem ela, ainda não escolheu) */ edicao?: EditionId; forma?: Form; estado?: string; balao?: string } | null;
 }
 
 export interface FeedEntry {

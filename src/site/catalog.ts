@@ -6,7 +6,8 @@ import { Translations } from "../modules/i18n/Translations.js";
 import { loadWorld, mapLabel, type World } from "../modules/campaign/world.js";
 import { HOENN_ROAMER_LEVEL, HOENN_ROAMER_LOCATIONS } from "../modules/campaign/roamer.js";
 import type { CampaignState } from "../modules/campaign/state.js";
-import { versionGroupOf, type RegionId } from "../domain/games.js";
+import { baseEdition, EDITIONS, editionsOf, versionGroupOf, type EditionId, type RegionId } from "../domain/games.js";
+import { withEdition } from "../modules/campaign/edition.js";
 import { paths } from "../shared/paths.js";
 import { EGG_HATCH_LEVEL } from "../domain/pokemon/egg.js";
 import { TYPE_ICONS } from "./catalogData.js";
@@ -98,7 +99,8 @@ export interface Catalog {
   machineMove: Map<string, string>;
   /** O que cada Poké Mart vende, pela lista do pokemart (o 2º andar da Celadon Dept. Store tem duas: itens e TMs). */
   martItems: Map<string, ItemData[]>;
-  encounters(mapId: string): { method: string; rate: number; rows: EncounterRow[] }[];
+  /** Os selvagens de um mapa na versão pedida (sem ela, na de base da região). */
+  encounters(mapId: string, edition?: EditionId): { method: string; rate: number; rows: EncounterRow[] }[];
   learnset(species: SpeciesData): VersionLearnset | undefined;
   spriteSlug(species: SpeciesData): string | undefined;
   itemIcon(item: ItemData): string | undefined;
@@ -191,11 +193,17 @@ export async function loadCatalog(region: RegionId = "kanto", base?: Catalog): P
 
   const speciesConst = (constant: string) => data.species(constant.replace(/^SPECIES_/, "").toLowerCase().replace(/_/g, "-"));
 
+  const editions = editionsOf(region);
+  const worldOf = new Map(editions.map((edition) => [edition, withEdition(world, edition)]));
+  /** Um jeito que não vale em todas as versões diz em quais vale. */
+  const tagged = (detail: string, has: ReadonlySet<EditionId>) => (has.size === editions.length ? detail : detail + " · " + editions.filter((edition) => has.has(edition)).map((edition) => EDITIONS[edition].label).join(" e "));
   const encounterCache = new Map<string, ReturnType<Catalog["encounters"]>>();
-  const encounters = (mapId: string) => {
-    const cached = encounterCache.get(mapId);
+  const encounters = (mapId: string, edition: EditionId = baseEdition(region)) => {
+    const map = worldOf.get(edition)?.maps[mapId];
+    // o mapa igual ao da versão de base é o mesmo objeto: uma lista só
+    const key = (map === world.maps[mapId] ? "" : edition + ":") + mapId;
+    const cached = encounterCache.get(key);
     if (cached) return cached;
-    const map = world.maps[mapId];
     const result: ReturnType<Catalog["encounters"]> = [];
     for (const { method, table: kind, first, rates } of ENCOUNTER_SLOTS) {
       const table = map?.encounters?.[kind];
@@ -212,23 +220,32 @@ export async function loadCatalog(region: RegionId = "kanto", base?: Catalog): P
       });
       result.push({ method, rate: table.rate, rows: [...rows.values()].sort((a, b) => b.chance - a.chance || a.species.dex - b.species.dex) });
     }
-    encounterCache.set(mapId, result);
+    encounterCache.set(key, result);
     return result;
   };
 
   const speciesSources = new Map<number, Source[]>();
   const addSpecies = (dex: number, source: Source) => speciesSources.set(dex, [...(speciesSources.get(dex) ?? []), source]);
   for (const map of Object.values(world.maps)) {
-    for (const table of encounters(map.id)) {
-      for (const row of table.rows) {
-        const levels = row.min === row.max ? "nível " + row.min : "níveis " + row.min + " a " + row.max;
-        addSpecies(row.species.dex, { map: map.id, label: mapLabel(map.id), detail: (table.method === "land" ? (map.type === "MAP_TYPE_UNDERGROUND" ? "Na caverna" : "No mato") : METHOD_DETAILS[table.method]) + ", " + levels + ", " + row.chance + "% de chance" });
+    const ways = new Map<string, { dex: number; detail: string; has: Set<EditionId> }>();
+    for (const edition of editions) {
+      for (const table of encounters(map.id, edition)) {
+        for (const row of table.rows) {
+          const levels = row.min === row.max ? "nível " + row.min : "níveis " + row.min + " a " + row.max;
+          const detail = (table.method === "land" ? (map.type === "MAP_TYPE_UNDERGROUND" ? "Na caverna" : "No mato") : METHOD_DETAILS[table.method]) + ", " + levels + ", " + row.chance + "% de chance";
+          const way = ways.get(row.species.dex + detail) ?? { dex: row.species.dex, detail, has: new Set<EditionId>() };
+          way.has.add(edition);
+          ways.set(row.species.dex + detail, way);
+        }
       }
     }
+    for (const { dex, detail, has } of ways.values()) addSpecies(dex, { map: map.id, label: mapLabel(map.id), detail: tagged(detail, has) });
   }
   const speciesName = (constant: string) => speciesConst(constant)?.displayName ?? constant;
-  const scripted = new Map<string, { dex: number; source: Source; count: number; maps: readonly string[] }>();
-  for (const mon of scriptMons(world.scripts)) {
+  const scripted = new Map<string, { dex: number; source: Source; count: number; maps: readonly string[]; has?: Set<EditionId> }>();
+  // os scripts de Hoenn ainda são os do Emerald nas três versões
+  const scriptEditions = region === "kanto" ? editions : [baseEdition(region)];
+  for (const [mon, edition] of scriptEditions.flatMap((edition) => scriptMons(worldOf.get(edition)!.scripts, edition).map((mon) => [mon, edition] as const))) {
     const entry = speciesConst(mon.species);
     // o InitRoamer do Emerald solta a Latias ou o Latios (HOENN_SPECIALS), e não os cães
     if (region === "hoenn" && mon.kind === "roamer") continue;
@@ -249,15 +266,17 @@ export async function loadCatalog(region: RegionId = "kanto", base?: Catalog): P
         : { map, label: mapLabel(map), detail: scriptMonDetail(mon, speciesName, (constant) => itemByConstant.get(constant)?.displayName ?? constant) };
     const key = entry.dex + "|" + source.map + "|" + source.detail;
     const seen = scripted.get(key);
-    if (seen) seen.count++;
-    else scripted.set(key, { dex: entry.dex, source, count: 1, maps: mon.kind === "roamer" ? ROAMER_MAPS : [map] });
+    if (!seen) scripted.set(key, { dex: entry.dex, source, count: 1, maps: mon.kind === "roamer" ? ROAMER_MAPS : [map], has: new Set([edition]) });
+    else if (!seen.has?.has(edition) && seen.has) seen.has.add(edition);
+    else if (!seen.has || seen.has.size === 1) seen.count++;
   }
   for (const special of region === "hoenn" ? HOENN_SPECIALS : []) {
     const entry = speciesConst(special.species)!;
     scripted.set(entry.dex + "|" + special.map, { dex: entry.dex, source: { map: special.map, label: special.label ?? mapLabel(special.map), detail: special.detail }, count: 1, maps: special.maps ?? [special.map] });
   }
   const mapScriptMons = new Map<string, MapScriptMon[]>();
-  for (const { dex, source, count, maps } of scripted.values()) {
+  for (const { dex, source: found, count, maps, has } of scripted.values()) {
+    const source = has && region === "kanto" ? { ...found, detail: tagged(found.detail, has) } : found;
     const shown = count > 1 ? { ...source, detail: source.detail + " (são " + count + " no mapa)" } : source;
     addSpecies(dex, shown);
     // o cão que vaga aparece em todas as rotas por onde ele passa (sRoamerLocations)

@@ -40,6 +40,7 @@ export const DESCRIPTIONS = {
   tutorial: "Aprenda a jogar o SlideDex clicando e digitando, com as telas do bot.",
   comandos: "A lista de comandos do SlideDex e o que mais existe no jogo.",
   personagem: "Monte a foto de treinadora da sua Leaf no SlideDex: roupa, cabelo, chapéu, sapatos e cores.",
+  versoes: "O que muda em cada versão no SlideDex: os Pokémon que só aparecem nela, onde ficam, os prêmios e as trocas.",
   box: "Arrume as caixas do SlideDex e leve qualquer Pokémon de um save para o outro.",
   entrar: "O SlideDex é o Pokémon FireRed jogado no Discord e está em teste fechado: entre com o Discord para jogar ou pedir uma vaga na waitlist.",
   waitlist: "O SlideDex está em teste fechado. Entre na waitlist para tentar uma vaga no teste.",
@@ -127,6 +128,7 @@ export function pageRoutes(ctx: SiteContext, data: SiteData, api: SiteApi, stati
       if (section === "comandos") return cached("/comandos", request, { title: "Comandos", description: DESCRIPTIONS.comandos });
       if (section === "mapa") return cached("/mapa", request, { title: "Mapa", description: hoenn ? DESCRIPTIONS.mapaHoenn : DESCRIPTIONS.mapa, preload: [mapFileUrl(hoenn?.mapa), "/api/eu/mapa"], images: await firstTiles(request), full: "mapa" });
       if (section === "personagem") return render(request, { title: "Personagem", description: DESCRIPTIONS.personagem, reads: ["/api/eu/visual"] });
+      if (section === "versoes") return render(request, { title: "Versões", description: DESCRIPTIONS.versoes, reads: ["/api/versoes"] });
       // o PC vem do bot na hora: a casca não espera por ele (a tela pede e mostra o carregando)
       if (section === "pokemon-box") return render(request, { title: "Pokémon Box", description: DESCRIPTIONS.box });
       if (section === "ranking") {
