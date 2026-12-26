@@ -17,12 +17,13 @@ function mon(species: number, level: number, moves: string[], heldItem: string |
   return { ...base, heldItem, moves: moves.map((move) => ({ move, pp: data.move(move)!.pp, ppUps: 0 })) };
 }
 
-function payDayBattle(options: { versionGroup: SpriteVersionGroup; playerItem?: string; wildItem?: string; seed?: number }) {
+function payDayBattle(options: { versionGroup: SpriteVersionGroup; playerItem?: string; wildItem?: string; seed?: number; rubySapphire?: boolean }) {
   return WildBattle.start(data, {
     party: [mon(MEOWTH, 50, ["pay-day"], options.playerItem ?? null)],
     wild: mon(CATERPIE, 2, ["string-shot"], options.wildItem ?? null),
     bag: {},
     versionGroup: options.versionGroup,
+    ...(options.rubySapphire ? { rubySapphire: true } : {}),
     environment: "grass",
     alreadyCaught: () => false,
     seed: options.seed ?? 1,
@@ -75,6 +76,21 @@ test("Pickup: Meowth sem item às vezes acha um item ao vencer", () => {
     assert.equal(result.party[0]!.heldItem, event.params?.item);
   }
   assert.ok(found);
+});
+
+test("Pickup: num save de Ruby ou Sapphire, os itens são os da tabela deles", () => {
+  const found = (rubySapphire: boolean) => {
+    const items = new Set<string>();
+    for (let seed = 1; seed <= 400; seed++) {
+      const item = payDayBattle({ versionGroup: "emerald", seed, rubySapphire }).submit({ type: "move", moveIndex: 0 }).party[0]!.heldItem;
+      if (item) items.add(item);
+    }
+    return items;
+  };
+  const own = found(true);
+  assert.ok(own.has("super-potion") && own.has("nugget"));
+  assert.ok([...own].every((item) => ["super-potion", "full-heal", "ultra-ball", "rare-candy", "full-restore", "revive", "nugget", "protein", "pp-up", "kings-rock"].includes(item)), [...own].join());
+  assert.ok(!found(false).has("super-potion"), "no Emerald, no nível 50, a tabela é a do nível");
 });
 
 test("Tabelas de Pickup por versão (decomps)", () => {

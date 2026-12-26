@@ -1,4 +1,5 @@
 import { ButtonStyle } from "discord.js";
+import { editionOf } from "../../../domain/games.js";
 import { renderSlotsOffThread } from "../../battle-anim/pool.js";
 import { gifEnding, playbackStartDelay } from "../../battle/turnAnimation.js";
 import { renderSlotsStill } from "../../hoenn-render/slots.js";
@@ -44,8 +45,9 @@ const description = "Slot machine";
 /** O que toca uma vez (a jogada, ou o sorteio do Reel Time) e a tela que fica depois. */
 async function clip(session: Session, round: NonNullable<SlotsPause["round"]>, during: string, after: { png?: Buffer; name: string; text: string }, rows: EmeraldView["rows"]): Promise<EmeraldView> {
   const gif = await draw(session, async () => {
-    const large = await renderSlotsOffThread({ round, mode: "play" }, 2);
-    return large.length > MAX_GIF_BYTES ? renderSlotsOffThread({ round, mode: "play" }, 1) : large;
+    const shot = { edition: editionOf(session.state), round, mode: "play" } as const;
+    const large = await renderSlotsOffThread(shot, 2);
+    return large.length > MAX_GIF_BYTES ? renderSlotsOffThread(shot, 1) : large;
   });
   const ending = gif && (await draw(session, () => gifEnding(gif)));
   if (!gif || !ending) return { text: after.text, ...(after.png ? { image: { png: after.png, name: after.name, description } } : {}), rows };
@@ -61,6 +63,7 @@ export const slotsScreen: EmeraldScreen<"mauville-slots"> = {
   async view(session, pause): Promise<EmeraldView> {
     const { host, state } = session;
     const { round, moment, last, slots, bet } = pause;
+    const edition = editionOf(state);
     const coins = coinsOf(state);
     const wallet = "🪙 **" + coins + "** fichas";
     if (round) {
@@ -75,7 +78,7 @@ export const slotsScreen: EmeraldScreen<"mauville-slots"> = {
       ].join("\n");
       const aims = left ? [press(session, "Mirar no 7 vermelho", ["stop", id, "red"], ButtonStyle.Primary), press(session, "Mirar no 7 azul", ["stop", id, "blue"], ButtonStyle.Primary)] : [];
       const rows = [row(...aims, press(session, "Parar", ["stop", id], left ? ButtonStyle.Secondary : ButtonStyle.Primary))];
-      const loop = await draw(session, () => renderSlotsOffThread({ round, mode: "loop" }, 2));
+      const loop = await draw(session, () => renderSlotsOffThread({ edition, round, mode: "loop" }, 2));
       const after = { ...(loop ? { png: loop } : {}), name: "rolos.gif", text };
       if (reel === 0 && (last || moment!.lottery)) return clip(session, round, last ? outcome(last.result) : "É a hora do **Reel Time**! O Pikachu está sorteando as rodadas…", after, rows);
       return { text, ...(loop ? { image: { png: loop, name: after.name, description } } : {}), rows };
@@ -91,7 +94,7 @@ export const slotsScreen: EmeraldScreen<"mauville-slots"> = {
     const rest = MAX_BET - bet;
     const betting = [press(session, "Apostar 1", ["bet", 1, bet], ButtonStyle.Secondary, coins < 1), press(session, "Apostar " + rest + " (máx.)", ["bet", rest, bet, "max"], ButtonStyle.Success, coins < rest), press(session, "Girar", ["spin"], ButtonStyle.Primary, !bet)];
     const rows = [...(over ? [] : [row(...betting)]), row(...(over ? [] : [press(session, pause.help ? "Fechar ajuda" : "Ajuda", ["help"])]), press(session, "Sair", ["quit"], ButtonStyle.Danger))];
-    const png = await draw(session, () => renderSlotsStill({ state: slots, bet, message: say(host, "YouveRunOutOfCoins"), ...(pause.help ? { help: say(host, "ReelTimeHelp") } : {}) }));
+    const png = await draw(session, () => renderSlotsStill({ edition, state: slots, bet, message: say(host, "YouveRunOutOfCoins"), ...(pause.help ? { help: say(host, "ReelTimeHelp") } : {}) }));
     const after = { ...(png ? { png } : {}), name: "slots.png", text };
     if (last) return clip(session, last.round, "O último rolo está parando…", after, rows);
     return { text, ...(png ? { image: { png, name: after.name, description } } : {}), rows };

@@ -74,6 +74,21 @@ test("versões: o que uma tem de exclusivo é o que falta na outra", () => {
   assert.deepEqual(editionFacts("leafgreen").prizes.map((prize) => [prize.species, prize.coins]), [["SPECIES_ABRA", 120], ["SPECIES_CLEFAIRY", 750], ["SPECIES_PINSIR", 2500], ["SPECIES_DRATINI", 4600], ["SPECIES_PORYGON", 6500]]);
 });
 
+test("versões: em Hoenn, a equipe, o lendário, quem vaga e as trocas são os de cada uma", () => {
+  const story = (edition: EditionId) => editionFacts(edition).story;
+  assert.deepEqual(story("ruby"), { teams: ["magma"], legend: "SPECIES_GROUDON", roamers: ["SPECIES_LATIOS"] });
+  assert.deepEqual(story("sapphire"), { teams: ["aqua"], legend: "SPECIES_KYOGRE", roamers: ["SPECIES_LATIAS"] });
+  assert.deepEqual(story("emerald")!.roamers, ["SPECIES_LATIAS", "SPECIES_LATIOS"]);
+  assert.equal(story("firered"), undefined);
+  // o que o menu promete está no mundo da versão
+  for (const edition of ["ruby", "sapphire"] as const) {
+    const { scripts } = withEdition(loadWorld("hoenn"), edition).scripts;
+    assert.ok(Object.entries(scripts).some(([label, commands]) => label.startsWith("RS_") && commands.some(([op, species]) => op === "setwildbattle" && species === story(edition)!.legend)));
+  }
+  assert.deepEqual(editionFacts("ruby").trades, [{ wanted: "SPECIES_SLAKOTH", given: "SPECIES_MAKUHITA", place: "Rustboro City" }, { wanted: "SPECIES_PIKACHU", given: "SPECIES_SKITTY", place: "Fortree City" }, { wanted: "SPECIES_BELLOSSOM", given: "SPECIES_CORSOLA", place: "Pacifidlog Town" }]);
+  assert.deepEqual(editionFacts("emerald").trades.map((trade) => trade.given), ["SPECIES_SEEDOT", "SPECIES_PLUSLE", "SPECIES_HORSEA"]);
+});
+
 test("versões: o que só aparece depois da Liga vem separado do que se pega na história", () => {
   const { only } = editionFacts("firered");
   const names = (later: boolean) => only.filter((mon) => Boolean(mon.postGame) === later).map((mon) => mon.species);

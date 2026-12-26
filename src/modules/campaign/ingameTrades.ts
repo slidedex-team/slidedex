@@ -1,6 +1,7 @@
 import type { PokemonCondition } from "../../domain/pokemon/condition.js";
 import type { EditionId } from "../../domain/games.js";
 import type { PokemonInstance } from "../../domain/pokemon/types.js";
+import { editionDetails } from "./editionDetails.js";
 
 /** O Pokémon que o NPC entrega (sInGameTrades, src/data/ingame_trades.h, versão FireRed): quem pede o quê e o que dá. */
 export interface InGameTrade {
@@ -40,13 +41,15 @@ export const HOENN_TRADES: Record<string, InGameTrade> = {
   INGAME_TRADE_MEOWTH: { wanted: "SPECIES_SKITTY", given: "SPECIES_MEOWTH", nickname: "MEOWOW", ot: "ISIS", otGender: "female", ivs: [4, 5, 4, 5, 4, 4], abilityNum: 0, otId: 91481, personality: 0x8b, heldItem: "retro-mail", condition: { cool: 5, beauty: 5, cute: 5, smart: 30, tough: 5, sheen: 10 } },
 };
 
-/** As trocas que mudam de uma versão para a outra (o #if do ingame_trades.h). */
+/** As trocas que mudam de uma versão para a outra (o #if do ingame_trades.h; as de Ruby e Sapphire são as do pokeruby, iguais nas duas). */
 export const EDITION_TRADES: Partial<Record<EditionId, Record<string, InGameTrade>>> = {
   leafgreen: {
     INGAME_TRADE_NIDORAN: { ...INGAME_TRADES.INGAME_TRADE_NIDORAN!, wanted: "SPECIES_NIDORAN_F", given: "SPECIES_NIDORAN_M", nickname: "MR. NIDO", ivs: [19, 25, 18, 22, 22, 15], personality: 0x4c970b9e },
     INGAME_TRADE_NIDORINOA: { ...INGAME_TRADES.INGAME_TRADE_NIDORINOA!, wanted: "SPECIES_NIDORINA", given: "SPECIES_NIDORINO", nickname: "NINO", ivs: [19, 18, 25, 22, 15, 22], personality: 0x00eeca19 },
     INGAME_TRADE_LICKITUNG: { ...INGAME_TRADES.INGAME_TRADE_LICKITUNG!, wanted: "SPECIES_SLOWBRO" },
   },
+  ruby: editionDetails("ruby")!.trades,
+  sapphire: editionDetails("sapphire")!.trades,
 };
 
 export const tradeNamed = (id: string, edition?: EditionId): InGameTrade | undefined => (edition && EDITION_TRADES[edition]?.[id]) ?? INGAME_TRADES[id] ?? HOENN_TRADES[id];

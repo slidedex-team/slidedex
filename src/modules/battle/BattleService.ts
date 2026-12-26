@@ -21,7 +21,7 @@ import { applyLeadEncounterAbility } from "../../domain/pokemon/encounter.js";
 import { cryptoRng } from "../../domain/pokemon/rng.js";
 import type { ActiveSpawn } from "../spawns/SpawnService.js";
 import { hpBar, partyScreenMon, STATUS_LABELS, statusBadge } from "../trainers/presentParty.js";
-import type { SpriteVersionGroup } from "../../domain/games.js";
+import { isRubySapphire, type EditionId, type SpriteVersionGroup } from "../../domain/games.js";
 import {
   battleRenderVersionGroup,
   battleSceneFromView,
@@ -772,7 +772,7 @@ export async function inBattle(container: Container, userId: string): Promise<bo
 
 export const IN_BATTLE_MESSAGE = "Você está numa batalha agora. Termine ela primeiro (`batalha` mostra de novo).";
 
-export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string, options: { ghost?: Ghost; safari?: { balls: number; pokeblocks?: Pokeblock[] }; /** BATTLE_TYPE_FIRST_BATTLE: o Zigzagoon atrás do Prof. Birch */ firstBattle?: boolean; seed?: number; roamer?: boolean; /** o selvagem do Battle Frontier, contra a equipe do desafio */ frontier?: { facility: "pike" | "pyramid"; team: PokemonInstance[]; /** a Battle Bag */ bag?: Record<string, number>; pyramid?: PyramidRules }; /** BATTLE_TYPE_LEGENDARY (StartLegendaryBattle) */ legendary?: boolean; sighting?: string; /** a raid do servidor, com as barras de agora e o HP que ele já tirou */ raid?: { id: string; bars: number; dealt: number }; /** o terreno (efeitos) e o fundo da cena de onde a batalha começou; sem ele, mato */ field?: BattleField; /** GetCurrentRegionMapSectionId: o lugar da batalha (amizade) */ location?: string } = {}): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
+export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string, options: { /** a versão do save */ edition?: EditionId | undefined; ghost?: Ghost; safari?: { balls: number; pokeblocks?: Pokeblock[] }; /** BATTLE_TYPE_FIRST_BATTLE: o Zigzagoon atrás do Prof. Birch */ firstBattle?: boolean; seed?: number; roamer?: boolean; /** o selvagem do Battle Frontier, contra a equipe do desafio */ frontier?: { facility: "pike" | "pyramid"; team: PokemonInstance[]; /** a Battle Bag */ bag?: Record<string, number>; pyramid?: PyramidRules }; /** BATTLE_TYPE_LEGENDARY (StartLegendaryBattle) */ legendary?: boolean; sighting?: string; /** a raid do servidor, com as barras de agora e o HP que ele já tirou */ raid?: { id: string; bars: number; dealt: number }; /** o terreno (efeitos) e o fundo da cena de onde a batalha começou; sem ele, mato */ field?: BattleField; /** GetCurrentRegionMapSectionId: o lugar da batalha (amizade) */ location?: string } = {}): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
   const { frontier } = options;
   // ovos não entram na batalha
   const members = frontier ? [] : (await container.game.party(userId)).filter((member) => !member.data.isEgg);
@@ -786,6 +786,7 @@ export async function startBattle(container: Container, userId: string, spawn: A
     wild: applyLeadEncounterAbility(container.gameData, spawn.pokemon, party[0], spawn.versionGroup, cryptoRng),
     bag,
     versionGroup: spawn.versionGroup,
+    ...(isRubySapphire(options.edition) ? { rubySapphire: true } : {}),
     environment: options.field?.environment ?? "grass",
     ...(options.field?.weather ? { weather: options.field.weather } : {}),
     alreadyCaught: (species) => owned.has(species),

@@ -875,6 +875,7 @@ function createState(data: BattleDataSource, input: WildBattleInput): BattleStat
     progress: null,
     expGiven: false,
     versionGroup: input.versionGroup,
+    ...(input.rubySapphire ? { rubySapphire: true as const } : {}),
     environment: input.environment,
     playerOtId: input.playerOtId ?? null,
     ...(input.expBonus && input.expBonus > 1 ? { expBonus: input.expBonus } : {}),

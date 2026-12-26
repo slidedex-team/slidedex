@@ -4,6 +4,7 @@ import type { AbilityData, ItemData, MoveData, SpeciesData, VersionLearnset } fr
 import { GameData } from "../modules/gamedata/GameData.js";
 import { Translations } from "../modules/i18n/Translations.js";
 import { loadWorld, mapLabel, type World } from "../modules/campaign/world.js";
+import { editionDetails } from "../modules/campaign/editionDetails.js";
 import { HOENN_ROAMER_LEVEL, HOENN_ROAMER_LOCATIONS } from "../modules/campaign/roamer.js";
 import type { CampaignState } from "../modules/campaign/state.js";
 import { baseEdition, EDITIONS, editionsOf, versionGroupOf, type EditionId, type RegionId } from "../domain/games.js";
@@ -137,10 +138,12 @@ function mapsReaching(world: World, label: string): string[] {
   return Object.values(world.maps).flatMap((map) => map.objects.filter((object) => object.script && reaches(object.script, new Set())).map(() => map.id));
 }
 
+const ROAMING = "Vagando pelas rotas de Hoenn, nível " + HOENN_ROAMER_LEVEL;
+
 /** Os Pokémon do Emerald que não saem de um givemon nem de uma tabela: os da mala do Birch, a Latias ou o Latios da TV e o Feebas. */
-const HOENN_SPECIALS: { species: string; map: string; label?: string; detail: string; maps?: readonly string[] }[] = [
+const HOENN_SPECIALS: { species: string; map: string; label?: string; detail: string; maps?: readonly string[]; /** em Ruby e Sapphire, é a versão que decide */ roamer?: true }[] = [
   ...["TREECKO", "TORCHIC", "MUDKIP"].map((name) => ({ species: "SPECIES_" + name, map: "MAP_ROUTE101", detail: "Presente, nível 5: escolha um entre Mudkip, Torchic e Treecko" })),
-  ...[["LATIAS", "vermelho"], ["LATIOS", "azul"]].map(([name, color]) => ({ species: "SPECIES_" + name, map: HOENN_ROAMER_LOCATIONS[0]![0]!, label: "Rotas de Hoenn", detail: "Vagando pelas rotas de Hoenn, nível " + HOENN_ROAMER_LEVEL + ", só se a cor da notícia na TV foi " + color, maps: HOENN_ROAMER_LOCATIONS.map((row) => row[0]!) })),
+  ...[["LATIAS", "vermelho"], ["LATIOS", "azul"]].map(([name, color]) => ({ species: "SPECIES_" + name, map: HOENN_ROAMER_LOCATIONS[0]![0]!, label: "Rotas de Hoenn", detail: ROAMING + ", só se a cor da notícia na TV foi " + color, maps: HOENN_ROAMER_LOCATIONS.map((row) => row[0]!), roamer: true as const })),
   { species: "SPECIES_FEEBAS", map: "MAP_ROUTE119", detail: "Pescando em 6 pontos da água, que mudam com a moda de Dewford, níveis 20 a 25, 50% de chance" },
 ];
 
@@ -247,10 +250,13 @@ export async function loadCatalog(region: RegionId = "kanto", base?: Catalog): P
       }
       for (const { dex, detail, has } of ways.values()) addSpecies(dex, { map: map.id, label: mapLabel(map.id), detail: tagged(detail, has) });
     }
-    const scripted = new Map<string, { dex: number; source: Source; count: number; maps: readonly string[]; has?: Set<EditionId> }>();
-    // os scripts de Hoenn ainda são os do Emerald nas três versões
-    const scriptEditions = region === "kanto" ? list : [baseEdition(region)];
+    const scripted = new Map<string, { dex: number; source: Source; count: number; maps: readonly string[]; has?: Set<EditionId>; varies?: boolean }>();
+    // em Hoenn os presentes são os do Emerald nas três versões, e as trocas são de cada uma
+    const base = baseEdition(region);
+    const scriptEditions = region === "kanto" ? list : [...new Set([base, ...list])];
     for (const [mon, edition] of scriptEditions.flatMap((edition) => scriptMons(worldOf.get(edition)!.scripts, edition).map((mon) => [mon, edition] as const))) {
+      const varies = region === "kanto" || mon.kind === "trade";
+      if (!varies && edition !== base) continue;
       const entry = speciesConst(mon.species);
       // o InitRoamer do Emerald solta a Latias ou o Latios (HOENN_SPECIALS), e não os cães
       if (region === "hoenn" && mon.kind === "roamer") continue;
@@ -271,17 +277,23 @@ export async function loadCatalog(region: RegionId = "kanto", base?: Catalog): P
           : { map, label: mapLabel(map), detail: scriptMonDetail(mon, speciesName, (constant) => itemByConstant.get(constant)?.displayName ?? constant) };
       const key = entry.dex + "|" + source.map + "|" + source.detail;
       const seen = scripted.get(key);
-      if (!seen) scripted.set(key, { dex: entry.dex, source, count: 1, maps: mon.kind === "roamer" ? ROAMER_MAPS : [map], has: new Set([edition]) });
+      if (!seen) scripted.set(key, { dex: entry.dex, source, count: 1, maps: mon.kind === "roamer" ? ROAMER_MAPS : [map], has: new Set([edition]), varies });
       else if (seen.has && !seen.has.has(edition)) seen.has.add(edition);
       else if (!seen.has || seen.has.size === 1) seen.count++;
     }
     for (const special of region === "hoenn" ? HOENN_SPECIALS : []) {
       const entry = speciesConst(special.species)!;
+      if (special.roamer && list.length > 1) {
+        const free = list.filter((edition) => editionDetails(edition)?.roamer === special.species).map((edition) => EDITIONS[edition].label);
+        addSpecies(entry.dex, { map: special.map, label: special.label!, detail: special.detail + " · Emerald" });
+        if (free.length) addSpecies(entry.dex, { map: special.map, label: special.label!, detail: ROAMING + " · " + free.join(" e ") });
+        continue;
+      }
       scripted.set(entry.dex + "|" + special.map, { dex: entry.dex, source: { map: special.map, label: special.label ?? mapLabel(special.map), detail: special.detail }, count: 1, maps: special.maps ?? [special.map] });
     }
     const byMap = new Map<string, MapScriptMon[]>();
-    for (const { dex, source: found, count, maps, has } of scripted.values()) {
-      const source = has && region === "kanto" ? { ...found, detail: tagged(found.detail, has) } : found;
+    for (const { dex, source: found, count, maps, has, varies } of scripted.values()) {
+      const source = has && varies ? { ...found, detail: tagged(found.detail, has) } : found;
       const shown = count > 1 ? { ...source, detail: source.detail + " (são " + count + " no mapa)" } : source;
       addSpecies(dex, shown);
       // o cão que vaga aparece em todas as rotas por onde ele passa (sRoamerLocations)

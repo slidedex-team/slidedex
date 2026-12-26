@@ -7,7 +7,7 @@ import type { SpeciesData } from "../../domain/gamedata.js";
 import { monMention } from "../pokemon/monEmoji.js";
 import { foldOptions, row, selectMenu } from "../ui/picker.js";
 import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
-import { editionFacts, type EditionMon } from "./facts.js";
+import { editionFacts, type EditionFacts, type EditionMon } from "./facts.js";
 import { renderEdition, renderEditionChoice, type EditionPanel } from "./render.js";
 
 export const EDITION_BUTTON = "versao";
@@ -51,13 +51,22 @@ const listPt = (names: string[]) => (names.length < 2 ? (names[0] ?? "") : names
 
 /** O que muda e o que não muda, para quem nunca jogou saber o que está escolhendo. */
 function howItWorks(region: RegionId, chosen: EditionId | undefined): string {
-  const changes = region === "kanto" ? "os Pokémon que aparecem no mato, na água e nas cavernas, os prêmios do Game Corner, três trocas com personagens e a forma do Deoxys" : "os Pokémon que aparecem no mato, na água e nas cavernas";
+  const changes = region === "kanto" ? "os Pokémon que aparecem no mato, na água e nas cavernas, os prêmios do Game Corner, três trocas com personagens e a forma do Deoxys" : "os Pokémon que aparecem no mato, na água e nas cavernas, a equipe vilã e o lendário da história, quem vaga pelas rotas depois da Liga, três trocas com personagens e alguns itens das rotas";
   return [
     "**O que muda:** " + changes + ".",
-    "**O que é igual:** a história, o mapa, os Ginásios, a Liga e os itens" + (region === "hoenn" ? ". Por enquanto, a história de Hoenn é a do Emerald nas três versões." : "."),
+    "**O que é igual:** " + (region === "hoenn" ? "o mapa, as lojas e os prêmios do Game Corner. Por enquanto, parte da história de Ruby e Sapphire ainda é a do Emerald." : "a história, o mapa, os Ginásios, a Liga e os itens."),
     "**E o que falta na sua versão?** Dá para conseguir trocando com quem joga outra versão, com os selvagens do chat e nos Surtos. Batalhas, trocas, eventos e raids juntam todas as versões.",
     chosen ? null : "**Dá para mudar depois?** Não. A versão vale para o seu save de " + REGIONS[region].label + " até o fim.",
   ].filter(Boolean).join("\n");
+}
+
+const TEAMS = { aqua: "a Equipe Aqua", magma: "a Equipe Magma" };
+
+/** Hoenn: contra quem é a história, o lendário dela e quem vaga pelas rotas. */
+function storyLine(container: Container, { story }: EditionFacts): string | null {
+  if (!story) return null;
+  const name = (constant: string) => ((species) => (species ? monMention(container, species.dex, species.displayName) : constant))(speciesOf(container, constant));
+  return "**Na história:** " + listPt(story.teams.map((team) => TEAMS[team])) + ", e o lendário " + name(story.legend) + ".\n**Vagando pelas rotas depois da Liga:** " + story.roamers.map(name).join(" ou ") + (story.roamers.length > 1 ? ", à sua escolha." : ".");
 }
 
 /** Os da história e os do pós-game, cada parte com o nome dela; só as que têm alguém. */
@@ -114,7 +123,7 @@ export async function editionCard(container: Container, userId: string, view: Ed
   if (view.sure && view.edition && !chosen) {
     const { label } = EDITIONS[view.edition];
     card
-      .addTextDisplayComponents(text("## Jogar Pokémon " + label + "?", "A versão vale para o seu save de " + REGIONS[region].label + " até o fim e não dá para trocar depois." + (state ? " Você continua de onde parou, com a mesma equipe, itens e insígnias: só os selvagens, os prêmios e as trocas passam a ser do " + label + "." : "")))
+      .addTextDisplayComponents(text("## Jogar Pokémon " + label + "?", "A versão vale para o seu save de " + REGIONS[region].label + " até o fim e não dá para trocar depois." + (state ? " Você continua de onde parou, com a mesma equipe, itens e insígnias: " + (region === "hoenn" ? "a história que falta, os selvagens e as trocas" : "só os selvagens, os prêmios e as trocas") + " passam a ser do " + label + "." : "")))
       .addActionRowComponents(row(button("Sim, jogar " + label, ["sim", view.edition], ButtonStyle.Success, "✅"), button("Voltar", ["ver", view.edition, "so"], ButtonStyle.Secondary, "↩️")));
     return v2(card);
   }
@@ -139,7 +148,7 @@ export async function editionCard(container: Container, userId: string, view: Ed
   card
     .addTextDisplayComponents(text("## Pokémon " + EDITIONS[edition].label, status))
     .addMediaGalleryComponents(gallery({ url: image.url, description: "Pokémon " + EDITIONS[edition].label + ": " + tabLabel }))
-    .addTextDisplayComponents(text(detail(container, now, editions.filter((other) => other !== edition))));
+    .addTextDisplayComponents(text(storyLine(container, facts), detail(container, now, editions.filter((other) => other !== edition))));
   card.addActionRowComponents(row(...tabs.map((entry) => button(entry.label, ["ver", edition, entry.id], entry.id === tab ? ButtonStyle.Primary : ButtonStyle.Secondary, entry.emoji))));
   const mons: EditionMon[] = tab === "so" ? facts.only : tab === "faltam" ? facts.missing : [];
   if (mons.length) {

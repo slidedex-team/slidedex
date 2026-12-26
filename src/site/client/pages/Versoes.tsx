@@ -27,6 +27,8 @@ interface Version {
   faltam: Wild[];
   premios: (Mon & { fichas: number })[];
   trocas: { da: Mon; recebe: Mon; lugar: string }[];
+  /** Hoenn: a equipe vilã, o lendário da história e quem vaga pelas rotas depois da Liga. */
+  historia?: { equipes: ("aqua" | "magma")[]; lendario: Mon; vagam: Mon[] };
 }
 
 /** GET /api/versoes: o que muda em cada versão da região e a de quem entrou. */
@@ -133,6 +135,33 @@ function Details({ version, others, tab }: { version: Version; others: Version[]
   );
 }
 
+const TEAMS = { aqua: "Equipe Aqua", magma: "Equipe Magma" };
+
+function Story({ story }: { story: NonNullable<Version["historia"]> }) {
+  const mon = (entry: Mon) => (
+    <Link key={entry.slug} to={"/pokedex/" + entry.slug} className="flex items-center gap-1.5 font-bold underline">
+      <PokemonSprite slug={entry.slug} kind="icon" size={40} />
+      {entry.nome}
+    </Link>
+  );
+  return (
+    <dl className="mb-4 grid gap-2 text-read sm:grid-cols-3 [&_dd]:flex [&_dd]:min-h-10 [&_dd]:flex-wrap [&_dd]:items-center [&_dd]:gap-x-3 [&_dt]:text-label [&_dt]:text-ink-3">
+      <div className="box px-3 py-2">
+        <dt>Equipe vilã</dt>
+        <dd className="font-bold">{story.equipes.map((team) => TEAMS[team]).join(" e ")}</dd>
+      </div>
+      <div className="box px-3 py-2">
+        <dt>Lendário da história</dt>
+        <dd>{mon(story.lendario)}</dd>
+      </div>
+      <div className="box px-3 py-2">
+        <dt>{"Vaga pelas rotas depois da Liga" + (story.vagam.length > 1 ? ", à sua escolha" : "")}</dt>
+        <dd>{story.vagam.map(mon)}</dd>
+      </div>
+    </dl>
+  );
+}
+
 /** Pedir a versão ao bot: a resposta chega pelo ao vivo ou, sem ele, pela leitura da página. */
 function useChoice(onDone: () => void) {
   const [saving, setSaving] = useState(false);
@@ -225,6 +254,7 @@ export default function Versoes() {
           <Heading className="mb-0!">{"Pokémon " + version.nome}</Heading>
           <Tabs label="O que muda" items={tabs} value={shown} onChange={setTab} className="max-w-full" />
         </div>
+        {version.historia ? <Story story={version.historia} /> : null}
         <Details version={version} others={others} tab={shown} />
         {mine ? null : !data.jogo ? (
           <div className="mt-5 border-t-2 border-line pt-4">
@@ -261,11 +291,11 @@ export default function Versoes() {
         <dl className="grid gap-x-8 gap-y-4 text-read md:grid-cols-2 [&_dd]:text-ink-2 [&_dt]:font-bold">
           <div>
             <dt>O que muda</dt>
-            <dd>{"Os Pokémon do mato, da água e das cavernas" + (version.premios.length ? ", os prêmios do Game Corner, três trocas com personagens e a forma do Deoxys." : ".")}</dd>
+            <dd>{"Os Pokémon do mato, da água e das cavernas" + (version.historia ? ", a equipe vilã e o lendário da história, quem vaga pelas rotas depois da Liga, três trocas com personagens e alguns itens das rotas." : ", os prêmios do Game Corner, três trocas com personagens e a forma do Deoxys.")}</dd>
           </div>
           <div>
             <dt>O que é igual</dt>
-            <dd>{"A história, o mapa, os Ginásios, a Liga e os itens." + (data.regiao === "Hoenn" ? " Por enquanto, a história de Hoenn é a do Emerald nas três versões." : "")}</dd>
+            <dd>{version.historia ? "O mapa, as lojas e os prêmios do Game Corner. Por enquanto, parte da história de Ruby e Sapphire ainda é a do Emerald." : "A história, o mapa, os Ginásios, a Liga e os itens."}</dd>
           </div>
           <div>
             <dt>E o que falta na sua?</dt>

@@ -56,9 +56,12 @@ function diffOf(base: OverworldManifest, theirs: Record<string, OverworldEncount
 }
 
 /** Os mapas que o Emerald renomeou: o mesmo lugar, com o nome de Ruby e Sapphire. */
-const RUBY_NAMES: Record<string, string> = {
+export const RUBY_NAMES: Record<string, string> = {
   MAP_UNDERWATER1: "MAP_UNDERWATER_ROUTE124",
   MAP_UNDERWATER2: "MAP_UNDERWATER_ROUTE126",
+  // o Emerald abriu duas áreas novas a leste e ficou com os nomes delas
+  MAP_SAFARI_ZONE_NORTHEAST: "MAP_SAFARI_ZONE_NORTH",
+  MAP_SAFARI_ZONE_SOUTHEAST: "MAP_SAFARI_ZONE_SOUTH",
 };
 
 export async function scrapeEditions(): Promise<void> {
