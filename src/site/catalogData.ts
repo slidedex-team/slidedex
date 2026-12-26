@@ -1,4 +1,4 @@
-import type { EditionId } from "../domain/games.js";
+import { EDITIONS, editionsOf, REGIONS, type EditionId, type RegionId } from "../domain/games.js";
 import type { EvolutionData, ItemData, MoveData, SpeciesData } from "../domain/gamedata.js";
 import { STAT_KEYS } from "../domain/stats.js";
 import { baseStatsOf } from "../domain/pokemon/stats.js";
@@ -198,10 +198,21 @@ export function pokemonSummary(catalog: Catalog, species: SpeciesData, edition?:
     numero: species.dex,
     especie: t.genus(species),
     tipos: species.types.map((type) => ({ id: type, nome: TYPE_LABELS[type], cor: typeColor(type) })),
-    texto: t.speciesFlavor(species, "kanto", edition) ?? t.speciesFlavor(species, "hoenn") ?? "",
+    texto: t.speciesFlavor(species, edition ? EDITIONS[edition].region : "kanto", edition) ?? "",
     atributos: STAT_KEYS.map((key) => ({ nome: STAT_LABELS[key], valor: baseStatsOf(species)[key] })),
     onde: (catalog.versionSources.get(species.dex) ?? []).slice(0, 8).map((source) => ({ lugar: source.label, mapa: source.map, como: source.detail })),
   };
+}
+
+/** Os textos da Pokédex de uma região, cada um com as versões que o mostram; igual em todas, um só, o da região. */
+function flavorTexts({ t }: Catalog, species: SpeciesData, region: RegionId) {
+  const editions = editionsOf(region);
+  const shown = new Map<string, EditionId[]>();
+  for (const edition of editions) {
+    const texto = t.speciesFlavor(species, region, edition);
+    if (texto) shown.set(texto, [...(shown.get(texto) ?? []), edition]);
+  }
+  return [...shown].map(([texto, same]) => ({ texto, fonte: "Pokédex " + (same.length === editions.length ? "de " + REGIONS[region].label : same.map((id) => "do " + EDITIONS[id].label).join(" e ")) }));
 }
 
 /** A página de um Pokémon: atributos, dados, habilidades, fraquezas, onde encontrar, evoluções e golpes. */
@@ -211,10 +222,8 @@ export function pokemonDetail(catalog: Catalog, species: SpeciesData) {
   const next = catalog.data.species(species.dex + 1);
   const learnset = catalog.learnset(species);
   const machineOf = new Map([...catalog.machineMove].map(([item, move]) => [move, item]));
-  const kanto = t.speciesFlavor(species, "kanto");
-  const leafGreen = t.speciesFlavor(species, "kanto", "leafgreen");
-  const hoenn = t.speciesFlavor(species, "hoenn");
-  const kantoTexts = leafGreen === kanto ? [{ texto: kanto, fonte: "Pokédex de Kanto" }] : [{ texto: kanto, fonte: "Pokédex do FireRed" }, { texto: leafGreen, fonte: "Pokédex do LeafGreen" }];
+  const kanto = flavorTexts(catalog, species, "kanto");
+  const hoenn = flavorTexts(catalog, species, "hoenn").filter(({ texto }) => !kanto.some((entry) => entry.texto === texto));
   const held = species.heldItems[catalog.game];
   // SetWildMonHeldItem (pokemon.c:6038): com o mesmo item nas duas vagas, o selvagem sempre está segurando
   const heldChances: [string, string | null | undefined][] = held?.common && held.common === held.rare ? [["Sempre (100%)", held.common]] : [["Comum (50%)", held?.common], ["Raro (5%)", held?.rare]];
@@ -245,7 +254,7 @@ export function pokemonDetail(catalog: Catalog, species: SpeciesData) {
     kanto: species.pokedex.kanto ?? null,
     especie: t.genus(species),
     tipos: species.types,
-    textos: [...kantoTexts, ...(hoenn === kanto ? [] : [{ texto: hoenn, fonte: "Pokédex de Hoenn" }])].filter((entry): entry is { texto: string; fonte: string } => Boolean(entry.texto)),
+    textos: [...kanto, ...hoenn],
     atributos: STAT_KEYS.map((key) => ({ nome: STAT_LABELS[key], valor: baseStatsOf(species)[key] })),
     dados: facts.map(([nome, valor]) => ({ nome, valor })),
     itens: heldList,

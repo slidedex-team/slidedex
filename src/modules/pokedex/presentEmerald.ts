@@ -177,7 +177,7 @@ export async function emeraldDexCard(container: Container, userId: string, owner
     if (view.screen === "area") screen = { ...skin, ...areaOf(container, campaign?.state, gender, dex) };
     else if (view.screen === "cry") screen = { ...skin, mode: "cry", mon: mon(dex, filter) };
     else if (view.screen === "size" && caught) screen = { ...skin, mode: "size", mon: mon(dex, filter), player: { name: ownerName.toLocaleUpperCase("pt-BR"), pic: "assets/battle/emerald/trainers/front/" + heroOf(gender === "female") + ".png" + lookSuffix(gender === "female", campaign?.state.look) } };
-    else screen = { ...skin, mode: "entry", mon: { ...mon(dex, filter), category: dexCategory(info ? container.text.genus(info) : "", caught), height: formatHeight(info?.heightDm, caught), weight: formatWeight(info?.weightHg, caught), ...(info && caught ? { flavor: container.text.speciesFlavor(info, "hoenn") ?? "" } : {}) } };
+    else screen = { ...skin, mode: "entry", mon: { ...mon(dex, filter), category: dexCategory(info ? container.text.genus(info) : "", caught), height: formatHeight(info?.heightDm, caught), weight: formatWeight(info?.weightHg, caught), ...(info && caught ? { flavor: container.text.speciesFlavor(info, "hoenn", editionOf(campaign?.state ?? { region: "hoenn" })) ?? "" } : {}) } };
 
     if (view.screen === "entry") {
       const seen = rows.filter((entry) => entry.seen).map((entry) => entry.dex);

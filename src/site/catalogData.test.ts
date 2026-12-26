@@ -47,6 +47,27 @@ test("Pokédex do site: a página mostra o texto do FireRed e o do LeafGreen, e 
   assert.equal(pokemonSummary(catalog, treecko, "leafgreen").texto, pokemonSummary(catalog, treecko).texto);
 });
 
+test("Pokédex do site: em Hoenn a página mostra o texto de cada versão, sem repetir o que é igual, e o resumo segue a de quem vê", () => {
+  const texts = (dex: number) => Object.fromEntries(pokemonDetail(catalog, catalog.data.species(dex)!).textos.map((entry) => [entry.fonte, entry.texto]));
+  const summary = (dex: number, edition?: "emerald" | "ruby" | "sapphire") => pokemonSummary(catalog, catalog.data.species(dex)!, edition).texto;
+  const pikachu = texts(25);
+  assert.deepEqual(Object.keys(pikachu), ["Pokédex do FireRed", "Pokédex do LeafGreen", "Pokédex do Emerald", "Pokédex do Ruby", "Pokédex do Sapphire"]);
+  assert.match(pikachu["Pokédex do Ruby"]!, /Berry escurecida/);
+  assert.match(pikachu["Pokédex do Sapphire"]!, /acorda sonolento/);
+  assert.equal(summary(25, "ruby"), pikachu["Pokédex do Ruby"]);
+  assert.equal(summary(25, "sapphire"), pikachu["Pokédex do Sapphire"]);
+  assert.equal(summary(25, "emerald"), pikachu["Pokédex do Emerald"]);
+  assert.equal(summary(25), pikachu["Pokédex do FireRed"]);
+  const ivysaur = texts(2);
+  assert.deepEqual(Object.keys(ivysaur).slice(2), ["Pokédex do Emerald", "Pokédex do Ruby e do Sapphire"], "igual nas duas, um só");
+  assert.equal(summary(2, "ruby"), summary(2, "sapphire"));
+  assert.deepEqual(Object.keys(texts(1)).slice(2), ["Pokédex de Hoenn"], "igual nas três, um só");
+  for (const species of catalog.data.allSpecies) {
+    const shown = pokemonDetail(catalog, species).textos.map((entry) => entry.texto);
+    assert.equal(new Set(shown).size, shown.length, species.name);
+  }
+});
+
 /** As evoluções da árvore da página (de onde, para onde e o texto). */
 function edges(node: EvolutionNode, list: { from: string; to: string; como: string }[] = []) {
   for (const next of node.proximas) {
