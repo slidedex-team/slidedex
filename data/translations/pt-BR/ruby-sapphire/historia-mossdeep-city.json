@@ -1,0 +1,66 @@
+{
+  "MossdeepCity_Text_CollectingRocks": {
+    "en": "Is it really that fun collecting\\nrocks? I don't get it.",
+    "pt": "É tão divertido assim colecionar\\npedras? Eu não entendo."
+  },
+  "MossdeepCity_Text_WailmerDisappeared": {
+    "en": "I'd heard from my mates in LILYCOVE\\nthat the herd of WAILMER has\\ldisappeared.\\pWhat went down over there, I wonder?",
+    "pt": "Os meus colegas de\\nLilycove me contaram que\\lo bando de Wailmer sumiu.\\pO que será que aconteceu por lá?"
+  },
+  "MossdeepCity_GameCorner_B1F_Text_BattleWon": {
+    "en": "That was superlative!\\pWhy, it was like seeing myself in my\\nyouth again!",
+    "pt": "Foi magnífico!\\pOra, foi como me ver jovem\\noutra vez!"
+  },
+  "MossdeepCity_Gym_Text_GymGuideAdvice": {
+    "en": "Yo, how's it going, CHAMPION-bound\\n{PLAYER}?\\pThe GYM LEADERS here use PSYCHIC-type\\nPOKéMON.\\pIf you go up against them with\\nFIGHTING- or POISON-type POKéMON,\\lthey'll inflict horrible damage!\\pPlus, they'll come at you with\\noutstanding combination attacks.\\pIf you want to win, you'll need to show\\nthem how tight you are with your\\lPOKéMON. Go for it!",
+    "pt": "E aí, tudo bem, {PLAYER}, rumo\\nao título de Campeão?\\pOs Líderes deste Ginásio usam\\nPokémon do tipo Psíquico.\\pSe você usar Pokémon dos tipos\\nLutador ou Venenoso, eles vão\\lcausar um estrago horrível!\\pE ainda vêm para cima com ataques\\ncombinados fora de série.\\pSe quiser vencer, mostre a eles\\ncomo você e os seus Pokémon são\\lunidos. Vai com tudo!"
+  },
+  "MossdeepCity_Gym_Text_PrestonDefeat": {
+    "en": "I lost! I must temper my spirit again!",
+    "pt": "Perdi! Preciso temperar o meu\\nespírito de novo!"
+  },
+  "MossdeepCity_Gym_Text_ReceivedMindBadge": {
+    "en": "{PLAYER} received the MIND BADGE\\nfrom LIZA and TATE.",
+    "pt": "{PLAYER} recebeu a Mind Badge\\nde Liza e Tate."
+  },
+  "MossdeepCity_Gym_Text_ExplainCalmMind": {
+    "en": "TATE: That TM04 contains...\\nLIZA: CALM MIND!\\pTATE: It raises SP. ATK and...\\nLIZA: It raises SP. DEF!\\pTATE: It's a move that's perfect...\\nLIZA: For PSYCHIC POKéMON!",
+    "pt": "Tate: Essa TM04 contém…\\nLiza: Calm Mind!\\pTate: Ele aumenta o At. Esp. e…\\nLiza: Ele aumenta a Def. Esp.!\\pTate: É um golpe perfeito…\\nLiza: Para Pokémon Psíquicos!"
+  },
+  "MossdeepCity_House2_Text_PokemonCarriesMailBackAndForth": {
+    "en": "Even though I can't see my friend in\\nFORTREE, my POKéMON carries MAIL back\\land forth for us.\\pI'm not lonesome, even though we're\\napart.",
+    "pt": "Mesmo sem poder ver a pessoa de quem\\neu gosto em Fortree, o meu Pokémon\\lleva e traz as nossas cartas.\\pEu não me sinto sozinha, mesmo\\ncom a distância."
+  },
+  "MossdeepCity_House4_Text_YouMadeSecretBaseNearX": {
+    "en": "Was it you who made a SECRET BASE in\\n{STR_VAR_1}?",
+    "pt": "Foi você que fez uma Secret Base\\nem {STR_VAR_1}?"
+  },
+  "MossdeepCity_House4_Text_Delcatty": {
+    "en": "DELCATTY: Miyaan?",
+    "pt": "Delcatty: Miyaan?"
+  },
+  "MossdeepCity_Mart_Text_ReviveIsFantastic": {
+    "en": "REVIVE is fantastic!\\pGive it to a fainted POKéMON, and the\\nPOKéMON will arise.\\pBut be careful, REVIVE doesn't restore\\nthe used-up PP of moves.",
+    "pt": "O Revive é fantástico!\\pDê a um Pokémon desmaiado,\\ne ele se levanta.\\pMas cuidado: o Revive não recupera\\nos PP já usados dos golpes."
+  },
+  "MossdeepCity_Mart_Text_NetAndDiveBallsRare": {
+    "en": "The NET and DIVE BALLS are rare POKé\\nBALLS that are only made in MOSSDEEP.\\pA NET BALL is effective against\\nBUG-type and WATER-type POKéMON.\\pA DIVE BALL works best on POKéMON at\\nthe bottom of the sea.",
+    "pt": "A Net Ball e a Dive Ball são Poké\\nBalls raras, feitas só em Mossdeep.\\pA Net Ball funciona bem com Pokémon\\ndos tipos Inseto e Água.\\pA Dive Ball funciona melhor com\\nPokémon do fundo do mar."
+  },
+  "MossdeepCity_PokemonCenter_1F_Text_GymLeaderDuoFormidable": {
+    "en": "The GYM LEADERS in this town are a\\nformidable duo.\\pTheir combination attacks are, like,\\nexcellent and wow!",
+    "pt": "Os Líderes do Ginásio desta cidade\\nsão uma dupla formidável.\\pOs ataques combinados deles são,\\ntipo, excelentes, uau!"
+  },
+  "MossdeepCity_StevensHouse_Text_YouveEarnedHMDive": {
+    "en": "STEVEN: {PLAYER}{KUN}?\\pYes, this is my place. It's a little\\nembarrassing how empty it is here.\\pOh, here, you should take this HM.\\pIt contains DIVE.\\nI've already taught my POKéMON.",
+    "pt": "Steven: {PLAYER}{KUN}?\\pSim, esta é a minha casa.\\nDá até um pouco de vergonha\\lde como ela é vazia.\\pAh, tome, fique com esta HM.\\pEla contém Dive.\\nJá ensinei aos meus Pokémon."
+  },
+  "MossdeepCity_StevensHouse_Text_UnderwateCavernBetweenMossdeepSootopolis": {
+    "en": "STEVEN: Apparently, there's an\\nunderwater cavern between\\lMOSSDEEP and SOOTOPOLIS.\\pYou know, the one that CAPT. STERN\\nfound in his submarine.\\pAn underwater cavern...\\pThere might be some rare stones down\\nthere... I should go for a DIVE...",
+    "pt": "Steven: Parece que existe\\numa caverna submarina entre\\lMossdeep e Sootopolis.\\pSabe, aquela que o Capt. Stern\\nachou com o submarino dele.\\pUma caverna submarina…\\pPode haver umas pedras\\nraras lá embaixo… Eu devia\\lusar Dive e ir até lá…"
+  },
+  "MossdeepCity_StevensHouse_Text_LetterFromStevenWithDive": {
+    "en": "It's a letter.\\p... ... ... ... ... ...\\pTo {PLAYER}{KUN}...\\pI've decided to do a little soul-\\nsearching and train on the road.\\pI don't plan to return home for some\\ntime.\\pI have a favor to ask of you.\\pI want you to take the POKé BALL on\\nthe desk.\\pInside it is a BELDUM, my favorite\\nPOKéMON.\\pI'm counting on you.\\pIf you'd like, you should also take\\nthe HM DIVE.\\pMay our paths cross some day.\\pSTEVEN STONE",
+    "pt": "É uma carta.\\p… … … … … …\\pPara {PLAYER}{KUN}…\\pDecidi viajar para treinar e\\nrefletir um pouco sobre mim mesmo.\\pNão pretendo voltar para casa\\npor um bom tempo.\\pTenho um favor para te pedir.\\pQuero que você fique com a Poké\\nBall que está na mesa.\\pDentro dela está um Beldum, o\\nmeu Pokémon favorito.\\pConto com você.\\pSe quiser, leve também a HM Dive.\\pQue os nossos caminhos se\\ncruzem um dia.\\pSteven Stone"
+  }
+}
