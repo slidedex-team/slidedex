@@ -46,6 +46,7 @@ function layerTexts(world: World, layer: EditionLayer, edition: EditionId): Reco
   for (const [label, own] of Object.entries(layer.lines)) if (known(own, layer.texts[own]!)) texts[label] = texts[own]!;
   // as alunas que só o Emerald tem falam do líder de lá
   for (const [label, text] of Object.entries(world.texts)) if (label.startsWith("SootopolisCity_Gym_B1F_") && !texts[label]) texts[label] = text.replaceAll("Juan", "Wallace");
+  if (edition === "ruby") texts.SlateportCity_Text_YouDroveTeamAquaAway = world.texts.SlateportCity_Text_YouDroveTeamAquaAway!.replace("Equipe Aqua", "Equipe Magma");
   return texts;
 }
 

@@ -140,6 +140,20 @@ const PLACES: Record<string, string> = { MAP_SOOTOPOLIS_CITY_HOUSE8: "MAP_SOOTOP
 /** Os scripts de campo com outro nome no pokeruby (e o golpe escrito em número): valem os do Emerald, que o motor conhece. */
 const FIELD: Record<string, string> = { S_PushableBoulder: "EventScript_StrengthBoulder", S_BreakableRock: "EventScript_RockSmash", S_CuttableTree: "EventScript_CutTree" };
 
+/** O que no pokeruby faz menos: ficam os do Emerald, que também abrem a Battle Frontier, a Pokédex Nacional, a parte nova da Safari Zone e o Desert Underpass. */
+const EMERALD = new Set(["EverGrandeCity_HallOfFame_EventScript_SetGameClearFlags", "SlateportCity_Harbor_EventScript_FerryAttendant"]);
+/** As pessoas de Ruby e Sapphire que um script do Emerald chama pelo nome. */
+const PEOPLE: Record<string, string> = { "SlateportCity_Harbor 5": "LOCALID_SLATEPORT_HARBOR_SS_TIDAL" };
+/** O que o Emerald faz a mais no fim da mesma cena (o Scott e o Match Call do Birch). */
+const EXTRAS: Record<string, ScriptCommand[]> = {
+  SlateportCity_OceanicMuseum_2F_EventScript_CaptStern: [
+    ["call_if_eq", "VAR_REGISTER_BIRCH_STATE", "0", "SlateportCity_OceanicMuseum_2F_EventScript_ReadyRegisterBirch"],
+    ["setvar", "VAR_SLATEPORT_OUTSIDE_MUSEUM_STATE", "1"],
+  ],
+  SlateportCity_Harbor_EventScript_EvilTeamEscapeScene: [["setflag", "FLAG_HIDE_LILYCOVE_MOTEL_SCOTT"]],
+  MossdeepCity_StevensHouse_EventScript_StevenGivesDive: [["setflag", "FLAG_HIDE_MOSSDEEP_CITY_SCOTT"]],
+};
+
 type RawMap = Record<string, any>;
 
 /** Um mapa de Ruby e Sapphire por cima do mesmo lugar do Emerald. */
@@ -180,7 +194,7 @@ export async function scrapeRubySapphire(): Promise<void> {
     const own = (label: string) => STORY_MAPS.some((map) => label.startsWith(map + "_"));
     const known = (label: string) => all.scripts[label] !== undefined || all.texts[label] !== undefined || all.next[label] !== undefined;
     /** O rótulo com que o script entra no mundo: o do Emerald nos scripts comuns que os dois têm, ou o do pokeruby com RS_. */
-    const labelOf = (label: string) => FIELD[label] ?? (!known(label) || (!own(label) && (ours.scripts[label] || ours.texts[label] !== undefined)) ? label : RS + label);
+    const labelOf = (label: string) => FIELD[label] ?? (EMERALD.has(label) || !known(label) || (!own(label) && (ours.scripts[label] || ours.texts[label] !== undefined)) ? label : RS + label);
     const queue: string[] = [];
     const use = (from: string) => {
       const label = filled(from);
@@ -198,7 +212,7 @@ export async function scrapeRubySapphire(): Promise<void> {
       const place = base.maps[raw.id];
       if (!place && !drawn) throw new Error("Mapa de Ruby e Sapphire sem desenho: " + name);
       const objects = ((raw.object_events ?? []) as RawMap[]).map((object, index): OverworldObject => ({
-        localId: String(index + 1),
+        localId: PEOPLE[name + " " + (index + 1)] ?? String(index + 1),
         gfx: token(String(object.graphics_id)),
         x: Number(object.x),
         y: Number(object.y),
@@ -239,6 +253,12 @@ export async function scrapeRubySapphire(): Promise<void> {
       const entry = name + "_MapScripts";
       world.scripts[entry] = (all.scripts[entry] ?? []).map(([op, ...args]) => [op, ...args.map(token)] as ScriptCommand);
     }
+    // quem começa escondido nos mapas da história é quem começa escondido no cartucho
+    const start = "EventScript_ResetAllMapFlags";
+    const hidden = new Set(all.scripts[start]!.filter(([op]) => op === "setflag").map(([, flag]) => token(flag!)));
+    const people = new Set(Object.values(world.maps).flatMap((map) => map.objects.map((object) => object.flag!).filter(Boolean)));
+    const kept = ours.scripts[start]!.filter(([op, flag]) => op !== "setflag" || !people.has(flag!) || hidden.has(flag!));
+    world.scripts[start] = [...[...people].filter((flag) => hidden.has(flag) && !kept.some((command) => command[1] === flag)).map((flag): ScriptCommand => ["setflag", flag]), ...kept];
     const evil = version === "RUBY" ? "MAGMA" : "AQUA";
     const paired = new Set<string>();
     /** Anda junto pelo script do Emerald e pelo do pokeruby, e anota as falas que mudaram. */
@@ -317,8 +337,14 @@ export async function scrapeRubySapphire(): Promise<void> {
       // o desenho com lava já vem gravado no mapa de Ruby (RUBY_LAYOUTS)
       const commands = modernize(all.scripts[label] ?? []).filter(([name]) => name !== "setmaplayoutindex");
       if (commands.length) world.scripts[RS + label] = commands.map(([name, ...args]) => [name, ...args.map(token)] as ScriptCommand);
+      if (EXTRAS[label]) world.scripts[RS + label]!.splice(commands.findLastIndex(([name]) => name.startsWith("release")), 0, ...EXTRAS[label]!);
       const last = commands.at(-1)?.[0];
       if (all.next[label] && !(last && ["end", "return", "goto", "step_end"].includes(last))) world.next[RS + label] = use(all.next[label]!);
+    }
+    // o chão da Sky Pillar já é rachado: o inteiro é da cena do Rayquaza no Emerald
+    for (const floor of ["1F", "2F", "3F", "4F", "5F"]) {
+      const label = "SkyPillar_" + floor + "_OnTransition";
+      world.scripts[label] = ours.scripts[label]!.filter((command) => !command.includes("VAR_SKY_PILLAR_STATE"));
     }
     worlds[version.toLowerCase()] = world;
     console.log(version + ": " + Object.keys(world.maps).length + " mapas, " + Object.keys(world.scripts).length + " scripts, " + Object.keys(world.texts).length + " textos, " + Object.keys(world.lines).length + " falas trocadas");

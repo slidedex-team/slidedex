@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { withEdition } from "./edition.js";
 import { mapEntry, reachable, settle } from "./engine.js";
 import { runSilently } from "./script.js";
 import { loadWorld } from "./world.js";
@@ -9,8 +10,10 @@ import { check, clearObstacles, crossIce, goKey, has, hoennPlayer, loadCheckpoin
  * A jogada inteira de Hoenn no motor da campanha, sem Discord: do caminhão da mudança ao Hall of Fame. Roda como a de Kanto
  * (playthrough.test.ts), com as mesmas variáveis:
  *   SLIDEDEX_SLOW=1 node --import tsx --test src/modules/campaign/hoennPlaythrough.test.ts
+ * SLIDEDEX_EDITION=ruby (ou sapphire) joga a história dessa versão.
  */
 
+type Edition = "emerald" | "ruby" | "sapphire";
 type Phase = [name: string, run: (p: Player) => Promise<void>];
 
 const dive = (p: Player) => goKey(p, (key) => key === "dive", "o mergulho em " + p.state.map);
@@ -298,8 +301,65 @@ const PHASES: Phase[] = [
   }],
 ];
 
+/** Onde o Ruby e o Sapphire contam a história de outro jeito; o resto é igual ao Emerald. */
+const CARTRIDGE: Record<string, Phase[]> = {
+  "o Strength no Rusturf Tunnel e os orbes do Mt. Pyre": [["o Strength no Rusturf Tunnel e o orbe do Mt. Pyre", async (p) => {
+    await travel(p, "MAP_RUSTURF_TUNNEL");
+    await clearObstacles(p);
+    assert.ok(p.bag.has("ITEM_HM04"), "o HM do Strength");
+    await travel(p, "MAP_ROUTE121");
+    await travelTo(p, "MAP_MT_PYRE_SUMMIT", 23, 7, () => Number(p.state.vars.VAR_MT_PYRE_STATE) >= 1);
+    assert.ok(p.bag.has("ITEM_RED_ORB") || p.bag.has("ITEM_BLUE_ORB"), "o orbe");
+  }]],
+  "o esconderijo da Team Magma": [],
+  "o submarino roubado e o esconderijo da Team Aqua": [["o submarino roubado e o esconderijo de Lilycove", async (p) => {
+    await travel(p, "MAP_SLATEPORT_CITY");
+    await talkTo(p, "SlateportCity_EventScript_CaptStern");
+    await travelTo(p, "MAP_SLATEPORT_CITY_HARBOR", 8, 13, () => Number(p.state.vars.VAR_SLATEPORT_HARBOR_STATE) >= 2);
+    await travel(p, p.world.edition === "ruby" ? "MAP_MAGMA_HIDEOUT_B2F" : "MAP_AQUA_HIDEOUT_B2F");
+    await talkTo(p, "AquaHideout_B2F_EventScript_Matt");
+    assert.ok(has(p, "FLAG_TEAM_AQUA_ESCAPED_IN_SUBMARINE"), "o submarino");
+  }]],
+  "o Space Center com o Steven e o Dive": [["o Dive do Steven", async (p) => {
+    await travel(p, "MAP_MOSSDEEP_CITY_STEVENS_HOUSE");
+    assert.ok(p.bag.has("ITEM_HM08"), "o HM do Dive");
+  }]],
+  "a Seafloor Cavern e o Kyogre": [["a Seafloor Cavern e o lendário", async (p) => {
+    await travel(p, "MAP_ROUTE128");
+    await dive(p);
+    await through(p, "MAP_UNDERWATER_SEAFLOOR_CAVERN");
+    await dive(p);
+    await travel(p, "MAP_SEAFLOOR_CAVERN_ROOM1");
+    for (const next of ["ROOM2", "ROOM6", "ROOM3", "ROOM8", "ROOM9"]) await through(p, "MAP_SEAFLOOR_CAVERN_" + next);
+    await travelTo(p, "MAP_SEAFLOOR_CAVERN_ROOM9", 17, 42, () => Number(p.state.vars.VAR_SEAFLOOR_CAVERN_STATE) >= 1);
+    assert.equal(p.state.map, "MAP_ROUTE128", "a cena na Route 128");
+  }]],
+  "Sootopolis e o Wallace na Cave of Origin": [["Sootopolis e o lendário na Cave of Origin", async (p) => {
+    await enterSootopolis(p);
+    await travelTo(p, "MAP_SOOTOPOLIS_CITY", 25, 6, () => Number(p.state.vars.VAR_SOOTOPOLIS_CITY_STATE) >= 2);
+    for (const floor of ["ENTRANCE", "1F", "B1F", "B2F", "B3F"]) await through(p, "MAP_CAVE_OF_ORIGIN_" + floor);
+    await talkTo(p, "CaveOfOrigin_B3F_EventScript_1B1A44");
+    assert.ok(p.bag.has("ITEM_HM07"), "o HM do Waterfall");
+    await through(p, "MAP_CAVE_OF_ORIGIN_B4F");
+    await travelTo(p, "MAP_CAVE_OF_ORIGIN_B4F", 9, 13, () => Number(p.state.vars.VAR_CAVE_OF_ORIGIN_B4F_STATE) >= 1);
+  }]],
+  "a Sky Pillar e o Rayquaza": [],
+  "o Waterfall do Wallace e o Juan": [["o Wallace no ginásio", async (p) => {
+    await travel(p, "MAP_SOOTOPOLIS_CITY");
+    // o Steven espera na porta do ginásio
+    await talkTo(p, "SootopolisCity_EventScript_YoullBeOkay");
+    await through(p, "MAP_SOOTOPOLIS_CITY_GYM_1F");
+    await crossIce(p, "o:obj1");
+    assert.ok(has(p, "FLAG_BADGE08_GET"), "a Rain Badge");
+  }]],
+};
+
+const storyOf = (edition: Edition): Phase[] => (edition === "emerald" ? PHASES : PHASES.flatMap((phase) => CARTRIDGE[phase[0]] ?? [phase]));
+
 test("jogada completa: de Littleroot ao Hall of Fame", { skip: !process.env.SLIDEDEX_SLOW && "lento: rode com SLIDEDEX_SLOW=1", timeout: 1_800_000 }, async () => {
-  const p = hoennPlayer(loadWorld("hoenn"));
+  const edition = (process.env.SLIDEDEX_EDITION ?? "emerald") as Edition;
+  const p = hoennPlayer(withEdition(loadWorld("hoenn"), edition));
+  p.state.edition = edition;
   const from = Number(process.env.SLIDEDEX_FROM ?? 0);
   if (from > 0) loadCheckpoint(p, from - 1);
   else {
@@ -307,7 +367,7 @@ test("jogada completa: de Littleroot ao Hall of Fame", { skip: !process.env.SLID
     await mapEntry.enterMap(p, p.state.map, p.state.player.x, p.state.player.y, "down");
     await settle(p);
   }
-  for (const [index, [name, run]] of PHASES.entries()) {
+  for (const [index, [name, run]] of storyOf(edition).entries()) {
     if (index < from) continue;
     const started = Date.now();
     await run(p);
