@@ -52,12 +52,12 @@ export function Spinner({ size = 20, label, className = "" }: { size?: number; l
 /** O cabeçalho de uma tela carregando: o título e a linha de baixo. */
 export function HeaderSkeleton({ title, aside }: { title?: ReactNode; aside?: ReactNode }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 pt-6 pb-5 md:pt-11 md:pb-7">
-      <div className="min-w-0 flex-1">
+    <header className="flex flex-col items-start justify-between gap-x-6 gap-y-4 lg:flex-row lg:items-end pt-6 pb-5 md:pt-11 md:pb-7">
+      <div className="w-full min-w-0 lg:flex-1">
         {title ? <h1>{title}</h1> : <Skeleton className="h-8 w-56 md:h-12 md:w-80" />}
         <Skeleton className="mt-3 h-4 w-full max-w-md" />
       </div>
-      {aside ? <div className="max-w-full">{aside}</div> : null}
+      {aside ? <div className="max-w-full lg:shrink-0">{aside}</div> : null}
     </header>
   );
 }

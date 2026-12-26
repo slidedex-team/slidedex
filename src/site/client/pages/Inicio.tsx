@@ -144,11 +144,9 @@ function HeroPanel({ me }: { me: Me | undefined }) {
         {kicker("Primeiro passo")}
         <div className="flex items-center gap-4.5">
           {photo({ menina: false })}
-          <div>
-            <h2>Comece o seu jogo</h2>
-            <p className="mt-1 text-ink-2">O SlideDex é Pokémon dentro do Discord: você anda pelo mapa, captura, batalha e encontra a galera. Para começar, use .cadastro num canal com o bot.</p>
-          </div>
+          <h2>Comece o seu jogo</h2>
         </div>
+        <p className="text-ink-2">O SlideDex é Pokémon dentro do Discord: você anda pelo mapa, captura, batalha e encontra a galera. Para começar, use .cadastro num canal com o bot.</p>
         <div className="mt-auto flex flex-wrap gap-2 [&>*]:max-md:flex-1">
           <JoinServer convite={me.convite} />
           <ButtonLink href="/tutorial" variant="red" game>
