@@ -163,7 +163,7 @@ export async function partyCard(container: Container, userId: string, ownerName:
         ...(slot > 0 ? [new ButtonBuilder().setCustomId(customId("partyact", userId, selected.id, "lider")).setLabel("Tornar líder").setStyle(ButtonStyle.Secondary).setEmoji("⭐")] : []),
         new ButtonBuilder().setCustomId(customId("partyact", userId, selected.id, "item")).setLabel("Item").setStyle(ButtonStyle.Secondary).setEmoji("🎒"),
         // CURSOR_OPTION_MAIL: quem segura uma carta tem a opção CARTA (ler ou tirar)
-        ...(isMail(selected.data.heldItem) ? [new ButtonBuilder().setCustomId(customId(MAIL_PREFIX, userId, "read", selected.id)).setLabel("Carta").setStyle(ButtonStyle.Secondary).setEmoji("✉️")] : []),
+        ...(isMail(selected.data.heldItem) ? [new ButtonBuilder().setCustomId(customId(MAIL_PREFIX, userId, "read", selected.id)).setLabel("Carta").setStyle(ButtonStyle.Secondary).setEmoji(container.emojis.item(selected.data.heldItem!, "✉️"))] : []),
       ),
     );
   }

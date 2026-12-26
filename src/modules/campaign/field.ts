@@ -41,6 +41,8 @@ const FIELD_MOVE_BADGES: Partial<Record<FieldMove, string | null>> = {
 export const fieldMoveBadges = (state: Pick<CampaignState, "region">): Partial<Record<FieldMove, string | null>> => (state.region ? HOENN_FIELD_MOVE_BADGES : FIELD_MOVE_BADGES);
 
 const MOVE_NAMES: Record<FieldMove, string> = { flash: "Flash", cut: "Cut", fly: "Fly", strength: "Strength", surf: "Surf", "rock-smash": "Rock Smash", waterfall: "Waterfall", dive: "Dive", "secret-power": "Secret Power", dig: "Dig", teleport: "Teleport", "sweet-scent": "Sweet Scent" };
+/** A máquina de cada golpe de campo, para o ícone do menu; Teleport e Sweet Scent não têm. */
+const MOVE_MACHINES: Partial<Record<FieldMove, string>> = { cut: "hm01", fly: "hm02", surf: "hm03", strength: "hm04", flash: "hm05", "rock-smash": "hm06", waterfall: "hm07", dive: "hm08", dig: "tm28", "secret-power": "tm43" };
 const SHARE_HP_NAMES = { "soft-boiled": "Soft-Boiled", "milk-drink": "Milk Drink" } as const;
 const SHARE_HP_KEY = /^f:(soft-boiled|milk-drink):(\d+):(\d+)$/;
 
@@ -125,7 +127,7 @@ export function fieldActions(host: ScriptHost): FieldAction[] {
     result.push({ key: "f:pyramid-rest", label: "Descansar", description: "Salva o desafio para continuar daqui depois", emoji: "💾" });
     result.push({ key: "f:pyramid-retire", label: "Desistir", description: "Abandona a missão na Battle Pyramid", emoji: "🏳️" });
   }
-  const move = (name: FieldMove, description: string) => result.push({ key: "f:" + name, label: MOVE_NAMES[name] + " (" + moves[name] + ")", description, emoji: "💿" });
+  const move = (name: FieldMove, description: string) => result.push({ key: "f:" + name, label: MOVE_NAMES[name] + " (" + moves[name] + ")", description, emoji: MOVE_MACHINES[name] ? "item:" + MOVE_MACHINES[name] : "💿" });
   // menu START da Safari Zone: RETIRE (SafariZoneRetirePrompt), com a janela das Safari Balls e dos passos
   const safari = hasFlag(state, SAFARI_FLAG);
   if (safari) result.push({ key: "f:safari-retire", label: "Sair da Safari Zone", description: "Safari Balls: " + Number(state.vars.SLIDEDEX_SAFARI_BALLS ?? 0) + " · Passos: " + Number(state.vars.SLIDEDEX_SAFARI_STEPS ?? 0) + "/" + safariSteps(state), emoji: "🏳️" });

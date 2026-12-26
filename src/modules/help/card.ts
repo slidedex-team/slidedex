@@ -22,7 +22,7 @@ export const HELP_CONTEXTS: { id: HelpContext; label: string; emoji: string }[] 
   { id: "PLAYERS_HOUSE", label: "Sua casa", emoji: "🛏️" },
   { id: "OAKS_LAB", label: "Laboratório do Prof. Oak", emoji: "🔬" },
   { id: "POKECENTER", label: "Centro Pokémon", emoji: "🏥" },
-  { id: "MART", label: "Poké Mart", emoji: "🛒" },
+  { id: "MART", label: "Poké Mart", emoji: "🏪" },
   { id: "GYM", label: "Ginásio", emoji: "🏟️" },
   { id: "WILD_BATTLE", label: "Batalha contra Pokémon selvagem", emoji: "🌿" },
   { id: "TRAINER_BATTLE_SINGLE", label: "Batalha contra Treinador", emoji: "⚔️" },

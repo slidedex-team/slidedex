@@ -207,7 +207,7 @@ export async function heldBagCard(container: Container, owned: OwnedPokemon, gui
         : new ButtonBuilder().setCustomId(customId(HELD_PREFIX, userId, owned.id, "give", view.current, view.row, selected.name)).setLabel(label.slice(0, 80)).setStyle(ButtonStyle.Primary).setEmoji("🤲"),
     );
   }
-  if (isMail(owned.data.heldItem)) actions.push(new ButtonBuilder().setCustomId(customId(MAIL_PREFIX, userId, "read", owned.id)).setLabel("Carta").setStyle(ButtonStyle.Secondary).setEmoji("✉️"));
+  if (isMail(owned.data.heldItem)) actions.push(new ButtonBuilder().setCustomId(customId(MAIL_PREFIX, userId, "read", owned.id)).setLabel("Carta").setStyle(ButtonStyle.Secondary).setEmoji(container.emojis.item(owned.data.heldItem!, "✉️")));
   else if (owned.data.heldItem) actions.push(new ButtonBuilder().setCustomId(customId(HELD_PREFIX, userId, owned.id, "take", view.current, view.row)).setLabel("Tirar o item").setStyle(ButtonStyle.Danger));
   actions.push(new ButtonBuilder().setCustomId(customId(HELD_PREFIX, userId, owned.id, "party")).setLabel("Equipe").setStyle(ButtonStyle.Secondary).setEmoji("🐾"));
   card.addActionRowComponents(row(...actions.slice(0, 5)));

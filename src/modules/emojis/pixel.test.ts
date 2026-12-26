@@ -11,6 +11,7 @@ test("emoji em pixel: o nome de cada um (os do jogo usam o app emoji do jogo, os
   assert.equal(pixelEmojiName("👩‍⚕️"), "e_1f469_200d_2695");
   assert.equal(pixelEmojiName("🗺️"), "i_town_map");
   assert.equal(pixelEmojiName("🏥"), "place_pokecenter");
+  assert.deepEqual(["✉️", "🍬", "🔬", "🐦"].map(pixelEmojiName), ["i_orange_mail", "i_pokeblock_case", "place_lab", "p_85"], "a carta, o Pokéblock, o laboratório e o Dodrio");
   assert.equal(pixelEmojiName("☠️"), "s_psn");
   assert.equal(pixelEmojiName("✖️"), "e_274c");
   assert.equal(pixelEmojiName("✔"), "e_2705");
