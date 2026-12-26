@@ -1,0 +1,26 @@
+{
+  "gTextBard_BardTesting": {
+    "en": "BARD testing!",
+    "pt": "Teste do Bard!"
+  },
+  "gTextBard_SoHowDoYouLikeMySong": {
+    "en": "So?\\nHow do you like my song?\\pBut I'm none too happy about the\\nlyrics.\\pHow would you like to write some new\\nlyrics for me?",
+    "pt": "E aí?\\nO que achou da minha música?\\pMas eu não estou nada contente com a\\nletra.\\pQue tal você escrever uma letra nova\\npara mim?"
+  },
+  "gTextGiddy_YouveDeflatedMe": {
+    "en": "Oh...\\nYou've deflated me...",
+    "pt": "Oh…\\nVocê me murchou…"
+  },
+  "gTextStoryteller_OhIFeelStifled": {
+    "en": "Oh...\\nI feel stifled...",
+    "pt": "Oh…\\nSinto que me calaram…"
+  },
+  "gTextTrader_FeelUnwanted1": {
+    "en": "Oh...\\nI feel unwanted...",
+    "pt": "Oh…\\nSinto que ninguém me quer…"
+  },
+  "gTextTrader_ICantTradeThatOneAway": {
+    "en": "Oops! Sorry!\\nThat's a really rare piece of decoration.\\lI can't trade that one away!\\pCan I interest you in something else?",
+    "pt": "Opa! Desculpe! Essa decoração é\\nmuito rara.\\lEssa eu não posso trocar!\\pNão se interessa por outra?"
+  }
+}

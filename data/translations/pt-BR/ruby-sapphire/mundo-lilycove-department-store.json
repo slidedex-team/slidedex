@@ -1,0 +1,26 @@
+{
+  "LilycoveCity_DepartmentStore_2F_Text_UnusedFloorInfo": {
+    "en": "FOR YOUR TRAVELING COMPANIONS\\n2F: TRAINER'S ZONE",
+    "pt": "Para os seus companheiros de viagem\\n2º andar: Zona do Treinador"
+  },
+  "LilycoveCity_DepartmentStore_3F_Text_ItemsBestForTougheningPokemon": {
+    "en": "For quickly toughening up POKéMON,\\nitems are the best.\\pPROTEIN boosts ATTACK, and CALCIUM\\nraises SP. ATK.",
+    "pt": "Para fortalecer os Pokémon depressa,\\nnada melhor que os itens.\\pProtein aumenta o Ataque, e\\nCalcium aumenta o At. Esp."
+  },
+  "LilycoveCity_DepartmentStore_3F_Text_GaveCarbosToSpeedUpMon": {
+    "en": "I gave a CARBOS to my POKéMON and its\\nSPEED went up.",
+    "pt": "Dei um Carbos ao meu Pokémon, e\\na Velocidade dele aumentou."
+  },
+  "LilycoveCity_DepartmentStore_3F_Text_UnusedFloorInfo": {
+    "en": "ESSENTIALS FOR UNBEATABLE TRAINERS\\n3F: BATTLE COLLECTION",
+    "pt": "O essencial para Treinadores\\nimbatíveis\\l3º andar: Coleção de Batalha"
+  },
+  "LilycoveCity_DepartmentStore_4F_Text_UnusedFloorInfo": {
+    "en": "A SHORTCUT TO POKéMON LEAGUE\\n4F: TM CORNER",
+    "pt": "Um atalho para a Liga Pokémon\\n4º andar: Setor de TMs"
+  },
+  "LilycoveCity_DepartmentStore_5F_Text_UnusedFloorInfo": {
+    "en": "ADORABLE FRIENDS\\n5F: POKé DOLL FLOOR",
+    "pt": "Amigos adoráveis\\n5º andar: Bonecos Pokémon"
+  }
+}

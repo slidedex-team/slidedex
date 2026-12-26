@@ -1,0 +1,18 @@
+{
+  "LilycoveCity_DepartmentStore_1F_Text_LotteryCornerDrawTicket": {
+    "en": "This is the POKéMON LOTTERY CORNER.\\pAll shoppers visiting our DEPARTMENT\\nSTORE get to draw a POKéMON LOTO\\lTICKET.\\pIf the LOTO TICKET's number matches\\nthe ID number of any of your POKéMON,\\lyou will receive a fabulous gift.\\pWould you like to draw a POKéMON\\nLOTO TICKET?",
+    "pt": "Este é o Pokémon Lottery Corner.\\pTodos os clientes da nossa\\nDepartment Store podem sortear um\\lPokémon Loto Ticket.\\pSe o número do Loto Ticket for igual\\nao número de ID de qualquer um dos\\lseus Pokémon, você ganha um prêmio\\lfabuloso.\\pQuer sortear um Pokémon Loto Ticket?"
+  },
+  "LilycoveCity_DepartmentStore_1F_Text_TicketMatchesPartyMon": {
+    "en": "Congratulations!\\pThe ID number of your team's\\n{STR_VAR_1} matches your LOTO TICKET's\\lnumber!",
+    "pt": "Parabéns!\\pO número de ID de {STR_VAR_1}, da sua\\nequipe, é igual ao número do seu\\lLoto Ticket!"
+  },
+  "LilycoveCity_DepartmentStore_1F_Text_TicketMatchesPCMon": {
+    "en": "Congratulations!\\pThe ID number of your PC-boxed\\n{STR_VAR_1} matches your LOTO TICKET's\\lnumber!",
+    "pt": "Parabéns!\\pO número de ID de {STR_VAR_1}, que está\\nnuma Caixa do seu PC, é igual ao\\lnúmero do seu Loto Ticket!"
+  },
+  "LilycoveCity_DepartmentStore_1F_Text_AllFiveDigitsMatched": {
+    "en": "Oh, my goodness, all five digits matched!\\pYou've won the jackpot prize!\\nYou've won the {STR_VAR_1}!",
+    "pt": "Minha nossa, os cinco dígitos\\nbateram!\\pVocê ganhou o prêmio máximo!\\nO prêmio é: {STR_VAR_1}!"
+  }
+}

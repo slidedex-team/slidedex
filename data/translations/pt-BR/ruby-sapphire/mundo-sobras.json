@@ -1,0 +1,46 @@
+{
+  "UnknownString_81C426C": {
+    "en": "I'm very interested in big {STR_VAR_1}.\\nThe bigger the better.\\pHuh? Do you have a {STR_VAR_1}?\\nP-p-please, show me!",
+    "pt": "Tenho muito interesse em {STR_VAR_1}\\ngrande.\\lQuanto maior, melhor.\\pHã? Você tem um {STR_VAR_1}?\\nP-p-por favor, me mostra!"
+  },
+  "UnknownString_81C42CE": {
+    "en": "Oh, my gosh, this is a big one!\\nThis is a grand {STR_VAR_1}!\\pThanks for showing me.\\nThis is my thanks!",
+    "pt": "Minha nossa, esse é grande!\\nÉ um {STR_VAR_1} magnífico!\\pObrigado por me mostrar.\\nIsto é o meu agradecimento!"
+  },
+  "UnknownString_81C432C": {
+    "en": "{PLAYER} received one {STR_VAR_2}.",
+    "pt": "{PLAYER} recebeu {STR_VAR_2}."
+  },
+  "UnknownString_81C4360": {
+    "en": "Hmm... I've seen a bigger {STR_VAR_1}\\nthan this one.",
+    "pt": "Hmm… Já vi um {STR_VAR_1} maior que\\neste."
+  },
+  "UnknownString_81C438C": {
+    "en": "Oh, now this is quite something...\\nBut it's not a {STR_VAR_1}!",
+    "pt": "Ah, isto é mesmo impressionante…\\nMas não é um {STR_VAR_1}!"
+  },
+  "UnknownString_81C43C2": {
+    "en": "You don't have a big {STR_VAR_1}?\\nThat's too bad...\\pIf you get a big {STR_VAR_1},\\nplease come show me.",
+    "pt": "Você não tem um {STR_VAR_1} grande?\\nQue pena…\\pSe conseguir um {STR_VAR_1} grande,\\nvenha me mostrar, por favor."
+  },
+  "UnknownString_81C4417": {
+    "en": "The biggest {STR_VAR_1} in history!\\n{STR_VAR_2}'s {STR_VAR_3}-inch colossus!",
+    "pt": "O maior {STR_VAR_1} da história!\\nO colosso de {STR_VAR_3} polegadas\\lde {STR_VAR_2}!"
+  },
+  "UnknownString_81C5033": {
+    "en": "DAD: {PLAYER}! Good to see you!\\nThere's a letter here for you, {PLAYER}.",
+    "pt": "Pai: {PLAYER}! Que bom te ver!\\nChegou uma carta para você,\\l{PLAYER}."
+  },
+  "UnknownString_81C5070": {
+    "en": "DAD: I guess this is a PASS for a ship.\\nBut I've never seen this ship before.\\pYou should find out what this is about\\nin LILYCOVE.",
+    "pt": "Pai: Acho que isto é um passe para\\num navio. Mas nunca vi esse navio\\lantes.\\pVocê devia ir a Lilycove descobrir\\ndo que se trata."
+  },
+  "UnknownString_81B7372": {
+    "en": "Nobody came...",
+    "pt": "Não veio ninguém…"
+  },
+  "gUnknown_081F96C8": {
+    "en": "ヌケニン$\" @ \"Nukenin",
+    "pt": "Shedinja"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "gBirchSpeech_ThisIsPokemon": {
+    "en": "This is what we call a “POKéMON.”",
+    "pt": "Isto é o que chamamos de \"Pokémon\"."
+  },
+  "gBirchSpeech_AhOkayYouArePlayer": {
+    "en": "Ah, okay!\\pYou're {PLAYER}{KUN} who's moving to my\\nhometown of LITTLEROOT.\\lI get it now!",
+    "pt": "Ah, certo!\\pÉ você, {PLAYER}{KUN}, que está de\\nmudança para Littleroot, a minha\\lcidade.\\lAgora entendi!"
+  },
+  "gBirchDexRatingText_ComeToShowMePokedex": {
+    "en": "PROF. BIRCH: Ah, {PLAYER}{KUN}!\\pHave you come to show me how your\\nPOKéDEX is coming along?",
+    "pt": "Prof. Birch: Ah, {PLAYER}{KUN}!\\pVeio me mostrar como anda a sua\\nPokédex?"
+  },
+  "gBirchDexRatingText_LessThan10": {
+    "en": "You should go into grassy areas more\\nand look for POKéMON more carefully.",
+    "pt": "Você devia entrar mais na grama e\\nprocurar os Pokémon com mais\\latenção."
+  },
+  "gBirchDexRatingText_LessThan20": {
+    "en": "I guess you're getting the hang of it.\\nBut, it gets harder from here.",
+    "pt": "Acho que você está pegando o jeito.\\nMas daqui para a frente fica mais\\ldifícil."
+  },
+  "gBirchDexRatingText_LessThan30": {
+    "en": "Some POKéMON only appear in certain\\nareas. You'll need to be persistent.",
+    "pt": "Alguns Pokémon só aparecem em certas\\náreas. Você vai ter que insistir."
+  },
+  "gBirchDexRatingText_LessThan40": {
+    "en": "Well, it could use more quantity, but\\nthis is looking more like a POKéDEX now.",
+    "pt": "Bom, podia ter mais quantidade, mas\\nagora isto está com mais cara de\\lPokédex."
+  },
+  "gBirchDexRatingText_LessThan80": {
+    "en": "This is going to be a fantastic POKéDEX.\\nThat's the feeling I'm getting.",
+    "pt": "Esta vai ser uma Pokédex fantástica.\\nÉ o que eu estou sentindo."
+  },
+  "gBirchDexRatingText_LessThan110": {
+    "en": "You've finally reached the 100-kind\\nmark. This is an impressive POKéDEX!",
+    "pt": "Você finalmente chegou à marca de\\n100 espécies.\\pÉ uma Pokédex impressionante!"
+  },
+  "gBirchDexRatingText_LessThan130": {
+    "en": "You should get some more POKéMON by\\ntrading with others.",
+    "pt": "Você devia conseguir mais Pokémon\\nfazendo trocas com outras pessoas."
+  },
+  "gBirchDexRatingText_LessThan140": {
+    "en": "I've heard of POKéMON that evolve when\\nthey come to fully love their TRAINERS.",
+    "pt": "Ouvi falar de Pokémon que evoluem\\nquando passam a amar de verdade o\\lseu Treinador."
+  },
+  "gBirchDexRatingText_LessThan150": {
+    "en": "I had no idea that there were so many\\nPOKéMON species in the HOENN region.",
+    "pt": "Eu não fazia ideia de que havia\\ntantas espécies de Pokémon na região\\lde Hoenn."
+  },
+  "gBirchDexRatingText_LessThan160": {
+    "en": "On occasion, some POKéMON appear in\\nlarge numbers like wild outbreaks.\\lDon't miss opportunities like those.",
+    "pt": "De vez em quando, alguns Pokémon\\naparecem em grande quantidade, como\\lnum surto.\\pNão perca oportunidades assim."
+  },
+  "gBirchDexRatingText_LessThan170": {
+    "en": "One can get a very good idea about the\\nPOKéMON of the HOENN region by looking\\lthrough your POKéDEX.",
+    "pt": "Dá para ter uma ótima ideia dos\\nPokémon da região de Hoenn só de\\lolhar a sua Pokédex."
+  },
+  "gBirchDexRatingText_LessThan180": {
+    "en": "I'd say you already qualify as a POKéMON\\nPROFESSOR, and a good one, too!",
+    "pt": "Eu diria que você já pode ser\\nconsiderado Professor Pokémon, e dos\\lbons!"
+  },
+  "gBirchDexRatingText_LessThan190": {
+    "en": "With a POKéDEX this complete, you're\\na real professional at this!",
+    "pt": "Com uma Pokédex tão completa, você é\\nprofissional nisso!"
+  },
+  "gBirchDexRatingText_LessThan200": {
+    "en": "You're very close to completing this\\nPOKéDEX. I can feel it in my bones!",
+    "pt": "Você está muito perto de completar\\nesta Pokédex.\\lEu sinto isso nos meus ossos!"
+  }
+}

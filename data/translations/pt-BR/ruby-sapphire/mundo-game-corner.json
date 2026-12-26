@@ -1,0 +1,10 @@
+{
+  "UnknownString_81C40DF": {
+    "en": "The minimum wager at this table is {STR_VAR_1}. \\nDo you want to play?",
+    "pt": "A aposta mínima nesta mesa é\\n{STR_VAR_1}. Quer jogar?"
+  },
+  "gUnknown_081C4157": {
+    "en": "Place your wager with the + Control Pad,\\nthen press the A Button.",
+    "pt": "Escolha onde apostar e confirme."
+  }
+}

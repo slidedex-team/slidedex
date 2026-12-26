@@ -1,0 +1,14 @@
+{
+  "LavaridgeTown_Text_MayNiceBadgesTakeThis": {
+    "en": "MAY: {PLAYER}{KUN}! Long time no see!\\pOh? While I was visiting the hot springs,\\nyou got the LAVARIDGE GYM BADGE.\\pYou must have caught good POKéMON...\\nNo, I guess you raised some.\\pI guess it would be okay for you to\\nhave this.",
+    "pt": "May: {PLAYER}{KUN}! Quanto tempo!\\pUé? Enquanto eu visitava as fontes\\ntermais, você ganhou a Insígnia do\\lGinásio de Lavaridge.\\pVocê deve ter capturado bons\\nPokémon… Não, acho que você treinou\\lbem os seus.\\pAcho que posso te dar isto."
+  },
+  "LavaridgeTown_Gym_1F_Text_FlanneryDefeat": {
+    "en": "Oh...\\nI guess I was trying too hard...\\pI... I've only recently become a GYM\\nLEADER.\\pI tried too hard to be someone I'm not.\\pI have to do things my natural way.\\nIf I don't, my POKéMON will be confused.\\pThanks for teaching me that.\\nFor that, you deserve this.",
+    "pt": "Ah… Acho que eu estava me\\nesforçando demais…\\pEu… Eu virei Líder de Ginásio\\nhá pouco tempo.\\pTentei demais ser alguém\\nque eu não sou.\\pPreciso fazer as coisas do meu\\njeito. Senão, os meus Pokémon\\lvão ficar confusos.\\pObrigada por me ensinar isso.\\nPor isso, você merece isto."
+  },
+  "LavaridgeTown_PokemonCenter_1F_Text_HotSpringCanInvigorate": {
+    "en": "I gave a RED {POKEBLOCK} to my POKéMON.\\nIt looks a lot cooler all of a sudden.\\pHmm...\\nMaybe I ought to eat a RED {POKEBLOCK}.",
+    "pt": "Dei um {POKEBLOCK} vermelho ao meu\\nPokémon. De repente, ele ficou bem\\lmais estiloso.\\pHmm…\\nAcho que eu devia comer um\\l{POKEBLOCK} vermelho."
+  }
+}

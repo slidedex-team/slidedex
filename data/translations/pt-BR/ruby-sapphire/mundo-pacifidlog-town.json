@@ -1,0 +1,34 @@
+{
+  "PacifidlogTown_Text_FishAndDiveLifestyle": {
+    "en": "The folks of PACIFIDLOG all fish and\\ndive as part of the lifestyle.",
+    "pt": "Aqui em Pacifidlog, todo mundo pesca\\ne mergulha. Faz parte do nosso jeito\\lde viver."
+  },
+  "PacifidlogTown_House3_Text_WillingToTradeIt": {
+    "en": "Hello, TRAINER. Would you do me a favor\\nand trade POKéMON with me?\\pLiving in PACIFIDLOG, I can only catch\\ncertain kinds of POKéMON.\\p{STR_VAR_1}? Do you have one?\\nI'll trade you my {STR_VAR_2} for it.",
+    "pt": "Olá, você que treina Pokémon. Pode\\nme fazer um favor e trocar Pokémon\\lcomigo?\\pMorando em Pacifidlog, só consigo\\ncapturar certos tipos de Pokémon.\\p{STR_VAR_1}? Você tem um?\\nEu troco pelo meu {STR_VAR_2}."
+  },
+  "PacifidlogTown_House3_Text_MonIsSoFluffy": {
+    "en": "Wow!\\nThis {STR_VAR_1} is so fluffy!",
+    "pt": "Uau!\\nEste {STR_VAR_1} é tão fofinho!"
+  },
+  "PacifidlogTown_House3_Text_ThatsNoMon": {
+    "en": "That's no {STR_VAR_1}.",
+    "pt": "Isso não é um {STR_VAR_1}."
+  },
+  "PacifidlogTown_House3_Text_ImDisappointed": {
+    "en": "I'm a little disappointed...",
+    "pt": "Que pena, eu esperava que sim…"
+  },
+  "PacifidlogTown_House3_Text_NowWereFriends": {
+    "en": "Since we traded, you and me,\\nwe're friends, aren't we?",
+    "pt": "Já que a gente trocou, agora existe\\numa amizade entre nós, não é?"
+  },
+  "PacifidlogTown_PokemonCenter_1F_Text_WhatColorTrainerCard": {
+    "en": "What color is your TRAINER'S CARD?\\nMine's copper!",
+    "pt": "De que cor é o seu Cartão de\\nTreinador?\\lO meu é de cobre!"
+  },
+  "PacifidlogTown_PokemonCenter_1F_Text_OnColonyOfCorsola": {
+    "en": "PACIFIDLOG TOWN floats on top of\\na colony of CORSOLA.\\pIf I told you that, would you believe me?",
+    "pt": "Pacifidlog Town flutua em cima de\\numa colônia de Corsola.\\pSe eu te contasse isso, você\\nacreditaria?"
+  }
+}
