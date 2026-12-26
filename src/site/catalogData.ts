@@ -4,6 +4,7 @@ import { STAT_KEYS } from "../domain/stats.js";
 import { baseStatsOf } from "../domain/pokemon/stats.js";
 import { POKEMON_TYPES, type PokemonType } from "../domain/types.js";
 import { CATEGORY_LABELS, EGG_GROUP_LABELS, genderLabel, GROWTH_LABELS, POCKET_LABELS, STAT_LABELS, TYPE_COLORS, TYPE_LABELS } from "../modules/presentation/labels.js";
+import { isPostGame } from "../modules/region/postGame.js";
 import type { Catalog, Source } from "./catalog.js";
 import type { IconName } from "./icons.js";
 
@@ -254,7 +255,7 @@ export function pokemonDetail(catalog: Catalog, species: SpeciesData) {
       return { nome: ability?.displayName ?? name, texto: (ability && t.abilityDescription(ability)) ?? "" };
     }),
     fraquezas: groups.map(([value, label]) => ({ vezes: label, tipos: TYPES.filter((type) => catalog.data.effectiveness(type, species.types) === value) })).filter((entry) => entry.tipos.length),
-    onde: sources(catalog.versionSources.get(species.dex)),
+    onde: (catalog.versionSources.get(species.dex) ?? []).map((source) => ({ ...sources([source])[0]!, ...(isPostGame(source.map, catalog.world.region) || source.detail.startsWith("Vagando") ? { depois: true as const } : {}) })),
     evolucao: evolutionTree(catalog, species),
     golpes: learnset
       ? {

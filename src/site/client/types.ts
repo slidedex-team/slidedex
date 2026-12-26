@@ -141,6 +141,8 @@ export interface SourceEntry {
   mapa: string;
   como: string;
   icone: string;
+  /** só dá para pegar no pós-game */
+  depois?: true;
 }
 
 export interface Ref {

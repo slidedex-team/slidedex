@@ -60,6 +60,10 @@ function howItWorks(region: RegionId, chosen: EditionId | undefined): string {
   ].filter(Boolean).join("\n");
 }
 
+/** Os da história e os do pós-game, cada parte com o nome dela; só as que têm alguém. */
+const byMoment = (mons: EditionMon[]) =>
+  [{ title: "Durante a história", mons: mons.filter((mon) => !mon.postGame) }, { title: "Pós-game", mons: mons.filter((mon) => mon.postGame) }].filter((group) => group.mons.length);
+
 function panelOf(container: Container, view: { edition: EditionId; tab: EditionTab; species?: string | undefined }): EditionPanel {
   const facts = editionFacts(view.edition);
   const { label } = EDITIONS[view.edition];
@@ -68,9 +72,9 @@ function panelOf(container: Container, view: { edition: EditionId; tab: EditionT
     return "assets/pokemon/" + String(species.dex).padStart(4, "0") + "-" + species.name + "/" + (species.dex === 201 ? "a" : "default") + "/icon.png";
   };
   if (view.tab === "trocas") return { kind: "trades", title: "Trocas no " + label, rows: facts.trades.map((trade) => ({ give: icon(trade.wanted), get: icon(trade.given), place: trade.place })) };
-  if (view.tab === "premios") return { kind: "grid", title: "Prêmios do Game Corner, em fichas", icons: facts.prizes.map((prize) => ({ file: icon(prize.species), label: prize.coins.toLocaleString("pt-BR") })) };
+  if (view.tab === "premios") return { kind: "grid", title: "Prêmios do Game Corner, em fichas", groups: [{ icons: facts.prizes.map((prize) => ({ file: icon(prize.species), label: prize.coins.toLocaleString("pt-BR") })) }] };
   const mons = view.tab === "so" ? facts.only : facts.missing;
-  return { kind: "grid", title: view.tab === "so" ? "Só aparecem no " + label : "Não aparecem no " + label, icons: mons.map((mon) => ({ file: icon(mon.species), selected: mon.species === view.species })) };
+  return { kind: "grid", title: view.tab === "so" ? "Só aparecem no " + label : "Não aparecem no " + label, groups: byMoment(mons).map((group) => ({ title: group.title, icons: group.mons.map((mon) => ({ file: icon(mon.species), selected: mon.species === view.species })) })) };
 }
 
 /** Até seis lugares, para a linha caber no celular. */
@@ -85,10 +89,12 @@ function detail(container: Container, view: { edition: EditionId; tab: EditionTa
   const mons = view.tab === "so" ? facts.only : facts.missing;
   const picked = mons.find((mon) => mon.species === view.species);
   const elsewhere = others.map((other) => EDITIONS[other].label).join(" ou no ");
-  if (picked) return name(picked.species) + (view.tab === "so" ? " aparece no " + label + " em: " : " não aparece no " + label + ". " + (others.length > 1 ? "Em outra" : "Na outra") + " versão, ele fica em: ") + placesLine(picked.places) + ".";
-  return view.tab === "so"
+  if (picked) return name(picked.species) + (view.tab === "so" ? " aparece no " + label + " em: " : " não aparece no " + label + ". " + (others.length > 1 ? "Em outra" : "Na outra") + " versão, ele fica em: ") + placesLine(picked.places) + "." + (picked.postGame ? " Só no pós-game, depois da Liga." : "");
+  const later = mons.filter((mon) => mon.postGame).length;
+  const moment = later ? "\n**Pós-game:** " + later + (later > 1 ? " deles só aparecem" : " deles só aparece") + " depois da Liga." : "";
+  return (view.tab === "so"
     ? "Estes " + mons.length + " Pokémon são selvagens no **" + label + "** e faltam no " + elsewhere + ". Escolha um na lista para ver onde ele fica."
-    : "Estes " + mons.length + " não são selvagens no **" + label + "**: dá para conseguir trocando com quem joga outra versão, no chat e em alguns Surtos. Escolha um na lista para ver onde ele fica na outra versão.";
+    : "Estes " + mons.length + " não são selvagens no **" + label + "**: dá para conseguir trocando com quem joga outra versão, no chat e em alguns Surtos. Escolha um na lista para ver onde ele fica na outra versão.") + moment;
 }
 
 /** O menu das versões: comparar, abrir cada uma, ver onde os Pokémon ficam e escolher. */
@@ -140,7 +146,7 @@ export async function editionCard(container: Container, userId: string, view: Ed
     const options = mons.flatMap((mon) => {
       const species = speciesOf(container, mon.species);
       const emoji = species && componentEmoji(container.emojis?.pokemon(species.dex));
-      return species ? [{ label: species.displayName, value: mon.species, description: mon.places.slice(0, 3).join(", "), ...(emoji ? { emoji } : {}) }] : [];
+      return species ? [{ label: species.displayName, value: mon.species, description: (mon.postGame ? "Pós-game: " : "") + mon.places.slice(0, 3).join(", "), ...(emoji ? { emoji } : {}) }] : [];
     });
     card.addActionRowComponents(row(selectMenu(id("mon", edition, tab), "Onde cada um aparece", foldOptions(options, view.page), view.species)));
   }

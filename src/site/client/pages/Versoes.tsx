@@ -17,7 +17,8 @@ interface Mon {
   nome: string;
   numero: number;
 }
-type Wild = Mon & { lugares: string[] };
+/** depois: só dá para pegar no pós-game. */
+type Wild = Mon & { lugares: string[]; depois?: true };
 
 interface Version {
   id: string;
@@ -107,12 +108,19 @@ function Details({ version, others, tab }: { version: Version; others: Version[]
           ? "Estes " + mons.length + " são selvagens no " + version.nome + " e faltam no " + others.map((other) => other.nome).join(" ou no ") + "."
           : "Estes " + mons.length + " não são selvagens no " + version.nome + ". Dá para conseguir trocando com quem joga outra versão, no chat e em alguns Surtos."}
       </p>
-      <WildGrid mons={mons} picked={picked} onPick={setPicked} />
+      {[{ title: "Durante a história", list: mons.filter((mon) => !mon.depois) }, { title: "Pós-game, depois da Liga", list: mons.filter((mon) => mon.depois) }].map(({ title, list }) =>
+        list.length ? (
+          <section key={title} className="mb-4">
+            <h3 className="mb-2 text-read font-bold">{title}</h3>
+            <WildGrid mons={list} picked={picked} onPick={setPicked} />
+          </section>
+        ) : null,
+      )}
       <p aria-live="polite" className="mt-3 rounded-md bg-bg-2 px-3 py-2.5 text-read">
         {chosen ? (
           <>
             <b>{chosen.nome}</b>
-            {(tab === "so" ? " fica em: " : others.length > 1 ? " fica, em outra versão, em: " : " fica, no " + others[0]!.nome + ", em: ") + chosen.lugares.join(", ") + ". "}
+            {(tab === "so" ? " fica em: " : others.length > 1 ? " fica, em outra versão, em: " : " fica, no " + others[0]!.nome + ", em: ") + chosen.lugares.join(", ") + (chosen.depois ? ", só no pós-game. " : ". ")}
             <Link to={"/pokedex/" + chosen.slug} className="font-bold underline">
               Ver na Pokédex
             </Link>

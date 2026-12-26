@@ -9,7 +9,7 @@ export function editionsView(catalog: Catalog) {
     const species = catalog.speciesConst(constant)!;
     return { slug: species.name, nome: species.displayName, numero: species.dex };
   };
-  const mons = (list: EditionMon[]) => list.map((mon) => ({ ...ref(mon.species), lugares: mon.places })).sort((a, b) => a.numero - b.numero);
+  const mons = (list: EditionMon[]) => list.map((mon) => ({ ...ref(mon.species), lugares: mon.places, ...(mon.postGame ? { depois: true as const } : {}) })).sort((a, b) => a.numero - b.numero);
   return {
     regiao: REGIONS[region].label,
     versoes: editionsOf(region).map((id) => {

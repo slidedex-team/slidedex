@@ -24,6 +24,7 @@ import { EmojiRegistry } from "../emojis/EmojiRegistry.js";
 import { outbreakFor, OUTBREAKS } from "../events/rules.js";
 import { GameData } from "../gamedata/GameData.js";
 import { TrainerService } from "../trainers/TrainerService.js";
+import { isPostGame } from "../region/postGame.js";
 import { editionFacts } from "./facts.js";
 
 const data = await GameData.load();
@@ -71,6 +72,16 @@ test("versões: o que uma tem de exclusivo é o que falta na outra", () => {
   assert.deepEqual(names(editionFacts("firered").only), names(editionFacts("leafgreen").missing));
   assert.deepEqual(names(editionFacts("leafgreen").only), names(editionFacts("firered").missing));
   assert.deepEqual(editionFacts("leafgreen").prizes.map((prize) => [prize.species, prize.coins]), [["SPECIES_ABRA", 120], ["SPECIES_CLEFAIRY", 750], ["SPECIES_PINSIR", 2500], ["SPECIES_DRATINI", 4600], ["SPECIES_PORYGON", 6500]]);
+});
+
+test("versões: o que só aparece depois da Liga vem separado do que se pega na história", () => {
+  const { only } = editionFacts("firered");
+  const names = (later: boolean) => only.filter((mon) => Boolean(mon.postGame) === later).map((mon) => mon.species);
+  assert.ok(names(false).includes("SPECIES_EKANS") && names(false).includes("SPECIES_GROWLITHE"));
+  assert.ok(names(true).includes("SPECIES_SKARMORY") && names(true).includes("SPECIES_DELIBIRD"));
+  assert.deepEqual(only.map((mon) => Boolean(mon.postGame)), [...only.map((mon) => Boolean(mon.postGame))].sort((a, b) => Number(a) - Number(b)));
+  assert.ok(isPostGame("MAP_CERULEAN_CAVE_1F", "kanto") && isPostGame("MAP_SIX_ISLAND_GREEN_PATH", "kanto") && isPostGame("MAP_MT_EMBER_RUBY_PATH_1F", "kanto"));
+  assert.ok(!isPostGame("MAP_ONE_ISLAND_KINDLE_ROAD", "kanto") && !isPostGame("MAP_THREE_ISLAND_BERRY_FOREST", "kanto") && !isPostGame("MAP_MT_EMBER_EXTERIOR", "kanto") && !isPostGame("MAP_SAFARI_ZONE_NORTH", "kanto"));
 });
 
 test("versões: o chat sorteia os exclusivos de todas, para ninguém ficar sem o que falta na sua", () => {

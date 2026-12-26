@@ -197,7 +197,18 @@ export default function Pokemon({ slug }: { slug: string }) {
       <div className="grid gap-4">
         <Window>
           <Heading>Onde encontrar no SlideDex</Heading>
-          <Sources list={data.onde} />
+          {data.onde.some((source) => source.depois) ? (
+            [{ title: "Durante a história", list: data.onde.filter((source) => !source.depois) }, { title: "Pós-game, depois da Liga", list: data.onde.filter((source) => source.depois) }].map(({ title, list }) =>
+              list.length ? (
+                <section key={title} className="mb-4 last:mb-0">
+                  <h3 className="mb-1 text-read font-bold">{title}</h3>
+                  <Sources list={list} />
+                </section>
+              ) : null,
+            )
+          ) : (
+            <Sources list={data.onde} />
+          )}
         </Window>
         <Window>
           <Heading>Evoluções</Heading>

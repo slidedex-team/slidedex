@@ -3,6 +3,7 @@ import { withEdition } from "../campaign/edition.js";
 import { EDITION_TRADES, tradeNamed } from "../campaign/ingameTrades.js";
 import { editionChoices } from "../campaign/script.js";
 import { loadWorld, mapLabel, type World } from "../campaign/world.js";
+import { isPostGame } from "../region/postGame.js";
 
 /** O que a versão tem de diferente, lido dos dados do jogo: é o que o menu e o site mostram para a pessoa escolher. */
 export interface EditionFacts {
@@ -18,8 +19,10 @@ export interface EditionFacts {
 export interface EditionMon {
   /** a constante do jogo (SPECIES_*) */
   species: string;
-  /** os lugares, sem repetir, na ordem do jogo */
+  /** os lugares, sem repetir, na ordem do jogo: os da história e, depois, os do pós-game */
   places: string[];
+  /** só dá para pegar depois da Liga */
+  postGame?: true;
 }
 
 /** Onde estão os NPCs das trocas que mudam. */
@@ -29,21 +32,27 @@ const TRADE_PLACES: Record<string, string> = {
   INGAME_TRADE_LICKITUNG: "Route 18",
 };
 
-function placesOf(world: World): Map<string, string[]> {
-  const found = new Map<string, string[]>();
-  for (const map of Object.values(world.maps)) {
+type Places = Map<string, Omit<EditionMon, "species">>;
+
+function placesOf(world: World): Places {
+  const found: Places = new Map();
+  const maps = Object.values(world.maps).map((map) => ({ map, later: isPostGame(map.id, world.region) }));
+  for (const { map, later } of [...maps.filter((entry) => !entry.later), ...maps.filter((entry) => entry.later)]) {
     for (const table of Object.values(map.encounters ?? {})) {
       for (const { species } of (table as { mons: { species: string }[] } | undefined)?.mons ?? []) {
-        const places = found.get(species) ?? [];
+        const mon = found.get(species) ?? { places: [], ...(later ? { postGame: true as const } : {}) };
         // os andares de um lugar contam uma vez só
         const place = mapLabel(map.id).replace(/ (B?\d+F|\(.*\)|\d+º andar)$/, "");
-        if (!places.includes(place)) places.push(place);
-        found.set(species, places);
+        if (!mon.places.includes(place)) mon.places.push(place);
+        found.set(species, mon);
       }
     }
   }
   return found;
 }
+
+/** Primeiro os da história, depois os que só aparecem no pós-game. */
+const storyFirst = (mons: [string, Omit<EditionMon, "species">][]): EditionMon[] => mons.map(([species, mon]) => ({ species, ...mon })).sort((a, b) => Number(a.postGame ?? false) - Number(b.postGame ?? false));
 
 const cache = new Map<EditionId, EditionFacts>();
 
@@ -58,8 +67,8 @@ export function editionFacts(id: EditionId): EditionFacts {
   const missing = new Map(others.flatMap((places) => [...places]).filter(([species]) => !here.has(species)));
   const facts: EditionFacts = {
     id,
-    only: only.map(([species, places]) => ({ species, places })),
-    missing: [...missing].map(([species, places]) => ({ species, places })),
+    only: storyFirst(only),
+    missing: storyFirst([...missing]),
     prizes: region === "kanto" ? prizesOf(id) : [],
     trades: region === "kanto" ? Object.keys(EDITION_TRADES.leafgreen!).flatMap((name) => ((trade) => (trade ? [{ wanted: trade.wanted, given: trade.given, place: TRADE_PLACES[name]! }] : []))(tradeNamed(name, id))) : [],
   };

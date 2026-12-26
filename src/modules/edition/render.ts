@@ -16,13 +16,15 @@ export interface EditionIcon {
 }
 
 export type EditionPanel =
-  | { kind: "grid"; title: string; icons: EditionIcon[] }
+  | { kind: "grid"; title: string; groups: { /** o nome da parte, quando há mais de uma */ title?: string; icons: EditionIcon[] }[] }
   | { kind: "trades"; title: string; rows: { give: string; get: string; place: string }[] };
 
 const WIDTH = 240;
 const TITLE_HEIGHT = 152;
 const ICON = 32;
 const COLUMNS = 7;
+/** A linha com o nome de cada parte da lista. */
+const HEADING = 14;
 const WHITE: Rgb = [255, 255, 255];
 const INK: Rgb = [98, 98, 98];
 const SHADE: Rgb = [213, 213, 205];
@@ -96,11 +98,11 @@ function box(target: RgbaImage, x: number, y: number): void {
 
 /** A tela de título da versão com o painel do que está aberto. */
 export async function renderEdition(edition: EditionId, panel: EditionPanel): Promise<Buffer> {
-  const labelled = panel.kind === "grid" && panel.icons.some((icon) => icon.label);
+  const labelled = panel.kind === "grid" && panel.groups.some((group) => group.icons.some((icon) => icon.label));
   const columns = panel.kind === "grid" ? Math.min(COLUMNS, Math.max(1, labelled ? 5 : COLUMNS)) : 1;
   const cell = { width: labelled ? 44 : ICON, height: ICON + (labelled ? 12 : 0) };
-  const rows = panel.kind === "grid" ? Math.ceil(panel.icons.length / columns) : panel.rows.length;
-  const height = TITLE_HEIGHT + 16 + 8 + rows * (panel.kind === "grid" ? cell.height : 34);
+  const body = panel.kind === "grid" ? panel.groups.reduce((sum, group) => sum + (group.title ? HEADING : 0) + Math.ceil(group.icons.length / columns) * cell.height, 0) : panel.rows.length * 34;
+  const height = TITLE_HEIGHT + 16 + 8 + body;
   const target = createImage(WIDTH, height);
   const tone = TONES[edition];
   blit(target, cropImage(await art(edition, "screen"), 0, 0, WIDTH, TITLE_HEIGHT), 0, 0);
@@ -110,14 +112,22 @@ export async function renderEdition(edition: EditionId, panel: EditionPanel): Pr
   write(panel.title, WIDTH / 2, TITLE_HEIGHT + 1, WHITE, tone.shadow, { center: true });
   const top = TITLE_HEIGHT + 18;
   if (panel.kind === "grid") {
-    for (const [index, icon] of panel.icons.entries()) {
-      const row = Math.floor(index / columns);
-      const inRow = Math.min(columns, panel.icons.length - row * columns);
-      const x = Math.round((WIDTH - inRow * cell.width) / 2 + (index % columns) * cell.width + (cell.width - ICON) / 2);
-      const y = top + row * cell.height;
-      if (icon.selected) box(target, x, y);
-      blit(target, await image(icon.file), x, y);
-      if (icon.label) write(icon.label, x + ICON / 2, y + ICON - 2, INK, SHADE, { font: "small", center: true });
+    let start = top;
+    for (const { title, icons } of panel.groups) {
+      if (title) {
+        write(title, WIDTH / 2, start, INK, SHADE, { center: true });
+        start += HEADING;
+      }
+      for (const [index, icon] of icons.entries()) {
+        const row = Math.floor(index / columns);
+        const inRow = Math.min(columns, icons.length - row * columns);
+        const x = Math.round((WIDTH - inRow * cell.width) / 2 + (index % columns) * cell.width + (cell.width - ICON) / 2);
+        const y = start + row * cell.height;
+        if (icon.selected) box(target, x, y);
+        blit(target, await image(icon.file), x, y);
+        if (icon.label) write(icon.label, x + ICON / 2, y + ICON - 2, INK, SHADE, { font: "small", center: true });
+      }
+      start += Math.ceil(icons.length / columns) * cell.height;
     }
   } else {
     for (const [index, trade] of panel.rows.entries()) {
