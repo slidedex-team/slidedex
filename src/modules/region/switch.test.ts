@@ -141,7 +141,7 @@ test("região: não troca no meio de uma batalha, viagem, cena, sala ou troca", 
 test("região: o autorizado do teste fechado entra em Hoenn e volta, e quem perde o acesso não entra mais", async () => {
   const { container, run } = await setup();
   const allowed = new Set([PLAYER]);
-  Object.assign(container, { access: { allowed: async (id: string) => allowed.has(id) } });
+  Object.assign(container, { access: { isOpen: async () => false, allowed: async (id: string) => allowed.has(id) } });
   assert.match(await run(PLAYER), /jogando em \*\*Kanto\*\*/);
   assert.deepEqual(await switchRegion(container, PLAYER, "hoenn"), { region: "hoenn", started: false });
   assert.equal(regionOf(PLAYER), "hoenn");
@@ -149,6 +149,6 @@ test("região: o autorizado do teste fechado entra em Hoenn e volta, e quem perd
   allowed.clear();
   assert.equal(await run(PLAYER, "hoenn"), "");
   assert.match(JSON.stringify(await switchRegion(container, PLAYER, "hoenn")), /ainda não abriu/);
-  Object.assign(container, { access: { allowed: async () => Promise.reject(new Error("banco fora do ar")) } });
+  Object.assign(container, { access: { isOpen: async () => false, allowed: async () => Promise.reject(new Error("banco fora do ar")) } });
   assert.match(JSON.stringify(await switchRegion(container, PLAYER, "hoenn")), /ainda não abriu/);
 });
