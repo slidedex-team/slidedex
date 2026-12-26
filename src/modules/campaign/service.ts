@@ -494,11 +494,11 @@ function makeHost(container: Container, trainer: TrainerRow, playerName: string,
     },
     async trainerName(constant) {
       const cat = await trainerCatalog();
-      const found = cat.trainer(versionGroup, constant);
+      const found = cat.trainerIn(editionOf(state), constant, state.map);
       return found && { className: cat.className(versionGroup, found), name: found.displayName };
     },
     async trainerSpecies(constant) {
-      return (await trainerCatalog()).trainer(versionGroup, constant)?.party.map((mon) => mon.species) ?? [];
+      return (await trainerCatalog()).trainerIn(editionOf(state), constant, state.map)?.party.map((mon) => mon.species) ?? [];
     },
     speciesTypes: (dex) => data.species(dex)?.types ?? [],
     localTime() {

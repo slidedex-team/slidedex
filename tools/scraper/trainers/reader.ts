@@ -2,12 +2,12 @@ import { execFile, spawn } from "node:child_process";
 import { access } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import { DecompSource, type DecompRepo } from "../decomp/source.js";
+import { DecompSource, type SourceRepo } from "../decomp/source.js";
 
 const run = promisify(execFile);
 
 export interface DecompReader {
-  readonly repo: DecompRepo;
+  readonly repo: SourceRepo;
   readonly commit: string;
   read(file: string): Promise<string>;
   tryRead(file: string): Promise<string | undefined>;
@@ -20,7 +20,7 @@ class LocalGitReader implements DecompReader {
   private readonly cache = new Map<string, string | undefined>();
 
   constructor(
-    readonly repo: DecompRepo,
+    readonly repo: SourceRepo,
     readonly commit: string,
     private readonly dir: string,
   ) {}
@@ -65,7 +65,7 @@ class LocalGitReader implements DecompReader {
 
 /** Fallback: baixa os arquivos do GitHub no commit fixo (com cache em .cache/decomp). */
 class RemoteReader implements DecompReader {
-  constructor(private readonly source: DecompSource) {}
+  constructor(private readonly source: DecompSource<SourceRepo>) {}
 
   get repo() {
     return this.source.repo;
@@ -97,7 +97,7 @@ class RemoteReader implements DecompReader {
   }
 }
 
-export async function openDecompReader(repo: DecompRepo, commit: string, cacheRoot: string): Promise<DecompReader> {
+export async function openDecompReader(repo: SourceRepo, commit: string, cacheRoot: string): Promise<DecompReader> {
   const local = path.join(cacheRoot, "decomp-gfx", repo);
   try {
     await access(local);

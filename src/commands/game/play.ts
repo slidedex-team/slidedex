@@ -1,5 +1,6 @@
 import { gameOf, regionOf } from "../../db/saves.js";
 import { advanceClock, clockOffsetFor } from "../../domain/clock.js";
+import { editionOf } from "../../domain/games.js";
 import { shinyRolls } from "../../modules/events/service.js";
 import { ActionRowBuilder, MessageFlags, ModalBuilder, PermissionFlagsBits, TextDisplayBuilder, TextInputBuilder, TextInputStyle, type ButtonInteraction, type Client, type Guild, type Message, type ModalSubmitInteraction, type StringSelectMenuInteraction } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
@@ -282,14 +283,14 @@ async function startTrainer(session: Session, interaction: { channelId: string; 
   if (pause.ereader || pause.secretBase) return startSpecial(session, interaction, respond);
   if (pause.tower) return startTower(session, interaction, respond);
   const cat = await trainerCatalog();
-  const trainer = cat.trainer(gameOf(userId), pause.trainer);
+  const trainer = cat.trainerIn(editionOf(state), pause.trainer, state.map);
   if (!trainer) {
     container.logger?.warn("Treinador da campanha não encontrado: " + pause.trainer);
     await kept(session, () => resumeScript(session.host));
     return undefined;
   }
   // no Emerald, o segundo treinador que viu o jogador e o Steven do Centro Espacial, com os Pokémon escolhidos
-  const trainer2 = pause.trainer2 ? cat.trainer(gameOf(userId), pause.trainer2) : undefined;
+  const trainer2 = pause.trainer2 ? cat.trainerIn(editionOf(state), pause.trainer2, state.map) : undefined;
   const partner = pause.partner ? { partner: stevenPartner(container), members: halfPartyOf(state) } : {};
   const started = await startNpcBattle(container, { userId, playerName: session.playerName, guildId: interaction.guildId ?? "", channelId: interaction.channelId, versionGroup: gameOf(userId), trainer, ...(trainer2 ? { trainer2 } : {}), ...partner, early: pause.early, battleStyle: state.options?.battleStyle ?? "shift", field: fieldOf(session), location: currentMapsec(session.host.world, state.map), ...seedOf(session) });
   if ("error" in started) return started.error;

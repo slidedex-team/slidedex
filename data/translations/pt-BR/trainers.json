@@ -13586,5 +13586,137 @@
   "emerald.Route110_TrickHousePuzzle7_Text_EverettPostBattle": {
     "en": "I was hoping to switch places with you when I beat you, but…",
     "pt": "Eu esperava trocar de lugar com você quando te vencesse, mas…"
+  },
+  "ruby-sapphire.TRAINER_CLASS_BOARDER": {
+    "en": "Boarder",
+    "pt": "Esquiador"
+  },
+  "ruby-sapphire.AbandonedShip_Rooms2_1F_Text_HalRematchNeedTwoPokemon": {
+    "en": "HAL: You don't even have two POKéMON. You can't expect to beat us like that.",
+    "pt": "Hal: Você nem tem dois Pokémon. Não dá para querer vencer a gente assim."
+  },
+  "ruby-sapphire.MtChimney_Text_1B3BB8": {
+    "en": "Hehehe... So I lost...\nI'm sure glad I never took you on back at METEOR FALLS.",
+    "pt": "Hehehe... Então eu perdi...\nAinda bem que não enfrentei você lá em Meteor Falls."
+  },
+  "ruby-sapphire.MtChimney_Text_1B3C07": {
+    "en": "Hehehe!\nYou might have beaten me, but you don't stand a chance against the BOSS!\nIf you get lost now, you won't have to face a sound whipping!",
+    "pt": "Hehehe!\nVocê pode ter me vencido, mas não tem a menor chance contra o Chefe!\nSe sumir daqui agora, vai se livrar de uma bela surra!"
+  },
+  "ruby-sapphire.MtPyre_Summit_Text_1B5DA2": {
+    "en": "What's up with you? What does a single kid expect to do?",
+    "pt": "Qual é a sua? O que uma criança sozinha acha que vai fazer?"
+  },
+  "ruby-sapphire.MtPyre_Summit_Text_1B5DDB": {
+    "en": "Dang... Too strong...",
+    "pt": "Droga... Forte demais..."
+  },
+  "ruby-sapphire.MtPyre_Summit_Text_1B5DF1": {
+    "en": "You don't know anything. Quit messing around with us!",
+    "pt": "Você não sabe de nada. Pare de atrapalhar a gente!"
+  },
+  "ruby-sapphire.MtPyre_Summit_Text_1B5E27": {
+    "en": "Hey, I remember you from MT. CHIMNEY! It's payback time!",
+    "pt": "Ei, eu me lembro de você lá de Mt. Chimney! É hora da revanche!"
+  },
+  "ruby-sapphire.MtPyre_Summit_Text_1B5E60": {
+    "en": "Urgggh... Beaten by some kid again!",
+    "pt": "Argh... Perdi de novo para uma criança!"
+  },
+  "ruby-sapphire.Route104_Prototype_Text_19AD9B": {
+    "en": "Oh? You look like a good TRAINER. Will you look at my POKéMON?",
+    "pt": "Oh? Você parece ser um bom Treinador. Quer ver os meus Pokémon?"
+  },
+  "ruby-sapphire.Route104_Prototype_Text_19ADDA": {
+    "en": "I'm not good enough for you.",
+    "pt": "Eu não estou à sua altura."
+  },
+  "ruby-sapphire.Route104_Prototype_Text_19ADF7": {
+    "en": "I enjoyed our battle very much. Please battle with me some other time.",
+    "pt": "Gostei muito da nossa batalha. Por favor, batalhe comigo de novo outro dia."
+  },
+  "ruby-sapphire.Route104_Prototype_Text_19AE3E": {
+    "en": "Go! Go, our POKéMON!",
+    "pt": "Vão! Vão, nossos Pokémon!"
+  },
+  "ruby-sapphire.Route104_Prototype_Text_19AE53": {
+    "en": "Oh... We couldn't win.",
+    "pt": "Ah... Não conseguimos vencer."
+  },
+  "ruby-sapphire.Route104_Prototype_Text_19AE6A": {
+    "en": "Did it surprise you that two POKéMON battled at the same time?",
+    "pt": "Você se surpreendeu com dois Pokémon batalhando ao mesmo tempo?"
+  },
+  "ruby-sapphire.Route104_Prototype_Text_19AEA9": {
+    "en": "You can't battle with us if you have only one POKéMON. Why? Because we're strong!",
+    "pt": "Você não pode batalhar com a gente se só tiver um Pokémon. Por quê? Porque somos fortes!"
+  },
+  "ruby-sapphire.Route104_Prototype_Text_19AEFB": {
+    "en": "Hey, hey! This is my first battle in a while. I'll give it my all!",
+    "pt": "Ei, ei! Faz tempo que eu não batalho. Vou dar tudo de mim!"
+  },
+  "ruby-sapphire.Route104_Prototype_Text_19AF3E": {
+    "en": "But I gave it my all...",
+    "pt": "Mas eu dei tudo de mim..."
+  },
+  "ruby-sapphire.Route104_Prototype_Text_19AF56": {
+    "en": "You're far too strong! You must be a great TRAINER!",
+    "pt": "Você é forte demais! Deve ser um grande Treinador!"
+  },
+  "ruby-sapphire.Route104_Prototype_Text_19AF8A": {
+    "en": "My POKéMON are extremely cute and extremely strong. Please allow me to show you.",
+    "pt": "Meus Pokémon são extremamente fofos e extremamente fortes. Por favor, me deixe mostrar."
+  },
+  "ruby-sapphire.Route104_Prototype_Text_19AFDB": {
+    "en": "I must concede defeat. After all, you are strong.",
+    "pt": "Devo admitir a derrota. Afinal, você é forte."
+  },
+  "ruby-sapphire.Route104_Prototype_Text_19B00D": {
+    "en": "The next time we meet, I will have raised my POKéMON much more.\nDon't expect mercy then!",
+    "pt": "Na próxima vez que a gente se encontrar, terei treinado muito mais os meus Pokémon.\nNão espere piedade!"
+  },
+  "ruby-sapphire.Route104_Prototype_Text_19B066": {
+    "en": "We HIKERS are always full of energy! My POKéMON are also full of energy, too. We're always itching for a battle!",
+    "pt": "Nós, Alpinistas, estamos sempre cheios de energia! E os meus Pokémon também. Vivemos loucos por uma batalha!"
+  },
+  "ruby-sapphire.Route104_Prototype_Text_19B0D7": {
+    "en": "We ran out of energy...",
+    "pt": "Ficamos sem energia..."
+  },
+  "ruby-sapphire.Route104_Prototype_Text_19B0EF": {
+    "en": "Wahahah! Sure, we lost! But we had a great battle, didn't we? We're satisfied with that!",
+    "pt": "Uahahah! Perdemos, é verdade! Mas foi uma bela batalha, não foi? Já estamos satisfeitos!"
+  },
+  "ruby-sapphire.Route104_Prototype_Text_19B148": {
+    "en": "You look like a strong TRAINER, but can you beat us?",
+    "pt": "Você parece ser um Treinador forte, mas será que consegue vencer a gente?"
+  },
+  "ruby-sapphire.Route104_Prototype_Text_19B17D": {
+    "en": "Waaah! We lost!",
+    "pt": "Buááá! Perdemos!"
+  },
+  "ruby-sapphire.Route104_Prototype_Text_19B18D": {
+    "en": "If two POKéMON can battle at the same time, all sorts of new things can happen.",
+    "pt": "Com dois Pokémon batalhando ao mesmo tempo, pode acontecer todo tipo de novidade."
+  },
+  "ruby-sapphire.Route104_Prototype_Text_19B1DD": {
+    "en": "Do you only have one POKéMON that can battle?\nThen we can't battle with you yet.",
+    "pt": "Você só tem um Pokémon que pode batalhar?\nEntão ainda não dá para batalhar com a gente."
+  },
+  "ruby-sapphire.Route121_Text_1BFADA": {
+    "en": "With my POKéMON, I have traveled the world's four corners.\nYou might say I have some confidence in my abilities.",
+    "pt": "Com meus Pokémon, viajei pelos quatro cantos do mundo.\nPode-se dizer que tenho certa confiança nas minhas habilidades."
+  },
+  "ruby-sapphire.Route124_Text_1C0E5C": {
+    "en": "RITA: You're planning to battle us? Not unless you have more POKéMON.",
+    "pt": "Rita: Está pensando em batalhar com a gente? Só quando tiver mais Pokémon."
+  },
+  "ruby-sapphire.Route134_Text_1C329E": {
+    "en": "... ... ... ... ... ... ... ... ... ... ... ... ... ...",
+    "pt": "... ... ... ... ... ... ... ... ... ... ... ... ... ..."
+  },
+  "ruby-sapphire.SeafloorCavern_Room9_Text_1B49AE": {
+    "en": "I... I lost again?",
+    "pt": "Eu... Eu perdi de novo?"
   }
 }

@@ -29,6 +29,7 @@ import {
   trainerLastMonLevel,
   type TrainerCatalog,
   type TrainerData,
+  type TrainerSet,
   type TrainerVersionGroup,
 } from "../../domain/trainers/index.js";
 import { afterIntro, battleLines, viewSpecies, type TextContext } from "./battleText.js";
@@ -39,6 +40,8 @@ import { highlightNames } from "../presentation/highlightNames.js";
 export interface NpcMeta {
   trainerId: string;
   versionGroup: TrainerVersionGroup;
+  /** O conjunto do treinador, quando não é o do jogo da batalha (Ruby e Sapphire). */
+  trainerSet?: TrainerSet;
   /** "Líder Brock" */
   name: string;
   pic: string | null;
@@ -62,7 +65,7 @@ export interface NpcMeta {
   /** BATTLE_TYPE_TRAINER_HILL: a equipe e a mochila de verdade, sem EXP nem dinheiro, e dá para desistir. */
   hill?: true;
   /** gTrainerBattleOpponent_B (Emerald, BATTLE_TYPE_TWO_OPPONENTS). */
-  trainer2?: { id: string; name: string; pic: string | null };
+  trainer2?: { id: string; name: string; pic: string | null; trainerSet?: TrainerSet };
   /** gPartnerTrainerId (Emerald): o nome e o treinador de costas. */
   partner?: { name: string; back: PartnerTrainer };
 }
@@ -457,8 +460,10 @@ export async function startNpcBattle(
   const cat = await trainerCatalog();
   const title = input.title ?? (await trainerTitle(vg, trainer));
   const rng = input.seed === undefined ? undefined : lcgRng(input.seed);
-  const party = createTrainerParty(container.gameData, trainer, vg, {}, rng ?? cryptoRng);
-  const second = trainer2 && { id: trainer2.id, name: await trainerTitle(vg, trainer2), pic: trainer2.picFile, party: createTrainerParty(container.gameData, trainer2, vg, {}, rng ?? cryptoRng) };
+  const learnset = (entry: TrainerData) => ({ learnset: cat.setOf(vg, entry) });
+  const ownSet = (entry: TrainerData) => (cat.setOf(vg, entry) === vg ? {} : { trainerSet: cat.setOf(vg, entry) });
+  const party = createTrainerParty(container.gameData, trainer, vg, learnset(trainer), rng ?? cryptoRng);
+  const second = trainer2 && { id: trainer2.id, name: await trainerTitle(vg, trainer2), pic: trainer2.picFile, party: createTrainerParty(container.gameData, trainer2, vg, learnset(trainer2), rng ?? cryptoRng) };
   // GetTrainerMoneyToGive: contra dois treinadores, a soma dos dois, cada um sem o dobro da dupla
   const prizeOf = (entry: TrainerData) => prizeMoney(entry, trainerLastMonLevel(entry), vg, { doubleBattle: entry.doubleBattle, twoOpponents: Boolean(trainer2) });
   // GetBattleTerrainOverride: Líder e Campeão têm fundo próprio; o resto usa o do mapa (Ginásio, Elite Four) ou o do chão
@@ -484,7 +489,8 @@ export async function startNpcBattle(
     ...(input.location ? { location: input.location } : {}),
   });
   const meta: NpcMeta = { trainerId: trainer.id, versionGroup: vg, name: title, pic: trainer.picFile, background, startBag: bag, intro: true, playerName: input.playerName, introEvents: result.events as FieldEvent[],
-    ...(second ? { trainer2: { id: second.id, name: second.name, pic: second.pic } } : {}),
+    ...ownSet(trainer),
+    ...(second && trainer2 ? { trainer2: { id: second.id, name: second.name, pic: second.pic, ...ownSet(trainer2) } } : {}),
     ...(partner ? { partner: { name: partner.name, back: partner.back } } : {}),
     ...(input.early ? { early: true } : {}),
   };
@@ -859,12 +865,12 @@ export async function npcAction(container: Container, row: BattleRow, command: N
   }
   const lines = battleLines(container, result.events as FieldEvent[], npcTextContext(before, meta));
   const cat = await trainerCatalog();
-  const trainer = cat.trainer(meta.versionGroup, meta.trainerId);
+  const trainer = cat.trainer(meta.trainerSet ?? meta.versionGroup, meta.trainerId);
   // Vitória: a fala de derrota do treinador entra logo depois de "Você derrotou..." (BattleScript_LocalTrainerBattleWon).
   const defeated = lines.findIndex((line) => line.startsWith("Você derrotou"));
   if (defeated >= 0 && (trainer || meta.tower)) {
     // GetTrainerTowerOpponentLoseText: na dupla, as falas dos dois treinadores
-    const trainer2 = meta.trainer2 && cat.trainer(meta.versionGroup, meta.trainer2.id);
+    const trainer2 = meta.trainer2 && cat.trainer(meta.trainer2.trainerSet ?? meta.versionGroup, meta.trainer2.id);
     // STRINGID_TRAINER1LOSETEXT e, contra dois treinadores, STRINGID_TRAINER2LOSETEXT
     const speeches = meta.tower ? facilitySpeeches(meta, meta.tower.playerWon) : [trainer, trainer2].map((entry) => entry && trainerSpeech(cat.text(meta.versionGroup, entry, "defeat"), meta.playerName));
     lines.splice(defeated + 1, lines.length - defeated - 1, ...lines.slice(defeated + 1).map((line) => "-# 💰 " + line), ...[]);
