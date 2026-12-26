@@ -1,5 +1,6 @@
 import { animPositions, CUT_BLINK, CUT_FRAME, CUT_FRAMES, CUT_TOTAL, isCut, newState, pose, tick, variantFrame, type Actor, type ActorState, type AnimMeta } from "./actors.js";
 import { screenBox } from "./cull.js";
+import type { Roof } from "../types.js";
 import { EMOTE_COLORS, EMOTE_FRAMES, EMOTE_POP, emoteAt, emoteTop } from "./emote.js";
 
 /** A câmera como o mapa desenha (tx e ty já arredondados para o pixel da tela). */
@@ -18,6 +19,24 @@ interface ActorsReply {
   chao?: string;
   atores: Actor[];
   mapas: Record<string, { x: number; y: number; acima: string }>;
+}
+
+/** Um jogador na camada das pessoas: o canto do desenho na vista, a tira (com o quadro parado para enquanto ela não chega) e o que cobre ele. */
+export interface Guest {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** O bloco em que ele pisa: quem está mais embaixo no mapa fica na frente. */
+  foot: number;
+  src: string;
+  still: string;
+  frame: number;
+  off: boolean;
+  me: boolean;
+  /** Em cima de uma ponte de Hoenn: o pedaço de cima do mapa não cobre. */
+  raised: boolean;
+  roofs: Roof[];
 }
 
 const FADE_MS = 450;
@@ -49,15 +68,20 @@ function rematchEmote(): HTMLCanvasElement {
 }
 
 /**
- * O que se mexe no mapa, numa camada só (canvas) entre o mapa e os marcadores: os blocos animados do jogo (água,
- * flores, areia na beira, fontes), as pessoas (paradas, olhando em volta, andando na área delas) e o pedaço de cima
- * do mapa (telhados, copas) por cima delas. Desenha só o que aparece na tela e só quando algo muda.
+ * O que se mexe no mapa, em duas camadas (canvas): no chão, os blocos animados do jogo (água, flores, areia na beira,
+ * fontes); por cima do caminho da viagem, as pessoas (paradas, olhando em volta, andando na área delas) e os jogadores,
+ * na ordem do jogo (quem está mais embaixo fica na frente), com o pedaço de cima do mapa (telhados, copas) por cima
+ * delas. Desenha só o que aparece na tela e só quando algo muda.
  */
 export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | undefined, serverClock: () => number = Date.now) {
-  const canvas = document.createElement("canvas");
-  canvas.className = "map-scene";
-  canvas.setAttribute("aria-hidden", "true");
-  const ctx = canvas.getContext("2d");
+  const layer = (className: string) => {
+    const canvas = document.createElement("canvas");
+    canvas.className = className;
+    canvas.setAttribute("aria-hidden", "true");
+    return { canvas, ctx: canvas.getContext("2d") };
+  };
+  const ground = layer("map-scene");
+  const front = layer("map-scene people");
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   let dirty = true;
   const atlas = meta ? new Image() : null;
@@ -70,6 +94,10 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
   let buckets = new Map<number, number[]>();
   const actors = new Map<string, ActorState>();
   const sheets = new Map<string, HTMLImageElement>();
+  let guests: Guest[] = [];
+  let guestsMoved = false;
+  const pictures = new Map<string, HTMLImageElement>();
+  const faded = new Map<string, HTMLCanvasElement>();
   const aboves = new Map<string, { x: number; y: number; src: string; img: HTMLImageElement | null }>();
   const grounds: ((ground: string) => void)[] = [];
   /** quando o balão "!!" de cada um apareceu (performance.now); -Infinity: já estava lá quando o mapa abriu */
@@ -82,6 +110,8 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
   let scenesSeen = -1;
   let lastCam = "";
   let lastAnim = "";
+  /** Há blocos animados por cima das pessoas na tela: a camada delas acompanha a animação. */
+  let topsShown = false;
   let stopped = false;
   let raf = 0;
   const listeners: ((now: number) => void)[] = [];
@@ -278,7 +308,7 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
   function frame() {
     if (stopped) return;
     raf = requestAnimationFrame(frame);
-    if (document.hidden || !ctx) return;
+    if (document.hidden || !ground.ctx || !front.ctx) return;
     const now = performance.now();
     const cam = getCam();
     const dpr = window.devicePixelRatio || 1;
@@ -330,14 +360,18 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
     const animKey = showAnim ? animPositions(meta!.anims, Date.now()).join(",") : "";
     for (const listener of listeners) listener(now);
     if (dirty || camKey !== lastCam) preload(area);
-    if (!dirty && !active && camKey === lastCam && animKey === lastAnim) return;
-    dirty = false;
+    const all = dirty || camKey !== lastCam;
+    const tiles = all || animKey !== lastAnim;
+    const people = all || active || guestsMoved || (tiles && topsShown);
+    dirty = guestsMoved = false;
     lastCam = camKey;
     lastAnim = animKey;
-    draw(cam, dpr, area, now, showAnim);
+    if (tiles) drawGround(cam, dpr, area, showAnim);
+    if (people) drawPeople(cam, dpr, area, now, showAnim, still);
   }
 
-  function draw(cam: SceneCam, dpr: number, area: ReturnType<typeof screenBox>, now: number, showAnim: boolean) {
+  /** Limpa a camada e a põe em cima da tela; devolve quem desenha nela em pixels do mapa. */
+  function prepare({ canvas, ctx }: typeof ground, cam: SceneCam, dpr: number) {
     const w = Math.max(1, Math.round(cam.vw * dpr));
     const h = Math.max(1, Math.round(cam.vh * dpr));
     if (canvas.width !== w || canvas.height !== h) {
@@ -364,8 +398,13 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
       const y1 = py(y + sh);
       if (x1 > x0 && y1 > y0) c.drawImage(img, sx, sy, sw, sh, x0, y0, x1 - x0, y1 - y0);
     };
-    const tops: number[] = [];
-    if (showAnim && cells) {
+    return { c, px, py, blit };
+  }
+
+  /** Os blocos animados que aparecem: os do chão ou os de cima das pessoas. */
+  function animated(area: ReturnType<typeof screenBox>, top: boolean, blit: ReturnType<typeof prepare>["blit"]) {
+    let count = 0;
+    if (cells) {
       const positions = animPositions(meta!.anims, Date.now());
       const columns = meta!.columns;
       for (let cy = Math.floor(area.y0 / CHUNK); cy <= Math.floor(area.y1 / CHUNK); cy++) {
@@ -375,16 +414,48 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
             const y = cells[i + 1]!;
             if (x + 16 < area.x0 || x > area.x1 || y + 16 < area.y0 || y > area.y1) continue;
             const packed = cells[i + 2]!;
-            if (packed & 1) {
-              tops.push(i);
-              continue;
-            }
+            if (Boolean(packed & 1) !== top) continue;
+            count++;
             const index = variantFrame(meta!.variants[packed >> 1]!, meta!.anims, positions);
             blit(atlas!, (index % columns) * 16, Math.floor(index / columns) * 16, 16, 16, x, y);
           }
         }
       }
     }
+    return count;
+  }
+
+  function drawGround(cam: SceneCam, dpr: number, area: ReturnType<typeof screenBox>, showAnim: boolean) {
+    const { blit } = prepare(ground, cam, dpr);
+    if (showAnim) animated(area, false, blit);
+  }
+
+  const picture = (src: string) => {
+    let img = pictures.get(src);
+    if (!img) pictures.set(src, (img = image(src)));
+    return img;
+  };
+  /** Quem está fora do jogo aparece quase sem cor (o mesmo desenho, acinzentado uma vez só). */
+  function fade(src: string, img: HTMLImageElement): HTMLCanvasElement {
+    let copy = faded.get(src);
+    if (copy) return copy;
+    copy = document.createElement("canvas");
+    copy.width = img.naturalWidth;
+    copy.height = img.naturalHeight;
+    const c = copy.getContext("2d", { willReadFrequently: true })!;
+    c.drawImage(img, 0, 0);
+    const pixels = c.getImageData(0, 0, copy.width, copy.height);
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      const gray = 0.2126 * pixels.data[i]! + 0.7152 * pixels.data[i + 1]! + 0.0722 * pixels.data[i + 2]!;
+      for (let k = 0; k < 3; k++) pixels.data[i + k] = pixels.data[i + k]! * 0.4 + gray * 0.6;
+    }
+    c.putImageData(pixels, 0, 0);
+    faded.set(src, copy);
+    return copy;
+  }
+
+  function drawPeople(cam: SceneCam, dpr: number, area: ReturnType<typeof screenBox>, now: number, showAnim: boolean, still: boolean) {
+    const { c, px, py, blit } = prepare(front, cam, dpr);
     const shown: { state: ActorState; spot: ReturnType<typeof pose> }[] = [];
     for (const state of actors.values()) {
       const spot = pose(state, now);
@@ -392,8 +463,26 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
       if (spot.x + a.w < area.x0 || spot.x - a.w > area.x1 || spot.y + 16 < area.y0 || spot.y - a.h > area.y1) continue;
       shown.push({ state, spot });
     }
-    shown.sort((p, q) => p.spot.y - q.spot.y || p.spot.x - q.spot.x);
-    for (const { state, spot } of shown) {
+    const drawGuest = (guest: Guest) => {
+      const strip = picture(guest.src);
+      const ready = strip.complete && strip.naturalWidth > 0;
+      const img = ready ? strip : picture(guest.still);
+      if (!img.complete || !img.naturalWidth) return;
+      const last = Math.round(img.naturalWidth / guest.w) - 1;
+      const frame = !ready ? 0 : still ? Math.min(1, last) : Math.min(guest.frame, last);
+      c.globalAlpha = guest.off && !guest.me ? 0.55 : 1;
+      blit(guest.off && !guest.me ? fade(ready ? guest.src : guest.still, img) : img, frame * guest.w, 0, guest.w, guest.h, guest.x, guest.y);
+      c.globalAlpha = 1;
+    };
+    const order: { y: number; x: number; rank: number; actor?: (typeof shown)[number]; guest?: Guest }[] = shown.map((actor) => ({ y: actor.spot.y, x: actor.spot.x, rank: 0, actor }));
+    for (const guest of guests) if (!guest.raised) order.push({ y: guest.foot, x: guest.x, rank: guest.me ? 2 : 1, guest });
+    order.sort((p, q) => p.y - q.y || p.rank - q.rank || p.x - q.x);
+    for (const { actor, guest } of order) {
+      if (guest) {
+        drawGuest(guest);
+        continue;
+      }
+      const { state, spot } = actor!;
       const a = state.a;
       const sheet = sheetOf(a.g);
       if (!sheet.complete || !sheet.naturalWidth || state.alpha <= 0) continue;
@@ -424,14 +513,20 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
       const bottom = Math.min(Math.ceil(spot.y + 16), place.y + place.img.naturalHeight);
       if (right > left && bottom > top) blit(place.img, left - place.x, top - place.y, right - left, bottom - top, left, top);
     }
-    if (tops.length) {
-      const positions = animPositions(meta!.anims, Date.now());
-      const columns = meta!.columns;
-      for (const i of tops) {
-        const index = variantFrame(meta!.variants[cells![i + 2]! >> 1]!, meta!.anims, positions);
-        blit(atlas!, (index % columns) * 16, Math.floor(index / columns) * 16, 16, 16, cells![i]!, cells![i + 1]!);
+    for (const guest of guests) {
+      if (guest.raised) continue;
+      for (const roof of guest.roofs) {
+        const img = picture(roof.src);
+        if (!img.complete || !img.naturalWidth) continue;
+        const left = Math.max(Math.floor(guest.x), roof.x);
+        const top = Math.max(Math.floor(guest.y), roof.y);
+        const right = Math.min(Math.ceil(guest.x + guest.w), roof.x + roof.w);
+        const bottom = Math.min(Math.ceil(guest.y + guest.h), roof.y + roof.h);
+        if (right > left && bottom > top) blit(img, left - roof.x, top - roof.y, right - left, bottom - top, left, top);
       }
     }
+    topsShown = showAnim && animated(area, true, blit) > 0;
+    for (const guest of guests) if (guest.raised) drawGuest(guest);
     // o balão "!!" de quem quer revanche (VS Seeker): no OAM com prioridade 1, por cima até do pedaço de cima do mapa
     for (const { state, spot } of shown) {
       const a = state.a;
@@ -445,7 +540,12 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
 
   raf = requestAnimationFrame(frame);
   return {
-    canvas,
+    layers: [ground.canvas, front.canvas],
+    /** Os jogadores que aparecem na tela agora; moved: alguém mudou de lugar, de lado ou de quadro. */
+    setGuests(list: Guest[], moved: boolean) {
+      if (moved || list.length !== guests.length) guestsMoved = true;
+      guests = list;
+    },
     setView,
     loadActors,
     /** Ver pelo jogo de outro jogador (o id público dele) ou voltar para o seu (vazio): as pessoas vêm de novo. */
@@ -466,6 +566,7 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
     rematch: (id: string) => Boolean(actors.get(id)?.a.revanche),
     /** Algo fora da câmera mudou (a camada voltou para a página): desenha de novo. */
     invalidate: () => (dirty = true),
+    invalidatePeople: () => (guestsMoved = true),
     /** Chamado a cada quadro (o mapa move os marcadores de quem anda). */
     onFrame: (listener: (now: number) => void) => listeners.push(listener),
     /** As pessoas chegaram com a versão das imagens do mapa daquele momento (o mapa pequeno troca as imagens se mudou). */
@@ -474,7 +575,8 @@ export function createScene(getCam: () => SceneCam, meta: AnimMeta | null | unde
     destroy() {
       stopped = true;
       cancelAnimationFrame(raf);
-      canvas.remove();
+      ground.canvas.remove();
+      front.canvas.remove();
     },
   };
 }

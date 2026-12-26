@@ -416,10 +416,22 @@ export function createViews(ctx: SiteContext) {
    * divide algum servidor do Discord com ele; os servidores em si nunca saem do site.
    */
   function playerEntry(record: PlayerRecord, viewer: string | undefined, mine: Set<string>, now = Date.now()) {
-    const where = maps.place(record.state.map);
-    if (!where) return undefined;
     const self = viewer === record.userId;
     const shared = ctx.shares(record, viewer, mine);
+    const online = isOnline(record, now);
+    if (self) return buildEntry(record, self, shared, online);
+    // para os outros só há dois jeitos de ver a mesma pessoa (com o nome ou sem): monta uma vez por save, não uma por página aberta
+    let known = entries.get(record);
+    if (!known) entries.set(record, (known = new Map()));
+    const key = (shared ? "nome" : "") + (online ? "+" : "");
+    if (!known.has(key)) known.set(key, buildEntry(record, self, shared, online));
+    return known.get(key);
+  }
+  const entries = new WeakMap<PlayerRecord, Map<string, ReturnType<typeof buildEntry>>>();
+
+  function buildEntry(record: PlayerRecord, self: boolean, shared: boolean, online: boolean) {
+    const where = maps.place(record.state.map);
+    if (!where) return undefined;
     const journey = record.state.journey;
     const whole = journey?.until !== undefined ? trailOf(record) : null;
     // a viagem de outra pessoa não entrega o caminho de dentro de uma caverna escura (o boneco some lá dentro e volta na saída)
@@ -443,7 +455,7 @@ export function createViews(ctx: SiteContext) {
       ...(record.region ? { regiao: record.region } : {}),
       ...playerStatus(catalog.world, record),
       lugar: mapLabel(record.state.map, self ? record.female : undefined),
-      online: isOnline(record, now),
+      online,
       atualizado: record.updatedAt,
       ...(journey && caminho?.length ? { viagem: { destino: journey.label, saida: journey.clock, ...(journey.until !== undefined ? { ate: journey.until } : {}), ...(journey.eta !== undefined ? { chegada: journey.eta } : {}), caminho } } : {}),
       ...(tetos.length ? { tetos } : {}),

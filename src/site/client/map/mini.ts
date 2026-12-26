@@ -2,9 +2,10 @@ import { el } from "../dom.js";
 import * as live from "../live.js";
 import type { MapMeta, Player } from "../types.js";
 import { carryLag, currentSpot, walkAhead, walkPath } from "./people.js";
-import { personLooks, personNode, placePerson, type Person } from "./sprites.js";
+import { guestChanged, guestOf, hidePerson, personLooks, personNode, placeLabel, placePerson, sortNames, type Person } from "./sprites.js";
 import { updateTiles, type TileView } from "./tiles.js";
-import { createScene } from "./scene.js";
+import { createScene, type Guest } from "./scene.js";
+import { inBox, screenBox } from "./cull.js";
 
 export interface MiniMap {
   /** Centraliza num ponto de uma vista (a região ou um prédio). */
@@ -39,7 +40,7 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
     const { tx, ty } = camera();
     return { tx: Math.round(tx * dpr) / dpr, ty: Math.round(ty * dpr) / dpr, zoom, vw, vh };
   }, meta.animacao, () => live.clock());
-  stage.append(scene.canvas);
+  stage.append(...scene.layers);
   const nodes = new Map<string, HTMLImageElement>();
   const people = new Map<string, Person>();
   let view: TileView | null = null;
@@ -139,17 +140,20 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
       if (before !== personLooks(entry)) {
         known.node?.remove();
         known.node = null;
+        known.label = undefined;
       }
     }
     placeLights();
   }
 
+  let namedAt = 0;
   function frame(time: number): void {
-    if (stopped) return;
-    requestAnimationFrame(frame);
-    if (document.hidden || !view || !root.isConnected) return;
+    if (stopped || !view || !root.isConnected) return;
     const serverNow = live.clock();
+    const guests: Guest[] = [];
+    let changed = false;
     for (const person of people.values()) {
+      const since = person.anim?.start;
       const spot = currentSpot(person, time, serverNow);
       if (person.data.id === followId) {
         if (spot.v !== view.id && meta.views[spot.v]) setView(spot.v);
@@ -161,16 +165,36 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
         }
         arrived = true;
       }
-      if (spot.v !== view.id || !seenByMe(person.data)) {
-        if (person.node) person.node.style.display = "none";
+      if (spot.v !== view.id || !seenByMe(person.data) || !inBox({ x: spot.x - 8, y: spot.y - 24, w: 32, h: 40 }, screenBox({ ...camera(), zoom, vw, vh }, 96))) {
+        if (person.spot) changed = true;
+        hidePerson(person);
         continue;
       }
+      if (!person.spot) changed = true;
+      person.spot = spot;
       if (!person.node?.isConnected) {
         person.node = personNode(person.data, { names: options.names ?? true });
         person.key = "";
+        person.put = undefined;
+        person.named = undefined;
         stage.append(person.node);
+        namedAt = 0;
       }
-      placePerson(person, spot);
+      // na caverna escura cada um fica no próprio nó, em cima do círculo aceso dele
+      if (meta.views[view.id]?.escura) {
+        placePerson(person, spot);
+        continue;
+      }
+      placeLabel(person, spot);
+      const guest = guestOf(person.data, spot, time, since);
+      if (guestChanged(person.guest, guest)) changed = true;
+      person.guest = guest;
+      guests.push(guest);
+    }
+    scene.setGuests(guests, changed);
+    if (time - namedAt > 250) {
+      namedAt = time;
+      sortNames(people.values(), zoom, (id) => id === followId);
     }
   }
 
@@ -198,7 +222,7 @@ export function createMini(root: HTMLElement, meta: MapMeta, options: { zoom?: n
     paint();
   });
   setPlayers([...live.players.values()], true);
-  requestAnimationFrame(frame);
+  scene.onFrame(frame);
 
   return {
     focus(id, x, y) {

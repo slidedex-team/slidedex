@@ -2,7 +2,7 @@ import type { SiteContext } from "../context.js";
 import { feedEntry, feedVisible, sightingView, type FeedRecord } from "../feed.js";
 import type { SiteSighting, SiteTournament } from "../../modules/site/SiteSync.js";
 import { tournamentView } from "../tournament.js";
-import { LiveServer } from "../live.js";
+import { LiveServer, type ServerMessage } from "../live.js";
 import { parseCookies } from "../auth.js";
 import type { PlayerRecord, PlayerStore } from "../players.js";
 import type { SiteViews } from "../views.js";
@@ -35,6 +35,8 @@ export function createLive(ctx: SiteContext, worlds: { kanto: LiveWorld; hoenn()
       return record?.name && ctx.shares(record, viewer, mine) ? record.name : undefined;
     };
   };
+  /** O que cada save vira para quem só assiste: as páginas que veem os mesmos nomes recebem a mesma mensagem, montada uma vez. */
+  const watched = new WeakMap<object, Map<string, ServerMessage>>();
   return new LiveServer(bus, {
     user: (request) => ctx.user({ cookies: parseCookies(request.headers.cookie) })?.id,
     // o ao vivo é só de quem entrou e está no servidor, como o resto do site
@@ -74,9 +76,17 @@ export function createLive(ctx: SiteContext, worlds: { kanto: LiveWorld; hoenn()
       if (event.type === "event") return !event.userId || event.userId === userId ? [{ type: "event", kind: event.kind, data: event.data }] : [];
       // cada um só recebe quem joga na região em que ele está
       const records = event.records.filter((record) => (record.region ?? "kanto") === ctx.regionOf(userId));
-      const jogadores = views.playersFor(userId, records);
       const own = userId ? records.find((record) => record.userId === userId) : undefined;
-      return [...region, ...(jogadores.length ? [{ type: "players" as const, agora: Date.now(), jogadores }] : []), ...(own ? [{ type: "self" as const, eu: views.selfUpdate(own) }] : [])];
+      const mine = ctx.guildsOf(userId);
+      const key = own ? "" : ctx.regionOf(userId) + records.map((record) => (ctx.shares(record, userId, mine) ? "1" : "0")).join("");
+      let shared = watched.get(event);
+      if (!shared) watched.set(event, (shared = new Map()));
+      let message = key ? shared.get(key) : undefined;
+      if (!message) {
+        message = { type: "players", agora: Date.now(), jogadores: views.playersFor(userId, records) };
+        if (key) shared.set(key, message);
+      }
+      return [...region, ...(message.type === "players" && message.jogadores.length ? [message] : []), ...(own ? [{ type: "self" as const, eu: views.selfUpdate(own) }] : [])];
     },
     async action(userId, action, body) {
       if (!ctx.admits(userId)) return { status: 403, body: { erro: "A sua conta não está liberada no SlideDex.", tela: "/waitlist" } };

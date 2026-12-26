@@ -101,6 +101,7 @@ export class LiveServer<Player = unknown, Result = unknown> {
   private readonly sessions = new Set<Session>();
   private readonly wss = new WebSocketServer({ noServer: true, maxPayload: 16 * 1024, perMessageDeflate: false });
   private readonly heartbeat: NodeJS.Timeout;
+  private readonly texts = new WeakMap<ServerMessage, Buffer>();
 
   constructor(
     bus: EventBus<Player, Result>,
@@ -184,7 +185,11 @@ export class LiveServer<Player = unknown, Result = unknown> {
 
   private send(session: Session, message: ServerMessage): void {
     if (session.socket.bufferedAmount > BACKLOG) return session.socket.terminate();
-    if (session.socket.readyState === session.socket.OPEN) session.socket.send(JSON.stringify({ v: LIVE_PROTOCOL, ...message }));
+    if (session.socket.readyState !== session.socket.OPEN) return;
+    // a mesma mensagem para muita gente vira texto uma vez só
+    let text = this.texts.get(message);
+    if (!text) this.texts.set(message, (text = Buffer.from(JSON.stringify({ v: LIVE_PROTOCOL, ...message }))));
+    session.socket.send(text, { binary: false });
   }
 
   close(): void {
