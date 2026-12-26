@@ -163,8 +163,8 @@ function menuRows(container: Container, userId: string, view: BattleView, menu: 
       if (view.safari?.pokeblocks)
         return [
           row(
-            button(userId, `Safari Ball (${view.safari.balls})`, ["safari", "ball"], ButtonStyle.Primary).setEmoji("⚾"),
-            button(userId, `Pokéblock (${view.safari.pokeblocks.length})`, ["menu", "pokeblock"], ButtonStyle.Success, !view.safari.pokeblocks.length).setEmoji("🍬"),
+            withEmoji(button(userId, `Safari Ball (${view.safari.balls})`, ["safari", "ball"], ButtonStyle.Primary), container.emojis.item("safari-ball")),
+            withEmoji(button(userId, `Pokéblock (${view.safari.pokeblocks.length})`, ["menu", "pokeblock"], ButtonStyle.Success, !view.safari.pokeblocks.length), container.emojis.item("pokeblock-case")),
             button(userId, "Chegar perto", ["safari", "near"], ButtonStyle.Danger).setEmoji("👣"),
             button(userId, "Fugir", ["run"], ButtonStyle.Secondary).setEmoji("🏃"),
           ),
@@ -173,7 +173,7 @@ function menuRows(container: Container, userId: string, view: BattleView, menu: 
       if (view.safari)
         return [
           row(
-            button(userId, `Safari Ball (${view.safari.balls})`, ["safari", "ball"], ButtonStyle.Primary).setEmoji("⚾"),
+            withEmoji(button(userId, `Safari Ball (${view.safari.balls})`, ["safari", "ball"], ButtonStyle.Primary), container.emojis.item("safari-ball")),
             button(userId, "Isca", ["safari", "bait"], ButtonStyle.Success).setEmoji("🍖"),
             button(userId, "Pedra", ["safari", "rock"], ButtonStyle.Danger).setEmoji("🪨"),
             button(userId, "Fugir", ["run"], ButtonStyle.Secondary).setEmoji("🏃"),

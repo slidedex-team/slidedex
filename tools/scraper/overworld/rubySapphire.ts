@@ -288,6 +288,8 @@ export async function scrapeRubySapphire(): Promise<void> {
         name: place.name,
         // a Team Magma só invade o Space Center no Emerald
         objects: place.objects
+          // o nome que world.ts dá a quem não tem LOCALID, pela posição na lista do Emerald
+          .map((object, index) => ({ ...object, localId: object.localId ?? "obj" + (index + 1) }))
           .filter((object) => !(mossdeep && TEAM.test(object.gfx)))
           .map((object) => {
             if (object.gfx === LEADER) return { ...object, gfx: "OBJ_EVENT_GFX_WALLACE", script: use("SootopolisCity_Gym_1F_EventScript_Wallace") };
