@@ -1,4 +1,5 @@
 import { boot } from "./boot.js";
+import { createClock } from "./clock.js";
 import type { FeedEntry, Player, SelfUpdate } from "./types.js";
 
 /**
@@ -29,7 +30,7 @@ let started = false;
 let attempt = 0;
 let timer = 0;
 let self: SelfUpdate | null = null;
-let skew = 0;
+const serverClock = createClock();
 let counter = 0;
 
 function emit<K extends keyof LiveEvents>(type: K, payload: LiveEvents[K]): void {
@@ -52,7 +53,7 @@ function receive(message: any): void {
     return;
   }
   sessionStorage.removeItem("slidedex-live-reload");
-  if (message.agora) skew = message.agora - Date.now();
+  if (message.agora) serverClock.hear(message.agora);
   if (message.type === "hello") {
     players.clear();
     for (const entry of message.jogadores) players.set(entry.id, entry);
@@ -153,4 +154,5 @@ export function on<K extends keyof LiveEvents>(type: K, listener: Listener<K>): 
 export const isOpen = () => open;
 export const selfNow = () => self;
 /** O relógio do servidor (a viagem anda por ele). */
-export const clock = () => Date.now() + skew;
+export const clock = serverClock.now;
+export const hearClock = serverClock.hear;

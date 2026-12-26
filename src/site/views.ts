@@ -387,7 +387,8 @@ export function createViews(ctx: SiteContext) {
 
   /**
    * O caminho de verdade entre o lugar de antes e o de agora de quem andou sem viajar (o boneco anda por ele, contornando
-   * paredes e árvores, em vez de ir em linha reta). Só no mesmo mapa e perto (até 30 passos); sem caminho, o boneco pula.
+   * paredes e árvores, em vez de ir em linha reta), também de um mapa para o do lado. Só na mesma vista e perto (até 30
+   * passos); sem caminho, o boneco pula.
    */
   const spots = new Map<string, { at: number; map: string; x: number; y: number; passos?: StepPoint[] }>();
   const stepsOf = (record: PlayerRecord): StepPoint[] | undefined => {
@@ -395,21 +396,26 @@ export function createViews(ctx: SiteContext) {
     if (last?.at === record.updatedAt) return last.passos;
     const { map, player } = record.state;
     let passos: StepPoint[] | undefined;
-    const far = last ? Math.abs(last.x - player.x) + Math.abs(last.y - player.y) : 0;
     const where = maps.place(map);
-    if (last && where && last.map === map && far > 0 && far <= WALK_STEPS && !record.state.journey) {
+    const before = last && maps.place(last.map);
+    const far = last && where && before?.view === where.view ? Math.abs(before.ox / 16 + last.x - where.ox / 16 - player.x) + Math.abs(before.oy / 16 + last.y - where.oy / 16 - player.y) : 0;
+    if (last && where && far > 0 && far <= WALK_STEPS && !record.state.journey) {
       const host = hostOf(catalog.world, players, record);
-      const from = { ...host, state: { ...host.state, player: { ...host.state.player, x: last.x, y: last.y } } };
+      const from = { ...host, state: { ...host.state, map: last.map, player: { ...host.state.player, x: last.x, y: last.y } } };
       const plan = planJourney(from, { map, x: player.x, y: player.y });
-      const path = plan?.legs.length === 1 && plan.steps <= WALK_STEPS + 10 ? plan.legs[0]!.path : undefined;
-      const there = catalog.world.maps[map]!;
-      let height = record.state.player.elevation || 3;
-      if (path?.length)
-        passos = path.map((node) => {
-          height = heightAt(there, node.x, node.y, height);
-          const cover = node.water ? undefined : feetCover(catalog.world, there, node.x, node.y);
-          return { x: where.ox + node.x * 16, y: where.oy + node.y * 16, ...(aboveRoofs(height) ? { e: 1 as const } : {}), ...(cover ? { m: cover } : {}) };
+      if (plan && plan.steps <= WALK_STEPS + 10 && plan.legs.every((leg) => maps.place(leg.map)?.view === where.view)) {
+        let height = record.state.player.elevation || 3;
+        const path = plan.legs.flatMap((leg) => {
+          const there = catalog.world.maps[leg.map]!;
+          const { ox, oy } = maps.place(leg.map)!;
+          return leg.path.map((node) => {
+            height = heightAt(there, node.x, node.y, height);
+            const cover = node.water ? undefined : feetCover(catalog.world, there, node.x, node.y);
+            return { x: ox + node.x * 16, y: oy + node.y * 16, ...(aboveRoofs(height) ? { e: 1 as const } : {}), ...(cover ? { m: cover } : {}) };
+          });
         });
+        if (path.length) passos = path;
+      }
     }
     spots.set(record.userId, { at: record.updatedAt, map, x: player.x, y: player.y, ...(passos ? { passos } : {}) });
     return passos;

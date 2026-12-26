@@ -18,14 +18,14 @@ test("mapa do site: quem anda vai pelo caminho de verdade, sem atravessar parede
   const site = await createSite({ env: ENV });
   const cookies = parseCookies(sessionCookie(authConfig(ENV)!, { id: USER, name: "ash", avatar: null, guilds: ["111111111111111111"] }).split(";")[0]);
   let at = Date.now();
-  const move = (x: number, y: number) =>
+  const move = (x: number, y: number, map = "MAP_PALLET_TOWN") =>
     site.handle({
       method: "POST",
       pathname: "/api/sincronizar",
       search: new URLSearchParams(),
       cookies: {},
       authorization: "Bearer token-teste",
-      body: { players: [{ userId: USER, name: "ash", female: false, guilds: ["111111111111111111"], updatedAt: (at += 1000), state: { map: "MAP_PALLET_TOWN", player: { x, y, facing: "down", elevation: 3 }, flags: ["FLAG_WORLD_MAP_PALLET_TOWN"], vars: {}, visited: ["MAP_PALLET_TOWN"] } }] },
+      body: { players: [{ userId: USER, name: "ash", female: false, guilds: ["111111111111111111"], updatedAt: (at += 1000), state: { map, player: { x, y, facing: "down", elevation: 3 }, flags: ["FLAG_WORLD_MAP_PALLET_TOWN"], vars: {}, visited: ["MAP_PALLET_TOWN"] } }] },
     });
   const me = async () => {
     const reply = await site.handle({ method: "GET", pathname: "/api/jogadores", search: new URLSearchParams(), cookies });
@@ -66,6 +66,18 @@ test("mapa do site: quem anda vai pelo caminho de verdade, sem atravessar parede
   assert.deepEqual(chainedTiles.at(-1), [7, 8]);
   for (let i = 2; i < chainedTiles.length; i++) assert.equal(Math.abs(chainedTiles[i]![0]! - chainedTiles[i - 1]![0]!) + Math.abs(chainedTiles[i]![1]! - chainedTiles[i - 1]![1]!), 1, "um bloco por passo");
   assert.deepEqual(walkAhead(walk, walk.start + walk.step * walk.points.length), [], "terminou: nada à frente");
+
+  // de um mapa para o do lado (Pallet Town para a Route 1) o caminho continua, bloco a bloco
+  await move(12, 2);
+  await move(12, 38, "MAP_ROUTE1");
+  const across = (await me()).passos!;
+  assert.ok(across.length >= 4);
+  assert.deepEqual([across.at(-1)!.x, across.at(-1)!.y], [ox + 12 * 16, oy - 2 * 16]);
+  const crossing = walkPath(across[0]!, await me(), 0)!.points;
+  for (let i = 1; i < crossing.length; i++) assert.equal(Math.abs(crossing[i]!.x - crossing[i - 1]!.x) + Math.abs(crossing[i]!.y - crossing[i - 1]!.y), 16, "um bloco por passo na divisa");
+  // entrar numa casa não é caminhada
+  await move(4, 6, "MAP_PALLET_TOWN_PLAYERS_HOUSE_1F");
+  assert.equal((await me()).passos, undefined);
 });
 
 test("mapa do site: a conversa adiantou a viagem e o boneco corre pelo caminho até alcançar, sem pular", () => {

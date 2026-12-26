@@ -1359,7 +1359,7 @@ export function startMap(data: any, jogo: any = null): () => void {
       .then((response) => (response.ok ? response.json() : null))
       .then((reply) => {
         if (!reply || !Array.isArray(reply.jogadores)) return;
-        if (!travel && reply.agora) skew = reply.agora - Date.now();
+        if (reply.agora) live.hearClock(reply.agora);
         setPlayers(reply.jogadores, true);
       })
       .catch(() => {});
@@ -1757,9 +1757,8 @@ export function startMap(data: any, jogo: any = null): () => void {
   let waiting: any = null;
   /** O último ponto clicado no mapa (a viagem vai até o bloco exato). */
   let clicked: any = null;
-  /** Diferença entre o relógio do servidor e o daqui: o tempo da viagem vem do bot, não do relógio do computador. */
-  let skew = 0;
-  const clock = () => Date.now() + skew;
+  /** O relógio do servidor: o tempo da viagem vem do bot, não do relógio do computador. */
+  const clock = live.clock;
   /** Durante a viagem o mapa acompanha o boneco, como no GPS (até a pessoa arrastar o mapa). */
   let follow = false;
   /** O que mudou desde a última busca da viagem (para não redesenhar o painel à toa a cada poucos segundos). */
@@ -1772,12 +1771,11 @@ export function startMap(data: any, jogo: any = null): () => void {
   }
   function askTravel(query: string): Promise<any> {
     if (!own()) return Promise.resolve(null);
-    const sent = Date.now();
     return fetch("/api/eu/viagem" + query, { credentials: "same-origin", cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
       .then((reply) => {
         if (!reply || !reply.jogo) return null;
-        if (reply.agora) skew = reply.agora - Math.round((sent + Date.now()) / 2);
+        if (reply.agora) live.hearClock(reply.agora);
         // o convite para outro jogador responde no cartão dele, não no painel da viagem
         if (meetAnswer(reply.resultado)) reply.resultado = null;
         if (reply.pedido && (reply.pedido.acao === "batalhar" || reply.pedido.acao === "trocar")) reply.pedido = null;
@@ -3298,7 +3296,6 @@ export function startMap(data: any, jogo: any = null): () => void {
       backup(!open);
     });
     liveOn("players", ({ all, list }) => {
-      if (!travel) skew = live.clock() - Date.now();
       setPlayers(list, all);
     });
     liveOn("self", onSelf);
@@ -3306,7 +3303,6 @@ export function startMap(data: any, jogo: any = null): () => void {
     if (live.isOpen()) {
       streamOpen = true;
       backup(false);
-      skew = live.clock() - Date.now();
     }
     // os jogadores que a página já tem (do ao vivo ou da casca): o mapa nasce com eles no lugar
     if (live.players.size) setPlayers([...live.players.values()], true);
