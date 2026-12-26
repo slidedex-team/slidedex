@@ -284,6 +284,7 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
     const info = species(dex);
     const caught = flags.caught.has(dex);
     const pic = flags.seen.has(dex) ? dexSprite(container, flags, dex).pic : undefined;
+    const edition = editionOf((await container.campaigns?.get(userId))?.state ?? {});
     screen = {
       mode: "entry",
       labels: { height: DEX_TEXT.height, weight: DEX_TEXT.weight },
@@ -294,7 +295,7 @@ export async function pokedexCard(container: Container, userId: string, ownerNam
         category: dexCategory(info ? container.text.genus(info) : "", caught),
         height: formatHeight(info?.heightDm, caught),
         weight: formatWeight(info?.weightHg, caught),
-        ...(info && caught ? { flavor: container.text.speciesFlavor(info, "kanto") ?? "" } : {}),
+        ...(info && caught ? { flavor: container.text.speciesFlavor(info, "kanto", edition) ?? "" } : {}),
         ...(pic ? { pic } : {}),
       },
     };

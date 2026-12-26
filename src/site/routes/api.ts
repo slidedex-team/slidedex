@@ -215,7 +215,7 @@ export function apiRoutes(ctx: SiteContext, views: SiteViews, community: SiteCom
     if (slug === "pokedex" && one) return ok({ pokemon: data.pokedex(), ...community.dexOwners() });
     if (slug === "pokedex" && two) {
       const species = speciesOf(extra);
-      return species ? ok(pokemonSummary(catalog, species)) : fail("não encontrado", 404);
+      return species ? ok(pokemonSummary(catalog, species, eventEdition(user && players.get(user.id)))) : fail("não encontrado", 404);
     }
     if (slug === "pokemon" && two) {
       const species = speciesOf(extra);

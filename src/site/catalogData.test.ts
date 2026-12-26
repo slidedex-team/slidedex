@@ -34,6 +34,19 @@ test("onde encontrar: todo Pokémon de toda tabela do FireRed (mato, água, as t
   assert.ok(tables > 100);
 });
 
+test("Pokédex do site: a página mostra o texto do FireRed e o do LeafGreen, e o resumo segue a versão de quem vê", () => {
+  const bulbasaur = catalog.data.species(1)!;
+  const [fireRed, leafGreen] = pokemonDetail(catalog, bulbasaur).textos;
+  assert.deepEqual([fireRed!.fonte, leafGreen!.fonte], ["Pokédex do FireRed", "Pokédex do LeafGreen"]);
+  assert.match(leafGreen!.texto, /semente estranha/);
+  assert.equal(pokemonSummary(catalog, bulbasaur).texto, fireRed!.texto);
+  assert.equal(pokemonSummary(catalog, bulbasaur, "firered").texto, fireRed!.texto);
+  assert.equal(pokemonSummary(catalog, bulbasaur, "leafgreen").texto, leafGreen!.texto);
+  const treecko = catalog.data.species(252)!;
+  assert.equal(pokemonDetail(catalog, treecko).textos[0]!.fonte, "Pokédex de Kanto", "sem texto próprio no LeafGreen, um só");
+  assert.equal(pokemonSummary(catalog, treecko, "leafgreen").texto, pokemonSummary(catalog, treecko).texto);
+});
+
 /** As evoluções da árvore da página (de onde, para onde e o texto). */
 function edges(node: EvolutionNode, list: { from: string; to: string; como: string }[] = []) {
   for (const next of node.proximas) {

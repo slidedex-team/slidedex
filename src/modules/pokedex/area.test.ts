@@ -96,6 +96,30 @@ test("grito: um .wav do decomp para cada um dos 386, só de quem já foi visto",
   assert.equal((await dexCryPayload(container, "u", 26)).files.length, 0);
 });
 
+test("página da espécie: quem joga LeafGreen lê o texto do LeafGreen", async () => {
+  const text = await Translations.load();
+  const read: (string | undefined)[] = [];
+  const speciesFlavor = text.speciesFlavor.bind(text);
+  text.speciesFlavor = (...args) => {
+    const flavor = speciesFlavor(...args);
+    read.push(flavor);
+    return flavor;
+  };
+  const sprites = await SpriteRepository.load();
+  const open = async (state: { edition?: string }) => {
+    const container = {
+      gameData: data, text, sprites, config: { discord: { prefix: "." } }, campaigns: { get: async () => ({ state: { flags: [], ...state } }) },
+      pokedex: { get: async () => ({ seen: new Set([1]), caught: new Set([1]) }), markCaught: async () => {} },
+      pokemon: { ownedSpecies: async () => new Set([1]), page: async () => ({ items: [], total: 0 }) },
+    } as unknown as Container;
+    await pokedexCard(container, "u", "Treinador", { screen: "entry", dex: 1, from: null });
+    return read.pop();
+  };
+  assert.match((await open({ edition: "leafgreen" }))!, /semente estranha/);
+  assert.match((await open({ edition: "firered" }))!, /Desde o dia em que este Pokémon nasce/);
+  assert.equal(await open({}), await open({ edition: "firered" }), "quem ainda não escolheu lê o do FireRed");
+});
+
 test("página da espécie: Ficha, Área e tamanho e Grito, e a página ÁREA volta pelo customId", async () => {
   const views: DexView[] = [
     { screen: "area", dex: 25, from: { screen: "list", order: "numerical", cursor: 24 } },

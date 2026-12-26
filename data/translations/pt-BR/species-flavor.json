@@ -7,6 +7,10 @@
     "en": "There is a plant seed on its back right from the day this POKéMON is born. The seed slowly grows larger.",
     "pt": "Desde o dia em que este Pokémon nasce, há uma semente de planta em suas costas. A semente cresce lentamente."
   },
+  "1.leafgreen": {
+    "en": "A strange seed was planted on its back at birth. The plant sprouts and grows with this POKéMON.",
+    "pt": "Uma semente estranha foi plantada em suas costas ao nascer. A planta brota e cresce com este Pokémon."
+  },
   "2.hoenn": {
     "en": "To support its bulb, IVYSAUR’s legs grow sturdy. If it spends more time lying in the sunlight, the bud will soon bloom into a large flower.",
     "pt": "Para sustentar o bulbo, as pernas de Ivysaur ficam robustas. Se ele passar mais tempo deitado ao sol, o botão logo desabrochará em uma grande flor."
@@ -14,6 +18,10 @@
   "2.kanto": {
     "en": "There is a plant bulb on its back. When it absorbs nutrients, the bulb is said to blossom into a large flower.",
     "pt": "Há um bulbo de planta em suas costas. Dizem que, quando ele absorve nutrientes, o bulbo desabrocha em uma grande flor."
+  },
+  "2.leafgreen": {
+    "en": "When the bulb on its back grows large, it appears to lose the ability to stand on its hind legs.",
+    "pt": "Quando o bulbo em suas costas fica grande, ele parece perder a capacidade de ficar em pé nas patas traseiras."
   },
   "3.hoenn": {
     "en": "VENUSAUR’s flower is said to take on vivid colors if it gets plenty of nutrition and sunlight. The flower’s aroma soothes the emotions of people.",
@@ -23,6 +31,10 @@
     "en": "A bewitching aroma wafts from its flower. The fragrance becalms those engaged in a battle.",
     "pt": "Um aroma encantador emana de sua flor. A fragrância acalma quem está no meio de uma batalha."
   },
+  "3.leafgreen": {
+    "en": "Its plant blooms when it is absorbing solar energy. It stays on the move to seek sunlight.",
+    "pt": "Sua planta floresce quando absorve energia solar. Ele está sempre se movendo em busca da luz do sol."
+  },
   "4.hoenn": {
     "en": "The flame that burns at the tip of its tail is an indication of its emotions. The flame wavers when CHARMANDER is happy, and blazes when it is enraged.",
     "pt": "A chama que arde na ponta de sua cauda é um sinal de suas emoções. A chama tremula quando Charmander está feliz e se inflama quando ele está furioso."
@@ -30,6 +42,10 @@
   "4.kanto": {
     "en": "From the time it is born, a flame burns at the tip of its tail. Its life would end if the flame were to go out.",
     "pt": "Desde que nasce, uma chama arde na ponta de sua cauda. Sua vida acabaria se a chama se apagasse."
+  },
+  "4.leafgreen": {
+    "en": "It has a preference for hot things. When it rains, steam is said to spout from the tip of its tail.",
+    "pt": "Ele prefere coisas quentes. Dizem que, quando chove, sai vapor da ponta de sua cauda."
   },
   "5.hoenn": {
     "en": "Without pity, its sharp claws destroy foes. If it encounters a strong enemy, it becomes agitated, and the flame on its tail flares with a bluish white color.",
@@ -39,6 +55,10 @@
     "en": "It lashes about with its tail to knock down its foe. It then tears up the fallen opponent with sharp claws.",
     "pt": "Ele chicoteia com a cauda para derrubar o oponente. Depois, dilacera o oponente caído com suas garras afiadas."
   },
+  "5.leafgreen": {
+    "en": "When it swings its burning tail, it elevates the air temperature to unbearably high levels.",
+    "pt": "Quando balança a cauda em chamas, ele eleva a temperatura do ar a níveis insuportáveis."
+  },
   "6.hoenn": {
     "en": "A CHARIZARD flies about in search of strong opponents. It breathes intense flames that can melt any material. However, it will never torch a weaker foe.",
     "pt": "Charizard voa por aí em busca de oponentes fortes. Solta chamas intensas capazes de derreter qualquer material. Porém, nunca queima um oponente mais fraco."
@@ -46,6 +66,10 @@
   "6.kanto": {
     "en": "Its wings can carry this POKéMON close to an altitude of 4,600 feet. It blows out fire at very high temperatures.",
     "pt": "Suas asas podem levar este Pokémon a uma altitude de quase 1.400 metros. Ele cospe fogo em temperaturas altíssimas."
+  },
+  "6.leafgreen": {
+    "en": "It spits fire that is hot enough to melt boulders. It may cause forest fires by blowing flames.",
+    "pt": "Ele cospe um fogo quente o bastante para derreter rochas. Suas chamas podem causar incêndios florestais."
   },
   "7.hoenn": {
     "en": "Its shell is not just for protection. Its rounded shape and the grooves on its surface minimize resistance in water, enabling SQUIRTLE to swim at high speeds.",
@@ -55,6 +79,10 @@
     "en": "When it retracts its long neck into its shell, it squirts out water with vigorous force.",
     "pt": "Quando recolhe o longo pescoço para dentro do casco, ele esguicha água com muita força."
   },
+  "7.leafgreen": {
+    "en": "After birth, its back swells and hardens into a shell. It powerfully sprays foam from its mouth.",
+    "pt": "Depois do nascimento, suas costas incham e endurecem até virar um casco. Ele lança espuma com força pela boca."
+  },
   "8.hoenn": {
     "en": "Its large tail is covered with rich, thick fur that deepens in color with age. The scratches on its shell are evidence of this POKéMON’s toughness in battle.",
     "pt": "Sua grande cauda é coberta por uma pelagem farta e espessa, que escurece com a idade. Os arranhões em seu casco são prova da resistência deste Pokémon em batalha."
@@ -62,6 +90,10 @@
   "8.kanto": {
     "en": "This POKéMON is very popular as a pet. Its fur-covered tail is a symbol of its longevity.",
     "pt": "Este Pokémon é muito popular como animal de estimação. Sua cauda coberta de pelos é um símbolo de longevidade."
+  },
+  "8.leafgreen": {
+    "en": "It often hides in water to stalk unwary prey. For fast swimming, it moves its ears to maintain balance.",
+    "pt": "Ele costuma se esconder na água para espreitar presas distraídas. Para nadar rápido, mexe as orelhas e mantém o equilíbrio."
   },
   "9.hoenn": {
     "en": "The waterspouts that protrude from its shell are highly accurate. Their bullets of water can precisely nail tin cans from a distance of over 160 feet.",
@@ -71,6 +103,10 @@
     "en": "It crushes its foe under its heavy body to cause fainting. In a pinch, it will withdraw inside its shell.",
     "pt": "Ele esmaga o oponente sob seu corpo pesado até fazê-lo desmaiar. Quando está em apuros, se recolhe dentro do casco."
   },
+  "9.leafgreen": {
+    "en": "The pressurized water jets on this brutal POKéMON’s shell are used for high- speed tackles.",
+    "pt": "Os jatos de água pressurizada no casco deste Pokémon brutal são usados para investidas em alta velocidade."
+  },
   "10.hoenn": {
     "en": "Its voracious appetite compels it to devour leaves bigger than itself without hesitation. It releases a terribly strong odor from its antennae.",
     "pt": "Seu apetite voraz o leva a devorar sem hesitar folhas maiores que ele mesmo. Libera um odor terrivelmente forte pelas antenas."
@@ -78,6 +114,10 @@
   "10.kanto": {
     "en": "It is covered with a green skin. When it grows, it sheds the skin, covers itself with silk, and becomes a cocoon.",
     "pt": "É coberto por uma pele verde. Quando cresce, troca de pele, se envolve em seda e vira um casulo."
+  },
+  "10.leafgreen": {
+    "en": "Its short feet are tipped with suction pads that enable it to tirelessly climb slopes and walls.",
+    "pt": "Suas patas curtas têm ventosas nas pontas, que permitem escalar ladeiras e paredes sem se cansar."
   },
   "11.hoenn": {
     "en": "Its shell is as hard as an iron slab. A METAPOD does not move very much because it is preparing its soft innards for evolution inside the shell.",
@@ -87,6 +127,10 @@
     "en": "Even though it is encased in a sturdy shell, the body inside is tender. It can’t withstand a harsh attack.",
     "pt": "Apesar de estar envolto em uma casca resistente, o corpo lá dentro é mole. Ele não aguenta um ataque violento."
   },
+  "11.leafgreen": {
+    "en": "This POKéMON is vulnerable to attack while its shell is soft, exposing its weak and tender body.",
+    "pt": "Este Pokémon fica vulnerável a ataques enquanto sua casca está mole, expondo seu corpo fraco e delicado."
+  },
   "12.hoenn": {
     "en": "It has a superior ability to search for delicious honey from flowers. It can seek, extract, and carry honey from flowers blooming over six miles away.",
     "pt": "Tem uma capacidade excepcional de encontrar o mel delicioso das flores. Consegue procurar, extrair e carregar mel de flores que desabrocham a mais de 9 quilômetros de distância."
@@ -94,6 +138,10 @@
   "12.kanto": {
     "en": "The wings are protected by rain-repellent dust. As a result, this POKéMON can fly about even in rain.",
     "pt": "As asas são protegidas por um pó que repele a chuva. Por isso, este Pokémon consegue voar mesmo na chuva."
+  },
+  "12.leafgreen": {
+    "en": "In battle, it flaps its wings at great speed to release highly toxic dust into the air.",
+    "pt": "Em batalha, ele bate as asas em grande velocidade para soltar no ar um pó altamente tóxico."
   },
   "13.hoenn": {
     "en": "A WEEDLE has an extremely acute sense of smell. It distinguishes its favorite kinds of leaves from those it dislikes by sniffing with its big red proboscis (nose).",
@@ -103,6 +151,10 @@
     "en": "Often found in forests and grasslands. It has a sharp, toxic barb of around two inches on top of its head.",
     "pt": "Costuma ser encontrado em florestas e campos. Tem um ferrão afiado e venenoso de cerca de 5 centímetros no alto da cabeça."
   },
+  "13.leafgreen": {
+    "en": "Often found in forests, eating leaves. It has a sharp stinger on its head that injects poison.",
+    "pt": "É encontrado com frequência em florestas, comendo folhas. Tem na cabeça um ferrão afiado que injeta veneno."
+  },
   "14.hoenn": {
     "en": "It remains virtually immobile while it clings to a tree. However, on the inside, it busily prepares for evolution. This is evident from how hot its shell becomes.",
     "pt": "Permanece praticamente imóvel enquanto se agarra a uma árvore. Por dentro, porém, se prepara intensamente para a evolução. Dá para perceber isso pelo quanto sua casca fica quente."
@@ -110,6 +162,10 @@
   "14.kanto": {
     "en": "This POKéMON is in a temporary stage while making its body. It is almost completely unable to move on its own.",
     "pt": "Este Pokémon está em uma fase temporária enquanto forma o corpo. É quase totalmente incapaz de se mover sozinho."
+  },
+  "14.leafgreen": {
+    "en": "Almost incapable of moving, this POKéMON can only harden its shell to protect itself when it is in danger.",
+    "pt": "Quase incapaz de se mover, este Pokémon só consegue endurecer a casca para se proteger quando está em perigo."
   },
   "15.hoenn": {
     "en": "A BEEDRILL is extremely territorial. For safety reasons, no one should ever approach its nest. If angered, they will attack in a swarm.",
@@ -119,6 +175,10 @@
     "en": "May appear in a swarm. Flies at violent speeds, all the while stabbing with the toxic stinger on its rear.",
     "pt": "Pode aparecer em enxames. Voa em velocidade alucinante, atacando sem parar com o ferrão venenoso da parte traseira."
   },
+  "15.leafgreen": {
+    "en": "It flies at high speed and attacks using the large venomous stingers on its forelegs and tail.",
+    "pt": "Ele voa em alta velocidade e ataca com os grandes ferrões venenosos das patas dianteiras e da cauda."
+  },
   "16.hoenn": {
     "en": "It has an extremely sharp sense of direction. It can unerringly return home to its nest, however far it may be removed from its familiar surroundings.",
     "pt": "Tem um senso de direção extremamente apurado. Consegue voltar ao ninho sem errar, por mais longe que esteja de seu ambiente conhecido."
@@ -126,6 +186,10 @@
   "16.kanto": {
     "en": "Does not like to fight. It hides in tall grass and so on, foraging for food such as small bugs.",
     "pt": "Não gosta de lutar. Esconde-se na grama alta e em lugares parecidos, procurando alimentos como pequenos insetos."
+  },
+  "16.leafgreen": {
+    "en": "A common sight in forests and woods. It flaps its wings at ground level to kick up blinding sand.",
+    "pt": "É uma visão comum em florestas e bosques. Bate as asas rente ao chão para levantar uma areia que cega."
   },
   "17.hoenn": {
     "en": "This POKéMON flies around, patrolling its large territory. If its living space is violated, it shows no mercy in thoroughly punishing the foe with its sharp claws.",
@@ -135,6 +199,10 @@
     "en": "The claws on its feet are well developed. It can carry prey such as an EXEGGCUTE to its nest over 60 miles away.",
     "pt": "As garras de seus pés são bem desenvolvidas. Consegue carregar presas como um Exeggcute até seu ninho, a mais de 95 quilômetros de distância."
   },
+  "17.leafgreen": {
+    "en": "Very protective of its sprawling territorial area, this POKéMON will fiercely peck at any intruder.",
+    "pt": "Muito protetor de seu vasto território, este Pokémon bica com ferocidade qualquer intruso."
+  },
   "18.hoenn": {
     "en": "This POKéMON has gorgeous, glossy feathers. Many TRAINERS are so captivated by the beautiful feathers on its head that they choose PIDGEOT as their POKéMON.",
     "pt": "Este Pokémon tem penas lindas e brilhantes. Muitos Treinadores ficam tão encantados com as belas penas de sua cabeça que escolhem Pidgeot como seu Pokémon."
@@ -142,6 +210,10 @@
   "18.kanto": {
     "en": "It spreads its gorgeous wings widely to intimidate enemies. It races through the skies at Mach-2 speed.",
     "pt": "Abre bem suas asas magníficas para intimidar os oponentes. Cruza os céus a Mach 2."
+  },
+  "18.leafgreen": {
+    "en": "When hunting, it skims the surface of water at high speed to pick off unwary prey such as MAGIKARP.",
+    "pt": "Ao caçar, ele passa rente à água em alta velocidade para apanhar presas distraídas, como Magikarp."
   },
   "19.hoenn": {
     "en": "A RATTATA is cautious in the extreme. Even while it is asleep, it constantly moves its ears and listens for danger. It will make its nest anywhere.",
@@ -151,6 +223,10 @@
     "en": "Its fangs are long and very sharp. They grow continuously, so it gnaws on hard things to whittle them down.",
     "pt": "Suas presas são longas e muito afiadas. Como crescem sem parar, ele rói coisas duras para desgastá-las."
   },
+  "19.leafgreen": {
+    "en": "Bites anything when it attacks. Small and very quick, it is a common sight in many places.",
+    "pt": "Morde qualquer coisa quando ataca. Pequeno e muito rápido, é uma visão comum em muitos lugares."
+  },
   "20.hoenn": {
     "en": "A RATICATE’s sturdy fangs grow steadily. To keep them ground down, it gnaws on rocks and logs. It may even chew on the walls of houses.",
     "pt": "As presas resistentes de Raticate crescem sem parar. Para desgastá-las, ele rói pedras e troncos. Pode até roer as paredes das casas."
@@ -158,6 +234,10 @@
   "20.kanto": {
     "en": "Its rear feet have three toes each. They are webbed, enabling it to swim across rivers.",
     "pt": "Cada pata traseira tem três dedos. Eles são palmados, o que permite que nade atravessando rios."
+  },
+  "20.leafgreen": {
+    "en": "It uses its whiskers to maintain its balance. It apparently slows down if they are cut off.",
+    "pt": "Ele usa os bigodes para manter o equilíbrio. Parece ficar mais lento se eles forem cortados."
   },
   "21.hoenn": {
     "en": "Its loud cry can be heard over half a mile away. If its high, keening cry is heard echoing all around, it is a sign that they are warning each other of danger.",
@@ -167,6 +247,10 @@
     "en": "It busily flits around here and there. Even if it is frail, it can be a tough foe that uses MIRROR MOVE.",
     "pt": "Voa agitado de um lado para o outro. Mesmo sendo frágil, pode ser um oponente difícil, pois usa Mirror Move."
   },
+  "21.leafgreen": {
+    "en": "Eats bugs in grassy areas. It has to flap its short wings at high speed to stay airborne.",
+    "pt": "Come insetos em áreas gramadas. Precisa bater as asas curtas em alta velocidade para se manter no ar."
+  },
   "22.hoenn": {
     "en": "Its long neck and elongated beak are ideal for catching prey in soil or water. It deftly moves this extended and skinny beak to pluck prey.",
     "pt": "O pescoço longo e o bico alongado são ideais para capturar presas na terra ou na água. Ele move com destreza esse bico comprido e fino para apanhar as presas."
@@ -174,6 +258,10 @@
   "22.kanto": {
     "en": "Its huge and magnificent wings can keep it aloft in the sky. It can remain flying a whole day without landing.",
     "pt": "Suas asas enormes e magníficas o mantêm no alto do céu. Consegue voar um dia inteiro sem pousar."
+  },
+  "22.leafgreen": {
+    "en": "With its huge and magnificent wings, it can keep aloft without ever having to land for rest.",
+    "pt": "Com suas asas enormes e magníficas, ele consegue ficar no ar sem nunca precisar pousar para descansar."
   },
   "23.hoenn": {
     "en": "An EKANS curls itself up in a spiral while it rests. This position allows it to quickly respond to an enemy from any direction with a threat from its upraised head.",
@@ -183,6 +271,10 @@
     "en": "A very common sight in grassland, etc. It flicks its tongue in and out to sense danger in its surroundings.",
     "pt": "Muito comum em campos e lugares parecidos. Põe a língua para dentro e para fora para sentir o perigo ao seu redor."
   },
+  "23.leafgreen": {
+    "en": "Moving silently and stealthily, it eats the eggs of birds, such as PIDGEY and SPEAROW, whole.",
+    "pt": "Movendo-se em silêncio e às escondidas, ele come inteiros os ovos de aves como Pidgey e Spearow."
+  },
   "24.hoenn": {
     "en": "This POKéMON has a terrifically strong constricting power. It can even flatten steel oil drums. Once it wraps its body around its foe, escaping is impossible.",
     "pt": "Este Pokémon tem uma força de constrição tremenda. Consegue até achatar tambores de óleo de aço. Depois que enrola o corpo no oponente, é impossível escapar."
@@ -190,6 +282,10 @@
   "24.kanto": {
     "en": "The pattern on its belly appears to be a frightening face. Weak foes will flee just at the sight of the pattern.",
     "pt": "O padrão em sua barriga parece um rosto assustador. Oponentes fracos fogem só de ver o padrão."
+  },
+  "24.leafgreen": {
+    "en": "It is rumored that the ferocious warning markings on its belly differ from area to area.",
+    "pt": "Há rumores de que as marcas ferozes de alerta em sua barriga mudam de uma região para outra."
   },
   "25.hoenn": {
     "en": "It stores electricity in the electric sacs on its cheeks. When it releases pent-up energy in a burst, the electric power is equal to a lightning bolt.",
@@ -199,6 +295,10 @@
     "en": "It has small electric sacs on both its cheeks. If threatened, it looses electric charges from the sacs.",
     "pt": "Tem pequenas bolsas elétricas nas duas bochechas. Se for ameaçado, libera cargas elétricas dessas bolsas."
   },
+  "25.leafgreen": {
+    "en": "When several of these POKéMON gather, their electricity can build and cause lightning storms.",
+    "pt": "Quando vários destes Pokémon se reúnem, sua eletricidade pode se acumular e causar tempestades de raios."
+  },
   "26.hoenn": {
     "en": "If it stores too much electricity, its behavior turns aggressive. To avoid this, it occasionally discharges excess energy and calms itself down.",
     "pt": "Se armazena eletricidade demais, seu comportamento fica agressivo. Para evitar isso, de vez em quando descarrega o excesso de energia e se acalma."
@@ -206,6 +306,10 @@
   "26.kanto": {
     "en": "Its electric charges can reach even 100,000 volts. Careless contact can cause even an Indian elephant to faint.",
     "pt": "Suas cargas elétricas podem chegar a 100.000 volts. Um contato descuidado pode fazer até um elefante-indiano desmaiar."
+  },
+  "26.leafgreen": {
+    "en": "Its long tail serves as a ground to protect itself from its own high-voltage power.",
+    "pt": "Sua cauda longa serve de fio terra para protegê-lo de sua própria energia de alta voltagem."
   },
   "27.hoenn": {
     "en": "When it curls up in a ball, it can make any attack bounce off harmlessly. Its hide has turned tough and solid as a result of living in the desert.",
@@ -215,6 +319,10 @@
     "en": "It burrows and lives underground. If threatened, it curls itself up into a ball for protection.",
     "pt": "Cava tocas e vive no subsolo. Se for ameaçado, enrola-se como uma bola para se proteger."
   },
+  "27.leafgreen": {
+    "en": "Burrows deep underground in arid locations far from water. It only emerges to hunt for prey.",
+    "pt": "Cava tocas profundas em lugares áridos, longe da água. Só sai para caçar."
+  },
   "28.hoenn": {
     "en": "It curls up in a ball to protect itself from enemy attacks. It also curls up to prevent heatstroke during the daytime when temperatures rise sharply.",
     "pt": "Enrola-se como uma bola para se proteger dos ataques dos oponentes. Também se enrola para evitar insolação durante o dia, quando a temperatura sobe muito."
@@ -222,6 +330,10 @@
   "28.kanto": {
     "en": "It is adept at attacking with the spines on its back and its sharp claws while quickly scurrying about.",
     "pt": "É habilidoso em atacar com os espinhos das costas e as garras afiadas enquanto corre rapidamente de um lado para o outro."
+  },
+  "28.leafgreen": {
+    "en": "Curls up into a spiny ball when threatened. It can roll while curled up to attack or escape.",
+    "pt": "Enrola-se numa bola de espinhos quando é ameaçado. Pode rolar enrolado para atacar ou fugir."
   },
   "29.hoenn": {
     "en": "Its highly toxic barbs are thought to have developed as protection for this small- bodied POKéMON. When enraged, it releases a horrible toxin from its horn.",
@@ -231,6 +343,10 @@
     "en": "Though small, it must be treated with caution because of its powerfully toxic barbs. The female has smaller horns.",
     "pt": "Apesar de pequena, é preciso ter cuidado com ela por causa de seus espinhos altamente venenosos. A fêmea tem chifres menores."
   },
+  "29.leafgreen": {
+    "en": "Although small, its venomous barbs render this POKéMON dangerous. The female has smaller horns.",
+    "pt": "Apesar de pequenos, seus espinhos venenosos tornam este Pokémon perigoso. A fêmea tem chifres menores."
+  },
   "30.hoenn": {
     "en": "When it is with its friends or family, its barbs are tucked away to prevent injury. It appears to become nervous if separated from the others.",
     "pt": "Quando está com amigos ou com a família, recolhe os espinhos para não machucar ninguém. Parece ficar nervosa quando se separa dos outros."
@@ -238,6 +354,10 @@
   "30.kanto": {
     "en": "The female has a gentle temperament. It emits ultrasonic cries that have the power to befuddle foes.",
     "pt": "A fêmea tem temperamento dócil. Emite gritos ultrassônicos capazes de desnortear os oponentes."
+  },
+  "30.leafgreen": {
+    "en": "The female’s horns develop slowly. Prefers physical attacks such as clawing and biting.",
+    "pt": "Os chifres da fêmea crescem devagar. Prefere ataques físicos, como arranhar e morder."
   },
   "31.hoenn": {
     "en": "It is adept at sending foes flying with harsh tackles using its tough, scaly body. This POKéMON is at its strongest when it is defending its young.",
@@ -247,6 +367,10 @@
     "en": "The body is covered by stiff, needle- like scales. If it becomes excited, the needles bristle outwards.",
     "pt": "O corpo é coberto por escamas duras como agulhas. Quando fica agitada, as agulhas se eriçam para fora."
   },
+  "31.leafgreen": {
+    "en": "Its hard scales provide strong protection. It uses its hefty bulk to execute powerful moves.",
+    "pt": "Suas escamas duras oferecem grande proteção. Ele usa o corpo robusto para executar golpes poderosos."
+  },
   "32.hoenn": {
     "en": "The male NIDORAN has developed muscles that freely move its ears in any direction. Even the slightest sound does not escape this POKéMON’s notice.",
     "pt": "O Nidoran macho desenvolveu músculos que movem as orelhas livremente em qualquer direção. Nem o menor dos sons escapa à atenção deste Pokémon."
@@ -254,6 +378,10 @@
   "32.kanto": {
     "en": "Its large ears are flapped like wings when it is listening to distant sounds. It extends toxic barbs when angered.",
     "pt": "Bate as grandes orelhas como asas quando está ouvindo sons distantes. Projeta espinhos venenosos quando fica irritado."
+  },
+  "32.leafgreen": {
+    "en": "It stiffens its ears to sense danger. The larger its horns, the more powerful its secreted venom.",
+    "pt": "Ele enrijece as orelhas para sentir o perigo. Quanto maiores os chifres, mais forte é o veneno que secreta."
   },
   "33.hoenn": {
     "en": "Its horn is harder than a diamond. If it senses a hostile presence, all the barbs on its back bristle up at once, and it challenges the foe with all its might.",
@@ -263,6 +391,10 @@
     "en": "It is easily angered. By swinging its well- developed horn wildly, it can even punch through diamond.",
     "pt": "Irrita-se com facilidade. Balançando sem controle seu chifre bem desenvolvido, consegue até perfurar diamante."
   },
+  "33.leafgreen": {
+    "en": "An aggressive POKéMON that is quick to attack. The horn on its head secretes a powerful venom.",
+    "pt": "Um Pokémon agressivo, rápido para atacar. O chifre em sua cabeça secreta um veneno poderoso."
+  },
   "34.hoenn": {
     "en": "A NIDOKING’s thick tail packs enormously destructive power capable of toppling a metal transmission tower. Once it goes on a rampage, there is no stopping it.",
     "pt": "A cauda grossa de Nidoking tem um poder destrutivo enorme, capaz de derrubar uma torre de transmissão de metal. Depois que ele começa a se descontrolar, não há como pará-lo."
@@ -270,6 +402,10 @@
   "34.kanto": {
     "en": "It is recognized by its rock-hard hide and its extended horn. Be careful with the horn as it contains venom.",
     "pt": "É reconhecido pelo couro duro como pedra e pelo chifre comprido. Cuidado com o chifre, pois ele contém veneno."
+  },
+  "34.leafgreen": {
+    "en": "It uses its powerful tail in battle to smash, constrict, then break the prey’s bones.",
+    "pt": "Em batalha, ele usa a cauda poderosa para golpear, apertar e então quebrar os ossos da presa."
   },
   "35.hoenn": {
     "en": "On every night of a full moon, they come out to play. When dawn arrives, the tired CLEFAIRY go to sleep nestled up against each other in deep and quiet mountains.",
@@ -279,6 +415,10 @@
     "en": "Its adorable appearance makes it popular as a pet. However, it is rare and difficult to find.",
     "pt": "Sua aparência adorável o torna popular como animal de estimação. Porém, é raro e difícil de encontrar."
   },
+  "35.leafgreen": {
+    "en": "With its magical and cute appeal, it has many admirers. It is rare and found only in certain areas.",
+    "pt": "Com seu encanto mágico e fofo, tem muitos admiradores. É raro e só aparece em certas áreas."
+  },
   "36.hoenn": {
     "en": "A CLEFABLE uses its wings to skip lightly as if it were flying. Its bouncy step lets it even walk on water. On quiet, moonlit nights, it strolls on lakes.",
     "pt": "Clefable usa as asas para saltitar com leveza, como se estivesse voando. Seus passos saltitantes permitem até andar sobre a água. Em noites tranquilas de luar, passeia sobre lagos."
@@ -286,6 +426,10 @@
   "36.kanto": {
     "en": "It has an acute sense of hearing. It can easily hear a pin being dropped nearly 1,100 yards away.",
     "pt": "Tem uma audição apurada. Consegue ouvir facilmente um alfinete caindo a quase 1 quilômetro de distância."
+  },
+  "36.leafgreen": {
+    "en": "A timid fairy POKéMON that is rarely seen, it will run and hide the moment it senses people.",
+    "pt": "Um Pokémon fada tímido e raramente visto. Ele corre e se esconde assim que percebe pessoas."
   },
   "37.hoenn": {
     "en": "It can freely control fire, making fiery orbs fly like will-o’-the-wisps. Just before evolution, its six tails grow hot as if on fire.",
@@ -295,6 +439,10 @@
     "en": "While young, it has six gorgeous tails. When it grows, several new tails are sprouted.",
     "pt": "Quando jovem, tem seis caudas lindas. Ao crescer, várias caudas novas brotam."
   },
+  "37.leafgreen": {
+    "en": "When it is born, it has just one snow- white tail. The tail splits from its tip as it grows older.",
+    "pt": "Quando nasce, tem só uma cauda branca como a neve. A cauda se divide a partir da ponta conforme ele cresce."
+  },
   "38.hoenn": {
     "en": "It has long been said that each of the nine tails embody an enchanted power. A long-lived NINETALES will have fur that shines like gold.",
     "pt": "Há muito tempo se diz que cada uma das nove caudas carrega um poder encantado. Um Ninetales que vive muito tem uma pelagem que brilha como ouro."
@@ -302,6 +450,10 @@
   "38.kanto": {
     "en": "It has nine long tails and fur that gleams gold. It is said to live for 1,000 years.",
     "pt": "Tem nove caudas longas e uma pelagem que brilha como ouro. Dizem que vive por 1.000 anos."
+  },
+  "38.leafgreen": {
+    "en": "Very smart and very vengeful. Grabbing one of its many tails could result in a 1,000-year curse.",
+    "pt": "Muito inteligente e muito vingativo. Agarrar uma de suas muitas caudas pode resultar numa maldição de 1.000 anos."
   },
   "39.hoenn": {
     "en": "Nothing can avoid falling asleep hearing a JIGGLYPUFF’s song. The sound waves of its singing voice match the brain waves of someone in a deep sleep.",
@@ -311,6 +463,10 @@
     "en": "It captivates foes with its huge, round eyes, then lulls them to sleep by singing a soothing melody.",
     "pt": "Cativa os oponentes com seus olhos grandes e redondos e depois os faz dormir cantando uma melodia suave."
   },
+  "39.leafgreen": {
+    "en": "When its huge eyes waver, it sings a mysteriously soothing melody that lulls its enemies to sleep.",
+    "pt": "Quando seus olhos enormes tremulam, ele canta uma melodia misteriosa e calmante que faz os inimigos dormirem."
+  },
   "40.hoenn": {
     "en": "Its fur is the ultimate in luxuriousness. Sleeping alongside a WIGGLYTUFF is simply divine. Its body expands seemingly without end when it inhales.",
     "pt": "Sua pelagem é o máximo do luxo. Dormir ao lado de um Wigglytuff é simplesmente divino. Seu corpo se expande quase sem limites quando ele inspira."
@@ -318,6 +474,10 @@
   "40.kanto": {
     "en": "Its fur is extremely fine, dense, and supple. The exquisitely pleasant fur conveys an image of luxury.",
     "pt": "Sua pelagem é extremamente fina, densa e macia. Essa pelagem deliciosamente agradável transmite uma imagem de luxo."
+  },
+  "40.leafgreen": {
+    "en": "The body is soft and rubbery. When angered, it will suck in air and inflate itself to an enormous size.",
+    "pt": "Seu corpo é macio e elástico. Quando se irrita, ele suga o ar e infla até um tamanho enorme."
   },
   "41.hoenn": {
     "en": "While living in pitch-black caverns, their eyes gradually grew shut and deprived them of vision. They use ultrasonic waves to detect obstacles.",
@@ -327,6 +487,10 @@
     "en": "It has no eyes. Instead, it relies on its ultrasonic cries for echo location to flit about in darkness.",
     "pt": "Não tem olhos. Em vez disso, usa seus gritos ultrassônicos como ecolocalização para voar na escuridão."
   },
+  "41.leafgreen": {
+    "en": "It forms colonies in perpetually dark places and uses ultrasonic waves to identify and approach targets.",
+    "pt": "Forma colônias em lugares sempre escuros e usa ondas ultrassônicas para identificar os alvos e se aproximar deles."
+  },
   "42.hoenn": {
     "en": "Its fangs easily puncture even thick animal hide. It loves to feast on the blood of people and POKéMON. It flits about in darkness and strikes from behind.",
     "pt": "Suas presas perfuram com facilidade até o couro grosso de animais. Adora se banquetear com o sangue de pessoas e Pokémon. Voa na escuridão e ataca pelas costas."
@@ -334,6 +498,10 @@
   "42.kanto": {
     "en": "It clamps down on its prey with needle- sharp fangs and drains over 10 ounces of blood in one gulp.",
     "pt": "Crava as presas afiadas como agulhas na vítima e suga mais de 280 ml de sangue de uma só vez."
+  },
+  "42.leafgreen": {
+    "en": "Once it bites, it will not stop draining energy from the victim even if it gets too heavy to fly.",
+    "pt": "Depois que morde, não para de drenar a energia da vítima, mesmo que fique pesado demais para voar."
   },
   "43.hoenn": {
     "en": "This POKéMON grows by absorbing moonlight. During the daytime, it buries itself in the ground, leaving only its leaves exposed to avoid detection by its enemies.",
@@ -343,6 +511,10 @@
     "en": "Its scientific name is “Oddium Wanderus.” At night, it is said to walk nearly 1,000 feet on its two roots.",
     "pt": "Seu nome científico é \"Oddium Wanderus\". Dizem que, à noite, ele caminha quase 300 metros com suas duas raízes."
   },
+  "43.leafgreen": {
+    "en": "During the day, it keeps its face buried in the ground. At night, it wanders around sowing its seeds.",
+    "pt": "Durante o dia, mantém o rosto enterrado no chão. À noite, anda por aí espalhando suas sementes."
+  },
   "44.hoenn": {
     "en": "A horribly noxious honey drools from its mouth. One whiff of the honey can result in memory loss. Some fans are said to enjoy this overwhelming stink, however.",
     "pt": "Um mel terrivelmente nocivo escorre de sua boca. Uma única cheirada do mel pode causar perda de memória. Porém, dizem que alguns fãs gostam desse fedor avassalador."
@@ -350,6 +522,10 @@
   "44.kanto": {
     "en": "Its pistils exude an incredibly foul odor. The horrid stench can cause fainting at a distance of 1.25 miles.",
     "pt": "Seus pistilos exalam um odor incrivelmente fétido. O fedor horrível pode causar desmaios a 2 quilômetros de distância."
+  },
+  "44.leafgreen": {
+    "en": "The fluid that oozes from its mouth isn’t drool. It is a nectar that is used to attract prey.",
+    "pt": "O líquido que escorre de sua boca não é baba. É um néctar usado para atrair presas."
   },
   "45.hoenn": {
     "en": "In seasons when it produces more pollen, the air around a VILEPLUME turns yellow with the powder as it walks. The pollen is highly toxic and causes paralysis.",
@@ -359,6 +535,10 @@
     "en": "Its petals are the largest in the world. It fiendishly scatters allergy-causing pollen from its petals.",
     "pt": "Suas pétalas são as maiores do mundo. Ele espalha cruelmente pelas pétalas um pólen que causa alergias."
   },
+  "45.leafgreen": {
+    "en": "The larger its petals, the more toxic pollen it contains. Its big head is heavy and hard to hold up.",
+    "pt": "Quanto maiores as pétalas, mais pólen tóxico elas contêm. Sua cabeça grande é pesada e difícil de sustentar."
+  },
   "46.hoenn": {
     "en": "A PARAS has parasitic tochukaso mushrooms growing on its back. They grow by drawing nutrients from the host. They are valued as a medicine for long life.",
     "pt": "Paras tem cogumelos parasitas chamados tochukaso crescendo nas costas. Eles crescem retirando nutrientes do hospedeiro. São valorizados como remédio para uma vida longa."
@@ -366,6 +546,10 @@
   "46.kanto": {
     "en": "Growing out of the bug’s back are mushrooms called tochukaso. The mushrooms grow with the bug host.",
     "pt": "Das costas do inseto crescem cogumelos chamados tochukaso. Os cogumelos crescem junto com o inseto hospedeiro."
+  },
+  "46.leafgreen": {
+    "en": "Burrows to suck tree roots. The mushrooms on its back grow by drawing nutrients from the bug host.",
+    "pt": "Cava para sugar raízes de árvores. Os cogumelos em suas costas crescem tirando nutrientes do inseto hospedeiro."
   },
   "47.hoenn": {
     "en": "PARASECT are known to infest the roots of large trees en masse and drain nutrients. When an infested tree dies, they move onto another tree all at once.",
@@ -375,6 +559,10 @@
     "en": "It scatters toxic spores from the mushroom cap. In China, the spores are used as herbal medicine.",
     "pt": "Espalha esporos tóxicos pelo chapéu do cogumelo. Na China, os esporos são usados como remédio fitoterápico."
   },
+  "47.leafgreen": {
+    "en": "A host-parasite pair in which the parasite mushroom has taken over the host bug. Prefers damp places.",
+    "pt": "Uma dupla de hospedeiro e parasita, em que o cogumelo parasita dominou o inseto. Prefere lugares úmidos."
+  },
   "48.hoenn": {
     "en": "Its coat of thin, stiff hair that covers its entire body is said to have evolved for protection. Its large eyes never fail to spot even miniscule prey.",
     "pt": "Dizem que a camada de pelos finos e duros que cobre todo o seu corpo evoluiu para protegê-lo. Seus olhos grandes nunca deixam de avistar presas, por menores que sejam."
@@ -382,6 +570,10 @@
   "48.kanto": {
     "en": "Its eyes act as radar, enabling it to be active in darkness. The eyes can also shoot powerful beams.",
     "pt": "Seus olhos funcionam como radar, permitindo que fique ativo na escuridão. Os olhos também podem disparar raios poderosos."
+  },
+  "48.leafgreen": {
+    "en": "Lives in the shadows of tall trees where it eats bugs. It is attracted by light at night.",
+    "pt": "Vive nas sombras de árvores altas, onde come insetos. À noite, é atraído pela luz."
   },
   "49.hoenn": {
     "en": "VENOMOTH are nocturnal--they only are active at night. Their favorite prey are insects that gather around streetlights, attracted by the light in the darkness.",
@@ -391,6 +583,10 @@
     "en": "The wings are covered with dustlike scales. Every time it flaps its wings, it looses highly toxic dust.",
     "pt": "As asas são cobertas por escamas parecidas com pó. Toda vez que bate as asas, solta um pó altamente tóxico."
   },
+  "49.leafgreen": {
+    "en": "The dustlike scales covering its wings are color-coded to indicate the kinds of poison it has.",
+    "pt": "As escamas em pó que cobrem suas asas têm cores que indicam os tipos de veneno que ele possui."
+  },
   "50.hoenn": {
     "en": "DIGLETT are raised in most farms. The reason is simple--wherever they burrow, the soil is left perfectly tilled for growing delicious crops.",
     "pt": "Diglett são criados na maioria das fazendas. O motivo é simples: por onde eles cavam, o solo fica perfeitamente arado para o cultivo de plantações deliciosas."
@@ -398,6 +594,10 @@
   "50.kanto": {
     "en": "It burrows through the ground at a shallow depth. It leaves raised earth in its wake, making it easy to spot.",
     "pt": "Cava pelo chão a pouca profundidade. Deixa a terra elevada por onde passa, o que facilita encontrá-lo."
+  },
+  "50.leafgreen": {
+    "en": "Lives about one yard underground where it feeds on plant roots. It sometimes appears aboveground.",
+    "pt": "Vive a cerca de um metro abaixo da terra, onde se alimenta de raízes. Às vezes aparece na superfície."
   },
   "51.hoenn": {
     "en": "Because the triplets originally split from one body, they think exactly alike. They work cooperatively to burrow endlessly through the ground.",
@@ -407,6 +607,10 @@
     "en": "In battle, it digs through the ground and strikes the unsuspecting foe from an unexpected direction.",
     "pt": "Em batalha, cava pelo chão e ataca o oponente desprevenido de uma direção inesperada."
   },
+  "51.leafgreen": {
+    "en": "A team of DIGLETT triplets. It triggers huge earthquakes by burrowing 60 miles underground.",
+    "pt": "Um time de trigêmeos Diglett. Provoca terremotos enormes ao cavar a quase 100 quilômetros de profundidade."
+  },
   "52.hoenn": {
     "en": "MEOWTH withdraw their sharp claws into their paws to silently sneak about. For some reason, this POKéMON loves shiny coins that glitter with light.",
     "pt": "Meowth recolhem as garras afiadas nas patas para andar em silêncio. Por algum motivo, este Pokémon adora moedas reluzentes que brilham com a luz."
@@ -414,6 +618,10 @@
   "52.kanto": {
     "en": "All it does is sleep during the daytime. At night, it patrols its territory with its eyes aglow.",
     "pt": "Durante o dia, só dorme. À noite, patrulha seu território com os olhos brilhando."
+  },
+  "52.leafgreen": {
+    "en": "Adores round objects. It wanders the streets on a nightly basis to look for dropped loose change.",
+    "pt": "Adora objetos redondos. Vagueia pelas ruas todas as noites em busca de moedas perdidas."
   },
   "53.hoenn": {
     "en": "A PERSIAN’s six bold whiskers sense air movements to determine what is in its vicinity. It becomes docile if grabbed by the whiskers.",
@@ -423,6 +631,10 @@
     "en": "Has a vicious temperament. Beware if it raises its tail straight up. It is a signal that it is about to pounce and bite.",
     "pt": "Tem um temperamento feroz. Cuidado se ele levantar a cauda bem reta. É sinal de que está prestes a dar o bote e morder."
   },
+  "53.leafgreen": {
+    "en": "Although its fur has many admirers, it is tough to raise as a pet because of its fickle meanness.",
+    "pt": "Embora seu pelo tenha muitos admiradores, é difícil criá-lo como bicho de estimação por causa de seu gênio instável e cruel."
+  },
   "54.hoenn": {
     "en": "When its headache intensifies, it starts using strange powers. However, it has no recollection of its powers, so it always looks befuddled and bewildered.",
     "pt": "Quando a dor de cabeça se intensifica, começa a usar poderes estranhos. Porém, não se lembra desses poderes, por isso está sempre com cara de confuso e atordoado."
@@ -430,6 +642,10 @@
   "54.kanto": {
     "en": "It is constantly wracked by a headache. When the headache turns intense, it begins using mysterious powers.",
     "pt": "Sofre constantemente com dores de cabeça. Quando a dor de cabeça fica intensa, começa a usar poderes misteriosos."
+  },
+  "54.leafgreen": {
+    "en": "While lulling its enemies with its vacant look, this wily POKéMON will use psychokinetic powers.",
+    "pt": "Enquanto distrai os inimigos com seu olhar vazio, este Pokémon astuto usa poderes psicocinéticos."
   },
   "55.hoenn": {
     "en": "A GOLDUCK is an adept swimmer. It sometimes joins competitive swimmers in training. It uses psychic powers when its forehead shimmers with light.",
@@ -439,6 +655,10 @@
     "en": "The forelegs are webbed, helping to make it an adept swimmer. It can be seen swimming elegantly in lakes, etc.",
     "pt": "As patas dianteiras são palmadas, o que o torna um nadador habilidoso. Pode ser visto nadando com elegância em lagos e outros lugares."
   },
+  "55.leafgreen": {
+    "en": "Often seen swimming elegantly by lakeshores. It is often mistaken for the Japanese monster Kappa.",
+    "pt": "Visto com frequência nadando com elegância na beira de lagos. Costuma ser confundido com o Kappa, um monstro japonês."
+  },
   "56.hoenn": {
     "en": "When it starts shaking and its nasal breathing turns rough, it’s a sure sign of anger. However, since this happens instantly, there is no time to flee.",
     "pt": "Quando começa a tremer e sua respiração pelo nariz fica pesada, é sinal certo de raiva. Porém, como isso acontece num instante, não há tempo para fugir."
@@ -446,6 +666,10 @@
   "56.kanto": {
     "en": "Light and agile on its feet, and ferocious in temperament. When angered, it flies into an uncontrollable frenzy.",
     "pt": "Leve e ágil, e de temperamento feroz. Quando fica irritado, entra em um frenesi incontrolável."
+  },
+  "56.leafgreen": {
+    "en": "Extremely quick to anger. It could be docile one moment, then thrashing away the next instant.",
+    "pt": "Irrita-se com extrema rapidez. Pode estar dócil num momento e atacar com fúria no instante seguinte."
   },
   "57.hoenn": {
     "en": "When it becomes furious, its blood circulation becomes more robust, and its muscles are made stronger. But it also becomes much less intelligent.",
@@ -455,6 +679,10 @@
     "en": "It is always outrageously furious. If it gives chase, it will tenaciously track the target no matter how far.",
     "pt": "Está sempre absurdamente furioso. Se começa uma perseguição, rastreia o alvo com persistência, não importa a distância."
   },
+  "57.leafgreen": {
+    "en": "Always furious and tenacious to boot. It will not abandon chasing its quarry until it catches up.",
+    "pt": "Sempre furioso e, ainda por cima, persistente. Não desiste de perseguir a presa até alcançá-la."
+  },
   "58.hoenn": {
     "en": "Its superb sense of smell ensures that this POKéMON won’t forget any scent, no matter what. It uses its sense of smell to detect the emotions of others.",
     "pt": "Graças ao olfato excepcional, este Pokémon nunca esquece um cheiro, aconteça o que acontecer. Usa o olfato para detectar as emoções dos outros."
@@ -462,6 +690,10 @@
   "58.kanto": {
     "en": "Very friendly and faithful to people. It will try to repel enemies by barking and biting.",
     "pt": "Muito amigável e fiel às pessoas. Tenta afastar os oponentes latindo e mordendo."
+  },
+  "58.leafgreen": {
+    "en": "It is very protective of its territory. It will bark and bite to repel intruders from its space.",
+    "pt": "É muito protetor de seu território. Late e morde para expulsar intrusos de seu espaço."
   },
   "59.hoenn": {
     "en": "This fleet-footed POKéMON is said to run over 6,200 miles in a single day and night. The fire that blazes wildly within its body is its source of power.",
@@ -471,6 +703,10 @@
     "en": "A POKéMON that is described in Chinese legends. It is said to race at an unbelievable speed.",
     "pt": "Um Pokémon descrito em lendas chinesas. Dizem que corre a uma velocidade inacreditável."
   },
+  "59.leafgreen": {
+    "en": "A POKéMON that has long been admired for its beauty. It runs agilely as if on wings.",
+    "pt": "Um Pokémon admirado há muito tempo por sua beleza. Corre com agilidade, como se tivesse asas."
+  },
   "60.hoenn": {
     "en": "It is possible to see this POKéMON’s spiral innards right through its thin skin. However, the skin is also very flexible. Even sharp fangs bounce right off it.",
     "pt": "É possível ver as entranhas em espiral deste Pokémon através da pele fina. Porém, a pele também é muito flexível. Até presas afiadas ricocheteiam nela."
@@ -478,6 +714,10 @@
   "60.kanto": {
     "en": "Its slick black skin is thin and damp. A part of its internal organs can be seen through the skin as a spiral pattern.",
     "pt": "Sua pele preta e escorregadia é fina e úmida. Parte de seus órgãos internos pode ser vista através da pele, formando um padrão em espiral."
+  },
+  "60.leafgreen": {
+    "en": "Its newly grown legs prevent it from walking well. It appears to prefer swimming over walking.",
+    "pt": "Suas patas recém-crescidas não o deixam andar bem. Parece preferir nadar a andar."
   },
   "61.hoenn": {
     "en": "Its body surface is always wet and slick with an oily fluid. Because of this greasy covering, it can easily slip and slide out of the clutches of any enemy in battle.",
@@ -487,6 +727,10 @@
     "en": "Its two legs are well developed. Even though it can live on the ground, it prefers living in water.",
     "pt": "Suas duas pernas são bem desenvolvidas. Embora consiga viver em terra, prefere viver na água."
   },
+  "61.leafgreen": {
+    "en": "It can live in or out of water. When out of water, it constantly sweats to keep its body slimy.",
+    "pt": "Pode viver dentro ou fora da água. Fora dela, sua o tempo todo para manter o corpo viscoso."
+  },
   "62.hoenn": {
     "en": "Its highly developed muscles never grow fatigued, however much it exercises. This POKéMON can swim back and forth across the Pacific Ocean without effort.",
     "pt": "Seus músculos altamente desenvolvidos nunca se cansam, por mais que se exercite. Este Pokémon consegue cruzar o Oceano Pacífico nadando, ida e volta, sem esforço."
@@ -494,6 +738,10 @@
   "62.kanto": {
     "en": "An adept swimmer, it knows the front crawl, butterfly, and more. It is faster than the best human swimmers.",
     "pt": "Nadador habilidoso, domina o nado crawl, o borboleta e outros estilos. É mais rápido que os melhores nadadores humanos."
+  },
+  "62.leafgreen": {
+    "en": "A swimmer adept at both the front crawl and breaststroke. Easily overtakes the best human swimmers.",
+    "pt": "Um nadador habilidoso tanto no crawl quanto no nado peito. Ultrapassa com facilidade os melhores nadadores humanos."
   },
   "63.hoenn": {
     "en": "A POKéMON that sleeps 18 hours a day. Observation revealed that it uses TELEPORT to change its location once every hour.",
@@ -503,6 +751,10 @@
     "en": "It sleeps for 18 hours a day. It uses a variety of extrasensory powers even while asleep.",
     "pt": "Dorme 18 horas por dia. Usa vários poderes extrassensoriais mesmo enquanto dorme."
   },
+  "63.leafgreen": {
+    "en": "Using its ability to read minds, it will sense impending danger and TELEPORT to safety.",
+    "pt": "Com sua capacidade de ler mentes, ele sente o perigo se aproximando e usa Teleport para um lugar seguro."
+  },
   "64.hoenn": {
     "en": "It is rumored that a boy with psychic abilities suddenly transformed into KADABRA while he was assisting research into extrasensory powers.",
     "pt": "Há rumores de que um garoto com habilidades psíquicas se transformou de repente em Kadabra enquanto ajudava em uma pesquisa sobre poderes extrassensoriais."
@@ -510,6 +762,10 @@
   "64.kanto": {
     "en": "It happened one morning - a boy with extrasensory powers awoke in bed transformed into KADABRA.",
     "pt": "Aconteceu certa manhã: um garoto com poderes extrassensoriais acordou na cama transformado em Kadabra."
+  },
+  "64.leafgreen": {
+    "en": "It emits special alpha waves from its body that induce headaches just by being close.",
+    "pt": "Ele emite ondas alfa especiais que causam dor de cabeça só de chegar perto."
   },
   "65.hoenn": {
     "en": "While it has strong psychic abilities and high intelligence, an ALAKAZAM’s muscles are very weak. It uses psychic power to move its body.",
@@ -519,6 +775,10 @@
     "en": "It does not like physical attacks very much. Instead, it freely uses extra sensory powers to defeat foes.",
     "pt": "Não gosta muito de ataques físicos. Em vez disso, usa livremente poderes extrassensoriais para derrotar os oponentes."
   },
+  "65.leafgreen": {
+    "en": "Its brain can outperform a supercomputer. Its IQ (intelligence quotient) is said to be around 5,000.",
+    "pt": "Seu cérebro supera um supercomputador. Dizem que seu QI (quociente de inteligência) é de cerca de 5.000."
+  },
   "66.hoenn": {
     "en": "It continually undertakes strenuous training to master all forms of martial arts. Its strength lets it easily hoist a sumo wrestler onto its shoulders.",
     "pt": "Treina pesado sem parar para dominar todas as formas de artes marciais. Sua força permite erguer facilmente um lutador de sumô nos ombros."
@@ -526,6 +786,10 @@
   "66.kanto": {
     "en": "Its whole body is composed of muscles. Even though it’s the size of a human child, it can hurl 100 grown-ups.",
     "pt": "Seu corpo inteiro é feito de músculos. Mesmo tendo o tamanho de uma criança humana, consegue arremessar 100 adultos."
+  },
+  "66.leafgreen": {
+    "en": "Loves to build its muscles. It trains in all styles of martial arts to become even stronger.",
+    "pt": "Adora desenvolver os músculos. Treina todos os estilos de artes marciais para ficar ainda mais forte."
   },
   "67.hoenn": {
     "en": "A belt is worn by a MACHOKE to keep its overwhelming power under control. Because it is so dangerous, no one has ever removed the belt.",
@@ -535,6 +799,10 @@
     "en": "Its formidable body never gets tired. It helps people by doing work such as the moving of heavy goods.",
     "pt": "Seu corpo formidável nunca se cansa. Ajuda as pessoas fazendo trabalhos como carregar cargas pesadas."
   },
+  "67.leafgreen": {
+    "en": "Its muscular body is so powerful, it must wear a power-save belt to be able to regulate its motions.",
+    "pt": "Seu corpo musculoso é tão poderoso que ele precisa usar um cinto limitador de força para controlar seus movimentos."
+  },
   "68.hoenn": {
     "en": "It is impossible to defend against punches and chops doled out by its four arms. Its fighting spirit flares up when it faces a tough opponent.",
     "pt": "É impossível se defender dos socos e golpes de mão desferidos por seus quatro braços. Seu espírito de luta se inflama quando enfrenta um oponente difícil."
@@ -542,6 +810,10 @@
   "68.kanto": {
     "en": "Its four ruggedly developed arms can launch a flurry of 1,000 punches in just two seconds.",
     "pt": "Seus quatro braços robustos conseguem disparar uma rajada de 1.000 socos em apenas dois segundos."
+  },
+  "68.leafgreen": {
+    "en": "Its superpowerful punches are said to knock the victim flying clear over the horizon.",
+    "pt": "Dizem que seus socos superpoderosos lançam a vítima para além do horizonte."
   },
   "69.hoenn": {
     "en": "A BELLSPROUT’s thin and flexible body lets it bend and sway to avoid any attack, however strong it may be. From its mouth, it leaks a fluid that melts even iron.",
@@ -551,6 +823,10 @@
     "en": "Its bud looks like a human face. Because of the bud, it is rumored to be a type of legendary mandrake plant.",
     "pt": "Seu botão parece um rosto humano. Por causa dele, há boatos de que seja uma espécie da lendária mandrágora."
   },
+  "69.leafgreen": {
+    "en": "A carnivorous POKéMON that traps and eats bugs. It appears to use its root feet to replenish moisture.",
+    "pt": "Um Pokémon carnívoro que captura e come insetos. Parece usar os pés de raiz para repor a umidade."
+  },
   "70.hoenn": {
     "en": "At night, a WEEPINBELL hangs on to a tree branch with its hooked rear and sleeps. If it moves around in its sleep, it may wake up to find itself on the ground.",
     "pt": "À noite, Weepinbell se pendura em um galho de árvore pela parte traseira em forma de gancho e dorme. Se ele se mexe durante o sono, pode acordar no chão."
@@ -558,6 +834,10 @@
   "70.kanto": {
     "en": "The leafy parts act as cutters for slashing foes. It spits a fluid that dissolves everything.",
     "pt": "As partes de folha funcionam como lâminas para cortar os oponentes. Cospe um fluido que dissolve tudo."
+  },
+  "70.leafgreen": {
+    "en": "It spits out POISONPOWDER to immobilize the enemy and then finishes it with a spray of ACID.",
+    "pt": "Ele cospe Poison Powder para imobilizar o inimigo e depois acaba com ele com um jato de Acid."
   },
   "71.hoenn": {
     "en": "The long vine extending from its head is waved about as if it were a living thing to attract prey. When an unsuspecting victim approaches, it is swallowed whole.",
@@ -567,6 +847,10 @@
     "en": "Lures prey into its mouth with a honeylike aroma. The helpless prey is melted with a dissolving fluid.",
     "pt": "Atrai presas para a boca com um aroma parecido com mel. A presa indefesa é derretida por um fluido dissolvente."
   },
+  "71.leafgreen": {
+    "en": "Said to live in huge colonies deep in jungles, although no one has ever returned from there.",
+    "pt": "Dizem que vive em colônias enormes no fundo das selvas, embora ninguém jamais tenha voltado de lá."
+  },
   "72.hoenn": {
     "en": "Its body is almost entirely composed of water. It ensnares its foe with its two long tentacles, then stabs with the poison stingers at their tips.",
     "pt": "Seu corpo é composto quase totalmente de água. Ele prende o oponente com seus dois tentáculos longos e o fura com os ferrões venenosos das pontas."
@@ -574,6 +858,10 @@
   "72.kanto": {
     "en": "Its eyes are as transparent as crystals. From them, it shoots mysterious beams of light.",
     "pt": "Seus olhos são transparentes como cristais. Deles, dispara misteriosos raios de luz."
+  },
+  "72.leafgreen": {
+    "en": "Drifts in shallow seas. Anglers who hook them by accident are often punished by their stingers.",
+    "pt": "Flutua em mares rasos. Pescadores que o fisgam por acidente muitas vezes são castigados por seus ferrões."
   },
   "73.hoenn": {
     "en": "It lives in complex rock formations on the ocean floor and traps prey using its 80 tentacles. Its red orbs glow when it grows excited or agitated.",
@@ -583,6 +871,10 @@
     "en": "It has 80 tentacles that move about freely. They can sting, causing poisoning and sharp, stabbing pain.",
     "pt": "Tem 80 tentáculos que se movem livremente. Eles podem ferroar, causando envenenamento e uma dor aguda e lancinante."
   },
+  "73.leafgreen": {
+    "en": "The tentacles are normally kept short. On hunts, they are extended to ensnare and immobilize prey.",
+    "pt": "Seus tentáculos normalmente ficam curtos. Na caça, eles se estendem para enredar e imobilizar a presa."
+  },
   "74.hoenn": {
     "en": "It climbs mountain paths using only the power of its arms. Because they look just like boulders lining paths, hikers may step on them without noticing.",
     "pt": "Sobe trilhas de montanha usando só a força dos braços. Como são iguaizinhos às pedras à beira das trilhas, quem faz trilha pode pisar neles sem perceber."
@@ -590,6 +882,10 @@
   "74.kanto": {
     "en": "Its round form makes it easy to pick up. Some people have used them to hurl at each other in a snowball fight.",
     "pt": "Seu formato redondo facilita pegá-lo. Algumas pessoas já os usaram para arremessar umas nas outras em guerras de bolas de neve."
+  },
+  "74.leafgreen": {
+    "en": "Found in fields and mountains. Mistaking them for boulders, people often step or trip on them.",
+    "pt": "Encontrado em campos e montanhas. Por confundi-lo com uma rocha, as pessoas costumam pisar ou tropeçar nele."
   },
   "75.hoenn": {
     "en": "They descend from mountains by tumbling down steep slopes. They are so brutal, they smash aside obstructing trees and massive boulders with thunderous tackles.",
@@ -599,6 +895,10 @@
     "en": "Be careful while hiking on mountain trails. GRAVELER may come rolling down the path without slowing.",
     "pt": "Tome cuidado ao fazer trilhas nas montanhas. Graveler pode vir rolando pelo caminho sem diminuir a velocidade."
   },
+  "75.leafgreen": {
+    "en": "Rolls down slopes to move. It rolls over any obstacle without slowing or changing its direction.",
+    "pt": "Move-se rolando ladeira abaixo. Passa por cima de qualquer obstáculo sem desacelerar nem mudar de direção."
+  },
   "76.hoenn": {
     "en": "It is said to live in volcanic craters on mountain peaks. Once a year, it sheds its hide and grows larger. The shed hide crumbles and returns to the soil.",
     "pt": "Dizem que vive em crateras vulcânicas no alto das montanhas. Uma vez por ano, troca de couro e cresce. O couro descartado se desfaz e volta ao solo."
@@ -606,6 +906,10 @@
   "76.kanto": {
     "en": "It is enclosed in a hard shell that is as rugged as slabs of rock. It sheds skin once a year to grow larger.",
     "pt": "É envolto por uma casca dura, áspera como placas de rocha. Troca de pele uma vez por ano para crescer."
+  },
+  "76.leafgreen": {
+    "en": "Its boulder-like body is extremely hard. It can easily withstand dynamite blasts without taking damage.",
+    "pt": "Seu corpo, que parece uma rocha, é extremamente duro. Aguenta explosões de dinamite com facilidade, sem se ferir."
   },
   "77.hoenn": {
     "en": "A PONYTA is very weak at birth. It can barely stand up. Its legs become stronger as it stumbles and falls while trying to keep up with its parent.",
@@ -615,6 +919,10 @@
     "en": "Its body is light, and its legs are incredibly powerful. It can clear Ayers Rock in one leap.",
     "pt": "Seu corpo é leve, e suas pernas são incrivelmente fortes. Consegue passar por cima de Ayers Rock com um só salto."
   },
+  "77.leafgreen": {
+    "en": "Its hooves are ten times harder than diamond. It can trample anything completely flat in little time.",
+    "pt": "Seus cascos são dez vezes mais duros que o diamante. Ele pode achatar qualquer coisa em pouco tempo."
+  },
   "78.hoenn": {
     "en": "It usually canters casually in the fields and plains. But once a RAPIDASH turns serious, its fiery manes flare and blaze as it gallops its way up to 150 mph.",
     "pt": "Costuma trotar tranquilamente pelos campos e planícies. Mas, quando Rapidash fica sério, suas crinas flamejantes se inflamam e ardem enquanto ele galopa a até 240 km/h."
@@ -622,6 +930,10 @@
   "78.kanto": {
     "en": "It can gallop at a top speed of 150 miles per hour. It can race as fast as a bullet train while ablaze.",
     "pt": "Consegue galopar a uma velocidade máxima de 240 km/h. Corre tão rápido quanto um trem-bala enquanto está em chamas."
+  },
+  "78.leafgreen": {
+    "en": "Very competitive, this POKéMON will chase anything that moves fast in the hopes of racing it.",
+    "pt": "Muito competitivo, este Pokémon persegue qualquer coisa que se mova rápido, na esperança de apostar corrida."
   },
   "79.hoenn": {
     "en": "It catches prey by dipping its tail in water at the side of a river. But it often forgets what it is doing and spends entire days just loafing at water’s edge.",
@@ -631,6 +943,10 @@
     "en": "It is always vacantly lost in thought, but no one knows what it is thinking about. It is good at fishing with its tail.",
     "pt": "Está sempre perdido em pensamentos, com o olhar vago, mas ninguém sabe no que ele está pensando. É bom em pescar com a cauda."
   },
+  "79.leafgreen": {
+    "en": "Incredibly slow and dopey. It takes five seconds for it to feel pain when under attack.",
+    "pt": "Incrivelmente lento e bobo. Leva cinco segundos para sentir dor quando é atacado."
+  },
   "80.hoenn": {
     "en": "Its tail has a SHELLDER firmly attached with a bite. As a result, the tail can’t be used for fishing anymore. This forces it to reluctantly swim and catch prey.",
     "pt": "Tem um Shellder firmemente preso à cauda por uma mordida. Por isso, a cauda não serve mais para pescar. Isso o obriga a nadar a contragosto para capturar presas."
@@ -638,6 +954,10 @@
   "80.kanto": {
     "en": "When a SLOWPOKE went hunting in the sea, its tail was bitten by a SHELLDER. That made it evolve into SLOWBRO.",
     "pt": "Quando um Slowpoke foi caçar no mar, sua cauda foi mordida por um Shellder. Isso o fez evoluir para Slowbro."
+  },
+  "80.leafgreen": {
+    "en": "The SHELLDER that latches onto SLOWPOKE’s tail is said to feed on the host’s leftover scraps.",
+    "pt": "Dizem que o Shellder preso à cauda do Slowpoke se alimenta das sobras de seu hospedeiro."
   },
   "81.hoenn": {
     "en": "The units at its sides are extremely powerful magnets. They generate enough magnetism to draw in iron objects from over 300 feet away.",
@@ -647,6 +967,10 @@
     "en": "It moves while constantly hovering. It discharges THUNDER WAVE and so on from the units at its sides.",
     "pt": "Move-se sempre flutuando. Lança Thunder Wave e outros golpes pelas unidades nas laterais."
   },
+  "81.leafgreen": {
+    "en": "Uses antigravity to stay suspended. Appears without warning and uses THUNDER WAVE and similar moves.",
+    "pt": "Usa antigravidade para ficar suspenso. Aparece sem aviso e usa Thunder Wave e golpes parecidos."
+  },
   "82.hoenn": {
     "en": "It is actually three MAGNEMITE linked by magnetism. It generates powerful radio waves that raise temperatures by 3.6 degrees F within a 3,300-foot radius.",
     "pt": "Na verdade, são três Magnemite ligados por magnetismo. Gera ondas de rádio poderosas que elevam a temperatura em 2 °C num raio de 1 quilômetro."
@@ -654,6 +978,10 @@
   "82.kanto": {
     "en": "A linked cluster formed of several MAGNEMITE. It discharges powerful magnetic waves at high voltage.",
     "pt": "Um grupo interligado formado por vários Magnemite. Emite ondas magnéticas poderosas em alta voltagem."
+  },
+  "82.leafgreen": {
+    "en": "Formed by several MAGNEMITE linked together. They frequently appear when sunspots flare up.",
+    "pt": "Formado por vários Magnemite ligados entre si. Costuma aparecer quando as manchas solares se intensificam."
   },
   "83.hoenn": {
     "en": "It is always seen with a stick from a plant. Apparently, there are good sticks and bad sticks. This POKéMON occasionally fights with others over choice sticks.",
@@ -663,6 +991,10 @@
     "en": "It always walks about with a plant stalk clamped in its beak. The stalk is used for building its nest.",
     "pt": "Sempre anda por aí com um talo de planta preso no bico. O talo é usado para construir o ninho."
   },
+  "83.leafgreen": {
+    "en": "The plant stalk it holds is its weapon. The stalk is used like a sword to cut all sorts of things.",
+    "pt": "O talo de planta que ele segura é sua arma. Usa o talo como uma espada para cortar todo tipo de coisa."
+  },
   "84.hoenn": {
     "en": "Even while eating or sleeping, one of the heads remains always vigilant for any sign of danger. When threatened, it flees at over 60 miles per hour.",
     "pt": "Mesmo comendo ou dormindo, uma das cabeças está sempre atenta a qualquer sinal de perigo. Quando ameaçado, foge a mais de 95 km/h."
@@ -670,6 +1002,10 @@
   "84.kanto": {
     "en": "A two-headed POKéMON that was discovered as a sudden mutation. It runs at a pace of over 60 miles per hour.",
     "pt": "Um Pokémon de duas cabeças que foi descoberto como uma mutação repentina. Corre a mais de 95 km/h."
+  },
+  "84.leafgreen": {
+    "en": "A bird that makes up for its poor flying with its fast foot speed. Leaves giant footprints.",
+    "pt": "Uma ave que compensa o voo ruim com a velocidade das patas. Deixa pegadas gigantes."
   },
   "85.hoenn": {
     "en": "A peculiar POKéMON species with three heads. It vigorously races across grassy plains even in arid seasons with little rainfall.",
@@ -679,6 +1015,10 @@
     "en": "An odd species that is rarely found. The three heads respectively represent joy, sadness, and anger.",
     "pt": "Uma espécie estranha, raramente encontrada. As três cabeças representam, respectivamente, alegria, tristeza e raiva."
   },
+  "85.leafgreen": {
+    "en": "Uses its three brains to execute complex plans. While two heads sleep, one head is said to stay awake.",
+    "pt": "Usa seus três cérebros para executar planos complexos. Dizem que, enquanto duas cabeças dormem, uma fica acordada."
+  },
   "86.hoenn": {
     "en": "SEEL hunt for prey in frigid, ice-covered seas. When it needs to breathe, it punches a hole through the ice with the sharply protruding section of its head.",
     "pt": "Seel caçam presas em mares gelados e cobertos de gelo. Quando precisa respirar, abre um buraco no gelo com a parte pontuda que se projeta de sua cabeça."
@@ -686,6 +1026,10 @@
   "86.kanto": {
     "en": "Covered with light blue fur, its hide is thick and tough. It is active in bitter cold of minus 40 degrees Fahrenheit.",
     "pt": "Coberto por uma pelagem azul-clara, seu couro é grosso e resistente. Fica ativo no frio intenso de 40 °C negativos."
+  },
+  "86.leafgreen": {
+    "en": "The protruding horn on its head is very hard. It is used for bashing through thick icebergs.",
+    "pt": "O chifre que sai de sua cabeça é muito duro. Serve para abrir caminho através de icebergs espessos."
   },
   "87.hoenn": {
     "en": "It loves to snooze on bitterly cold ice. The sight of this POKéMON sleeping on a glacier was mistakenly thought to be a mermaid by a mariner long ago.",
@@ -695,6 +1039,10 @@
     "en": "Its body is covered with a pure white fur. The colder the weather, the more active it becomes.",
     "pt": "Seu corpo é coberto por uma pelagem branquíssima. Quanto mais frio faz, mais ativo ele fica."
   },
+  "87.leafgreen": {
+    "en": "It stores thermal energy in the body. It swims at a steady eight knots even in intensely cold waters.",
+    "pt": "Armazena energia térmica no corpo. Nada a oito nós constantes, mesmo em águas intensamente frias."
+  },
   "88.hoenn": {
     "en": "Born from polluted sludge in the sea, GRIMER’s favorite food is anything filthy. They feed on wastewater pumped out from factories.",
     "pt": "Nascido da lama poluída do mar, Grimer tem como comida favorita qualquer coisa imunda. Eles se alimentam da água residual despejada pelas fábricas."
@@ -702,6 +1050,10 @@
   "88.kanto": {
     "en": "Sludge exposed to X rays from the moon transformed into GRIMER. It loves feeding on filthy things.",
     "pt": "Uma lama exposta aos raios X da lua se transformou em Grimer. Adora se alimentar de coisas imundas."
+  },
+  "88.leafgreen": {
+    "en": "Appears in filthy areas. It thrives by sucking up polluted sludge that is pumped out of factories.",
+    "pt": "Aparece em áreas imundas. Prospera sugando o lodo poluído que as fábricas despejam."
   },
   "89.hoenn": {
     "en": "It prefers warm and humid habitats. In the summertime, the toxic substances in its body intensify, making MUK reek like putrid kitchen garbage.",
@@ -711,6 +1063,10 @@
     "en": "It is usually undetectable because it blends in with the ground. Touching it can cause terrible poisoning.",
     "pt": "Geralmente é impossível de detectar, pois se confunde com o chão. Tocar nele pode causar um envenenamento terrível."
   },
+  "89.leafgreen": {
+    "en": "Thickly covered with a filthy, vile sludge. It is so toxic, even its footprints contain poison.",
+    "pt": "Coberto por uma camada grossa de lodo imundo e repugnante. É tão tóxico que até suas pegadas contêm veneno."
+  },
   "90.hoenn": {
     "en": "At night, it burrows a hole in the seafloor with its broad tongue to make a place to sleep. While asleep, it closes its shell, but leaves its tongue hanging out.",
     "pt": "À noite, cava um buraco no fundo do mar com sua língua larga para ter onde dormir. Enquanto dorme, fecha a concha, mas deixa a língua para fora."
@@ -718,6 +1074,10 @@
   "90.kanto": {
     "en": "It is encased in a shell that is harder than diamond. Inside, however, it is surprisingly tender.",
     "pt": "É envolto por uma concha mais dura que diamante. Por dentro, porém, é surpreendentemente mole."
+  },
+  "90.leafgreen": {
+    "en": "Its hard shell repels any kind of attack. It is vulnerable only when its shell is open.",
+    "pt": "Sua concha dura repele qualquer tipo de ataque. Só fica vulnerável quando a concha está aberta."
   },
   "91.hoenn": {
     "en": "It swims in the sea by swallowing water, then jetting it out toward the rear. The CLOYSTER shoots spikes from its shell using the same system.",
@@ -727,6 +1087,10 @@
     "en": "Its shell is extremely hard. It cannot be shattered, even with a bomb. The shell opens only when it is attacking.",
     "pt": "Sua concha é extremamente dura. Não pode ser despedaçada nem com uma bomba. A concha só se abre quando ele está atacando."
   },
+  "91.leafgreen": {
+    "en": "When attacked, it launches its horns in quick volleys. Its innards have never been seen.",
+    "pt": "Quando é atacado, dispara seus chifres em rajadas rápidas. Ninguém jamais viu o que há dentro dele."
+  },
   "92.hoenn": {
     "en": "When exposed to a strong wind, a GASTLY’s gaseous body quickly dwindles away. They cluster under the eaves of houses to escape the ravages of wind.",
     "pt": "Quando exposto a um vento forte, o corpo gasoso de Gastly se dissipa rapidamente. Eles se agrupam sob os beirais das casas para escapar da fúria do vento."
@@ -734,6 +1098,10 @@
   "92.kanto": {
     "en": "A being that exists as a thin gas. It can topple an Indian elephant by enveloping the prey in two seconds.",
     "pt": "Um ser que existe como um gás rarefeito. Consegue derrubar um elefante-indiano envolvendo a presa em dois segundos."
+  },
+  "92.leafgreen": {
+    "en": "Almost invisible, this gaseous POKéMON cloaks the target and puts it to sleep without notice.",
+    "pt": "Quase invisível, este Pokémon gasoso envolve o alvo e o faz dormir sem que ele perceba."
   },
   "93.hoenn": {
     "en": "If a HAUNTER beckons you while it is floating in darkness, don’t approach it. This POKéMON will try to lick you with its tongue and steal your life away.",
@@ -743,6 +1111,10 @@
     "en": "If you get the feeling of being watched in darkness when nobody is around, HAUNTER is there.",
     "pt": "Se você sentir que está sendo observado no escuro quando não há ninguém por perto, é Haunter que está lá."
   },
+  "93.leafgreen": {
+    "en": "Because of its ability to slip through block walls, it is said to be from another dimension.",
+    "pt": "Por causa de sua capacidade de atravessar paredes de blocos, dizem que ele vem de outra dimensão."
+  },
   "94.hoenn": {
     "en": "Deep in the night, your shadow cast by a streetlight may suddenly overtake you. It is actually a GENGAR running past you, pretending to be your shadow.",
     "pt": "No meio da noite, sua sombra projetada por um poste de luz pode ultrapassar você de repente. Na verdade, é um Gengar correndo ao seu lado, fingindo ser sua sombra."
@@ -750,6 +1122,10 @@
   "94.kanto": {
     "en": "It is said to emerge from darkness to steal the lives of those who become lost in mountains.",
     "pt": "Dizem que surge da escuridão para roubar a vida de quem se perde nas montanhas."
+  },
+  "94.leafgreen": {
+    "en": "On the night of a full moon, if shadows move on their own and laugh, it must be GENGAR’s doing.",
+    "pt": "Em noite de lua cheia, se as sombras se moverem sozinhas e rirem, só pode ser obra de um Gengar."
   },
   "95.hoenn": {
     "en": "There is a magnet in its brain that prevents an ONIX from losing direction while tunneling. As it grows older, its body becomes steadily rounder and smoother.",
@@ -759,6 +1135,10 @@
     "en": "It usually lives underground. It searches for food while boring its way through the ground at 50 miles per hour.",
     "pt": "Geralmente vive no subsolo. Procura comida enquanto escava o chão a 80 km/h."
   },
+  "95.leafgreen": {
+    "en": "As it grows, the stone portions of its body harden to become similar to black-colored diamonds.",
+    "pt": "Conforme cresce, as partes de pedra de seu corpo endurecem e ficam parecidas com diamantes negros."
+  },
   "96.hoenn": {
     "en": "If your nose becomes itchy while you are sleeping, it’s a sure sign that a DROWZEE is standing above your pillow and trying to eat your dream through your nostrils.",
     "pt": "Se seu nariz começar a coçar enquanto você dorme, é sinal certo de que um Drowzee está em cima do seu travesseiro tentando comer seu sonho pelas suas narinas."
@@ -766,6 +1146,10 @@
   "96.kanto": {
     "en": "A descendent of the legendary animal baku, which is said to eat dreams. It is skilled at hypnotism.",
     "pt": "Descendente do lendário animal baku, que dizem comer sonhos. É habilidoso em hipnose."
+  },
+  "96.leafgreen": {
+    "en": "Puts enemies to sleep, then eats their dreams. Occasionally gets sick from eating only bad dreams.",
+    "pt": "Faz os inimigos dormirem e come seus sonhos. De vez em quando passa mal por comer só pesadelos."
   },
   "97.hoenn": {
     "en": "The arcing movement and glitter of the pendulum in a HYPNO’s hand lull the foe into deep hypnosis. While searching for prey, it polishes the pendulum.",
@@ -775,6 +1159,10 @@
     "en": "It carries a pendulum-like device. There once was an incident in which it took away a child it hypnotized.",
     "pt": "Carrega um objeto parecido com um pêndulo. Certa vez, houve um incidente em que ele levou embora uma criança que tinha hipnotizado."
   },
+  "97.leafgreen": {
+    "en": "When it locks eyes with an enemy, it will use a mix of PSI moves such as HYPNOSIS and CONFUSION.",
+    "pt": "Quando cruza o olhar com um inimigo, usa uma mistura de golpes psíquicos, como Hypnosis e Confusion."
+  },
   "98.hoenn": {
     "en": "KRABBY live in holes dug into beaches. On sandy shores with little in the way of food, they can be seen squabbling with each other over territory.",
     "pt": "Krabby vivem em buracos cavados nas praias. Em praias arenosas com pouca comida, dá para vê-los brigando entre si por território."
@@ -782,6 +1170,10 @@
   "98.kanto": {
     "en": "It can be found near the sea. The large pincers grow back if they are torn out of their sockets.",
     "pt": "Pode ser encontrado perto do mar. As pinças grandes crescem de novo se forem arrancadas."
+  },
+  "98.leafgreen": {
+    "en": "Its pincers are not only powerful weapons, they are used for balance when walking sideways.",
+    "pt": "Suas pinças não são só armas poderosas: também servem para manter o equilíbrio ao andar de lado."
   },
   "99.hoenn": {
     "en": "It waves its huge, oversized claw in the air to communicate with others. But since the claw is so heavy, this POKéMON quickly tires.",
@@ -791,6 +1183,10 @@
     "en": "Its large and hard pincer has 10,000- horsepower strength. However, being so big, it is unwieldy to move.",
     "pt": "Sua pinça grande e dura tem a força de 10.000 cavalos. Porém, por ser tão grande, é difícil de mover."
   },
+  "99.leafgreen": {
+    "en": "The large pincer has 10,000-horsepower crushing force. However, its huge size makes it unwieldy to use.",
+    "pt": "A pinça maior esmaga com a força de 10.000 cavalos. Mas o tamanho enorme a torna difícil de usar."
+  },
   "100.hoenn": {
     "en": "It bears an uncanny and unexplained resemblance to a POKé BALL. Because it explodes at the slightest shock, even veteran TRAINERS treat it with caution.",
     "pt": "Tem uma semelhança estranha e inexplicável com uma Poké Ball. Como explode ao menor impacto, até Treinadores veteranos o tratam com cautela."
@@ -798,6 +1194,10 @@
   "100.kanto": {
     "en": "A life-form whose identity is unknown. It is said to SCREECH or suddenly SELFDESTRUCT.",
     "pt": "Uma forma de vida de identidade desconhecida. Dizem que solta Screech ou usa Selfdestruct de repente."
+  },
+  "100.leafgreen": {
+    "en": "Usually found in power plants. Easily mistaken for a POKé BALL, it has zapped many people.",
+    "pt": "Costuma ser encontrado em usinas de energia. Fácil de confundir com uma Poké Ball, já deu choque em muita gente."
   },
   "101.hoenn": {
     "en": "They appear in great numbers at electric power plants. Because they feed on electricity, they cause massive and chaotic blackouts in nearby cities.",
@@ -807,6 +1207,10 @@
     "en": "It explodes in response to even minor stimuli. It is feared, with the nickname of “The Bomb Ball.”",
     "pt": "Explode em resposta até a pequenos estímulos. É temido e tem o apelido de \"A Bola Bomba\"."
   },
+  "101.leafgreen": {
+    "en": "It stores electric energy under very high pressure. It often explodes with little or no provocation.",
+    "pt": "Armazena energia elétrica sob altíssima pressão. Costuma explodir com pouca ou nenhuma provocação."
+  },
   "102.hoenn": {
     "en": "It consists of six eggs that care for each other. The eggs attract each other and spin around. When cracks increasingly appear, it is close to evolution.",
     "pt": "É formado por seis ovos que cuidam uns dos outros. Os ovos se atraem e giram. Quando aparecem cada vez mais rachaduras, está perto de evoluir."
@@ -814,6 +1218,10 @@
   "102.kanto": {
     "en": "Even though it appears to be eggs of some sort, it was discovered to be a life- form more like plant seeds.",
     "pt": "Embora pareça ser algum tipo de ovo, descobriu-se que é uma forma de vida mais parecida com sementes de plantas."
+  },
+  "102.leafgreen": {
+    "en": "It is often mistaken for eggs. When disturbed, they quickly gather and attack in swarms.",
+    "pt": "É confundido com ovos com frequência. Quando incomodados, eles se juntam depressa e atacam em bando."
   },
   "103.hoenn": {
     "en": "Originally from the tropics, EXEGGUTOR’s heads grow larger from exposure to strong sunlight. It is said that when the heads fall, they group to form an EXEGGCUTE.",
@@ -823,6 +1231,10 @@
     "en": "It is called “The Walking Tropical Rainforest.” Each of the nuts has a face and a will of its own.",
     "pt": "É chamado de \"A Floresta Tropical Ambulante\". Cada um de seus frutos tem rosto e vontade própria."
   },
+  "103.leafgreen": {
+    "en": "It is said that on rare occasions, one of its heads will drop off and continue on as an EXEGGCUTE.",
+    "pt": "Dizem que, em raras ocasiões, uma de suas cabeças cai e continua a vida como um Exeggcute."
+  },
   "104.hoenn": {
     "en": "It pines for the mother it will never see again. Seeing a likeness of its mother in the full moon, it cries. The stains on the skull it wears are from its tears.",
     "pt": "Sente saudade da mãe que nunca mais verá. Ao ver a imagem da mãe na lua cheia, chora. As manchas no crânio que usa são de suas lágrimas."
@@ -830,6 +1242,10 @@
   "104.kanto": {
     "en": "It wears the skull of its dead mother on its head. When it becomes lonesome, it is said to cry loudly.",
     "pt": "Usa o crânio da mãe morta na cabeça. Dizem que, quando se sente sozinho, chora alto."
+  },
+  "104.leafgreen": {
+    "en": "Because it never removes its skull helmet, no one has ever seen this POKéMON’s real face.",
+    "pt": "Como nunca tira seu capacete de caveira, ninguém jamais viu o verdadeiro rosto deste Pokémon."
   },
   "105.hoenn": {
     "en": "A MAROWAK is the evolved form of a CUBONE that has grown tough by overcoming the grief of losing its mother. Its tempered and hardened spirit is not easily broken.",
@@ -839,6 +1255,10 @@
     "en": "It is small and was originally very weak. Its temperament turned ferocious when it began using bones.",
     "pt": "É pequeno e originalmente era muito fraco. Seu temperamento ficou feroz quando começou a usar ossos."
   },
+  "105.leafgreen": {
+    "en": "The bone it holds is its key weapon. It throws the bone skillfully like a boomerang to KO targets.",
+    "pt": "O osso que segura é sua principal arma. Ele o arremessa com habilidade, como um bumerangue, para nocautear os alvos."
+  },
   "106.hoenn": {
     "en": "Its legs freely stretch and contract. Using these springlike limbs, it bowls over foes with devastating kicks. After battle, it rubs down its tired legs.",
     "pt": "Suas pernas se esticam e se contraem livremente. Usando esses membros que parecem molas, derruba os oponentes com chutes devastadores. Depois da batalha, massageia as pernas cansadas."
@@ -846,6 +1266,10 @@
   "106.kanto": {
     "en": "The legs freely contract and stretch. The stretchy legs allow it to hit a distant foe with a rising kick.",
     "pt": "As pernas se contraem e se esticam livremente. As pernas elásticas permitem acertar um oponente distante com um chute ascendente."
+  },
+  "106.leafgreen": {
+    "en": "When in a hurry, its legs lengthen progressively. It runs smoothly with extra-long, loping strides.",
+    "pt": "Quando está com pressa, suas pernas se alongam aos poucos. Ele corre com suavidade, em passadas muito largas."
   },
   "107.hoenn": {
     "en": "A HITMONCHAN is said to possess the spirit of a boxer who aimed to become the world champion. Having an indomitable spirit means that it will never give up.",
@@ -855,6 +1279,10 @@
     "en": "The spirit of a pro boxer has infused this POKéMON. It throws punches that are faster than a bullet train.",
     "pt": "O espírito de um boxeador profissional está impregnado neste Pokémon. Dá socos mais rápidos que um trem-bala."
   },
+  "107.leafgreen": {
+    "en": "While apparently doing nothing, it fires punches in lightning-fast volleys that are impossible to see.",
+    "pt": "Enquanto parece não fazer nada, dispara rajadas de socos rápidos como um raio, impossíveis de ver."
+  },
   "108.hoenn": {
     "en": "Whenever it sees something unfamiliar, it always licks the object because it memorizes things by texture and taste. It is somewhat put off by sour things.",
     "pt": "Sempre que vê algo desconhecido, lambe o objeto, pois memoriza as coisas pela textura e pelo sabor. Não gosta muito de coisas azedas."
@@ -862,6 +1290,10 @@
   "108.kanto": {
     "en": "Its tongue is twice the length of its body. It can be moved like an arm for grabbing food and attacking.",
     "pt": "Sua língua tem o dobro do comprimento de seu corpo. Ele pode movê-la como um braço para pegar comida e atacar."
+  },
+  "108.leafgreen": {
+    "en": "Its tongue can be extended like a chameleon’s. It leaves a tingling sensation when it licks enemies.",
+    "pt": "Sua língua se estica como a de um camaleão. Deixa uma sensação de formigamento quando lambe os inimigos."
   },
   "109.hoenn": {
     "en": "Getting up close to a KOFFING will give you a chance to observe, through its thin skin, the toxic gases swirling inside. It blows up at the slightest stimulation.",
@@ -871,6 +1303,10 @@
     "en": "Its thin, balloon-like body is inflated by horribly toxic gases. It reeks when it is nearby.",
     "pt": "Seu corpo fino, parecido com um balão, é inflado por gases terrivelmente tóxicos. Fede quando está por perto."
   },
+  "109.leafgreen": {
+    "en": "Because it stores several kinds of toxic gases in its body, it is prone to exploding without warning.",
+    "pt": "Como guarda vários tipos de gases tóxicos no corpo, pode explodir sem aviso."
+  },
   "110.hoenn": {
     "en": "By diluting its toxic gases with a special process, the highest grade of perfume can be extracted. To WEEZING, gases emanating from garbage are the ultimate feast.",
     "pt": "Diluindo seus gases tóxicos com um processo especial, é possível extrair um perfume da mais alta qualidade. Para Weezing, os gases que saem do lixo são o banquete supremo."
@@ -878,6 +1314,10 @@
   "110.kanto": {
     "en": "Very rarely, a sudden mutation can result in two small KOFFING twins becoming conjoined as a WEEZING.",
     "pt": "Muito raramente, uma mutação repentina pode fazer dois pequenos Koffing gêmeos se fundirem em um Weezing."
+  },
+  "110.leafgreen": {
+    "en": "Where two kinds of poison gases meet, two KOFFING can fuse into a WEEZING over many years.",
+    "pt": "Onde dois tipos de gases venenosos se encontram, dois Koffing podem se fundir num Weezing ao longo de muitos anos."
   },
   "111.hoenn": {
     "en": "Once it starts running, it doesn’t stop. Its tiny brain makes it so stupid that it can’t remember why it started running in the first place.",
@@ -887,6 +1327,10 @@
     "en": "Strong, but not too bright, this POKéMON can shatter even a skyscraper with its charging TACKLES.",
     "pt": "Forte, mas não muito esperto, este Pokémon consegue destruir até um arranha-céu com seu Tackle em disparada."
   },
+  "111.leafgreen": {
+    "en": "Its massive bones are 1,000 times harder than human bones. Its TACKLE can knock a semitrailer flying.",
+    "pt": "Seus ossos enormes são 1.000 vezes mais duros que os humanos. Seu Tackle pode fazer uma carreta voar."
+  },
   "112.hoenn": {
     "en": "Its horn, which rotates like a drill, destroys tall buildings with one strike. It stands on its hind legs, and its brain is well developed.",
     "pt": "Seu chifre, que gira como uma broca, destrói prédios altos com um só golpe. Fica de pé sobre as patas traseiras, e seu cérebro é bem desenvolvido."
@@ -894,6 +1338,10 @@
   "112.kanto": {
     "en": "It begins walking on its hind legs after evolution. It can punch holes through boulders with its horn.",
     "pt": "Passa a andar sobre as patas traseiras depois de evoluir. Consegue abrir buracos em rochas com o chifre."
+  },
+  "112.leafgreen": {
+    "en": "Protected by an armor-like hide, it is capable of living in molten lava of 3,600 degrees Fahrenheit.",
+    "pt": "Protegido por um couro que parece armadura, consegue viver em lava derretida a quase 2.000 graus Celsius."
   },
   "113.hoenn": {
     "en": "CHANSEY lay nutritionally excellent eggs every day. The eggs are so delicious, they are eagerly devoured by even those people who have lost their appetite.",
@@ -903,6 +1351,10 @@
     "en": "It lays several eggs a day. The eggs are apparently rich in nutrients and extremely delicious.",
     "pt": "Põe vários ovos por dia. Ao que parece, os ovos são ricos em nutrientes e extremamente deliciosos."
   },
+  "113.leafgreen": {
+    "en": "A rare and elusive POKéMON that is said to bring happiness to those who manage to catch one.",
+    "pt": "Um Pokémon raro e difícil de encontrar, que dizem trazer felicidade a quem consegue capturar um."
+  },
   "114.hoenn": {
     "en": "Its vines snap off easily and painlessly if they are grabbed, allowing it to make a quick getaway. The lost vines are replaced by new growth the very next day.",
     "pt": "Seus cipós se soltam fácil e sem dor quando são agarrados, permitindo uma fuga rápida. Os cipós perdidos crescem de novo já no dia seguinte."
@@ -910,6 +1362,10 @@
   "114.kanto": {
     "en": "Blue plant vines cloak the POKéMON’s identity in a tangled mass. It entangles anything that gets close.",
     "pt": "Cipós azuis escondem a identidade deste Pokémon em uma massa emaranhada. Ele enrosca tudo o que chega perto."
+  },
+  "114.leafgreen": {
+    "en": "The whole body is swathed with wide vines that are similar to seaweed. The vines sway as it walks.",
+    "pt": "Seu corpo inteiro é envolto por cipós largos, parecidos com algas. Os cipós balançam quando ele anda."
   },
   "115.hoenn": {
     "en": "If you come across a young KANGASKHAN playing by itself, never try to catch it. The baby’s parent is sure to be in the area, and it will become violently enraged.",
@@ -919,6 +1375,10 @@
     "en": "The female raises its offspring in a pouch on its belly. It is skilled at attacking using COMET PUNCH.",
     "pt": "A fêmea cria o filhote em uma bolsa na barriga. É habilidosa em atacar com Comet Punch."
   },
+  "115.leafgreen": {
+    "en": "The infant rarely ventures out of its mother’s protective pouch until it is three years old.",
+    "pt": "O filhote raramente sai da bolsa protetora da mãe até completar três anos."
+  },
   "116.hoenn": {
     "en": "By cleverly flicking the fins on its back side to side, it moves in any direction while facing forward. It spits ink to escape if it senses danger.",
     "pt": "Agitando com habilidade as barbatanas das costas de um lado para o outro, move-se em qualquer direção sem deixar de olhar para a frente. Cospe tinta para fugir se sentir perigo."
@@ -926,6 +1386,10 @@
   "116.kanto": {
     "en": "It maintains balance using its tail, which is wound up like a coil. It may spray ink from its mouth.",
     "pt": "Mantém o equilíbrio usando a cauda, enrolada como uma mola. Pode espirrar tinta pela boca."
+  },
+  "116.leafgreen": {
+    "en": "Known to shoot down flying bugs with precision blasts of ink from the surface of the water.",
+    "pt": "Conhecido por derrubar insetos voadores com jatos precisos de tinta, da superfície da água."
   },
   "117.hoenn": {
     "en": "The poisonous barbs all over its body are highly valued as ingredients for making traditional herbal medicine. It shows no mercy to anything approaching its nest.",
@@ -935,6 +1399,10 @@
     "en": "Its body bristles with sharp spikes. Carelessly trying to touch it could cause fainting from the spikes.",
     "pt": "Seu corpo é coberto de espinhos afiados. Tentar tocá-lo sem cuidado pode fazer você desmaiar por causa dos espinhos."
   },
+  "117.leafgreen": {
+    "en": "It is capable of swimming backwards by rapidly flapping its winglike pectoral fins and stout tail.",
+    "pt": "Consegue nadar para trás batendo depressa as barbatanas peitorais, que parecem asas, e a cauda robusta."
+  },
   "118.hoenn": {
     "en": "In the springtime, schools of GOLDEEN can be seen swimming up falls and rivers. It metes out staggering damage with its single horn.",
     "pt": "Na primavera, cardumes de Goldeen podem ser vistos nadando contra a correnteza em cachoeiras e rios. Causa um dano impressionante com seu único chifre."
@@ -942,6 +1410,10 @@
   "118.kanto": {
     "en": "Its dorsal and pectoral fins are strongly developed like muscles. It can swim at a speed of five knots.",
     "pt": "Suas barbatanas dorsais e peitorais são muito desenvolvidas, como músculos. Consegue nadar a uma velocidade de cinco nós."
+  },
+  "118.leafgreen": {
+    "en": "Its tail fin billows like an elegant ballroom dress, giving it the nickname of “The Water Queen.”",
+    "pt": "Sua barbatana caudal ondula como um elegante vestido de baile, o que lhe rendeu o apelido de \"Rainha das Águas\"."
   },
   "119.hoenn": {
     "en": "It punches holes in boulders on stream beds. This is a clever innovation that prevents its eggs from being attacked or washed away by the current.",
@@ -951,6 +1423,10 @@
     "en": "The horn on its head is sharp like a drill. It bores a hole in a boulder to make its nest.",
     "pt": "O chifre em sua cabeça é afiado como uma broca. Ele perfura uma rocha para fazer seu ninho."
   },
+  "119.leafgreen": {
+    "en": "In the autumn spawning season, they can be seen swimming powerfully up rivers and creeks.",
+    "pt": "Na época de desova, no outono, pode ser visto nadando com força rio acima."
+  },
   "120.hoenn": {
     "en": "It gathers with others in the night and makes its red core glow on and off with the twinkling stars. It can regenerate limbs if they are severed from its body.",
     "pt": "À noite, se reúne com outros e faz seu núcleo vermelho piscar junto com o cintilar das estrelas. Consegue regenerar membros se forem arrancados do corpo."
@@ -958,6 +1434,10 @@
   "120.kanto": {
     "en": "It appears in large numbers by seashores. At night, its central core flashes with a red light.",
     "pt": "Aparece em grande número no litoral. À noite, seu núcleo central pisca com uma luz vermelha."
+  },
+  "120.leafgreen": {
+    "en": "An enigmatic POKéMON that can effortlessly regenerate any appendage it loses in battle.",
+    "pt": "Um Pokémon enigmático que regenera sem esforço qualquer membro que perca em batalha."
   },
   "121.hoenn": {
     "en": "People in ancient times imagined that STARMIE were transformed from the reflections of stars that twinkled on gentle waves at night.",
@@ -967,6 +1447,10 @@
     "en": "This POKéMON has a geometric body. Because of its body, the locals suspect that it is an alien creature.",
     "pt": "Este Pokémon tem um corpo geométrico. Por causa disso, os moradores locais suspeitam que seja uma criatura alienígena."
   },
+  "121.leafgreen": {
+    "en": "Its central core glows with the seven colors of the rainbow. Some people value the core as a gem.",
+    "pt": "Seu núcleo brilha com as sete cores do arco-íris. Algumas pessoas valorizam o núcleo como uma joia."
+  },
   "122.hoenn": {
     "en": "A MR. MIME is a master of pantomime. It can convince others that something unseeable actually exists. Once believed, the imaginary object does become real.",
     "pt": "Mr. Mime é um mestre da pantomima. Consegue convencer os outros de que algo invisível realmente existe. Quando acreditam, o objeto imaginário se torna real."
@@ -974,6 +1458,10 @@
   "122.kanto": {
     "en": "It is adept at conning people. It is said to be able to create walls out of thin air by miming.",
     "pt": "É habilidoso em enganar as pessoas. Dizem que consegue criar paredes do nada com mímica."
+  },
+  "122.leafgreen": {
+    "en": "If interrupted while it is miming, it will suddenly DOUBLESLAP the offender with its broad hands.",
+    "pt": "Se for interrompido durante a mímica, dá na hora um Double Slap no culpado com suas mãos largas."
   },
   "123.hoenn": {
     "en": "Its blindingly fast speed adds to the sharpness of its twin forearm scythes. The scythes can slice through thick logs in one wicked stroke.",
@@ -983,6 +1471,10 @@
     "en": "It tears and shreds prey with its wickedly sharp scythes. It very rarely spreads its wings to fly.",
     "pt": "Rasga e retalha as presas com suas foices terrivelmente afiadas. Muito raramente abre as asas para voar."
   },
+  "123.leafgreen": {
+    "en": "With ninja-like agility and speed, it can create the illusion that there is more than one of itself.",
+    "pt": "Com agilidade e velocidade de ninja, ele cria a ilusão de que há mais de um dele."
+  },
   "124.hoenn": {
     "en": "A JYNX sashays rhythmically as if it were dancing. Its motions are so bouncingly alluring, people seeing it are compelled to shake their hips without noticing.",
     "pt": "Jynx rebola ritmicamente como se estivesse dançando. Seus movimentos são tão contagiantes que quem a vê acaba balançando os quadris sem perceber."
@@ -990,6 +1482,10 @@
   "124.kanto": {
     "en": "It speaks using a language that sounds human. Research is under way to determine what is being said.",
     "pt": "Fala usando uma linguagem que parece humana. Há pesquisas em andamento para descobrir o que está sendo dito."
+  },
+  "124.leafgreen": {
+    "en": "It seductively wiggles its hips as it walks. It can cause people to dance in unison with it.",
+    "pt": "Rebola de forma sedutora ao andar. Pode fazer as pessoas dançarem no mesmo ritmo."
   },
   "125.hoenn": {
     "en": "When a storm approaches, it competes with others to scale heights that are likely to be stricken by lightning. Some towns use ELECTABUZZ in place of lightning rods.",
@@ -999,6 +1495,10 @@
     "en": "It loves to feed on strong electricity. It occasionally appears around large power plants and so on.",
     "pt": "Adora se alimentar de eletricidade forte. De vez em quando, aparece perto de grandes usinas de energia e lugares parecidos."
   },
+  "125.leafgreen": {
+    "en": "Normally found near power plants, they can wander away and cause major blackouts in cities.",
+    "pt": "Normalmente encontrado perto de usinas de energia, às vezes se afasta e causa grandes apagões nas cidades."
+  },
   "126.hoenn": {
     "en": "In battle, it blows out intense flames from all over its body to intimidate its foe. These fiery bursts create heat waves that ignite grass and trees in the area.",
     "pt": "Em batalha, solta chamas intensas por todo o corpo para intimidar o oponente. Essas explosões de fogo criam ondas de calor que incendeiam a grama e as árvores ao redor."
@@ -1006,6 +1506,10 @@
   "126.kanto": {
     "en": "Found near the mouth of a volcano. This fire-breather’s body temperature is nearly 2,200 degrees Fahrenheit.",
     "pt": "Encontrado perto da boca de vulcões. A temperatura corporal deste cuspidor de fogo é de quase 1.200 °C."
+  },
+  "126.leafgreen": {
+    "en": "Its body always burns with an orange glow that enables it to hide perfectly amidst flames.",
+    "pt": "Seu corpo sempre arde com um brilho laranja, o que permite que ele se esconda perfeitamente entre as chamas."
   },
   "127.hoenn": {
     "en": "Their pincers are strong enough to shatter thick logs. Because they dislike cold, PINSIR burrow and sleep under the ground on chilly nights.",
@@ -1015,6 +1519,10 @@
     "en": "Its two long pincer horns are powerful. Once they grip an enemy, they won’t release until the foe is torn.",
     "pt": "Seus dois chifres em forma de pinça são poderosos. Depois que agarram um oponente, não o soltam até despedaçá-lo."
   },
+  "127.leafgreen": {
+    "en": "If it fails to crush the foe in its pincers, it will swing around and toss the opponent.",
+    "pt": "Se não consegue esmagar o oponente com as pinças, ele o gira e o arremessa."
+  },
   "128.hoenn": {
     "en": "It is not satisfied unless it is rampaging at all times. If there is no opponent for TAUROS to battle, it will charge at thick trees and knock them down to calm itself.",
     "pt": "Só fica satisfeito quando está em fúria o tempo todo. Se não há oponente para Tauros enfrentar, ele avança contra árvores grossas e as derruba para se acalmar."
@@ -1022,6 +1530,10 @@
   "128.kanto": {
     "en": "When it is about to TACKLE, it whips its body repeatedly with its three long tails.",
     "pt": "Quando está prestes a usar Tackle, chicoteia o próprio corpo várias vezes com suas três caudas longas."
+  },
+  "128.leafgreen": {
+    "en": "When it targets an enemy, it charges furiously while whipping its body with its long tails.",
+    "pt": "Quando mira um inimigo, avança com fúria enquanto chicoteia o corpo com suas caudas longas."
   },
   "129.hoenn": {
     "en": "Its swimming muscles are weak, so it is easily washed away by currents. In places where water pools, you can see many MAGIKARP deposited there by the flow.",
@@ -1031,6 +1543,10 @@
     "en": "It is virtually worthless in terms of both power and speed. It is the most weak and pathetic POKéMON in the world.",
     "pt": "Praticamente não tem valor, tanto em força quanto em velocidade. É o Pokémon mais fraco e patético do mundo."
   },
+  "129.leafgreen": {
+    "en": "In the distant past, it was somewhat stronger than the horribly weak descendants that exist today.",
+    "pt": "Num passado distante, era um pouco mais forte que os descendentes terrivelmente fracos que existem hoje."
+  },
   "130.hoenn": {
     "en": "It is an extremely vicious and violent POKéMON. When humans begin to fight, it will appear and burn everything to the ground with intensely hot flames.",
     "pt": "É um Pokémon extremamente cruel e violento. Quando os humanos começam a brigar, ele aparece e reduz tudo a cinzas com chamas intensamente quentes."
@@ -1038,6 +1554,10 @@
   "130.kanto": {
     "en": "It has an extremely aggressive nature. The HYPER BEAM it shoots from its mouth totally incinerates all targets.",
     "pt": "Tem uma natureza extremamente agressiva. O Hyper Beam que dispara pela boca incinera completamente todos os alvos."
+  },
+  "130.leafgreen": {
+    "en": "Rarely seen in the wild. Huge and vicious, it is capable of destroying entire cities in a rage.",
+    "pt": "Raramente visto na natureza. Enorme e feroz, é capaz de destruir cidades inteiras num acesso de fúria."
   },
   "131.hoenn": {
     "en": "People have driven LAPRAS almost to the point of extinction. In the evenings, it is said to sing plaintively as it seeks what few others of its kind still remain.",
@@ -1047,6 +1567,10 @@
     "en": "Its high intelligence enables it to understand human speech. It likes to ferry people on its back.",
     "pt": "Sua grande inteligência permite que entenda a fala humana. Gosta de transportar pessoas nas costas."
   },
+  "131.leafgreen": {
+    "en": "A POKéMON that has been overhunted almost to extinction. It can ferry people on its back.",
+    "pt": "Um Pokémon caçado em excesso, quase até a extinção. Pode transportar pessoas nas costas."
+  },
   "132.hoenn": {
     "en": "A DITTO rearranges its cell structure to transform itself. However, if it tries to change based on its memory, it will get details wrong.",
     "pt": "Ditto reorganiza sua estrutura celular para se transformar. Porém, se tenta se transformar com base na memória, erra os detalhes."
@@ -1054,6 +1578,10 @@
   "132.kanto": {
     "en": "It can freely recombine its own cellular structure to transform into other life- forms.",
     "pt": "Consegue recombinar livremente a própria estrutura celular para se transformar em outras formas de vida."
+  },
+  "132.leafgreen": {
+    "en": "Capable of copying an opponent’s genetic code to instantly transform itself into a duplicate of the enemy.",
+    "pt": "Capaz de copiar o código genético de um oponente para se transformar na hora numa cópia dele."
   },
   "133.hoenn": {
     "en": "An EEVEE has an unstable genetic makeup that suddenly mutates due to its environment. Radiation from various STONES causes this POKéMON to evolve.",
@@ -1063,6 +1591,10 @@
     "en": "An extremely rare POKéMON that may evolve in a number of different ways depending on stimuli.",
     "pt": "Um Pokémon extremamente raro que pode evoluir de várias formas diferentes, dependendo dos estímulos."
   },
+  "133.leafgreen": {
+    "en": "Its genetic code is irregular. It may mutate if it is exposed to radiation from element STONES.",
+    "pt": "Seu código genético é irregular. Pode sofrer mutação se for exposto à radiação de pedras elementais."
+  },
   "134.hoenn": {
     "en": "VAPOREON underwent a spontaneous mutation and grew fins and gills that allow them to live underwater. They have the ability to freely control water.",
     "pt": "Vaporeon passaram por uma mutação espontânea e desenvolveram barbatanas e guelras que permitem viver debaixo d'água. Têm a capacidade de controlar a água livremente."
@@ -1070,6 +1602,10 @@
   "134.kanto": {
     "en": "Its body’s cellular structure is similar to the molecular composition of water. It can melt invisibly in water.",
     "pt": "A estrutura celular de seu corpo é parecida com a composição molecular da água. Consegue se dissolver na água e ficar invisível."
+  },
+  "134.leafgreen": {
+    "en": "Lives close to water. Its long tail is ridged with a fin which is often mistaken for a mermaid’s.",
+    "pt": "Vive perto da água. Sua cauda longa tem uma barbatana que muitas vezes é confundida com a de uma sereia."
   },
   "135.hoenn": {
     "en": "Its cells generate weak power that is amplified by its fur’s static electricity to drop thunderbolts. The bristling fur is made of electrically charged needles.",
@@ -1079,6 +1615,10 @@
     "en": "If it is angered or startled, the fur all over its body bristles like sharp needles that pierce foes.",
     "pt": "Se fica irritado ou assustado, os pelos de todo o corpo se eriçam como agulhas afiadas que perfuram os oponentes."
   },
+  "135.leafgreen": {
+    "en": "It accumulates negative ions in the atmosphere to blast out 10,000-volt lightning bolts.",
+    "pt": "Acumula íons negativos da atmosfera para disparar raios de 10.000 volts."
+  },
   "136.hoenn": {
     "en": "FLAREON’s fluffy fur releases heat into the air so that its body does not get excessively hot. Its body temperature can rise to a maximum of 1,650 degrees F.",
     "pt": "A pelagem fofa de Flareon libera calor no ar para que seu corpo não esquente demais. Sua temperatura corporal pode chegar a no máximo 900 °C."
@@ -1086,6 +1626,10 @@
   "136.kanto": {
     "en": "It has a flame bag inside its body. After inhaling deeply, it blows out flames of nearly 3,100 degrees Fahrenheit.",
     "pt": "Tem uma bolsa de chamas dentro do corpo. Depois de inspirar fundo, solta chamas de quase 1.700 °C."
+  },
+  "136.leafgreen": {
+    "en": "When storing thermal energy in its body, its temperature can soar to over 1,600 degrees Fahrenheit.",
+    "pt": "Quando armazena energia térmica no corpo, sua temperatura pode passar de 870 graus Celsius."
   },
   "137.hoenn": {
     "en": "It is capable of reverting itself entirely back to program data in order to enter cyberspace. A PORYGON is copy- protected so it cannot be duplicated.",
@@ -1095,6 +1639,10 @@
     "en": "Using the most advanced technologies, scientists finally succeeded in making the first artificial POKéMON.",
     "pt": "Usando as tecnologias mais avançadas, os cientistas finalmente conseguiram criar o primeiro Pokémon artificial."
   },
+  "137.leafgreen": {
+    "en": "A POKéMON that consists entirely of programming code. It is capable of moving freely in cyberspace.",
+    "pt": "Um Pokémon feito inteiramente de código de programação. Consegue se mover livremente pelo ciberespaço."
+  },
   "138.hoenn": {
     "en": "One of the ancient and long-since-extinct POKéMON that have been regenerated from fossils by humans. If attacked, it withdraws into its hard shell.",
     "pt": "Um dos Pokémon antigos, extintos há muito tempo, que foram regenerados a partir de fósseis por humanos. Se for atacado, se recolhe em sua concha dura."
@@ -1102,6 +1650,10 @@
   "138.kanto": {
     "en": "A prehistoric POKéMON that lived in the primordial sea, it swims by twisting its 10 tentacles about.",
     "pt": "Um Pokémon pré-histórico que vivia no mar primordial. Nada torcendo seus 10 tentáculos."
+  },
+  "138.leafgreen": {
+    "en": "Although long extinct, in rare cases, it can be genetically regenerated from fossils.",
+    "pt": "Embora extinto há muito tempo, em casos raros pode ser regenerado geneticamente a partir de fósseis."
   },
   "139.hoenn": {
     "en": "An OMASTAR uses its tentacles to capture its prey. It is believed to have become extinct because its shell grew too large, making its movements slow and ponderous.",
@@ -1111,6 +1663,10 @@
     "en": "Its tentacles are highly developed as if they are hands and feet. As soon as it ensnares prey, it bites.",
     "pt": "Seus tentáculos são muito desenvolvidos, como se fossem mãos e pés. Assim que prende uma presa, a morde."
   },
+  "139.leafgreen": {
+    "en": "Despite having strong fangs and tentacles, it went extinct when its heavy shell made it unable to catch prey.",
+    "pt": "Apesar das presas e dos tentáculos fortes, foi extinto quando sua concha pesada o impediu de capturar presas."
+  },
   "140.hoenn": {
     "en": "It is a POKéMON that has been regenerated from a fossil. However, in rare cases, living examples have been discovered. KABUTO have not changed for 300 million years.",
     "pt": "É um Pokémon regenerado a partir de um fóssil. Porém, em casos raros, foram descobertos exemplares vivos. Os Kabuto não mudam há 300 milhões de anos."
@@ -1118,6 +1674,10 @@
   "140.kanto": {
     "en": "This POKéMON was regenerated from the fossil of an ancient creature. It protects itself with a hard shell.",
     "pt": "Este Pokémon foi regenerado a partir do fóssil de uma criatura antiga. Protege-se com uma casca dura."
+  },
+  "140.leafgreen": {
+    "en": "A POKéMON that was regenerated from a fossil found in what was once the ocean floor long ago.",
+    "pt": "Um Pokémon regenerado a partir de um fóssil encontrado no que um dia foi o fundo do oceano."
   },
   "141.hoenn": {
     "en": "KABUTOPS once swam underwater to hunt for prey. It was apparently evolving from being a water dweller to living on land as evident from changes in its gills and legs.",
@@ -1127,6 +1687,10 @@
     "en": "It swims freely through water. It catches prey with its scythe-like arms and drains the victim’s fluids.",
     "pt": "Nada livremente pela água. Captura presas com os braços em forma de foice e suga os fluidos da vítima."
   },
+  "141.leafgreen": {
+    "en": "Its sleek shape is perfect for swimming. It slashes prey with its claws and drains their fluids.",
+    "pt": "Sua forma esguia é perfeita para nadar. Ele corta a presa com as garras e drena seus fluidos."
+  },
   "142.hoenn": {
     "en": "AERODACTYL is a POKéMON from the age of dinosaurs. It was regenerated from DNA extracted from amber. It is imagined to have been the king of the skies.",
     "pt": "Aerodactyl é um Pokémon da era dos dinossauros. Foi regenerado a partir de DNA extraído de âmbar. Imagina-se que tenha sido o rei dos céus."
@@ -1134,6 +1698,10 @@
   "142.kanto": {
     "en": "It was regenerated from a dinosaur’s genetic matter that was found in amber. It flies with high-pitched cries.",
     "pt": "Foi regenerado a partir de material genético de dinossauro encontrado em âmbar. Voa soltando gritos agudos."
+  },
+  "142.leafgreen": {
+    "en": "A ferocious, prehistoric POKéMON that goes for the enemy’s throat with its serrated, sawlike fangs.",
+    "pt": "Um Pokémon pré-histórico e feroz, que ataca a garganta do inimigo com presas serrilhadas como uma serra."
   },
   "143.hoenn": {
     "en": "SNORLAX’s typical day consists of nothing more than eating and sleeping. It is such a docile POKéMON that there are children who use its big belly as a place to play.",
@@ -1143,6 +1711,10 @@
     "en": "It is not satisfied unless it eats over 880 pounds of food every day. When it is done eating, it goes promptly to sleep.",
     "pt": "Só fica satisfeito se comer mais de 400 quilos de comida por dia. Quando termina de comer, vai logo dormir."
   },
+  "143.leafgreen": {
+    "en": "Very lazy. Just eats and sleeps. As its rotund bulk builds, it becomes steadily more slothful.",
+    "pt": "Muito preguiçoso. Só come e dorme. Conforme seu corpo redondo aumenta, ele fica cada vez mais indolente."
+  },
   "144.hoenn": {
     "en": "ARTICUNO is a legendary bird POKéMON that can control ice. The flapping of its wings chills the air. As a result, it is said that when this POKéMON flies, snow will fall.",
     "pt": "Articuno é um Pokémon pássaro lendário capaz de controlar o gelo. O bater de suas asas esfria o ar. Por isso, dizem que neva quando este Pokémon voa."
@@ -1150,6 +1722,10 @@
   "144.kanto": {
     "en": "One of the legendary bird POKéMON. With its long tail trailing behind, its flying form is magnificent.",
     "pt": "Um dos lendários Pokémon pássaros. Com sua longa cauda esvoaçando atrás de si, sua forma em voo é magnífica."
+  },
+  "144.leafgreen": {
+    "en": "A legendary bird POKéMON that is said to appear to doomed people who are lost in icy mountains.",
+    "pt": "Um Pokémon ave lendário que dizem aparecer para pessoas condenadas, perdidas em montanhas geladas."
   },
   "145.hoenn": {
     "en": "ZAPDOS is a legendary bird POKéMON that has the ability to control electricity. It usually lives in thunderclouds. It gains power if it is stricken by lightning bolts.",
@@ -1159,6 +1735,10 @@
     "en": "One of the legendary bird POKéMON. While it is flying, it makes crackling and snapping sounds.",
     "pt": "Um dos lendários Pokémon pássaros. Enquanto voa, faz sons de estalos e crepitações."
   },
+  "145.leafgreen": {
+    "en": "A legendary bird POKéMON that is said to appear from clouds while dropping enormous lightning bolts.",
+    "pt": "Um Pokémon ave lendário que dizem surgir das nuvens enquanto lança raios enormes."
+  },
   "146.hoenn": {
     "en": "MOLTRES is a legendary bird POKéMON that can control fire. If injured, it is said to dip its body in the molten magma of a volcano to burn and heal itself.",
     "pt": "Moltres é um Pokémon pássaro lendário capaz de controlar o fogo. Dizem que, quando está ferido, mergulha o corpo no magma derretido de um vulcão para se queimar e se curar."
@@ -1166,6 +1746,10 @@
   "146.kanto": {
     "en": "One of the legendary bird POKéMON. Those seeing it are overwhelmed by its orange wings that seem to be on fire.",
     "pt": "Um dos lendários Pokémon pássaros. Quem o vê fica maravilhado com suas asas laranja, que parecem estar em chamas."
+  },
+  "146.leafgreen": {
+    "en": "It is said to be the legendary bird POKéMON of fire. Every flap of its wings creates a dazzling flare of flames.",
+    "pt": "Dizem que é o lendário Pokémon ave do fogo. Cada batida de suas asas cria um clarão deslumbrante de chamas."
   },
   "147.hoenn": {
     "en": "A DRATINI continually molts and sloughs off its old skin. It does so because the life energy within its body steadily builds to reach uncontrollable levels.",
@@ -1175,6 +1759,10 @@
     "en": "Even the young can exceed 6.5 feet in length. It grows larger by repeatedly shedding skin.",
     "pt": "Até os filhotes podem passar de 2 metros de comprimento. Cresce trocando de pele repetidamente."
   },
+  "147.leafgreen": {
+    "en": "Long considered a mythical POKéMON until recently, when a small colony was found living underwater.",
+    "pt": "Foi considerado um Pokémon mítico até pouco tempo atrás, quando uma pequena colônia foi achada vivendo debaixo d'água."
+  },
   "148.hoenn": {
     "en": "A DRAGONAIR stores an enormous amount of energy inside its body. It is said to alter the weather around it by loosing energy from the crystals on its neck and tail.",
     "pt": "Dragonair armazena uma quantidade enorme de energia dentro do corpo. Dizem que altera o clima ao seu redor liberando energia pelos cristais do pescoço e da cauda."
@@ -1182,6 +1770,10 @@
   "148.kanto": {
     "en": "It is said to live in seas and lakes. Even though it has no wings, it has been seen flying occasionally.",
     "pt": "Dizem que vive em mares e lagos. Mesmo sem ter asas, às vezes já foi visto voando."
+  },
+  "148.leafgreen": {
+    "en": "A mystical POKéMON that exudes a gentle aura. It is said to have the ability to change the weather.",
+    "pt": "Um Pokémon místico que emana uma aura gentil. Dizem que tem o poder de mudar o clima."
   },
   "149.hoenn": {
     "en": "It can circle the globe in just 16 hours. It is a kindhearted POKéMON that leads lost and foundering ships in a storm to the safety of land.",
@@ -1191,6 +1783,10 @@
     "en": "It can fly in spite of its big and bulky physique. It circles the globe in just 16 hours.",
     "pt": "Consegue voar apesar do físico grande e robusto. Dá a volta ao mundo em apenas 16 horas."
   },
+  "149.leafgreen": {
+    "en": "Only a very few people ever see this POKéMON. Its intelligence is said to match that of humans.",
+    "pt": "Pouquíssimas pessoas chegam a ver este Pokémon. Dizem que sua inteligência se iguala à dos humanos."
+  },
   "150.hoenn": {
     "en": "A POKéMON that was created by genetic manipulation. However, even though the scientific power of humans made its body, they failed to give it a warm heart.",
     "pt": "Um Pokémon criado por manipulação genética. Porém, embora o poder científico dos humanos tenha criado seu corpo, eles não conseguiram lhe dar um coração caloroso."
@@ -1198,6 +1794,10 @@
   "150.kanto": {
     "en": "A POKéMON whose genetic code was repeatedly recombined for research. It turned vicious as a result.",
     "pt": "Um Pokémon cujo código genético foi recombinado várias vezes para pesquisa. Como resultado, tornou-se cruel."
+  },
+  "150.leafgreen": {
+    "en": "It was created by a scientist after years of horrific gene-splicing and DNA- engineering experiments.",
+    "pt": "Foi criado por um cientista após anos de experimentos horríveis de manipulação genética e engenharia de DNA."
   },
   "151.hoenn": {
     "en": "A MEW is said to possess the genes of all POKéMON. It is capable of making itself invisible at will, so it entirely avoids notice even if it approaches people.",
@@ -1207,6 +1807,10 @@
     "en": "A POKéMON of South America that was thought to have been extinct. It is very intelligent and learns any move.",
     "pt": "Um Pokémon da América do Sul que se acreditava estar extinto. É muito inteligente e aprende qualquer golpe."
   },
+  "151.leafgreen": {
+    "en": "So rare that it is still said to be a mirage by many experts. Only a few people have seen it worldwide.",
+    "pt": "Tão raro que muitos especialistas ainda dizem que é uma miragem. Só algumas pessoas no mundo o viram."
+  },
   "152.hoenn": {
     "en": "It waves its leaf around to keep foes at bay. However, a sweet fragrance also wafts from the leaf, creating a friendly atmosphere that becalms the battlers.",
     "pt": "Balança a folha para manter os oponentes afastados. Porém, a folha também exala uma fragrância doce, criando um clima amigável que acalma os combatentes."
@@ -1214,6 +1818,10 @@
   "152.kanto": {
     "en": "Its pleasantly aromatic leaves have the ability to check the humidity and temperature.",
     "pt": "Suas folhas de aroma agradável conseguem verificar a umidade e a temperatura."
+  },
+  "152.leafgreen": {
+    "en": "A sweet aroma gently wafts from the leaf on its head. It is docile and loves to soak up the sun’s rays.",
+    "pt": "Um aroma doce sai suavemente da folha em sua cabeça. É dócil e adora tomar sol."
   },
   "153.hoenn": {
     "en": "A BAYLEEF’s neck is ringed by curled-up leaves. Inside each leaf is a small tree shoot. The fragrance of this shoot makes people peppy.",
@@ -1223,6 +1831,10 @@
     "en": "A spicy aroma emanates from around its neck. The aroma acts as a stimulant to restore health.",
     "pt": "Um aroma picante emana ao redor de seu pescoço. O aroma age como estimulante para restaurar a saúde."
   },
+  "153.leafgreen": {
+    "en": "The scent of spices comes from around its neck. Somehow, sniffing it makes you want to fight.",
+    "pt": "Um cheiro de especiarias vem de seu pescoço. De algum modo, senti-lo dá vontade de lutar."
+  },
   "154.hoenn": {
     "en": "The fragrance of a MEGANIUM’s flower soothes and calms emotions. In battle, it gives off more of its becalming scent to blunt the foe’s fighting spirit.",
     "pt": "A fragrância da flor de Meganium alivia e acalma as emoções. Em batalha, libera mais de seu aroma calmante para enfraquecer o espírito de luta do oponente."
@@ -1230,6 +1842,10 @@
   "154.kanto": {
     "en": "MEGANIUM’s breath has the power to revive dead grass and plants. It can make them healthy again.",
     "pt": "O hálito de Meganium tem o poder de reviver grama e plantas mortas. Consegue deixá-las saudáveis de novo."
+  },
+  "154.leafgreen": {
+    "en": "The aroma that rises from its petals contains a substance that calms aggressive feelings.",
+    "pt": "O aroma que sai de suas pétalas contém uma substância que acalma sentimentos agressivos."
   },
   "155.hoenn": {
     "en": "It flares flames from its back to protect itself. The fire burns vigorously if the POKéMON is angry. When it is tired, it sputters with incomplete combustion.",
@@ -1239,6 +1855,10 @@
     "en": "It usually stays hunched over. If it is angry or surprised, it shoots flames out of its back.",
     "pt": "Geralmente fica encolhido. Se fica irritado ou surpreso, solta chamas pelas costas."
   },
+  "155.leafgreen": {
+    "en": "It is timid and always curls itself up in a ball. If attacked, it flares up its back for protection.",
+    "pt": "É tímido e está sempre enrolado como uma bola. Se é atacado, acende o fogo das costas para se proteger."
+  },
   "156.hoenn": {
     "en": "It intimidates foes with intense gusts of flames and superheated air. Its quick nimbleness lets it dodge attacks even while scorching an enemy.",
     "pt": "Intimida os oponentes com rajadas intensas de chamas e ar superaquecido. Sua agilidade permite desviar de ataques mesmo enquanto queima um oponente."
@@ -1246,6 +1866,10 @@
   "156.kanto": {
     "en": "This POKéMON is fully covered by nonflammable fur. It can withstand any kind of fire attack.",
     "pt": "Este Pokémon é totalmente coberto por uma pelagem não inflamável. Aguenta qualquer ataque de fogo."
+  },
+  "156.leafgreen": {
+    "en": "Be careful if it turns its back during battle. It means that it will attack with the fire on its back.",
+    "pt": "Cuidado se ele virar as costas durante a batalha. Significa que vai atacar com o fogo que tem nelas."
   },
   "157.hoenn": {
     "en": "It can hide behind a shimmering heat haze that it creates using its intense flames. TYPHLOSION create blazing explosive blasts that burn everything to cinders.",
@@ -1255,6 +1879,10 @@
     "en": "It has a secret, devastating move. It rubs its blazing fur together to cause huge explosions.",
     "pt": "Tem um golpe secreto devastador. Esfrega os pelos em chamas uns nos outros para causar explosões enormes."
   },
+  "157.leafgreen": {
+    "en": "If its rage peaks, it becomes so hot that anything that touches it will instantly go up in flames.",
+    "pt": "No auge da fúria, fica tão quente que tudo o que encosta nele pega fogo na hora."
+  },
   "158.hoenn": {
     "en": "Despite its small body, TOTODILE’s jaws are very powerful. While it may think it is just playfully nipping, its bite has enough strength to cause serious injury.",
     "pt": "Apesar do corpo pequeno, as mandíbulas de Totodile são muito poderosas. Mesmo que ele ache que está só mordiscando de brincadeira, sua mordida tem força suficiente para causar ferimentos graves."
@@ -1262,6 +1890,10 @@
   "158.kanto": {
     "en": "It is small but rough and tough. It won’t hesitate to take a bite out of anything that moves.",
     "pt": "É pequeno, mas bruto e durão. Não hesita em dar uma mordida em qualquer coisa que se mexa."
+  },
+  "158.leafgreen": {
+    "en": "Its well-developed jaws are powerful and capable of crushing anything. Even its TRAINER must be careful.",
+    "pt": "Suas mandíbulas bem desenvolvidas são poderosas e esmagam qualquer coisa. Até seu Treinador precisa ter cuidado."
   },
   "159.hoenn": {
     "en": "Once its jaws clamp down on its foe, it will absolutely not let go. Because the tips of its fangs are forked back like fishhooks, they become irremovably embedded.",
@@ -1271,6 +1903,10 @@
     "en": "It opens its huge jaws wide when attacking. If it loses any fangs while biting, they grow back in.",
     "pt": "Abre bem as mandíbulas enormes quando ataca. Se perde alguma presa ao morder, ela cresce de novo."
   },
+  "159.leafgreen": {
+    "en": "If it loses a fang, a new one grows back in its place. There are always 48 fangs lining its mouth.",
+    "pt": "Se perde uma presa, outra nasce no lugar. Há sempre 48 presas em sua boca."
+  },
   "160.hoenn": {
     "en": "It opens its huge mouth to intimidate enemies. In battle, it runs using its thick and powerful hind legs to charge the foe with incredible speed.",
     "pt": "Abre a boca enorme para intimidar os oponentes. Em batalha, corre com suas patas traseiras grossas e fortes para avançar contra o oponente a uma velocidade incrível."
@@ -1278,6 +1914,10 @@
   "160.kanto": {
     "en": "It is hard for it to support its own weight out of water, so it gets down on all fours. But it moves fast.",
     "pt": "Fora da água, tem dificuldade para sustentar o próprio peso, então anda de quatro. Mas se move rápido."
+  },
+  "160.leafgreen": {
+    "en": "When it bites with its massive and powerful jaws, it shakes its head and savagely tears up its victim.",
+    "pt": "Quando morde com suas mandíbulas enormes e poderosas, balança a cabeça e dilacera a vítima com selvageria."
   },
   "161.hoenn": {
     "en": "They take turns standing guard when it is time to sleep. The sentry awakens the others if it senses danger. If one becomes separated, it turns sleepless with fear.",
@@ -1287,6 +1927,10 @@
     "en": "It stands on its tail so it can see a long way. If it spots an enemy, it cries loudly to warn its kind.",
     "pt": "Fica de pé sobre a cauda para enxergar longe. Se avista um oponente, grita alto para avisar os outros de sua espécie."
   },
+  "161.leafgreen": {
+    "en": "A very cautious POKéMON, it raises itself up using its tail to get a better view of its surroundings.",
+    "pt": "Um Pokémon muito cauteloso. Ergue-se apoiado na cauda para ver melhor o que há em volta."
+  },
   "162.hoenn": {
     "en": "A FURRET has a very slim build. When under attack, it can squirm through narrow spaces and get away. In spite of its short limbs, it is very nimble and fleet.",
     "pt": "Furret tem um corpo muito esguio. Quando atacado, consegue se espremer por espaços estreitos e fugir. Apesar dos membros curtos, é muito ágil e veloz."
@@ -1294,6 +1938,10 @@
   "162.kanto": {
     "en": "There is no telling where its tail begins. Despite its short legs, it is quick at hunting RATTATA.",
     "pt": "Não dá para saber onde sua cauda começa. Apesar das pernas curtas, é rápido para caçar Rattata."
+  },
+  "162.leafgreen": {
+    "en": "It makes a nest to suit its long and skinny body. The nest is impossible for other POKéMON to enter.",
+    "pt": "Faz um ninho sob medida para seu corpo longo e fino. É impossível para outros Pokémon entrar nele."
   },
   "163.hoenn": {
     "en": "It has an internal organ that senses the earth’s rotation. Using this special organ, a HOOTHOOT begins hooting at precisely the same time every day.",
@@ -1303,6 +1951,10 @@
     "en": "It has a perfect sense of time. Whatever happens, it keeps rhythm by precisely tilting its head in time.",
     "pt": "Tem um senso de tempo perfeito. Aconteça o que acontecer, mantém o ritmo inclinando a cabeça com precisão no compasso."
   },
+  "163.leafgreen": {
+    "en": "It always stands on one foot. It changes feet so fast, the movement can rarely be seen.",
+    "pt": "Está sempre em pé numa pata só. Troca de pata tão rápido que quase nunca dá para ver o movimento."
+  },
   "164.hoenn": {
     "en": "It unfailingly catches prey in darkness. NOCTOWL owe their success to superior vision that allows them to see in minimal light, and to their supple and silent wings.",
     "pt": "Captura presas na escuridão sem falhar. Noctowl devem esse sucesso à visão excepcional, que permite enxergar com pouquíssima luz, e às asas flexíveis e silenciosas."
@@ -1310,6 +1962,10 @@
   "164.kanto": {
     "en": "When it needs to think, it rotates its head 180 degrees to sharpen its intellectual power.",
     "pt": "Quando precisa pensar, gira a cabeça 180 graus para aguçar seu poder intelectual."
+  },
+  "164.leafgreen": {
+    "en": "Its eyes are specially adapted. They concentrate even faint light and enable it to see in the dark.",
+    "pt": "Seus olhos têm uma adaptação especial. Concentram até a luz mais fraca e permitem enxergar no escuro."
   },
   "165.hoenn": {
     "en": "LEDYBA communicate using a fluid that they secrete from where the legs join the body. They are said to convey feelings to others by altering the fluid’s scent.",
@@ -1319,6 +1975,10 @@
     "en": "When the weather turns cold, numerous LEDYBA gather from everywhere to cluster and keep each other warm.",
     "pt": "Quando o tempo esfria, vários Ledyba vêm de todos os lugares e se agrupam para se manter aquecidos."
   },
+  "165.leafgreen": {
+    "en": "It is very timid. It will be afraid to move if it is alone. But it will be active if it is in a group.",
+    "pt": "É muito tímido. Tem medo de se mexer se estiver sozinho, mas fica ativo quando está em grupo."
+  },
   "166.hoenn": {
     "en": "It is said that in lands with clean air, where the stars fill the sky, there live many LEDIAN. For good reason, they use the light of the stars as energy.",
     "pt": "Dizem que, em terras de ar puro, onde as estrelas enchem o céu, vivem muitos Ledian. Não é à toa: eles usam a luz das estrelas como energia."
@@ -1326,6 +1986,10 @@
   "166.kanto": {
     "en": "The star patterns on its back grow larger or smaller depending on the number of stars in the night sky.",
     "pt": "Os padrões de estrela em suas costas aumentam ou diminuem dependendo do número de estrelas no céu noturno."
+  },
+  "166.leafgreen": {
+    "en": "When the stars flicker in the night sky, it flutters about, scattering a glowing powder.",
+    "pt": "Quando as estrelas cintilam no céu noturno, ele voa de um lado para o outro espalhando um pó brilhante."
   },
   "167.hoenn": {
     "en": "The web it spins can be considered its second nervous system. It is said that a SPINARAK determines its prey by the tiny vibrations it feels through the web.",
@@ -1335,6 +1999,10 @@
     "en": "It spins a web using fine--but durable-- thread. It then waits patiently for prey to be trapped.",
     "pt": "Tece uma teia com um fio fino, mas resistente. Depois, espera pacientemente que alguma presa caia na armadilha."
   },
+  "167.leafgreen": {
+    "en": "It lies still in the same pose for days in its web, waiting for its unsuspecting prey to wander close.",
+    "pt": "Fica parado por dias na mesma pose em sua teia, esperando que uma presa distraída chegue perto."
+  },
   "168.hoenn": {
     "en": "Its feet are tipped with tiny hooked claws that enable it to scuttle on ceilings and vertical walls. It constricts its foe with thin and strong silk webbing.",
     "pt": "As pontas de suas patas têm pequenas garras em forma de gancho que permitem correr pelo teto e por paredes verticais. Prende o oponente com uma teia de seda fina e resistente."
@@ -1342,6 +2010,10 @@
   "168.kanto": {
     "en": "A single strand of a special string is endlessly spun out of its rear. The string leads back to its nest.",
     "pt": "Um único fio de uma linha especial sai sem parar de sua parte traseira. O fio leva de volta ao seu ninho."
+  },
+  "168.leafgreen": {
+    "en": "It spins string not only from its rear but also from its mouth. It is hard to tell which end is which.",
+    "pt": "Solta fio não só por trás, mas também pela boca. É difícil saber qual ponta é qual."
   },
   "169.hoenn": {
     "en": "Over the course of evolution, its hind legs turned into wings. By alternately resting its front and rear wings, it can fly all day without having to stop.",
@@ -1351,6 +2023,10 @@
     "en": "The development of wings on its legs enables it to fly fast but also makes it tough to stop and rest.",
     "pt": "As asas que se desenvolveram em suas pernas permitem que voe rápido, mas também dificultam parar e descansar."
   },
+  "169.leafgreen": {
+    "en": "It flies so silently through the dark on its four wings that it may not be noticed even when nearby.",
+    "pt": "Voa tão silenciosamente no escuro com suas quatro asas que pode passar despercebido mesmo de perto."
+  },
   "170.hoenn": {
     "en": "When it senses danger, it discharges positive and negative electricity from its two antennae. It lives in depths beyond sunlight’s reach.",
     "pt": "Quando sente perigo, descarrega eletricidade positiva e negativa por suas duas antenas. Vive em profundezas que a luz do sol não alcança."
@@ -1358,6 +2034,10 @@
   "170.kanto": {
     "en": "On the dark ocean floor, its only means of communication is its constantly flashing lights.",
     "pt": "No fundo escuro do oceano, seu único meio de comunicação são as luzes que piscam sem parar."
+  },
+  "170.leafgreen": {
+    "en": "It shoots positive and negative electricity between the tips of its two antennae and zaps its enemies.",
+    "pt": "Dispara eletricidade positiva e negativa entre as pontas das duas antenas e dá choque nos inimigos."
   },
   "171.hoenn": {
     "en": "The light-emitting orbs on its back are very bright. They are formed from a part of its dorsal fin. This POKéMON illuminates the inky darkness of deep seas.",
@@ -1367,6 +2047,10 @@
     "en": "It blinds prey with an intense burst of light, then swallows the immobilized prey in a single gulp.",
     "pt": "Cega a presa com um clarão intenso e depois engole a presa imobilizada de uma só vez."
   },
+  "171.leafgreen": {
+    "en": "The light it emits is so bright that it can illuminate the sea’s surface from a depth of over three miles.",
+    "pt": "A luz que emite é tão forte que ilumina a superfície do mar a partir de quase 5 quilômetros de profundidade."
+  },
   "172.hoenn": {
     "en": "It is still inept at retaining electricity. When it is startled, it discharges power accidentally. It gets better at holding power as it grows older.",
     "pt": "Ainda não tem jeito para reter eletricidade. Quando se assusta, descarrega energia sem querer. Fica melhor em segurar a energia conforme cresce."
@@ -1374,6 +2058,10 @@
   "172.kanto": {
     "en": "Despite its small size, it can zap even adult humans. However, if it does so, it also surprises itself.",
     "pt": "Apesar do tamanho pequeno, consegue dar choque até em humanos adultos. Porém, quando faz isso, também leva um susto."
+  },
+  "172.leafgreen": {
+    "en": "It is not yet skilled at storing electricity. It may send out a jolt if amused or startled.",
+    "pt": "Ainda não tem prática em armazenar eletricidade. Pode soltar um choque quando se diverte ou se assusta."
   },
   "173.hoenn": {
     "en": "On nights with many shooting stars, CLEFFA can be seen dancing in a ring. They dance until daybreak, when they quench their thirst with the morning dew.",
@@ -1383,6 +2071,10 @@
     "en": "When numerous meteors illuminate the night sky, sightings of CLEFFA strangely increase.",
     "pt": "Quando muitos meteoros iluminam o céu noturno, os avistamentos de Cleffa estranhamente aumentam."
   },
+  "173.leafgreen": {
+    "en": "Because of its unusual, starlike silhouette, people believe that it came here on a meteor.",
+    "pt": "Por causa de sua silhueta incomum, parecida com uma estrela, as pessoas acreditam que ele veio num meteoro."
+  },
   "174.hoenn": {
     "en": "Its soft and pliable body is very bouncy. When it sings continuously with all its might, its body steadily turns a deepening pink color.",
     "pt": "Seu corpo macio e maleável é muito saltitante. Quando canta sem parar com toda a força, seu corpo vai ficando com um tom de rosa cada vez mais forte."
@@ -1390,6 +2082,10 @@
   "174.kanto": {
     "en": "Its extremely flexible and elastic body makes it bounce continuously--anytime, anywhere.",
     "pt": "Seu corpo extremamente flexível e elástico faz com que ele quique sem parar, a qualquer hora e em qualquer lugar."
+  },
+  "174.leafgreen": {
+    "en": "It has a very soft body. If it starts to roll, it will bounce all over and be impossible to stop.",
+    "pt": "Tem o corpo muito macio. Se começar a rolar, vai quicar por todo lado e será impossível pará-lo."
   },
   "175.hoenn": {
     "en": "As its energy, it uses the feelings of compassion and pleasure exuded by people and POKéMON. It stores up happy feelings in its shell, then shares them out.",
@@ -1399,6 +2095,10 @@
     "en": "A proverb claims that happiness will come to anyone who can make a sleeping TOGEPI stand up.",
     "pt": "Um provérbio diz que a felicidade virá para quem conseguir fazer um Togepi adormecido ficar de pé."
   },
+  "175.leafgreen": {
+    "en": "The shell seems to be filled with joy. It is said that it will share good luck when treated kindly.",
+    "pt": "Sua casca parece cheia de alegria. Dizem que ele divide a boa sorte com quem o trata com carinho."
+  },
   "176.hoenn": {
     "en": "It is said to be a POKéMON that brings good fortune. When it spots someone who is pure of heart, a TOGETIC appears and shares its happiness with that person.",
     "pt": "Dizem que é um Pokémon que traz boa sorte. Quando avista alguém de coração puro, Togetic aparece e compartilha sua felicidade com essa pessoa."
@@ -1406,6 +2106,10 @@
   "176.kanto": {
     "en": "It grows dispirited if it is not with kind people. It can float in midair without moving its wings.",
     "pt": "Fica desanimado se não estiver com pessoas gentis. Consegue flutuar no ar sem mexer as asas."
+  },
+  "176.leafgreen": {
+    "en": "They say that it will appear before kindhearted, caring people and shower them with happiness.",
+    "pt": "Dizem que aparece para pessoas bondosas e atenciosas e as cobre de felicidade."
   },
   "177.hoenn": {
     "en": "It runs up short trees that grow on the savanna to peck at new shoots. A NATU’s eyes look as if they are always observing something.",
@@ -1415,6 +2119,10 @@
     "en": "It usually forages for food on the ground but may, on rare occasions, hop onto branches to peck at shoots.",
     "pt": "Geralmente procura comida no chão, mas, em raras ocasiões, pode pular para os galhos para bicar brotos."
   },
+  "177.leafgreen": {
+    "en": "Because its wings aren’t yet fully grown, it has to hop to get around. It is always staring at something.",
+    "pt": "Como suas asas ainda não cresceram por completo, precisa pular para se locomover. Está sempre encarando alguma coisa."
+  },
   "178.hoenn": {
     "en": "It has the enigmatic power of foreseeing the future. Some people in different lands have long believed that XATU are emissaries from another world.",
     "pt": "Tem o poder enigmático de prever o futuro. Em algumas terras distantes, há muito tempo as pessoas acreditam que os Xatu são emissários de outro mundo."
@@ -1422,6 +2130,10 @@
   "178.kanto": {
     "en": "In South America, it is said that its right eye sees the future and its left eye views the past.",
     "pt": "Na América do Sul, dizem que seu olho direito vê o futuro e o esquerdo vê o passado."
+  },
+  "178.leafgreen": {
+    "en": "They say that it stays still and quiet because it is seeing both the past and future at the same time.",
+    "pt": "Dizem que fica parado e quieto porque está vendo o passado e o futuro ao mesmo tempo."
   },
   "179.hoenn": {
     "en": "Its fluffy wool rubs together and builds a static charge. The more energy is charged, the more brightly the lightbulb at the tip of its tail glows.",
@@ -1431,6 +2143,10 @@
     "en": "Its fleece grows continually. In the summer, the fleece is fully shed, but it grows back in a week.",
     "pt": "Sua lã cresce sem parar. No verão, a lã cai por completo, mas cresce de novo em uma semana."
   },
+  "179.leafgreen": {
+    "en": "If static electricity builds in its body, its fleece doubles in volume. Touching it will shock you.",
+    "pt": "Quando a eletricidade estática se acumula em seu corpo, sua lã dobra de volume. Encostar nele dá choque."
+  },
   "180.hoenn": {
     "en": "Its fleece quality changes to generate strong static electricity with a small amount of wool. The bare, slick parts of its hide are shielded against electricity.",
     "pt": "A qualidade de sua lã muda para gerar eletricidade estática forte com pouca lã. As partes lisas e sem pelo de seu couro são protegidas contra eletricidade."
@@ -1438,6 +2154,10 @@
   "180.kanto": {
     "en": "Its fluffy fleece easily stores electricity. Its rubbery hide keeps it from being electrocuted.",
     "pt": "Sua lã fofa armazena eletricidade com facilidade. Seu couro emborrachado impede que seja eletrocutado."
+  },
+  "180.leafgreen": {
+    "en": "As a result of storing too much electricity, it developed patches where even downy wool won’t grow.",
+    "pt": "Por armazenar eletricidade demais, passou a ter partes do corpo onde nem a penugem de lã cresce."
   },
   "181.hoenn": {
     "en": "It gives off so much light that it can be seen even from space. People in the old days used its light to send signals back and forth with others far away.",
@@ -1447,6 +2167,10 @@
     "en": "The bright light on its tail can be seen far away. It has been treasured since ancient times as a beacon.",
     "pt": "A luz forte de sua cauda pode ser vista de longe. É valorizado desde a Antiguidade como farol."
   },
+  "181.leafgreen": {
+    "en": "The tail’s tip shines brightly and can be seen from far away. It acts as a beacon for lost people.",
+    "pt": "A ponta de sua cauda brilha forte e pode ser vista de longe. Serve de farol para pessoas perdidas."
+  },
   "182.hoenn": {
     "en": "Its flower petals deepen in color through exposure to sunlight. When cloudy weather persists, it does a dance that is thought to be a ritual for summoning the sun.",
     "pt": "As pétalas de suas flores ficam com cores mais intensas com a exposição à luz do sol. Quando o tempo nublado persiste, faz uma dança que se acredita ser um ritual para chamar o sol."
@@ -1454,6 +2178,10 @@
   "182.kanto": {
     "en": "Plentiful in the tropics. When it dances, its petals rub together and make a pleasant ringing sound.",
     "pt": "Abundante nos trópicos. Quando dança, suas pétalas se atritam e produzem um som agradável, como o de sinos."
+  },
+  "182.leafgreen": {
+    "en": "BELLOSSOM gather at times and appear to dance. They say that the dance is a ritual to summon the sun.",
+    "pt": "Às vezes os Bellossom se reúnem e parecem dançar. Dizem que a dança é um ritual para chamar o sol."
   },
   "183.hoenn": {
     "en": "Its body is covered with water-repellent fur. Because of the fur, it can swim through water at high speed without being slowed by the water’s resistance.",
@@ -1463,6 +2191,10 @@
     "en": "The end of its tail serves as a buoy that keeps it from drowning, even in a vicious current.",
     "pt": "A ponta de sua cauda funciona como uma boia que o impede de se afogar, mesmo em uma correnteza violenta."
   },
+  "183.leafgreen": {
+    "en": "The tip of its tail, which contains oil that is lighter than water, lets it swim without drowning.",
+    "pt": "A ponta de sua cauda, que contém um óleo mais leve que a água, permite que ele nade sem se afogar."
+  },
   "184.hoenn": {
     "en": "It lives in water virtually all day long. Its body color and pattern act as camouflage that makes it tough for enemies to spot in water.",
     "pt": "Vive na água praticamente o dia inteiro. A cor e o padrão de seu corpo funcionam como camuflagem, o que dificulta que os oponentes o avistem na água."
@@ -1470,6 +2202,10 @@
   "184.kanto": {
     "en": "When it plays in water, it rolls up its elongated ears to prevent their insides from getting wet.",
     "pt": "Quando brinca na água, enrola as orelhas compridas para que a parte de dentro não fique molhada."
+  },
+  "184.leafgreen": {
+    "en": "By keeping still and listening intently, it can even tell what is in wild, fast-moving rivers.",
+    "pt": "Parado e ouvindo com atenção, consegue saber até o que há em rios selvagens e velozes."
   },
   "185.hoenn": {
     "en": "It mimics a tree to avoid being attacked by enemies. But since its forelegs remain green throughout the year, it is easily identified as a fake in the winter.",
@@ -1479,6 +2215,10 @@
     "en": "It disguises itself as a tree to avoid attack. It hates water, so it will disappear if it starts raining.",
     "pt": "Disfarça-se de árvore para evitar ataques. Odeia água, por isso desaparece se começa a chover."
   },
+  "185.leafgreen": {
+    "en": "Although it always pretends to be a tree, its composition appears to be closer to a rock than a plant.",
+    "pt": "Embora sempre finja ser uma árvore, sua composição parece mais próxima de uma pedra que de uma planta."
+  },
   "186.hoenn": {
     "en": "The curled hair on its head proves its status as a king. It is said that the longer and curlier the hair, the more respect it earns from its peers.",
     "pt": "O cabelo enrolado em sua cabeça prova sua condição de rei. Dizem que, quanto mais longo e enrolado o cabelo, mais respeito ele recebe dos outros."
@@ -1486,6 +2226,10 @@
   "186.kanto": {
     "en": "Whenever three or more of these get together, they sing in a loud voice that sounds like bellowing.",
     "pt": "Sempre que três ou mais deles se juntam, cantam com uma voz alta que parece um berro."
+  },
+  "186.leafgreen": {
+    "en": "If POLIWAG and POLIWHIRL hear its echoing cry, they respond by gathering from far and wide.",
+    "pt": "Quando Poliwag e Poliwhirl ouvem seu grito ecoar, eles respondem vindo de toda parte."
   },
   "187.hoenn": {
     "en": "This POKéMON drifts and floats with the wind. If it senses the approach of strong winds, a HOPPIP links leaves with others to prepare against being blown away.",
@@ -1495,6 +2239,10 @@
     "en": "Its body is so light, it must grip the ground firmly with its feet to keep from being blown away.",
     "pt": "Seu corpo é tão leve que precisa se agarrar firme ao chão com os pés para não ser levado pelo vento."
   },
+  "187.leafgreen": {
+    "en": "To keep from being blown away by the wind, they gather in clusters. They do enjoy gentle breezes, though.",
+    "pt": "Para não serem levados pelo vento, eles se juntam em grupos. Mas gostam de uma brisa leve."
+  },
   "188.hoenn": {
     "en": "It blossoms when the temperature rises above 64 degrees F. Because its flower’s blooming changes with the temperature, it is sometimes used as a thermometer.",
     "pt": "Floresce quando a temperatura passa de 18 °C. Como a abertura de sua flor muda com a temperatura, às vezes é usado como termômetro."
@@ -1502,6 +2250,10 @@
   "188.kanto": {
     "en": "It spreads its petals to absorb sunlight. It also floats in the air to get closer to the sun.",
     "pt": "Abre as pétalas para absorver a luz do sol. Também flutua no ar para chegar mais perto do sol."
+  },
+  "188.leafgreen": {
+    "en": "The bloom on top of its head opens and closes as the temperature fluctuates up and down.",
+    "pt": "A flor no alto de sua cabeça se abre e se fecha conforme a temperatura sobe e desce."
   },
   "189.hoenn": {
     "en": "JUMPLUFF ride warm southern winds to cross the sea and fly to foreign lands. This POKéMON lands when it encounters cold air while it is floating.",
@@ -1511,6 +2263,10 @@
     "en": "It drifts on seasonal winds and spreads its cotton-like spores all over the world to make more offspring.",
     "pt": "Flutua nos ventos sazonais e espalha seus esporos parecidos com algodão pelo mundo todo para gerar mais descendentes."
   },
+  "189.leafgreen": {
+    "en": "Once it catches the wind, it deftly controls its cotton-puff spores to float, even around the world.",
+    "pt": "Quando pega o vento, controla com habilidade seus esporos de algodão para flutuar, até mesmo ao redor do mundo."
+  },
   "190.hoenn": {
     "en": "Its tail ends with a dexterous, handlike appendage. However, because it uses the tail so much, AIPOM’s real hands have become rather clumsy.",
     "pt": "Sua cauda termina em um apêndice habilidoso, parecido com uma mão. Porém, como usa tanto a cauda, as mãos de verdade de Aipom ficaram bem desajeitadas."
@@ -1518,6 +2274,10 @@
   "190.kanto": {
     "en": "It lives atop tall trees. When leaping from branch to branch, it deftly uses its tail for balance.",
     "pt": "Vive no topo de árvores altas. Ao saltar de galho em galho, usa a cauda com destreza para se equilibrar."
+  },
+  "190.leafgreen": {
+    "en": "Its tail is so powerful that it can use it to grab a tree branch and hold itself up in the air.",
+    "pt": "Sua cauda é tão forte que ele consegue agarrar um galho com ela e ficar suspenso no ar."
   },
   "191.hoenn": {
     "en": "SUNKERN try to minimize movement to conserve the nutrients they have stored in their bodies for evolution. They will not eat, subsisting only on morning dew.",
@@ -1527,6 +2287,10 @@
     "en": "It lives by drinking only dewdrops from under the leaves of plants. It is said that it eats nothing else.",
     "pt": "Vive bebendo apenas as gotas de orvalho que ficam embaixo das folhas das plantas. Dizem que não come mais nada."
   },
+  "191.leafgreen": {
+    "en": "It may drop out of the sky suddenly. If attacked by a SPEAROW, it will violently shake its leaves.",
+    "pt": "Pode cair do céu de repente. Se for atacado por um Spearow, balança as folhas com violência."
+  },
   "192.hoenn": {
     "en": "SUNFLORA convert solar energy into nutrition. They are highly active in the warm daytime but suddenly stop moving as soon as the sun sets.",
     "pt": "Sunflora convertem energia solar em nutrientes. São muito ativos durante o dia quente, mas param de se mexer de repente assim que o sol se põe."
@@ -1534,6 +2298,10 @@
   "192.kanto": {
     "en": "In the daytime, it rushes about in a hectic manner, but it comes to a complete stop when the sun sets.",
     "pt": "Durante o dia, corre de um lado para o outro de forma agitada, mas para completamente quando o sol se põe."
+  },
+  "192.leafgreen": {
+    "en": "It converts sunlight into energy. In the darkness after sunset, it closes its petals and becomes still.",
+    "pt": "Converte a luz do sol em energia. Na escuridão depois do pôr do sol, fecha as pétalas e fica imóvel."
   },
   "193.hoenn": {
     "en": "It can see 360 degrees without moving its eyes. It is a great flier capable of making sudden stops and turning midair to quickly chase down targeted prey.",
@@ -1543,6 +2311,10 @@
     "en": "Its large eyes can scan 360 degrees. It looks in all directions to seek out insects as its prey.",
     "pt": "Seus olhos grandes conseguem observar 360 graus. Olha em todas as direções em busca de insetos para caçar."
   },
+  "193.leafgreen": {
+    "en": "If it flaps its wings really fast, it can generate shock waves that will shatter windows in the area.",
+    "pt": "Se bater as asas muito rápido, pode gerar ondas de choque que quebram as janelas da região."
+  },
   "194.hoenn": {
     "en": "WOOPER usually live in water but come out onto land seeking food occasionally. On land, they coat their bodies with a gooey, toxic film.",
     "pt": "Wooper costumam viver na água, mas de vez em quando vão para a terra em busca de comida. Em terra, cobrem o corpo com uma película pegajosa e tóxica."
@@ -1550,6 +2322,10 @@
   "194.kanto": {
     "en": "When it walks around on the ground, it coats its body with a slimy, poisonous film.",
     "pt": "Quando anda em terra firme, cobre o corpo com uma película viscosa e venenosa."
+  },
+  "194.leafgreen": {
+    "en": "This POKéMON lives in cold water. It will leave the water to search for food when it gets cold outside.",
+    "pt": "Este Pokémon vive em água fria. Sai da água para procurar comida quando esfria do lado de fora."
   },
   "195.hoenn": {
     "en": "A QUAGSIRE hunts by leaving its mouth wide open in water and waiting for its prey to blunder in. Because it doesn’t move, it does not get very hungry.",
@@ -1559,6 +2335,10 @@
     "en": "Due to its relaxed and carefree attitude, it often bumps its head on boulders and boat hulls as it swims.",
     "pt": "Por causa do jeito tranquilo e despreocupado, vive batendo a cabeça em pedras e cascos de barcos enquanto nada."
   },
+  "195.leafgreen": {
+    "en": "This carefree POKéMON has an easygoing nature. While swimming, it always bumps into boat hulls.",
+    "pt": "Este Pokémon despreocupado tem um jeito tranquilo. Enquanto nada, sempre bate no casco dos barcos."
+  },
   "196.hoenn": {
     "en": "An ESPEON is extremely loyal to any TRAINER it considers to be worthy. It is said to have developed precognitive powers to protect its TRAINER from harm.",
     "pt": "Espeon é extremamente leal a qualquer Treinador que considere digno. Dizem que desenvolveu poderes premonitórios para proteger seu Treinador do perigo."
@@ -1566,6 +2346,10 @@
   "196.kanto": {
     "en": "By reading air currents, it can predict things such as the weather or its foe’s next move.",
     "pt": "Ao ler as correntes de ar, consegue prever coisas como o clima ou o próximo golpe do oponente."
+  },
+  "196.leafgreen": {
+    "en": "It uses the fine hair that covers its body to sense air currents and predict its enemy’s actions.",
+    "pt": "Usa os pelos finos que cobrem o corpo para sentir as correntes de ar e prever as ações do inimigo."
   },
   "197.hoenn": {
     "en": "UMBREON evolved from exposure to the moon’s energy pulses. It lurks in darkness and waits for its foes to move. The rings on its body glow when it leaps to attack.",
@@ -1575,6 +2359,10 @@
     "en": "When darkness falls, the rings on its body begin to glow, striking fear in the hearts of anyone nearby.",
     "pt": "Quando a escuridão cai, os anéis em seu corpo começam a brilhar, aterrorizando qualquer um que esteja por perto."
   },
+  "197.leafgreen": {
+    "en": "When agitated, this POKéMON protects itself by spraying poisonous sweat from its pores.",
+    "pt": "Quando fica agitado, este Pokémon se protege espirrando um suor venenoso pelos poros."
+  },
   "198.hoenn": {
     "en": "MURKROW were feared as the alleged bearers of ill fortune. It shows strong interest in anything that sparkles. It will even try to steal rings from women.",
     "pt": "Murkrow eram temidos como supostos portadores de má sorte. Tem grande interesse por tudo que brilha. Chega até a tentar roubar anéis de mulheres."
@@ -1582,6 +2370,10 @@
   "198.kanto": {
     "en": "It is said that when chased, it lures its attacker onto dark mountain trails where the foe will get lost.",
     "pt": "Dizem que, quando é perseguido, atrai o perseguidor para trilhas escuras nas montanhas, onde o oponente acaba se perdendo."
+  },
+  "198.leafgreen": {
+    "en": "Feared and loathed by many, it is believed to bring misfortune to all those who see it at night.",
+    "pt": "Temido e detestado por muitos, acredita-se que traga azar a todos que o veem à noite."
   },
   "199.hoenn": {
     "en": "It undertakes research every day to solve the mysteries of the world. However, it apparently forgets everything if the SHELLDER on its head comes off.",
@@ -1591,6 +2383,10 @@
     "en": "When its head was bitten, toxins entered SLOWPOKE’s head and unlocked an extraordinary power.",
     "pt": "Quando sua cabeça foi mordida, toxinas entraram na cabeça de Slowpoke e despertaram um poder extraordinário."
   },
+  "199.leafgreen": {
+    "en": "It has incredible intellect and intuition. Whatever the situation, it remains calm and collected.",
+    "pt": "Tem intelecto e intuição incríveis. Seja qual for a situação, continua calmo e controlado."
+  },
   "200.hoenn": {
     "en": "A MISDREAVUS frightens people with a creepy, sobbing cry. It apparently uses its red spheres to absorb the fear of foes as its nutrition.",
     "pt": "Misdreavus assusta as pessoas com um choro soluçante e arrepiante. Ao que parece, usa as esferas vermelhas para absorver o medo dos oponentes como alimento."
@@ -1598,6 +2394,10 @@
   "200.kanto": {
     "en": "It loves to bite and yank people’s hair from behind without warning, just to see their shocked reactions.",
     "pt": "Adora morder e puxar o cabelo das pessoas por trás, sem aviso, só para ver a cara de susto delas."
+  },
+  "200.leafgreen": {
+    "en": "It likes playing mischievous tricks such as screaming and wailing to startle people at night.",
+    "pt": "Gosta de pregar peças, como gritar e gemer para assustar as pessoas à noite."
   },
   "201.hoenn": {
     "en": "This POKéMON is shaped like ancient text characters. Although research is ongoing, it is a mystery as to which came first, the ancient writings or the various UNOWN.",
@@ -1607,6 +2407,10 @@
     "en": "Its flat, thin body is always stuck on walls. Its shape appears to have some meaning.",
     "pt": "Seu corpo fino e achatado está sempre grudado nas paredes. Seu formato parece ter algum significado."
   },
+  "201.leafgreen": {
+    "en": "Their shapes look like hieroglyphs on ancient tablets. It is said that the two are somehow related.",
+    "pt": "Suas formas parecem os hieróglifos de tábuas antigas. Dizem que os dois têm alguma relação."
+  },
   "202.hoenn": {
     "en": "Usually docile, a WOBBUFFET strikes back ferociously if its black tail is attacked. It makes its lair in caves where it waits for nightfall.",
     "pt": "Normalmente dócil, Wobbuffet contra-ataca com ferocidade se sua cauda preta for atacada. Faz sua toca em cavernas, onde espera o anoitecer."
@@ -1614,6 +2418,10 @@
   "202.kanto": {
     "en": "To keep its pitch-black tail hidden, it lives quietly in the darkness. It is never first to attack.",
     "pt": "Para manter escondida a cauda negra como breu, vive quietinho na escuridão. Nunca é o primeiro a atacar."
+  },
+  "202.leafgreen": {
+    "en": "It hates light and shock. If attacked, it inflates its body to pump up its counterstrike.",
+    "pt": "Odeia luz e pancadas. Se é atacado, infla o corpo para reforçar o contra-ataque."
   },
   "203.hoenn": {
     "en": "A GIRAFARIG is an herbivore--it eats grass and tree shoots. While it is eating, its tail makes chewing and swallowing motions as if it were also eating.",
@@ -1623,6 +2431,10 @@
     "en": "Its tail, which also contains a small brain, may bite on its own if it notices an alluring smell.",
     "pt": "Sua cauda, que também tem um pequeno cérebro, pode morder sozinha se perceber um cheiro atraente."
   },
+  "203.leafgreen": {
+    "en": "Its tail has a small brain of its own. Beware! If you get close, it may react to your scent and bite.",
+    "pt": "Sua cauda tem um pequeno cérebro próprio. Cuidado! Se você chegar perto, ela pode reagir ao seu cheiro e morder."
+  },
   "204.hoenn": {
     "en": "A PINECO hangs from a tree branch and waits for prey. While eating, if it is disturbed by someone shaking its tree, it falls on the ground and suddenly explodes.",
     "pt": "Pineco fica pendurado num galho de árvore à espera de presas. Se alguém o incomodar sacudindo a árvore enquanto come, ele cai no chão e explode de repente."
@@ -1630,6 +2442,10 @@
   "204.kanto": {
     "en": "It hangs and waits for flying-insect prey to come near. It does not move about much on its own.",
     "pt": "Fica pendurado esperando que insetos voadores se aproximem. Não se movimenta muito por conta própria."
+  },
+  "204.leafgreen": {
+    "en": "It likes to make its shell thicker by adding layers of tree bark. The extra weight doesn’t bother it.",
+    "pt": "Gosta de engrossar a casca com camadas de casca de árvore. O peso extra não o incomoda."
   },
   "205.hoenn": {
     "en": "It keeps itself inside its steel shell. The shell is opened when it is catching prey, but it is so quick that the shell’s inside cannot be seen.",
@@ -1639,6 +2455,10 @@
     "en": "It remains immovably rooted to its tree. It scatters pieces of its hard shell to drive its enemies away.",
     "pt": "Fica preso à sua árvore, imóvel como se tivesse raízes. Espalha pedaços de sua casca dura para afastar os oponentes."
   },
+  "205.leafgreen": {
+    "en": "Its entire body is shielded by a steel- hard shell. What lurks inside the armor is a total mystery.",
+    "pt": "Seu corpo inteiro é protegido por uma casca dura como aço. O que existe dentro da armadura é um mistério total."
+  },
   "206.hoenn": {
     "en": "Its drill-tipped tail is used to burrow into the ground backwards. This POKéMON is known to make its nest in complex shapes deep under the ground.",
     "pt": "Usa a cauda com ponta de broca para se enterrar no chão de ré. Este Pokémon é conhecido por construir ninhos com formatos complexos nas profundezas da terra."
@@ -1646,6 +2466,10 @@
   "206.kanto": {
     "en": "If spotted, it escapes by burrowing with its tail. It can hover just slightly using its wings.",
     "pt": "Se é avistado, foge cavando com a cauda. Consegue pairar só um pouquinho usando as asas."
+  },
+  "206.leafgreen": {
+    "en": "When spotted, this POKéMON escapes backward by furiously boring into the ground with its tail.",
+    "pt": "Quando é visto, este Pokémon foge de costas, perfurando o chão com fúria usando a cauda."
   },
   "207.hoenn": {
     "en": "It glides without making a single sound. It grasps the face of its foe using its hind and large front claws, then stabs with its poison barb.",
@@ -1655,6 +2479,10 @@
     "en": "It usually clings to cliffs. When it spots its prey, it spreads its wings and glides down to attack.",
     "pt": "Costuma ficar agarrado a penhascos. Ao avistar uma presa, abre as asas e plana para atacar."
   },
+  "207.leafgreen": {
+    "en": "It flies straight at its target’s face, then clamps down on the startled victim to inject poison.",
+    "pt": "Voa direto no rosto do alvo e se prende à vítima assustada para injetar veneno."
+  },
   "208.hoenn": {
     "en": "STEELIX live even further underground than ONIX. This POKéMON is known to dig toward the earth’s core, reaching a depth of over six-tenths of a mile underground.",
     "pt": "Steelix vivem ainda mais fundo no subsolo que Onix. Este Pokémon é conhecido por cavar em direção ao núcleo da Terra, chegando a mais de 1 km de profundidade."
@@ -1662,6 +2490,10 @@
   "208.kanto": {
     "en": "It is said that if an ONIX lives for over 100 years, its composition changes to become diamond-like.",
     "pt": "Dizem que, se um Onix viver mais de 100 anos, sua composição muda e fica parecida com a de um diamante."
+  },
+  "208.leafgreen": {
+    "en": "Its body has been compressed deep under the ground. As a result, it is even harder than diamond.",
+    "pt": "Seu corpo foi comprimido nas profundezas da terra. Por isso, é ainda mais duro que o diamante."
   },
   "209.hoenn": {
     "en": "By baring its fangs and making a scary face, it sends smaller POKéMON scurrying in terror. The SNUBBULL does seem a little sad at making its foes flee.",
@@ -1671,6 +2503,10 @@
     "en": "It has an active, playful nature. Many women like to frolic with it because of its affectionate ways.",
     "pt": "Tem uma natureza ativa e brincalhona. Muitas mulheres gostam de brincar com ele por causa do seu jeito carinhoso."
   },
+  "209.leafgreen": {
+    "en": "Although it looks frightening, it is actually kind and affectionate. It is very popular among women.",
+    "pt": "Embora pareça assustador, na verdade é gentil e carinhoso. Faz muito sucesso entre as mulheres."
+  },
   "210.hoenn": {
     "en": "It has a particularly well-developed lower jaw. The huge fangs are heavy, causing it to tilt its head. Unless it is startled, it will not try to bite.",
     "pt": "Tem a mandíbula inferior especialmente desenvolvida. As enormes presas são pesadas e o fazem inclinar a cabeça. A menos que se assuste, não tenta morder."
@@ -1678,6 +2514,10 @@
   "210.kanto": {
     "en": "Because its fangs are too heavy, it always keeps its head tilted down. However, its BITE is powerful.",
     "pt": "Como suas presas são pesadas demais, mantém a cabeça sempre inclinada para baixo. Mesmo assim, seu Bite é poderoso."
+  },
+  "210.leafgreen": {
+    "en": "It is actually timid and easily spooked. If attacked, it flails about to fend off its attacker.",
+    "pt": "Na verdade é tímido e se assusta fácil. Se é atacado, se debate para afastar o agressor."
   },
   "211.hoenn": {
     "en": "A QWILFISH uses the pressure of water it swallows to shoot toxic quills all at once from all over its body. It finds swimming to be somewhat challenging.",
@@ -1687,6 +2527,10 @@
     "en": "The small spikes covering its body developed from scales. They inject a toxin that causes fainting.",
     "pt": "Os pequenos espinhos que cobrem seu corpo se desenvolveram a partir de escamas. Eles injetam uma toxina que faz desmaiar."
   },
+  "211.leafgreen": {
+    "en": "To fire its poison spikes, it must inflate its body by drinking over 2.6 gallons of water all at once.",
+    "pt": "Para disparar seus espinhos venenosos, precisa inflar o corpo bebendo quase 10 litros de água de uma vez."
+  },
   "212.hoenn": {
     "en": "A SCIZOR has a body with the hardness of steel. It is not easily fazed by ordinary sorts of attacks. It flaps its wings to regulate its body temperature.",
     "pt": "Scizor tem um corpo duro como aço. Ataques comuns não o abalam facilmente. Bate as asas para regular a temperatura do corpo."
@@ -1694,6 +2538,10 @@
   "212.kanto": {
     "en": "Its wings are not used for flying. They are flapped at high speed to adjust its body temperature.",
     "pt": "Suas asas não servem para voar. Elas batem em alta velocidade para ajustar a temperatura do corpo."
+  },
+  "212.leafgreen": {
+    "en": "It swings its eye-patterned pincers up to scare its foes. This makes it look like it has three heads.",
+    "pt": "Ergue as pinças com desenho de olhos para assustar os inimigos. Isso faz parecer que tem três cabeças."
   },
   "213.hoenn": {
     "en": "A SHUCKLE hides under rocks, keeping its body concealed inside its shell while eating stored berries. The berries mix with its body fluids to become a juice.",
@@ -1703,6 +2551,10 @@
     "en": "It stores BERRIES inside its shell. To avoid attacks, it hides beneath rocks and remains completely still.",
     "pt": "Guarda Berries dentro da carapaça. Para evitar ataques, esconde-se sob as rochas e fica totalmente imóvel."
   },
+  "213.leafgreen": {
+    "en": "The BERRIES it stores in its vaselike shell decompose and become a gooey liquid.",
+    "pt": "As Berries que guarda em sua casca em forma de vaso se decompõem e viram um líquido pegajoso."
+  },
   "214.hoenn": {
     "en": "They gather in forests seeking the sweet sap of trees. It is completely clad in a steel-hard shell. It is proud of its horn, which it uses to fling foes.",
     "pt": "Reúnem-se em florestas em busca da seiva doce das árvores. É todo revestido por uma carapaça dura como aço. Tem orgulho do chifre, que usa para arremessar os oponentes."
@@ -1710,6 +2562,10 @@
   "214.kanto": {
     "en": "Usually docile, but if disturbed while sipping honey, it chases off the intruder with its horn.",
     "pt": "Costuma ser dócil, mas, se for incomodado enquanto bebe mel, expulsa o intruso com o chifre."
+  },
+  "214.leafgreen": {
+    "en": "This powerful POKéMON thrusts its prized horn under its enemies’ bellies, then lifts and throws them.",
+    "pt": "Este Pokémon poderoso enfia seu precioso chifre sob a barriga dos inimigos, depois os levanta e os arremessa."
   },
   "215.hoenn": {
     "en": "A SNEASEL scales trees by punching its hooked claws into the bark. It seeks out unguarded nests and steals eggs for food while the parents are away.",
@@ -1719,6 +2575,10 @@
     "en": "Vicious in nature, it drives PIDGEY from their nests and feasts on the eggs that are left behind.",
     "pt": "De natureza cruel, expulsa Pidgey de seus ninhos e se banqueteia com os ovos deixados para trás."
   },
+  "215.leafgreen": {
+    "en": "Its paws conceal sharp claws. If attacked, it suddenly extends the claws and startles its enemy.",
+    "pt": "Suas patas escondem garras afiadas. Se é atacado, mostra as garras de repente e assusta o inimigo."
+  },
   "216.hoenn": {
     "en": "It licks its palms that are sweetened by being soaked in honey. A TEDDIURSA makes its own honey by blending fruits and pollen collected by BEEDRILL.",
     "pt": "Lambe as palmas das patas, adoçadas por ficarem mergulhadas em mel. Teddiursa faz seu próprio mel misturando frutas e o pólen coletado por Beedrill."
@@ -1726,6 +2586,10 @@
   "216.kanto": {
     "en": "Before food becomes scarce in wintertime, its habit is to hoard food in many hidden locations.",
     "pt": "Antes que a comida fique escassa no inverno, tem o hábito de estocar alimento em vários esconderijos."
+  },
+  "216.leafgreen": {
+    "en": "If it finds honey, its crescent mark glows. It always licks its paws because they are soaked with honey.",
+    "pt": "Se encontra mel, a marca de lua crescente em sua testa brilha. Está sempre lambendo as patas, que vivem encharcadas de mel."
   },
   "217.hoenn": {
     "en": "In forests, it is said that there are many streams and towering trees where an URSARING gathers food. It walks through its forest collecting food every day.",
@@ -1735,6 +2599,10 @@
     "en": "With its ability to distinguish any smell, it unfailingly finds all food buried deep underground.",
     "pt": "Com a capacidade de distinguir qualquer cheiro, sempre encontra toda a comida enterrada nas profundezas do solo."
   },
+  "217.leafgreen": {
+    "en": "Although it is a good climber, it prefers to snap stout trees with its forelegs and eat fallen BERRIES.",
+    "pt": "Embora escale bem, prefere quebrar árvores robustas com as patas dianteiras e comer as Berries que caem."
+  },
   "218.hoenn": {
     "en": "It is a species of POKéMON that lives in volcanic areas. If its body cools, its skin hardens and immobilizes it. To avoid that, it sleeps near magma.",
     "pt": "É uma espécie de Pokémon que vive em áreas vulcânicas. Se o corpo esfria, a pele endurece e o deixa imóvel. Para evitar isso, dorme perto do magma."
@@ -1742,6 +2610,10 @@
   "218.kanto": {
     "en": "A common sight in volcanic areas, it slowly slithers around in a constant search for warm places.",
     "pt": "Comum em áreas vulcânicas, rasteja devagar por aí em busca constante de lugares quentes."
+  },
+  "218.leafgreen": {
+    "en": "It never sleeps. It has to keep moving because if it stopped, its magma body would cool and harden.",
+    "pt": "Nunca dorme. Precisa estar sempre em movimento, porque, se parasse, seu corpo de magma esfriaria e endureceria."
   },
   "219.hoenn": {
     "en": "The shell on its back is made of hardened magma. Tens of thousands of years spent living in volcanic craters have turned MAGCARGO’s bodies into magma.",
@@ -1751,6 +2623,10 @@
     "en": "Its brittle shell occasionally spouts intense flames that circulate throughout its body.",
     "pt": "Sua carapaça frágil às vezes solta chamas intensas que circulam por todo o corpo."
   },
+  "219.leafgreen": {
+    "en": "The shell on its back is just skin that has cooled and hardened. It breaks easily with a slight touch.",
+    "pt": "A concha em suas costas é só pele que esfriou e endureceu. Quebra com facilidade ao menor toque."
+  },
   "220.hoenn": {
     "en": "It roots for food by rubbing its snout against the ground. Its favorite food is a mushroom that grows under dried grass. It occasionally roots out hot springs.",
     "pt": "Fuça em busca de comida esfregando o focinho no chão. Sua comida favorita é um cogumelo que cresce sob a grama seca. De vez em quando, desenterra fontes termais."
@@ -1758,6 +2634,10 @@
   "220.kanto": {
     "en": "If it smells something enticing, it dashes off headlong to find the source of the aroma.",
     "pt": "Se sente um cheiro tentador, sai em disparada para encontrar a origem do aroma."
+  },
+  "220.leafgreen": {
+    "en": "It rubs its snout on the ground to find and dig up food. It sometimes discovers hot springs.",
+    "pt": "Esfrega o focinho no chão para achar e desenterrar comida. Às vezes descobre fontes termais."
   },
   "221.hoenn": {
     "en": "A PILOSWINE is covered by a thick coat of long hair for enduring freezing cold. It uses its tusks to dig up food that has been buried under ice.",
@@ -1767,6 +2647,10 @@
     "en": "If it charges at an enemy, the hairs on its back stand up straight. It is very sensitive to sound.",
     "pt": "Quando investe contra um oponente, os pelos das costas se arrepiam. É muito sensível a sons."
   },
+  "221.leafgreen": {
+    "en": "Because the long hair all over its body obscures its sight, it just keeps charging repeatedly.",
+    "pt": "Como o pelo longo por todo o corpo atrapalha sua visão, ele simplesmente continua investindo sem parar."
+  },
   "222.hoenn": {
     "en": "CORSOLA live in warm southern seas. If the sea becomes polluted, the beautiful coral stalks become discolored and crumble away in tatters.",
     "pt": "Corsola vivem em mares quentes do sul. Se o mar fica poluído, os belos galhos de coral perdem a cor e se desfazem em pedaços."
@@ -1774,6 +2658,10 @@
   "222.kanto": {
     "en": "In a south sea nation, the people live in communities that are built on groups of these POKéMON.",
     "pt": "Num país dos mares do sul, as pessoas vivem em comunidades construídas sobre grupos destes Pokémon."
+  },
+  "222.leafgreen": {
+    "en": "It continuously sheds and grows. The tip of its head is prized as a treasure for its beauty.",
+    "pt": "Está sempre se desfazendo e crescendo. As pontas de sua cabeça são valorizadas como tesouro por sua beleza."
   },
   "223.hoenn": {
     "en": "A REMORAID uses its abdominal muscles to forcefully expel swallowed water, then shoot down flying prey. When evolution approaches, it travels down rivers.",
@@ -1783,6 +2671,10 @@
     "en": "Using its dorsal fin as a suction pad, it clings to a MANTINE’s underside to scavenge for leftovers.",
     "pt": "Usando a barbatana dorsal como ventosa, gruda na parte de baixo de um Mantine para aproveitar os restos de comida."
   },
+  "223.leafgreen": {
+    "en": "It has superb accuracy. The water it shoots out can strike even moving prey from more than 100 yards.",
+    "pt": "Tem uma pontaria excelente. A água que dispara acerta até presas em movimento a mais de 90 metros."
+  },
   "224.hoenn": {
     "en": "It ensnares its foe with its suction- cupped tentacles before delivering the finishing blow. If the foe turns out to be too strong, it spews ink to escape.",
     "pt": "Prende o oponente com seus tentáculos cheios de ventosas antes de dar o golpe final. Se o oponente for forte demais, espirra tinta para fugir."
@@ -1790,6 +2682,10 @@
   "224.kanto": {
     "en": "It instinctively sneaks into rocky holes. If it gets sleepy, it steals the nest of a fellow OCTILLERY.",
     "pt": "Por instinto, se enfia em buracos nas rochas. Quando fica com sono, rouba o ninho de outro Octillery."
+  },
+  "224.leafgreen": {
+    "en": "It traps enemies with its suction-cupped tentacles, then smashes them with its rock-hard head.",
+    "pt": "Prende os inimigos com seus tentáculos de ventosas e os golpeia com a cabeça dura como pedra."
   },
   "225.hoenn": {
     "en": "It carries food bundled up in its tail. There was a famous explorer who managed to scale Mt. Everest thanks to a DELIBIRD sharing its food.",
@@ -1799,6 +2695,10 @@
     "en": "It nests at the edge of sharp cliffs. It spends all day carrying food to its awaiting chicks.",
     "pt": "Faz ninho na beira de penhascos íngremes. Passa o dia todo levando comida para os filhotes que o aguardam."
   },
+  "225.leafgreen": {
+    "en": "It carries food all day long. There are tales about lost people who were saved by the food it had.",
+    "pt": "Carrega comida o dia inteiro. Há histórias de pessoas perdidas que foram salvas pela comida que ele levava."
+  },
   "226.hoenn": {
     "en": "On sunny days, schools of MANTINE can be seen elegantly leaping over the waves. It is not bothered by the REMORAID that hitches rides.",
     "pt": "Em dias de sol, é possível ver cardumes de Mantine saltando com elegância sobre as ondas. Não se incomoda com os Remoraid que pegam carona."
@@ -1806,6 +2706,10 @@
   "226.kanto": {
     "en": "Swimming freely in open seas, it may fly out of the water and over the waves if it builds up enough speed.",
     "pt": "Nadando livremente em mar aberto, pode saltar para fora da água e voar sobre as ondas se ganhar velocidade suficiente."
+  },
+  "226.leafgreen": {
+    "en": "As it majestically swims, it doesn’t care if REMORAID attach to it to scavenge for its leftovers.",
+    "pt": "Enquanto nada com majestade, não se importa se Remoraid se prendem a ele para aproveitar suas sobras."
   },
   "227.hoenn": {
     "en": "A POKéMON that has a body and wings of steel. People in the past used feathers fallen from SKARMORY to make swords and knives.",
@@ -1815,6 +2719,10 @@
     "en": "After nesting in bramble bushes, the wings of its chicks grow hard from scratches by thorns.",
     "pt": "Depois de nascerem em ninhos entre arbustos espinhosos, os filhotes ficam com as asas duras de tanto se arranhar nos espinhos."
   },
+  "227.leafgreen": {
+    "en": "Its sturdy wings look heavy, but its bones are hollow and light, allowing it to fly freely in the sky.",
+    "pt": "Suas asas robustas parecem pesadas, mas seus ossos são ocos e leves, o que permite que voe livremente pelo céu."
+  },
   "228.hoenn": {
     "en": "HOUNDOUR communicate with each other using a variety of cries to corner their prey. This POKéMON’s remarkable teamwork is simply unparalleled.",
     "pt": "Houndour se comunicam usando uma variedade de gritos para encurralar as presas. O trabalho em equipe impressionante deste Pokémon é simplesmente incomparável."
@@ -1822,6 +2730,10 @@
   "228.kanto": {
     "en": "To corner prey, they check each other’s location using barks that only they can understand.",
     "pt": "Para encurralar a presa, verificam a posição uns dos outros com latidos que só eles entendem."
+  },
+  "228.leafgreen": {
+    "en": "It uses different kinds of cries for communicating with others of its kind and for pursuing prey.",
+    "pt": "Usa tipos diferentes de uivo para se comunicar com os da sua espécie e para perseguir presas."
   },
   "229.hoenn": {
     "en": "In a HOUNDOOM pack, the one with its horns raked sharply back serves a leadership role. They choose their leader by fighting among themselves.",
@@ -1831,6 +2743,10 @@
     "en": "Upon hearing its eerie howls, other POKéMON get the shivers and head straight back to their nests.",
     "pt": "Ao ouvir seus uivos sinistros, outros Pokémon sentem calafrios e voltam direto para seus ninhos."
   },
+  "229.leafgreen": {
+    "en": "If you are burned by the flames it shoots from its mouth, the pain will never go away.",
+    "pt": "Se você for queimado pelas chamas que ele solta pela boca, a dor nunca passará."
+  },
   "230.hoenn": {
     "en": "It sleeps quietly, deep on the seafloor. When it comes up to the surface, it creates a huge whirlpool that can swallow even ships.",
     "pt": "Dorme tranquilamente nas profundezas do fundo do mar. Quando sobe à superfície, cria um enorme redemoinho capaz de engolir até navios."
@@ -1838,6 +2754,10 @@
   "230.kanto": {
     "en": "It sleeps deep on the ocean floor to build its energy. It is said to cause tornadoes as it wakes.",
     "pt": "Dorme no fundo do oceano para acumular energia. Dizem que causa tornados quando acorda."
+  },
+  "230.leafgreen": {
+    "en": "It is said that it usually hides in underwater caves. It can create whirlpools by yawning.",
+    "pt": "Dizem que costuma se esconder em cavernas submarinas. Pode criar redemoinhos ao bocejar."
   },
   "231.hoenn": {
     "en": "PHANPY’s big ears serve as broad fans. When it becomes hot, it flaps the ears busily to cool down. Even the young are very strong.",
@@ -1847,6 +2767,10 @@
     "en": "As a sign of affection, it bumps with its snout. However, it is so strong, it may send you flying.",
     "pt": "Como sinal de carinho, dá cabeçadas com a tromba. Mas é tão forte que pode jogar você longe."
   },
+  "231.leafgreen": {
+    "en": "It swings its long snout around playfully, but because it is so strong, this can be dangerous.",
+    "pt": "Balança o focinho comprido de brincadeira, mas, como é muito forte, isso pode ser perigoso."
+  },
   "232.hoenn": {
     "en": "A DONPHAN is so strong it can easily haul a dump truck. Its hide has toughened to a rock-hard state. An ordinary sort of attack won’t even leave a scratch.",
     "pt": "Donphan é tão forte que consegue puxar um caminhão basculante com facilidade. Seu couro endureceu até ficar duro como rocha. Um ataque comum não deixa nem um arranhão."
@@ -1854,6 +2778,10 @@
   "232.kanto": {
     "en": "The longer and bigger its tusks, the higher its rank in its herd. The tusks take a long time to grow.",
     "pt": "Quanto mais longas e maiores as presas, mais alta sua posição no bando. As presas levam muito tempo para crescer."
+  },
+  "232.leafgreen": {
+    "en": "It has sharp, hard tusks and a rugged hide. Its TACKLE is strong enough to knock down a house.",
+    "pt": "Tem presas afiadas e duras e um couro resistente. Seu Tackle tem força para derrubar uma casa."
   },
   "233.hoenn": {
     "en": "It was created by humans using the power of science. It has been given artificial intelligence that enables it to learn new gestures and emotions on its own.",
@@ -1863,6 +2791,10 @@
     "en": "Further research enhanced its abilities. Sometimes, it may exhibit motions that were not programmed.",
     "pt": "Novas pesquisas aprimoraram suas habilidades. Às vezes, pode fazer movimentos que não foram programados."
   },
+  "233.leafgreen": {
+    "en": "This upgraded version of PORYGON is designed for space exploration. However, it can’t even fly.",
+    "pt": "Esta versão aprimorada do Porygon foi projetada para a exploração espacial. No entanto, ele nem sabe voar."
+  },
   "234.hoenn": {
     "en": "STANTLER’s magnificent antlers were once traded at high prices as works of art. As a result, this POKéMON was hunted close to extinction.",
     "pt": "Os magníficos chifres de Stantler já foram vendidos a preços altos como obras de arte. Por isso, este Pokémon foi caçado quase até a extinção."
@@ -1870,6 +2802,10 @@
   "234.kanto": {
     "en": "Those who stare at its antlers will gradually lose control of their senses and be unable to stand.",
     "pt": "Quem fica olhando fixamente para seus chifres perde aos poucos o controle dos sentidos e não consegue mais ficar de pé."
+  },
+  "234.leafgreen": {
+    "en": "Its curved antlers subtly change the flow of air to create a strange space where reality is distorted.",
+    "pt": "Sua galhada curva muda sutilmente o fluxo do ar e cria um espaço estranho onde a realidade fica distorcida."
   },
   "235.hoenn": {
     "en": "A SMEARGLE marks its territory using a fluid that leaks out from the tip of its tail. About 5,000 different marks left by this POKéMON have been found.",
@@ -1879,6 +2815,10 @@
     "en": "Once it becomes an adult, it has a tendency to let its comrades plant footprints on its back.",
     "pt": "Quando chega à fase adulta, tem a tendência de deixar os companheiros carimbarem pegadas em suas costas."
   },
+  "235.leafgreen": {
+    "en": "A special fluid oozes from the tip of its tail. It paints the fluid everywhere to mark its territory.",
+    "pt": "Um líquido especial escorre da ponta de sua cauda. Ele o pinta em toda parte para marcar território."
+  },
   "236.hoenn": {
     "en": "TYROGUE become stressed out if they do not get to train every day. When raising this POKéMON, the TRAINER must establish a regular training schedule.",
     "pt": "Tyrogue ficam estressados se não treinam todos os dias. Ao criar este Pokémon, o Treinador deve estabelecer uma rotina regular de treinos."
@@ -1886,6 +2826,10 @@
   "236.kanto": {
     "en": "Even though it is small, it can’t be ignored because it will slug any handy target without warning.",
     "pt": "Apesar de pequeno, não dá para ignorá-lo, porque ele soca qualquer alvo ao alcance sem aviso."
+  },
+  "236.leafgreen": {
+    "en": "It is always bursting with energy. To make itself stronger, it keeps on fighting even if it loses.",
+    "pt": "Está sempre transbordando energia. Para ficar mais forte, continua lutando mesmo quando perde."
   },
   "237.hoenn": {
     "en": "Its technique of kicking while spinning is a remarkable mix of both offense and defense. HITMONTOP travel faster spinning than they do walking.",
@@ -1895,6 +2839,10 @@
     "en": "It launches kicks while spinning. If it spins at high speed, it may bore its way into the ground.",
     "pt": "Dá chutes enquanto gira. Se gira em alta velocidade, pode acabar se enterrando no chão como uma broca."
   },
+  "237.leafgreen": {
+    "en": "If you become enchanted by its smooth, elegant, dance-like kicks, you may get drilled hard.",
+    "pt": "Se você se encantar com seus chutes suaves e elegantes, que parecem uma dança, pode levar uma bela pancada."
+  },
   "238.hoenn": {
     "en": "It actively runs about, but also falls often. Whenever it falls, it will check its reflection on a lake’s surface to make sure its face hasn’t become dirty.",
     "pt": "Corre de um lado para o outro, mas também cai com frequência. Sempre que cai, confere o próprio reflexo na superfície de um lago para ter certeza de que o rosto não ficou sujo."
@@ -1902,6 +2850,10 @@
   "238.kanto": {
     "en": "It always rocks its head slowly backwards and forwards as if it is trying to kiss someone.",
     "pt": "Está sempre balançando a cabeça devagar para frente e para trás, como se tentasse beijar alguém."
+  },
+  "238.leafgreen": {
+    "en": "Its lips are the most sensitive parts on its body. It always uses its lips first to examine things.",
+    "pt": "Os lábios são a parte mais sensível de seu corpo. Sempre usa os lábios primeiro para examinar as coisas."
   },
   "239.hoenn": {
     "en": "If it touches metal and discharges the electricity it has stored in its body, an ELEKID begins swinging its arms in circles to recharge itself.",
@@ -1911,6 +2863,10 @@
     "en": "Even in the most vicious storm, this POKéMON plays happily if thunder rumbles in the sky.",
     "pt": "Mesmo na tempestade mais violenta, este Pokémon brinca feliz se ouve trovões no céu."
   },
+  "239.leafgreen": {
+    "en": "It rotates its arms to generate electricity, but it tires easily, so it charges up only a little bit.",
+    "pt": "Gira os braços para gerar eletricidade, mas se cansa fácil, então só carrega um pouquinho."
+  },
   "240.hoenn": {
     "en": "If a MAGBY is spouting yellow flames from its mouth, it is in good health. When it is fatigued, black smoke will be mixed in with the flames.",
     "pt": "Se Magby está soltando chamas amarelas pela boca, está com boa saúde. Quando está cansado, as chamas saem misturadas com fumaça preta."
@@ -1918,6 +2874,10 @@
   "240.kanto": {
     "en": "It is found in volcanic craters. Its body heat exceeds 1,100 degrees Fahrenheit, so don’t underestimate it.",
     "pt": "É encontrado em crateras de vulcões. A temperatura de seu corpo passa de 590 °C, então não o subestime."
+  },
+  "240.leafgreen": {
+    "en": "Each and every time it inhales and exhales, hot embers dribble out of its mouth and nostrils.",
+    "pt": "Toda vez que inspira e expira, brasas quentes escorrem de sua boca e de suas narinas."
   },
   "241.hoenn": {
     "en": "It gives over five gallons of milk daily. Its sweet milk is enjoyed by children and grown-ups alike. People who can’t drink milk turn it into yogurt and eat it instead.",
@@ -1927,6 +2887,10 @@
     "en": "If it has just had a baby, the milk it produces contains much more nutrition than usual.",
     "pt": "Se acabou de ter um filhote, o leite que produz é muito mais nutritivo que o normal."
   },
+  "241.leafgreen": {
+    "en": "Its milk is packed with nutrition, making it the ultimate beverage for the sick or weary.",
+    "pt": "Seu leite é cheio de nutrientes, o que o torna a bebida ideal para doentes e cansados."
+  },
   "242.hoenn": {
     "en": "If it senses sadness with its fluffy fur, a BLISSEY will rush over to the sad person, however far away, to share an egg of happiness that brings a smile to any face.",
     "pt": "Quando sente tristeza com seu pelo macio, Blissey corre até a pessoa triste, não importa a distância, para dividir um ovo da felicidade que faz qualquer um sorrir."
@@ -1934,6 +2898,10 @@
   "242.kanto": {
     "en": "It has a very compassionate nature. If it sees a sick POKéMON, it will nurse the sufferer back to health.",
     "pt": "Tem uma natureza muito compassiva. Se vê um Pokémon doente, cuida dele até que se recupere."
+  },
+  "242.leafgreen": {
+    "en": "Anyone who takes even one bite of BLISSEY’s egg becomes unfailingly caring and pleasant to everyone.",
+    "pt": "Quem dá uma única mordida no ovo da Blissey se torna, sem falta, atencioso e agradável com todos."
   },
   "243.hoenn": {
     "en": "RAIKOU embodies the speed of lightning. Its roars send shock waves shuddering through the air and ground as if lightning bolts were crashing down.",
@@ -1943,6 +2911,10 @@
     "en": "This POKéMON races across the land while barking a cry that sounds like crashing thunder.",
     "pt": "Este Pokémon corre pelas terras soltando um grito que soa como o estrondo de um trovão."
   },
+  "243.leafgreen": {
+    "en": "The rain clouds it carries let it fire thunderbolts at will. They say that it descended with lightning.",
+    "pt": "As nuvens de chuva que carrega permitem que dispare raios à vontade. Dizem que desceu junto com os relâmpagos."
+  },
   "244.hoenn": {
     "en": "ENTEI embodies the passion of magma. It is thought to have been born in the eruption of a volcano. It blasts fire that consumes all that it touches.",
     "pt": "Entei personifica a paixão do magma. Acredita-se que tenha nascido da erupção de um vulcão. Dispara fogo que consome tudo o que toca."
@@ -1950,6 +2922,10 @@
   "244.kanto": {
     "en": "A POKéMON that races across the land. It is said that one is born every time a new volcano appears.",
     "pt": "Um Pokémon que corre pelas terras. Dizem que nasce um a cada vez que surge um novo vulcão."
+  },
+  "244.leafgreen": {
+    "en": "Volcanoes erupt when it barks. Unable to restrain its extreme power, it races headlong around the land.",
+    "pt": "Vulcões entram em erupção quando ele late. Incapaz de conter seu poder extremo, corre desenfreado pela terra."
   },
   "245.hoenn": {
     "en": "SUICUNE embodies the compassion of a pure spring of water. It runs across the land with gliding elegance. It has the power to purify dirty water.",
@@ -1959,6 +2935,10 @@
     "en": "This POKéMON races across the land. It is said that north winds will somehow blow whenever it appears.",
     "pt": "Este Pokémon corre pelas terras. Dizem que, de algum modo, ventos do norte sopram sempre que ele aparece."
   },
+  "245.leafgreen": {
+    "en": "Said to be the reincarnation of north winds, it can instantly purify filthy, murky water.",
+    "pt": "Dizem ser a reencarnação dos ventos do norte. Pode purificar na hora águas sujas e turvas."
+  },
   "246.hoenn": {
     "en": "A LARVITAR is born deep under the ground. It must eat its way through the soil above and reach the surface for it to see its parents’ faces.",
     "pt": "Larvitar nasce nas profundezas do subsolo. Precisa abrir caminho comendo a terra acima dele e chegar à superfície para conseguir ver o rosto dos pais."
@@ -1967,6 +2947,10 @@
     "en": "It is born deep underground. It can’t emerge until it has entirely consumed the soil around it.",
     "pt": "Nasce nas profundezas do subsolo. Só consegue sair depois de comer toda a terra ao seu redor."
   },
+  "246.leafgreen": {
+    "en": "It feeds on soil. After it has eaten a large mountain, it will fall asleep so it can grow.",
+    "pt": "Alimenta-se de terra. Depois de comer uma montanha grande, adormece para poder crescer."
+  },
   "247.hoenn": {
     "en": "A PUPITAR creates a gas inside its body that it ejects under compression to propel itself like a jet. Its body can withstand a collision with solid steel.",
     "pt": "Pupitar produz um gás dentro do corpo e o expele comprimido para se impulsionar como um jato. Seu corpo aguenta uma colisão com aço maciço."
@@ -1974,6 +2958,10 @@
   "247.kanto": {
     "en": "Even sealed in its shell, it can move freely. Hard and fast, it has outstanding destructive power.",
     "pt": "Mesmo selado na carapaça, consegue se mover livremente. Duro e rápido, tem um poder de destruição excepcional."
+  },
+  "247.leafgreen": {
+    "en": "Its shell is as hard as sheet rock, and it is also very strong. Its THRASHING can topple a mountain.",
+    "pt": "Sua casca é dura como rocha, e ele também é muito forte. Ao se debater, pode derrubar uma montanha."
   },
   "248.hoenn": {
     "en": "A TYRANITAR is so overwhelmingly powerful, it can bring down a whole mountain to make its nest. It roams in mountains seeking new opponents to fight.",
@@ -1991,6 +2979,10 @@
     "en": "It is said to be the guardian of the seas. It is rumored to have been seen on the night of a storm.",
     "pt": "Dizem que é o guardião dos mares. Há rumores de que foi visto numa noite de tempestade."
   },
+  "249.leafgreen": {
+    "en": "It is said that it quietly spends its time deep at the bottom of the sea because its powers are too strong.",
+    "pt": "Dizem que passa seu tempo quieto nas profundezas do mar porque seus poderes são fortes demais."
+  },
   "250.hoenn": {
     "en": "Its feathers--which glow in seven colors depending on the angle at which they are struck by light--are thought to bring joy. It is said to live at the foot of a rainbow.",
     "pt": "Acredita-se que suas penas, que brilham em sete cores dependendo do ângulo em que a luz as atinge, trazem alegria. Dizem que vive no pé de um arco-íris."
@@ -1999,6 +2991,10 @@
     "en": "A legend says that its body glows in seven colors. A rainbow is said to form behind it when it flies.",
     "pt": "Uma lenda diz que seu corpo brilha em sete cores. Dizem que um arco-íris se forma atrás dele quando voa."
   },
+  "250.leafgreen": {
+    "en": "Legends claim this POKéMON flies the world’s skies continuously on its magnificent seven-colored wings.",
+    "pt": "As lendas afirmam que este Pokémon voa sem parar pelos céus do mundo com suas magníficas asas de sete cores."
+  },
   "251.hoenn": {
     "en": "This POKéMON came from the future by crossing over time. It is thought that so long as CELEBI appears, a bright and shining future awaits us.",
     "pt": "Este Pokémon veio do futuro atravessando o tempo. Acredita-se que, enquanto Celebi aparecer, um futuro brilhante e radiante nos aguarda."
@@ -2006,6 +3002,10 @@
   "251.kanto": {
     "en": "When CELEBI disappears deep in a forest, it is said to leave behind an egg it brought from the future.",
     "pt": "Dizem que, quando Celebi desaparece nas profundezas de uma floresta, deixa para trás um ovo que trouxe do futuro."
+  },
+  "251.leafgreen": {
+    "en": "This POKéMON wanders across time. Grass and trees flourish in the forests in which it has appeared.",
+    "pt": "Este Pokémon vaga pelo tempo. A grama e as árvores florescem nas florestas em que ele apareceu."
   },
   "252.hoenn": {
     "en": "It makes its nest in a giant tree in the forest. It ferociously guards against anything nearing its territory. It is said to be the protector of the forest’s trees.",
@@ -3086,5 +4086,9 @@
   "386.kanto": {
     "en": "This DEOXYS has transformed into its aggressive guise. It can fool enemies by altering its appearance.",
     "pt": "Este Deoxys assumiu sua forma agressiva. Consegue enganar os oponentes mudando de aparência."
+  },
+  "386.leafgreen": {
+    "en": "When it changes form, an aurora appears. It absorbs attacks by altering its cellular structure.",
+    "pt": "Quando muda de forma, surge uma aurora. Absorve ataques alterando sua estrutura celular."
   }
 }

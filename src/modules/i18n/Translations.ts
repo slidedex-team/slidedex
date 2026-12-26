@@ -1,9 +1,10 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import type { RegionId } from "../../domain/games.js";
+import type { EditionId, RegionId } from "../../domain/games.js";
 import type { AbilityData, ItemData, MoveData, SpeciesData } from "../../domain/gamedata.js";
 import {
   itemDescriptionSource,
+  leafGreenFlavorText,
   moveDescriptionSource,
   regionFlavorText,
   TRANSLATION_KINDS,
@@ -36,7 +37,10 @@ export class Translations {
     return entry.pt;
   }
 
-  speciesFlavor(species: SpeciesData, region: RegionId): string | undefined {
+  /** O texto da Pokédex da região; no LeafGreen, o dele, quando não é o mesmo do FireRed. */
+  speciesFlavor(species: SpeciesData, region: RegionId, edition?: EditionId): string | undefined {
+    const leafGreen = edition === "leafgreen" && region === "kanto" ? leafGreenFlavorText(species.flavorText) : undefined;
+    if (leafGreen) return this.get("species-flavor", `${species.dex}.leafgreen`, leafGreen);
     const en = regionFlavorText(species.flavorText, region);
     return en && this.get("species-flavor", `${species.dex}.${region}`, en);
   }
