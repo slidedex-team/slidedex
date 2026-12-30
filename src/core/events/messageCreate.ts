@@ -34,7 +34,7 @@ export default defineEvent({
     if (!command) {
       // um comando digitado errado (.equipr, .mohila): o bot mostra o mais parecido em vez de ficar quieto
       const guess = /^[\p{L}]+$/u.test(name) ? closestName(name, client.commands.all(), (entry) => [entry.name, ...(entry.aliases ?? [])]) : undefined;
-      const ownerOnly = guess && (guess.name === "adm" || guess.name === "evento") && !client.container.permissions.isOwner(message.author.id);
+      const ownerOnly = guess && ["adm", "evento", "teaser"].includes(guess.name) && !client.container.permissions.isOwner(message.author.id);
       // fora do canal de jogo ou no limite de ritmo, fica quieto (como o comando certo ficaria)
       if (guess && !ownerOnly && (await commandGate(client.container, { userId: message.author.id, command: guess.name, guildId: message.guildId, channel: message.channel })).ok)
         await message.reply(notice("Não conheço `" + prefix + name + "`. Você quis dizer `" + prefix + guess.name + (args.length ? " " + args.join(" ") : "") + "`?")).catch(() => undefined);

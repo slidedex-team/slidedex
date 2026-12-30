@@ -40,6 +40,7 @@ import site from "./general/site.js";
 import { createOakCommand } from "./general/oak.js";
 import admin from "./admin/admin.js";
 import evento, { eventButton } from "./admin/evento.js";
+import teaser from "./admin/teaser.js";
 import { mysteryGiftButton } from "../modules/mysteryGift/player.js";
 import { waitlistButton } from "../modules/waitlist/card.js";
 import { playSlash } from "./game/playSlash.js";
@@ -58,7 +59,7 @@ const oak = createOakCommand({
 
 /** Os comandos do dono do bot: aparecem na ajuda só para ele. */
 function ownerSections(): CommandSection[] {
-  return [{ title: "Dono do bot", emoji: "🛠️", summary: "Só o dono do bot usa.", commands: [admin, evento] }];
+  return [{ title: "Dono do bot", emoji: "🛠️", summary: "Só o dono do bot usa.", commands: [admin, evento, teaser] }];
 }
 
 export function buildCommandSections(): CommandSection[] {
@@ -72,8 +73,8 @@ export function buildCommandSections(): CommandSection[] {
 }
 
 export function buildCommands(): Command[] {
-  // o .adm fica fora da ajuda: só o dono do bot usa
-  return [...buildCommandSections().flatMap((section) => section.commands), admin, evento];
+  // o .adm, o .evento e o .teaser ficam fora da ajuda: só o dono do bot usa
+  return [...buildCommandSections().flatMap((section) => section.commands), admin, evento, teaser];
 }
 
 export function buildButtons(): ButtonHandler[] {

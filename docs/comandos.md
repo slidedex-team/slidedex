@@ -86,7 +86,7 @@ O `.oak <pergunta>` responde dúvidas sobre como jogar, na voz do Prof. Oak, em 
 
 ## Dono do bot
 
-O `.adm` (`admin`, `dono`) e o `.evento` só aparecem na ajuda para quem tem permissão de dono (veja `BOT_OWNER_IDS` em [Configuração](configuracao.md)). O `.adm canais` e o `.adm oak` valem também para quem tem **Gerenciar servidor**.
+O `.adm` (`admin`, `dono`), o `.evento` e o `.teaser` só aparecem na ajuda para quem tem permissão de dono (veja `BOT_OWNER_IDS` em [Configuração](configuracao.md)). O `.adm canais` e o `.adm oak` valem também para quem tem **Gerenciar servidor**.
 
 Quase tudo do `.adm` também dá para fazer no [painel do site](site.md#painel-dos-donos-admin), em `/admin`, e as duas coisas ficam no mesmo histórico.
 
@@ -107,6 +107,7 @@ Quase tudo do `.adm` também dá para fazer no [painel do site](site.md#painel-d
 | `.adm presente todos\|ativos [tempo] <dinheiro e itens> \| <motivo>` | O mesmo presente para todos os cadastrados, ou só para quem jogou há pouco (24h se não disser). Mostra quantas pessoas são e pede para `confirmar`. Um motivo só chega uma vez a cada pessoa: repetir o comando não dá o prêmio de novo. |
 | `.adm memoria` | Mostra a RAM em uso. Perto de 80% do limite (`MEMORY_LIMIT_MB`), o bot avisa os donos por mensagem direta, no máximo 1 vez por hora. |
 | `.evento` (`eventos`, `mysterygift`) | Cria, publica e encerra as distribuições do Mystery Gift (Wonder Card com prêmio ou Wonder News). |
+| `.teaser #canal` | Manda o anúncio do lançamento (o trailer e o botão da waitlist) só no canal mencionado, sem marcar ninguém. Se o anúncio já estiver lá, pede `.teaser #canal confirmar`; se faltar permissão ao bot, diz qual e não manda. Vale até o lançamento. |
 | `.adm uso [dias]` (`stats`) | O uso do bot nos últimos dias (7 se não disser, até 90): pessoas ativas hoje, por dia e no período, os comandos, botões e menus e os pedidos do site mais usados, as mensagens no chat e os comandos que ninguém usou. A contagem fica no banco (tabelas `usage_counts` e `usage_users`), gravada de minuto em minuto, e começou em 19/12/2026. |
 | `.adm backup` | Faz um backup dos saves na hora e manda na DM de quem pediu. |
 | `.adm oak [on\|off]` | Liga ou desliga o Prof. Oak (`.oak`) no servidor; sem nada, mostra se está ligado. |

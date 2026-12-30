@@ -1,4 +1,4 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, type Client, type MessageActionRowComponentBuilder } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, type Client, type GuildTextBasedChannel, type MessageActionRowComponentBuilder } from "discord.js";
 import type { Container } from "../../core/container.js";
 import type { RoomRepository } from "../../db/repositories/RoomRepository.js";
 import { customId, defineButton } from "../../core/interactions/types.js";
@@ -61,8 +61,15 @@ const ANNOUNCEMENTS = "waitlist-anuncios";
 const MAX_ANNOUNCEMENTS = 5;
 const FOREVER = 100 * 365 * 86_400_000;
 
+/** O anúncio que já está no canal (o id da mensagem), se ninguém apagou. */
+export async function announcementIn(rooms: RoomRepository, channel: GuildTextBasedChannel): Promise<string | undefined> {
+  const known = (await rooms.get<Announcement[]>("config", ANNOUNCEMENTS)) ?? [];
+  for (const { messageId } of known.filter((entry) => entry.channelId === channel.id)) if (await channel.messages.fetch(messageId).catch(() => undefined)) return messageId;
+  return undefined;
+}
+
 /** Guarda a mensagem do botão, para o total dela mudar também com quem entra pelo site. */
-async function rememberAnnouncement(rooms: RoomRepository, { channelId, messageId }: Announcement): Promise<void> {
+export async function rememberAnnouncement(rooms: RoomRepository, { channelId, messageId }: Announcement): Promise<void> {
   const known = (await rooms.get<Announcement[]>("config", ANNOUNCEMENTS)) ?? [];
   if (known.some((entry) => entry.messageId === messageId)) return;
   await rooms.save("config", ANNOUNCEMENTS, [...known, { channelId, messageId }].slice(-MAX_ANNOUNCEMENTS), Date.now() + FOREVER);
