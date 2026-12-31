@@ -22,7 +22,7 @@ export function runEndTurn(core: BattleCore, order: readonly BattlerId[]): void 
   for (const [timer, message] of SIDE_TIMERS) {
     for (const side of ["player", "foe"] as const) {
       const sideState = state.sides[side];
-      if (sideState[timer] > 0 && --sideState[timer] === 0) core.message(message, { side });
+      if (sideState[timer] > 0 && --sideState[timer] === 0) core.message(message, { side: core.isPresent(side) ? side : (core.allyOf(side) ?? side) });
     }
   }
 

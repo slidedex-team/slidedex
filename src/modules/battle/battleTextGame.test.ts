@@ -4,6 +4,7 @@ import type { Container } from "../../core/container.js";
 import { BattleCore } from "../../domain/battle/core.js";
 import { WildBattle } from "../../domain/battle/engine.js";
 import type { BattleState } from "../../domain/battle/state.js";
+import { TrainerBattle } from "../../domain/battle/trainer.js";
 import type { FieldEvent, WildBattleInput } from "../../domain/battle/types.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { seededRng } from "../../domain/pokemon/rng.js";
@@ -271,4 +272,40 @@ test("o resto do turno: arrastado pelo Roar, Helping Hand, Present e Wish curand
     "Immunity de Zubat selvagem impede que Synchronize de Mudkip funcione!",
     "Water Veil de Zubat selvagem impede queimaduras!",
   ]);
+});
+
+test("Reflect, Light Screen, Mist e Safeguard: a frase de quando começam e a de quando acabam", () => {
+  const phrases = {
+    reflect: ["O Reflect de Mudkip aumentou a Defesa!", "O Reflect de Mudkip acabou!"],
+    "light-screen": ["O Light Screen de Mudkip aumentou a Defesa Especial!", "O Light Screen de Mudkip acabou!"],
+    mist: ["Mudkip ficou envolto em névoa!", "O Mist de Mudkip acabou!"],
+    safeguard: ["A equipe de Mudkip foi coberta por um véu!", "A equipe de Mudkip não está mais protegida pelo Safeguard!"],
+  };
+  for (const [name, [start, end]] of Object.entries(phrases)) {
+    const { battle: engine } = WildBattle.start(data, { party: [mon(258, 30, { moves: moves(name, "splash") })], wild: mon(41, 30, { moves: moves("splash") }), bag: {}, versionGroup: "emerald", environment: "grass", alreadyCaught: () => false, seed: 11, playerOtId: 1 });
+    const turns = [0, 1, 1, 1, 1].map((moveIndex) => render(engine.submit({ type: "move", moveIndex }).events as FieldEvent[]));
+    assert.ok(turns[0]!.includes(start!), name);
+    assert.ok(turns[4]!.includes(end!), name);
+  }
+});
+
+test("Wish: a frase tem o nome de quem fez o pedido, também do lado do oponente e entre jogadores", () => {
+  const { battle: engine } = WildBattle.start(data, { party: [mon(258, 30, { moves: moves("splash") })], wild: mon(41, 30, { moves: moves("wish") }), bag: {}, versionGroup: "emerald", environment: "grass", alreadyCaught: () => false, seed: 11, playerOtId: 1 });
+  engine.submit({ type: "move", moveIndex: 0 });
+  assert.ok(render(engine.submit({ type: "move", moveIndex: 0 }).events as FieldEvent[]).includes("O desejo de Zubat selvagem se realizou!"));
+
+  const link = TrainerBattle.start(data, {
+    format: "single",
+    player: [{ id: "a", name: "Ana", party: [mon(258, 30, { moves: moves("wish", "splash") }), mon(25, 30, { moves: moves("splash") })] }],
+    foe: [{ id: "b", name: "Beto", party: [mon(41, 30, { moves: moves("splash") })] }],
+    versionGroup: "emerald",
+    environment: "building",
+    seed: 11,
+  }).battle;
+  link.submit("player", { type: "move", moveIndex: 0 });
+  link.submit("foe", { type: "move", moveIndex: 0 });
+  link.submit("player", { type: "switch", partyIndex: 1 });
+  const { events } = link.submit("foe", { type: "move", moveIndex: 0 });
+  const lines = battleLines(container, events, { playerName: "", foeName: "", partyNames: [], field: { names: { player: "Mudkip", foe: "Zubat" }, trainers: { player: "Ana", foe: "Beto" } } });
+  assert.ok(lines.includes("O desejo de Mudkip se realizou!"), lines.join("\n"));
 });

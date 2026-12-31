@@ -7,6 +7,7 @@ import { requireMove } from "../data.js";
 import { MoveContext } from "../move.js";
 import { BATTLER_IDS, MAX_STAT_STAGE, opposite, type QueuedAction } from "../state.js";
 import type { BattlerId } from "../types.js";
+import { displayName } from "../view.js";
 import { hitFromAnimation, hitScript, noAccuracyCalc, reportNoDamage, safeguardBlocks, statusEffect, typeCalc2 } from "./common.js";
 import {
   cancelMultiTurnMoves,
@@ -806,7 +807,7 @@ export function fieldEndTurn(core: BattleCore, order: readonly BattlerId[]): voi
     if (!core.isPresent(side)) continue;
     const mon = core.combatant(side);
     if (mon.hp === 0) continue;
-    core.message("wish-came-true", { side, partyIndex: wishState.partyIndex });
+    core.message("wish-came-true", { side, partyIndex: wishState.partyIndex, name: displayName(core.data, core.party(side)[wishState.partyIndex]!) });
     if (mon.hp === mon.maxHp) core.message("hp-full", { side });
     else core.heal(side, Math.max(Math.trunc(mon.maxHp / 2), 1), "wish");
   }
