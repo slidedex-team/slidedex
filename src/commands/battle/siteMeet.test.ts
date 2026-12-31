@@ -17,6 +17,7 @@ import { GameData } from "../../modules/gamedata/GameData.js";
 import { Translations } from "../../modules/i18n/Translations.js";
 import { SpriteRepository } from "../../modules/sprites/SpriteRepository.js";
 import { TrainerService } from "../../modules/trainers/TrainerService.js";
+import { dropTradesOf } from "../trade/trade.js";
 import { siteMeet } from "./siteMeet.js";
 
 const data = await GameData.load();
@@ -54,7 +55,7 @@ async function setup(together = true) {
     sessions.push(session);
   }
   const ask = (acao: "batalhar" | "trocar", formato?: "single" | "double", com = RIVAL) => siteMeet(client as never, container, { id: "x", userId: ME, acao, com, ...(formato ? { formato } : {}), at: Date.now() });
-  return { container, ask, sent, mine: sessions[0]!, theirs: sessions[1]! };
+  return { container, ask, sent, channel, mine: sessions[0]!, theirs: sessions[1]! };
 }
 
 test("batalhar pelo mapa do site: a sala abre no canal de quem clicou, marca só o outro e volta o link", async () => {
@@ -113,4 +114,15 @@ test("convite pelo mapa do site: sem servidor em comum, explica onde abrir o jog
   const { ask, sent } = await setup(false);
   assert.match((await ask("batalhar")).erro!, /servidor em que vocês dois estão/);
   assert.deepEqual(sent, []);
+});
+
+test("trocar pelo mapa do site: se o Discord recusa a mensagem do convite, a troca não fica presa", async () => {
+  const { container, ask, sent, channel } = await setup();
+  await dropTradesOf(container, ME);
+  const send = channel.send;
+  channel.send = async () => { throw new Error("Missing Access"); };
+  await assert.rejects(ask("trocar"), /Missing Access/);
+  channel.send = send;
+  assert.equal((await ask("trocar")).erro, undefined);
+  assert.equal(sent.length, 1);
 });

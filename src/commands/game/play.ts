@@ -128,7 +128,11 @@ async function unionAction(session: Session, interaction: ComponentInteraction, 
     if ("error" in opened) return present(session, interaction, { notice: "⚠️ " + opened.error });
     await present(session, interaction, { notice: "🔁 O convite de troca para **" + other.name + "** está logo abaixo." });
     await bringToThread(interaction.channel, [other.userId]);
-    await interaction.followUp(opened.payload).catch((error: unknown) => container.logger?.warn("Convite de troca da Union Room falhou", error));
+    await interaction.followUp(opened.payload).catch(async (error: unknown) => {
+      container.logger?.warn("Convite de troca da Union Room falhou", error);
+      await opened.close();
+      await present(session, interaction, { notice: "⚠️ Não consegui mandar o convite neste canal. Tente de novo." });
+    });
     return;
   }
   const created = await createLobby(container, {
@@ -146,7 +150,9 @@ async function unionAction(session: Session, interaction: ComponentInteraction, 
     container.logger?.warn("Sala de batalha da Union Room falhou", error);
     return undefined;
   });
-  if (sent) await container.teamBattles.setMessage(created.row.id, sent.id);
+  if (sent) return container.teamBattles.setMessage(created.row.id, sent.id);
+  await container.teamBattles.delete(created.row.id);
+  await present(session, interaction, { notice: "⚠️ Não consegui abrir a sala neste canal. Tente de novo." });
 }
 
 /** A mesa do Berry Blender com os NPCs: a sala do minijogo logo abaixo da tela, já com a Berry escolhida. */

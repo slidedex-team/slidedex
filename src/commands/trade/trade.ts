@@ -511,7 +511,8 @@ export const tradeButton = defineButton({ prefix: PREFIX, execute: handle });
 
 /**
  * O convite de troca entre dois treinadores (o mapa do site e o Trade Center do Cable Club): confere cadastro, quem já
- * está numa troca e as regras, e devolve o cartão do convite para mandar no canal.
+ * está numa troca e as regras, e devolve o cartão do convite para mandar no canal. Se o cartão não puder sair, quem chama
+ * fecha a troca (close): sem a mensagem ninguém consegue clicar, e ela prenderia os dois até vencer.
  */
 export async function openTradeInvite(
   container: Container,
@@ -520,7 +521,7 @@ export async function openTradeInvite(
   to: { userId: string; name: string; bot?: boolean },
   /** Trade Center do Cable Club: os dois já sentaram à mesa, então a troca abre direto (Task_StartWiredTrade), sem convite. */
   options: { seated?: boolean; union?: boolean } = {},
-): Promise<{ error: string } | { payload: V2Payload }> {
+): Promise<{ error: string } | { payload: V2Payload; close: () => Promise<void> }> {
   prune(container);
   if (to.bot || to.userId === from.userId) return { error: "Escolha outro treinador para trocar." };
   const paused = await pauseBlock(container, "trocas", from.userId);
@@ -548,11 +549,12 @@ export async function openTradeInvite(
   if (problem) return { error: problem };
   // o outro convidou ao mesmo tempo (enquanto as regras eram conferidas): vale a troca que abriu primeiro
   if (busy(sessions.values())) return { error: BUSY };
+  const close = () => dropTrade(container, session.id);
   if (options.seated) {
     session.accepted = true;
     await saveTrade(container, session);
-    return { payload: await boardCard(container, session) };
+    return { payload: await boardCard(container, session), close };
   }
   await saveTrade(container, session);
-  return { payload: inviteCard(session) };
+  return { payload: inviteCard(session), close };
 }
