@@ -3,19 +3,17 @@ import { ContainerBuilder, PermissionFlagsBits, type Client, type GuildMember, t
 import type { Container } from "../../core/container.js";
 import { atomic } from "../../db/atomic.js";
 import { applyFriendshipChange, MAX_FRIENDSHIP } from "../../domain/battle/friendship.js";
-import { cryptoRng } from "../../domain/pokemon/rng.js";
 import { CHAT_BOOST_MS, chatCount, type ChatPace } from "../campaign/chatBoost.js";
 import { hurryJourney, isJourneyMoving } from "../campaign/journeyService.js";
 import { withCampaignLock } from "../campaign/service.js";
 import { linkRow } from "../ui/siteLink.js";
 import { COLORS, text, v2 } from "../ui/v2.js";
 import { CHAT_EGG_STEPS, ChatHeat, countDay, friendshipGain, hatchSteps, streakReward, weekKey, weekWinners, type ChatDay, type ChatReward } from "./rules.js";
-import { resumeChatWilds, spawnChatWild } from "./wild.js";
 import { giveBotItem } from "../items/bagSpace.js";
 import { pauseBlock } from "../ops/pause.js";
 
 const paces = new Map<string, ChatPace>();
-const heat = new ChatHeat(cryptoRng);
+const heat = new ChatHeat();
 
 /** A Hora do Rush do servidor e quanto o chat já esquentou (para o .conversa). */
 export function chatStatus(guildId: string, now = Date.now()): { rushUntil?: number; messages: number; people: number } {
@@ -84,25 +82,24 @@ function canPost(channel: unknown, me: GuildMember | null | undefined): channel 
 }
 
 /**
- * Onde sai o que a conversa chama no servidor: o Pokémon selvagem vai para o canal de aparições (se o servidor escolheu
- * um) e a Hora do Rush, para o canal de avisos (ou o de aparições). Sem canal escolhido, sai na própria conversa, nunca
+ * Onde sai a Hora do Rush: no canal de avisos (ou no de aparições). Sem canal escolhido, na própria conversa, nunca
  * dentro de um tópico de jogo. undefined: não tem onde (ou o bot não pode postar lá).
  */
 const blockedWarned = new Map<string, number>();
 
-async function chatTarget(container: Container, message: Message<true>, kind: "wild" | "rush"): Promise<SendableChannels | undefined> {
+async function rushChannel(container: Container, message: Message<true>): Promise<SendableChannels | undefined> {
   const settings = await container.guildSettings?.get(message.guildId).catch(() => undefined);
-  const id = kind === "rush" ? (settings?.announceChannelId ?? settings?.spawnChannelIds[0]) : settings?.spawnChannelIds[0];
+  const id = settings?.announceChannelId ?? settings?.spawnChannelIds[0];
   const me = message.guild?.members.me;
   if (!id && container.quiet && !(await container.quiet.speaks(message.channelId))) return undefined;
   if (!id) return message.channel.isThread?.() || !canPost(message.channel, me) ? undefined : message.channel;
   const channel = message.guild?.channels.cache.get(id) ?? (await message.guild?.channels.fetch(id).catch(() => null));
   if (canPost(channel, me)) return channel;
-  // o canal escolhido sumiu ou o bot não pode postar lá: sem isso o selvagem some sem ninguém saber por quê
+  // o canal escolhido sumiu ou o bot não pode postar lá: sem isso o aviso some sem ninguém saber por quê
   const warned = blockedWarned.get(id) ?? 0;
   if (Date.now() - warned > 3_600_000) {
     blockedWarned.set(id, Date.now());
-    container.logger.warn("O canal " + id + " do servidor " + message.guildId + " (" + kind + ") não existe mais ou o bot não pode ver, enviar mensagens e anexar arquivos lá");
+    container.logger.warn("O canal " + id + " do servidor " + message.guildId + " (Hora do Rush) não existe mais ou o bot não pode ver, enviar mensagens e anexar arquivos lá");
   }
   return undefined;
 }
@@ -113,7 +110,7 @@ async function announceRush(channel: SendableChannels, until: number): Promise<v
     .addTextDisplayComponents(
       text(
         "## 🔥 Hora do Rush!",
-        "O chat está pegando fogo! Até <t:" + Math.floor(until / 1000) + ":t> toda conversa neste servidor vale o **dobro**: adianta mais a viagem, choca os ovos mais rápido, dá mais amizade e mais pontos na semana. E os Pokémon selvagens aparecem com mais frequência.",
+        "O chat está pegando fogo! Até <t:" + Math.floor(until / 1000) + ":t> toda conversa neste servidor vale o **dobro**: adianta mais a viagem, choca os ovos mais rápido, dá mais amizade e mais pontos na semana.",
       ),
     );
   await channel.send(v2(card));
@@ -121,7 +118,7 @@ async function announceRush(channel: SendableChannels, until: number): Promise<v
 
 /**
  * Uma mensagem comum (não comando) num servidor: se ela conta (anti-flood), move o jogo de quem mandou (a viagem, os ovos,
- * a amizade, a sequência do dia e os pontos da semana) e o do servidor (a Hora do Rush e o Pokémon selvagem do canal).
+ * a amizade, a sequência do dia e os pontos da semana) e o do servidor (a Hora do Rush).
  */
 export async function chatMessage(container: Container, message: Message<true>): Promise<void> {
   const userId = message.author.id;
@@ -138,22 +135,18 @@ export async function chatMessage(container: Container, message: Message<true>):
   if (await container.moderation?.banOf(userId, guildId)) return;
   // os avisos só saem com um jogador na conversa (servidor sem ninguém jogando não recebe cartão) e onde o bot pode postar
   const trainer = await container.trainers.find(userId);
-  const { rush, wild } = heat.record(guildId, message.channelId, userId, now, Boolean(trainer));
+  const rush = heat.record(guildId, userId, now, Boolean(trainer));
   const multiplier = chatMultiplier(guildId, now);
   if (!trainer) return;
-  // com duas instâncias ligadas (o deploy), só a que segura o relógio avisa o Rush e chama o selvagem
-  const lead = (rush || wild) && (await clockTurn(container.clock, "chat", now).catch(() => "lead" as const)) !== "skip";
-  if (rush && lead && !(await pauseBlock(container, "eventos"))) {
+  // com duas instâncias ligadas (o deploy), só a que segura o relógio avisa o Rush
+  const lead = rush && (await clockTurn(container.clock, "chat", now).catch(() => "lead" as const)) !== "skip";
+  if (lead && !(await pauseBlock(container, "eventos"))) {
     const state = heat.rushState(guildId);
     void container.rooms?.save("chat-rush", guildId, { guildId, ...state }, state.nextRush).catch(() => undefined);
-    void chatTarget(container, message, "rush")
+    void rushChannel(container, message)
       .then((channel) => channel && announceRush(channel, heat.rushUntil(guildId, now) ?? now))
       .catch((error: unknown) => container.logger.warn("Não consegui avisar a Hora do Rush", error));
   }
-  if (wild && lead && !(await pauseBlock(container, "selvagens")))
-    void chatTarget(container, message, "wild")
-      .then((channel) => channel && spawnChatWild(container, channel, guildId, now))
-      .catch((error: unknown) => container.logger.warn("Falha no Pokémon selvagem do chat", error));
 
   if (isJourneyMoving(userId)) await hurryJourney(container, userId, weight * multiplier * CHAT_BOOST_MS);
   const chat = container.chat;
@@ -210,15 +203,14 @@ export async function payChatWeeks(client: Client, container: Container, now = D
 }
 
 /**
- * Ao ligar: a Hora do Rush e os selvagens que estavam valendo voltam, e as semanas que terminaram (inclusive com o bot
+ * Ao ligar: a Hora do Rush que estava valendo volta, e as semanas que terminaram (inclusive com o bot
  * desligado na virada) são pagas, depois de hora em hora.
  */
-export async function startChat(client: Client, container: Container): Promise<{ rushes: number; wilds: number }> {
+export async function startChat(client: Client, container: Container): Promise<number> {
   const rushes = (await container.rooms?.list<{ guildId: string; rushUntil: number; nextRush: number }>("chat-rush")) ?? [];
   for (const rush of rushes) heat.restoreRush(rush.guildId, rush);
-  const wilds = await resumeChatWilds(client, container);
   startChatWeeks(client, container);
-  return { rushes: rushes.length, wilds };
+  return rushes.length;
 }
 
 function startChatWeeks(client: Client, container: Container): void {

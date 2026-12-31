@@ -12,8 +12,6 @@ export interface GuildSettings {
   gameChannelId: string | null;
   /** O canal de avisos (o "Acontecendo" em cartões agrupados); null: desligado. */
   announceChannelId: string | null;
-  /** Intervalo mínimo entre os selvagens do chat no servidor, em minutos (null: o padrão). */
-  spawnIntervalMinutes: number | null;
 }
 
 export class GuildSettingsRepository {
@@ -26,8 +24,8 @@ export class GuildSettingsRepository {
     if (cached) return cached;
     const row = await this.db.query.guildSettings.findFirst({ where: eq(guildSettings.guildId, guildId) });
     const settings: GuildSettings = row
-      ? { guildId, region: row.region as RegionId, spawnChannelIds: row.spawnChannelIds, spawnsEnabled: row.spawnsEnabled, gameChannelId: row.gameChannelId, announceChannelId: row.announceChannelId, spawnIntervalMinutes: row.spawnIntervalMinutes }
-      : { guildId, region: "kanto", spawnChannelIds: [], spawnsEnabled: true, gameChannelId: null, announceChannelId: null, spawnIntervalMinutes: null };
+      ? { guildId, region: row.region as RegionId, spawnChannelIds: row.spawnChannelIds, spawnsEnabled: row.spawnsEnabled, gameChannelId: row.gameChannelId, announceChannelId: row.announceChannelId }
+      : { guildId, region: "kanto", spawnChannelIds: [], spawnsEnabled: true, gameChannelId: null, announceChannelId: null };
     this.cache.set(guildId, settings);
     return settings;
   }
@@ -43,7 +41,7 @@ export class GuildSettingsRepository {
     await this.db
       .insert(guildSettings)
       .values(next)
-      .onConflictDoUpdate({ target: guildSettings.guildId, set: { region: next.region, spawnChannelIds: next.spawnChannelIds, spawnsEnabled: next.spawnsEnabled, gameChannelId: next.gameChannelId, announceChannelId: next.announceChannelId, spawnIntervalMinutes: next.spawnIntervalMinutes } });
+      .onConflictDoUpdate({ target: guildSettings.guildId, set: { region: next.region, spawnChannelIds: next.spawnChannelIds, spawnsEnabled: next.spawnsEnabled, gameChannelId: next.gameChannelId, announceChannelId: next.announceChannelId } });
     this.cache.set(guildId, next);
     return next;
   }

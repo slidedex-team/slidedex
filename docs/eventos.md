@@ -10,7 +10,7 @@ Os três tipos se revezam, um por dia:
 | Evento | O que faz |
 | --- | --- |
 | 🌿 **Surto** | No mato de um lugar, metade dos encontros vira a espécie do Surto, no nível da área. É o "mass outbreak" do Emerald (`DoMassOutbreakEncounterTest`, 50%). Os Surtos trazem Pokémon que a [versão](versoes.md) de quem joga não tem naquele mato. |
-| ✨ **Chuva de Brilho** | A personalidade de cada selvagem (do jogo e do chat) é sorteada até 8 vezes atrás de um shiny: a chance fica 8 vezes maior. |
+| ✨ **Chuva de Brilho** | A personalidade de cada selvagem é sorteada até 8 vezes atrás de um shiny: a chance fica 8 vezes maior. |
 | 📈 **EXP em Dobro** | Toda EXP das batalhas do jogo (selvagens e treinadores) vale o dobro, depois do Lucky Egg, do bônus de treinador e do de Pokémon trocado. Vale a batalha que começou durante o evento, até o fim dela. |
 
 ## Os Surtos

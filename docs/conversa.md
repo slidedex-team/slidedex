@@ -33,20 +33,9 @@ Nada disso aparece no chat, nem como cartão nem como reação: as missões e co
 ## Hora do Rush
 
 - Quando o servidor junta 40 mensagens que contam, de 3 pessoas ou mais, em meia hora, o bot avisa no canal de avisos (ou no de aparições; sem nenhum, no canal da conversa).
-- Por 20 minutos tudo isso vale o dobro, e os Pokémon selvagens do chat aparecem mais.
+- Por 20 minutos tudo isso vale o dobro.
 - Outra Hora do Rush só 3 horas depois.
-- A Hora do Rush e o selvagem que está esperando ficam guardados no banco e voltam se o bot reiniciar.
-
-## Pokémon selvagem no chat
-
-- Aparece num canal com pelo menos 2 pessoas conversando nos últimos 10 minutos, a cada 10 a 18 mensagens que contam (5 a 9 na Hora do Rush).
-- No máximo um a cada 10 minutos por servidor (3 na Hora do Rush), ou o intervalo mínimo do canal de aparições, se for maior.
-- Com o canal de aparições escolhido (`.adm canais aparicoes #canal [minutos]`), aparece sempre lá; sem ele, no canal da conversa, nunca dentro de um tópico de jogo.
-- Sai das tabelas de encontro do FireRed (os comuns aparecem mais) e vai embora em 10 minutos.
-- Quem clicar primeiro em **Batalhar** leva ele para o próprio jogo: o cartão do chat diz quem levou e a tela com o encontro esperando abre no tópico de jogo dessa pessoa (sem tópico, a própria mensagem vira a tela).
-- A batalha é a da campanha (com captura, EXP e Pokédex), e o nível acompanha a equipe: 1 a 4 abaixo do mais forte, nunca abaixo do nível em que ele aparece no jogo.
-- Quem está viajando tem a viagem parada ali e continua depois.
-- Não dá para pegar no meio de uma batalha, cena ou caminhada, na Safari Zone, na Pokémon Tower nem na Trainer Tower.
+- Ela fica guardada no banco e continua se o bot reiniciar.
 
 ## O comando `.conversa`
 
@@ -70,8 +59,7 @@ Mostra o que a conversa no chat já fez pelo seu jogo:
 
 ## Pokémon da semana
 
-- Toda semana uma espécie dos selvagens do FireRed (das que aparecem bastante) vira o Pokémon da semana, a mesma para todo mundo.
-- Ela aparece 5 vezes mais nos Pokémon selvagens do chat, com o cartão dourado ⭐.
+- Toda semana uma espécie vira o Pokémon da semana, a mesma para todo mundo. Ela sai das que aparecem bastante no mato e nas cavernas de Kanto antes da Liga, no FireRed e no LeafGreen.
 - Capturar uma cumpre a missão fixa da semana (₽3.000 e uma Rare Candy).
 
 ## Conquistas e títulos

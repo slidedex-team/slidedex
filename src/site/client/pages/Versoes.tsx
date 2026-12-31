@@ -108,7 +108,7 @@ function Details({ version, others, tab }: { version: Version; others: Version[]
       <p className="mb-3 text-read text-ink-2">
         {tab === "so"
           ? "Estes " + mons.length + " são selvagens no " + version.nome + " e faltam no " + others.map((other) => other.nome).join(" ou no ") + "."
-          : "Estes " + mons.length + " não são selvagens no " + version.nome + ". Dá para conseguir trocando com quem joga outra versão, no chat e em alguns Surtos."}
+          : "Estes " + mons.length + " não são selvagens no " + version.nome + ". Dá para conseguir trocando com quem joga outra versão e em alguns Surtos."}
       </p>
       {[{ title: "Durante a história", list: mons.filter((mon) => !mon.depois) }, { title: "Pós-game, depois da Liga", list: mons.filter((mon) => mon.depois) }].map(({ title, list }) =>
         list.length ? (
@@ -299,7 +299,7 @@ export default function Versoes() {
           </div>
           <div>
             <dt>E o que falta na sua?</dt>
-            <dd>Troque com quem joga outra versão, pegue os selvagens do chat e aproveite os Surtos.</dd>
+            <dd>Troque com quem joga outra versão e aproveite os Surtos.</dd>
           </div>
           <div>
             <dt>Dá para jogar com os amigos?</dt>

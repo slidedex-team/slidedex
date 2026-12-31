@@ -41,12 +41,12 @@ export default defineEvent({
       return 0;
     });
     if (journeys) logger.info(`${journeys} viagem(ns) retomada(s).`);
-    // a Hora do Rush e os selvagens do chat que estavam valendo, e o pódio de cada semana que acabou (de hora em hora)
-    const chat = await startChat(client, client.container).catch((error: unknown) => {
+    // a Hora do Rush que estava valendo, e o pódio de cada semana que acabou (de hora em hora)
+    const rushes = await startChat(client, client.container).catch((error: unknown) => {
       logger.warn("Não consegui retomar a conversa", error);
-      return undefined;
+      return 0;
     });
-    if (chat && (chat.rushes || chat.wilds)) logger.info(`Conversa retomada: ${chat.rushes} Hora(s) do Rush e ${chat.wilds} selvagem(ns) no chat.`);
+    if (rushes) logger.info(`Conversa retomada: ${rushes} Hora(s) do Rush.`);
     // o relógio de cada bate-papo da Union Room (o que venceu com o bot desligado fecha e perde os botões)
     const unionChats = await resumeUnionChats(client, client.container).catch((error: unknown) => {
       logger.warn("Não consegui retomar os bate-papos da Union Room", error);

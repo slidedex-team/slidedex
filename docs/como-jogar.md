@@ -42,11 +42,11 @@ Também em Opções: o Repel automático usa outro Repel igual ao último quando
 
 ## Converse no chat
 
-Conversar move o jogo: cada mensagem sua num servidor com o bot conta (uma a cada 30 segundos, com pelo menos 8 letras, sem repetir), e responder ou mencionar alguém vale o dobro. Ela adianta a viagem, conta 64 passos para os ovos, dá amizade ao primeiro da equipe (até 30 por dia), cumpre a meta do dia (5 mensagens fazem a sequência andar, com dinheiro todo dia, Rare Candy a cada 7 dias e Master Ball a cada 30) e soma pontos na semana do servidor (o pódio ganha prêmio na segunda). Com 40 mensagens de 3 pessoas em meia hora começa a Hora do Rush: 20 minutos valendo o dobro. E quando o papo de um canal anima, aparece um Pokémon selvagem no chat: quem clicar primeiro em Batalhar enfrenta ele no próprio jogo, com o nível acompanhando a equipe. O `.conversa` mostra tudo.
+Conversar move o jogo: cada mensagem sua num servidor com o bot conta (uma a cada 30 segundos, com pelo menos 8 letras, sem repetir), e responder ou mencionar alguém vale o dobro. Ela adianta a viagem, conta 64 passos para os ovos, dá amizade ao primeiro da equipe (até 30 por dia), cumpre a meta do dia (5 mensagens fazem a sequência andar, com dinheiro todo dia, Rare Candy a cada 7 dias e Master Ball a cada 30) e soma pontos na semana do servidor (o pódio ganha prêmio na segunda). Com 40 mensagens de 3 pessoas em meia hora começa a Hora do Rush: 20 minutos valendo o dobro. O `.conversa` mostra tudo.
 
 ## Cumpra missões
 
-Todo dia você tem 3 missões e toda semana mais 3 (capturar, derrotar selvagens, vencer treinadores, viajar, conversar…), com prêmio na hora e bônus por fechar todas. Uma delas é sempre o Pokémon da semana, que aparece mais nos selvagens do chat. As conquistas viram títulos no seu Cartão de Treinador. Veja em `.missoes` e `.conquistas`.
+Todo dia você tem 3 missões e toda semana mais 3 (capturar, derrotar selvagens, vencer treinadores, viajar, conversar…), com prêmio na hora e bônus por fechar todas. Uma delas é sempre capturar o Pokémon da semana. As conquistas viram títulos no seu Cartão de Treinador. Veja em `.missoes` e `.conquistas`.
 
 ## Enfrente as aparições
 

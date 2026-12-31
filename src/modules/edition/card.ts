@@ -55,7 +55,7 @@ function howItWorks(region: RegionId, chosen: EditionId | undefined): string {
   return [
     "**O que muda:** " + changes + ".",
     "**O que é igual:** " + (region === "hoenn" ? "o mapa, as lojas e os prêmios do Game Corner. A Battle Frontier e o Match Call, que eram só do Emerald, valem nas três." : "a história, o mapa, os Ginásios, a Liga e os itens."),
-    "**E o que falta na sua versão?** Dá para conseguir trocando com quem joga outra versão, com os selvagens do chat e nos Surtos. Batalhas, trocas, eventos e raids juntam todas as versões.",
+    "**E o que falta na sua versão?** Dá para conseguir trocando com quem joga outra versão e nos Surtos. Batalhas, trocas, eventos e raids juntam todas as versões.",
     chosen ? null : "**Dá para mudar depois?** Não. A versão vale para o seu save de " + REGIONS[region].label + " até o fim.",
   ].filter(Boolean).join("\n");
 }

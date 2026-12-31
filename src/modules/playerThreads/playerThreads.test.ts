@@ -17,7 +17,6 @@ import { GameData } from "../gamedata/GameData.js";
 import { Translations } from "../i18n/Translations.js";
 import { SpriteRepository } from "../sprites/SpriteRepository.js";
 import { TrainerService } from "../trainers/TrainerService.js";
-import { wildIntervalOk } from "../chat/wild.js";
 import { AnnounceFeed, isAnnounced } from "./announce.js";
 import { channelIdOf, channelSettings } from "./channels.js";
 import { notifyMode } from "./modes.js";
@@ -349,7 +348,7 @@ test("jogue em #canal e o aviso do tópico somem depois de alguns segundos (com 
   assert.deepEqual(removed.sort(), ["comando", "resposta"]);
 });
 
-test(".adm canais: escolhe o canal de jogo, o de aparições com intervalo e o de avisos, e desliga", async () => {
+test(".adm canais: escolhe o canal de jogo, o de aparições e o de avisos, e desliga", async () => {
   const { container } = await setup();
   const fake = fakeGuild();
   fake.textChannel("123456789012345678");
@@ -363,23 +362,15 @@ test(".adm canais: escolhe o canal de jogo, o de aparições com intervalo e o d
   assert.match(set.text, /Falta ao bot neste canal: \*\*Criar tópicos públicos\*\*/);
   assert.equal((await container.guildSettings.get("g1")).gameChannelId, "123456789012345678");
   assert.equal((await channelSettings(container, guild, "here", ["jogo", "<#223456789012345678>"])).ok, false, "canal de voz não serve");
-  assert.ok((await channelSettings(container, guild, "here", ["aparicoes", "123456789012345678", "15"])).ok);
-  assert.deepEqual([(await container.guildSettings.get("g1")).spawnChannelIds, (await container.guildSettings.get("g1")).spawnIntervalMinutes], [["123456789012345678"], 15]);
-  assert.equal((await channelSettings(container, guild, "here", ["aparicoes", "123456789012345678", "-3"])).ok, false);
+  assert.ok((await channelSettings(container, guild, "here", ["aparicoes", "123456789012345678"])).ok);
+  assert.deepEqual((await container.guildSettings.get("g1")).spawnChannelIds, ["123456789012345678"]);
   assert.ok((await channelSettings(container, guild, "123456789012345678", ["avisos", "aqui"])).ok);
   const summary = await channelSettings(container, guild, "here", []);
   assert.match(summary.text, /Jogo:\*\* <#123456789012345678>/);
-  assert.match(summary.text, /no mínimo 15 min/);
+  assert.match(summary.text, /Aparições:\*\* <#123456789012345678>/);
   assert.ok((await channelSettings(container, guild, "here", ["jogo", "off"])).ok);
   assert.equal((await container.guildSettings.get("g1")).gameChannelId, null);
   assert.equal((await container.guildSettings.get("g1")).announceChannelId, "123456789012345678", "desligar um não mexe nos outros");
-});
-
-test("canal de aparições: o intervalo mínimo entre os selvagens do chat", () => {
-  assert.equal(wildIntervalOk(undefined, 1000, 10), true);
-  assert.equal(wildIntervalOk(0, 9 * 60_000, 10), false);
-  assert.equal(wildIntervalOk(0, 10 * 60_000, 10), true);
-  assert.equal(wildIntervalOk(0, 1, null), true);
 });
 
 test("canal de avisos: captura rara, shiny, insígnia e campeão saem juntos num cartão, só no servidor do jogador e sem marcar", async () => {

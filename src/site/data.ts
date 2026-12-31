@@ -4,7 +4,7 @@ import { paths } from "../shared/paths.js";
 import { loadTrainerCatalog } from "../domain/trainers/index.js";
 import type { EditionId } from "../domain/games.js";
 import { mapLabel } from "../modules/campaign/world.js";
-import { regionWildPool } from "../modules/chat/pool.js";
+import { weeklyPool } from "../modules/chat/pool.js";
 import { weekKey } from "../modules/chat/rules.js";
 import { featuredSpecies } from "../modules/missions/rules.js";
 import { EVENT_INFO, eventAt, eventEffect, outbreakFor, OUTBREAKS, upcomingEvents, type EventKind, type GameEvent, type Outbreak } from "../modules/events/rules.js";
@@ -37,9 +37,9 @@ export function createSiteData(ctx: SiteContext, shared: { npcIndex?: () => Prom
     return () => (value ??= build());
   };
 
-  /** O Pokémon da semana (o mesmo do bot: o mais comum dos selvagens do chat, sorteado pela semana). */
+  /** O Pokémon da semana (o mesmo do bot, sorteado pela semana). */
   const featured = () => {
-    const pool = regionWildPool(catalog.data);
+    const pool = weeklyPool(catalog.data);
     const species = pool.length ? catalog.data.species(featuredSpecies(weekKey(Date.now()), pool)) : undefined;
     return species ? { slug: species.name, nome: species.displayName } : null;
   };

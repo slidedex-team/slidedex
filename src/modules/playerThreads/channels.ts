@@ -7,9 +7,6 @@ export type ChannelKind = "jogo" | "aparicoes" | "avisos";
 
 const KINDS: Record<string, ChannelKind> = { jogo: "jogo", jogar: "jogo", aparicoes: "aparicoes", "aparições": "aparicoes", aparicao: "aparicoes", "aparição": "aparicoes", selvagens: "aparicoes", avisos: "avisos", aviso: "avisos", acontecendo: "avisos" };
 
-/** O intervalo mínimo do canal de aparições aceito (minutos). */
-export const SPAWN_INTERVAL_MAX = 24 * 60;
-
 /** O que o bot precisa em cada canal (e o nome da permissão como aparece no Discord em pt-BR). */
 const NEEDS: Record<ChannelKind, [bigint, string][]> = {
   jogo: [
@@ -47,11 +44,11 @@ export function channelsSummary(settings: GuildSettings, prefix: string): string
   return [
     "### 📺 Canais do SlideDex neste servidor",
     "**🎮 Jogo:** " + show(settings.gameChannelId) + (settings.gameChannelId ? " (cada jogador ganha o tópico \"Jogo de <username>\" lá)" : " (o tópico nasce no canal onde o `" + prefix + "jogar` foi usado)"),
-    "**🌿 Aparições:** " + show(settings.spawnChannelIds[0]) + (settings.spawnChannelIds[0] ? "" : " (o selvagem aparece no canal da conversa)") + (settings.spawnIntervalMinutes ? " · no mínimo " + settings.spawnIntervalMinutes + " min entre um e outro" : ""),
+    "**🌿 Aparições:** " + show(settings.spawnChannelIds[0]) + (settings.spawnChannelIds[0] ? "" : " (saem no canal de avisos)"),
     "**📣 Avisos:** " + show(settings.announceChannelId) + (settings.announceChannelId ? " (o Acontecendo do site, a cada poucos minutos)" : " (desligado)"),
     "",
     p + "jogo #canal` onde nascem os tópicos de jogo (com ele, o bot só fala nos canais do SlideDex)",
-    p + "aparicoes #canal [minutos]` onde aparecem os selvagens do chat e as aparições do servidor, com o intervalo mínimo dos do chat",
+    p + "aparicoes #canal` onde saem os avisos das aparições e das raids do servidor",
     p + "avisos #canal` capturas raras e shiny, insígnias e campeões, em cartão agrupado",
     "-# Use `off` no lugar do canal para desligar, ou `aqui` para este canal.",
   ].join("\n");
@@ -67,7 +64,7 @@ export function missingPermissions(channel: GuildBasedChannel, guild: Guild, kin
 
 /**
  * O .adm canais (e o /adm): mostra ou escolhe o canal de jogo, de aparições e de avisos do servidor. Devolve o texto da
- * resposta. args: [tipo, canal|off|aqui, minutos?].
+ * resposta. args: [tipo, canal|off|aqui].
  */
 export async function channelSettings(container: Container, guild: Guild, here: string, args: string[]): Promise<{ ok: boolean; text: string }> {
   const prefix = container.config.discord.prefix;
@@ -79,24 +76,17 @@ export async function channelSettings(container: Container, guild: Guild, here: 
   if (!off && !id) return { ok: false, text: "Diga o canal: `" + prefix + "adm canais " + kind + " #canal` (ou `aqui`, ou `off` para desligar)." };
   const label = { jogo: "🎮 canal de jogo", aparicoes: "🌿 canal de aparições", avisos: "📣 canal de avisos" }[kind];
   if (off) {
-    await container.guildSettings.update(guild.id, kind === "jogo" ? { gameChannelId: null } : kind === "aparicoes" ? { spawnChannelIds: [], spawnIntervalMinutes: null } : { announceChannelId: null });
-    const after = { jogo: "Os tópicos voltam a nascer no canal onde o `" + prefix + "jogar` é usado, e os comandos de jogo valem em qualquer canal.", aparicoes: "Os selvagens do chat voltam a aparecer no canal da conversa, e as aparições do servidor, no canal de avisos.", avisos: "O servidor não recebe mais o cartão do Acontecendo." }[kind];
+    await container.guildSettings.update(guild.id, kind === "jogo" ? { gameChannelId: null } : kind === "aparicoes" ? { spawnChannelIds: [] } : { announceChannelId: null });
+    const after = { jogo: "Os tópicos voltam a nascer no canal onde o `" + prefix + "jogar` é usado, e os comandos de jogo valem em qualquer canal.", aparicoes: "As aparições e as raids do servidor passam a sair no canal de avisos.", avisos: "O servidor não recebe mais o cartão do Acontecendo." }[kind];
     return { ok: true, text: "🔕 Sem " + label + ". " + after };
   }
   const channel = guild.channels.cache.get(id!) ?? (await guild.channels.fetch(id!).catch(() => null));
   if (!channel) return { ok: false, text: "Não achei esse canal neste servidor." };
   if (channel.type !== ChannelType.GuildText) return { ok: false, text: "Escolha um canal de texto comum (nem tópico, nem fórum, nem voz)." };
-  let interval: number | null | undefined;
-  if (kind === "aparicoes" && args[2] !== undefined) {
-    const minutes = Number(args[2].replace(/min(utos?)?$/i, ""));
-    if (!Number.isInteger(minutes) || minutes < 0 || minutes > SPAWN_INTERVAL_MAX) return { ok: false, text: "O intervalo é em minutos, de 0 a " + SPAWN_INTERVAL_MAX + ". Ex.: `" + prefix + "adm canais aparicoes #canal 15`." };
-    interval = minutes || null;
-  }
-  await container.guildSettings.update(guild.id, kind === "jogo" ? { gameChannelId: channel.id } : kind === "aparicoes" ? { spawnChannelIds: [channel.id], ...(interval !== undefined ? { spawnIntervalMinutes: interval } : {}) } : { announceChannelId: channel.id });
-  const fresh = await container.guildSettings.get(guild.id);
+  await container.guildSettings.update(guild.id, kind === "jogo" ? { gameChannelId: channel.id } : kind === "aparicoes" ? { spawnChannelIds: [channel.id] } : { announceChannelId: channel.id });
   const detail = {
     jogo: "Cada `" + prefix + "jogar` abre (ou reaproveita) o tópico \"Jogo de <username>\" do jogador lá. O bot fica quieto nas conversas do servidor: só responde nos canais do SlideDex.",
-    aparicoes: "A conversa do servidor chama os selvagens lá" + (fresh.spawnIntervalMinutes ? ", com no mínimo " + fresh.spawnIntervalMinutes + " min entre um e outro." : ". Para um intervalo mínimo: `" + prefix + "adm canais aparicoes #canal 15`."),
+    aparicoes: "Os avisos das aparições e das raids do servidor saem lá. Para batalhar, cada um vai até o lugar pelo `" + prefix + "jogar`.",
     avisos: "Capturas raras e shiny, insígnias e campeões chegam lá juntos, a cada poucos minutos, sem marcar ninguém. A Hora do Rush e os vencedores da semana do chat também.",
   }[kind];
   const missing = missingPermissions(channel, guild, kind);

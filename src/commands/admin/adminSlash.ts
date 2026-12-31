@@ -44,9 +44,8 @@ export const adminSlash = defineSlash({
         .addSubcommand((sub) =>
           sub
             .setName("aparicoes")
-            .setDescription("Onde aparecem os selvagens do chat e as aparições do servidor")
+            .setDescription("Onde saem os avisos das aparições e das raids do servidor")
             .addChannelOption((option) => textChannel(option, "O canal (vazio: este canal)"))
-            .addIntegerOption((option) => option.setName("minutos").setDescription("Intervalo mínimo entre um selvagem e outro").setMinValue(0).setMaxValue(1440))
             .addBooleanOption(off),
         )
         .addSubcommand((sub) =>

@@ -1,6 +1,6 @@
 /**
- * A conversa no chat move o jogo (a viagem, os ovos, a amizade, a sequência, o ranking da semana, a Hora do Rush e os
- * Pokémon selvagens do chat): cada mensagem de verdade conta, e conversar com alguém (responder ou mencionar outra
+ * A conversa no chat move o jogo (a viagem, os ovos, a amizade, a sequência, o ranking da semana e a Hora do Rush):
+ * cada mensagem de verdade conta, e conversar com alguém (responder ou mencionar outra
  * pessoa) vale o dobro. Para não virar flood: mensagem curta, repetida ou logo depois da anterior não conta.
  */
 

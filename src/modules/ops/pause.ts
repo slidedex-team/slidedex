@@ -6,7 +6,6 @@ export const PAUSABLE = {
   batalhas: { label: "As batalhas entre jogadores", stopped: "estão pausadas", what: "salas novas de batalha entre jogadores (as que já começaram terminam)" },
   trocas: { label: "As trocas", stopped: "estão pausadas", what: "trocas novas e as abertas, que só dá para cancelar" },
   minijogos: { label: "Os minijogos em grupo", stopped: "estão pausados", what: "salas novas de minijogo e de Concurso" },
-  selvagens: { label: "Os selvagens do chat", stopped: "estão pausados", what: "Pokémon que aparecem com a conversa" },
   eventos: { label: "Os eventos", stopped: "estão pausados", what: "raids, aparições, torneio, Hora do Rush e avisos de evento (nada novo começa e ninguém novo entra)" },
   presentes: { label: "A retirada de presentes", stopped: "está pausada", what: "presentes do PC e Mystery Gift (nada se perde)" },
   cadastro: { label: "O cadastro de novos treinadores", stopped: "está pausado", what: "gente nova começando o jogo" },

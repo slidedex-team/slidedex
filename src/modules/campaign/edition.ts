@@ -103,5 +103,5 @@ export function withEdition(world: World, edition: EditionId): World {
   return own;
 }
 
-/** O mundo da região em cada versão, para o que é de todos (os selvagens do chat, por exemplo) não deixar nenhuma de fora. */
+/** O mundo da região em cada versão, para o que é de todos (o Pokémon da semana, por exemplo) não deixar nenhuma de fora. */
 export const editionWorlds = (region: RegionId): World[] => editionsOf(region).map((edition) => withEdition(loadWorld(region), edition));

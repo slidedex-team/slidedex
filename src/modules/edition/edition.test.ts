@@ -19,7 +19,7 @@ import { seededRng } from "../../domain/pokemon/rng.js";
 import { withEdition } from "../campaign/edition.js";
 import { newGame } from "../campaign/state.js";
 import { loadWorld } from "../campaign/world.js";
-import { regionWildPool } from "../chat/pool.js";
+import { weeklyPool } from "../chat/pool.js";
 import { EmojiRegistry } from "../emojis/EmojiRegistry.js";
 import { outbreakFor, OUTBREAKS } from "../events/rules.js";
 import { GameData } from "../gamedata/GameData.js";
@@ -99,11 +99,14 @@ test("versões: o que só aparece depois da Liga vem separado do que se pega na 
   assert.ok(!isPostGame("MAP_ONE_ISLAND_KINDLE_ROAD", "kanto") && !isPostGame("MAP_THREE_ISLAND_BERRY_FOREST", "kanto") && !isPostGame("MAP_MT_EMBER_EXTERIOR", "kanto") && !isPostGame("MAP_SAFARI_ZONE_NORTH", "kanto"));
 });
 
-test("versões: o chat sorteia os exclusivos de todas, para ninguém ficar sem o que falta na sua", () => {
-  for (const region of ["kanto", "hoenn"] as const) {
-    const pool = new Set(regionWildPool(data, region).map((entry) => entry.dex));
-    const lost = editionsOf(region).flatMap((edition) => editionFacts(edition).only).filter((mon) => !pool.has(data.species(constant(mon.species))!.dex));
-    assert.deepEqual(lost.map((mon) => mon.species), []);
+test("versões: o Pokémon da semana vive no mato da história nas duas versões, para todo mundo ter como achar", () => {
+  const pool = weeklyPool(data);
+  const common = pool.filter((entry) => entry.weight >= 3);
+  assert.ok(common.length >= 20, "variedade: " + common.length);
+  const maps = Object.keys(loadWorld().maps).filter((map) => !isPostGame(map, "kanto"));
+  for (const edition of editionsOf("kanto")) {
+    const living = new Set(maps.flatMap((map) => landOf(edition, map)).map((name) => data.species(constant(name))!.dex));
+    assert.deepEqual(pool.map((entry) => entry.dex).filter((dex) => !living.has(dex)), [], edition);
   }
 });
 

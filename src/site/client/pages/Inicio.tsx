@@ -291,7 +291,7 @@ export default function Inicio() {
                 <PokemonSprite slug={data.semana.slug} size={64} lazy={false} />
                 <span className="flex flex-col gap-0.5">
                   <b className="text-read font-extrabold">{data.semana.nome}</b>
-                  <span className="text-read text-ink-2">Aparece mais nos selvagens do chat até domingo.</span>
+                  <span className="text-read text-ink-2">Capture um até domingo para cumprir a missão.</span>
                 </span>
               </Link>
             </section>

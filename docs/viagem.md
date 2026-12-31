@@ -39,7 +39,7 @@ A viagem anda sozinha até um lugar, passo a passo, como se o jogador fosse clic
 
 - Na parada do selvagem há **🏃 Fugir** ao lado de **Batalhar**.
 - O Fugir começa a batalha e tenta a fuga na hora, com a chance do jogo (pela velocidade). Dando certo, a viagem segue sem passar pela tela da batalha; se não der, a batalha aparece com o que o selvagem fez.
-- Depois da batalha contra o selvagem da parada (ou o do [chat](conversa.md#pokémon-selvagem-no-chat)), a viagem continua sozinha, a menos que haja apelido para dar, cena ou desmaio.
+- Depois da batalha contra o selvagem da parada, a viagem continua sozinha, a menos que haja apelido para dar, cena ou desmaio.
 
 ## A conversa adianta a viagem
 

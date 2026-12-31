@@ -46,7 +46,7 @@ const ACTIONS: Record<string, Action> = {
 };
 
 /** Os nomes que o dono pode digitar para cada parte. */
-const PARTS: Record<string, Pausable> = { tudo: "tudo", manutencao: "tudo", manutenção: "tudo", batalhas: "batalhas", batalha: "batalhas", trocas: "trocas", troca: "trocas", minijogos: "minijogos", minijogo: "minijogos", selvagens: "selvagens", selvagem: "selvagens", eventos: "eventos", evento: "eventos", raid: "eventos", raids: "eventos", presentes: "presentes", presente: "presentes", cadastro: "cadastro", cadastros: "cadastro", site: "site" };
+const PARTS: Record<string, Pausable> = { tudo: "tudo", manutencao: "tudo", manutenção: "tudo", batalhas: "batalhas", batalha: "batalhas", trocas: "trocas", troca: "trocas", minijogos: "minijogos", minijogo: "minijogos", eventos: "eventos", evento: "eventos", raid: "eventos", raids: "eventos", presentes: "presentes", presente: "presentes", cadastro: "cadastro", cadastros: "cadastro", site: "site" };
 
 const YES = "confirmar";
 const DRAFT_MS = 10 * 60_000;

@@ -22,7 +22,7 @@ export default defineEvent({
     const { prefix } = client.container.config.discord;
 
     if (!message.content.toLowerCase().startsWith(prefix.toLowerCase())) {
-      // conversa comum: move o jogo (viagem, ovos, amizade, sequência, semana, Hora do Rush e o selvagem do chat)
+      // conversa comum: move o jogo (viagem, ovos, amizade, sequência, semana e Hora do Rush)
       if ((await accessBlock(client.container, message.author.id)) || (await pauseBlock(client.container, "tudo", message.author.id))) return;
       client.container.usage?.record("chat:mensagem");
       void chatMessage(client.container, message).catch((error: unknown) => client.container.logger.warn("Falha na conversa como motor", error));

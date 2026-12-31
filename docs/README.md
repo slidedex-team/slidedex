@@ -6,7 +6,7 @@
 |:--|:--|
 | [Campanha](campanha.md) | Mapa, controles do `.jogar`, golpes de campo, lugares especiais, Sevii Islands, Pokédex. |
 | [Viagem](viagem.md) | Viajar sozinho até um lugar, paradas, fila, e a viagem pelo site. |
-| [Conversa e comunidade](conversa.md) | O chat movendo o jogo, Hora do Rush, selvagem do chat, missões e conquistas. |
+| [Conversa e comunidade](conversa.md) | O chat movendo o jogo, Hora do Rush, missões e conquistas. |
 | [Versões](versoes.md) | FireRed ou LeafGreen, Emerald, Ruby ou Sapphire: como escolher, o que muda e como ninguém fica de fora. |
 | [Eventos](eventos.md) | A agenda de todo dia: Surto, Chuva de Brilho e EXP em Dobro. |
 | [Raids](raids.md) | O chefe do servidor às 13h e às 20h: todo mundo batalha ao mesmo tempo, e só dá EXP. |

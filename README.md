@@ -61,14 +61,13 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 
 - **🧵 Um tópico por jogador:** o `.jogar` abre (ou reaproveita) o tópico público "Jogo de <nome>" no canal de jogo. Tela, batalhas, loja, PC e avisos ficam lá; o canal principal fica para a conversa.
 - **Uma tela só:** abrir o jogo de novo apaga a tela anterior.
-- **Canais pelo `.adm canais`:** canal de jogo, canal de aparições (com intervalo mínimo) e canal de avisos (o Acontecendo do site em cartão agrupado).
+- **Canais pelo `.adm canais`:** canal de jogo, canal de aparições e canal de avisos (o Acontecendo do site em cartão agrupado).
 - **Avisos onde você quiser:** nas Opções do jogo, no tópico, por DM ou desligados. A conversa faz o jogo andar sem o bot responder nem reagir no chat, e há limite de ritmo nos comandos.
 
 ### Conversa e comunidade · [detalhes](docs/conversa.md)
 
 - Cada mensagem no chat adianta a viagem, choca ovos, dá amizade e anda a sequência de dias.
 - Ranking semanal da conversa com prêmios, e a **Hora do Rush**, que dobra tudo por 20 minutos.
-- Pokémon selvagens aparecem no chat; quem clicar primeiro em **Batalhar** leva para o próprio jogo.
 - Missões do dia e da semana, Pokémon da semana e 31 conquistas que viram título no cartão.
 - **O que fazer agora** (`.agora`): o guia de quem está começando ou perdeu o rumo, com o próximo passo da história pelo save, o evento, as missões e a temporada do dia, e dicas do que a pessoa ainda não experimentou.
 - **Temporada** ([detalhes](docs/temporada.md)): o ranking do mês, com pontos por capturas, treinadores, missões, conquistas, insígnias e batalhas entre jogadores, e prêmio para o pódio de cada servidor no dia 1º.

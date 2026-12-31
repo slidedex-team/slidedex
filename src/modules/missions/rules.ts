@@ -69,8 +69,6 @@ export const WEEKLY_EVENTS_FROM = "2026-12-21";
 export const DAILY_BONUS: ChatReward = { money: 0, items: [{ item: "ultra-ball", quantity: 3 }] };
 export const WEEKLY_BONUS: ChatReward = { money: 0, items: [{ item: "rare-candy", quantity: 2 }] };
 export const FEATURED_REWARD: ChatReward = { money: 3_000, items: [{ item: "rare-candy", quantity: 1 }] };
-/** O Pokémon da semana aparece 5 vezes mais nos selvagens do chat. */
-export const FEATURED_WEIGHT = 5;
 
 /** FNV-1a de 32 bits: o sorteio fixo de cada jogador e período. */
 export function hash(text: string): number {
@@ -115,7 +113,7 @@ export function weeklyMissions(userId: string, week: string, featured: number): 
   return [{ id: "w-featured", kind: "featured", target: 1, species: featured, reward: FEATURED_REWARD }, ...pick(pool, 2, random).map((mission) => ({ ...mission, id: "w-" + mission.kind }))];
 }
 
-/** O Pokémon da semana (o mesmo para todo mundo): sorteado entre os selvagens do FireRed, sem os raros demais. */
+/** O Pokémon da semana (o mesmo para todo mundo): sorteado entre os selvagens das duas versões, sem os raros demais. */
 export function featuredSpecies(week: string, pool: WildEntry[]): number {
   const common = pool.filter((entry) => entry.weight >= 3);
   const list = common.length ? common : pool;

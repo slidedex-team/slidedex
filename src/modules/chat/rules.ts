@@ -3,7 +3,7 @@ import type { Rng } from "../../domain/pokemon/types.js";
 
 /**
  * As regras puras da conversa como motor do jogo: o dia e a semana (horário de Brasília), a sequência de dias, a amizade,
- * os passos de ovo, a Hora do Rush, o Pokémon selvagem do chat e o prêmio da semana.
+ * os passos de ovo, a Hora do Rush e o prêmio da semana.
  */
 
 /** Brasília não tem mais horário de verão: UTC-3 o ano inteiro. */
@@ -117,16 +117,6 @@ export const RUSH_PEOPLE = 3;
 export const RUSH_MS = 20 * 60_000;
 export const RUSH_COOLDOWN_MS = 3 * 3_600_000;
 
-/** Pokémon selvagem do chat: um canal com 2 pessoas ou mais conversando nos últimos 10 minutos, a cada 10 a 18 mensagens. */
-export const WILD_WINDOW_MS = 10 * 60_000;
-export const WILD_PEOPLE = 2;
-export const WILD_MIN_MESSAGES = 10;
-export const WILD_MAX_MESSAGES = 18;
-/** Um por servidor a cada 10 minutos (3 na Hora do Rush), e ele vai embora em 10 minutos. */
-export const WILD_COOLDOWN_MS = 10 * 60_000;
-export const WILD_RUSH_COOLDOWN_MS = 3 * 60_000;
-export const WILD_TTL_MS = 10 * 60_000;
-
 interface Seen {
   at: number;
   userId: string;
@@ -134,43 +124,24 @@ interface Seen {
 
 const people = (recent: Seen[]) => new Set(recent.map((entry) => entry.userId)).size;
 
-/** O movimento de cada servidor e canal (em memória): decide a Hora do Rush e quando aparece um Pokémon selvagem. */
+/** O movimento de cada servidor (em memória): decide a Hora do Rush. */
 export class ChatHeat {
-  private readonly guilds = new Map<string, { recent: Seen[]; rushUntil: number; nextRush: number; lastWild: number }>();
-  private readonly channels = new Map<string, { recent: Seen[]; count: number; threshold: number }>();
-
-  constructor(private readonly rng: Rng) {}
+  private readonly guilds = new Map<string, { recent: Seen[]; rushUntil: number; nextRush: number }>();
 
   /**
-   * Uma mensagem que contou: se ela começou a Hora do Rush e se chama um Pokémon selvagem no canal. fire false (quem
-   * mandou ainda não joga): a mensagem conta, mas o aviso espera a próxima de um jogador em vez de se perder.
+   * Uma mensagem que contou: se ela começou a Hora do Rush. fire false (quem mandou ainda não joga): a mensagem conta,
+   * mas o aviso espera a próxima de um jogador em vez de se perder.
    */
-  record(guildId: string, channelId: string, userId: string, at: number, fire = true): { rush: boolean; wild: boolean } {
-    const guild = this.guilds.get(guildId) ?? { recent: [], rushUntil: 0, nextRush: 0, lastWild: 0 };
+  record(guildId: string, userId: string, at: number, fire = true): boolean {
+    const guild = this.guilds.get(guildId) ?? { recent: [], rushUntil: 0, nextRush: 0 };
     this.guilds.set(guildId, guild);
     guild.recent = guild.recent.filter((entry) => at - entry.at < RUSH_WINDOW_MS);
     guild.recent.push({ at, userId });
-    let rush = false;
-    if (fire && at >= guild.nextRush && guild.recent.length >= RUSH_MESSAGES && people(guild.recent) >= RUSH_PEOPLE) {
-      guild.rushUntil = at + RUSH_MS;
-      guild.nextRush = at + RUSH_COOLDOWN_MS;
-      guild.recent = [];
-      rush = true;
-    }
-    const rushing = at < guild.rushUntil;
-    const channel = this.channels.get(channelId) ?? { recent: [], count: 0, threshold: this.threshold(rushing) };
-    this.channels.set(channelId, channel);
-    channel.recent = channel.recent.filter((entry) => at - entry.at < WILD_WINDOW_MS);
-    channel.recent.push({ at, userId });
-    channel.count++;
-    const cooldown = rushing ? WILD_RUSH_COOLDOWN_MS : WILD_COOLDOWN_MS;
-    const wild = fire && channel.count >= channel.threshold && people(channel.recent) >= WILD_PEOPLE && at - guild.lastWild >= cooldown;
-    if (wild) {
-      guild.lastWild = at;
-      channel.count = 0;
-      channel.threshold = this.threshold(rushing);
-    }
-    return { rush, wild };
+    if (!fire || at < guild.nextRush || guild.recent.length < RUSH_MESSAGES || people(guild.recent) < RUSH_PEOPLE) return false;
+    guild.rushUntil = at + RUSH_MS;
+    guild.nextRush = at + RUSH_COOLDOWN_MS;
+    guild.recent = [];
+    return true;
   }
 
   /** Até quando vai a Hora do Rush do servidor (undefined: não está em uma). */
@@ -187,7 +158,7 @@ export class ChatHeat {
 
   /** Depois de reiniciar: volta a Hora do Rush guardada. */
   restoreRush(guildId: string, state: { rushUntil: number; nextRush: number }): void {
-    const guild = this.guilds.get(guildId) ?? { recent: [], rushUntil: 0, nextRush: 0, lastWild: 0 };
+    const guild = this.guilds.get(guildId) ?? { recent: [], rushUntil: 0, nextRush: 0 };
     guild.rushUntil = Math.max(guild.rushUntil, state.rushUntil);
     guild.nextRush = Math.max(guild.nextRush, state.nextRush);
     this.guilds.set(guildId, guild);
@@ -197,12 +168,6 @@ export class ChatHeat {
   warmth(guildId: string, now: number): { messages: number; people: number } {
     const recent = (this.guilds.get(guildId)?.recent ?? []).filter((entry) => now - entry.at < RUSH_WINDOW_MS);
     return { messages: recent.length, people: people(recent) };
-  }
-
-  private threshold(rushing: boolean): number {
-    const min = rushing ? Math.ceil(WILD_MIN_MESSAGES / 2) : WILD_MIN_MESSAGES;
-    const max = rushing ? Math.ceil(WILD_MAX_MESSAGES / 2) : WILD_MAX_MESSAGES;
-    return min + randomInt(this.rng, max - min + 1);
   }
 }
 
@@ -232,21 +197,6 @@ export function wildPool(maps: { encounters: EncounterTables }[], dexOf: (consta
     }
   }
   return [...pool.values()].sort((a, b) => a.dex - b.dex);
-}
-
-export function pickWild(pool: WildEntry[], rng: Rng): WildEntry {
-  const total = pool.reduce((sum, entry) => sum + entry.weight, 0);
-  let roll = randomInt(rng, total);
-  for (const entry of pool) {
-    if (roll < entry.weight) return entry;
-    roll -= entry.weight;
-  }
-  return pool[pool.length - 1]!;
-}
-
-/** O nível acompanha a equipe de quem clicou (1 a 4 abaixo do mais forte), sem ficar abaixo do nível dele no jogo. */
-export function wildLevel(min: number, partyMax: number, rng: Rng): number {
-  return Math.min(100, Math.max(2, min, partyMax - 1 - randomInt(rng, 4)));
 }
 
 /** Pontos mínimos na semana para entrar no pódio. */

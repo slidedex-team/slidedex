@@ -94,7 +94,7 @@ export const guildSettings = pgTable("guild_settings", {
   gameChannelId: text("game_channel_id"),
   /** O canal de avisos: o "Acontecendo" do site em cartões agrupados (null: desligado). */
   announceChannelId: text("announce_channel_id"),
-  /** O intervalo mínimo entre dois Pokémon selvagens do chat no servidor, em minutos (null: o padrão do jogo). */
+  /** Sem uso desde que os selvagens do chat saíram. */
   spawnIntervalMinutes: integer("spawn_interval_minutes"),
 });
 

@@ -43,7 +43,7 @@ flowchart LR
 | `src/domain` | Regras puras da Gen 3, sem Discord: personality value, stats, naturezas, captura, evolução, itens e o motor de batalha (simples, dupla e multi). |
 | `src/db` | Schema Drizzle, cliente PostgreSQL (pg; PGlite nos testes) e repositórios (treinadores, Pokémon, mochila, batalhas, campanha, Pokédex e conversa). As migrações ficam em `drizzle/pg/`. |
 | `src/modules` | Serviços e apresentação: campanha (mapas, scripts e campo), batalhas, Pokédex, mochila, equipe, loja, cadastro, emojis, i18n e os renderizadores de imagem. |
-| `src/modules/chat` | A conversa como motor: as regras puras (dia e semana de Brasília, sequência, ovos, amizade, Hora do Rush, selvagem do chat e pódio), o motor que roda a cada mensagem e o Pokémon selvagem do chat. |
+| `src/modules/chat` | A conversa como motor: as regras puras (dia e semana de Brasília, sequência, ovos, amizade, Hora do Rush e pódio), o motor que roda a cada mensagem e de onde sai o Pokémon da semana. |
 | `src/modules/playerThreads` | A organização do servidor: o tópico de jogo de cada jogador (tabela `player_threads`), a tela única, os avisos no tópico ou por DM, o canal de avisos (o Acontecendo em cartão agrupado) e o `.adm canais`. O limite de ritmo e o "Jogue em #canal" ficam em `src/core/commands` (`rateLimit.ts` e `gate.ts`). |
 | `src/modules/missions` | Missões do dia e da semana, o Pokémon da semana e as conquistas: as regras puras e o serviço que soma cada acontecimento do jogo. |
 | `src/site` | O site: servidor dividido por assunto (`routes/`: API em JSON, login, imagens, as cascas das páginas e ao vivo) com o mapa de Kanto em blocos, perfil, ranking, Acontecendo, Pokédex, golpes, itens, guia e login com Discord. |

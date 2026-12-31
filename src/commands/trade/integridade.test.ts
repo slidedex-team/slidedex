@@ -34,7 +34,6 @@ import { multiBattleButton } from "../battle/colosseum.js";
 import { startScript } from "../../modules/campaign/script.js";
 import { mapEntry } from "../../modules/campaign/engine.js";
 import { openSession, saveSession, useRepel } from "../../modules/campaign/service.js";
-import { chatWildButton, chatWildIn, resumeChatWilds } from "../../modules/chat/wild.js";
 import { openTradeInvite, tradeButton } from "./trade.js";
 
 /**
@@ -461,23 +460,6 @@ test("Colosseum: quem fica pronto ou sai antes de a mensagem da sala ser guardad
   await container.teamBattles.delete(opened.row.id);
   await open("leave");
   assert.equal(await container.teamBattles.findByUser("l2"), undefined, "a sala cancelada não volta e não prende ninguém");
-});
-
-test("selvagem do chat: o bot cai ao levar o Pokémon para o jogo de quem clicou e ele não some", async () => {
-  const container = await setup(["x1"]);
-  const state = newGame();
-  state.map = "MAP_ROUTE1";
-  await container.campaigns.save("x1", state);
-  const now = Date.now();
-  await container.rooms!.save("chat-wild", "cx", { id: "a", guildId: "g", channelId: "cx", dex: 16, min: 2, expiresAt: now + 600_000, messageId: "m" }, now + 600_000);
-  await resumeChatWilds({ channels: { fetch: async () => null } } as never, container);
-  const fake = click("x1").interaction as unknown as { client: unknown };
-  fake.client = { channels: { cache: new Map(), fetch: async () => null }, users: { cache: new Map(), fetch: async () => undefined } };
-  crashOnSave(container);
-  await chatWildButton.execute(fake as never, ["cx", "a"], container).catch(() => undefined);
-  const arrival = (await container.campaigns.get("x1"))!.state.travel?.arrival;
-  const waiting = await container.rooms!.get("chat-wild", "cx");
-  assert.ok((waiting && chatWildIn("cx")) || arrival?.kind === "encounter", "ele está no chat ou no jogo de quem clicou");
 });
 
 test("PC de itens: o clique que venceu no Discord não deixa o item na mochila e no PC", async () => {

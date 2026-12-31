@@ -7,7 +7,7 @@ import { atomic } from "../../db/atomic.js";
 import { TYPE_LABELS } from "../presentation/labels.js";
 import { monMention } from "../pokemon/monEmoji.js";
 import { dayKey, weekKey, type ChatReward } from "../chat/rules.js";
-import { chatWildPool } from "../chat/wild.js";
+import { weeklyPool } from "../chat/pool.js";
 import {
   applyProgress,
   DAILY_BONUS,
@@ -32,7 +32,7 @@ const withLock = playerQueue();
 
 /** O Pokémon da semana (o mesmo para todo mundo). */
 export function weeklyFeatured(container: Container, now = Date.now()): number | undefined {
-  const pool = chatWildPool(container);
+  const pool = weeklyPool(container.gameData);
   return pool.length ? featuredSpecies(weekKey(now), pool) : undefined;
 }
 

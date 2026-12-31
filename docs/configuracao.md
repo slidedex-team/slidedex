@@ -29,7 +29,7 @@ npm run dev
 Quem tem **Gerenciar servidor** (ou o dono do bot) escolhe os canais com o `.adm canais` (ou `/adm canais`). Tudo é opcional:
 
 - `.adm canais jogo #jogar`: o **canal de jogo**. Cada `.jogar` abre ou reaproveita o tópico público "Jogo de <username>" do jogador lá (sem mensagem-semente; o Discord mostra "fulano iniciou um tópico" e arquiva sozinho depois de um dia parado). Com ele, o bot só fala nos canais do SlideDex (veja [Onde o bot fala](#onde-o-bot-fala)); num deles, comando de jogo recebe "Jogue em #jogar". Sem canal de jogo, o tópico nasce no canal onde o `.jogar` foi usado, e quem administra recebe a dica de como escolher.
-- `.adm canais aparicoes #selvagens 15`: o **canal de aparições**. A conversa do servidor chama os Pokémon selvagens lá, com no mínimo 15 minutos entre um e outro (o número é opcional). Sem ele, o selvagem aparece no canal da conversa (nunca dentro de um tópico de jogo).
+- `.adm canais aparicoes #selvagens`: o **canal de aparições**. Lá saem os avisos das [aparições](aparicoes.md) e das [raids](raids.md) do servidor, com o lugar do mapa para onde ir. Sem ele, saem no canal de avisos.
 - `.adm canais avisos #acontecendo`: o **canal de avisos**. O "Acontecendo" do site em cartão agrupado a cada 5 minutos (captura de shiny ou lendário, shiny chocado, insígnia, Hall da Fama), sem marcar ninguém, só com quem está no servidor. A Hora do Rush e os vencedores da semana do chat também saem lá.
 - `off` no lugar do canal desliga; `aqui` usa o canal atual. O bot avisa se faltar alguma permissão no canal escolhido.
 
@@ -91,7 +91,7 @@ O `LOG_CHANNEL_ID` recebe, em lotes a cada 5 segundos e sem pingar ninguém:
 - os itens-chave e HMs recebidos pela primeira vez;
 - conquistas desbloqueadas.
 
-Cada linha leva o emoji da coisa: o Pokémon, o item, a insígnia, o sprite do treinador ou do líder, o do jogador no cadastro e o Centro Pokémon. Do lado dela, um botão abre a página no site: o mapa no bloco exato onde aconteceu (com um alfinete), o item, o Pokémon na Pokédex, o líder ou treinador, o perfil ou o ranking. O canal de avisos do servidor, os eventos, as aparições, as raids, os selvagens do chat, o torneio e o fim da temporada também têm o botão deles.
+Cada linha leva o emoji da coisa: o Pokémon, o item, a insígnia, o sprite do treinador ou do líder, o do jogador no cadastro e o Centro Pokémon. Do lado dela, um botão abre a página no site: o mapa no bloco exato onde aconteceu (com um alfinete), o item, o Pokémon na Pokédex, o líder ou treinador, o perfil ou o ranking. O canal de avisos do servidor, os eventos, as aparições, as raids, o torneio e o fim da temporada também têm o botão deles.
 
 ## Scripts
 

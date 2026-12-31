@@ -1,8 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Rng } from "../../domain/pokemon/types.js";
-import { loadWorld } from "../campaign/world.js";
-import { wildCanFind } from "./wild.js";
 import {
   CHAT_DAY_GOAL,
   CHAT_FRIENDSHIP_DAILY,
@@ -12,7 +9,6 @@ import {
   dayKey,
   friendshipGain,
   hatchSteps,
-  pickWild,
   RUSH_MESSAGES,
   RUSH_MS,
   streakReward,
@@ -20,17 +16,12 @@ import {
   weekEnd,
   weekKey,
   weekWinners,
-  WILD_COOLDOWN_MS,
-  WILD_MAX_MESSAGES,
-  wildLevel,
-  wildPool,
   type ChatDay,
 } from "./rules.js";
 
 const HOUR = 3_600_000;
 /** 15/12/2026 (terça), 12h em Brasília = 15h UTC. */
 const TUESDAY_NOON = Date.UTC(2026, 11, 15, 15);
-const fixed = (value: number): Rng => ({ next32: () => value });
 
 test("conversa: o dia e a semana são os de Brasília (a semana começa na segunda)", () => {
   assert.equal(dayKey(TUESDAY_NOON), "2026-12-15");
@@ -97,56 +88,16 @@ test("conversa: amizade com limite por dia e passos de ovo em ciclos de 256", ()
   assert.deepEqual(hatchSteps(100, 64, []), { steps: 0, cycles: [] }, "sem ovo, nada fica guardado");
 });
 
-test("conversa: a Hora do Rush pede muita gente falando e o selvagem precisa de conversa (não monólogo)", () => {
-  const heat = new ChatHeat(fixed(0));
+test("conversa: a Hora do Rush pede muita gente falando, não um monólogo, e dura 20 minutos", () => {
+  const heat = new ChatHeat();
   let at = TUESDAY_NOON;
-  // uma pessoa sozinha: nem Rush nem selvagem
-  for (let index = 0; index < RUSH_MESSAGES + 5; index++) {
-    const result = heat.record("g", "c1", "solo", (at += 30_000));
-    assert.deepEqual(result, { rush: false, wild: false });
-  }
-  // com mais gente no canal, o selvagem aparece (a primeira mensagem com 2 pessoas, já que o contador passou)
-  assert.equal(heat.record("g", "c1", "outro", (at += 1000)).wild, true);
-  assert.equal(heat.record("g", "c1", "solo", (at += 1000)).wild, false, "o contador recomeça");
-  // 3 pessoas: a Hora do Rush começa e dura 20 minutos
-  let rushAt = 0;
-  for (let index = 0; index < RUSH_MESSAGES && !rushAt; index++) {
-    if (heat.record("g", "c2", ["a", "b", "c"][index % 3]!, (at += 1000)).rush) rushAt = at;
-  }
-  assert.ok(rushAt, "começou a Hora do Rush");
+  for (let index = 0; index < RUSH_MESSAGES + 5; index++) assert.equal(heat.record("g", "solo", (at += 30_000)), false, "uma pessoa sozinha não começa");
+  // quem ainda não joga conta, mas o aviso espera a mensagem de um jogador
+  for (let index = 0; index < RUSH_MESSAGES; index++) assert.equal(heat.record("g", ["a", "b", "c"][index % 3]!, (at += 1000), false), false);
+  const rushAt = (at += 1000);
+  assert.equal(heat.record("g", "a", rushAt), true, "começou a Hora do Rush");
   assert.equal(heat.rushUntil("g", rushAt + 1), rushAt + RUSH_MS);
   assert.equal(heat.rushUntil("g", rushAt + RUSH_MS), undefined);
   assert.equal(heat.rushUntil("outro-servidor", rushAt + 1), undefined);
-  // depois de esfriar, o próximo selvagem do servidor respeita o intervalo
-  const later = rushAt + RUSH_MS + WILD_COOLDOWN_MS;
-  let wild = false;
-  for (let index = 0; index <= WILD_MAX_MESSAGES && !wild; index++) wild = heat.record("g", "c3", index % 2 ? "a" : "b", later + index).wild;
-  assert.ok(wild);
-});
-
-test("conversa: o selvagem do chat sai das tabelas do FireRed, com o nível acompanhando a equipe", () => {
-  const pool = wildPool(Object.values(loadWorld().maps), (constant) => ({ SPECIES_PIDGEY: 16, SPECIES_RATTATA: 19, SPECIES_DRATINI: 147 })[constant]);
-  const pidgey = pool.find((entry) => entry.dex === 16)!;
-  const dratini = pool.find((entry) => entry.dex === 147)!;
-  assert.ok(pidgey.weight > dratini.weight, "o comum aparece mais");
-  assert.ok(pidgey.min <= 3);
-  assert.equal(pickWild(pool, fixed(0)).dex, 16);
-  assert.equal(wildLevel(3, 30, fixed(0)), 29);
-  assert.equal(wildLevel(15, 5, fixed(0)), 15, "não fica abaixo do nível dele no jogo");
-  assert.equal(wildLevel(2, 100, fixed(0)), 99);
-});
-
-test("conversa: o selvagem chamado por quem ainda não joga espera a próxima mensagem de um jogador em vez de se perder", () => {
-  const heat = new ChatHeat(fixed(0));
-  let at = TUESDAY_NOON;
-  for (let index = 0; index < WILD_MAX_MESSAGES + 3; index++) assert.equal(heat.record("g", "c9", index % 2 ? "a" : "b", (at += 1000), false).wild, false);
-  assert.equal(heat.record("g", "c9", "jogador", (at += 1000), true).wild, true);
-});
-
-test("selvagem do chat: só encontra quem está no mato, numa caverna ou surfando, como no jogo", () => {
-  assert.equal(wildCanFind({ land: {} }, false), true);
-  assert.equal(wildCanFind({ land: {}, rockSmash: {} }, false), true);
-  assert.equal(wildCanFind({ water: {}, fishing: {} }, false), false, "Pallet Town a pé");
-  assert.equal(wildCanFind({ water: {}, fishing: {} }, true), true, "surfando");
-  assert.equal(wildCanFind(undefined, false), false, "dentro de casa");
+  for (let index = 0; index < RUSH_MESSAGES * 2; index++) assert.equal(heat.record("g", ["a", "b", "c"][index % 3]!, (at += 1000)), false, "outra só depois de esfriar");
 });

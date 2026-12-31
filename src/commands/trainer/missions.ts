@@ -6,7 +6,7 @@ import type { Container } from "../../core/container.js";
 import { dayStart, shiftDay, dayKey, weekEnd, weekKey } from "../../modules/chat/rules.js";
 import { monMention } from "../../modules/pokemon/monEmoji.js";
 import { currentMissions, missionLabel, rewardLabel } from "../../modules/missions/service.js";
-import { FEATURED_WEIGHT, type Mission, type MissionProgress } from "../../modules/missions/rules.js";
+import type { Mission, MissionProgress } from "../../modules/missions/rules.js";
 import { COLORS, errorNotice, separator, text, v2, type V2Payload } from "../../modules/ui/v2.js";
 import { addHeading, withTabs } from "../../modules/ui/hub.js";
 
@@ -30,7 +30,7 @@ export async function missionsCard(container: Container, userId: string, now = D
   const card = addHeading(new ContainerBuilder().setAccentColor(COLORS.brand), "📋 Missões", "Os prêmios caem na hora, e fechar todas paga um bônus.", "missoes");
   if (current.featured !== undefined) {
     const name = container.gameData.species(current.featured)?.displayName ?? "Pokémon";
-    card.addTextDisplayComponents(text("⭐ Pokémon da semana: " + monMention(container, current.featured, name) + ", " + FEATURED_WEIGHT + "× mais comum no chat até " + ts(weekEnd(weekKey(now))) + "."));
+    card.addTextDisplayComponents(text("⭐ Pokémon da semana: " + monMention(container, current.featured, name) + ", até " + ts(weekEnd(weekKey(now))) + "."));
   }
   card
     .addSeparatorComponents(separator())
@@ -47,7 +47,7 @@ export function missionsInfo(): string[] {
     "## 📋 Missões",
     "Todo dia tem 3 missões do dia e toda semana 3 da semana. Elas se cumprem sozinhas enquanto você joga: capturar, vencer treinadores, conversar no chat, viajar. O prêmio cai na hora, e fechar todas do dia ou da semana paga um bônus.",
     "### Pokémon da semana",
-    "Uma espécie por semana aparece " + FEATURED_WEIGHT + " vezes mais nos Pokémon selvagens do chat. Capturar um cumpre a missão da semana.",
+    "Toda semana uma espécie do mato ou das cavernas de Kanto, que aparece nas duas versões, vira a missão da semana de todo mundo. Capture uma para cumprir.",
     "-# As do dia trocam à meia-noite de Brasília e as da semana no domingo à noite.",
   ];
 }

@@ -10,7 +10,7 @@ Use `.cadastro` para criar o seu treinador (menino ou menina e o relógio do jog
 
 ## Qual versão eu escolho, FireRed ou LeafGreen?
 
-A história, o mapa, os Ginásios e a Liga são iguais. Mudam os Pokémon selvagens, os prêmios do Game Corner, três trocas com personagens e a forma do Deoxys. O FireRed tem, por exemplo, Ekans, Growlithe, Psyduck e Scyther; o LeafGreen tem Sandshrew, Vulpix, Slowpoke e Pinsir. Use `.versao` para comparar tudo e ver onde cada um fica, no Discord ou na página Versões do site. A escolha vale para o save inteiro e não muda depois. O que falta na sua vem trocando com quem joga a outra, nos selvagens do chat e em alguns Surtos.
+A história, o mapa, os Ginásios e a Liga são iguais. Mudam os Pokémon selvagens, os prêmios do Game Corner, três trocas com personagens e a forma do Deoxys. O FireRed tem, por exemplo, Ekans, Growlithe, Psyduck e Scyther; o LeafGreen tem Sandshrew, Vulpix, Slowpoke e Pinsir. Use `.versao` para comparar tudo e ver onde cada um fica, no Discord ou na página Versões do site. A escolha vale para o save inteiro e não muda depois. O que falta na sua vem trocando com quem joga a outra e em alguns Surtos.
 
 ## Onde está o meu presente?
 
@@ -38,7 +38,7 @@ Para usar o golpe fora da batalha, o Pokémon precisa saber o golpe e você prec
 
 ## Como acho Pokémon selvagens?
 
-Nos mapas com Pokémon selvagem, o botão Procurar ao lado das setas faz a rodada no mato (ou na caverna, ou na água surfando). Também aparecem Pokémon selvagens no chat do servidor e nas aparições. Veja [Aparições](aparicoes.md). O chefe das [raids](raids.md) não pode ser capturado.
+Nos mapas com Pokémon selvagem, o botão Procurar ao lado das setas faz a rodada no mato (ou na caverna, ou na água surfando). As aparições trazem outros, num lugar do mapa por vez. Veja [Aparições](aparicoes.md). O chefe das [raids](raids.md) não pode ser capturado.
 
 ## Como viajo até outro lugar?
 
