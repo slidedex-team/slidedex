@@ -114,3 +114,10 @@ test("convite pelo mapa do site: sem servidor em comum, explica onde abrir o jog
   assert.match((await ask("batalhar")).erro!, /servidor em que vocês dois estão/);
   assert.deepEqual(sent, []);
 });
+
+test("convite pelo mapa do site: o motivo que marca alguém no Discord chega com o nome, sem o ID", async () => {
+  const { ask } = await setup();
+  assert.equal((await ask("batalhar", "single")).erro, undefined);
+  const again = await ask("batalhar", "single");
+  assert.equal(again.erro, "Red já está em outra batalha no Colosseum.");
+});
