@@ -33,6 +33,7 @@ import type { MysteryGiftRepository } from "../modules/mysteryGift/repository.js
 import type { ProgressEvent } from "../modules/missions/rules.js";
 import type { Raid } from "../modules/raid/rules.js";
 import type { Guild } from "discord.js";
+import type { QuietChannels } from "./quiet.js";
 
 export interface Container {
   config: AppConfig;
@@ -75,6 +76,8 @@ export interface Container {
   game: TrainerService;
   spawns: SpawnService;
   permissions: Permissions;
+  /** Onde o bot pode escrever (sem ela, nos testes, em qualquer canal). */
+  quiet?: QuietChannels;
   /** A moderação: quem está banido do bot e os canais bloqueados de cada servidor. */
   moderation?: Moderation;
   /** As pausas de emergência do dono (.adm pausar). */

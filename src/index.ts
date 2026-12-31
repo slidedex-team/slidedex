@@ -42,6 +42,8 @@ import { AnnounceFeed } from "./modules/playerThreads/announce.js";
 import { SlideDexClient } from "./core/SlideDexClient.js";
 import { EmojiRegistry } from "./modules/emojis/EmojiRegistry.js";
 import { installPixelEmojis } from "./modules/emojis/pixel.js";
+import { installQuietChannels, QuietChannels, type PlaceLike } from "./core/quiet.js";
+import { errorChannelId } from "./modules/ops/errorChannel.js";
 import { GameData } from "./modules/gamedata/GameData.js";
 import { Translations } from "./modules/i18n/Translations.js";
 import { Permissions } from "./modules/permissions/Permissions.js";
@@ -282,6 +284,14 @@ async function main() {
   const client = new SlideDexClient(container, new CommandRegistry(buildCommands()), buildButtons());
   // nenhum emoji do sistema sai do bot: cada um vira o app emoji em pixel (o texto, os botões e os menus)
   installPixelEmojis(client.rest, (emoji) => container.emojis.pixel(emoji));
+  // e nada sai para um canal que não é do SlideDex
+  container.quiet = new QuietChannels({
+    config,
+    settings: (guildId) => container.guildSettings.get(guildId),
+    place: async (id) => (client.channels.cache.get(id) ?? (await client.channels.fetch(id))) as PlaceLike | null,
+    errorChannel: errorChannelId,
+  });
+  installQuietChannels(client.rest, container.quiet, logger);
   registerEvents(client);
   announce = new AnnounceFeed(client, container);
   const herald = new EventHerald(client, container, (event) => siteEvent?.(event));

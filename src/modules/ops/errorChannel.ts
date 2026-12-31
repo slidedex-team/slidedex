@@ -42,6 +42,9 @@ let channelId: string | undefined;
 let pending: { level: "warn" | "error"; line: string; detail: string }[] = [];
 let timer: ReturnType<typeof setTimeout> | undefined;
 
+/** O canal de erros escolhido agora. */
+export const errorChannelId = (): string | undefined => channelId;
+
 async function flush(client: Client): Promise<void> {
   timer = undefined;
   const entries = pending;

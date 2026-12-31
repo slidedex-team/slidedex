@@ -101,6 +101,7 @@ async function chatTarget(container: Container, message: Message<true>, kind: "w
   const settings = await container.guildSettings?.get(message.guildId).catch(() => undefined);
   const id = kind === "rush" ? (settings?.announceChannelId ?? settings?.spawnChannelIds[0]) : settings?.spawnChannelIds[0];
   const me = message.guild?.members.me;
+  if (!id && container.quiet && !(await container.quiet.speaks(message.channelId))) return undefined;
   if (!id) return message.channel.isThread?.() || !canPost(message.channel, me) ? undefined : message.channel;
   const channel = message.guild?.channels.cache.get(id) ?? (await message.guild?.channels.fetch(id).catch(() => null));
   if (canPost(channel, me)) return channel;

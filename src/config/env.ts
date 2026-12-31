@@ -23,6 +23,8 @@ const EnvSchema = z.object({
   MEMORY_LIMIT_MB: z.coerce.number().int().positive().default(1024),
   // canal do Discord que recebe os logs do bot (o logdex); vazio desliga
   LOG_CHANNEL_ID: z.preprocess((value) => (value === "" ? undefined : value), snowflake.optional()).default("1346988489400651858"),
+  // canais (IDs separados por vírgula) em que o bot responde a comandos além dos escolhidos no .adm canais (o infodex)
+  REPLY_CHANNEL_IDS: z.string().default("1345539603540607088"),
 });
 
 export interface AppConfig {
@@ -40,6 +42,8 @@ export interface AppConfig {
   site: { url: string; syncToken: string | undefined };
   memoryLimitMb: number;
   logChannelId: string | undefined;
+  /** Os canais em que o bot responde a comandos além dos escolhidos no .adm canais. */
+  replyChannelIds: string[];
 }
 
 export interface DatabaseConfig {
@@ -95,5 +99,6 @@ export function loadConfig(): AppConfig {
     site: { url: env.SITE_URL, syncToken: env.SITE_SYNC_TOKEN },
     memoryLimitMb: env.MEMORY_LIMIT_MB,
     logChannelId: env.LOG_CHANNEL_ID,
+    replyChannelIds: env.REPLY_CHANNEL_IDS.split(",").map((id) => id.trim()).filter(Boolean),
   };
 }

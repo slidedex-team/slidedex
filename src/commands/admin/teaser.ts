@@ -41,6 +41,7 @@ export default defineCommand({
       const known = again ? undefined : await announcementIn(rooms, channel);
       if (known) return void (await fail("O teaser já está em <#" + id + ">: " + link(known) + "\nPara mandar outro mesmo assim: `" + prefix + "teaser` <#" + id + "> `confirmar`."));
       const card = announcementCard({ videoUrl: siteUrl(container, TRAILER), siteUrl: siteUrl(container, ""), total: await waitlistTotal(rooms), roleId: role?.id });
+      container.quiet?.passOnce(id);
       const sent = await channel.send({ ...card, allowedMentions: { parse: [], roles: role ? [role.id] : [] } });
       await rememberAnnouncement(rooms, { channelId: id, messageId: sent.id });
       await message.reply(notice("Teaser enviado em <#" + id + ">" + (role ? ", mencionando **" + role.name + "**" : "") + ": " + link(sent.id)));

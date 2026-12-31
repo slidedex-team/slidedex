@@ -7,6 +7,7 @@ import { chatMessage } from "../../modules/chat/engine.js";
 import { pointTo } from "../../modules/playerThreads/threads.js";
 import { commandGate } from "../commands/gate.js";
 import { tokenize } from "../slash/options.js";
+import { canModerate } from "../../modules/moderation/commands.js";
 import { offerSlashTip } from "../slash/tip.js";
 import { SLASH_ENABLED } from "../slash/register.js";
 import { commandKey } from "../../modules/usage/tracker.js";
@@ -31,6 +32,14 @@ export default defineEvent({
     const [name, ...args] = tokenize(message.content.slice(prefix.length).trim());
     if (!name) return;
     const command = client.commands.resolve(name);
+    const { quiet } = client.container;
+    if (quiet && !(await quiet.speaks(message.channelId))) {
+      // nas conversas do servidor o bot não responde: só os comandos dos donos e da moderação valem ali
+      const owner = client.container.permissions.isOwner(message.author.id);
+      const staff = command?.name === "adm" ? canModerate(client.container, message) : owner && (command?.name === "teaser" || command?.name === "evento");
+      if (!staff) return;
+      quiet.answer(message.id);
+    }
     if (!command) {
       // um comando digitado errado (.equipr, .mohila): o bot mostra o mais parecido em vez de ficar quieto
       const guess = /^[\p{L}]+$/u.test(name) ? closestName(name, client.commands.all(), (entry) => [entry.name, ...(entry.aliases ?? [])]) : undefined;

@@ -10,7 +10,8 @@ Os comandos de barra (`/`) estão desligados por enquanto: o bot tira do Discord
 
 - O `.jogar` abre o tópico público **"Jogo de <username>"** de cada jogador no canal de jogo (sem o canal escolhido, no canal onde o comando foi usado). Se o tópico foi arquivado, ele volta; se foi apagado ou trancado, nasce outro. A tela, as batalhas, a loja, o PC e os avisos ficam lá.
 - Uma tela só por jogador: abrir de novo apaga a tela anterior (sem permissão para apagar, ela vira "Esta tela foi aberta de novo em outra mensagem", sem botões).
-- Chamado de outro canal, o `.jogar` responde "Seu jogo está em #tópico" e a resposta some em alguns segundos (com o comando, se o bot puder apagar mensagens).
+- **As conversas do servidor ficam quietas:** no servidor oficial (e em todo servidor com canal de jogo) o bot só escreve nos canais do SlideDex e nos tópicos deles, mesmo sendo administrador. Comando digitado em outro canal não tem resposta nem reação; só os dos donos e da moderação (`.adm`, `.teaser`, `.evento`) são respondidos onde foram usados.
+- Chamado de outro canal do SlideDex, o `.jogar` responde "Seu jogo está em #tópico" e a resposta some em alguns segundos (com o comando, se o bot puder apagar mensagens).
 - Com o canal de jogo escolhido, os comandos de jogo (`.viagem`, `.batalha`, `.equipe`, `.mochila`, `.pokedex`, `.relogio`, `.cadastro`) fora dele e dos tópicos dele recebem "Jogue em #canal" (a resposta some em alguns segundos). Os outros (`.perfil`, `.ranking`, `.conversa`...) valem em qualquer canal.
 - Batalha, troca, Cable Club, Union Room e minijogos entre jogadores abrem no tópico de quem chamou, e o outro jogador é adicionado ao tópico (e marcado lá, nunca no canal da conversa).
 - **Limite de ritmo:** até 5 comandos digitados a cada 10 segundos por pessoa. Passou disso, o comando é ignorado com um aviso discreto (a reação ⏳). Os cliques nos botões do jogo não contam.

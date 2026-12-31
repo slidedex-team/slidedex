@@ -28,10 +28,14 @@ npm run dev
 
 Quem tem **Gerenciar servidor** (ou o dono do bot) escolhe os canais com o `.adm canais` (ou `/adm canais`). Tudo é opcional:
 
-- `.adm canais jogo #jogar`: o **canal de jogo**. Cada `.jogar` abre ou reaproveita o tópico público "Jogo de <username>" do jogador lá (sem mensagem-semente; o Discord mostra "fulano iniciou um tópico" e arquiva sozinho depois de um dia parado). Comandos de jogo fora dele recebem "Jogue em #jogar". Sem canal de jogo, o tópico nasce no canal onde o `.jogar` foi usado, e quem administra recebe a dica de como escolher.
+- `.adm canais jogo #jogar`: o **canal de jogo**. Cada `.jogar` abre ou reaproveita o tópico público "Jogo de <username>" do jogador lá (sem mensagem-semente; o Discord mostra "fulano iniciou um tópico" e arquiva sozinho depois de um dia parado). Com ele, o bot só fala nos canais do SlideDex (veja [Onde o bot fala](#onde-o-bot-fala)); num deles, comando de jogo recebe "Jogue em #jogar". Sem canal de jogo, o tópico nasce no canal onde o `.jogar` foi usado, e quem administra recebe a dica de como escolher.
 - `.adm canais aparicoes #selvagens 15`: o **canal de aparições**. A conversa do servidor chama os Pokémon selvagens lá, com no mínimo 15 minutos entre um e outro (o número é opcional). Sem ele, o selvagem aparece no canal da conversa (nunca dentro de um tópico de jogo).
 - `.adm canais avisos #acontecendo`: o **canal de avisos**. O "Acontecendo" do site em cartão agrupado a cada 5 minutos (captura de shiny ou lendário, shiny chocado, insígnia, Hall da Fama), sem marcar ninguém, só com quem está no servidor. A Hora do Rush e os vencedores da semana do chat também saem lá.
 - `off` no lugar do canal desliga; `aqui` usa o canal atual. O bot avisa se faltar alguma permissão no canal escolhido.
+
+### Onde o bot fala
+
+No servidor oficial (`DISCORD_GUILD_ID`) e em todo servidor com canal de jogo escolhido, uma trava na saída do bot (`src/core/quiet.ts`) só deixa passar mensagem, tópico e reação nos canais do `.adm canais`, no `LOG_CHANNEL_ID`, no canal do `.adm erros`, nos de `REPLY_CHANNEL_IDS` e nos tópicos deles. Ela não depende das permissões do Discord, porque um bot administrador passa por cima delas. Fora desses canais só saem a resposta a um comando dos donos ou da moderação e a mensagem do `.teaser #canal`.
 
 ### Por que os gráficos não estão no repositório?
 
@@ -67,6 +71,7 @@ Quem tem **Gerenciar servidor** (ou o dono do bot) escolhe os canais com o `.adm
 | `LOG_LEVEL` | `debug`, `info` (padrão), `warn` ou `error`. |
 | `MEMORY_LIMIT_MB` | Limite de RAM do plano (padrão 1024, o `MEMORY` do `squarecloud.app`), usado no aviso de memória. |
 | `LOG_CHANNEL_ID` | Canal da atividade dos jogadores (padrão: o logdex do servidor oficial). Vazio desliga. Veja [abaixo](#canal-de-atividade). |
+| `REPLY_CHANNEL_IDS` | Outros canais em que o bot responde a comandos, separados por vírgula (padrão: o infodex do servidor oficial). |
 | `SITE_URL` | Endereço oficial do site (em produção `https://slidedex.site`; padrão `https://slidedex.squareweb.app`). As páginas abertas pelo endereço antigo da Square vão para ele; a API continua nos dois. No Discord Developer Portal, o redirect do login é `<SITE_URL>/entrar/discord`. |
 | `SITE_SYNC_TOKEN` | Token (16+ caracteres) que o bot usa para mandar as posições dos jogadores e buscar os pedidos de viagem feitos no site (opcional). |
 | `DISCORD_CLIENT_SECRET` / `SITE_SESSION_SECRET` | Login com Discord no site (só no processo do site). |
