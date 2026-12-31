@@ -15,8 +15,11 @@ const LAUNCH = Math.floor(LAUNCH_AT / 1000);
 
 const countText = (total: number) => "-# " + (total === 0 ? "Seja o primeiro treinador da waitlist." : total === 1 ? "**1** treinador na waitlist." : "**" + total.toLocaleString("pt-BR") + "** treinadores na waitlist.");
 
-/** O anúncio do lançamento, como um teaser: o trailer, a data, uma pista do que é e um presente que ninguém conta o que é. */
-export function announcementCard(options: { videoUrl: string; siteUrl: string; total: number }): V2Payload {
+/** O cargo Comunidade do servidor oficial, que o anúncio menciona. */
+export const COMMUNITY_ROLE = "748912692177272875";
+
+/** O anúncio do lançamento, como um teaser: o trailer, a data, uma pista do que é e um presente que ninguém conta o que é. Com roleId, a menção ao cargo vem antes do cartão. */
+export function announcementCard(options: { videoUrl: string; siteUrl: string; total: number; roleId?: string | undefined }): V2Payload {
   const card = new ContainerBuilder()
     .setAccentColor(COLORS.brand)
     .addMediaGalleryComponents(gallery({ url: options.videoUrl, description: "Trailer do SlideDex" }))
@@ -30,7 +33,7 @@ export function announcementCard(options: { videoUrl: string; siteUrl: string; t
       ),
     )
     .addTextDisplayComponents(text(countText(options.total)).setId(COUNT_ID));
-  return v2(card);
+  return options.roleId ? v2([text("<@&" + options.roleId + ">"), card]) : v2(card);
 }
 
 type Json = Record<string, unknown>;
@@ -79,7 +82,7 @@ async function editTotal(client: Client, { channelId, messageId }: Announcement,
   const channel = await client.channels.fetch(channelId);
   if (!channel?.isTextBased()) return;
   const message = await channel.messages.fetch({ message: messageId, force: true });
-  await message.edit({ components: withTotal(message.components.map((component) => component.toJSON()), total) as never, allowedMentions: { parse: [] } });
+  await message.edit({ components: withTotal(message.components.map((component) => component.toJSON()), total) as never, allowedMentions: { parse: [], roles: [COMMUNITY_ROLE] } });
 }
 
 let pending: NodeJS.Timeout | undefined;
