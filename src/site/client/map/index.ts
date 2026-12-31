@@ -6,6 +6,7 @@ import * as live from "../live.js";
 import { account, avatar, photoUrl } from "../account.js";
 import type { Player } from "../types.js";
 import { carryLag, currentSpot, FORM_ICON, FORMS, BALLOONS, nameOf, pathSpot, spriteUrl, statusIcon, statusLine, stepCounts, walkAhead, walkPath } from "./people.js";
+import { otherAsk } from "./trip.js";
 import { coverPerson, guestChanged, guestOf, hidePerson, personLooks, personNode, placeLabel, placePerson, sortNames, type Person } from "./sprites.js";
 import { updateTiles as drawTiles } from "./tiles.js";
 import { inBox, screenBox } from "./cull.js";
@@ -1777,8 +1778,8 @@ export function startMap(data: any, jogo: any = null): () => void {
         if (!reply || !reply.jogo) return null;
         if (reply.agora) live.hearClock(reply.agora);
         // o convite para outro jogador responde no cartão dele, não no painel da viagem
-        if (meetAnswer(reply.resultado)) reply.resultado = null;
-        if (reply.pedido && (reply.pedido.acao === "batalhar" || reply.pedido.acao === "trocar")) reply.pedido = null;
+        if (meetAnswer(reply.resultado) || otherAsk(reply.resultado)) reply.resultado = null;
+        if (otherAsk(reply.pedido)) reply.pedido = null;
         if (reply.viagem && reply.viagem.caminho) {
           stepCounts(reply.viagem.caminho);
           carryLag(travel && travel.viagem, reply.viagem, clock());
@@ -2011,14 +2012,14 @@ export function startMap(data: any, jogo: any = null): () => void {
   function send(acao, extra = {}, name = "") {
     const body: any = { ...extra };
     delete body.acao;
+    const refused = (erro: string) => {
+      travel = { ...(travel || {}), resultado: { id: "", erro, at: clock() } };
+      showMe();
+      renderTripCard();
+    };
     postTravel({ acao, ...body })
       .then((reply) => {
-        if (!reply.ok) {
-          travel = { ...(travel || {}), resultado: { id: "", erro: reply.erro || "Não deu para enviar o pedido.", at: clock() } };
-          showMe();
-          renderTripCard();
-          return;
-        }
+        if (!reply.ok) return refused(reply.erro || "Não deu para enviar o pedido.");
         const id = reply.pedido.id;
         waiting = { id, since: Date.now(), acao, nome: name };
         if (acao === "partir") follow = true;
@@ -2041,7 +2042,7 @@ export function startMap(data: any, jogo: any = null): () => void {
         };
         setTimeout(tick, streamOpen ? 8000 : 1500);
       })
-      .catch(() => {});
+      .catch(() => refused("Sem conexão com o site. Tente de novo."));
   }
   /** A resposta do bot ao pedido chegou: a viagem e o painel como ficaram (o mapa e a posição vêm pelo progresso salvo). */
   function finishWaiting() {
@@ -3283,7 +3284,7 @@ export function startMap(data: any, jogo: any = null): () => void {
   }
   function onResult(result) {
     lastResult = result;
-    if (meetAnswer(result)) return;
+    if (meetAnswer(result) || otherAsk(result)) return;
     if (travel) travel.resultado = result;
     if (waiting && waiting.id === result.id) finishWaiting();
   }

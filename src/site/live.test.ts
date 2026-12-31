@@ -11,6 +11,8 @@ import { authConfig, parseCookies, sessionCookie } from "./auth.js";
 import { mapChange } from "./client/map/follow.js";
 import { EventBus, LIVE_PROTOCOL, parseClientMessage } from "./live.js";
 import { createSite, createSiteServer, type Site } from "./server.js";
+import { DEFAULT_LOOK, encodeLook } from "../modules/look/catalog.js";
+import { otherAsk } from "./client/map/trip.js";
 import { TravelRequests } from "./travel.js";
 import { until } from "../testing/until.js";
 
@@ -41,6 +43,19 @@ test("TravelRequests: a busca do bot fica pendurada e sai assim que entra um ped
   requests.onResult = (result) => seen.push(result.id + ":" + (result.aviso ?? ""));
   requests.answer({ resultados: [{ id: "z9", userId: ASH, aviso: "Feito." }] });
   assert.deepEqual(seen, ["z9:Feito."]);
+});
+
+test("TravelRequests: a resposta diz de que pedido é, e a do convite ou do visual não passa por viagem", async () => {
+  const requests = new TravelRequests();
+  await requests.next(0);
+  for (const [body, elsewhere] of [[{ acao: "batalhar", com: "200000000000000002" }, true], [{ acao: "visual", item: encodeLook(DEFAULT_LOOK) }, true], [{ acao: "partir", lugar: "h:VIRIDIAN_CITY" }, false]] as const) {
+    const added = requests.add(ASH, body);
+    assert.ok("pedido" in added);
+    await requests.next(0);
+    requests.answer({ resultados: [{ id: added.pedido.id, userId: ASH, erro: "Não deu." }] });
+    assert.equal(requests.resultOf(ASH)?.acao, body.acao);
+    assert.equal(otherAsk(requests.resultOf(ASH)), elsewhere);
+  }
 });
 
 test("EventBus e o protocolo: qualquer fonte publica, um ouvinte com erro não atrapalha os outros", () => {
