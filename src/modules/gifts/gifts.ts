@@ -45,6 +45,17 @@ export async function sendGift(rooms: RoomRepository, userId: string, content: G
   });
 }
 
+/** Desfaz um presente de uma vez só: some do PC se ainda esperava, e a pessoa pode receber de novo. false: ela não tinha. */
+export async function undoGift(rooms: RoomRepository, userId: string, title: string, once: string): Promise<boolean> {
+  const id = personOf(userId);
+  return rooms.update<GiftBox, boolean>("gift", [id], (current) => {
+    const box = current.get(id);
+    if (!box?.once?.[once]) return { result: false, save: [] };
+    const { [once]: _gone, ...others } = box.once;
+    return { result: true, save: [{ id, data: { ...box, waiting: box.waiting.filter((gift) => gift.title !== title), once: others }, expiresAt: Date.now() + FOREVER }] };
+  });
+}
+
 /** Tira um presente do PC (undefined: ele não está mais lá). */
 export async function takeGift(rooms: RoomRepository, userId: string, giftId: number): Promise<Gift | undefined> {
   const id = personOf(userId);

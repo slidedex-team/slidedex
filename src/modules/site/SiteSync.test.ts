@@ -37,6 +37,24 @@ test("SiteSync junta os salvamentos e manda só o que o site precisa, com o toke
   assert.equal(await sync.pushAll(), 2);
 });
 
+test("SiteSync: sem ninguém no banco a lista vazia só vai quando os jogos foram zerados", async () => {
+  const sent: { players: unknown[]; saves?: { kanto: string[]; hoenn: string[] } }[] = [];
+  const sync = new SiteSync({
+    url: "https://exemplo.test",
+    token: "abc",
+    logger: { debug() {}, info() {}, warn() {}, error() {} } as never,
+    source: { campaign: async () => undefined, campaigns: async () => [], female: async () => false },
+    fetch: (async (_url: string, init: RequestInit) => {
+      sent.push(JSON.parse(String(init.body)));
+      return new Response("{}", { status: 200 });
+    }) as never,
+  });
+  await sync.pushAll();
+  assert.equal(sent.length, 0, "um banco que voltou vazio não apaga o site");
+  await sync.pushAll(true);
+  assert.deepEqual([sent[0]!.saves!.kanto, sent[0]!.saves!.hoenn], [[], []]);
+});
+
 test("SiteSync manda logo depois do save (sem esperar segundos) e tenta de novo quando o site está reiniciando", async () => {
   const row: CampaignRow = { userId: "123456789012345678", state: { ...newGame(), map: "MAP_ROUTE1" }, channelId: null, messageId: null, updatedAt: new Date(1000) };
   const warnings: unknown[] = [];

@@ -116,6 +116,18 @@ export class AccessList {
     this.onChange?.();
   }
 
+  /** Tira da waitlist, como se nunca tivessem entrado; quem está liberado continua liberado. */
+  async leave(userIds: string[]): Promise<void> {
+    await this.load();
+    await this.repository.leave(userIds);
+    for (const id of userIds) {
+      const row = this.rows.get(id);
+      if (row?.status === "waiting" || row?.status === "refused") this.rows.delete(id);
+      else if (row) this.rows.set(id, { ...row, number: null, reason: "", requestedAt: null });
+    }
+    this.onChange?.();
+  }
+
   /** O pedido que chegou do site. created: entrou agora (false: já estava na lista, na fila ou já teve resposta). */
   async join(userId: string, name: string, reason: string, now = Date.now()): Promise<{ row: AccessRow; created: boolean }> {
     await this.load();

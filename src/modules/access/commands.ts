@@ -2,6 +2,8 @@ import type { Client, Message } from "discord.js";
 import type { Container } from "../../core/container.js";
 import type { AccessRow } from "../../db/schema.js";
 import { noteAdmin } from "../ops/adminLog.js";
+import { refreshAnnouncements } from "../waitlist/card.js";
+import { leaveWaitlist, waitlistTotal } from "../waitlist/waitlist.js";
 import { inviteLink, type AccessList } from "./access.js";
 
 type Action = "permitir" | "remover" | "fila" | "recusar" | "acesso" | "situacao" | "convite";
@@ -38,7 +40,7 @@ export function accessUsage(prefix: string): string {
     p + "acesso` quem pode usar o bot e o site no teste fechado",
     p + "permitir <id ou @> [outros]` libera, também quem está na waitlist (a pessoa recebe um aviso na DM)",
     p + "remover <id ou @> [outros]` tira o acesso; o save continua guardado",
-    p + "fila [página]` a waitlist, com o que cada um escreveu",
+    p + "fila [página]` a waitlist, e `fila tirar @pessoa` tira alguém dela",
     p + "recusar <id ou @> [outros]` a pessoa vê no site que não foi convocada desta vez",
     p + "situacao <id ou @>` como está o acesso de alguém",
     p + "convite <link>` o servidor que o site mostra para quem foi liberado e ainda não joga (`" + prefix + "adm convite tirar` desfaz)",
@@ -131,13 +133,27 @@ export async function accessCommand(container: Container, message: Message, args
     };
   }
 
+  if (action === "fila" && ["tirar", "remover", "apagar"].includes((rest[0] ?? "").toLowerCase())) {
+    const { ids, wrong } = idsOf(rest.slice(1));
+    if (!container.rooms || !ids.length || wrong.length) return { ok: false, text: "Diga quem sai da waitlist: `" + prefix + "adm waitlist tirar @pessoa` (ou o ID)." };
+    const { left, missing } = await leaveWaitlist(container, container.rooms, ids);
+    const names = (list: string[]) => list.map((id) => "<@" + id + ">").join(", ");
+    if (!left.length) return { ok: false, text: names(missing) + (missing.length === 1 ? " não estava" : " não estavam") + " na waitlist." };
+    refreshAnnouncements(message.client, container);
+    container.logger.info("[acesso] " + by + " tirou da waitlist: " + left.join(" "));
+    await noteAdmin(container, by, prefix + "adm waitlist tirar " + names(left), "comando", now);
+    return { ok: true, text: "🧹 " + names(left) + (left.length === 1 ? " saiu" : " saíram") + " da waitlist, com o número e o presente. Quem está liberado no teste continua liberado." + (missing.length ? "\n-# Não estava na lista: " + names(missing) + "." : "") };
+  }
+
   if (action === "fila") {
     const waiting = await access.list("waiting");
-    if (!waiting.length) return { ok: true, text: "### ⏳ Waitlist\nNinguém esperando agora." };
+    const total = container.rooms ? await waitlistTotal(container.rooms) : 0;
+    const counted = "-# O anúncio mostra **" + total + "**: conta também quem já está liberado e clicou no botão. Para tirar alguém: `" + prefix + "adm waitlist tirar @pessoa`.";
+    if (!waiting.length) return { ok: true, text: "### ⏳ Waitlist\nNinguém esperando agora." + (total ? "\n" + counted : "") };
     const pages = Math.ceil(waiting.length / PAGE);
     const page = Math.min(pages, Math.max(1, Math.trunc(Number(rest[0])) || 1));
     const lines = waiting.slice((page - 1) * PAGE, page * PAGE).map((row) => "**nº " + row.number + "** <@" + row.userId + "> `" + row.userId + "` " + stamp(row.requestedAt) + (row.reason ? "\n-# " + plainQuote(row.reason) : ""));
-    return { ok: true, text: ["### ⏳ Waitlist (" + waiting.length + ")", ...lines, "-# " + (pages > 1 ? "Página " + page + " de " + pages + ". " : "") + "Para convocar: `" + prefix + "adm permitir <id>`."].join("\n") };
+    return { ok: true, text: ["### ⏳ Waitlist (" + waiting.length + ")", ...lines, "-# " + (pages > 1 ? "Página " + page + " de " + pages + ". " : "") + "Para convocar: `" + prefix + "adm permitir <id>`.", ...(total ? [counted] : [])].join("\n") };
   }
 
   if (action === "convite") return inviteCommand(access, message, prefix, rest[0]);

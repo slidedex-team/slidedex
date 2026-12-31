@@ -3,7 +3,7 @@ import type { Container } from "../../core/container.js";
 import type { RoomRepository } from "../../db/repositories/RoomRepository.js";
 import { rooms as roomsTable } from "../../db/schema.js";
 import type { AccessList } from "../access/access.js";
-import { hadGift, sendGift, type GiftContent } from "../gifts/gifts.js";
+import { hadGift, sendGift, undoGift, type GiftContent } from "../gifts/gifts.js";
 
 /** O lançamento (10 de janeiro de 2027, 0h de Brasília): até lá, quem entra na waitlist ganha o presente. */
 export const LAUNCH_AT = Date.UTC(2027, 0, 10, 3);
@@ -22,8 +22,31 @@ const ONCE = "waitlist";
 
 export const giveWaitlistGift = (rooms: RoomRepository, userId: string): Promise<boolean> => sendGift(rooms, userId, WAITLIST_GIFT, ONCE);
 
+const joined = sql`${roomsTable.data} -> 'once' ->> ${ONCE} IS NOT NULL`;
+
 /** Quantas pessoas entraram na waitlist (pelo site ou pelo botão). */
-export const waitlistTotal = (rooms: RoomRepository): Promise<number> => rooms.count("gift", sql`${roomsTable.data} -> 'once' ->> ${ONCE} IS NOT NULL`);
+export const waitlistTotal = (rooms: RoomRepository): Promise<number> => rooms.count("gift", joined);
+
+/** Todo mundo da waitlist: quem conta no anúncio e quem tem número de inscrição. */
+export async function waitlistPeople(container: Pick<Container, "access">, rooms: RoomRepository): Promise<string[]> {
+  const rows = (await container.access?.list()) ?? [];
+  return [...new Set([...(await rooms.ids("gift", joined)), ...rows.filter((row) => row.number !== null).map((row) => row.userId)])];
+}
+
+/** Tira essas pessoas da waitlist: a inscrição, o número e o presente. Quem está liberado no teste continua liberado. Devolve quem saiu e quem não estava nela. */
+export async function leaveWaitlist(container: Pick<Container, "access">, rooms: RoomRepository, userIds: string[]): Promise<{ left: string[]; missing: string[] }> {
+  const inside = new Set(await waitlistPeople(container, rooms));
+  const left = userIds.filter((id) => inside.has(id));
+  // o número sai antes do presente: ao ligar, quem tem número ganha o presente de novo
+  if (left.length) await container.access?.leave(left);
+  for (const id of left) await undoGift(rooms, id, WAITLIST_GIFT.title, ONCE);
+  return { left, missing: userIds.filter((id) => !inside.has(id)) };
+}
+
+/** O jogo da pessoa foi apagado: o presente da waitlist que ela já tinha retirado volta a esperar no PC. */
+export async function returnWaitlistGift(rooms: RoomRepository, userId: string): Promise<void> {
+  if (await undoGift(rooms, userId, WAITLIST_GIFT.title, ONCE)) await giveWaitlistGift(rooms, userId);
+}
 
 /** Quem se inscreveu antes de existir o presente também ganha. */
 export async function giftEarlierEntries(rooms: RoomRepository, access: AccessList): Promise<void> {

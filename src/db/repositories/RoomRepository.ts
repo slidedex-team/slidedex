@@ -31,6 +31,12 @@ export class RoomRepository {
     return Number(row?.total ?? 0);
   }
 
+  /** Os ids das salas válidas de um tipo que passam na condição sobre o data. */
+  async ids(kind: RoomKind, condition: SQL, now = Date.now()): Promise<string[]> {
+    const found = await this.db.select({ id: rooms.id }).from(rooms).where(and(eq(rooms.kind, kind), gt(rooms.expiresAt, new Date(now)), condition));
+    return found.map((row) => row.id);
+  }
+
   async delete(kind: RoomKind, id: string): Promise<void> {
     await this.db.delete(rooms).where(and(eq(rooms.kind, kind), eq(rooms.id, id)));
   }

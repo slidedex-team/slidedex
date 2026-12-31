@@ -202,6 +202,11 @@ export function raidClaims(userId: string, now = Date.now()): RaidClaim[] {
   return [...claims.values()].filter((claim) => claim.userId === userId && claim.until > now && (raidById(claim.raidId)?.settled ?? true)).sort((a, b) => a.until - b.until);
 }
 
+/** O jogo da pessoa foi apagado: a EXP que esperava por ela some da memória (do banco, o reset já tirou). */
+export function forgetClaims(userId: string): void {
+  for (const [key, claim] of claims) if (claim.userId === userId) claims.delete(key);
+}
+
 /** Tira a EXP guardada do banco (dentro de atomic, junto com o que ela paga). */
 export async function dropClaim(container: Container, claim: RaidClaim): Promise<void> {
   await container.rooms?.delete("raid-exp", claimKey(claim.raidId, claim.userId));

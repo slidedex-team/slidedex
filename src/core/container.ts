@@ -88,6 +88,8 @@ export interface Container {
   onWaitlist?: (entry: { userId: string; number: number; reason: string }) => void;
   /** Cópia dos saves (só com banco em arquivo): o .adm backup manda uma na hora. */
   backups?: Backups;
+  /** Manda ao site a lista inteira de quem tem jogo: os apagados somem de lá. */
+  syncSite?: () => Promise<unknown>;
   /** Conta no canal de atividade (o logdex) o que os jogadores fazem: capturas, evoluções, insígnias, trocas… */
   activity?: (event: Activity) => void;
 }

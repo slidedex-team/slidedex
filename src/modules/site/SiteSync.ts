@@ -316,8 +316,8 @@ export class SiteSync {
     }
   }
 
-  /** Ao ligar o bot: manda todo mundo (o site pode ter reiniciado sem os dados). */
-  async pushAll(): Promise<number> {
+  /** Ao ligar o bot: manda todo mundo (o site pode ter reiniciado sem os dados). empty: a lista vale mesmo sem ninguém (os jogos foram zerados). */
+  async pushAll(empty = false): Promise<number> {
     const { source } = this.options;
     const at = Date.now();
     const kanto = await this.players(await inRegion("kanto", () => source.campaigns()), "kanto");
@@ -325,7 +325,7 @@ export class SiteSync {
     const players = [...kanto, ...hoenn];
     for (const batch of siteBatches(players)) await this.send(batch);
     // a lista de quem tem save em cada região: o site esquece os que foram apagados (ele guarda o último que recebeu)
-    if (players.length) await this.send([], { at, kanto: kanto.map((player) => player.userId), hoenn: hoenn.map((player) => player.userId) });
+    if (players.length || empty) await this.send([], { at, kanto: kanto.map((player) => player.userId), hoenn: hoenn.map((player) => player.userId) });
     return players.length;
   }
 

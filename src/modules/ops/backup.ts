@@ -5,6 +5,7 @@ import { gunzip, gzipSync } from "node:zlib";
 import type { Database } from "../../db/client.js";
 import { exportSnapshot, type Snapshot } from "../../db/transfer.js";
 import { restorePlayer } from "./playerSave.js";
+import { erasePlayer } from "./reset.js";
 
 const unzip = promisify(gunzip);
 
@@ -65,6 +66,11 @@ export class Backups {
   /** Volta o save de uma pessoa (a linha do banco) para como estava no backup. */
   restorePlayer(snapshot: Snapshot, key: string): ReturnType<typeof restorePlayer> {
     return restorePlayer(this.options.db, snapshot, key);
+  }
+
+  /** Apaga o jogo de uma pessoa (quem chama guarda um backup antes). */
+  erasePlayer(userId: string): ReturnType<typeof erasePlayer> {
+    return erasePlayer(this.options.db, userId);
   }
 
   /** Quando foi o último backup guardado (undefined se nenhum). */

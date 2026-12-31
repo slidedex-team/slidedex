@@ -265,6 +265,7 @@ async function main() {
         },
       });
     campaigns.onSave = (userId) => sync.notify(userId);
+    container.syncSite = () => sync.pushAll(true);
     // um lugar fechou ou abriu: o caminho do site desvia (ou volta a passar) na hora
     if (container.moderation) container.moderation.onPlaceChange = (userId) => (userId ? sync.notify(userId) : void sync.pushAll().catch(() => undefined));
     // o .equipe lider/posicao muda a ordem sem salvar o jogo: a equipe do perfil do site acompanha

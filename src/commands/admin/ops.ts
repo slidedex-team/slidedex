@@ -11,9 +11,10 @@ import { healthReport } from "../../modules/ops/health.js";
 import { PAUSABLE, type Pausable } from "../../modules/ops/pause.js";
 import { savedPlayer } from "../../modules/ops/playerSave.js";
 import { releasePlayer } from "./release.js";
+import { resetCommand } from "./reset.js";
 
 type Result = { ok: boolean; text: string };
-type Action = "ajuda" | "pausar" | "voltar" | "pausas" | "portas" | "hoenn" | "anunciar" | "saude" | "soltar" | "save";
+type Action = "ajuda" | "pausar" | "voltar" | "pausas" | "portas" | "hoenn" | "anunciar" | "saude" | "soltar" | "save" | "zerar";
 
 /** Os comandos de emergência do .adm (e os nomes que também valem). */
 const ACTIONS: Record<string, Action> = {
@@ -39,6 +40,9 @@ const ACTIONS: Record<string, Action> = {
   status: "saude",
   soltar: "soltar",
   save: "save",
+  zerar: "zerar",
+  resetar: "zerar",
+  reset: "zerar",
 };
 
 /** Os nomes que o dono pode digitar para cada parte. */
@@ -64,6 +68,7 @@ export function opsUsage(prefix: string): string {
     p + "anunciar <texto>` manda um aviso aos servidores; " + p + "anunciar editar <texto>` corrige e " + p + "anunciar apagar` apaga",
     p + "soltar @jogador` tira de batalha, troca, minijogo, viagem ou cena travada e leva ao Centro Pokémon",
     p + "save @jogador` volta o progresso de uma pessoa para um dos backups",
+    p + "zerar @jogador|waitlist|jogos|tudo` apaga os testes, com confirmação e backup",
     p + "pokemon ver|tirar|devolver @jogador` tira um Pokémon de alguém, e dá para devolver",
     p + "presente todos|ativos <itens> | <motivo>` compensa todo mundo",
     p + "banir @jogador global` tira alguém do bot e do site",
@@ -222,7 +227,7 @@ export async function opsCommand(container: Container, message: Message, args: s
     container.logger.info("[adm] " + by + " " + args.join(" ").slice(0, 300));
     // só o que mudou algo vai para o histórico: mostrar como fica, antes do confirmar, não muda nada
     const words = rest.map((entry) => entry.toLowerCase());
-    const changed = action === "portas" || action === "hoenn" || action === "save" ? words.includes(YES) : action !== "anunciar" || [YES, "editar", "apagar"].includes(words[0] ?? "");
+    const changed = action === "portas" || action === "hoenn" || action === "save" || action === "zerar" ? words.includes(YES) : action !== "anunciar" || [YES, "editar", "apagar"].includes(words[0] ?? "");
     if (changed) await noteAdmin(container, by, prefix + "adm " + args.join(" "), "comando", now);
     return result;
   };
@@ -248,6 +253,8 @@ export async function opsCommand(container: Container, message: Message, args: s
     }
     case "saude":
       return { ok: true, text: await healthReport(container, message.client) };
+    case "zerar":
+      return log(await resetCommand(container, message, userIdOf(rest[0]), rest, prefix, now));
     case "soltar":
     case "save": {
       const target = userIdOf(rest[0]);

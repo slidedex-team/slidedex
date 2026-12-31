@@ -1,4 +1,4 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Database } from "../client.js";
 import { accessList, type AccessRow } from "../schema.js";
 import { RoomRepository } from "./RoomRepository.js";
@@ -58,6 +58,16 @@ export class AccessRepository {
       .onConflictDoUpdate({ target: accessList.userId, set: { status, decidedAt: at, decidedBy: by } })
       .returning();
     return row!;
+  }
+
+  /** Tira da waitlist: quem só esperava (ou foi recusado) sai da tabela; quem já teve o acesso decidido fica, sem o número. */
+  async leave(userIds: string[]): Promise<void> {
+    if (!userIds.length) return;
+    const mine = inArray(accessList.userId, userIds);
+    await this.db.transaction(async (tx) => {
+      await tx.delete(accessList).where(and(mine, inArray(accessList.status, ["waiting", "refused"])));
+      await tx.update(accessList).set({ number: null, reason: "", requestedAt: null }).where(mine);
+    });
   }
 
   /** Entra na waitlist com o próximo número; quem já está na tabela (em qualquer situação) fica como está. */
