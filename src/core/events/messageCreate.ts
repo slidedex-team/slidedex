@@ -49,12 +49,10 @@ export default defineEvent({
         await message.reply(notice("Não conheço `" + prefix + name + "`. Você quis dizer `" + prefix + guess.name + (args.length ? " " + args.join(" ") : "") + "`?")).catch(() => undefined);
       return;
     }
-    // o limite de ritmo e o canal de jogo: a resposta é discreta (a reação, ou um aviso que some em alguns segundos)
+    // fora do canal de jogo, um aviso que some em alguns segundos; no limite de ritmo, silêncio
     const gate = await commandGate(client.container, { userId: message.author.id, command: command.name, guildId: message.guildId, channel: message.channel });
     if (!gate.ok) {
-      if (gate.kind === "rate") {
-        if (gate.warn) void message.react("⏳").catch(() => undefined);
-      } else await pointTo(message, gate.text);
+      if (gate.kind !== "rate") await pointTo(message, gate.text);
       return;
     }
     void client.container.trainers.touch(message.author.id).catch(() => undefined);

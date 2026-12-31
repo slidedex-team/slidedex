@@ -16,11 +16,11 @@ Para premiar conversa e não flood, a mensagem conta se:
 ## O que a conversa faz
 
 - **Viagem:** cada mensagem encurta a viagem a pé em 15 segundos (30 conversando com alguém), sem nunca pular uma parada. Detalhes em [Viagem](viagem.md#a-conversa-adianta-a-viagem).
-- **Ovos:** cada mensagem conta 64 passos para os ovos da equipe (128 conversando com alguém). A cada 256 passos sai um ciclo de cada ovo, como no `stepCounter` do jogo. O ovo que fica pronto choca no próximo passo dado no jogo, e a mensagem ganha a reação 🥚.
-- **Amizade:** o primeiro da equipe (fora os ovos) ganha +1 de amizade por mensagem (+2 conversando com alguém), até 30 por dia, com o bônus da Soothe Bell e da Luxury Ball. Quando ele passa de 220, a amizade das evoluções do Golbat, Eevee, Pichu, Cleffa, Igglybuff, Togepi e Chansey, a mensagem ganha a reação 💖.
-- **Sequência de dias:** 5 mensagens no dia (horário de Brasília) cumprem a meta e a sequência anda. Cada dia paga de ₽200 a ₽1.000 (cresce até o 9º dia), com Rare Candy a cada 7 dias seguidos e Master Ball a cada 30. Pular um dia zera. A mensagem da meta ganha a reação 🔥 (o detalhe fica no `.conversa`).
+- **Ovos:** cada mensagem conta 64 passos para os ovos da equipe (128 conversando com alguém). A cada 256 passos sai um ciclo de cada ovo, como no `stepCounter` do jogo. O ovo que fica pronto choca no próximo passo dado no jogo.
+- **Amizade:** o primeiro da equipe (fora os ovos) ganha +1 de amizade por mensagem (+2 conversando com alguém), até 30 por dia, com o bônus da Soothe Bell e da Luxury Ball. Com 220, evoluem o Golbat, Eevee, Pichu, Cleffa, Igglybuff, Togepi e Chansey.
+- **Sequência de dias:** 5 mensagens no dia (horário de Brasília) cumprem a meta e a sequência anda. Cada dia paga de ₽200 a ₽1.000 (cresce até o 9º dia), com Rare Candy a cada 7 dias seguidos e Master Ball a cada 30. Pular um dia zera. O detalhe fica no `.conversa`.
 
-Nada disso vira cartão no chat: missão cumprida vira a reação 📋, todas as missões 🎉 e conquista nova 🏅, e o detalhe fica no `.missoes` e no `.conquistas`.
+Nada disso aparece no chat, nem como cartão nem como reação: as missões e conquistas ficam no `.missoes` e no `.conquistas`.
 
 ## Ranking semanal
 

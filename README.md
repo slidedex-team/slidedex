@@ -62,7 +62,7 @@ Junto com o bot há o site [slidedex.squareweb.app](https://slidedex.squareweb.a
 - **🧵 Um tópico por jogador:** o `.jogar` abre (ou reaproveita) o tópico público "Jogo de <nome>" no canal de jogo. Tela, batalhas, loja, PC e avisos ficam lá; o canal principal fica para a conversa.
 - **Uma tela só:** abrir o jogo de novo apaga a tela anterior.
 - **Canais pelo `.adm canais`:** canal de jogo, canal de aparições (com intervalo mínimo) e canal de avisos (o Acontecendo do site em cartão agrupado).
-- **Avisos onde você quiser:** nas Opções do jogo, no tópico, por DM ou desligados. O que a conversa dá vira reação na sua mensagem, e há limite de ritmo nos comandos.
+- **Avisos onde você quiser:** nas Opções do jogo, no tópico, por DM ou desligados. A conversa faz o jogo andar sem o bot responder nem reagir no chat, e há limite de ritmo nos comandos.
 
 ### Conversa e comunidade · [detalhes](docs/conversa.md)
 

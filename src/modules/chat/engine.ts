@@ -14,9 +14,6 @@ import { resumeChatWilds, spawnChatWild } from "./wild.js";
 import { giveBotItem } from "../items/bagSpace.js";
 import { pauseBlock } from "../ops/pause.js";
 
-/** Amizade das evoluções por amizade (Golbat, Eevee, Pichu, Togepi…). */
-const FRIENDSHIP_EVOLVES = 220;
-
 const paces = new Map<string, ChatPace>();
 const heat = new ChatHeat(cryptoRng);
 
@@ -47,8 +44,8 @@ async function pay(container: Container, userId: string, reward: ChatReward): Pr
  * primeiro da equipe ganha amizade, até o limite do dia. Fora durante a batalha (ela tem a própria cópia da equipe).
  * Quem chama já está na vez do jogador (withCampaignLock).
  */
-async function partyEffects(container: Container, userId: string, day: ChatDay, weight: number, multiplier: number): Promise<{ eggReady: boolean; beloved: boolean }> {
-  if (await container.battles.get(userId)) return { eggReady: false, beloved: false };
+async function partyEffects(container: Container, userId: string, day: ChatDay, weight: number, multiplier: number): Promise<void> {
+  if (await container.battles.get(userId)) return;
   const party = await container.pokemon.party(userId);
   const eggs = party.filter((owned) => owned.data.isEgg);
   const hatched = hatchSteps(day.eggSteps, weight * multiplier * CHAT_EGG_STEPS, eggs.map((owned) => owned.data.friendship));
@@ -71,16 +68,12 @@ async function partyEffects(container: Container, userId: string, day: ChatDay, 
   }
   const lead = party.find((owned) => !owned.data.isEgg);
   const gain = friendshipGain(weight, multiplier, day.friendshipDay);
-  let beloved = false;
   if (lead && gain > 0 && lead.data.friendship < MAX_FRIENDSHIP) {
     const instance = { ...lead.data };
-    const before = instance.friendship;
     applyFriendshipChange(container.gameData, instance, gain);
     day.friendshipDay += gain;
     await container.pokemon.update(lead.id, { friendship: instance.friendship });
-    beloved = before < FRIENDSHIP_EVOLVES && instance.friendship >= FRIENDSHIP_EVOLVES;
   }
-  return { eggReady, beloved };
 }
 
 /** O bot pode mandar cartão com imagem neste canal. */
@@ -167,30 +160,17 @@ export async function chatMessage(container: Container, message: Message<true>):
   if (!chat) return;
   // na vez do jogador e tudo junto: a meta do dia marcada como cumprida e o prêmio dela não se separam, e duas mensagens
   // ao mesmo tempo (em dois servidores) não contam o mesmo dia duas vezes
-  const { completed, effects } = await withCampaignLock(userId, () =>
+  await withCampaignLock(userId, () =>
     atomic(container, async () => {
       const { next, completed } = countDay(await chat.player(userId), now);
-      const effects = await partyEffects(container, userId, next, weight, multiplier);
+      await partyEffects(container, userId, next, weight, multiplier);
       await chat.savePlayer(userId, next);
       await chat.addPoints(guildId, weekKey(now), userId, weight * multiplier, message.channelId);
       if (completed) await pay(container, userId, streakReward(next.streak));
-      return { completed, effects };
     }),
   );
-  // o que a conversa deu vira reação na própria mensagem (sem cartão no chat): 🥚 ovo pronto, 💖 amizade, 🔥 meta do dia
-  // (a sequência), 📋 missão, 🎉 todas as missões, 🏅 conquista. O detalhe fica no .conversa, .missoes e .conquistas.
-  const reactions: string[] = [];
-  if (effects.eggReady) reactions.push("🥚");
-  if (effects.beloved) reactions.push("💖");
-  if (completed) reactions.push("🔥");
-  for (const line of (await container.progress?.({ kind: "chat", userId, weight })) ?? []) reactions.push(...chatReactions(line));
-  for (const emoji of new Set(reactions)) await message.react(emoji).catch(() => undefined);
-}
-
-/** O emoji do começo da linha (📋 missão, 🎉 todas, 🏅 conquista), que vira a reação. */
-export function chatReactions(line: string): string[] {
-  const emoji = /^\p{Extended_Pictographic}\uFE0F?/u.exec(line.trim())?.[0];
-  return emoji ? [emoji] : [];
+  // nada disso aparece na conversa (nem cartão nem reação): o detalhe fica no .conversa, .missoes e .conquistas
+  await container.progress?.({ kind: "chat", userId, weight });
 }
 
 /** Paga as semanas que acabaram em cada servidor (o pódio ganha dinheiro e Rare Candy) e avisa no canal de avisos (ou no do 1º lugar). */

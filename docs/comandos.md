@@ -14,7 +14,7 @@ Os comandos de barra (`/`) estão desligados por enquanto: o bot tira do Discord
 - Chamado de outro canal do SlideDex, o `.jogar` responde "Seu jogo está em #tópico" e a resposta some em alguns segundos (com o comando, se o bot puder apagar mensagens).
 - Com o canal de jogo escolhido, os comandos de jogo (`.viagem`, `.batalha`, `.equipe`, `.mochila`, `.pokedex`, `.relogio`, `.cadastro`) fora dele e dos tópicos dele recebem "Jogue em #canal" (a resposta some em alguns segundos). Os outros (`.perfil`, `.ranking`, `.conversa`...) valem em qualquer canal.
 - Batalha, troca, Cable Club, Union Room e minijogos entre jogadores abrem no tópico de quem chamou, e o outro jogador é adicionado ao tópico (e marcado lá, nunca no canal da conversa).
-- **Limite de ritmo:** até 5 comandos digitados a cada 10 segundos por pessoa. Passou disso, o comando é ignorado com um aviso discreto (a reação ⏳). Os cliques nos botões do jogo não contam.
+- **Limite de ritmo:** até 5 comandos digitados a cada 10 segundos por pessoa. Passou disso, o comando é ignorado, sem aviso. Os cliques nos botões do jogo não contam.
 
 ## Jogo
 
