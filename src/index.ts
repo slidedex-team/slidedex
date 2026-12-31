@@ -42,6 +42,7 @@ import { AnnounceFeed } from "./modules/playerThreads/announce.js";
 import { SlideDexClient } from "./core/SlideDexClient.js";
 import { EmojiRegistry } from "./modules/emojis/EmojiRegistry.js";
 import { installPixelEmojis } from "./modules/emojis/pixel.js";
+import { installLiteralNames } from "./core/literalNames.js";
 import { installQuietChannels, QuietChannels, type PlaceLike } from "./core/quiet.js";
 import { errorChannelId } from "./modules/ops/errorChannel.js";
 import { GameData } from "./modules/gamedata/GameData.js";
@@ -285,6 +286,8 @@ async function main() {
   const client = new SlideDexClient(container, new CommandRegistry(buildCommands()), buildButtons());
   // nenhum emoji do sistema sai do bot: cada um vira o app emoji em pixel (o texto, os botões e os menus)
   installPixelEmojis(client.rest, (emoji) => container.emojis.pixel(emoji));
+  // o _ do nome das pessoas não vira formatação
+  installLiteralNames(client.rest);
   // e nada sai para um canal que não é do SlideDex
   container.quiet = new QuietChannels({
     config,
