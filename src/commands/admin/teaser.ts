@@ -9,7 +9,7 @@ import { announcementCard, announcementIn, COMMUNITY_ROLE, rememberAnnouncement 
 import { LAUNCH_AT, waitlistTotal } from "../../modules/waitlist/waitlist.js";
 
 /** O trailer que vai no anúncio (assets/trailer, fora do git: um vídeo novo sobe com outro nome). */
-export const TRAILER = "/trailer/slidedex-trailer-ce46f433.mp4";
+export const TRAILER = "/trailer/slidedex-trailer-cae25892.mp4";
 
 /** Os canais com um envio em andamento: o comando repetido na pressa não manda dois. */
 const sending = new Set<string>();

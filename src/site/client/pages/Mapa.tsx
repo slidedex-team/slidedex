@@ -84,7 +84,7 @@ function MapMenu() {
   return (
     <div ref={box} className="map-menu">
       <button type="button" className="map-menu-btn" aria-haspopup="menu" aria-expanded={open} aria-label="Menu do SlideDex" onClick={() => setOpen(!open)}>
-        <span aria-hidden="true" className="ball" style={{ ["--s" as string]: "24px" }} />
+        <span aria-hidden="true" className="ball" />
       </button>
       {open ? (
         <div role="menu" className="win-pop map-menu-pop">
@@ -151,7 +151,7 @@ const Frame = memo(function Frame({ data, jogo }: { data: unknown; jogo: unknown
         </div>
       </div>
       <div className="map-loading" id="map-loading" hidden role="status">
-        <span className="spinner" style={{ ["--s" as string]: "40px" }} aria-hidden="true" />
+        <span className="spinner" style={{ ["--s" as string]: "54px" }} aria-hidden="true" />
         <span className="sr-only">Carregando o mapa</span>
       </div>
       <div className="map-status" id="map-status" hidden />

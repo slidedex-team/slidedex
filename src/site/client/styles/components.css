@@ -165,13 +165,13 @@
   .skel { background: linear-gradient(90deg, var(--bg-3) 0 40%, color-mix(in srgb, var(--bg-3) 55%, var(--bg-raised)) 50%, var(--bg-3) 60% 100%) 0 0 / 300% 100%; animation: skel 1.6s linear infinite; }
   .skel.border-2 { background-color: var(--bg-2); }
   @keyframes skel { from { background-position: 100% 0; } to { background-position: 0 0; } }
-  /* a Poké Ball desenhada no CSS (a marca do topo e, girando, o carregando) */
-  .ball, .spinner, html[data-tela="mapa"] #app:empty::before { --s: 22px; display: inline-block; flex: none; width: var(--s); height: var(--s); border: calc(var(--s) / 9) solid #282828; border-radius: 50%; background: radial-gradient(circle, #fff 0 14%, #293131 15% 25%, transparent 26%), linear-gradient(transparent calc(50% - var(--s) / 18), #293131 0 calc(50% + var(--s) / 18), transparent 0), linear-gradient(#f05040 50%, #fff 50%); }
-  html[data-tela="mapa"] #app:empty::before { content: ""; --s: 40px; animation: spin 0.9s steps(8) infinite; }
+  /* a Poké Ball do jogo, o ícone dela na mochila (18x18): a marca do topo e, girando, o carregando. --s é múltiplo de 18 */
+  .ball, .spinner, html[data-tela="mapa"] #app:empty::before { --s: 36px; display: inline-block; flex: none; width: var(--s); height: var(--s); background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAASBAMAAACk4JNkAAAAIVBMVEUAAAAxMTFKUlJ7e4OcSjmkpMXeWjnezfb/lDn/1Tn////8n7tfAAAAAXRSTlMAQObYZgAAAJJJREFUeNpNziEOwkAQQNE/s1QQTFfV9gxINAJbboJCkuBIENVcgguUhAsQBI6QZhWSqYFsoCkoCN8+8wXwYCDg57AyHLIARoeoZB7QApWZT4EkVb5p9rYGoFAwoIM/bQEIBO32zw01XXD9+2lZ5pcjPctj0lbITZkMXiBThGxdjuG8dTySIdS76ODqzaoG+Z1+AJZQLAk0jVKwAAAAAElFTkSuQmCC") 0 0 / 100% 100%; image-rendering: pixelated; }
+  html[data-tela="mapa"] #app:empty::before { content: ""; --s: 54px; animation: spin 0.9s steps(8) infinite; }
   /* o esqueleto só aparece se a leitura demorar: a que chega na hora não pisca */
   .late { animation: late 0.12s 0.14s both; }
   @keyframes late { from { opacity: 0; } }
-  .spinner { --s: 20px; animation: spin 0.9s steps(8) infinite; }
+  .spinner { --s: 18px; animation: spin 0.9s steps(8) infinite; }
   /* a aba do topo escolhida: a seta do menu do jogo */
   .nav-link[aria-current="page"]::before { content: "▶"; margin-right: 2px; font-size: var(--fs-1); }
 

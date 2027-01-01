@@ -32,12 +32,12 @@ const NAV: [Section, string, string][] = [
   ["ajuda", "/tutorial", "Ajuda"],
 ];
 
-/** A marca: a Poké Ball desenhada no CSS e o nome na fonte do jogo. */
+/** A marca: a Poké Ball da mochila do jogo e o nome na fonte do jogo. */
 export function Mark({ light = true, link = true }: { light?: boolean; link?: boolean }) {
   const className = "inline-flex shrink-0 items-center gap-2 pixel-2 " + (link ? "hover:brightness-110 " : "") + (light ? "text-white shade-top" : "text-red shade-red");
   const content = (
     <>
-      <span aria-hidden="true" className="ball max-md:[--s:20px]" />
+      <span aria-hidden="true" className="ball" />
       <span>SlideDex</span>
     </>
   );

@@ -39,11 +39,11 @@ export function Loading({ children, label = "Carregando", className = "" }: { ch
   );
 }
 
-/** A Poké Ball girando: para as ações (salvar, entrar, atualizar) e o mapa abrindo. */
+/** A Poké Ball do jogo girando, sempre num múltiplo dos 18 pixels dela: para as ações (salvar, entrar, atualizar) e o mapa abrindo. */
 export function Spinner({ size = 20, label, className = "" }: { size?: number; label?: string; className?: string }) {
   return (
     <span role={label ? "status" : undefined} className={"inline-flex items-center gap-2 " + className}>
-      <span aria-hidden="true" className="spinner" style={{ ["--s" as string]: size + "px" }} />
+      <span aria-hidden="true" className="spinner" style={{ ["--s" as string]: Math.max(1, Math.round(size / 18)) * 18 + "px" }} />
       {label ? <span className="sr-only">{label}</span> : null}
     </span>
   );

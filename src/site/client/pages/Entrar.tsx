@@ -101,7 +101,7 @@ export default function Entrar() {
         <Cover game={game} dark={dark} />
         <div className="title-head">
           <h1 className="title-logo">
-            <img src="/img/acesso/logo.png" alt="SlideDex" width={179} height={36} />
+            <img src="/img/acesso/logo.png?v=2" alt="SlideDex" width={179} height={36} />
           </h1>
           <p>Pokémon FireRed e LeafGreen dentro do Discord, com a galera toda no mesmo mapa.</p>
         </div>

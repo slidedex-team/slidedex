@@ -52,7 +52,7 @@
   .title-head p, .title-band > p { text-wrap: balance; }
   .title-logo { position: relative; width: calc(var(--l) * 179); }
   .title-logo img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
-  .title-logo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 0 44%, rgba(255, 255, 255, 0.8) 44% 56%, transparent 56%) no-repeat 180% 0 / 60% 100%; mask: url(/img/acesso/logo.png) 0 0 / 100% 100%; image-rendering: pixelated; animation: titleshine 6s linear infinite; }
+  .title-logo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 0 44%, rgba(255, 255, 255, 0.8) 44% 56%, transparent 56%) no-repeat 180% 0 / 60% 100%; mask: url(/img/acesso/logo.png?v=2) 0 0 / 100% 100%; image-rendering: pixelated; animation: titleshine 6s linear infinite; }
   .title-band { display: flex; flex-direction: column; align-items: center; gap: 14px; width: min(100%, 560px); margin: 0 auto; padding: 22px 16px 16px; text-align: center; font-size: var(--fs-r); line-height: 1.2; }
   .title-band .win { --shc: #d5d5cd; }
   :root[data-theme="dark"] .title-band .win { --shc: #45444f; }
