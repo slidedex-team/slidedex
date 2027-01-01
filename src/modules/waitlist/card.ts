@@ -2,7 +2,7 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, type Cl
 import type { Container } from "../../core/container.js";
 import type { RoomRepository } from "../../db/repositories/RoomRepository.js";
 import { customId, defineButton } from "../../core/interactions/types.js";
-import { COLORS, ephemeral, errorNotice, gallery, separator, text, v2, type V2Payload } from "../ui/v2.js";
+import { COLORS, ephemeral, errorNotice, gallery, text, v2, type V2Payload } from "../ui/v2.js";
 import { joinWaitlist, LAUNCH_AT, waitlistTotal } from "./waitlist.js";
 
 const PREFIX = "waitlist";
@@ -18,13 +18,11 @@ const countText = (total: number) => "-# " + (total === 0 ? "Seja o primeiro tre
 /** O cargo Comunidade do servidor oficial, que o anúncio menciona. */
 export const COMMUNITY_ROLE = "748912692177272875";
 
-/** O anúncio do lançamento, como um teaser: o trailer, a data, uma pista do que é e um presente que ninguém conta o que é. Com roleId, a menção ao cargo vem antes do cartão. */
+/** O anúncio do lançamento, como um teaser: o trailer (que já diz a data) e um presente que ninguém conta o que é. Com roleId, a menção ao cargo vem antes do cartão. */
 export function announcementCard(options: { videoUrl: string; siteUrl: string; total: number; roleId?: string | undefined }): V2Payload {
   const card = new ContainerBuilder()
     .setAccentColor(COLORS.brand)
     .addMediaGalleryComponents(gallery({ url: options.videoUrl, description: "Trailer do SlideDex" }))
-    .addTextDisplayComponents(text("## 10 de janeiro", "Pokémon FireRed e LeafGreen aqui no Discord, com a galera do servidor jogando junto no mesmo mapa.", "Já vai escolhendo o seu inicial."))
-    .addSeparatorComponents(separator())
     .addTextDisplayComponents(text("### 🎁 Tem um presente guardado pra quem entrar na waitlist", "O que tem dentro? Só abrindo quando o jogo começar!"))
     .addActionRowComponents(
       new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
