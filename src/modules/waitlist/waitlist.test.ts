@@ -120,6 +120,19 @@ test("waitlist: quem está fora do teste fechado consegue clicar, a resposta é 
   assert.deepEqual(warnings, []);
 });
 
+test("waitlist: depois do lançamento, o botão do anúncio antigo conta que o jogo abriu e onde está o presente", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: LAUNCH_AT + 2 * 86_400_000 });
+  const rooms = { get: async (_kind: string, id: string) => (id === ASH ? { waiting: [], next: 2, once: { waitlist: NOW } } : undefined), update: async () => false };
+  const container = { rooms, config: { discord: { prefix: "." } } } as unknown as Container;
+  const replies: string[] = [];
+  const click = (id: string) => waitlistButton.execute({ user: user(id), channelId: "c", message: { id: "m" }, client: {}, reply: async (payload: { components: { toJSON(): unknown }[] }) => void replies.push(JSON.stringify(payload)) } as never, ["entrar"], container);
+  await click(ASH);
+  await click(BROCK);
+  assert.match(replies[0]!, /já foi lançado.*PC do jogo.*\.cadastro.*\.jogar/s);
+  assert.doesNotMatch(replies[0]!, /O lançamento é/);
+  assert.match(replies[1]!, /a waitlist fechou/);
+});
+
 test("waitlist: trocar o total não mexe no resto da mensagem", () => {
   const before = [{ type: 17, components: [{ type: 10, id: 3, content: "oi" }, { type: 10, id: 777, content: "x" }, { type: 12, items: [{ media: { url: "https://outro.test/attachments/a.png" } }] }] }];
   const [after] = withTotal(before, 1234) as typeof before;

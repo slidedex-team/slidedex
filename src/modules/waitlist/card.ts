@@ -113,6 +113,12 @@ export const waitlistButton = defineButton({
       await interaction.reply(ephemeral(errorNotice("O SlideDex já foi lançado e a waitlist fechou. Use `" + container.config.discord.prefix + "cadastro` para começar a jogar.")));
       return;
     }
+    if (Date.now() >= LAUNCH_AT) {
+      const { prefix } = container.config.discord;
+      const launched = new ContainerBuilder().setAccentColor(COLORS.success).addTextDisplayComponents(text("### 🎉 O SlideDex já foi lançado!", "Você entrou na waitlist, e o seu presente é um só. Se ainda não retirou, ele espera por você no PC do jogo, em qualquer Centro Pokémon.", "Use `" + prefix + "cadastro` para criar o seu treinador e `" + prefix + "jogar` para abrir o jogo."));
+      await interaction.reply(ephemeral(v2(launched)));
+      return;
+    }
     const joined = result.kind === "joined";
     const card = new ContainerBuilder().setAccentColor(COLORS.success).addTextDisplayComponents(
       text(
