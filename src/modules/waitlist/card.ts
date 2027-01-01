@@ -23,9 +23,9 @@ export function announcementCard(options: { videoUrl: string; siteUrl: string; t
   const card = new ContainerBuilder()
     .setAccentColor(COLORS.brand)
     .addMediaGalleryComponents(gallery({ url: options.videoUrl, description: "Trailer do SlideDex" }))
-    .addTextDisplayComponents(text("## 10 de janeiro", "O SlideDex é uma Kanto inteira escondida dentro do Discord. Dá pra andar por ela, e você não vai estar sozinho no mapa.", "Como funciona, a gente conta no dia."))
+    .addTextDisplayComponents(text("## 10 de janeiro", "Pokémon FireRed e LeafGreen aqui no Discord, com a galera do servidor jogando junto no mesmo mapa.", "Já vai escolhendo o seu inicial."))
     .addSeparatorComponents(separator())
-    .addTextDisplayComponents(text("### 🎁 Tem um presente guardado pra quem entrar na waitlist", "O que tem dentro, só abrindo quando o jogo começar."))
+    .addTextDisplayComponents(text("### 🎁 Tem um presente guardado pra quem entrar na waitlist", "O que tem dentro? Só abrindo quando o jogo começar!"))
     .addActionRowComponents(
       new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
         new ButtonBuilder().setCustomId(customId(PREFIX, "entrar")).setLabel("Entrar na waitlist").setStyle(ButtonStyle.Success),
