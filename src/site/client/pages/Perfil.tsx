@@ -101,11 +101,11 @@ function Card({ p, now }: { p: Profile; now: number }) {
             )}
           </div>
         </div>
-        <div className="box row-span-2 grid size-24 place-items-center self-start bg-bg-2 sm:size-32 md:size-40">
+        <div className="box grid size-24 place-items-center self-start sm:row-span-2 bg-bg-2 sm:size-32 md:size-40">
           <TrainerPhoto player={p} size={160} className="size-22 sm:size-30 md:size-38" />
         </div>
         {trainer ? (
-          <dl className="grid grid-cols-1 gap-x-6 self-end text-read sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-x-6 self-end text-read max-sm:col-span-2 sm:grid-cols-2">
             {[
               ["Dinheiro", "₽" + fmt(trainer.dinheiro)],
               ["Pokédex", fmt(trainer.pokedex)],
