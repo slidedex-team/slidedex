@@ -3,7 +3,7 @@ import type { Container } from "../../core/container.js";
 import type { BattleStat, BattlerId, FieldEvent } from "../../domain/battle/types.js";
 import type { MajorStatus } from "../../domain/pokemon/types.js";
 import { ballItemId, castformFormIndex, type AnimationStep, type PartySummaryInput, type StatName, type StatusAnimation } from "../battle-anim/index.js";
-import { renderSequenceOffThread } from "../battle-anim/pool.js";
+import { animationWaitMs, renderSequenceOffThread } from "../battle-anim/pool.js";
 import type { BattleScene, DoubleBattleScene, SceneMon } from "../battle-render/index.js";
 import type { BallStatus, PartnerTrainer, SceneTrainer } from "../battle-render/trainer.js";
 import { battleLines, type TextContext } from "./battleText.js";
@@ -707,9 +707,12 @@ export function mirroredContext(context: TextContext): TextContext {
   };
 }
 
-/** GIF do turno (toca uma vez e para na cena final) ou undefined quando não houve nada para animar. */
+/** Com a fila das animações maior que isto, o turno sai na hora com a cena parada. */
+const TURN_PATIENCE_MS = 6_000;
+
+/** GIF do turno (toca uma vez e para na cena final) ou undefined: nada para animar, ou gente demais na fila. */
 export async function renderTurnAnimation(input: TurnAnimationInput): Promise<Buffer | undefined> {
   const steps = turnAnimationSteps(input);
-  if (!steps.length) return undefined;
+  if (!steps.length || animationWaitMs() > TURN_PATIENCE_MS) return undefined;
   return renderSequenceOffThread(steps, { scale: 3, loop: 1 });
 }

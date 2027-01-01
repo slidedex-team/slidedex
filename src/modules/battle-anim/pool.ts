@@ -22,14 +22,32 @@ function poolSize(): number {
   return Math.max(1, Math.min(3, availableParallelism() - 1));
 }
 
-interface Slot {
-  worker: Worker;
-  pending: Map<number, { resolve: (body: Buffer) => void; reject: (error: Error) => void }>;
+interface Task {
+  job: WorkerJob;
+  resolve: (body: Buffer) => void;
+  reject: (error: Error) => void;
+  startedAt: number;
+  deadline?: NodeJS.Timeout;
 }
 
+interface Slot {
+  worker: Worker;
+  task?: Task | undefined;
+  /** Já entregou algum pedaço: se cair depois disso, outra thread sobe no lugar. */
+  worked?: boolean;
+}
+
+/** Uma thread que passa disto num pedaço travou: ela sai, o pedaço falha e a tela vai sem animação. */
+const TURN_DEADLINE_MS = 30_000;
+const LONG_DEADLINE_MS = 180_000;
+
 const slots: Slot[] = [];
+/** Os pedaços que esperam uma thread livre, na ordem em que chegaram. */
+const waiting: Task[] = [];
 let broken = false;
 let nextId = 1;
+/** Quanto um pedaço leva, em média (os mais recentes pesam mais). */
+let averageMs = 400;
 
 function spawnSlot(): Slot | null {
   if (broken) return null;
@@ -37,23 +55,29 @@ function spawnSlot(): Slot | null {
     const file = new URL(import.meta.url.endsWith(".ts") ? "./worker.ts" : "./worker.js", import.meta.url);
     const worker = new Worker(file);
     worker.unref();
-    const slot: Slot = { worker, pending: new Map() };
+    const slot: Slot = { worker };
     worker.on("message", (reply: WorkerReply) => {
-      const job = slot.pending.get(reply.id);
-      if (!job) return;
-      slot.pending.delete(reply.id);
-      if (!slot.pending.size) worker.unref();
-      if ("error" in reply) job.reject(new Error(reply.error));
-      else job.resolve(Buffer.from(reply.body.buffer, reply.body.byteOffset, reply.body.byteLength));
+      const { task } = slot;
+      if (!task || task.job.id !== reply.id) return;
+      clearTimeout(task.deadline);
+      slot.task = undefined;
+      slot.worked = true;
+      worker.unref();
+      if (task.job.kind === "steps") averageMs += (performance.now() - task.startedAt - averageMs) / 8;
+      if ("error" in reply) task.reject(new Error(reply.error));
+      else task.resolve(Buffer.from(reply.body.buffer, reply.body.byteOffset, reply.body.byteLength));
+      pump();
     });
     const fail = (error: Error) => {
       const index = slots.indexOf(slot);
       if (index >= 0) slots.splice(index, 1);
-      for (const job of slot.pending.values()) job.reject(error);
-      slot.pending.clear();
+      clearTimeout(slot.task?.deadline);
+      slot.task?.reject(error);
+      slot.task = undefined;
+      pump();
     };
     worker.on("error", (error) => {
-      broken = true;
+      if (!slot.worked) broken = true;
       fail(error);
     });
     worker.on("exit", (code) => fail(new Error("Thread de animação saiu com código " + code)));
@@ -65,20 +89,38 @@ function spawnSlot(): Slot | null {
   }
 }
 
-/** A thread com menos trabalho na fila (sobe uma nova enquanto não chegou no tamanho do pool). */
-function pickSlot(): Slot | null {
-  const idle = slots.find((slot) => slot.pending.size === 0);
-  if (idle) return idle;
-  if (slots.length < poolSize()) return spawnSlot() ?? slots[0] ?? null;
-  return slots.reduce<Slot | null>((best, slot) => (!best || slot.pending.size < best.pending.size ? slot : best), null);
+/**
+ * Cada thread desenha um pedaço por vez: com todos começando juntos, eles dividiriam o processador e a memória, e
+ * ninguém veria o turno antes de o último acabar.
+ */
+function pump(): void {
+  while (waiting.length) {
+    const slot = slots.find((entry) => !entry.task) ?? (slots.length < poolSize() ? spawnSlot() : null);
+    if (!slot) {
+      if (!slots.length) for (const task of waiting.splice(0)) task.reject(new Error("Nenhuma thread de animação"));
+      return;
+    }
+    const task = waiting.shift()!;
+    task.startedAt = performance.now();
+    slot.task = task;
+    slot.worker.ref();
+    task.deadline = setTimeout(() => void slot.worker.terminate(), task.job.kind === "steps" ? TURN_DEADLINE_MS : LONG_DEADLINE_MS);
+    slot.worker.postMessage(task.job);
+  }
 }
 
-function post(slot: Slot, job: WorkerJob): Promise<Buffer> {
+/** Desenha numa thread, ou aqui mesmo se nenhuma subir. */
+function run(job: WorkerJob, here: () => Promise<Uint8Array>): Promise<Uint8Array> {
+  if (!slots.length && !spawnSlot()) return here();
   return new Promise<Buffer>((resolve, reject) => {
-    slot.pending.set(job.id, { resolve, reject });
-    slot.worker.ref();
-    slot.worker.postMessage(job);
+    waiting.push({ job, resolve, reject, startedAt: 0 });
+    pump();
   });
+}
+
+/** Quanto uma animação pedida agora esperaria até começar, em milissegundos. */
+export function animationWaitMs(): number {
+  return (waiting.length * averageMs) / Math.max(1, slots.length);
 }
 
 /**
@@ -96,38 +138,28 @@ function chunkSteps(steps: SequenceStep[]): SequenceStep[][] {
 
 /** Sobe as threads e carrega nelas o código e os gráficos das animações (chamado quando o bot liga). */
 export function warmBattleAnimations(): Promise<void> {
-  const jobs: Promise<Buffer>[] = [];
-  while (slots.length < poolSize()) {
-    const slot = spawnSlot();
-    if (!slot) break;
-    jobs.push(post(slot, { id: nextId++, kind: "warm" }));
-  }
-  return Promise.all(jobs).then(() => undefined);
+  while (slots.length < poolSize()) if (!spawnSlot()) break;
+  return Promise.all(slots.map(() => run({ id: nextId++, kind: "warm" }, async () => Buffer.alloc(0)))).then(() => undefined);
 }
 
 /** Os créditos do Emerald (quase três minutos de animação) como GIF, numa thread. */
 export async function renderCreditsOffThread(credits: EmeraldCredits, scale: number): Promise<Buffer> {
-  const slot = pickSlot();
-  const body = await (slot ? post(slot, { id: nextId++, kind: "credits", credits, scale }) : renderEmeraldCreditsBody(credits, scale));
-  return gifContainer([body], scale, 1);
+  return gifContainer([await run({ id: nextId++, kind: "credits", credits, scale }, () => renderEmeraldCreditsBody(credits, scale))], scale, 1);
 }
 
 /** Uma bola da Roulette como GIF, que toca uma vez. */
 export async function renderRouletteOffThread(scene: RouletteScene, scale: number): Promise<Buffer> {
-  const slot = pickSlot();
-  return gifContainer([await (slot ? post(slot, { id: nextId++, kind: "roulette", scene, scale }) : renderRouletteBody(scene, scale))], scale, 1);
+  return gifContainer([await run({ id: nextId++, kind: "roulette", scene, scale }, () => renderRouletteBody(scene, scale))], scale, 1);
 }
 
 /** As slots de Mauville como GIF: os rolos girando não param; a jogada toca uma vez. */
 export async function renderSlotsOffThread(clip: SlotsClip, scale: number): Promise<Buffer> {
-  const slot = pickSlot();
-  return gifContainer([await (slot ? post(slot, { id: nextId++, kind: "slots", clip, scale }) : renderSlotsBody(clip, scale))], scale, clip.mode === "play" ? 1 : 0);
+  return gifContainer([await run({ id: nextId++, kind: "slots", clip, scale }, () => renderSlotsBody(clip, scale))], scale, clip.mode === "play" ? 1 : 0);
 }
 
 /** Uma cena do Emerald como GIF, que toca uma vez. */
 export async function renderFilmOffThread(scene: FilmScene, scale: number): Promise<Buffer> {
-  const slot = pickSlot();
-  return gifContainer([await (slot ? post(slot, { id: nextId++, kind: "film", scene, scale }) : renderFilmBody(scene, scale))], scale, 1);
+  return gifContainer([await run({ id: nextId++, kind: "film", scene, scale }, () => renderFilmBody(scene, scale))], scale, 1);
 }
 
 /** Uma rodada de apresentações do Contest como GIF, com cada competidor numa thread. */
@@ -136,8 +168,7 @@ export async function renderContestRoundOffThread(scene: ContestRoundScene, scal
   const bodies = await Promise.all(
     starts.map((from, index) => {
       const to = starts[index + 1] ?? scene.steps.length;
-      const slot = pickSlot();
-      return slot ? post(slot, { id: nextId++, kind: "contest", scene, from, to, scale }) : renderContestRoundBody(scene, from, to, scale);
+      return run({ id: nextId++, kind: "contest", scene, from, to, scale }, () => renderContestRoundBody(scene, from, to, scale));
     }),
   );
   return gifContainer(bodies, scale, 1);
@@ -149,8 +180,7 @@ export async function renderContestResultsOffThread(scene: ContestResultsScene, 
   const bodies = await Promise.all(
     marks.slice(0, -1).map((from, index) => {
       const to = marks[index + 1]!;
-      const slot = pickSlot();
-      return slot ? post(slot, { id: nextId++, kind: "contest-results", scene, from, to, scale }) : renderContestResultsBody(scene, from, to, scale);
+      return run({ id: nextId++, kind: "contest-results", scene, from, to, scale }, () => renderContestResultsBody(scene, from, to, scale));
     }),
   );
   return gifContainer(bodies, scale, 1);
@@ -160,12 +190,6 @@ export async function renderContestResultsOffThread(scene: ContestResultsScene, 
 export async function renderSequenceOffThread(steps: SequenceStep[], options: { scale?: number; frameStep?: number; maxFrames?: number; loop?: number }): Promise<Buffer> {
   const { loop, ...rest } = options;
   const scale = Math.max(1, Math.floor(rest.scale ?? 3));
-  const bodies = await Promise.all(
-    chunkSteps(steps).map(async (chunk) => {
-      const slot = pickSlot();
-      if (!slot) return (await renderSequenceBody(chunk, rest)).body;
-      return post(slot, { id: nextId++, kind: "steps", steps: chunk, options: rest });
-    }),
-  );
+  const bodies = await Promise.all(chunkSteps(steps).map((chunk) => run({ id: nextId++, kind: "steps", steps: chunk, options: rest }, async () => (await renderSequenceBody(chunk, rest)).body)));
   return gifContainer(bodies, scale, loop ?? 0);
 }
