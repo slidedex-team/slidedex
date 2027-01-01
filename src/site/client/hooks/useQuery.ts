@@ -62,7 +62,9 @@ export function load(url: string, force = false): Promise<void> {
   cache.set(url, { status: known?.status ?? 0, body: known?.body, at: known?.at ?? 0, loading: true });
   notify();
   return fetchJson(url, fixed(url) ? { cache: "default" } : undefined).then((reply) => {
-    cache.set(url, { ...reply, at: Date.now(), loading: false });
+    // sem rede ou com o site reiniciando, a tela continua com o que já tinha (velho: a próxima leitura confere)
+    const kept = known?.status === 200 && (!reply.status || (reply.status >= 500 && !reply.body));
+    cache.set(url, kept ? { ...known, at: 0, loading: false } : { ...reply, at: Date.now(), loading: false });
     notify();
   });
 }
@@ -70,7 +72,7 @@ export function load(url: string, force = false): Promise<void> {
 // a rede voltou: o que não carregou por falta dela carrega sozinho
 if (typeof window !== "undefined")
   window.addEventListener("online", () => {
-    for (const [url, entry] of cache) if (!entry.status && !entry.loading) void load(url, true);
+    for (const [url, entry] of cache) if ((!entry.status || !entry.at) && !entry.loading) void load(url, true);
   });
 
 /** Esquece um endereço (depois de salvar): quem está olhando continua com o que tinha e recebe a leitura nova. */
@@ -79,6 +81,9 @@ export const forget = (url: string) => {
   if (known) cache.set(url, { ...known, at: 0, loading: false });
   void load(url, true);
 };
+
+/** O que já veio de um endereço. */
+export const peek = (url: string) => cache.get(url);
 
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
@@ -96,7 +101,7 @@ export interface Query<T> {
 }
 
 export function useQuery<T>(url: string | null): Query<T> {
-  const entry = useSyncExternalStore(subscribe, () => (url ? cache.get(url) : undefined));
+  const entry = useSyncExternalStore(subscribe, () => (url ? peek(url) : undefined));
   // também quando o endereço sai do cache com a tela aberta: senão ela fica no esqueleto esperando uma leitura que não vem
   const missing = !entry;
   useEffect(() => {
