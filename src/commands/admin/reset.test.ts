@@ -20,13 +20,16 @@ import { countRows, exportSnapshot } from "../../db/transfer.js";
 import { createPokemon } from "../../domain/pokemon/create.js";
 import { AccessList } from "../../modules/access/access.js";
 import { newGame } from "../../modules/campaign/state.js";
+import { EmojiRegistry } from "../../modules/emojis/EmojiRegistry.js";
 import { GameData } from "../../modules/gamedata/GameData.js";
 import { giftsOf, sendGift, takeGift } from "../../modules/gifts/gifts.js";
 import { Backups } from "../../modules/ops/backup.js";
 import { TrainerService } from "../../modules/trainers/TrainerService.js";
 import { joinWaitlist, LAUNCH_AT, waitlistTotal } from "../../modules/waitlist/waitlist.js";
+import { achievementStats } from "../../modules/missions/service.js";
 import admin from "./admin.js";
 import { resetCommand } from "./reset.js";
+import { takenFrom } from "./takePokemon.js";
 
 const data = await GameData.load();
 const OWNER = "100000000000000001";
@@ -157,7 +160,7 @@ test(".adm zerar tudo: jogos e waitlist vazios, com a lista de acesso e os ajust
   }
   await joinWaitlist(container, rooms, { id: FAN, username: "fan" });
   await container.access!.setInvite("https://discord.gg/abc123");
-  assert.match(await run("zerar"), /Diga o que zerar/);
+  for (const line of ["zerar", "zerar constructor", "zerar __proto__"]) assert.match(await run(line), /Diga o que zerar/, line);
   const late = await resetCommand(container, messageOf(OWNER, "", []) as never, undefined, ["tudo"], ".", LAUNCH_AT);
   assert.ok(!late.ok && /já foi lançado/.test(late.text));
   assert.match(await sure("zerar tudo"), /Waitlist: \*\*1\*\* pessoa a menos[\s\S]*Jogos: \*\*2\*\* pessoas/);
@@ -167,5 +170,26 @@ test(".adm zerar tudo: jogos e waitlist vazios, com a lista de acesso e os ajust
   assert.equal(await container.access!.allowed(ASH), true);
   assert.equal(await container.access!.allowed(GARY), true);
   assert.equal(await container.access!.invite(), "https://discord.gg/abc123");
+  await done();
+});
+
+test(".adm zerar @jogador: os torneios vencidos e o Pokémon tirado pelo dono não voltam no jogo novo", BEFORE, async () => {
+  const { container, rooms, run, sure, play, done } = await setup();
+  Object.assign(container, { emojis: new EmojiRegistry() });
+  await play(ASH);
+  await play(GARY);
+  const extra = async (id: string, species: number) => (await container.game.addPokemon(id, createPokemon(data, { species, level: 5, versionGroup: "firered-leafgreen", otId: 1, shiny: false, heldItem: null }), null)).owned.index;
+  for (const id of [ASH, GARY]) assert.match(await run("pokemon tirar " + id + " " + (await extra(id, 133))), /Tirei/);
+  const later = Date.now() + 86_400_000;
+  await rooms.save("tournament-win", "g1:t1", { userId: ASH }, later);
+  await rooms.save("tournament-win", "g1:t2", { userId: GARY }, later);
+  await rooms.save("tournament-final", "g1:t1", { players: [ASH, GARY] }, later);
+  await sure("zerar " + ASH);
+  await play(ASH);
+  const [ash, gary] = [await achievementStats(container, ASH), await achievementStats(container, GARY)];
+  assert.deepEqual([ash.tournaments, ash.finals], [0, 0]);
+  assert.deepEqual([gary.tournaments, gary.finals], [1, 1], "o torneio do outro finalista continua");
+  assert.deepEqual(await takenFrom(container, ASH), []);
+  assert.equal((await takenFrom(container, GARY)).length, 1);
   await done();
 });

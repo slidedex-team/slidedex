@@ -3,7 +3,7 @@ import { paintBold, relabel, type Relabel } from "../battle-render/relabel.js";
 import { drawText, encodeText, measureText, type TextColors } from "../battle-render/font.js";
 import { rightAlign } from "../battle-render/healthbox.js";
 import { blit, cloneImage, cropImage, encodePng, type Rgb, type RgbaImage } from "../battle-render/image.js";
-import { loadDefaultBattleAssets } from "../battle-render/scene.js";
+import { fitName, loadDefaultBattleAssets } from "../battle-render/scene.js";
 import { TrainerCardAssets, type TrainerCardAssetSetRef, type TrainerCardGender, type TrainerCardVersionGroup } from "./assets.js";
 import { TRAINER_CARD_TEXT, type TrainerCardText } from "./labels.js";
 import { TRAINER_CARD_LAYOUT, type TrainerCardLayout } from "./layout.js";
@@ -180,7 +180,7 @@ const positive = (value: number | null | undefined, max: number): number => clam
 // PrintProfilePhraseOnCard (cardType CARD_TYPE_FRLG = índice 0 das tabelas sTrainerCard*Positions).
 function printFrontFrlg(target: RgbaImage, ctx: CardContext): void {
   const { input, text } = ctx;
-  print(target, ctx, text.name + input.name, 0x14, 0x1d);
+  print(target, ctx, fitName(text.name + input.name, ctx.layout.textWindow.width - 0x14, (line) => width(ctx, line)), 0x14, 0x1d);
   print(target, ctx, text.idNo + leadingZeros(input.trainerId & 0xffff, 5), 0x8e, 0x0a);
 
   // gText_TrainerCardYen + dinheiro LEFT_ALIGN 6; x = -122 - 6 * StringLength(buffer) em u8 (termina em ~134).
@@ -306,7 +306,7 @@ function printBackFrlg(target: RgbaImage, ctx: CardContext): void {
   const { input, text } = ctx;
   const back = input.back;
   // o nome anda 8 pixels para a direita: "TREINADOR:" é mais comprido que "TRAINER:"
-  print(target, ctx, input.name, 0x8a + 8, 0x0b);
+  print(target, ctx, fitName(input.name, ctx.layout.textWindow.width - 0x8a - 8, (line) => width(ctx, line)), 0x8a + 8, 0x0b);
   if (hasHofResult(back)) {
     print(target, ctx, text.hallOfFameDebut, 10, 35);
     print(target, ctx, hofTime(ctx, back.hallOfFameDebut), 164, 35, "stat");

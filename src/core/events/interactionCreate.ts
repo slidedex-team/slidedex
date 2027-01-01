@@ -1,4 +1,4 @@
-import { Events, MessageFlags } from "discord.js";
+import { DiscordAPIError, Events, MessageFlags, RESTJSONErrorCodes } from "discord.js";
 import { errorNotice, ephemeral } from "../../modules/ui/v2.js";
 import { autoAcknowledge } from "../interactions/autoAck.js";
 import { trackBusy } from "../interactions/busy.js";
@@ -14,6 +14,9 @@ import { pauseBlock } from "../../modules/ops/pause.js";
 
 /** O aviso da janela enviada que não vale mais. */
 export const STALE_MODAL = "Essa janela não vale mais: a tela já mudou. Abra de novo e tente outra vez.";
+
+/** A mensagem do botão sumiu no meio do clique (a viagem chegou, o jogo foi aberto de novo): a ação já valeu. */
+export const STALE_SCREEN = "Essa tela foi trocada por uma mais nova. Use a última mensagem do jogo; se não achar, abra de novo.";
 
 export default defineEvent({
   event: Events.InteractionCreate,
@@ -74,8 +77,9 @@ export default defineEvent({
       // só respondeu à parte (aviso só para quem clicou): a mensagem continua na mesma tela
       if (!touched) undoBump?.();
     } catch (error) {
-      client.container.logger.error(`Erro no botão ${interaction.customId}`, error);
-      const payload = ephemeral(errorNotice("Algo deu errado com esse botão."));
+      const gone = error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.UnknownMessage;
+      if (!gone) client.container.logger.error(`Erro no botão ${interaction.customId}`, error);
+      const payload = ephemeral(errorNotice(gone ? STALE_SCREEN : "Algo deu errado com esse botão."));
       if (interaction.deferred || interaction.replied) await interaction.followUp(payload).catch(() => undefined);
       else await interaction.reply(payload).catch(() => undefined);
     } finally {

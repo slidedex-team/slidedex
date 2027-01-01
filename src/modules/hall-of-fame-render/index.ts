@@ -2,7 +2,7 @@ import { encodeGif } from "../battle-anim/gif.js";
 import { drawMessageWindow } from "../battle-render/dialogue.js";
 import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { blit, createImage, encodePng, fillRect, type Rgb, type RgbaImage } from "../battle-render/image.js";
-import { loadDefaultBattleAssets, loadDefaultSprites } from "../battle-render/scene.js";
+import { fitName, loadDefaultBattleAssets, loadDefaultSprites } from "../battle-render/scene.js";
 import type { SpriteRepository } from "../sprites/SpriteRepository.js";
 import type { Gender } from "../../domain/personality.js";
 import { spindaPic } from "../sprites/spinda.js";
@@ -191,7 +191,8 @@ export async function composeHofFrames(screen: HofScreen, sprites?: SpriteReposi
   const minutes = Math.min(999 * 60 + 59, Math.max(0, screen.player.playMinutes));
   const time = String(Math.floor(minutes / 60)).padStart(3, " ") + ":" + String(minutes % 60).padStart(2, "0");
   print(last, HOF_TEXT.name, left + 4, top + 3, ink);
-  print(last, screen.player.name, left + inner - width(screen.player.name), top + 3, ink);
+  const name = fitName(screen.player.name, inner - 4 - width(HOF_TEXT.name) - 6, width);
+  print(last, name, left + inner - width(name), top + 3, ink);
   print(last, HOF_TEXT.idNo, left + 4, top + 18, ink);
   print(last, String(screen.player.trainerId % 100000).padStart(5, "0"), left + inner - 30, top + 18, ink);
   print(last, HOF_TEXT.time, left + 4, top + 32, ink);

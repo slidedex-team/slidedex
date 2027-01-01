@@ -29,7 +29,7 @@ const ACTIONS: Record<string, "banir" | "desbanir" | "banidos" | "registro" | "f
   logs: "registro",
 };
 
-export const isModerationAction = (word: string | undefined): boolean => Boolean(word && ACTIONS[word.toLowerCase()]);
+export const isModerationAction = (word: string | undefined): boolean => Boolean(word && Object.hasOwn(ACTIONS, word.toLowerCase()));
 
 /** Quem modera: o dono do bot ou quem tem Gerenciar servidor ou Moderar membros. */
 export function canModerate(container: Container, message: Message<true>): boolean {

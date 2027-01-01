@@ -179,6 +179,7 @@ test("mochila: Jogar fora pergunta quantos, confirma com Sim/Não e não existe 
   const ask = JSON.stringify(edits.at(-1)!.components.map((component) => (component as { toJSON(): unknown }).toJSON()));
   assert.match(ask, /Jogar fora quantos .*Potion.*Você tem ×12/);
   assert.ok(has(edits.at(-1)!, "bagtoss:u1:potion:q:5") && has(edits.at(-1)!, "bagtoss:u1:potion:q:12") && has(edits.at(-1)!, "bagtoss:u1:potion:ask:12"));
+  for (const row of JSON.parse(ask)[0].components.filter((component: { type: number }) => component.type === 1)) assert.ok(row.components.length <= 5, "o Discord recusa mais de 5 botões na linha");
   await click("potion", "q", "5");
   assert.match(JSON.stringify(edits.at(-1)!.components.map((component) => (component as { toJSON(): unknown }).toJSON())), /Jogar fora 5 deste item\?/);
   assert.ok(has(edits.at(-1)!, "bagtoss:u1:potion:yes:5") && has(edits.at(-1)!, "bagtoss:u1:potion:no"));

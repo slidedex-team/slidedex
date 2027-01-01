@@ -1,6 +1,6 @@
 import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { blit, createImage, cropImage, encodePng, fillRect, type Rgb, type RgbaImage } from "../battle-render/image.js";
-import { loadDefaultBattleAssets } from "../battle-render/scene.js";
+import { fitName, loadDefaultBattleAssets } from "../battle-render/scene.js";
 import { image, sprite } from "../campaign/render.js";
 import type { World } from "../campaign/world.js";
 
@@ -70,14 +70,6 @@ const PEDESTAL_WIDTH = 60;
 
 function fonts() {
   return loadDefaultBattleAssets().then((assets) => assets.fontSet("firered-leafgreen"));
-}
-
-/** Corta o nome no que cabe (o Discord aceita nomes que a janela do GBA não comporta). */
-function fit(name: string, maxWidth: number, width: (text: string) => number): string {
-  if (width(name) <= maxWidth) return name;
-  let cut = name;
-  while (cut.length > 1 && width(cut + "…") > maxWidth) cut = cut.slice(0, -1);
-  return cut + "…";
 }
 
 /** Uma medalha redonda de 13 pixels com o número no meio. */
@@ -169,9 +161,9 @@ export async function composeRanking(world: World, screen: RankingScreen): Promi
     if (row.position === 1) {
       for (const [dx, dy] of [[-34, 30], [30, 22], [-24, 18], [26, 44], [-36, 54]] as const) blit(target, star, spot.x + dx, dy);
     }
-    const name = fit(row.name, 74, (text) => width(text));
+    const name = fitName(row.name, 74, (text) => width(text));
     centered(name, spot.x, 114, row.you ? YELLOW : WHITE, DARK_GRAY);
-    centered(fit(row.short ?? row.value, 70, (text) => width(text)), spot.x, 128, metal.top, metal.shade);
+    centered(fitName(row.short ?? row.value, 70, (text) => width(text)), spot.x, 128, metal.top, metal.shade);
   }
 
   // a lista das outras posições
@@ -186,13 +178,13 @@ export async function composeRanking(world: World, screen: RankingScreen): Promi
     print(position, LIST.x + 22 - width(position), y, ink, shade);
     const avatar = await head(world, row.female, row.look);
     if (avatar) blit(target, avatar, LIST.x + 26, y);
-    const value = fit(row.value, 92, (text) => width(text));
+    const value = fitName(row.value, 92, (text) => width(text));
     print(value, LIST.x + LIST.width - 2 - width(value), y, ink, shade);
-    print(fit(row.name, LIST.width - 48 - width(value) - 6, (text) => width(text)), LIST.x + 46, y, ink, shade);
+    print(fitName(row.name, LIST.width - 48 - width(value) - 6, (text) => width(text)), LIST.x + 46, y, ink, shade);
   }
 
   // a faixa de baixo
-  centered(fit(screen.you, WIDTH - 12, (text) => width(text, "small")), WIDTH / 2, HEIGHT - 12, YELLOW, DARK_GRAY, "small");
+  centered(fitName(screen.you, WIDTH - 12, (text) => width(text, "small")), WIDTH / 2, HEIGHT - 13, YELLOW, DARK_GRAY, "small");
   return target;
 }
 

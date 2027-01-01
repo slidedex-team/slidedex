@@ -115,6 +115,8 @@ test(".adm emergencia: só o dono usa, e as duas listas cabem numa mensagem", as
 
 test(".adm pausar: cada parte para sozinha, o dono continua, a pausa vence e sobrevive ao reinício", async () => {
   const { container, run, give } = await setup();
+  assert.match(await run("pausar constructor"), /Diga o que pausar/);
+  assert.match(await run("voltar constructor"), /Diga o que volta/);
   await container.access!.setOpen(true, OWNER);
   const duel = () => createLobby(container, { guildId: "g1", channelId: "c1", versionGroup: "firered-leafgreen", players: [{ userId: ASH, name: "Ash" }, { userId: GARY, name: "Gary" }] });
   const trade = () => openTradeInvite(container, ".", { userId: ASH, name: "Ash" }, { userId: GARY, name: "Gary" });

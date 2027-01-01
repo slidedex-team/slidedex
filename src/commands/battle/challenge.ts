@@ -2,6 +2,7 @@ import { gameOf } from "../../db/saves.js";
 import type { Client, Guild } from "discord.js";
 import type { Container } from "../../core/container.js";
 import { defineButton } from "../../core/interactions/types.js";
+import { plainName } from "../../core/literalNames.js";
 import type { TeamBattleRow } from "../../db/schema.js";
 import { inBattle } from "../../modules/battle/BattleService.js";
 import { createLobby, lobbyCard } from "../../modules/multibattle/MultiBattleService.js";
@@ -24,9 +25,9 @@ export interface ChallengePlace {
 async function trainerName(source: ChallengePlace, userId: string): Promise<{ name: string; bot: boolean }> {
   const guild = source.guild;
   const member = guild?.members.cache.get(userId) ?? (await guild?.members.fetch(userId).catch(() => undefined));
-  if (member) return { name: member.displayName, bot: member.user.bot };
+  if (member) return { name: plainName(member.displayName), bot: member.user.bot };
   const user = source.client.users.cache.get(userId) ?? (await source.client.users.fetch(userId).catch(() => undefined));
-  return { name: user?.displayName ?? "Treinador", bot: user?.bot ?? false };
+  return { name: plainName(user?.displayName ?? ""), bot: user?.bot ?? false };
 }
 
 /** A troca aberta (Trade Center ou pelo mapa do site) de alguém: as trocas ficam guardadas em rooms até acabar ou expirar. */

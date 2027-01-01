@@ -48,6 +48,8 @@ const ACTIONS: Record<string, Action> = {
 /** Os nomes que o dono pode digitar para cada parte. */
 const PARTS: Record<string, Pausable> = { tudo: "tudo", manutencao: "tudo", manutenção: "tudo", batalhas: "batalhas", batalha: "batalhas", trocas: "trocas", troca: "trocas", minijogos: "minijogos", minijogo: "minijogos", eventos: "eventos", evento: "eventos", raid: "eventos", raids: "eventos", presentes: "presentes", presente: "presentes", cadastro: "cadastro", cadastros: "cadastro", site: "site" };
 
+const partOf = (word = ""): Pausable | undefined => (Object.hasOwn(PARTS, word.toLowerCase()) ? PARTS[word.toLowerCase()] : undefined);
+
 const YES = "confirmar";
 const DRAFT_MS = 10 * 60_000;
 /** O recado que espera a confirmação de quem escreveu. */
@@ -78,7 +80,7 @@ export function opsUsage(prefix: string): string {
 const plain = (text: string) => text.replace(/[`*_~|<>]/g, "").replace(/\s+/g, " ").trim();
 
 async function pauseCommand(container: Container, by: string, args: string[], prefix: string, now: number): Promise<Result> {
-  const name = PARTS[(args[0] ?? "").toLowerCase()];
+  const name = partOf(args[0]);
   const { pauses } = container;
   if (!pauses) return { ok: false, text: "As pausas não estão ligadas neste bot." };
   if (!name) return { ok: false, text: "Diga o que pausar: " + Object.keys(PAUSABLE).join(", ") + ". Ex.: `" + prefix + "adm pausar trocas 30m`." };
@@ -235,7 +237,7 @@ export async function opsCommand(container: Container, message: Message, args: s
     case "pausar":
       return log(await pauseCommand(container, by, rest, prefix, now));
     case "voltar": {
-      const name = PARTS[(rest[0] ?? "").toLowerCase()];
+      const name = partOf(rest[0]);
       if (!name || !container.pauses) return { ok: false, text: "Diga o que volta: " + Object.keys(PAUSABLE).join(", ") + "." };
       const gone = await container.pauses.resume(name, now);
       return log(gone.length ? { ok: true, text: "▶️ Voltou: " + gone.join(", ") + "." } : { ok: false, text: "**" + name + "** não estava pausado." });

@@ -319,7 +319,7 @@ export default defineCommand({
       await message.reply(await partyCard(container, trainer.userId, message.author.username, message.guildId));
       return;
     }
-    const action = PARTY_ACTIONS[word.toLowerCase()];
+    const action = Object.hasOwn(PARTY_ACTIONS, word.toLowerCase()) ? PARTY_ACTIONS[word.toLowerCase()] : undefined;
     const code = (line: string) => "`" + prefix + line + "`";
     // o .pokemon era um atalho da Pokédex: quem digita um nome ou número de espécie ganha a dica do .dex
     if (!action) {

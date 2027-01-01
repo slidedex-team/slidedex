@@ -274,8 +274,8 @@ export async function bagCard(container: Container, userId: string, ownerName: s
           ...amounts.map((amount) => new ButtonBuilder().setCustomId(tossId("q", amount)).setLabel("×" + amount).setStyle(ButtonStyle.Secondary)),
           new ButtonBuilder().setCustomId(tossId("q", selected.quantity)).setLabel("Todos (" + selected.quantity + ")").setStyle(ButtonStyle.Danger),
           ...(selected.quantity > 1 ? [new ButtonBuilder().setCustomId(tossId("ask", selected.quantity)).setLabel("Outra quantidade…").setStyle(ButtonStyle.Secondary).setEmoji("✏️")] : []),
-          new ButtonBuilder().setCustomId(tossId("no")).setLabel("Cancelar").setStyle(ButtonStyle.Secondary),
         ),
+        row(new ButtonBuilder().setCustomId(tossId("no")).setLabel("Cancelar").setStyle(ButtonStyle.Secondary)),
       );
     } else {
       // Task_ConfirmTossItems: gText_ThrowAwayStrVar2OfThisItemQM com Sim/Não

@@ -58,6 +58,9 @@ test(".adm: só o dono do bot usa; dá e tira itens, mexe no dinheiro e dá Pok�
   assert.equal((await container.trainers.find(PLAYER))?.money, 0);
   await run(OWNER, "dinheiro dar <@" + PLAYER + "> 2000000");
   assert.equal((await container.trainers.find(PLAYER))?.money, 999_999);
+  await run(OWNER, "dinheiro definir <@" + PLAYER + "> 5.000");
+  assert.match(await run(OWNER, "dinheiro dar <@" + PLAYER + "> 1.5"), /Uso:/, "1.5 não vira 15");
+  assert.equal((await container.trainers.find(PLAYER))?.money, 5000);
 
   assert.match(await run(OWNER, "pokemon dar <@" + PLAYER + "> mr mime 30 shiny"), /Mr\. Mime/);
   const [mime] = await container.game.party(PLAYER);
@@ -66,6 +69,7 @@ test(".adm: só o dono do bot usa; dá e tira itens, mexe no dinheiro e dá Pok�
   assert.equal(mime?.data.shiny, true);
 
   assert.match(await run(OWNER, "ver <@" + PLAYER + ">"), /Mr\. Mime/);
+  assert.match(await run(OWNER, "VER <@" + PLAYER + ">"), /Mr\. Mime/);
   assert.match(await run(OWNER, "item dar 300000000000000003 potion"), /ainda não começou/);
   assert.ok(logs.length >= 6 && logs.every((line) => line.startsWith("[adm] " + OWNER)));
 });

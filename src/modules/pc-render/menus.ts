@@ -1,6 +1,6 @@
 import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { blit, createImage, cropImage, encodePng, fillRect, type Rgb, type RgbaImage } from "../battle-render/image.js";
-import { loadDefaultBattleAssets, wrapBattleText } from "../battle-render/scene.js";
+import { fitName, loadDefaultBattleAssets, wrapBattleText } from "../battle-render/scene.js";
 import { loadDefaultBagAssets } from "../bag-render/index.js";
 import { flip } from "../bag-render/draw.js";
 import type { GameArt } from "../hoenn-render/kit.js";
@@ -111,7 +111,7 @@ function drawFrame(target: RgbaImage, frame: RgbaImage, left: number, top: numbe
 export function pcMenuWidth(fonts: Fonts, menu: PcMenuWindow): number {
   if (menu.width) return menu.width;
   const widest = Math.max(...menu.options.map((option) => textWidth(fonts, "normal", option)));
-  return Math.max(menu.minWidth ?? 0, Math.ceil((CURSOR_WIDTH + widest + 6) / 8));
+  return Math.min(28, Math.max(menu.minWidth ?? 0, Math.ceil((CURSOR_WIDTH + widest + 6) / 8)));
 }
 
 async function drawMenu(target: RgbaImage, ctx: Awaited<ReturnType<typeof context>>, menu: PcMenuWindow, cursorColors = MENU_COLORS): Promise<void> {
@@ -121,7 +121,7 @@ async function drawMenu(target: RgbaImage, ctx: Awaited<ReturnType<typeof contex
   const print = printer(target, ctx.fonts);
   const x = menu.left * 8;
   const y = menu.top * 8;
-  menu.options.forEach((option, index) => print("normal", option, x + CURSOR_WIDTH, y + 2 + index * ROW, MENU_COLORS));
+  menu.options.forEach((option, index) => print("normal", fitName(option, width * 8 - CURSOR_WIDTH, (text) => textWidth(ctx.fonts, "normal", text)), x + CURSOR_WIDTH, y + 2 + index * ROW, MENU_COLORS));
   print("normal", "▶", x, y + 2 + Math.max(0, Math.min(menu.cursor, menu.options.length - 1)) * ROW, cursorColors);
 }
 

@@ -159,6 +159,14 @@ export function textWidth(fonts: Record<string, FontFace>, charmap: Record<strin
   return measureText(encodeText(text, charmap), fonts, font);
 }
 
+/** Corta o nome no que cabe (o Discord aceita nomes que a janela do GBA não comporta). */
+export function fitName(name: string, maxWidth: number, width: (text: string) => number): string {
+  if (width(name) <= maxWidth) return name;
+  let cut = name;
+  while (cut.length > 1 && width(cut + "…") > maxWidth) cut = cut.slice(0, -1);
+  return cut + "…";
+}
+
 // Quebra por palavras na largura da janela de mensagem; no máximo `maxLines` linhas.
 export function wrapBattleText(text: string, fits: (line: string) => boolean, maxLines = 2): string {
   const lines: string[] = [];

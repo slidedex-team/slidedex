@@ -253,8 +253,9 @@ export async function composeDexScreen(screen: DexScreen): Promise<RgbaImage> {
       const flavorInk = { fg: window[1]!, shadow: window[2]!, bg: null };
       const lines = wrapFlavor(mon.flavor, (line) => width(line) <= 232);
       const block = Math.max(...lines.map((line) => width(line)));
-      const y = 88 + (lines.length > 3 ? 0 : 8);
-      lines.slice(0, 4).forEach((line, i) => print(line, Math.max(0, Math.floor((240 - block) / 2)), y + i * ROW, "normal", flavorInk));
+      // com 4 linhas, um pouco mais juntas: a última encostava na borda de baixo
+      const [y, step] = lines.length > 3 ? [87, ROW - 1] : [96, ROW];
+      lines.slice(0, 4).forEach((line, i) => print(line, Math.max(0, Math.floor((240 - block) / 2)), y + i * step, "normal", flavorInk));
     }
   }
   return target;
