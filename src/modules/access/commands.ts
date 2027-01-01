@@ -1,6 +1,7 @@
 import type { Client, Message } from "discord.js";
 import type { Container } from "../../core/container.js";
 import type { AccessRow } from "../../db/schema.js";
+import { usageFor } from "../ops/adminHelp.js";
 import { noteAdmin } from "../ops/adminLog.js";
 import { refreshAnnouncements } from "../waitlist/card.js";
 import { leaveWaitlist, waitlistTotal } from "../waitlist/waitlist.js";
@@ -27,26 +28,13 @@ const ACTIONS: Record<string, Action> = {
   convite: "convite",
 };
 
+export const accessWords = Object.keys(ACTIONS);
 export const isAccessAction = (word: string | undefined): boolean => Boolean(word && Object.hasOwn(ACTIONS, word.toLowerCase()));
 
 const PAGE = 15;
 const MAX_IDS = 25;
 const stamp = (date: Date | null) => (date ? "<t:" + Math.floor(date.getTime() / 1000) + ":R>" : "");
 const STATUS: Record<AccessRow["status"], string> = { allowed: "✅ liberado", waiting: "⏳ na waitlist", refused: "🔒 não convocado", removed: "🔒 perdeu o acesso" };
-
-export function accessUsage(prefix: string): string {
-  const p = "`" + prefix + "adm ";
-  return [
-    p + "acesso` quem pode usar o bot e o site no teste fechado",
-    p + "permitir <id ou @> [outros]` libera, também quem está na waitlist (a pessoa recebe um aviso na DM)",
-    p + "remover <id ou @> [outros]` tira o acesso; o save continua guardado",
-    p + "fila [página]` a waitlist, e `fila tirar @pessoa` tira alguém dela",
-    p + "recusar <id ou @> [outros]` a pessoa vê no site que não foi convocada desta vez",
-    p + "situacao <id ou @>` como está o acesso de alguém",
-    p + "convite <link>` o servidor que o site mostra para quem foi liberado e ainda não joga (`" + prefix + "adm convite tirar` desfaz)",
-    p + "banir <id ou @> global [tempo] [motivo]` bane do bot e do site",
-  ].join("\n");
-}
 
 /** Os ids das menções e dos números (sem repetir) e o que não deu para entender. */
 export function idsOf(tokens: string[]): { ids: string[]; wrong: string[] } {
@@ -70,7 +58,7 @@ async function tell(client: Pick<Client, "users"> | undefined, userId: string, c
 }
 
 /** .adm convite: mostra, troca ou tira o link. O Discord confere se ele vale, e o bot precisa estar no servidor. */
-async function inviteCommand(access: AccessList, message: Message, prefix: string, value: string | undefined): Promise<{ ok: boolean; text: string }> {
+export async function inviteCommand(access: AccessList, client: Client, prefix: string, value: string | undefined): Promise<{ ok: boolean; text: string }> {
   const how = "`" + prefix + "adm convite <link>`";
   if (!value) {
     const current = await access.invite();
@@ -82,9 +70,9 @@ async function inviteCommand(access: AccessList, message: Message, prefix: strin
   }
   const link = inviteLink(value);
   if (!link) return { ok: false, text: "Isso não é um convite do Discord. Use " + how + ", com um link como `https://discord.gg/abc123`." };
-  const invite = await message.client.fetchInvite(link).catch(() => undefined);
+  const invite = await client.fetchInvite(link).catch(() => undefined);
   if (!invite?.guild) return { ok: false, text: "O Discord não reconheceu esse convite: ele pode ter vencido. Crie um que não expira e mande de novo." };
-  if (!message.client.guilds.cache.has(invite.guild.id)) return { ok: false, text: "O bot não está no servidor desse convite (**" + plainQuote(invite.guild.name) + "**), então ninguém conseguiria jogar lá." };
+  if (!client.guilds.cache.has(invite.guild.id)) return { ok: false, text: "O bot não está no servidor desse convite (**" + plainQuote(invite.guild.name) + "**), então ninguém conseguiria jogar lá." };
   await access.setInvite(link);
   const ends = invite.expiresAt ? "\n⚠️ Esse convite vence " + stamp(invite.expiresAt) + ". Prefira um que não expira." : "";
   return { ok: true, text: "🚪 Pronto: quem for liberado e ainda não joga vê no site o botão para entrar em **" + plainQuote(invite.guild.name) + "**." + ends };
@@ -129,7 +117,7 @@ export async function accessCommand(container: Container, message: Message, args
     const lines = allowed.slice(0, 40).map((row) => "- <@" + row.userId + "> `" + row.userId + "`");
     return {
       ok: true,
-      text: ["### 🔒 Teste fechado", "**Liberados (" + allowed.length + ")**", ...(lines.length ? lines : ["Ninguém ainda. O dono do bot sempre pode."]), ...(allowed.length > lines.length ? ["-# e mais " + (allowed.length - lines.length) + "."] : []), "**Na waitlist:** " + waiting.length, "**Comandos**", accessUsage(prefix)].join("\n"),
+      text: ["### 🔒 Teste fechado", "**Liberados (" + allowed.length + ")**", ...(lines.length ? lines : ["Ninguém ainda. O dono do bot sempre pode."]), ...(allowed.length > lines.length ? ["-# e mais " + (allowed.length - lines.length) + "."] : []), "**Na waitlist:** " + waiting.length, "-# Como liberar, tirar ou recusar alguém: `" + prefix + "adm ajuda acesso`."].join("\n"),
     };
   }
 
@@ -156,10 +144,10 @@ export async function accessCommand(container: Container, message: Message, args
     return { ok: true, text: ["### ⏳ Waitlist (" + waiting.length + ")", ...lines, "-# " + (pages > 1 ? "Página " + page + " de " + pages + ". " : "") + "Para convocar: `" + prefix + "adm permitir <id>`.", ...(total ? [counted] : [])].join("\n") };
   }
 
-  if (action === "convite") return inviteCommand(access, message, prefix, rest[0]);
+  if (action === "convite") return inviteCommand(access, message.client, prefix, rest[0]);
 
   const { ids, wrong } = idsOf(rest);
-  if (!action || !ids.length || wrong.length) return { ok: false, text: (wrong.length ? "Não entendi **" + plainQuote(wrong[0]!.slice(0, 40)) + "**: use a menção ou o ID do Discord.\n" : "") + accessUsage(prefix) };
+  if (!action || !ids.length || wrong.length) return { ok: false, text: (wrong.length ? "Não entendi **" + plainQuote(wrong[0]!.slice(0, 40)) + "**: use a menção ou o ID do Discord.\n" : "") + usageFor(word ?? "", prefix) };
 
   if (action === "situacao") {
     const lines: string[] = [];

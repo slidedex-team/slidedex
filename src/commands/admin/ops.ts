@@ -6,6 +6,7 @@ import { mapLabel } from "../../modules/campaign/world.js";
 import { parseDuration, untilText } from "../../modules/moderation/moderation.js";
 import { unstick } from "../../modules/moderation/unstuck.js";
 import { BROADCAST_MAX, broadcastTargets, changeBroadcast, sendBroadcast } from "../../modules/ops/broadcast.js";
+import { usageFor } from "../../modules/ops/adminHelp.js";
 import { noteAdmin } from "../../modules/ops/adminLog.js";
 import { healthReport } from "../../modules/ops/health.js";
 import { PAUSABLE, type Pausable } from "../../modules/ops/pause.js";
@@ -14,12 +15,10 @@ import { releasePlayer } from "./release.js";
 import { resetCommand } from "./reset.js";
 
 type Result = { ok: boolean; text: string };
-type Action = "ajuda" | "pausar" | "voltar" | "pausas" | "portas" | "hoenn" | "anunciar" | "saude" | "soltar" | "save" | "zerar";
+type Action = "pausar" | "voltar" | "pausas" | "portas" | "hoenn" | "anunciar" | "saude" | "soltar" | "save" | "zerar";
 
 /** Os comandos de emergência do .adm (e os nomes que também valem). */
 const ACTIONS: Record<string, Action> = {
-  emergencia: "ajuda",
-  emergência: "ajuda",
   pausar: "pausar",
   pausa: "pausar",
   pausas: "pausas",
@@ -55,27 +54,8 @@ const DRAFT_MS = 10 * 60_000;
 /** O recado que espera a confirmação de quem escreveu. */
 const drafts = new Map<string, { text: string; at: number }>();
 
+export const opsWords = Object.keys(ACTIONS);
 export const isOpsAction = (word: string | undefined): boolean => Boolean(word && Object.hasOwn(ACTIONS, word.toLowerCase()));
-
-export function opsUsage(prefix: string): string {
-  const p = "`" + prefix + "adm ";
-  return [
-    "### 🚨 Se algo der errado",
-    p + "saude` o bot, o banco, o site, os erros e o que está pausado",
-    p + "pausar <o quê> [tempo] [motivo]` para sem desligar o bot; você continua podendo testar",
-    "-# O quê: " + Object.keys(PAUSABLE).join(", ") + ". Ex.: `" + prefix + "adm pausar trocas 30m Arrumando um erro`.",
-    p + "voltar <o quê>` tira a pausa (" + p + "voltar tudo` tira todas) e " + p + "pausas` mostra o que cada uma para",
-    p + "portas` abre o jogo para todo mundo, ou volta a ser só da lista, sem reiniciar",
-    p + "hoenn` libera Hoenn para todo mundo que joga (até lá só você entra), ou tranca de novo",
-    p + "anunciar <texto>` manda um aviso aos servidores; " + p + "anunciar editar <texto>` corrige e " + p + "anunciar apagar` apaga",
-    p + "soltar @jogador` tira de batalha, troca, minijogo, viagem ou cena travada e leva ao Centro Pokémon",
-    p + "save @jogador` volta o progresso de uma pessoa para um dos backups",
-    p + "zerar @jogador|waitlist|jogos|tudo` apaga os testes, com confirmação e backup",
-    p + "pokemon ver|tirar|devolver @jogador` tira um Pokémon de alguém, e dá para devolver",
-    p + "presente todos|ativos <itens> | <motivo>` compensa todo mundo",
-    p + "banir @jogador global` tira alguém do bot e do site",
-  ].join("\n");
-}
 
 const plain = (text: string) => text.replace(/[`*_~|<>]/g, "").replace(/\s+/g, " ").trim();
 
@@ -264,6 +244,6 @@ export async function opsCommand(container: Container, message: Message, args: s
       return log(action === "soltar" ? await releasePlayer(container, discordId(target), message.guildId) : await saveCommand(container, target, rest.slice(1), message.guildId, prefix));
     }
     default:
-      return { ok: true, text: opsUsage(prefix) };
+      return { ok: false, text: usageFor(word, prefix) };
   }
 }

@@ -7,6 +7,7 @@ import type { MysteryGiftRepository } from "../../modules/mysteryGift/repository
 import { WONDER_TEXT_LENGTH } from "../../modules/mysteryGift/render.js";
 import { BACKGROUND_NAMES, giftExpiry, isReceivable, type MysteryGift, type MysteryGiftKind } from "../../modules/mysteryGift/types.js";
 import { giftImage, rewardLabel } from "../../modules/mysteryGift/view.js";
+import { noteAdmin } from "../../modules/ops/adminLog.js";
 import { foldOptions, foldPage, selectMenu } from "../../modules/ui/picker.js";
 import { COLORS, ephemeral, errorNotice, gallery, text, v2, type V2Payload } from "../../modules/ui/v2.js";
 
@@ -32,7 +33,7 @@ const date = (value: Date) => value.toLocaleDateString("pt-BR", { timeZone: "Ame
 const kindLabel = (kind: MysteryGiftKind) => (kind === "card" ? "Wonder Card" : "Wonder News");
 const kindEmoji = (kind: MysteryGiftKind) => (kind === "card" ? "🎴" : "📰");
 
-function statusLabel(gift: MysteryGift, now = Date.now()): string {
+export function giftStatus(gift: MysteryGift, now = Date.now()): string {
   if (gift.status === "draft") return "rascunho";
   if (gift.status === "ended") return "encerrada";
   const expiry = giftExpiry(gift);
@@ -46,10 +47,10 @@ export async function listScreen(container: Container, ownerId: string, notice?:
   const card = new ContainerBuilder().setAccentColor(COLORS.brand);
   const lines = await Promise.all(gifts.slice(0, 12).map(async (gift) => {
     const stats = gift.status === "draft" ? undefined : await repo.stats(gift.id);
-    return kindEmoji(gift.kind) + " `#" + gift.id + "` **" + gift.title + "** · " + statusLabel(gift) + (stats ? " · recebida por " + stats.received + (gift.kind === "card" ? ", prêmio entregue a " + stats.delivered : "") : "");
+    return kindEmoji(gift.kind) + " `#" + gift.id + "` **" + gift.title + "** · " + giftStatus(gift) + (stats ? " · recebida por " + stats.received + (gift.kind === "card" ? ", prêmio entregue a " + stats.delivered : "") : "");
   }));
   card.addTextDisplayComponents(text("### 🎁 Mystery Gift: distribuições", "Os jogadores recebem pela opção **Mystery Gift** do menu do `.jogar` (depois de ganhar a Pokédex). O prêmio do Wonder Card sai com o entregador do 2º andar do Centro Pokémon, uma vez por jogador.", "", ...(lines.length ? lines : ["Nenhuma distribuição ainda."]), notice && "\n> " + notice));
-  if (gifts.length) card.addActionRowComponents(row(selectMenu(customId(EVENT_PREFIX, ownerId, "open"), "Abrir uma distribuição…", foldOptions(gifts.map((gift) => ({ label: "#" + gift.id + " " + gift.title, value: String(gift.id), description: kindLabel(gift.kind) + " · " + statusLabel(gift), emoji: { name: kindEmoji(gift.kind) } })), page))));
+  if (gifts.length) card.addActionRowComponents(row(selectMenu(customId(EVENT_PREFIX, ownerId, "open"), "Abrir uma distribuição…", foldOptions(gifts.map((gift) => ({ label: "#" + gift.id + " " + gift.title, value: String(gift.id), description: kindLabel(gift.kind) + " · " + giftStatus(gift), emoji: { name: kindEmoji(gift.kind) } })), page))));
   card.addActionRowComponents(row(button(ownerId, "Novo Wonder Card", ["new", "card"], ButtonStyle.Primary, "🎴"), button(ownerId, "Nova Wonder News", ["new", "news"], ButtonStyle.Primary, "📰")));
   return v2(card);
 }
@@ -61,7 +62,7 @@ export async function giftScreen(container: Container, ownerId: string, gift: My
   const reward = gift.reward;
   const stats = gift.status === "draft" ? undefined : await container.mysteryGifts!.stats(gift.id);
   card.addTextDisplayComponents(text(
-    "### " + kindEmoji(gift.kind) + " " + kindLabel(gift.kind) + " #" + gift.id + " · " + statusLabel(gift),
+    "### " + kindEmoji(gift.kind) + " " + kindLabel(gift.kind) + " #" + gift.id + " · " + giftStatus(gift),
     gift.kind === "card" && "**Prêmio:** " + (reward ? rewardLabel(container, reward) + (reward.kind === "pokemon" ? " (OT " + reward.otName + ", ID " + String(reward.otId).padStart(5, "0") + (reward.moves.length ? ", golpes: " + reward.moves.map((name) => container.gameData.move(name)?.displayName ?? name).join(", ") : "") + ")" : "") : "escolha um item ou um Pokémon"),
     "**Validade:** " + (gift.validDays ? gift.validDays + (gift.validDays === 1 ? " dia" : " dias") + " depois de publicar" : "sem prazo (até encerrar)"),
     stats && "**Recebida por:** " + stats.received + (stats.received === 1 ? " jogador" : " jogadores") + (gift.kind === "card" ? " · **prêmio entregue a:** " + stats.delivered : ""),
@@ -175,6 +176,7 @@ export const eventButton = defineButton({
         if (gift.kind === "card" && !gift.reward) return respond(interaction, await giftScreen(container, ownerId, gift, "Escolha o prêmio antes de publicar."));
         const published = (await repo.update(id, { status: "active", publishedAt: new Date() }))!;
         log("publicou o " + kindLabel(gift.kind) + " #" + id + " (" + gift.title + ")");
+        await noteAdmin(container, ownerId, "Publiquei o " + kindLabel(gift.kind) + " #" + id + " (" + gift.title + ").");
         return respond(interaction, await giftScreen(container, ownerId, published, "📡 Publicado! Os jogadores já recebem pelo Mystery Gift do `.jogar`."));
       }
       case "del": {
@@ -191,6 +193,7 @@ export const eventButton = defineButton({
         if (!gift || gift.status !== "active") return respond(interaction, await listScreen(container, ownerId));
         const ended = (await repo.update(id, { status: "ended" }))!;
         log("encerrou o " + kindLabel(gift.kind) + " #" + id);
+        await noteAdmin(container, ownerId, "Encerrei o " + kindLabel(gift.kind) + " #" + id + " (" + gift.title + ").");
         return respond(interaction, await giftScreen(container, ownerId, ended, "Encerrado."));
       }
       default:

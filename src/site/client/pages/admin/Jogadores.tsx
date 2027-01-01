@@ -1,28 +1,18 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { BadgeIcon, Tag } from "../../components/Badge.js";
 import { Button } from "../../components/Button.js";
 import { EmptyState } from "../../components/EmptyState.js";
 import { SearchInput, Select, Toggle } from "../../components/Fields.js";
 import { Icon } from "../../components/Icon.js";
 import { CardGrid, Loading, Skeleton } from "../../components/Skeleton.js";
-import { ItemIcon, itemImg, PokemonSprite, pokemonImg, TrainerPhoto } from "../../components/Sprites.js";
+import { ItemIcon, PokemonSprite, TrainerPhoto } from "../../components/Sprites.js";
 import { Tabs } from "../../components/Tabs.js";
 import { Heading, Window } from "../../components/Window.js";
 import { ago, fmt } from "../../format.js";
 import { useNow } from "../../hooks/usePage.js";
 import { useQuery } from "../../hooks/useQuery.js";
 import { Link, navigate } from "../../router.js";
-import { dayTime, Do, Field, personPath, Picker, TextInput, TIMES, useDesk, type Option } from "./act.js";
-
-export interface Person {
-  id: string;
-  nome: string;
-  menina: boolean;
-  foto?: string;
-  online: boolean;
-  atualizado: number;
-  lugar: string;
-}
+import { Chosen, dayTime, Do, Field, personPath, Picker, TextInput, TIMES, useDesk, useItems, useSettled, useSpecies, type Option, type Person } from "./act.js";
 
 interface Mon {
   numero: number;
@@ -43,6 +33,7 @@ interface Sheet {
   inscricao?: number;
   banido?: { ate?: number; motivo?: string };
   presentes: number;
+  naWaitlist: boolean;
   joga: boolean;
   dinheiro?: number;
   regiao?: "kanto" | "hoenn";
@@ -55,16 +46,6 @@ interface Sheet {
   tirados?: (Mon & { em: number })[];
   mochila?: { slug: string; nome: string; quantidade: number }[];
   backups?: { nome: string; em: number }[];
-}
-
-/** Espera a pessoa parar de escrever antes de perguntar ao site. */
-export function useSettled(value: string, ms = 250): string {
-  const [settled, setSettled] = useState(value);
-  useEffect(() => {
-    const timer = window.setTimeout(() => setSettled(value), ms);
-    return () => clearTimeout(timer);
-  }, [value, ms]);
-  return settled;
 }
 
 export function JogadoresTab({ id }: { id: string }) {
@@ -205,7 +186,9 @@ function PlayerSheet({ id }: { id: string }) {
               <Do order={{ fazer: "soltar", id }} onDone={reload} icon="key-round">Destravar</Do>
             </>
           ) : null}
-          {sheet.acesso === "waiting" || sheet.acesso === "refused" || sheet.acesso === "removed" ? <Do order={{ fazer: "acesso", modo: "permitir", id }} onDone={reload} icon="door-open">Liberar o acesso</Do> : null}
+          {sheet.dono || sheet.acesso === "allowed" ? null : <Do order={{ fazer: "acesso", modo: "permitir", id }} onDone={reload} icon="door-open">Liberar o acesso</Do>}
+          {sheet.acesso === "allowed" && !sheet.dono ? <Do order={{ fazer: "acesso", modo: "remover", id }} onDone={reload} icon="lock">Tirar o acesso</Do> : null}
+          {sheet.naWaitlist ? <Do order={{ fazer: "waitlist", id }} onDone={reload} icon="hourglass">Tirar da waitlist</Do> : null}
           {sheet.banido ? <Do order={{ fazer: "desbanir", id }} onDone={reload} icon="rotate-ccw">Tirar o ban</Do> : null}
           <Link to={"/admin?aba=avisos&para=" + id} className="btn btn-s btn-ghost">
             <Icon name="gift" />
@@ -221,33 +204,19 @@ function PlayerSheet({ id }: { id: string }) {
           <div className="flex min-w-0 flex-col gap-4">
             <Saves id={id} backups={sheet.backups ?? []} />
             {sheet.dono || sheet.banido ? null : <Ban id={id} onDone={reload} />}
+            <Window>
+              <Heading>Zerar o jogo</Heading>
+              <p className="mb-3 text-read text-ink-2">Apaga o jogo inteiro desta pessoa, em Kanto e em Hoenn. Ela recomeça do cadastro. Antes de apagar, um backup vai para a sua DM.</p>
+              <Do order={{ fazer: "zerar", id }} onDone={reload} icon="flame">
+                Zerar este jogo
+              </Do>
+            </Window>
           </div>
         </div>
       ) : sheet.dono || sheet.banido ? null : (
         <Ban id={id} onDone={reload} />
       )}
     </>
-  );
-}
-
-interface Pocket {
-  itens: { slug: string; nome: string; golpe?: { nome: string } }[];
-}
-/** Todos os itens do jogo, para escolher num campo de busca. */
-export function useItems(): Option[] {
-  const { data } = useQuery<{ bolsos: Pocket[] }>("/api/itens");
-  return useMemo(() => (data?.bolsos ?? []).flatMap((pocket) => pocket.itens.map((item) => ({ id: item.slug, nome: item.nome, img: itemImg(item.slug), ...(item.golpe ? { extra: item.golpe.nome } : {}) }))), [data]);
-}
-
-function Chosen({ option, onClear }: { option: Option; onClear: () => void }) {
-  return (
-    <span className="box flex min-h-11 items-center gap-3 bg-bg-2 px-3">
-      <img className="px" src={option.img} alt="" width={32} height={32} />
-      <b className="min-w-0 truncate text-read">{option.nome}</b>
-      <button type="button" className="icon-btn ml-auto" aria-label={"Trocar " + option.nome} onClick={onClear}>
-        <Icon name="x" />
-      </button>
-    </span>
   );
 }
 
@@ -303,8 +272,7 @@ function GiveMoney({ id, money, onDone }: { id: string; money: number; onDone: (
 }
 
 function GivePokemon({ id, onDone }: { id: string; onDone: () => void }) {
-  const { data } = useQuery<{ pokemon: { slug: string; nome: string; numero: number }[] }>("/api/pokedex");
-  const options = useMemo(() => (data?.pokemon ?? []).map((mon) => ({ id: mon.slug, nome: mon.nome, img: pokemonImg(mon.slug, "icon"), extra: "#" + String(mon.numero).padStart(3, "0") })), [data]);
+  const options = useSpecies();
   const [mon, setMon] = useState<Option>();
   const [level, setLevel] = useState("5");
   const [shiny, setShiny] = useState(false);

@@ -22,8 +22,19 @@ interface Home {
   hoenn: boolean;
   fila: number;
   cadastrados: number;
-  dias: { dia: string; pessoas: number }[];
-  usos: { nome: string; vezes: number }[];
+}
+type Use = { nome: string; vezes: number };
+type Day = { dia: string; pessoas: number };
+interface Usage {
+  dias: Day[];
+  hoje: number;
+  media: number;
+  diferentes: number;
+  conversa: number;
+  comandos: Use[];
+  botoes: Use[];
+  site: Use[];
+  nunca: string[];
 }
 
 type Light = "bg-green" | "bg-amber" | "bg-red";
@@ -62,19 +73,109 @@ function Tile({ icon, value, label, to }: { icon: string; value: string; label: 
   );
 }
 
-/** Quantas pessoas usaram o SlideDex em cada um dos últimos 14 dias. */
-function Days({ days }: { days: Home["dias"] }) {
-  const top = Math.max(1, ...days.map((day) => day.pessoas));
+const shortDay = (day: string) => day.split("-").slice(1).reverse().join("/");
+
+/** Quantas pessoas usaram o SlideDex por dia; num período longo, cada barra é a média de uma semana. */
+function Days({ days }: { days: Day[] }) {
+  const weekly = days.length > 31;
+  const bars: { key: string; value: number; label: string; tip: string }[] = [];
+  for (let end = days.length; end > 0; end -= weekly ? 7 : 1) {
+    const part = days.slice(Math.max(0, end - (weekly ? 7 : 1)), end);
+    const value = Math.round(part.reduce((sum, day) => sum + day.pessoas, 0) / part.length);
+    const first = part[0]!.dia;
+    bars.unshift({ key: first, value, label: weekly ? shortDay(first) : first.slice(8), tip: weekly ? "Semana de " + shortDay(first) + ": média de " + value + " por dia" : shortDay(first) + ": " + value + (value === 1 ? " pessoa" : " pessoas") });
+  }
+  const top = Math.max(1, ...bars.map((bar) => bar.value));
+  // no mês inteiro, os números em todas as barras não cabem no celular
+  const dense = bars.length > 16;
   return (
-    <div className="grid h-44 grid-flow-col items-end gap-1 sm:gap-1.5" role="img" aria-label={"Pessoas por dia: " + days.map((day) => day.dia.slice(8) + ", " + day.pessoas).join("; ")}>
-      {days.map((day, index) => (
-        <div key={day.dia} className="flex h-full min-w-0 flex-col items-center justify-end gap-1" data-tip={day.dia.split("-").reverse().join("/") + ": " + day.pessoas + (day.pessoas === 1 ? " pessoa" : " pessoas")}>
-          <span className="tnum text-label text-ink-2">{day.pessoas || ""}</span>
-          <span className={"w-full rounded-t-sm border-2 border-b-0 border-frame " + (index === days.length - 1 ? "bg-red" : "bg-blue")} style={{ height: Math.max(day.pessoas ? 6 : 2, (day.pessoas / top) * 110) + "px" }} />
-          <span className="tnum text-label text-ink-3">{day.dia.slice(8)}</span>
+    <div className={"grid h-44 auto-cols-fr grid-flow-col items-end " + (dense ? "gap-0.5 sm:gap-1" : "gap-1 sm:gap-1.5")} role="img" aria-label={"Pessoas por " + (weekly ? "semana" : "dia") + ": " + bars.map((bar) => bar.tip).join("; ")}>
+      {bars.map((bar, index) => (
+        <div key={bar.key} className="flex h-full min-w-0 flex-col items-center justify-end gap-1" data-tip={bar.tip}>
+          {dense ? null : <span className="tnum text-label text-ink-2">{bar.value || ""}</span>}
+          <span className={"w-full rounded-t-sm border-2 border-b-0 border-frame " + (index === bars.length - 1 ? "bg-red" : "bg-blue")} style={{ height: Math.max(bar.value ? 6 : 2, (bar.value / top) * 110) + "px" }} />
+          <span className="tnum h-5 text-label whitespace-nowrap text-ink-3">{dense ? ((bars.length - 1 - index) % 5 ? "" : bar.label) : weekly && index % 2 ? "" : bar.label}</span>
         </div>
       ))}
     </div>
+  );
+}
+
+const PERIODS = [
+  { id: "7", nome: "7 dias" },
+  { id: "14", nome: "14 dias" },
+  { id: "30", nome: "30 dias" },
+  { id: "90", nome: "90 dias" },
+];
+
+const KINDS = [
+  { id: "comandos", nome: "Comandos" },
+  { id: "botoes", nome: "Botões" },
+  { id: "site", nome: "Pelo site" },
+] as const;
+
+function Uses({ title, uses }: { title: string; uses: Use[] }) {
+  const top = Math.max(1, ...uses.map((use) => use.vezes));
+  return (
+    <div className="min-w-0">
+      <Heading level={3}>{title}</Heading>
+      {uses.length ? (
+        <ul className="flex flex-col gap-2">
+          {uses.slice(0, 8).map((use) => (
+            <li key={use.nome} className="text-read">
+              <span className="flex justify-between gap-3">
+                <span className="truncate">{use.nome}</span>
+                <span className="tnum text-ink-2">{fmt(use.vezes)}</span>
+              </span>
+              <span className="meter block">
+                <i className="bg-blue" style={{ width: (use.vezes / top) * 100 + "%" }} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-read text-ink-2">Nada contado nesse período.</p>
+      )}
+    </div>
+  );
+}
+
+/** O .adm uso: quem usou (ao lado da Saúde) e o que mais usaram (embaixo, na largura toda). */
+function UsageWindows() {
+  const [period, setPeriod] = useState("14");
+  const { data, problem } = useDesk<Usage>("uso?dias=" + period);
+  const [last, setLast] = useState<Usage>();
+  if (data && data !== last) setLast(data);
+  const view = data ?? last;
+  if (problem) return problem;
+  if (!view) return <Skeleton variant="card" className="h-96" />;
+  return (
+    <>
+      <Window aria-busy={!data}>
+        <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+          <Heading className="mb-0!">Pessoas por dia</Heading>
+          <Select label="Período" value={period} onChange={setPeriod} options={PERIODS} />
+        </div>
+        <Days days={view.dias} />
+        <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-1 border-t-2 border-line pt-3 text-read">
+          {([["Hoje", view.hoje], ["Média por dia", view.media], ["Pessoas diferentes", view.diferentes], ["Mensagens", view.conversa]] as const).map(([label, value]) => (
+            <div key={label} className="flex flex-wrap justify-between gap-x-3">
+              <dt className="text-ink-2">{label}</dt>
+              <dd className="tnum">{fmt(value)}</dd>
+            </div>
+          ))}
+        </dl>
+      </Window>
+      <Window aria-busy={!data} className="lg:col-span-2">
+        <Heading>{"Mais usados em " + period + " dias"}</Heading>
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          {KINDS.map(({ id, nome }) => (
+            <Uses key={id} title={nome} uses={view[id]} />
+          ))}
+        </div>
+        {view.nunca.length ? <p className="mt-4 text-label break-words text-ink-3">{"Ninguém usou: " + view.nunca.join(", ") + "."}</p> : null}
+      </Window>
+    </>
   );
 }
 
@@ -145,8 +246,7 @@ export function InicioTab() {
         </div>
       </Loading>
     );
-  const { saude, pausas, dias, usos } = data;
-  const top = Math.max(1, ...usos.map((use) => use.vezes));
+  const { saude, pausas } = data;
   return (
     <>
       <div className="mb-4 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
@@ -155,7 +255,7 @@ export function InicioTab() {
         <Tile icon="hourglass" value={fmt(data.fila)} label="Na waitlist" to="/admin?aba=acesso" />
         <Tile icon={saude.open ? "door-open" : "lock"} value={saude.open ? "Abertas" : "Fechadas"} label={"Portas do jogo. Hoenn " + (data.hoenn ? "liberada" : "trancada")} to="/admin?aba=acesso" />
       </div>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <Window>
           <div className="flex items-start justify-between gap-3">
             <Heading>Saúde</Heading>
@@ -191,28 +291,7 @@ export function InicioTab() {
             </Do>
           </div>
         </Window>
-        <Window>
-          <Heading>Pessoas por dia</Heading>
-          <Days days={dias} />
-          <Heading level={3} className="mt-6">
-            Mais usados em 14 dias
-          </Heading>
-          {usos.length ? (
-            <ul className="flex flex-col gap-1.5">
-              {usos.slice(0, 6).map((use) => (
-                <li key={use.nome} className="grid grid-cols-[minmax(0,1fr)_30%_auto] items-center gap-3 text-read">
-                  <span className="truncate">{use.nome}</span>
-                  <span className="meter">
-                    <i className="bg-blue" style={{ width: (use.vezes / top) * 100 + "%" }} />
-                  </span>
-                  <span className="tnum w-20 text-right text-ink-2">{fmt(use.vezes)}</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-read text-ink-2">Ainda não há uso contado.</p>
-          )}
-        </Window>
+        <UsageWindows />
       </div>
       <Window className="mt-4">
         <Heading>Pausar uma parte</Heading>

@@ -21,6 +21,7 @@ const PREFIX_NAMES: Record<string, string> = {
   dex: "Pokédex",
   ajd: "Ajuda",
   cmds: "Ajuda",
+  admajuda: "Ajuda do .adm",
   mg: "Minijogo",
   troca: "Troca",
   mail: "Carta",

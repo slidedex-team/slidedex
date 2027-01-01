@@ -1,6 +1,7 @@
 import type { Container } from "../../core/container.js";
 import { idsOf } from "../access/commands.js";
 import { parseDuration } from "../moderation/moderation.js";
+import { usageFor } from "../ops/adminHelp.js";
 import { giftLines, sendGift, type GiftContent } from "./gifts.js";
 
 const MAX_PEOPLE = 25;
@@ -58,8 +59,6 @@ async function crowdGift(container: Container, group: { ids: string[]; who: stri
   return { ok: true, text: ["### 🎁 " + title, ...giftLines(container, gift), "Está no PC de **" + sent + (sent === 1 ? " pessoa" : " pessoas") + "**." + (had ? " Outras " + had + " já tinham recebido um presente com este motivo." : "")].join("\n") };
 }
 
-export const giftUsage = (prefix: string): string => "`" + prefix + "adm presente <id ou @> [outros] <dinheiro e itens> | <motivo>` põe um presente no PC da pessoa, mesmo que ela ainda não jogue. Ex.: `" + prefix + "adm presente @jogador 1000, poke ball 10, rare candy 2 | Sorteio de Natal`";
-
 /** .adm presente: o prêmio de um sorteio vai para o PC de cada um, e a pessoa retira quando quiser. */
 export async function giftCommand(container: Container, words: string[], prefix: string, now = Date.now()): Promise<{ ok: boolean; text: string }> {
   if (!container.rooms) return { ok: false, text: "Os presentes não estão ligados neste bot." };
@@ -68,10 +67,10 @@ export async function giftCommand(container: Container, words: string[], prefix:
   const first = words.findIndex((word) => idsOf([word]).wrong.length);
   const { ids } = idsOf(first < 0 ? words : words.slice(0, first));
   const [what = "", ...reason] = (first < 0 ? "" : words.slice(first).join(" ")).split("|");
-  if (!ids.length || !what.trim()) return { ok: false, text: giftUsage(prefix) };
+  if (!ids.length || !what.trim()) return { ok: false, text: usageFor("presente", prefix) };
   if (ids.length > MAX_PEOPLE) return { ok: false, text: "Mande para no máximo " + MAX_PEOPLE + " pessoas de cada vez." };
   const parsed = parseContent(container, what);
-  if ("error" in parsed) return { ok: false, text: parsed.error + "\n" + giftUsage(prefix) };
+  if ("error" in parsed) return { ok: false, text: parsed.error + "\n" + usageFor("presente", prefix) };
   const title = titleOf(reason.join(" ")) || "Presente do SlideDex";
   const gift = { title, ...parsed.content };
   for (const id of ids) await sendGift(container.rooms, id, gift);

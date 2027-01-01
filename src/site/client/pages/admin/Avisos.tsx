@@ -1,16 +1,16 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "../../components/Button.js";
+import { Select } from "../../components/Fields.js";
 import { Icon } from "../../components/Icon.js";
 import { Skeleton } from "../../components/Skeleton.js";
 import { ItemIcon } from "../../components/Sprites.js";
 import { Tabs } from "../../components/Tabs.js";
 import { Heading, Window } from "../../components/Window.js";
-import { photoUrl } from "../../account.js";
 import { ago, fmt } from "../../format.js";
 import { useNow } from "../../hooks/usePage.js";
 import { useQuery } from "../../hooks/useQuery.js";
-import { Do, Field, Picker, TextInput, useDesk } from "./act.js";
-import { useItems, useSettled, type Person } from "./Jogadores.js";
+import { Do, Field, PersonPicker, Picker, TextInput, useDesk, useItems, type Person } from "./act.js";
+import { Teaser } from "./Servidor.js";
 
 interface News {
   servidores: number;
@@ -68,7 +68,7 @@ function Notice() {
       <Heading>{fixing ? "Corrigir o último aviso" : "Avisar os servidores"}</Heading>
       <p className="mb-3 text-read text-ink-2">
         {data.servidores ? "Sai no canal de avisos de " + servers(data.servidores) + ", sem marcar ninguém." : "Nenhum servidor escolheu um canal de avisos."}
-        {data.sem ? " " + servers(data.sem) + (data.sem === 1 ? " não escolheu" : " não escolheram") + " um canal (.adm canais avisos #canal)." : ""}
+        {data.sem ? " " + servers(data.sem) + (data.sem === 1 ? " não escolheu" : " não escolheram") + " um canal (aba Servidor)." : ""}
       </p>
       <label className="input mb-1 py-2">
         <textarea rows={6} value={text} maxLength={data.limite} aria-label="Texto do aviso" placeholder="Escreva o aviso" onChange={(event) => setText(event.target.value)} />
@@ -108,6 +108,15 @@ function Notice() {
   );
 }
 
+const RECENT = [
+  { id: "1h", nome: "Na última hora" },
+  { id: "6h", nome: "Nas últimas 6 horas" },
+  { id: "1d", nome: "Nas últimas 24 horas" },
+  { id: "3d", nome: "Nos últimos 3 dias" },
+  { id: "7d", nome: "Nos últimos 7 dias" },
+  { id: "30d", nome: "Nos últimos 30 dias" },
+];
+
 function Gift({ para }: { para: string }) {
   const items = useItems();
   const [who, setWho] = useState<"ids" | "ativos" | "todos">("ids");
@@ -115,14 +124,11 @@ function Gift({ para }: { para: string }) {
   const [money, setMoney] = useState("");
   const [picked, setPicked] = useState<{ slug: string; nome: string; quantidade: string }[]>([]);
   const [reason, setReason] = useState("");
-  const [query, setQuery] = useState("");
-  const settled = useSettled(query.trim());
-  const search = useQuery<{ jogadores: Person[] }>("/api/adm/jogadores?q=" + encodeURIComponent(settled));
+  const [time, setTime] = useState("1d");
   const owner = useQuery<{ jogadores: Person[] }>(para ? "/api/adm/jogadores?q=" + para : null).data?.jogadores[0];
   useEffect(() => {
     if (owner) setPeople((list) => list.map((person) => (person.id === owner.id ? { id: owner.id, nome: owner.nome } : person)));
   }, [owner]);
-  const options = useMemo(() => (search.data?.jogadores ?? []).map((person) => ({ id: person.id, nome: person.nome, img: photoUrl(person) })), [search.data]);
   const ready = reason.trim() && (Number(money) > 0 || picked.length) && (who !== "ids" || people.length);
   const clear = () => {
     setMoney("");
@@ -135,10 +141,10 @@ function Gift({ para }: { para: string }) {
       <Heading>Mandar presente</Heading>
       <p className="mb-3 text-read text-ink-2">Chega no PC da pessoa, em Retirar presente.</p>
       <div className="flex flex-col gap-3">
-        <Tabs label="Para quem" value={who} onChange={setWho} items={[{ id: "ids", label: "Escolher" }, { id: "ativos", label: "Quem jogou hoje" }, { id: "todos", label: "Todo mundo" }]} />
+        <Tabs label="Para quem" value={who} onChange={setWho} items={[{ id: "ids", label: "Escolher" }, { id: "ativos", label: "Quem jogou" }, { id: "todos", label: "Todo mundo" }]} />
         {who === "ids" ? (
           <Field label={"Para quem (até 25)"}>
-            <Picker options={options} onQuery={setQuery} onPick={(option) => setPeople((list) => (list.some((person) => person.id === option.id) || list.length >= 25 ? list : [...list, { id: option.id, nome: option.nome }]))} placeholder="Procurar um jogador" />
+            <PersonPicker onPick={(option) => setPeople((list) => (list.some((person) => person.id === option.id) || list.length >= 25 ? list : [...list, { id: option.id, nome: option.nome }]))} />
             {people.length ? (
               <span className="mt-1 flex flex-wrap gap-1.5">
                 {people.map((person) => (
@@ -149,6 +155,11 @@ function Gift({ para }: { para: string }) {
                 ))}
               </span>
             ) : null}
+          </Field>
+        ) : null}
+        {who === "ativos" ? (
+          <Field label="Quem jogou">
+            <Select label="Quem jogou" value={time} onChange={setTime} options={RECENT} />
           </Field>
         ) : null}
         <Field label="Dinheiro">
@@ -177,7 +188,7 @@ function Gift({ para }: { para: string }) {
             <span className="block text-ink-2">{[...(Number(money) > 0 ? ["₽" + fmt(Number(money))] : []), ...picked.map((item) => (item.quantidade || "?") + "× " + item.nome)].join(", ") || "Escolha o que vai dentro."}</span>
           </span>
         </div>
-        <Do order={{ fazer: "presente", quem: who, ...(who === "ids" ? { ids: people.map((person) => person.id) } : {}), dinheiro: money, itens: picked.map((item) => ({ item: item.slug, quantidade: item.quantidade })), motivo: reason }} disabled={!ready} onDone={clear} variant="red" size="m" icon="gift">
+        <Do order={{ fazer: "presente", quem: who, ...(who === "ids" ? { ids: people.map((person) => person.id) } : who === "ativos" ? { tempo: time } : {}), dinheiro: money, itens: picked.map((item) => ({ item: item.slug, quantidade: item.quantidade })), motivo: reason }} disabled={!ready} onDone={clear} variant="red" size="m" icon="gift">
           Mandar o presente
         </Do>
       </div>
@@ -188,7 +199,10 @@ function Gift({ para }: { para: string }) {
 export function AvisosTab({ para }: { para: string }) {
   return (
     <div className={"grid grid-cols-1 items-start gap-4 lg:grid-cols-2 " + (para ? "max-lg:[&>*:last-child]:order-first" : "")}>
-      <Notice />
+      <div className="flex min-w-0 flex-col gap-4">
+        <Notice />
+        <Teaser />
+      </div>
       <Gift key={para} para={para} />
     </div>
   );

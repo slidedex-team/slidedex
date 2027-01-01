@@ -6,33 +6,46 @@ import { usageLabel } from "./tracker.js";
 
 const fmt = (value: number) => value.toLocaleString("pt-BR");
 
-/**
- * O .adm uso: os últimos dias (7 se não disser) com as pessoas ativas, os comandos, os botões e os pedidos do site mais
- * usados, e os comandos que ninguém usou no período.
- */
-export async function usageReport(container: Container, days: number, now = Date.now()): Promise<V2Payload | ReturnType<typeof errorNotice>> {
+/** O uso nos últimos dias (1 a 90, 7 se não disser), para o .adm uso e o painel do site. undefined: a contagem está desligada. */
+export async function usageData(container: Container, days: number, now = Date.now()) {
   const tracker = container.usage;
-  if (!tracker) return errorNotice("A contagem de uso não está ligada neste bot.");
+  if (!tracker) return undefined;
   await tracker.flush().catch(() => undefined);
   const span = Math.max(1, Math.min(90, Math.floor(days) || 7));
   const to = dayKey(now);
   const from = shiftDay(to, -(span - 1));
   const [totals, byDay, distinct] = await Promise.all([tracker.repository.totals(from, to), tracker.repository.activeByDay(from, to), tracker.repository.activeUsers(from, to)]);
-  const prefix = container.config.discord.prefix;
   const of = (kind: string) => totals.filter((row) => row.key.startsWith(kind + ":"));
-  const lines = (rows: { key: string; count: number }[], limit: number) => rows.slice(0, limit).map((row, index) => index + 1 + ". " + usageLabel(row.key, prefix) + " · **" + fmt(row.count) + "**");
   const commands = of("comando");
-  const buttons = of("botao");
-  const site = of("site");
-  const chat = of("chat").reduce((sum, row) => sum + row.count, 0);
-  const today = byDay.find((row) => row.day === to)?.users ?? 0;
-  const average = byDay.length ? Math.round(byDay.reduce((sum, row) => sum + row.users, 0) / span) : 0;
   const { buildCommands } = await import("../../commands/index.js");
   const used = new Set(commands.map((row) => row.key.slice("comando:".length)));
-  const unused = buildCommands()
-    .map((command) => command.name)
-    .filter((name) => !used.has(name))
-    .sort();
+  return {
+    span,
+    commands,
+    buttons: of("botao"),
+    site: of("site"),
+    chat: of("chat").reduce((sum, row) => sum + row.count, 0),
+    byDay: Array.from({ length: span }, (_, index) => shiftDay(from, index)).map((day) => ({ day, users: byDay.find((row) => row.day === day)?.users ?? 0 })),
+    today: byDay.find((row) => row.day === to)?.users ?? 0,
+    average: Math.round(byDay.reduce((sum, row) => sum + row.users, 0) / span),
+    distinct,
+    unused: buildCommands()
+      .map((command) => command.name)
+      .filter((name) => !used.has(name))
+      .sort(),
+  };
+}
+
+/**
+ * O .adm uso: os últimos dias (7 se não disser) com as pessoas ativas, os comandos, os botões e os pedidos do site mais
+ * usados, e os comandos que ninguém usou no período.
+ */
+export async function usageReport(container: Container, days: number, now = Date.now()): Promise<V2Payload | ReturnType<typeof errorNotice>> {
+  const usage = await usageData(container, days, now);
+  if (!usage) return errorNotice("A contagem de uso não está ligada neste bot.");
+  const { span, commands, buttons, site, chat, today, average, distinct, unused } = usage;
+  const prefix = container.config.discord.prefix;
+  const lines = (rows: { key: string; count: number }[], limit: number) => rows.slice(0, limit).map((row, index) => index + 1 + ". " + usageLabel(row.key, prefix) + " · **" + fmt(row.count) + "**");
   const period = span === 1 ? "hoje" : "nos últimos " + span + " dias";
   const card = new ContainerBuilder()
     .setAccentColor(COLORS.brand)

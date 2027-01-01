@@ -33,7 +33,7 @@ export function Toasts() {
     return () => void watchers.delete(add);
   }, []);
   return (
-    <div className="pointer-events-none fixed bottom-[calc(var(--tab)+14px+env(safe-area-inset-bottom))] left-1/2 z-90 flex w-max max-w-[calc(100vw-32px)] -translate-x-1/2 flex-col items-center gap-2 md:bottom-6" role="status" aria-live="polite">
+    <div className="pointer-events-none fixed bottom-[calc(var(--tab)+14px+env(safe-area-inset-bottom))] left-1/2 z-90 flex w-max max-w-[min(42rem,calc(100vw-32px))] -translate-x-1/2 flex-col items-center gap-2 md:bottom-6 [body:has([role=alertdialog])_&]:z-70" role="status" aria-live="polite">
       {list.map((item) => (
         <div key={item.id} className={"toast" + (item.out ? " out" : "")}>
           {item.img ? <img src={item.img} alt="" /> : item.icon ? <span className="ti"><Icon name={item.icon} /></span> : null}

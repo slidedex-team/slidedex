@@ -76,7 +76,8 @@ test(".adm: só o dono do bot usa; dá e tira itens, mexe no dinheiro e dá Pok�
 
 test(".adm oak: o dono do bot ou quem gerencia o servidor liga e desliga o Professor Oak no servidor", async () => {
   const saved = new Map<string, unknown>();
-  const rooms = { get: async (_: string, id: string) => saved.get(id), save: async (_: string, id: string, data: unknown) => void saved.set(id, data), delete: async (_: string, id: string) => void saved.delete(id) };
+  const history = new Map<string, unknown>();
+  const rooms = { get: async (_: string, id: string) => saved.get(id), save: async (kind: string, id: string, data: unknown) => void (kind === "adm-log" ? history : saved).set(id, data), delete: async (_: string, id: string) => void saved.delete(id) };
   const container = { rooms, permissions: { isOwner: (id: string) => id === OWNER }, logger: { info() {}, warn() {} } } as unknown as Container;
   const run = async (author: string, line: string, manager = false) => {
     const replies: string[] = [];
@@ -98,4 +99,5 @@ test(".adm oak: o dono do bot ou quem gerencia o servidor liga e desliga o Profe
   assert.match(await run(OWNER, "oak on"), /voltou a responder/);
   assert.equal(saved.size, 0);
   assert.match(await run(OWNER, "oak"), /está \*\*ligado\*\*/);
+  assert.equal(history.size, 1, "só o que o dono do bot mudou vai para o histórico dos donos");
 });

@@ -109,13 +109,15 @@ src/site
 
 Só para os donos do bot (`BOT_OWNER_IDS`, ou a lista de `src/config/env.ts`), no menu da foto. Para qualquer outra conta, `/admin` e `/api/adm` respondem o mesmo 404 de um endereço errado.
 
-- **Início:** a saúde do bot, do Discord, do banco e do site, a memória, os erros da última hora, quantas pessoas usaram por dia e o que mais usaram, o backup na hora e as pausas.
-- **Jogadores:** a busca por nome ou ID e a ficha: dar e tirar item, dinheiro e Pokémon, curar, destravar, voltar o save de um backup (compara os dois antes) e banir.
-- **Acesso:** as portas do jogo, Hoenn, a waitlist e quem já foi liberado.
-- **Avisos e presentes:** o aviso aos servidores e os presentes que esperam no PC, com a prévia do lado.
+- **Início:** a saúde do bot, do Discord, do banco e do site, a memória, os erros da última hora, quantas pessoas usaram por dia e o que mais usaram (7, 14, 30 ou 90 dias), o backup na hora e as pausas.
+- **Jogadores:** a busca por nome ou ID e a ficha: dar e tirar item, dinheiro e Pokémon, curar, destravar, voltar o save de um backup (compara os dois antes), banir e zerar o jogo da pessoa.
+- **Acesso:** as portas do jogo, Hoenn, liberar alguém pelo ID, o convite do servidor, a waitlist, quem já foi liberado e zerar os testes (a waitlist, todos os jogos ou tudo, só até o lançamento).
+- **Avisos e presentes:** o aviso aos servidores, os presentes que esperam no PC, com a prévia, e o teaser do lançamento no canal escolhido.
+- **Mystery Gift:** o `.evento`: criar, mudar, publicar e encerrar os Wonder Cards e as Wonder News, com a imagem do cartão como sai no jogo.
+- **Servidor:** em cada servidor do bot, os canais (jogo, aparições, avisos e erros, com o que falta de permissão), o Prof. Oak, os bans, os lugares fechados ou barrados e o registro da moderação.
 - **Histórico:** o que os donos fizeram nos últimos seis meses, pelo `.adm` e pelo site (`src/modules/ops/adminLog.ts`).
 
-O bot manda a lista de donos junto da lista de acesso, e a rota (`routes/admin.ts`) confere a conta. O que se lê e se faz vai ao bot como um pedido `adm`, com uma fila própria (`TravelRequests.panel`): a resposta só volta para quem pediu, não passa pelo ao vivo, e um backup demorado não segura os pedidos dos jogadores. O bot (`src/commands/admin/panel.ts`) confere de novo quem pediu e cada campo. O que mexe com muita gente ou é difícil de desfazer responde primeiro com o que vai acontecer e um código: ele vale uma vez, por 5 minutos, só para o mesmo pedido do mesmo dono. O painel é a única parte do site que mostra IDs do Discord.
+O bot manda a lista de donos junto da lista de acesso, e a rota (`routes/admin.ts`) confere a conta. O que se lê e se faz vai ao bot como um pedido `adm`, com uma fila própria (`TravelRequests.panel`): a resposta só volta para quem pediu, não passa pelo ao vivo, e um backup demorado não segura os pedidos dos jogadores. O bot (`src/commands/admin/panel.ts`) confere de novo quem pediu e cada campo. O que mexe com muita gente ou é difícil de desfazer responde primeiro com o que vai acontecer e um código: ele vale uma vez, por 5 minutos, só para o mesmo pedido do mesmo dono. No que não tem volta (zerar), a pessoa digita o código, como no Discord. O painel é a única parte do site que mostra IDs do Discord.
 
 ## Bot e site
 

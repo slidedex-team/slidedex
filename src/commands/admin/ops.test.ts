@@ -91,7 +91,7 @@ async function setup(dir = path.join(os.tmpdir(), "slidedex-sem-backup")) {
   for (const [index, id] of [ASH, GARY].entries()) await game.register(id, { trainerId: index + 1, secretId: 2 }, { gender: "male", clockOffset: 0 });
   const run = async (line: string, author = OWNER) => {
     const replies: string[] = [];
-    const message = { author: { id: author }, content: ".adm " + line, guildId: "g1", guild: { id: "g1" }, member: null, client, reply: async (payload: { content?: string }) => replies.push(payload.content ?? "") };
+    const message = { author: { id: author }, content: ".adm " + line, guildId: "g1", guild: { id: "g1" }, member: null, client, reply: async (payload: { content?: string; components?: { toJSON(): unknown }[] }) => replies.push(payload.content ?? JSON.stringify(payload.components?.map((part) => part.toJSON()))) };
     await admin.execute({ message, args: line.split(/\s+/).filter(Boolean), prefix: ".", container } as never);
     return replies.join("\n");
   };
@@ -102,15 +102,14 @@ async function setup(dir = path.join(os.tmpdir(), "slidedex-sem-backup")) {
 
 const gate = (container: Container, userId: string, command = "jogar", now = Date.now()) => commandGate(container, { userId, command, guildId: null, channel: { id: "c" } } as never, now);
 
-test(".adm emergencia: só o dono usa, e as duas listas cabem numa mensagem", async () => {
+test(".adm emergencia: só o dono usa, e a lista de todos os comandos leva a ela", async () => {
   const { run } = await setup();
   for (const command of ["emergencia", "pausar tudo", "portas abrir confirmar", "hoenn abrir confirmar", "anunciar oi", "saude", "soltar " + GARY, "save " + GARY, "presente todos confirmar 10 | x"]) assert.match(await run(command, ASH), /Só o dono do bot/, command);
   const help = await run("emergencia");
   assert.match(help, /Se algo der errado/);
-  assert.ok(help.length < 2000, "cabe: " + help.length);
+  for (const command of ["saude", "pausar", "voltar", "anunciar", "soltar", "save"]) assert.ok(help.includes(".adm " + command), command);
   const all = await run("");
-  assert.match(all, /adm emergencia/);
-  assert.ok(all.length < 2000 && /registro \(também/.test(all), "a lista inteira não é cortada: " + all.length);
+  for (const topic of ["Jogadores", "Se algo der errado", "Lançamento", "Moderação"]) assert.ok(all.includes(topic), topic);
 });
 
 test(".adm pausar: cada parte para sozinha, o dono continua, a pausa vence e sobrevive ao reinício", async () => {

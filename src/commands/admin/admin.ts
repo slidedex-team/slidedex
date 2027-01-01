@@ -10,40 +10,20 @@ import { linkRow } from "../../modules/ui/siteLink.js";
 import { COLORS, errorNotice, notice } from "../../modules/ui/v2.js";
 import { channelSettings } from "../../modules/playerThreads/channels.js";
 import { usageReport } from "../../modules/usage/report.js";
-import { canModerate, isModerationAction, moderationCommand, moderationUsage } from "../../modules/moderation/commands.js";
+import { isModerationAction, moderationCommand } from "../../modules/moderation/commands.js";
 import { PermissionFlagsBits } from "discord.js";
-import { accessCommand, accessUsage, isAccessAction } from "../../modules/access/commands.js";
+import { accessCommand, isAccessAction } from "../../modules/access/commands.js";
 import { oakDisabled, setOakDisabled } from "../../modules/oak/oak.js";
 import { botItemNote, giveBotItem } from "../../modules/items/bagSpace.js";
-import { giftCommand, giftUsage } from "../../modules/gifts/command.js";
+import { giftCommand } from "../../modules/gifts/command.js";
+import { isHelpWord, topicNamed, usageFor } from "../../modules/ops/adminHelp.js";
+import { adminHelp, staffLevel, unknownCommand } from "./ajuda.js";
 import { isOpsAction, opsCommand } from "./ops.js";
 import { givePokemonBack, listPokemon, takePokemon } from "./takePokemon.js";
 
 const money = (value: number) => "₽" + value.toLocaleString("pt-BR");
-
-function usage(prefix: string): string {
-  const p = "`" + prefix + "adm ";
-  return [
-    "### 🛠️ Comandos do dono do bot",
-    "Só o dono do bot usa. O jogador pode ser uma menção ou o ID.",
-    p + "emergencia` pausar, abrir, avisar, soltar e restaurar",
-    p + "ver @jogador` mostra dinheiro, mochila e equipe",
-    p + "item dar @jogador <item> [quantidade]`",
-    p + "item tirar @jogador <item> [quantidade|tudo]`",
-    p + "dinheiro dar|tirar|definir @jogador <valor>`",
-    p + "pokemon dar @jogador <espécie> [nível] [shiny]`",
-    giftUsage(prefix),
-    p + "curar @jogador` cura a equipe",
-    p + "memoria` mostra quanto de RAM o bot está usando",
-    p + "backup` faz um backup dos saves agora e manda na sua DM",
-    p + "erros` faz este canal receber os avisos e erros do bot; " + p + "erros off` desliga",
-    p + "uso [dias]` mostra os comandos, botões e pedidos do site mais usados e quantas pessoas usaram o bot (7 dias se não disser)",
-    p + "canais` mostra e escolhe o canal de jogo, de aparições e de avisos do servidor (também para quem gerencia o servidor)",
-    p + "oak [on|off]` liga ou desliga o Prof. Oak (o `" + prefix + "oak`) neste servidor (também para quem gerencia o servidor)",
-    accessUsage(prefix),
-    p + "moderacao` banir, desbanir, banidos e o registro (também para quem gerencia ou modera o servidor)",
-  ].join("\n");
-}
+/** Os comandos que mexem num jogador. */
+const ON_PLAYER = new Set(["ver", "item", "itens", "dinheiro", "money", "pokemon", "pokémon", "curar"]);
 
 /** <@123>, <@!123> ou o ID puro. */
 function userIdOf(token: string | undefined): string | undefined {
@@ -62,10 +42,11 @@ function itemAndAmount(container: Container, words: string[]): { item: ReturnTyp
 
 export default defineCommand({
   name: "adm",
-  description: "Comandos do dono do bot (itens, dinheiro e Pokémon dos jogadores).",
+  description: "Os comandos dos donos do bot e da moderação, por assunto. Com um assunto ou uma palavra, explica: `.adm ajuda trocas`.",
   aliases: ["admin", "dono"],
-  usage: "<ver|item|dinheiro|pokemon|presente|curar|emergencia|saude|pausar|voltar|portas|anunciar|soltar|save|memoria|backup|erros|uso|canais|oak|banir|desbanir|banidos|registro|acesso|permitir|remover|fila|recusar|convite> ...",
+  usage: "[ajuda <assunto>]",
   async execute({ message, args, prefix, container }) {
+    const level = staffLevel(container, message.author.id, message.member?.permissions);
     // os canais do servidor: o dono do bot ou quem gerencia o servidor
     if (["canais", "canal", "canals"].includes(args[0]?.trim().toLowerCase() ?? "")) {
       const allowed = container.permissions.isOwner(message.author.id) || Boolean(message.member?.permissions?.has?.(PermissionFlagsBits.ManageGuild));
@@ -75,6 +56,7 @@ export default defineCommand({
       }
       const result = await channelSettings(container, message.guild, message.channelId, args.slice(1).map((arg) => arg.trim()).filter(Boolean));
       if (result.ok) container.logger.info("[adm] " + message.author.id + " canais em " + message.guild.id + ": " + args.slice(1).join(" "));
+      if (result.ok && args.length > 1 && level === "dono") await noteAdmin(container, message.author.id, message.guild.name + ": " + result.text.split("\n")[0]);
       await message.reply(result.ok ? notice(result.text, COLORS.success) : errorNotice(result.text));
       return;
     }
@@ -94,22 +76,36 @@ export default defineCommand({
       }
       await setOakDisabled(container, message.guild.id, off);
       container.logger.info("[adm] " + message.author.id + (off ? " desligou" : " ligou") + " o .oak em " + message.guild.id);
+      if (level === "dono") await noteAdmin(container, message.author.id, (off ? "Desliguei" : "Liguei") + " o Prof. Oak em " + message.guild.name + ".");
       await message.reply(notice(off ? "🔕 O Prof. Oak não responde mais perguntas neste servidor." : "🧑‍🔬 O Prof. Oak voltou a responder perguntas neste servidor.", COLORS.success));
       return;
     }
     // a moderação do servidor: o dono do bot ou quem gerencia ou modera o servidor
     const first = args[0]?.trim().toLowerCase() ?? "";
-    if (isModerationAction(first) || ["moderacao", "moderação", "mod"].includes(first)) {
+    if (isModerationAction(first)) {
       if (!message.guild) {
         await message.reply(errorNotice("Use dentro de um servidor."));
         return;
       }
-      const result = isModerationAction(first) ? await moderationCommand(container, message, args.map((arg) => arg.trim()).filter(Boolean)) : canModerate(container, message) ? { ok: true, text: moderationUsage(prefix) } : { ok: false, text: "Só o dono do bot ou quem tem **Gerenciar servidor** ou **Moderar membros** usa a moderação." };
+      const result = await moderationCommand(container, message, args.map((arg) => arg.trim()).filter(Boolean));
       await message.reply(result.ok ? notice(result.text, COLORS.brand) : errorNotice(result.text));
       return;
     }
-    if (!container.permissions.isOwner(message.author.id)) {
-      await message.reply(message.guild && canModerate(container, message) ? notice(moderationUsage(prefix) + "\n-# Os outros comandos do " + prefix + "adm são só do dono do bot.", COLORS.brand) : errorNotice("Só o dono do bot pode usar esse comando."));
+    if (!level) {
+      await message.reply(errorNotice("Só o dono do bot pode usar esse comando."));
+      return;
+    }
+    if (!first || isHelpWord(first)) {
+      await message.reply(adminHelp(container, message.author.id, level, args.slice(1).join(" ").trim()));
+      return;
+    }
+    // "presentes" e "acesso" também são comandos: eles só abrem o assunto pelo .adm ajuda
+    if (topicNamed(first) && !isAccessAction(first) && !(first.startsWith("presente") && args.length > 1)) {
+      await message.reply(adminHelp(container, message.author.id, level, first));
+      return;
+    }
+    if (level !== "dono") {
+      await message.reply(errorNotice("Esse comando é só do dono do bot. O que você pode usar: `" + prefix + "adm`."));
       return;
     }
     if (isOpsAction(first)) {
@@ -146,6 +142,7 @@ export default defineCommand({
       const off = rest[0]?.toLowerCase() === "off";
       await setErrorChannel(container, off ? undefined : message.channelId);
       container.logger.info("[adm] " + message.author.id + (off ? " desligou o canal de erros" : " escolheu o canal de erros " + message.channelId));
+      await noteAdmin(container, message.author.id, off ? "Os erros do bot não vão mais para um canal." : "Os avisos e erros do bot agora vão para <#" + message.channelId + ">.");
       await message.reply(notice(off ? "🔕 O bot não manda mais os erros para um canal (continuam no log)." : "🚨 Este canal passa a receber os avisos e erros do bot, juntos a cada 15 segundos.", COLORS.success));
       return;
     }
@@ -165,8 +162,12 @@ export default defineCommand({
     }
     const action = ["ver", "curar"].includes(group?.toLowerCase() ?? "") ? undefined : rest.shift()?.toLowerCase();
     const targetId = userIdOf(rest.shift());
-    if (!group || !targetId) {
-      await message.reply(notice(usage(prefix), COLORS.brand));
+    if (!group || !ON_PLAYER.has(group.toLowerCase())) {
+      await message.reply(unknownCommand(container, level, group ?? ""));
+      return;
+    }
+    if (!targetId) {
+      await message.reply(errorNotice(usageFor(group, prefix)));
       return;
     }
     const trainer = await container.trainers.find(targetId);
@@ -198,7 +199,7 @@ export default defineCommand({
       case "itens": {
         const { item, amount } = itemAndAmount(container, rest);
         if (!item || (action !== "dar" && action !== "tirar")) {
-          await message.reply(errorNotice(item ? usage(prefix) : "Não achei esse item. Ex.: `" + prefix + "adm item dar @jogador poke ball 10`"));
+          await message.reply(errorNotice(item ? usageFor(group, prefix) : "Não achei esse item. Ex.: `" + prefix + "adm item dar @jogador poke ball 10`"));
           return;
         }
         const label = container.emojis.item(item.name, "🎒") + " **" + item.displayName + "**";
@@ -278,8 +279,6 @@ export default defineCommand({
         await done("Curei os " + healed + " Pokémon da equipe de " + who + ".");
         return;
       }
-      default:
-        await message.reply(notice(usage(prefix), COLORS.brand));
     }
   },
 });

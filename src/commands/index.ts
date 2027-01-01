@@ -38,6 +38,7 @@ import { createHelpButton, createHelpCommand, IN_GAME, type CommandSection } fro
 import site from "./general/site.js";
 import { createOakCommand } from "./general/oak.js";
 import admin from "./admin/admin.js";
+import { adminHelpButton } from "./admin/ajuda.js";
 import evento, { eventButton } from "./admin/evento.js";
 import teaser from "./admin/teaser.js";
 import { mysteryGiftButton } from "../modules/mysteryGift/player.js";
@@ -77,5 +78,5 @@ export function buildCommands(): Command[] {
 }
 
 export function buildButtons(): ButtonHandler[] {
-  return [registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, partyActionButton, heldItemButton, exportButton, pokedexButton, bagButton, bagCloseButton, bagGiveButton, bagPickSelect, bagItemSelect, bagUseButton, bagTossButton, playButton, battleButton, battleItemSelect, bagSelectMenu, useButton, useCursorButton, useCancelButton, useSelectMenu, learnButton, learnOpenButton, evolveButton, evolutionReplayButton, tradeButton, teachyTvButton, fameCheckerButton, townMapButton, mailButton, rankingButton, multiBattleButton, challengeButton, minigameButton, unionChatButton, achievementsButton, hubButton, infoButton, helpButton, eventButton, mysteryGiftButton, waitlistButton, regionButton, editionButton, createHelpButton(buildCommandSections, ownerSections)];
+  return [adminHelpButton, registerGenderButton, clockButton, trainerCardButton, summaryButton, partyButton, partyActionButton, heldItemButton, exportButton, pokedexButton, bagButton, bagCloseButton, bagGiveButton, bagPickSelect, bagItemSelect, bagUseButton, bagTossButton, playButton, battleButton, battleItemSelect, bagSelectMenu, useButton, useCursorButton, useCancelButton, useSelectMenu, learnButton, learnOpenButton, evolveButton, evolutionReplayButton, tradeButton, teachyTvButton, fameCheckerButton, townMapButton, mailButton, rankingButton, multiBattleButton, challengeButton, minigameButton, unionChatButton, achievementsButton, hubButton, infoButton, helpButton, eventButton, mysteryGiftButton, waitlistButton, regionButton, editionButton, createHelpButton(buildCommandSections, ownerSections)];
 }

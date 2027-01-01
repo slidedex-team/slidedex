@@ -1,5 +1,6 @@
-import { PermissionFlagsBits, type Message } from "discord.js";
+import { PermissionFlagsBits, type Client, type Message } from "discord.js";
 import type { Container } from "../../core/container.js";
+import { usageFor } from "../ops/adminHelp.js";
 import { notifyPlayer } from "../playerThreads/notify.js";
 import { closedText, GLOBAL, parseDuration, untilText, type ModLog } from "./moderation.js";
 import { placeFrom } from "./places.js";
@@ -29,6 +30,7 @@ const ACTIONS: Record<string, "banir" | "desbanir" | "banidos" | "registro" | "f
   logs: "registro",
 };
 
+export const moderationWords = Object.keys(ACTIONS);
 export const isModerationAction = (word: string | undefined): boolean => Boolean(word && Object.hasOwn(ACTIONS, word.toLowerCase()));
 
 /** Quem modera: o dono do bot ou quem tem Gerenciar servidor ou Moderar membros. */
@@ -38,50 +40,38 @@ export function canModerate(container: Container, message: Message<true>): boole
   return Boolean(permissions?.has?.(PermissionFlagsBits.ManageGuild) || permissions?.has?.(PermissionFlagsBits.ModerateMembers));
 }
 
-export function moderationUsage(prefix: string): string {
-  const p = "`" + prefix + "adm ";
-  return [
-    "### 👮 Moderação do SlideDex",
-    "Para o dono do bot e para quem tem **Gerenciar servidor** ou **Moderar membros**.",
-    p + "banir @jogador [tempo] [motivo]` a pessoa não usa mais o bot neste servidor (tempo: 30m, 2h, 7d, 2sem; sem tempo, até tirar)",
-    p + "desbanir @jogador` tira o ban",
-    p + "banidos` quem está banido, até quando e por quê",
-    p + "registro` as últimas ações de moderação",
-    "**Lugares do jogo**",
-    p + "fechar <lugar> [tempo] [motivo]` ninguém do servidor entra no lugar (andando, viajando ou de Fly); quem está lá dentro pode sair",
-    p + "abrir <lugar>` abre de novo",
-    p + "barrar @jogador <lugar> [tempo] [motivo]` só essa pessoa não entra no lugar",
-    p + "liberar @jogador <lugar>` tira a barreira dela",
-    p + "fechados` os lugares fechados e quem está barrado de onde",
-    p + "destravar @jogador` leva quem ficou preso para o último Centro Pokémon em que entrou (a viagem e a cena param; sem perder dinheiro)",
-    "-# O lugar é o nome como aparece no jogo (Pokémon Tower, Game Corner, Route 5); os andares e as partes dele fecham juntos.",
-    "-# O dono do bot pode pôr `global` no banir, desbanir, fechar e abrir: vale em todos os servidores e no site.",
-  ].join("\n");
-}
-
 const userIdOf = (token: string | undefined) => /^<@!?(\d{17,20})>$/.exec(token ?? "")?.[1] ?? (/^\d{17,20}$/.test(token ?? "") ? token : undefined);
 
 const ACTION_LABEL: Record<ModLog["action"], string> = { banir: "🛑 baniu", desbanir: "✅ desbaniu", fechar: "🚧 fechou", abrir: "✅ abriu", barrar: "🚧 barrou", liberar: "✅ liberou", destravar: "🧭 destravou" };
 
-/** A linha do registro: quem fez o quê com quem (e onde). */
-function logLine(entry: ModLog): string {
-  const when = "<t:" + Math.floor(entry.at / 1000) + ":R> <@" + entry.by + "> " + ACTION_LABEL[entry.action];
+/** O que uma ação do registro fez, com quem e onde ("🛑 baniu <@1>, sem prazo"). */
+export function logWhat(entry: ModLog): string {
+  const did = ACTION_LABEL[entry.action];
   const global = entry.guildId === GLOBAL ? " 🌐" : "";
   const until = entry.action === "banir" || entry.action === "fechar" || entry.action === "barrar" ? ", " + untilText(entry.until) : "";
   const reason = entry.reason ? " · " + entry.reason : "";
   switch (entry.action) {
     case "fechar":
     case "abrir":
-      return "- " + when + " **" + entry.place + "**" + global + until + reason;
+      return did + " **" + entry.place + "**" + global + until + reason;
     case "barrar":
-      return "- " + when + " <@" + entry.target + "> de **" + entry.place + "**" + until + reason;
+      return did + " <@" + entry.target + "> de **" + entry.place + "**" + until + reason;
     case "liberar":
-      return "- " + when + " <@" + entry.target + "> em **" + entry.place + "**";
+      return did + " <@" + entry.target + "> em **" + entry.place + "**";
     case "destravar":
-      return "- " + when + " <@" + entry.target + ">" + (entry.place ? " (estava em **" + entry.place + "**)" : "");
+      return did + " <@" + entry.target + ">" + (entry.place ? " (estava em **" + entry.place + "**)" : "");
     default:
-      return "- " + when + " <@" + entry.target + ">" + global + until + reason;
+      return did + " <@" + entry.target + ">" + global + until + reason;
   }
+}
+
+const logLine = (entry: ModLog) => "- <t:" + Math.floor(entry.at / 1000) + ":R> <@" + entry.by + "> " + logWhat(entry);
+
+/** O aviso da moderação para o jogador no tópico de jogo dele (marcando), na DM ou nada, como ele escolheu nas Opções. */
+export async function tellPlayer(container: Container, client: Client | undefined, guildId: string, userId: string, line: string): Promise<void> {
+  const row = await container.campaigns?.get(userId).catch(() => undefined);
+  if (!row || !client) return;
+  await notifyPlayer(client, container, row.state, { guildId, channelId: row.channelId }, userId, line).catch(() => false);
 }
 
 /**
@@ -103,12 +93,7 @@ export async function moderationCommand(container: Container, message: Message<t
   const words = rest.filter((token) => token.toLowerCase() !== "global");
   const by = message.author.id;
   const log = (what: string) => container.logger.info("[mod] " + by + " em " + guild.id + ": " + what);
-  // o aviso para o jogador no tópico de jogo dele (marcando), na DM ou nada, como ele escolheu nas Opções
-  const tell = async (userId: string, line: string) => {
-    const row = await container.campaigns?.get(userId).catch(() => undefined);
-    if (!row || !message.client) return;
-    await notifyPlayer(message.client, container, row.state, { guildId: guild.id, channelId: row.channelId }, userId, line).catch(() => false);
-  };
+  const tell = (userId: string, line: string) => tellPlayer(container, message.client, guild.id, userId, line);
 
   switch (action) {
     case "banir": {
@@ -197,6 +182,6 @@ export async function moderationCommand(container: Container, message: Message<t
       return { ok: true, text: "🧭 <@" + target + "> saiu de **" + done.from + "** e está em **" + done.to + "**. A viagem e a cena que estavam rodando pararam; no próximo `" + prefix + "jogar` ele vê o aviso." };
     }
     default:
-      return { ok: true, text: moderationUsage(prefix) };
+      return { ok: true, text: usageFor(word ?? "", prefix) };
   }
 }

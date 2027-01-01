@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import type { Message } from "discord.js";
+import type { Client, Message } from "discord.js";
 import type { Container } from "../../core/container.js";
 import { discordId } from "../../db/saves.js";
 import { withCampaignLock } from "../../modules/campaign/lock.js";
@@ -35,65 +35,63 @@ async function eraseGame(container: Container, userId: string, guildId: string |
 }
 
 /** O backup de antes de apagar, guardado no bot e mandado na DM de quem pediu. */
-async function backupFirst(container: Container, message: Message): Promise<string> {
+async function backupFirst(container: Container, client: Client, by: string): Promise<string> {
   const { gzip, name, bytes } = await container.backups!.run();
-  const sent = await message.author.send({ content: "💾 **Backup de antes de zerar**: " + Math.round(bytes / 1024) + " KB.", files: [{ attachment: gzip, name }] }).then(() => true, () => false);
+  const user = await client.users.fetch(by).catch(() => undefined);
+  const sent = await user?.send({ content: "💾 **Backup de antes de zerar**: " + Math.round(bytes / 1024) + " KB.", files: [{ attachment: gzip, name }] }).then(() => true, () => false);
   return sent ? "-# O backup de antes está na sua DM." : "-# O backup de antes está guardado no bot. Não consegui mandar na sua DM.";
 }
 
-/**
- * .adm zerar <@jogador|waitlist|jogos|tudo>: apaga os testes antes do lançamento. Mostra o que vai sumir e só apaga com o
- * código que acabou de mostrar, depois de guardar um backup. Quem está liberado, os bans, os canais e os ajustes ficam.
- */
-export async function resetCommand(container: Container, message: Message, target: string | undefined, args: string[], prefix: string, now = Date.now()): Promise<Result> {
+export interface ResetPlan {
+  what: string;
+  title: string;
+  lines: string[];
+  games: string[];
+  entries: string[];
+}
+
+/** O que some e o que fica ao zerar isto (o .adm zerar e o painel do site mostram antes de apagar). what: uma parte ou o ID de uma pessoa. */
+export async function resetPlan(container: Container, what: string, now = Date.now()): Promise<ResetPlan | { error: string }> {
   const { rooms, backups } = container;
-  const typed = (args[0] ?? "").toLowerCase();
-  const scope = Object.hasOwn(SCOPES, typed) ? SCOPES[typed] : undefined;
-  const command = (what: string) => "`" + prefix + "adm zerar " + what + "`";
-  if (!target && !scope) return { ok: false, text: ["Diga o que zerar:", command("waitlist") + " todas as inscrições, os números e os presentes", command("@jogador") + " o jogo de uma pessoa", command("jogos") + " o jogo de todo mundo", command("tudo") + " os jogos e a waitlist", "-# Eu mostro o que vai sumir antes de apagar. Para tirar uma pessoa só da waitlist: `" + prefix + "adm waitlist tirar @pessoa`."].join("\n") };
-  if (!backups || !rooms) return { ok: false, text: "Sem o banco e o backup ligados eu não apago nada." };
-  if (scope && now >= LAUNCH_AT) return { ok: false, text: "O SlideDex já foi lançado: não dá mais para zerar todo mundo de uma vez. Uma pessoa de cada vez ainda dá: " + command("@jogador") + "." };
-
-  const what = target ? discordId(target) : scope!;
-  const shown = target ? "<@" + what + ">" : what;
+  const scope = Object.hasOwn(SCOPES, what) ? SCOPES[what]! : undefined;
+  if (!backups || !rooms) return { error: "Sem o banco e o backup ligados eu não apago nada." };
+  if (scope && now >= LAUNCH_AT) return { error: "O SlideDex já foi lançado: não dá mais para zerar todo mundo de uma vez. Uma pessoa de cada vez ainda dá." };
+  const shown = "<@" + what + ">";
   const [players, listed] = await Promise.all([container.trainers.ids(), waitlistPeople(container, rooms)]);
-  const games = target ? players.filter((id) => id === what) : scope === "waitlist" ? [] : players;
+  const games = !scope ? players.filter((id) => id === what) : scope === "waitlist" ? [] : players;
   const entries = scope === "waitlist" || scope === "tudo" ? listed : [];
-  if (!games.length && !entries.length) return { ok: false, text: target ? shown + " não tem cadastro no jogo." : "Não há nada para zerar aí." };
+  if (!games.length && !entries.length) return { error: scope ? "Não há nada para zerar aí." : shown + " não tem cadastro no jogo." };
+  return {
+    what: scope ?? what,
+    title: "Zerar " + (scope ? { waitlist: "a waitlist", jogos: "todos os jogos", tudo: "tudo" }[scope] : "o jogo de " + shown),
+    lines: [
+      ...(games.length ? [(scope ? "O jogo inteiro de " + people(games.length) : "O jogo inteiro de " + shown) + ", em Kanto e em Hoenn: personagem, Pokémon, mochila, Pokédex, história, missões, conquistas e pontos."] : []),
+      ...(entries.length ? ["A waitlist inteira, com " + people(entries.length) + ": inscrição, número e presente. A próxima volta a ser a nº 1."] : []),
+      "**Continua como está:** quem está liberado no teste, os bans, os canais e os ajustes do bot.",
+      "Antes de apagar, eu guardo um backup.",
+    ],
+    games,
+    entries,
+  };
+}
 
-  const asked = waiting.get(message.author.id);
-  if (args[1]?.toLowerCase() !== YES || !asked || asked.what !== what || asked.code !== args[2] || now - asked.at > CONFIRM_MS) {
-    const code = String(randomInt(1000, 10_000));
-    waiting.set(message.author.id, { what, code, at: now });
-    return {
-      ok: true,
-      text: [
-        "### ⚠️ Zerar " + (target ? "o jogo de " + shown : { waitlist: "a waitlist", jogos: "todos os jogos", tudo: "tudo" }[scope!]),
-        ...(games.length ? [(target ? "O jogo inteiro de " + shown : "O jogo inteiro de " + people(games.length)) + ", em Kanto e em Hoenn: personagem, Pokémon, mochila, Pokédex, história, missões, conquistas e pontos."] : []),
-        ...(entries.length ? ["A waitlist inteira, com " + people(entries.length) + ": inscrição, número e presente. A próxima volta a ser a nº 1."] : []),
-        "**Continua como está:** quem está liberado no teste, os bans, os canais e os ajustes do bot.",
-        "Antes de apagar, eu guardo um backup.",
-        "Para apagar: " + command(shown + " " + YES + " " + code),
-        "-# O código vale 5 minutos.",
-      ].join("\n"),
-    };
-  }
-  waiting.delete(message.author.id);
-
-  const saved = await backupFirst(container, message);
+/** Apaga o que o plano mostrou, depois do backup. */
+export async function runReset(container: Container, client: Client, by: string, plan: ResetPlan, guildId: string | null): Promise<string[]> {
+  const everyone = Object.hasOwn(SCOPES, plan.what);
+  const saved = await backupFirst(container, client, by);
   const done: string[] = [];
-  if (entries.length) {
-    done.push("- Waitlist: " + people((await leaveWaitlist(container, rooms, entries)).left.length) + " a menos.");
-    refreshAnnouncements(message.client, container);
+  if (plan.entries.length) {
+    done.push("- Waitlist: " + people((await leaveWaitlist(container, container.rooms!, plan.entries)).left.length) + " a menos.");
+    refreshAnnouncements(client, container);
   }
-  if (games.length) {
-    if (!target) for (const guildId of message.client.guilds.cache.keys()) if (tournamentIn(guildId)) await cancelTournament(container, guildId);
+  if (plan.games.length) {
+    if (everyone) for (const guild of client.guilds.cache.keys()) if (tournamentIn(guild)) await cancelTournament(container, guild);
     let erased = 0;
     let mons = 0;
     const failed: string[] = [];
-    for (const id of games) {
+    for (const id of plan.games) {
       try {
-        const result = await eraseGame(container, id, message.guildId);
+        const result = await eraseGame(container, id, guildId);
         if (!result) continue;
         erased++;
         mons += result.pokemon;
@@ -107,5 +105,27 @@ export async function resetCommand(container: Container, message: Message, targe
     const synced = await container.syncSite?.().then(() => true, () => false);
     if (synced === false) done.push("- ⚠️ O site não respondeu: ele esquece esses jogos quando o bot reiniciar.");
   }
-  return { ok: true, text: ["🧹 **Zerado.**", ...done, saved].join("\n") };
+  return [...done, saved];
+}
+
+/**
+ * .adm zerar <@jogador|waitlist|jogos|tudo>: apaga os testes antes do lançamento. Mostra o que vai sumir e só apaga com o
+ * código que acabou de mostrar, depois de guardar um backup. Quem está liberado, os bans, os canais e os ajustes ficam.
+ */
+export async function resetCommand(container: Container, message: Message, target: string | undefined, args: string[], prefix: string, now = Date.now()): Promise<Result> {
+  const typed = (args[0] ?? "").toLowerCase();
+  const scope = Object.hasOwn(SCOPES, typed) ? SCOPES[typed] : undefined;
+  const command = (what: string) => "`" + prefix + "adm zerar " + what + "`";
+  if (!target && !scope) return { ok: false, text: ["Diga o que zerar:", command("waitlist") + " todas as inscrições, os números e os presentes", command("@jogador") + " o jogo de uma pessoa", command("jogos") + " o jogo de todo mundo", command("tudo") + " os jogos e a waitlist", "-# Eu mostro o que vai sumir antes de apagar. Para tirar uma pessoa só da waitlist: `" + prefix + "adm waitlist tirar @pessoa`."].join("\n") };
+  const plan = await resetPlan(container, target ? discordId(target) : scope!, now);
+  if ("error" in plan) return { ok: false, text: plan.error };
+
+  const asked = waiting.get(message.author.id);
+  if (args[1]?.toLowerCase() !== YES || !asked || asked.what !== plan.what || asked.code !== args[2] || now - asked.at > CONFIRM_MS) {
+    const code = String(randomInt(1000, 10_000));
+    waiting.set(message.author.id, { what: plan.what, code, at: now });
+    return { ok: true, text: ["### ⚠️ " + plan.title, ...plan.lines, "Para apagar: " + command((target ? "<@" + plan.what + ">" : plan.what) + " " + YES + " " + code), "-# O código vale 5 minutos."].join("\n") };
+  }
+  waiting.delete(message.author.id);
+  return { ok: true, text: ["🧹 **Zerado.**", ...(await runReset(container, message.client, message.author.id, plan, message.guildId))].join("\n") };
 }

@@ -68,7 +68,7 @@ async function setup() {
     syncSite: async () => void synced++,
     logger: { info() {}, warn() {}, error() {}, debug() {} },
   } as unknown as Container;
-  const client = { guilds: { cache: new Map([["g1", {}]]) }, channels: { fetch: async () => null } };
+  const client = { guilds: { cache: new Map([["g1", {}]]) }, channels: { fetch: async () => null }, users: { fetch: async () => ({ send: async (payload: { files: { name: string }[] }) => void dms.push(payload.files[0]!.name) }) } };
   const messageOf = (author: string, content: string, replies: string[]) => ({ author: { id: author, send: async (payload: { files: { name: string }[] }) => void dms.push(payload.files[0]!.name) }, content, guildId: "g1", guild: { id: "g1" }, member: null, client, reply: async (payload: { content?: string }) => replies.push(payload.content ?? "") });
   const run = async (line: string, author = OWNER) => {
     const replies: string[] = [];

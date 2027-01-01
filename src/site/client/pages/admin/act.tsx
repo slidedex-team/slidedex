@@ -1,8 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { photoUrl } from "../../account.js";
 import { Button } from "../../components/Button.js";
 import { Icon } from "../../components/Icon.js";
 import { Spinner } from "../../components/Skeleton.js";
+import { itemImg, pokemonImg } from "../../components/Sprites.js";
 import { toast } from "../../components/Toasts.js";
 import { Heading } from "../../components/Window.js";
 import { fold } from "../../dom.js";
@@ -14,10 +16,16 @@ interface Question {
   titulo: string;
   linhas: string[];
   codigo: string;
+  /** Não tem volta: a pessoa digita o código, como no .adm zerar. */
+  digitar?: true;
+}
+/** O que o bot devolve quando fez (o id do que criou). */
+export interface Reply {
+  id?: number;
 }
 
-const Act = createContext<(order: Order) => Promise<boolean>>(async () => false);
-/** Manda fazer; true: o bot fez (a tela lê de novo). */
+const Act = createContext<(order: Order) => Promise<Reply | undefined>>(async () => undefined);
+/** Manda fazer; com resposta, o bot fez (a tela lê de novo). */
 export const useAct = () => useContext(Act);
 
 /** Faz os pedidos do painel e, quando o bot pergunta antes, abre a caixa de sim e não do jogo. */
@@ -31,13 +39,13 @@ export function ActProvider({ children }: { children: ReactNode }) {
       if (asked) {
         const yes = await new Promise<boolean>((answer) => setQuestion({ ...asked, answer }));
         setQuestion(null);
-        if (!yes) return false;
+        if (!yes) return undefined;
         codigo = asked.codigo;
         continue;
       }
       const ok = Boolean(body?.adm?.feito);
       toast(body?.erro ?? body?.aviso ?? "O bot não respondeu. Tente de novo.", { icon: ok ? "check" : "ban", ms: 6500 });
-      return ok;
+      return ok ? (body.adm as Reply) : undefined;
     }
   }, []);
   return (
@@ -50,15 +58,17 @@ export function ActProvider({ children }: { children: ReactNode }) {
 
 function YesNo({ question, onAnswer }: { question: Question; onAnswer: (yes: boolean) => void }) {
   const box = useRef<HTMLDivElement>(null);
+  const [typed, setTyped] = useState("");
+  const ready = !question.digitar || typed === question.codigo;
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
     box.current?.querySelector<HTMLElement>("[data-no]")?.focus();
     const keys = (event: KeyboardEvent) => {
       if (event.key === "Escape") onAnswer(false);
       if (event.key !== "Tab") return;
-      const [no, yes] = [...box.current!.querySelectorAll<HTMLElement>("button")];
+      const stops = [...box.current!.querySelectorAll<HTMLElement>("input, button:not(:disabled)")];
       event.preventDefault();
-      (document.activeElement === no ? yes : no)?.focus();
+      stops[(stops.indexOf(document.activeElement as HTMLElement) + (event.shiftKey ? stops.length - 1 : 1)) % stops.length]?.focus();
     };
     document.addEventListener("keydown", keys);
     return () => {
@@ -75,11 +85,19 @@ function YesNo({ question, onAnswer }: { question: Question; onAnswer: (yes: boo
             <li key={line}>{line}</li>
           ))}
         </ul>
+        {question.digitar ? (
+          <div className="mt-5 flex flex-col gap-2 border-t-2 border-line pt-4">
+            <p className="text-read">
+              Para continuar, digite <b className="pixel-2 tnum">{question.codigo}</b>
+            </p>
+            <TextInput label={"Digite " + question.codigo} value={typed} onChange={(value) => setTyped(value.trim())} max={4} numeric />
+          </div>
+        ) : null}
         <div className="mt-5 grid grid-cols-2 gap-2">
           <Button data-no="" onClick={() => onAnswer(false)}>
             Não
           </Button>
-          <Button variant="red" onClick={() => onAnswer(true)}>
+          <Button variant="red" disabled={!ready} onClick={() => onAnswer(true)}>
             Sim
           </Button>
         </div>
@@ -90,14 +108,14 @@ function YesNo({ question, onAnswer }: { question: Question; onAnswer: (yes: boo
 }
 
 /** Um botão que manda o bot fazer algo: gira enquanto espera e avisa quando terminou. */
-export function Do({ order, onDone, icon, children, variant, size = "s", disabled, className }: { order: Order; onDone?: () => void; icon?: string; children: ReactNode; variant?: "red" | "ink" | "ghost"; size?: "m" | "s" | "xs"; disabled?: boolean; className?: string }) {
+export function Do({ order, onDone, icon, children, variant, size = "s", disabled, className }: { order: Order; onDone?: (reply: Reply) => void; icon?: string; children: ReactNode; variant?: "red" | "ink" | "ghost"; size?: "m" | "s" | "xs"; disabled?: boolean; className?: string }) {
   const act = useAct();
   const [busy, setBusy] = useState(false);
   const run = async () => {
     setBusy(true);
-    const ok = await act(order);
+    const reply = await act(order);
     setBusy(false);
-    if (ok) onDone?.();
+    if (reply) onDone?.(reply);
   };
   return (
     <Button {...(variant ? { variant } : {})} size={size} disabled={disabled || busy} aria-busy={busy} onClick={() => void run()} {...(className ? { className } : {})}>
@@ -119,10 +137,10 @@ export function Field({ label, children, className = "" }: { label: string; chil
   );
 }
 
-export function TextInput({ value, onChange, label, placeholder, type = "text", max, min }: { value: string; onChange: (value: string) => void; label: string; placeholder?: string; type?: "text" | "number"; max?: number; min?: number }) {
+export function TextInput({ value, onChange, label, placeholder, type = "text", max, min, numeric }: { value: string; onChange: (value: string) => void; label: string; placeholder?: string; type?: "text" | "number"; max?: number; min?: number; numeric?: boolean }) {
   return (
     <span className="input">
-      <input type={type} value={value} aria-label={label} placeholder={placeholder} autoComplete="off" {...(type === "number" ? { inputMode: "numeric" as const, min, max } : { maxLength: max })} onChange={(event) => onChange(event.target.value)} />
+      <input type={type} value={value} aria-label={label} placeholder={placeholder} autoComplete="off" {...(type === "number" ? { inputMode: "numeric" as const, min, max } : { maxLength: max, ...(numeric ? { inputMode: "numeric" as const } : {}) })} onChange={(event) => onChange(event.target.value)} />
     </span>
   );
 }
@@ -141,7 +159,7 @@ export const TIMES = [
 export interface Option {
   id: string;
   nome: string;
-  img: string;
+  img?: string;
   extra?: string;
 }
 
@@ -184,7 +202,7 @@ export function Picker({ options, onPick, placeholder, onQuery }: { options: Opt
           {found.length ? (
             found.map((option) => (
               <button key={option.id} type="button" className="flex min-h-11 w-full items-center gap-3 rounded-md px-2 text-left text-read hover:bg-bg-2" onClick={() => pick(option)}>
-                <img className="px" src={option.img} alt="" width={32} height={32} />
+                {option.img ? <img className="px" src={option.img} alt="" width={32} height={32} /> : null}
                 <span className="min-w-0 truncate">{option.nome}</span>
                 {option.extra ? <span className="ml-auto truncate text-label text-ink-3">{option.extra}</span> : null}
               </button>
@@ -198,9 +216,79 @@ export function Picker({ options, onPick, placeholder, onQuery }: { options: Opt
   );
 }
 
+/** Espera a pessoa parar de escrever antes de perguntar ao site. */
+export function useSettled(value: string, ms = 250): string {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSettled(value), ms);
+    return () => clearTimeout(timer);
+  }, [value, ms]);
+  return settled;
+}
+
+export interface Person {
+  id: string;
+  nome: string;
+  menina: boolean;
+  foto?: string;
+  online: boolean;
+  atualizado: number;
+  lugar: string;
+}
+
+/** Procurar alguém pelo nome; com o ID do Discord, vale também quem ainda não joga. */
+export function PersonPicker({ onPick, placeholder = "Nome ou ID do Discord" }: { onPick: (option: Option) => void; placeholder?: string }) {
+  const [query, setQuery] = useState("");
+  const wanted = useSettled(query.trim());
+  const { data } = useQuery<{ jogadores: Person[] }>("/api/adm/jogadores?q=" + encodeURIComponent(wanted));
+  const options = useMemo(() => {
+    const known: Option[] = (data?.jogadores ?? []).map((person) => ({ id: person.id, nome: person.nome, img: photoUrl(person) }));
+    return /^\d{17,20}$/.test(wanted) && data && !known.length ? [{ id: wanted, nome: "Conta " + wanted.slice(-4), extra: "ainda não joga" }] : known;
+  }, [data, wanted]);
+  return <Picker options={options} onQuery={setQuery} onPick={onPick} placeholder={placeholder} />;
+}
+
+interface Pocket {
+  itens: { slug: string; nome: string; golpe?: { nome: string } }[];
+}
+/** Todos os itens do jogo, para escolher num campo de busca. */
+export function useItems(): Option[] {
+  const { data } = useQuery<{ bolsos: Pocket[] }>("/api/itens");
+  return useMemo(() => (data?.bolsos ?? []).flatMap((pocket) => pocket.itens.map((item) => ({ id: item.slug, nome: item.nome, img: itemImg(item.slug), ...(item.golpe ? { extra: item.golpe.nome } : {}) }))), [data]);
+}
+
+/** Todos os Pokémon, para escolher pelo nome ou número. */
+export function useSpecies(): Option[] {
+  const { data } = useQuery<{ pokemon: { slug: string; nome: string; numero: number }[] }>("/api/pokedex");
+  return useMemo(() => (data?.pokemon ?? []).map((mon) => ({ id: mon.slug, nome: mon.nome, img: pokemonImg(mon.slug, "icon"), extra: "#" + String(mon.numero).padStart(3, "0") })), [data]);
+}
+
+/** O que foi escolhido num campo de busca, com o botão de trocar. */
+export function Chosen({ option, onClear }: { option: Option; onClear: () => void }) {
+  return (
+    <span className="box flex min-h-11 items-center gap-3 bg-bg-2 px-3">
+      {option.img ? <img className="px" src={option.img} alt="" width={32} height={32} /> : null}
+      <b className="min-w-0 truncate text-read">{option.nome}</b>
+      <button type="button" className="icon-btn ml-auto" aria-label={"Trocar " + option.nome} onClick={onClear}>
+        <Icon name="x" />
+      </button>
+    </span>
+  );
+}
+
+/** A foto da conta do Discord nas listas do painel. */
+export const Avatar = ({ src }: { src?: string | undefined }) => (src ? <img src={src} alt="" width={40} height={40} loading="lazy" className="smooth size-10 shrink-0 rounded-full bg-bg-2" /> : <span className="size-10 shrink-0 rounded-full bg-bg-2" />);
+
 /** Uma aba do painel: a leitura do bot, o carregando e o erro com o tentar de novo. */
 export function useDesk<T>(url: string) {
   const query = useQuery<T>("/api/adm/" + url);
+  // o que já estava na tela pode ter mudado em outra aba do painel: aparece na hora e é lido de novo por trás
+  const cached = useRef(Boolean(query.data));
+  useEffect(() => {
+    if (cached.current) void query.reload();
+    cached.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [url]);
   const problem = query.error ? (
     <div className="win p-5 md:p-6" role="alert">
       <Heading>O bot não respondeu</Heading>

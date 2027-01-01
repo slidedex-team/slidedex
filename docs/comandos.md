@@ -89,13 +89,15 @@ O `.oak <pergunta>` responde dúvidas sobre como jogar, na voz do Prof. Oak, em 
 
 O `.adm` (`admin`, `dono`), o `.evento` e o `.teaser` só aparecem na ajuda para quem tem permissão de dono (veja `BOT_OWNER_IDS` em [Configuração](configuracao.md)). O `.adm canais` e o `.adm oak` valem também para quem tem **Gerenciar servidor**.
 
-Quase tudo do `.adm` também dá para fazer no [painel do site](site.md#painel-dos-donos-admin), em `/admin`, e as duas coisas ficam no mesmo histórico.
+Tudo isto também dá para fazer no [painel do site](site.md#painel-dos-donos-admin), em `/admin`, e as duas coisas ficam no mesmo histórico.
+
+O `.adm` sozinho (ou `.adm ajuda`, ou `/adm ajuda`) abre a ajuda por assunto: Jogadores, Presentes, Acesso e waitlist, Lançamento, Se algo der errado, Moderação, Canais do servidor e O bot. Cada assunto é um cartão com o que se escreve, o que faz, um exemplo e um botão para a aba do painel que faz o mesmo. `.adm ajuda <assunto ou palavra>` vai direto (`.adm ajuda trocas`), e um comando escrito errado sugere o mais parecido. Quem só modera ou só gerencia o servidor vê apenas o que pode usar. A lista fica em `src/modules/ops/adminHelp.ts`: um comando novo do `.adm` entra lá, e um teste confere que nenhum ficou de fora.
 
 | Subcomando | O que faz |
 |:--|:--|
 | `.adm ver\|item\|dinheiro\|pokemon\|curar ...` | Ver um jogador e mexer nos itens, no dinheiro e nos Pokémon dele, ou curar a equipe. |
 | `.adm presente <id ou @> [outros] <dinheiro e itens> \| <motivo>` | Põe um presente no PC de até 25 pessoas, mesmo de quem ainda não joga; cada uma retira quando quiser. Ex.: `.adm presente @jogador 1000, poke ball 10 \| Sorteio de Natal`. |
-| `.adm emergencia` | A lista do que usar quando algo dá errado (as linhas abaixo, até o `.adm presente todos`). Só o dono do bot. |
+| `.adm emergencia` | Abre a ajuda no assunto **Se algo der errado**. Só o dono do bot. |
 | `.adm saude` (`status`) | O bot, o Discord, o banco e o site (com a demora de cada um), a memória, quem jogou nos últimos 15 minutos, os erros da última hora, o último backup, as portas e o que está pausado. |
 | `.adm pausar <o quê> [tempo] [motivo]` | Para uma parte sem desligar o bot: `tudo` (manutenção), `batalhas` (entre jogadores), `trocas`, `minijogos`, `eventos` (raids, aparições, torneio, Hora do Rush), `presentes`, `cadastro` ou `site` (o que se faz por ele; as páginas abrem). O dono continua podendo usar, para testar, e o `.adm` da moderação também vale. Sem tempo, até o `voltar`. O prazo do torneio que acabaria numa pausa vai para a frente. Ex.: `.adm pausar trocas 30m Arrumando um erro`. |
 | `.adm voltar <o quê>` e `.adm pausas` | Tira a pausa (`voltar tudo` tira todas) e mostra o que está pausado e o que cada pausa para. |

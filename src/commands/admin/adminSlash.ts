@@ -2,6 +2,7 @@ import { ChannelType, type SlashCommandBooleanOption, type SlashCommandChannelOp
 import { managerSlashCommand } from "../../core/slash/build.js";
 import { argsOf, optionText, tokenize } from "../../core/slash/options.js";
 import { defineSlash, type SlashOptions } from "../../core/slash/types.js";
+import { ADMIN_TOPICS } from "../../modules/ops/adminHelp.js";
 import { itemChoices, placeChoices, speciesChoices } from "../slashChoices.js";
 
 const player = (option: SlashCommandUserOption) => option.setName("jogador").setDescription("O jogador").setRequired(true);
@@ -93,6 +94,12 @@ export const adminSlash = defineSlash({
         .addSubcommand((sub) => sub.setName("fechados").setDescription("Os lugares fechados e quem está barrado de onde"))
         .addSubcommand((sub) => sub.setName("destravar").setDescription("Leva quem ficou preso para o último Centro Pokémon").addUserOption(player)),
     )
+    .addSubcommand((sub) =>
+      sub
+        .setName("ajuda")
+        .setDescription("Todos os comandos, por assunto")
+        .addStringOption((option) => option.setName("assunto").setDescription("O assunto").addChoices(...ADMIN_TOPICS.map((topic) => ({ name: topic.title, value: topic.id })))),
+    )
     .addSubcommand((sub) => sub.setName("ver").setDescription("Mostra dinheiro, mochila e equipe de um jogador").addUserOption(player))
     .addSubcommand((sub) => sub.setName("curar").setDescription("Cura a equipe de um jogador").addUserOption(player))
     .addSubcommand((sub) =>
@@ -156,6 +163,8 @@ export const adminSlash = defineSlash({
       return ["canais", options.subcommand, where, ...(where === "off" ? [] : argsOf(options, "minutos"))];
     }
     switch (options.subcommand) {
+      case "ajuda":
+        return ["ajuda", ...argsOf(options, "assunto")];
       case "ver":
       case "curar":
         return [options.subcommand, ...mention(options)];

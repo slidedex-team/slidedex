@@ -6,7 +6,7 @@ import { photoOf, type PlayerRecord, type PlayerStore } from "../players.js";
 import { isOnline } from "../status.js";
 import type { PageSpec } from "./pages.js";
 
-const READS = new Set(["inicio", "jogador", "acesso", "avisos", "historico"]);
+const READS = new Set(["inicio", "uso", "jogador", "acesso", "avisos", "servidor", "eventos", "historico"]);
 const SHOWN = 60;
 const fold = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
@@ -48,7 +48,8 @@ export function adminRoutes(ctx: SiteContext, saves: { kanto: PlayerStore; hoenn
     if (!extra || !READS.has(extra)) return undefined;
     const id = request.search.get("id")?.slice(0, 25);
     const pagina = request.search.get("pagina")?.slice(0, 5);
-    const reply = await ctx.requests.panel(user.id, { ver: extra, ...(id ? { id } : {}), ...(pagina ? { pagina } : {}) }, request.signal);
+    const dias = request.search.get("dias")?.slice(0, 3);
+    const reply = await ctx.requests.panel(user.id, { ver: extra, ...(id ? { id } : {}), ...(pagina ? { pagina } : {}), ...(dias ? { dias } : {}) }, request.signal);
     return reply.erro ? json({ erro: reply.erro }, 503) : json(reply.adm ?? {});
   };
 }

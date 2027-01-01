@@ -30,7 +30,7 @@ async function setup({ role = false, everyone = true } = {}) {
   });
   const all = [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, ...(everyone ? [PermissionFlagsBits.MentionEveryone] : [])];
   const channels = new Map([make(NEWS, ChannelType.GuildAnnouncement, all), make(CHAT, ChannelType.GuildText, all), make(VOICE, ChannelType.GuildVoice, all), make(LOCKED, ChannelType.GuildAnnouncement, [PermissionFlagsBits.ViewChannel])].map((channel) => [channel.id, channel]));
-  const guild = { channels: { cache: channels, fetch: async () => null }, members: { me: {} }, roles: { cache: new Map(role ? [[COMMUNITY_ROLE, { id: COMMUNITY_ROLE, name: "Comunidade", mentionable: false }]] : []) } };
+  const guild = { id: "g", channels: { cache: channels, fetch: async () => null }, members: { me: {} }, roles: { cache: new Map(role ? [[COMMUNITY_ROLE, { id: COMMUNITY_ROLE, name: "Comunidade", mentionable: false }]] : []) } };
   const container = { rooms, permissions: { isOwner: (id: string) => id === OWNER }, config: { site: { url: "https://slidedex.test" } } } as unknown as Container;
   const run = async (args: string[], author = OWNER): Promise<string> => {
     const replies: string[] = [];
