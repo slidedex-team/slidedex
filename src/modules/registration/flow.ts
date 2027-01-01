@@ -19,6 +19,7 @@ import { renderWallClock, type ClockMode } from "../clock-render/index.js";
 import { cryptoRng } from "../../domain/pokemon/rng.js";
 import { attachment, COLORS, errorNotice, gallery, notice, text, v2, type V2Payload, ephemeral, noticeCard, errorCard } from "../ui/v2.js";
 import { renderGenderChoice, type TrainerGender } from "./render.js";
+import { withCampaignLock } from "../campaign/lock.js";
 import { pauseBlock } from "../ops/pause.js";
 import { editionCard } from "../edition/card.js";
 
@@ -156,6 +157,11 @@ async function finishClock(interaction: ComponentInteraction, container: Contain
   const clockOffset = clockOffsetFor(time);
   const hoenn = regionOf(userId) === "hoenn";
   const trainer = await container.trainers.find(userId);
+  // o Sim de outra mensagem de cadastro chegou antes, enquanto este esperava a vez
+  if (purpose === "reg" && trainer?.clockOffset != null) {
+    await interaction.reply(ephemeral(errorNotice("Você já está cadastrado(a).")));
+    return;
+  }
   if (purpose === "set") {
     await interaction.update({ ...errorCard("O relógio só pode ser acertado uma vez, no cadastro."), attachments: [] });
     return;
@@ -209,7 +215,7 @@ export const clockButton = defineButton({
       );
       return;
     }
-    if (action === "yes") return finishClock(interaction, container, userId, purpose, gender, time);
+    if (action === "yes") return withCampaignLock(userId, () => finishClock(interaction, container, userId, purpose, gender, time));
     const phase: ClockPhase = action === "ok" ? "confirm" : "adjust";
     const next = /^-?\d+$/.test(action ?? "") ? advanceClock(time, Number(action)) : time;
     await interaction.deferUpdate();

@@ -392,6 +392,9 @@ async function present(session: Session, interaction: ComponentInteraction | Mod
   if (idle && pause?.kind === "nickname" && !pause.ask && !interaction.isModalSubmit() && !interaction.deferred && !interaction.replied) {
     await saveSession(session);
     await interaction.showModal(nicknameModal(session.userId));
+    // atrás da janela fica a tela do apelido: quem fecha sem escrever encontra o "Não precisa", e não a pergunta de antes
+    const screen = await buildScreen(session, options);
+    await interaction.message.edit({ ...screen, attachments: [] }).catch((error: unknown) => session.container.logger?.warn("Não consegui mostrar a tela do apelido atrás da janela", error));
     return;
   }
   if (!interaction.deferred && !interaction.replied) {
