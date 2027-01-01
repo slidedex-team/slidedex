@@ -28,6 +28,10 @@ export interface Trip {
   lag?: { ms: number; at: number };
 }
 
+const NOT_TRIP = new Set(["visual", "versao", "acesso", "batalhar", "trocar"]);
+/** O pedido (ou a resposta) é de outra coisa: o visual, a versão ou o convite para outro treinador não aparecem na viagem. */
+export const otherAsk = (entry: { acao?: string } | null | undefined): boolean => NOT_TRIP.has(entry?.acao ?? "");
+
 /** Quanto tempo o boneco leva para alcançar a viagem adiantada (corre pelo caminho em vez de pular). */
 export const CATCH_UP_MS = 1500;
 

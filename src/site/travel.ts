@@ -272,10 +272,15 @@ const PANEL_WAIT_MS = 60_000;
 const PANEL_MAX = 40;
 const PANEL_SLOW = "O bot ainda está fazendo isso. Antes de repetir, confira no Histórico se já terminou.";
 
+/** A resposta do bot como o navegador recebe, com a ação do pedido. */
+export type SiteAnswer = SiteResult & { at: number; acao?: SiteRequest["acao"] };
+
 /** Os pedidos do site esperando o bot buscar (um por jogador: o último vale) e a última resposta de cada um. */
 export class TravelRequests {
   private readonly pending = new Map<string, SiteRequest>();
-  private readonly results = new Map<string, SiteResult & { at: number }>();
+  private readonly results = new Map<string, SiteAnswer>();
+  /** O último pedido de cada um: a resposta dele leva a ação, e a do convite ou do visual não passa por resposta de viagem. */
+  private readonly asked = new Map<string, SiteRequest>();
   /** Quando o bot buscou pela última vez. */
   private polledAt = 0;
   /** A última entrega ao bot: se ela se perder no caminho, ele avisa e os pedidos voltam para a fila. */
@@ -295,7 +300,7 @@ export class TravelRequests {
   /** Os pedidos do painel dos donos: cada um espera a própria resposta, que só volta para quem pediu. */
   private readonly panels = new Map<string, { request: SiteRequest; queued: boolean; done: (reply: PanelReply) => void }>();
   /** Cada resposta do bot (o site avisa na hora o navegador de quem pediu). */
-  onResult: ((result: SiteResult & { at: number }) => void) | undefined;
+  onResult: ((result: SiteAnswer) => void) | undefined;
 
   /** O bot está com uma busca pendurada ou buscou nos últimos 20 s. */
   online(now = Date.now()): boolean {
@@ -330,8 +335,10 @@ export class TravelRequests {
   }
 
   private result(result: SiteResult & { at: number }): void {
-    this.results.set(result.userId, result);
-    this.onResult?.(result);
+    const asked = this.asked.get(result.userId);
+    const answer: SiteAnswer = asked?.id === result.id ? { ...result, acao: asked.acao } : result;
+    this.results.set(result.userId, answer);
+    this.onResult?.(answer);
   }
 
   /** Guarda o pedido de quem entrou; devolve o erro se o pedido não faz sentido. */
@@ -352,6 +359,7 @@ export class TravelRequests {
     if (!this.online()) return { erro: BOT_OFFLINE };
     if (acao === "repel" && !item) return { erro: "Escolha o Repel." };
     const pedido: SiteRequest = { id: randomUUID().slice(0, 8), userId, acao, ...(lugar ? { lugar } : {}), ...(item ? { item } : {}), ...(via ? { via } : {}), ...(com ? { com } : {}), ...(formato ? { formato } : {}), at: Date.now() };
+    this.asked.set(userId, pedido);
     // escolheu o lugar errado e cancelou antes de o bot buscar: a viagem nem sai (não precisa do bot)
     if (acao === "cancelar" && this.pending.get(userId)?.acao === "partir") {
       this.pending.delete(userId);
@@ -366,7 +374,9 @@ export class TravelRequests {
 
   /** Alguém entrou na waitlist: acorda a busca do bot, que vem buscar o pedido (site/access.ts guarda até ele gravar). */
   wakeAccess(userId: string): void {
-    this.pending.set(userId, { id: randomUUID().slice(0, 8), userId, acao: "acesso", at: Date.now() });
+    const pedido: SiteRequest = { id: randomUUID().slice(0, 8), userId, acao: "acesso", at: Date.now() };
+    this.pending.set(userId, pedido);
+    this.asked.set(userId, pedido);
     for (const wake of [...this.waiters]) wake();
   }
 
@@ -381,7 +391,7 @@ export class TravelRequests {
     return request && shown(request);
   }
 
-  resultOf(userId: string): (SiteResult & { at: number }) | undefined {
+  resultOf(userId: string): SiteAnswer | undefined {
     return this.results.get(userId);
   }
 

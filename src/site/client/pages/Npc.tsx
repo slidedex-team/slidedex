@@ -1,6 +1,6 @@
 import { Price } from "../components/Badge.js";
 import { ButtonLink } from "../components/Button.js";
-import { EmptyState } from "../components/EmptyState.js";
+import { Missing } from "../components/EmptyState.js";
 import { DetailSkeleton } from "../components/Skeleton.js";
 import { Icon } from "../components/Icon.js";
 import { ItemIcon, PokemonSprite } from "../components/Sprites.js";
@@ -30,9 +30,9 @@ interface Detail {
 
 /** A página de um treinador: a foto de batalha, o que ele fala, cada equipe com os golpes e o prêmio. */
 export default function Npc({ slug }: { slug: string }) {
-  const { data, error } = useQuery<Detail>("/api/npcs/" + encodeURIComponent(slug));
+  const { data, error, status, reload } = useQuery<Detail>("/api/npcs/" + encodeURIComponent(slug));
   useTitle(data ? data.classe + " " + data.nome : undefined);
-  if (error) return <EmptyState title="NPC não encontrado" action={<Link className="btn btn-ghost" to="/npcs">Ver os NPCs</Link>}>{error}</EmptyState>;
+  if (error) return <Missing title="NPC não encontrado" status={status} reload={reload} action={<Link className="btn btn-ghost" to="/npcs">Ver os NPCs</Link>}>{error}</Missing>;
   if (!data) return <DetailSkeleton />;
   const kicker = [data.tipoNome, data.dupla ? "Batalha dupla" : ""].filter(Boolean).join(" · ");
   return (

@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from "react";
 import { boot } from "../boot.js";
 import { BadgeIcon, Tag } from "../components/Badge.js";
 import { ButtonLink, JoinServer } from "../components/Button.js";
-import { EmptyState } from "../components/EmptyState.js";
+import { EmptyState, Missing } from "../components/EmptyState.js";
 import { CardGrid, Loading, Skeleton } from "../components/Skeleton.js";
 import { yours } from "../components/Header.js";
 import { Icon } from "../components/Icon.js";
@@ -101,11 +101,11 @@ function Card({ p, now }: { p: Profile; now: number }) {
             )}
           </div>
         </div>
-        <div className="box row-span-2 grid size-24 place-items-center self-start bg-bg-2 sm:size-32 md:size-40">
+        <div className="box grid size-24 place-items-center self-start sm:row-span-2 bg-bg-2 sm:size-32 md:size-40">
           <TrainerPhoto player={p} size={160} className="size-22 sm:size-30 md:size-38" />
         </div>
         {trainer ? (
-          <dl className="grid grid-cols-1 gap-x-6 self-end text-read sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-x-6 self-end text-read max-sm:col-span-2 sm:grid-cols-2">
             {[
               ["Dinheiro", "₽" + fmt(trainer.dinheiro)],
               ["Pokédex", fmt(trainer.pokedex)],
@@ -321,7 +321,7 @@ function Yours() {
 
 /** O perfil: o Cartão de Treinador, onde ele está agora, a equipe, o placar e as conquistas. */
 export default function Perfil({ name }: { name: string }) {
-  const { data: p, error, status } = useQuery<Profile>("/api/perfil/" + encodeURIComponent(name));
+  const { data: p, error, status, reload } = useQuery<Profile>("/api/perfil/" + encodeURIComponent(name));
   const { data: meta } = useQuery<MapMeta>("/api/mapa/meta");
   const now = useNow();
   useTitle(p ? p.nome : error ? "Perfil" : undefined);
@@ -337,20 +337,15 @@ export default function Perfil({ name }: { name: string }) {
     return (
       <Page>
         {back}
-        <EmptyState
-          title={status === 401 ? "Perfil dos jogadores" : "Perfil não encontrado"}
-          action={
-            status === 401 ? (
-              <ButtonLink href="/entrar" variant="ink" icon="log-in">
-                Entrar
-              </ButtonLink>
-            ) : (
-              <ButtonLink href="/jogadores">Ver os jogadores</ButtonLink>
-            )
-          }
-        >
-          {error}
-        </EmptyState>
+        {status === 401 ? (
+          <EmptyState title="Perfil dos jogadores" action={<ButtonLink href="/entrar" variant="ink" icon="log-in">Entrar</ButtonLink>}>
+            {error}
+          </EmptyState>
+        ) : (
+          <Missing title="Perfil não encontrado" status={status} reload={reload} action={<ButtonLink href="/jogadores">Ver os jogadores</ButtonLink>}>
+            {error}
+          </Missing>
+        )}
       </Page>
     );
   if (!p)

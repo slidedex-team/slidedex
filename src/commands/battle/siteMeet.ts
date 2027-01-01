@@ -81,6 +81,7 @@ export async function siteMeet(client: Client, container: Container, request: Si
     return { aviso: "Pedido de troca enviado para " + to.displayName + ". Ele responde no seu tópico do Discord.", ...(url ? { link: url } : {}) };
   }
   const opened = await openChallenge(container, { client, guild, channelId: channel.id, send }, userId, otherId, request.formato === "double" ? "double" : "single");
-  if ("error" in opened) return { erro: plain(opened.error) };
+  // a sala marca as pessoas (<@id>): no site vai o nome, e o ID do Discord não sai do bot
+  if ("error" in opened) return { erro: plain(opened.error.replace(/<@!?(\d+)>/g, (_, id) => (id === userId ? from : to).displayName)) };
   return { aviso: "A sala da batalha com " + to.displayName + " está aberta no seu tópico do Discord.", ...(url ? { link: url } : {}) };
 }

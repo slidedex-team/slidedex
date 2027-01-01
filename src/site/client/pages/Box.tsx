@@ -11,24 +11,11 @@ import { toast } from "../components/Toasts.js";
 import { ItemIcon, pokemonImg } from "../components/Sprites.js";
 import { Heading, Page } from "../components/Window.js";
 import { boot } from "../boot.js";
-import { applyMove, entryAt, findEntry, firstFree, PARTY_SIZE, parsePlace, placeId, REGIONS, type Box, type Entry, type Move, type Pc, type Pcs, type Place, type Region } from "../box.js";
+import { applyMove, entryAt, findEntry, firstFree, PARTY_SIZE, parsePlace, pcsOf, placeId, REGIONS, sendMoves, type Answer, type Box, type Entry, type Move, type Pc, type Pcs, type Place, type Region } from "../box.js";
 import { fmt } from "../format.js";
 import { fetchJson } from "../hooks/useQuery.js";
 import { useTitle } from "../hooks/usePage.js";
 import { Link, setSearch, useLocation } from "../router.js";
-
-interface Reply {
-  jogo?: boolean;
-  carregando?: true;
-  pc?: Pc;
-  /** Com os dois saves, o de Hoenn (e o pc é o de Kanto). */
-  hoenn?: Pc;
-  aviso?: string;
-  recusa?: string;
-  atualizado?: number;
-  erro?: string;
-}
-type Answer = { status: number; body: Reply | null };
 
 /** Uma das duas caixas abertas na tela. */
 interface Panel {
@@ -362,9 +349,6 @@ const parsePanel = (text: string | null, pcs: Pcs, fallback: Panel): Panel => {
   return (save === "kanto" || save === "hoenn") && pcs[save] && number >= 1 && number <= 14 ? { save, box: Math.trunc(number) - 1 } : fallback;
 };
 
-/** Os dois saves da resposta (com um só, o de quem pediu: o de Hoenn é o que tem o papel de parede da Walda). */
-const pcsOf = (reply: Reply | null | undefined): Pcs => (!reply?.pc ? {} : reply.hoenn ? { kanto: reply.pc, hoenn: reply.hoenn } : { [reply.pc.amigos ? "hoenn" : "kanto"]: reply.pc });
-
 /** Repete a pergunta enquanto o bot não responde. */
 async function settled(first: Promise<Answer>): Promise<Answer> {
   let result = await first;
@@ -395,6 +379,8 @@ export default function BoxPage() {
   /** O PC da tela já com as mudanças que ainda estão indo para o bot, uma de cada vez. */
   const now = useRef<Pcs>({});
   const queue = useRef<Move[]>([]);
+  /** O último PC que o bot confirmou. */
+  const confirmed = useRef<Pcs>({});
   const sending = useRef(false);
 
   const show = useCallback((next: Pcs) => {
@@ -404,12 +390,18 @@ export default function BoxPage() {
   const load = useCallback(async (novo = false) => {
     setBusy(true);
     const result = await settled(fetchJson("/api/eu/pc" + (novo ? "?novo=1" : "")));
-    setReply(result);
-    show(pcsOf(result.body));
     setBusy(false);
+    // sem rede, a tela aberta fica com o PC que já tinha
+    if (!result.status && (confirmed.current.kanto || confirmed.current.hoenn)) return void toast(result.body?.erro ?? "", { icon: "ban" });
+    setReply(result);
+    show((confirmed.current = pcsOf(result.body)));
   }, [show]);
   useEffect(() => {
     void load();
+    // a mudança que caiu no meio pode ter chegado ao bot: com a rede de volta, a tela confere
+    const back = () => void (sending.current || load(true));
+    window.addEventListener("online", back);
+    return () => window.removeEventListener("online", back);
   }, [load]);
 
   const both = Boolean(pcs.kanto && pcs.hoenn);
@@ -429,23 +421,15 @@ export default function BoxPage() {
     if (sending.current) return;
     sending.current = true;
     setBusy(true);
-    while (queue.current.length) {
-      const move = queue.current[0]!;
-      const result = await settled(fetchJson("/api/eu/pc/mover", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(move) }));
-      queue.current.shift();
-      const { aviso, recusa, erro } = result.body ?? {};
-      if (aviso) {
-        setNotice(aviso.replaceAll("**", ""));
-        if (!queue.current.length) show(pcsOf(result.body));
-        continue;
-      }
-      queue.current = [];
-      setNotice("");
-      toast((recusa ?? erro ?? "O bot não respondeu. Atualize a página para ver onde ele está.").replaceAll("**", ""), { icon: "ban", ms: 6000 });
-      const real = result.body?.pc ? result : await settled(fetchJson("/api/eu/pc?novo=1"));
-      if (real.body?.pc) show(pcsOf(real.body));
-      else setReply(real);
-    }
+    confirmed.current = await sendMoves(
+      queue.current,
+      confirmed.current,
+      {
+        move: (move) => settled(fetchJson("/api/eu/pc/mover", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(move) })),
+        read: () => settled(fetchJson("/api/eu/pc?novo=1")),
+      },
+      { show, notice: setNotice, refuse: (text) => toast(text, { icon: "ban", ms: 6000 }) },
+    );
     sending.current = false;
     setBusy(false);
   }, [show]);

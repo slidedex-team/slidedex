@@ -1,5 +1,5 @@
 import { TypeBadge } from "../components/Badge.js";
-import { EmptyState } from "../components/EmptyState.js";
+import { Missing } from "../components/EmptyState.js";
 import { DetailSkeleton } from "../components/Skeleton.js";
 import { Icon } from "../components/Icon.js";
 import { Sources } from "../components/Sources.js";
@@ -24,9 +24,9 @@ interface Detail extends ItemRef {
 
 /** Um item: preço, uso em batalha, o golpe da TM, onde conseguir e os parecidos. */
 export default function Item({ slug }: { slug: string }) {
-  const { data, error } = useQuery<Detail>("/api/itens/" + encodeURIComponent(slug));
+  const { data, error, status, reload } = useQuery<Detail>("/api/itens/" + encodeURIComponent(slug));
   useTitle(data ? data.nome + (data.golpe ? " (" + data.golpe.nome + ")" : "") : undefined);
-  if (error) return <EmptyState title="Item não encontrado" action={<Link className="btn btn-ghost" to="/itens">Ver os itens</Link>}>{error}</EmptyState>;
+  if (error) return <Missing title="Item não encontrado" status={status} reload={reload} action={<Link className="btn btn-ghost" to="/itens">Ver os itens</Link>}>{error}</Missing>;
   if (!data) return <DetailSkeleton tiles={4} />;
   const move = data.golpeInfo;
   return (

@@ -1,5 +1,5 @@
 import { TypeBadge } from "../components/Badge.js";
-import { EmptyState } from "../components/EmptyState.js";
+import { Missing } from "../components/EmptyState.js";
 import { DetailSkeleton } from "../components/Skeleton.js";
 import { Icon } from "../components/Icon.js";
 import { PokemonSprite } from "../components/Sprites.js";
@@ -21,9 +21,9 @@ interface Detail extends MoveRow {
 
 /** Um golpe: o efeito, os dados (poder, precisão, PP, prioridade, alvo, contato) e quem aprende. */
 export default function Golpe({ slug }: { slug: string }) {
-  const { data, error } = useQuery<Detail>("/api/golpes/" + encodeURIComponent(slug));
+  const { data, error, status, reload } = useQuery<Detail>("/api/golpes/" + encodeURIComponent(slug));
   useTitle(data?.nome);
-  if (error) return <EmptyState title="Golpe não encontrado" action={<Link className="btn btn-ghost" to="/golpes">Ver os golpes</Link>}>{error}</EmptyState>;
+  if (error) return <Missing title="Golpe não encontrado" status={status} reload={reload} action={<Link className="btn btn-ghost" to="/golpes">Ver os golpes</Link>}>{error}</Missing>;
   if (!data) return <DetailSkeleton art={false} tiles={4} />;
   return (
     <Page className="pt-5 md:pt-8">

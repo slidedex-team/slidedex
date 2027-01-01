@@ -146,3 +146,49 @@ export function applyMove(pcs: Pcs, ref: string, to: Place): { pcs: Pcs; move: M
   }
   return { pcs: next, move: { ref, de: save, para: to, ...(there ? { alvo: there.ref } : {}) } };
 }
+
+export interface Reply {
+  jogo?: boolean;
+  carregando?: true;
+  pc?: Pc;
+  /** Com os dois saves, o de Hoenn (e o pc é o de Kanto). */
+  hoenn?: Pc;
+  aviso?: string;
+  recusa?: string;
+  atualizado?: number;
+  erro?: string;
+}
+export type Answer = { status: number; body: Reply | null };
+
+/** Os dois saves da resposta (com um só, o de quem pediu: o de Hoenn é o que tem o papel de parede da Walda). */
+export const pcsOf = (reply: Reply | null | undefined): Pcs => (!reply?.pc ? {} : reply.hoenn ? { kanto: reply.pc, hoenn: reply.hoenn } : { [reply.pc.amigos ? "hoenn" : "kanto"]: reply.pc });
+
+/**
+ * Manda as mudanças ao bot na ordem. Se ele recusa uma ou a conexão cai, a tela volta para o PC de verdade: o que ele
+ * mandar agora ou, sem resposta, o último que ele confirmou. Devolve o PC confirmado.
+ */
+export async function sendMoves(
+  queue: Move[],
+  confirmed: Pcs,
+  bot: { move(move: Move): Promise<Answer>; read(): Promise<Answer> },
+  screen: { show(pcs: Pcs): void; notice(text: string): void; refuse(text: string): void },
+): Promise<Pcs> {
+  while (queue.length) {
+    const result = await bot.move(queue[0]!);
+    queue.shift();
+    const { aviso, recusa, erro } = result.body ?? {};
+    if (aviso) {
+      confirmed = pcsOf(result.body);
+      screen.notice(aviso.replaceAll("**", ""));
+      if (!queue.length) screen.show(confirmed);
+      continue;
+    }
+    queue.length = 0;
+    screen.notice("");
+    screen.refuse((recusa ?? erro ?? "O bot não respondeu. Atualize a página para ver onde ele está.").replaceAll("**", ""));
+    const real = result.body?.pc ? result : await bot.read();
+    if (real.body?.pc) confirmed = pcsOf(real.body);
+    screen.show(confirmed);
+  }
+  return confirmed;
+}

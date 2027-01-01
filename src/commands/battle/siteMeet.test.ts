@@ -126,3 +126,10 @@ test("trocar pelo mapa do site: se o Discord recusa a mensagem do convite, a tro
   assert.equal((await ask("trocar")).erro, undefined);
   assert.equal(sent.length, 1);
 });
+
+test("convite pelo mapa do site: o motivo que marca alguém no Discord chega com o nome, sem o ID", async () => {
+  const { ask } = await setup();
+  assert.equal((await ask("batalhar", "single")).erro, undefined);
+  const again = await ask("batalhar", "single");
+  assert.equal(again.erro, "Red já está em outra batalha no Colosseum.");
+});

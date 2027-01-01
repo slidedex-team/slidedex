@@ -98,6 +98,9 @@ test("login: o site só abre para quem entrou e está no servidor; o resto vai p
     assert.equal(map.status, 200, "mapa");
     assert.equal(map.headers.get("cache-control"), "private, no-store");
     assert.match(map.headers.get("vary")!, /cookie/);
+    // digitado com maiúscula ou acento: vai para a página certa, com o que vinha depois
+    assert.equal((await get("/Mapa?local=MAP_ROUTE1", ash)).headers.get("location"), "/mapa?local=MAP_ROUTE1");
+    assert.equal((await get("/Pok%C3%A9dex/Pikachu", ash)).headers.get("location"), "/pokedex/pikachu");
     const me = await get("/api/eu", ash);
     assert.equal(((await me.json()) as { logado: boolean }).logado, true);
     if (hasAssets) {
