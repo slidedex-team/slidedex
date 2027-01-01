@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { TypeBadge } from "../components/Badge.js";
-import { EmptyState } from "../components/EmptyState.js";
+import { Missing } from "../components/EmptyState.js";
 import { DetailSkeleton } from "../components/Skeleton.js";
 import { Icon } from "../components/Icon.js";
 import { MoveTable } from "../components/MoveTable.js";
@@ -89,9 +89,9 @@ function Evolution({ node, current }: { node: EvolutionNode; current: string }) 
 
 /** A página de um Pokémon: atributos, dados, habilidades, fraquezas, onde encontrar, evoluções, o visual e os golpes. */
 export default function Pokemon({ slug }: { slug: string }) {
-  const { data, error } = useQuery<Detail>("/api/pokemon/" + encodeURIComponent(slug));
+  const { data, error, status, reload } = useQuery<Detail>("/api/pokemon/" + encodeURIComponent(slug));
   useTitle(data?.nome);
-  if (error) return <EmptyState title="Pokémon não encontrado" action={<Link className="btn btn-ghost" to="/pokedex">Voltar à Pokédex</Link>}>{error}</EmptyState>;
+  if (error) return <Missing title="Pokémon não encontrado" status={status} reload={reload} action={<Link className="btn btn-ghost" to="/pokedex">Voltar à Pokédex</Link>}>{error}</Missing>;
   if (!data) return <DetailSkeleton />;
   const total = data.atributos.reduce((sum, stat) => sum + stat.valor, 0);
   const sprites: [string, string][] = [["front", "Normal"], ["front-shiny", "Brilhante"], ["back", "De costas"], ["animated", "Emerald"]];

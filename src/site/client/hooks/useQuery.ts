@@ -67,6 +67,12 @@ export function load(url: string, force = false): Promise<void> {
   });
 }
 
+// a rede voltou: o que não carregou por falta dela carrega sozinho
+if (typeof window !== "undefined")
+  window.addEventListener("online", () => {
+    for (const [url, entry] of cache) if (!entry.status && !entry.loading) void load(url, true);
+  });
+
 /** Esquece um endereço (depois de salvar): quem está olhando continua com o que tinha e recebe a leitura nova. */
 export const forget = (url: string) => {
   const known = cache.get(url);
