@@ -103,7 +103,7 @@ function detail(container: Container, view: { edition: EditionId; tab: EditionTa
   const moment = later ? "\n**Pós-game:** " + later + (later > 1 ? " deles só aparecem" : " deles só aparece") + " depois da Liga." : "";
   return (view.tab === "so"
     ? "Estes " + mons.length + " Pokémon são selvagens no **" + label + "** e faltam no " + elsewhere + ". Escolha um na lista para ver onde ele fica."
-    : "Estes " + mons.length + " não são selvagens no **" + label + "**: dá para conseguir trocando com quem joga outra versão, no chat e em alguns Surtos. Escolha um na lista para ver onde ele fica na outra versão.") + moment;
+    : "Estes " + mons.length + " não são selvagens no **" + label + "**: dá para conseguir trocando com quem joga outra versão e em alguns Surtos. Escolha um na lista para ver onde ele fica na outra versão.") + moment;
 }
 
 /** O menu das versões: comparar, abrir cada uma, ver onde os Pokémon ficam e escolher. */
@@ -111,6 +111,8 @@ export async function editionCard(container: Container, userId: string, view: Ed
   const region = regionOf(userId);
   const state = (await container.campaigns.get(userId))?.state;
   const chosen = state?.edition ? editionOf(state) : undefined;
+  // o .jogar cria o save antes da escolha: só quem já tem um Pokémon tem o que continuar
+  const played = Boolean(state) && (await container.game.party(userId)).length > 0;
   const editions = editionsOf(region);
   const id = (...args: (string | number)[]) => customId(EDITION_BUTTON, userId, ...args);
   const button = (label: string, args: (string | number)[], style = ButtonStyle.Secondary, emoji?: string) => {
@@ -118,12 +120,12 @@ export async function editionCard(container: Container, userId: string, view: Ed
     return emoji ? built.setEmoji(emoji) : built;
   };
   const card = new ContainerBuilder().setAccentColor(COLORS.brand);
-  const status = chosen ? "-# Você joga **Pokémon " + EDITIONS[chosen].label + "** em " + REGIONS[region].label + "." : state ? "-# O seu jogo está igual, com tudo o que você já fez. Até escolher, ele segue o " + EDITIONS[editionOf(state)].label + "." : null;
+  const status = chosen ? "-# Você joga **Pokémon " + EDITIONS[chosen].label + "** em " + REGIONS[region].label + "." : played ? "-# O seu jogo está igual, com tudo o que você já fez. Até escolher, ele segue o " + EDITIONS[editionOf(state!)].label + "." : null;
 
   if (view.sure && view.edition && !chosen) {
     const { label } = EDITIONS[view.edition];
     card
-      .addTextDisplayComponents(text("## Jogar Pokémon " + label + "?", "A versão vale para o seu save de " + REGIONS[region].label + " até o fim e não dá para trocar depois." + (state ? " Você continua de onde parou, com a mesma equipe, itens e insígnias: " + (region === "hoenn" ? "a história que falta, os selvagens e as trocas" : "só os selvagens, os prêmios e as trocas") + " passam a ser do " + label + "." : "")))
+      .addTextDisplayComponents(text("## Jogar Pokémon " + label + "?", "A versão vale para o seu save de " + REGIONS[region].label + " até o fim e não dá para trocar depois." + (played ? " Você continua de onde parou, com a mesma equipe, itens e insígnias: " + (region === "hoenn" ? "a história que falta, os selvagens e as trocas" : "só os selvagens, os prêmios e as trocas") + " passam a ser do " + label + "." : "")))
       .addActionRowComponents(row(button("Sim, jogar " + label, ["sim", view.edition], ButtonStyle.Success, "✅"), button("Voltar", ["ver", view.edition, "so"], ButtonStyle.Secondary, "↩️")));
     return v2(card);
   }

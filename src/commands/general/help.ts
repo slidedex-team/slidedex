@@ -76,7 +76,7 @@ export function helpCard(sections: CommandSection[], prefix: string, userId: str
     card.addTextDisplayComponents(
       text(
         "## 📖 Ajuda do SlideDex",
-        "O SlideDex é o Pokémon FireRed jogado aqui no Discord.",
+        "O SlideDex é o Pokémon FireRed e LeafGreen jogado aqui no Discord.",
         "**Para começar:** `" + prefix + "cadastro` cria o seu treinador e `" + prefix + "jogar` abre o jogo no seu tópico. Lá dentro, tudo é feito pelos botões e menus embaixo da imagem.",
       ),
     );

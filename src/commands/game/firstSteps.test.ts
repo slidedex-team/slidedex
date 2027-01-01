@@ -17,6 +17,7 @@ import { Translations } from "../../modules/i18n/Translations.js";
 import { clockButton } from "../../modules/registration/flow.js";
 import { SpriteRepository } from "../../modules/sprites/SpriteRepository.js";
 import { TrainerService } from "../../modules/trainers/TrainerService.js";
+import { editionCard } from "../../modules/edition/card.js";
 import { playButton } from "./play.js";
 
 const data = await GameData.load();
@@ -84,4 +85,18 @@ test("cadastro: o Sim de duas mensagens ao mesmo tempo cadastra uma vez só, e a
   assert.match(girl.calls.at(-1)!.text, /Cadastro completo/);
   assert.deepEqual(boy.calls.map((entry) => entry.what), ["aviso"]);
   assert.equal(registered.length, 1);
+});
+
+test("escolha da versão: só quem já tem Pokémon lê que continua de onde parou", async () => {
+  const { container } = await setup();
+  const userId = "300000000000000001";
+  await container.game.register(userId, { trainerId: 1, secretId: 2 }, { gender: "male", clockOffset: 0 });
+  const session = await openSession(container, userId, "ash", null);
+  assert.ok(!("error" in session));
+  await saveSession(session);
+  const sure = async () => json(await editionCard(container, userId, { edition: "leafgreen", sure: true }));
+  assert.doesNotMatch(await sure(), /continua de onde parou/);
+  assert.doesNotMatch(json(await editionCard(container, userId)), /tudo o que você já fez/);
+  await container.game.addPokemon(userId, createPokemon(data, { species: 1, level: 5, versionGroup: "firered-leafgreen", otId: 1 }, seededRng(1)), null);
+  assert.match(await sure(), /continua de onde parou, com a mesma equipe/);
 });

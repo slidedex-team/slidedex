@@ -129,7 +129,7 @@ export function eventEffect(event: GameEvent, names: { species?: string; place?:
     case "surto":
       return "Metade dos Pokémon do mato de " + bold(names.place ?? event.outbreak?.map ?? "") + " são " + bold(names.species ?? event.outbreak?.species ?? "") + " (Nv. " + event.outbreak?.min + " a " + event.outbreak?.max + ")." + Object.entries(names.versions ?? {}).map(([edition, species]) => " No " + EDITIONS[edition as EditionId].label + ", " + bold(species) + ".").join("") + (names.hoenn ? " Em Hoenn, " + bold(names.hoenn.species) + " em " + bold(names.hoenn.place) + "." : "");
     case "brilho":
-      return "Shiny " + SHINY_ROLLS + " vezes mais comum nos selvagens do jogo e do chat.";
+      return "Shiny " + SHINY_ROLLS + " vezes mais comum nos selvagens.";
     case "experiencia":
       return "Toda batalha do jogo dá o dobro de EXP.";
   }

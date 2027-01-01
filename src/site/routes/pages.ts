@@ -42,7 +42,7 @@ export const DESCRIPTIONS = {
   personagem: "Monte a foto de treinadora da sua Leaf no SlideDex: roupa, cabelo, chapéu, sapatos e cores.",
   versoes: "O que muda em cada versão no SlideDex: os Pokémon que só aparecem nela, onde ficam, os prêmios e as trocas.",
   box: "Arrume as caixas do SlideDex e leve qualquer Pokémon de um save para o outro.",
-  entrar: "O SlideDex é o Pokémon FireRed jogado no Discord e está em teste fechado: entre com o Discord para jogar ou pedir uma vaga na waitlist.",
+  entrar: "O SlideDex é o Pokémon FireRed e LeafGreen jogado no Discord e está em teste fechado: entre com o Discord para jogar ou pedir uma vaga na waitlist.",
   waitlist: "O SlideDex está em teste fechado. Entre na waitlist para tentar uma vaga no teste.",
   jogadores: "Os treinadores do servidor no SlideDex: insígnias, Pokédex e quem está jogando agora.",
   torneio: "O torneio do servidor no SlideDex: as inscrições, a chave de cada rodada ao vivo e o campeão.",

@@ -39,7 +39,7 @@ export interface ShellOptions {
   hoenn?: { mapa: string };
 }
 
-const DESCRIPTION = "SlideDex: Pokémon FireRed jogado no Discord. O mapa ao vivo do servidor, a Pokédex, o ranking e como jogar.";
+const DESCRIPTION = "SlideDex: Pokémon FireRed e LeafGreen jogado no Discord. O mapa ao vivo do servidor, a Pokédex, o ranking e como jogar.";
 
 /** Antes de pintar: o tema escolhido (ou o do sistema), para a página não piscar clara no modo escuro. */
 const THEME_BOOT = '(function(){try{var t=localStorage.getItem("sd-tema");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}})()';
