@@ -160,7 +160,7 @@ test(".adm zerar tudo: jogos e waitlist vazios, com a lista de acesso e os ajust
   }
   await joinWaitlist(container, rooms, { id: FAN, username: "fan" });
   await container.access!.setInvite("https://discord.gg/abc123");
-  assert.match(await run("zerar"), /Diga o que zerar/);
+  for (const line of ["zerar", "zerar constructor", "zerar __proto__"]) assert.match(await run(line), /Diga o que zerar/, line);
   const late = await resetCommand(container, messageOf(OWNER, "", []) as never, undefined, ["tudo"], ".", LAUNCH_AT);
   assert.ok(!late.ok && /já foi lançado/.test(late.text));
   assert.match(await sure("zerar tudo"), /Waitlist: \*\*1\*\* pessoa a menos[\s\S]*Jogos: \*\*2\*\* pessoas/);

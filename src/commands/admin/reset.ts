@@ -47,7 +47,8 @@ async function backupFirst(container: Container, message: Message): Promise<stri
  */
 export async function resetCommand(container: Container, message: Message, target: string | undefined, args: string[], prefix: string, now = Date.now()): Promise<Result> {
   const { rooms, backups } = container;
-  const scope = SCOPES[(args[0] ?? "").toLowerCase()];
+  const typed = (args[0] ?? "").toLowerCase();
+  const scope = Object.hasOwn(SCOPES, typed) ? SCOPES[typed] : undefined;
   const command = (what: string) => "`" + prefix + "adm zerar " + what + "`";
   if (!target && !scope) return { ok: false, text: ["Diga o que zerar:", command("waitlist") + " todas as inscrições, os números e os presentes", command("@jogador") + " o jogo de uma pessoa", command("jogos") + " o jogo de todo mundo", command("tudo") + " os jogos e a waitlist", "-# Eu mostro o que vai sumir antes de apagar. Para tirar uma pessoa só da waitlist: `" + prefix + "adm waitlist tirar @pessoa`."].join("\n") };
   if (!backups || !rooms) return { ok: false, text: "Sem o banco e o backup ligados eu não apago nada." };

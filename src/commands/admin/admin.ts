@@ -163,7 +163,7 @@ export default defineCommand({
       await message.reply(result.ok ? notice(result.text, COLORS.success) : errorNotice(result.text));
       return;
     }
-    const action = group === "ver" || group === "curar" ? undefined : rest.shift()?.toLowerCase();
+    const action = ["ver", "curar"].includes(group?.toLowerCase() ?? "") ? undefined : rest.shift()?.toLowerCase();
     const targetId = userIdOf(rest.shift());
     if (!group || !targetId) {
       await message.reply(notice(usage(prefix), COLORS.brand));
@@ -223,7 +223,9 @@ export default defineCommand({
       }
       case "dinheiro":
       case "money": {
-        const value = Number(rest[0]?.replace(/[.₽]/g, ""));
+        // o ponto só vale separando os milhares (5.000): 1.5 não é 15
+        const typed = rest[0]?.replace("₽", "") ?? "";
+        const value = /^(\d+|\d{1,3}(\.\d{3})+)$/.test(typed) ? Number(typed.replaceAll(".", "")) : NaN;
         if (!Number.isInteger(value) || value < 0 || !["dar", "tirar", "definir"].includes(action ?? "")) {
           await message.reply(errorNotice("Uso: `" + prefix + "adm dinheiro dar|tirar|definir @jogador <valor>`"));
           return;
