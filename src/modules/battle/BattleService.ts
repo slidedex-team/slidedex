@@ -770,7 +770,7 @@ export async function inBattle(container: Container, userId: string): Promise<bo
   return Boolean(await container.battles.get(userId));
 }
 
-export const IN_BATTLE_MESSAGE = "Você está numa batalha agora. Termine ela primeiro (`batalha` mostra de novo).";
+export const IN_BATTLE_MESSAGE = "Você está numa batalha agora. Termine ela primeiro (`.batalha` mostra de novo).";
 
 export async function startBattle(container: Container, userId: string, spawn: ActiveSpawn, messageChannelId: string, options: { /** a versão do save */ edition?: EditionId | undefined; ghost?: Ghost; safari?: { balls: number; pokeblocks?: Pokeblock[] }; /** BATTLE_TYPE_FIRST_BATTLE: o Zigzagoon atrás do Prof. Birch */ firstBattle?: boolean; seed?: number; roamer?: boolean; /** o selvagem do Battle Frontier, contra a equipe do desafio */ frontier?: { facility: "pike" | "pyramid"; team: PokemonInstance[]; /** a Battle Bag */ bag?: Record<string, number>; pyramid?: PyramidRules }; /** BATTLE_TYPE_LEGENDARY (StartLegendaryBattle) */ legendary?: boolean; sighting?: string; /** a raid do servidor, com as barras de agora e o HP que ele já tirou */ raid?: { id: string; bars: number; dealt: number }; /** o terreno (efeitos) e o fundo da cena de onde a batalha começou; sem ele, mato */ field?: BattleField; /** GetCurrentRegionMapSectionId: o lugar da batalha (amizade) */ location?: string } = {}): Promise<{ error: string } | { payload: V2Payload; row: BattleRow }> {
   const { frontier } = options;

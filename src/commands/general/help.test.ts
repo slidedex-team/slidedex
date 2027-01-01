@@ -107,5 +107,7 @@ test(".ajuda <não é comando>: diz que não conhece e sugere perguntar ao Profe
   assert.match(replies[0]!.content ?? "", /Não conheço o comando \*\*bicicleta\*\*/);
   assert.ok(replies[0]!.content?.includes("`.oak <sua pergunta>`"));
   await help.execute({ message, args: ["oak"], prefix: ".", container } as never);
+  await help.execute({ message, args: ["**a**"], prefix: ".", container } as never);
+  assert.match(replies[2]!.content ?? "", /Não conheço o comando \*\*a\*\*\./, "o texto digitado não quebra o negrito");
   assert.ok(json(replies[1] as never).includes("`.oak <pergunta>`"), "o .oak tem o cartão dele");
 });

@@ -24,6 +24,7 @@ const ME = "100000000000000001";
 const RIVAL = "200000000000000002";
 const NEWBIE = "300000000000000003";
 const BOT = "400000000000000004";
+const STARRY = "500000000000000005";
 
 type Sent = { content?: string; components: { toJSON(): unknown }[]; allowedMentions?: unknown; flags?: number };
 const textOf = (payload: Sent) => (payload.content ?? "") + JSON.stringify(payload.components.map((part) => part.toJSON()));
@@ -55,6 +56,7 @@ async function setup() {
     [ME, { displayName: "Red", user: { id: ME, bot: false } }],
     [RIVAL, { displayName: "Blue", user: { id: RIVAL, bot: false } }],
     [NEWBIE, { displayName: "Novato", user: { id: NEWBIE, bot: false } }],
+    [STARRY, { displayName: "*||Ana**", user: { id: STARRY, bot: false } }],
     [BOT, { displayName: "SlideDex", user: { id: BOT, bot: true } }],
   ]);
   let nextId = 1;
@@ -109,6 +111,7 @@ test("openChallenge (pelo mapa do site): confere a si mesmo, bot, cadastro, bata
   await expect(ME, ME, /a si mesmo/);
   await expect(ME, BOT, /Bots não batalham/);
   await expect(ME, NEWBIE, /\*\*Novato\*\* ainda não começou/);
+  await expect(ME, STARRY, /^\*\*Ana\*\* ainda não começou/);
   await expect(NEWBIE, ME, /Você ainda não começou/);
 
   await container.battles.save({ userId: RIVAL, guildId: "g1", channelId: "c1", messageId: null, partyIds: [], state: "{}", log: [], updatedAt: new Date() });

@@ -1,6 +1,7 @@
 import { TextDisplayBuilder, type Client, type ModalSubmitInteraction, type UserSelectMenuInteraction } from "discord.js";
 import type { Container } from "../../core/container.js";
 import type { ComponentInteraction } from "../../core/interactions/types.js";
+import { plainName } from "../../core/literalNames.js";
 import { allSeated, battleOrder, groupOf, isLinkRoom, LINKUP, linkModeOf, MODE_LABELS, matchLink, SEAT_FAILED, seatedOf, waitingOf, type LinkMode, type LinkPause } from "../../modules/campaign/cableClub.js";
 import { mapEntry, settle } from "../../modules/campaign/engine.js";
 import { answerScript, halfPartyOf, startScript, warpForCableClubActivity } from "../../modules/campaign/script.js";
@@ -33,7 +34,7 @@ function isWireless(state: CampaignState): boolean {
 
 async function displayName(interaction: Interaction, userId: string): Promise<string> {
   const member = interaction.guild?.members.cache.get(userId) ?? (await interaction.guild?.members.fetch(userId).catch(() => undefined));
-  return member?.displayName ?? (await interaction.client.users.fetch(userId).catch(() => undefined))?.displayName ?? "Treinador";
+  return plainName(member?.displayName ?? (await interaction.client.users.fetch(userId).catch(() => undefined))?.displayName ?? "");
 }
 
 async function statesOf(container: Container, ids: string[]): Promise<Map<string, CampaignState>> {

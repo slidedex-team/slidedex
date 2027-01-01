@@ -72,6 +72,7 @@ import type { Rng } from "../../domain/pokemon/types.js";
 import { gameRngState } from "../../modules/campaign/gameRng.js";
 import { addCoins, placeBet, startSpin, stopReel } from "../../modules/campaign/slots.js";
 import { foldPage } from "../../modules/ui/picker.js";
+import { plainName } from "../../core/literalNames.js";
 import { scheduleSwap } from "../../modules/ui/stillSwaps.js";
 import { pokemonName } from "../../modules/pokemon/presentPokemon.js";
 import { PARTY_SIZE } from "../../modules/trainers/TrainerService.js";
@@ -918,7 +919,7 @@ async function handle(interaction: ComponentInteraction, args: string[], contain
         const players: RoomInput["players"] = [{ userId, name: session.playerName, ...(pause.game === "contest" && pause.pokemonId !== undefined ? { pokemonId: pause.pokemonId } : {}) }];
         for (const user of picked) {
           const member = interaction.guild?.members.cache.get(user.id) ?? (await interaction.guild?.members.fetch(user.id).catch(() => undefined));
-          players.push({ userId: user.id, name: member?.displayName ?? user.displayName });
+          players.push({ userId: user.id, name: plainName(member?.displayName ?? user.displayName) });
         }
         let sentId: string | undefined;
         await bringToThread(interaction.channel, picked.map((user) => user.id));

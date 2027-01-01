@@ -1,11 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { installLiteralNames, literalPayload, literalUnderscores } from "./literalNames.js";
+import { installLiteralNames, literalPayload, literalUnderscores, plainName } from "./literalNames.js";
 
 test("nome com _ aparece inteiro: não vira sublinhado nem itálico", () => {
   assert.equal(literalUnderscores("> Pode escolher, __ash__!"), "> Pode escolher, \\_\\_ash\\_\\_!");
   assert.equal(literalUnderscores("**_leaf_** e joao_silva"), "**\\_leaf\\_** e joao\\_silva");
   assert.equal(literalUnderscores("\\_já\\_"), "\\_já\\_");
+});
+
+test("apelido do servidor com símbolo de formatação: só o nome, e Treinador se não sobrar nada", () => {
+  assert.equal(plainName("*~Ana~*"), "Ana");
+  assert.equal(plainName("||José da Silva||"), "José da Silva");
+  assert.equal(plainName("joao_silva 🔥"), "joao_silva 🔥");
+  assert.equal(plainName("***"), "Treinador");
 });
 
 test("emoji do app, menção, código e link ficam como estão", () => {

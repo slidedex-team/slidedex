@@ -1,6 +1,7 @@
 import { ButtonBuilder, ButtonStyle, ContainerBuilder } from "discord.js";
 import { defineCommand, type Command } from "../../core/commands/types.js";
 import { slashCommand } from "../../core/slash/build.js";
+import { plainName } from "../../core/literalNames.js";
 import { argsOf, matchChoices } from "../../core/slash/options.js";
 import { defineSlash } from "../../core/slash/types.js";
 import { customId, defineButton, type ButtonHandler } from "../../core/interactions/types.js";
@@ -164,7 +165,7 @@ export function createHelpCommand(getSections: () => CommandSection[], getOwnerC
       if (query) {
         const command = findCommand([...sections, ...extra], query);
         if (!command) {
-          await message.reply(errorNotice(`Não conheço o comando **${query}**. Veja \`${prefix}ajuda\`.\nTem uma dúvida sobre o jogo? Pergunte ao Prof. Oak: \`${prefix}oak <sua pergunta>\``));
+          await message.reply(errorNotice(`Não conheço o comando **${plainName(query, "?")}**. Veja \`${prefix}ajuda\`.\nTem uma dúvida sobre o jogo? Pergunte ao Prof. Oak: \`${prefix}oak <sua pergunta>\``));
           return;
         }
         await message.reply(commandCard(command, prefix));

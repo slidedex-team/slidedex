@@ -19,6 +19,9 @@ export function literalUnderscores(text: string): string {
     .join("");
 }
 
+/** O apelido do servidor aceita qualquer símbolo ("*~Ana~*", "||oi||"): sem os de formatação, o nome não quebra o negrito em volta. */
+export const plainName = (name: string, fallback = "Treinador"): string => name.replace(/[*~|`\\]/g, "").trim() || fallback;
+
 function literalComponent(component: unknown): unknown {
   if (!isObject(component)) return component;
   const next: Json = { ...component };
