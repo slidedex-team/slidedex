@@ -19,6 +19,7 @@ import { GameData } from "../gamedata/GameData.js";
 import { SpriteRepository } from "../sprites/SpriteRepository.js";
 import { TrainerService } from "../trainers/TrainerService.js";
 import { belialPassage } from "./belial.js";
+import { withEdition } from "./edition.js";
 import { arrive, mapEntry, menuRoutes, reachable, resumeScript, search, walk } from "./engine.js";
 import { journeyPlaces, placeByKey } from "./journey.js";
 import { loadTiles, type ScriptHost } from "./script.js";
@@ -100,6 +101,18 @@ test("Lavender desde a primeira visita: a parede deixa entrar, e o caminho da ha
   assert.ok(menuRoutes(player, () => true).some((route) => route.destination.key.includes(BELIAL_CAVE)), "de perto ela aparece");
   await go(player, "w:" + BELIAL_CAVE + "#0");
   assert.deepEqual([player.state.map, player.state.player.x, player.state.player.y], [BELIAL_CAVE, 3, 117]);
+});
+
+test("no LeafGreen a porta escondida também leva à caverna, e ela continua fora das listas", async () => {
+  const leaf = withEdition(world, "leafgreen");
+  const player = { ...host(), world: leaf };
+  await enterLavender(player);
+  player.state.player = { x: 33, y: 10, facing: "up", elevation: 3 };
+  await go(player, "w:" + BELIAL_CAVE + "#0");
+  assert.equal(player.state.map, BELIAL_CAVE);
+  await go(player, "b:0");
+  assert.match(texts(player), /Lucifer/);
+  assert.ok(!Object.keys(leaf.maps).includes(BELIAL_CAVE));
 });
 
 test("a caverna: sem volta, com a placa em latim e em português, e só a passagem leva até ela", async () => {

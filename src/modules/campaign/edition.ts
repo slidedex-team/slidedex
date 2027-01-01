@@ -95,7 +95,8 @@ export function withEdition(world: World, edition: EditionId): World {
     const details = editionDetails(edition);
     const story = layer ? withLayer(world, layer, edition) : world;
     const base = details ? withItems(story, details) : story;
-    const maps = { ...base.maps };
+    // com os descritores: a caverna do Belial fica fora das listas (não é enumerável), e o { ...maps } a perderia
+    const maps = Object.defineProperties({}, Object.getOwnPropertyDescriptors(base.maps)) as World["maps"];
     for (const [id, encounters] of Object.entries(diff?.encounters ?? {})) if (maps[id]) maps[id] = { ...maps[id]!, encounters };
     own = { ...base, edition, maps, scripts: { ...base.scripts, scripts: { ...base.scripts.scripts, ...diff?.scripts } } };
     versions.set(edition, own);
