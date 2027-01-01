@@ -16,7 +16,10 @@ import { GameData } from "../../modules/gamedata/GameData.js";
 import { teamFormat } from "../../modules/multibattle/MultiBattleService.js";
 import { TrainerService } from "../../modules/trainers/TrainerService.js";
 import { buildButtons, buildCommands } from "../index.js";
+import tournament from "../trainer/tournament.js";
+import { joinTournament, openTournament, resetTournaments, startNow } from "../../modules/tournament/service.js";
 import battle from "./battle.js";
+import { startSeatedBattle } from "./colosseum.js";
 import { challengeButton, openChallenge } from "./challenge.js";
 
 const data = await GameData.load();
@@ -163,4 +166,26 @@ test("botão Desafiar dos cartões antigos: não abre sala, responde que é pelo
   assert.equal(await container.teamBattles.findByUser(ME), undefined);
   assert.match(textOf(replies[0]!), /clique no treinador no mapa do site/);
   assert.ok((replies[0]!.flags ?? 0) & 64);
+});
+
+test("Colosseum do Cable Club: se o Discord recusa a mensagem da batalha, ninguém fica preso nela", async () => {
+  const { container, click } = await setup();
+  const interaction = { ...click(ME), followUp: async () => { throw new Error("Missing Access"); } };
+  const players = [{ userId: ME, name: "Red" }, { userId: RIVAL, name: "Blue" }];
+  assert.match((await startSeatedBattle(interaction as never, container, { guildId: "g1", channelId: "c1", players, format: "single" }))!, /Não consegui abrir/);
+  assert.equal(await container.teamBattles.findByUser(ME), undefined);
+  assert.equal(await container.teamBattles.findByUser(RIVAL), undefined);
+});
+
+test(".torneio jogar: se o Discord recusa a mensagem da sala, os dois podem chamar de novo", async () => {
+  const { container } = await setup();
+  resetTournaments();
+  await openTournament(container, "g1", "c1", "adm", 2);
+  for (const userId of [ME, RIVAL]) await joinTournament(container, "g1", userId);
+  assert.ok("tournament" in (await startNow(container, "g1")));
+  container.permissions = { isOwner: () => false } as never;
+  const message = { guildId: "g1", channelId: "c1", author: { id: ME }, member: null, guild: { members: { cache: new Map(), fetch: async () => undefined } }, reply: async () => { throw new Error("Missing Access"); } };
+  await assert.rejects(tournament.execute({ message, args: ["jogar"], prefix: ".", container } as never) as Promise<void>, /Missing Access/);
+  assert.equal(await container.teamBattles.findByUser(ME), undefined);
+  resetTournaments();
 });

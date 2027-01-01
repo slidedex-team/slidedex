@@ -75,7 +75,11 @@ export default defineCommand({
       case "jogar": {
         const played = await playMatch(container, message.guildId, message.channelId, message.author.id, (userId) => nameIn(message, userId));
         if ("error" in played) return void (await reply(played.error, false));
-        const sent = await message.reply({ ...lobbyCard(container, played.row), allowedMentions: { users: [played.opponent] } });
+        const sent = await message.reply({ ...lobbyCard(container, played.row), allowedMentions: { users: [played.opponent] } }).catch(async (error: unknown) => {
+          // sem a mensagem ninguém consegue clicar: a sala não pode prender os dois por 10 minutos
+          await container.teamBattles.delete(played.row.id);
+          throw error;
+        });
         await container.teamBattles.setMessage(played.row.id, sent.id);
         return;
       }

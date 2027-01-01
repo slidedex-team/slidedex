@@ -81,6 +81,13 @@ const MESSAGES: Record<string, string> = {
   "defrosted-by-move": "{who} descongelou!",
   "getting-pumped": "{who} está se concentrando!",
   "mist-start": "{who} ficou envolto em névoa!",
+  "mist-end": "O Mist de {who} acabou!",
+  "reflect-start": "O Reflect de {who} aumentou a Defesa!",
+  "reflect-end": "O Reflect de {who} acabou!",
+  "light-screen-start": "O Light Screen de {who} aumentou a Defesa Especial!",
+  "light-screen-end": "O Light Screen de {who} acabou!",
+  "safeguard-start": "A equipe de {who} foi coberta por um véu!",
+  "safeguard-end": "A equipe de {who} não está mais protegida pelo Safeguard!",
   "mist-protected": "{who} está protegido pela névoa!",
   "leech-seed-start": "{who} foi semeado!",
   "leech-seed-miss": "{who} desviou do ataque!",
@@ -261,7 +268,7 @@ const MESSAGES: Record<string, string> = {
   "destiny-bond-took-foe": "{who} levou {foe} junto!",
   stockpiled: "{who} acumulou {count}!",
   "perish-count": "A contagem de Perish Song de {who} caiu para {count}!",
-  "wish-came-true": "O desejo de {target} se realizou!",
+  "wish-came-true": "O desejo de {wisher} se realizou!",
   "spikes-scattered": "Espinhos se espalharam aos pés de {who}!",
   "spikes-hurt": "{who} se machucou nos espinhos!",
   "spikes-blown-away": "{who} se livrou dos espinhos!",
@@ -444,6 +451,8 @@ function nameAt(context: TextContext, battler: BattlerId | undefined): string {
 function fill(container: Container, template: string, context: TextContext, side: BattlerId | undefined, params: Record<string, string | number> = {}): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => {
     if (key === "who") return nameAt(context, side);
+    // B_BUFF1 (PREPARE_MON_NICK_WITH_PREFIX_BUFFER): quem fez o pedido, que pode já ter saído de campo
+    if (key === "wisher") return `${params.name ?? nameAt(context, side)}${context.field ? (context.field.suffix?.[side!] ?? "") : side === "foe" ? " selvagem" : ""}`;
     if (key === "target" && isBattlerId(params.target)) return nameAt(context, params.target);
     if (key === "ability") return container.gameData.ability(String(params.ability ?? ""))?.displayName ?? String(params.ability ?? "");
     if (key === "foe") return isBattlerId(params.foe) ? nameAt(context, params.foe) : side === "foe" || side === "foe2" ? context.playerName : context.foeName;

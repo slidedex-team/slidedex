@@ -203,6 +203,9 @@ async function seatTick(session: Session, interaction: Interaction): Promise<Cab
         files: opened.payload.files,
         flags: opened.payload.flags,
         allowedMentions: { users: order },
+      }).catch(async (error: unknown) => {
+        await opened.close();
+        throw error;
       });
     });
   } else {

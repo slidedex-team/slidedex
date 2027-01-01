@@ -155,7 +155,7 @@ export class EventHerald {
     if (turn === "skip") return 0;
     if (turn === "took") await this.reload();
     const event = currentEvent(now);
-    if (!event || this.announced.has(event.id) || (await pauseBlock(this.container, "eventos"))) return 0;
+    if (!event || (await pauseBlock(this.container, "eventos")) || this.announced.has(event.id)) return 0;
     this.announced.add(event.id);
     await this.container.rooms?.save("game-event-aviso", event.id, { id: event.id }, event.end).catch(() => undefined);
     this.site?.(siteEventOf(this.container, event));

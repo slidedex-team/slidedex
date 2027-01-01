@@ -74,7 +74,10 @@ export async function siteMeet(client: Client, container: Container, request: Si
   if (request.acao === "trocar") {
     const opened = await openTradeInvite(container, prefix, { userId, name: from.displayName }, { userId: otherId, name: to.displayName, bot: to.user.bot });
     if ("error" in opened) return { erro: plain(opened.error) };
-    await send(opened.payload);
+    await send(opened.payload).catch(async (error: unknown) => {
+      await opened.close();
+      throw error;
+    });
     return { aviso: "Pedido de troca enviado para " + to.displayName + ". Ele responde no seu tópico do Discord.", ...(url ? { link: url } : {}) };
   }
   const opened = await openChallenge(container, { client, guild, channelId: channel.id, send }, userId, otherId, request.formato === "double" ? "double" : "single");

@@ -150,7 +150,10 @@ export async function startSeatedBattle(
     container.logger?.warn("Batalha do Colosseum falhou", error);
     return undefined;
   });
-  if (!sent) return "Não consegui abrir a batalha no canal.";
+  if (!sent) {
+    await container.teamBattles.delete(started.row.id);
+    return "Não consegui abrir a batalha no canal.";
+  }
   const saved = { ...started.row, messageId: sent.id };
   await container.teamBattles.save(saved);
   await withBattleLock(lockKey(saved.id), () => showTurn(interaction, container, saved, started.battle, teamTurnSides(container, saved, started.battle, started.turn, true), false));
