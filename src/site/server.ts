@@ -11,14 +11,14 @@ import type { SiteResult } from "../modules/site/SiteRequests.js";
 import { paths } from "../shared/paths.js";
 import { authConfig, memberGuilds, parseCookies } from "./auth.js";
 import { loadStatic } from "./bundle.js";
-import { canonicalRedirect } from "./canonical.js";
+import { canonicalRedirect, tidyPath } from "./canonical.js";
 import { loadCatalog, type Catalog } from "./catalog.js";
 import { createCommunity } from "./community.js";
 import { createContext, inWorld } from "./context.js";
 import { createSiteData, type SiteData } from "./data.js";
 import { FeedStore } from "./feed.js";
 import { clientIp, requestUrl, sameOrigin, type Limits } from "./guard.js";
-import { BadRequest, BOT_BODY, BROWSER_BODY, htmlReply, json, PRIVATE, readBody, send, type Reply, type Route, type SiteRequest } from "./http.js";
+import { BadRequest, BOT_BODY, BROWSER_BODY, htmlReply, json, PRIVATE, readBody, redirect, send, type Reply, type Route, type SiteRequest } from "./http.js";
 import { attachLive, type EventBus, type LiveServer } from "./live.js";
 import { buildMapViews, type MapSet } from "./map.js";
 import { PlayerStore, type PlayerRecord } from "./players.js";
@@ -180,6 +180,8 @@ export async function createSite(options: SiteOptions = {}): Promise<Site> {
     } catch {
       return pages.notFound(request);
     }
+    const tidy = request.method === "GET" ? tidyPath(parts) : undefined;
+    if (tidy) return redirect(tidy + (request.search.size ? "?" + request.search.toString() : ""));
     // o site é só de quem entrou e está no servidor (gate.ts); a tela de entrar, o bot e as imagens fixas passam
     if (isOpen(parts)) {
       const reply = await answer(request, parts);

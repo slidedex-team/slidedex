@@ -16,3 +16,15 @@ export function canonicalRedirect(siteUrl: string | undefined, host: string | un
   if (url.startsWith("/api/") || url === "/api") return undefined;
   return official.origin + url;
 }
+
+const PAGES = new Set(["mapa", "ranking", "jogadores", "torneio", "pokedex", "golpes", "itens", "npcs", "tutorial", "comandos", "perfil", "personagem", "pokemon-box", "versoes", "entrar", "waitlist"]);
+const plain = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/[\s_]+/g, "-");
+
+/** O endereço certo de quem digitou com maiúscula, acento ou espaço (/Pokédex/Mr Mime); undefined: já está certo ou não é uma página. */
+export function tidyPath(parts: string[]): string | undefined {
+  const [page = "", slug] = parts;
+  const section = plain(page);
+  if (parts.length > 2 || !PAGES.has(section)) return undefined;
+  const name = slug !== undefined && ["pokedex", "golpes", "itens"].includes(section) ? plain(slug) : slug;
+  return section === page && name === slug ? undefined : "/" + [section, ...(name ? [encodeURIComponent(name)] : [])].join("/");
+}
