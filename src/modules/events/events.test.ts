@@ -123,6 +123,26 @@ test("eventos: o aviso sai uma vez no canal de avisos de cada servidor e no Acon
   setManualEvent(undefined);
 });
 
+test("eventos: o dono começa um no mesmo instante da volta do relógio e o aviso sai uma vez só", async () => {
+  const sent: unknown[] = [];
+  const container = {
+    config: { discord: { prefix: "." } },
+    gameData: await GameData.load(),
+    emojis: { pokemon: () => "" },
+    guildSettings: { withAnnouncements: async () => [{ guildId: "g1", announceChannelId: "avisos" }] },
+    logger: { warn: () => undefined },
+  } as unknown as Container;
+  const client = {
+    guilds: { cache: { has: () => true } },
+    channels: { fetch: async () => ({ isSendable: () => true, send: async (payload: unknown) => void sent.push(payload) }) },
+  } as unknown as Client;
+  const herald = new EventHerald(client, container);
+  setManualEvent(manualEvent("surto", Date.now() - 1000, 1, OUTBREAKS.find((entry) => entry.map === "MAP_ROUTE7")));
+  await Promise.all([herald.tick(), herald.tick()]);
+  assert.equal(sent.length, 1);
+  setManualEvent(undefined);
+});
+
 test("eventos com duas instâncias do bot (o deploy): só a que segura o relógio avisa, e a nova não repete depois que a velha solta", async () => {
   const rooms = new RoomRepository(await openDatabase("memory:"));
   const gameData = await GameData.load();
