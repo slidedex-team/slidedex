@@ -1,6 +1,6 @@
 import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { blit, createImage, cropImage, encodePng, fillRect, type Rgb, type RgbaImage } from "../battle-render/image.js";
-import { loadDefaultBattleAssets } from "../battle-render/scene.js";
+import { fitName, loadDefaultBattleAssets } from "../battle-render/scene.js";
 import { image } from "../campaign/render.js";
 import { composePcFieldScreen } from "../pc-render/menus.js";
 import type { GameArt } from "../hoenn-render/kit.js";
@@ -87,7 +87,8 @@ export async function composeMailScreen(screen: MailScreen): Promise<RgbaImage> 
     const layout = LAYOUTS[design]!;
     const from = measureText(encodeText(MAIL_FROM, fonts.charmap), fonts.faces, "normal");
     print(MAIL_FROM, NAME_WINDOW.x + layout.nameX, NAME_WINDOW.y + layout.nameY, NAME_WINDOW);
-    print(screen.message.author, NAME_WINDOW.x + layout.nameX + from, NAME_WINDOW.y + layout.nameY, NAME_WINDOW);
+    const author = fitName(screen.message.author, NAME_WINDOW.width - layout.nameX - from, (text) => measureText(encodeText(text, fonts.charmap), fonts.faces, "normal"));
+    print(author, NAME_WINDOW.x + layout.nameX + from, NAME_WINDOW.y + layout.nameY, NAME_WINDOW);
   }
   const spot = ICONS[design];
   if (spot && screen.icon) {
@@ -162,7 +163,7 @@ export async function composeMailboxScreen(screen: MailboxScreen): Promise<RgbaI
   const cursor = Math.max(0, Math.min(screen.cursor, screen.authors.length - 1));
   const top = screen.top ?? mailboxListTop(cursor, screen.authors.length);
   const clip = { x: LIST_WINDOW.left * 8, y: LIST_WINDOW.top * 8, width: LIST_WINDOW.width * 8, height: LIST_WINDOW.height * 8 };
-  screen.authors.slice(top, top + LIST_ROWS).forEach((author, index) => print(author, clip.x + LIST_ITEM_X, clip.y + LIST_UP_Y + index * LINE_HEIGHT, clip));
+  screen.authors.slice(top, top + LIST_ROWS).forEach((author, index) => print(fitName(author, clip.width - LIST_ITEM_X, (text) => measureText(encodeText(text, fonts.charmap), fonts.faces, "normal")), clip.x + LIST_ITEM_X, clip.y + LIST_UP_Y + index * LINE_HEIGHT, clip));
   if (screen.authors.length) print("▶", clip.x, clip.y + LIST_UP_Y + (cursor - top) * LINE_HEIGHT);
   return target;
 }

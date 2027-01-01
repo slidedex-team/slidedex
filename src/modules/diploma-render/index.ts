@@ -1,6 +1,6 @@
 import { drawText, encodeText, measureText } from "../battle-render/font.js";
 import { blit, createImage, encodePng, type Rgb, type RgbaImage } from "../battle-render/image.js";
-import { loadDefaultBattleAssets } from "../battle-render/scene.js";
+import { fitName, loadDefaultBattleAssets } from "../battle-render/scene.js";
 import { image } from "../campaign/render.js";
 import { composeEmeraldDiploma } from "../hoenn-render/diploma.js";
 import type { GameArt } from "../hoenn-render/kit.js";
@@ -31,7 +31,7 @@ export async function composeDiplomaScreen(screen: DiplomaScreen): Promise<RgbaI
     const width = measureText(tokens, fonts.faces, "normal");
     drawText(target, tokens, { fonts: fonts.faces, font: "normal", x: WINDOW.x + 120 - Math.floor(width / 2), y: WINDOW.y + y, colors, clip: WINDOW, lineSpacing });
   };
-  centered("JOGADOR: " + screen.playerName, 4);
+  centered(fitName("JOGADOR: " + screen.playerName, WINDOW.width - 16, (text) => measureText(encodeText(text, fonts.charmap), fonts.faces, "normal")), 4);
   centered("Este documento é emitido em\nreconhecimento à sua magnífica\nconquista: completar a\nPokédex " + (screen.national ? "NACIONAL" : "de KANTO") + ".", 30);
   drawText(target, encodeText("GAME FREAK", fonts.charmap), { fonts: fonts.faces, font: "normal", x: WINDOW.x + 120, y: WINDOW.y + 105, colors, clip: WINDOW });
   return target;
