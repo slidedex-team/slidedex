@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { editionsOf, type EditionId } from "../../domain/games.js";
+import { withEdition } from "./edition.js";
 import { destinations, mapEntry, reachable, routeTo, runMapLoadScripts, search, settle, type Route } from "./engine.js";
 import { useFieldAction } from "./field.js";
 import { currentMap, sceneObjects, scriptTrainer, trainerFlag, type ScriptHost } from "./script.js";
@@ -14,7 +16,7 @@ import { loadCheckpoint, noEncounters, type Player, player, saveCheckpoint, spec
  * prender o jogador. É lento (minutos), então só roda com SLIDEDEX_SLOW=1:
  *   SLIDEDEX_SLOW=1 node --import tsx --test src/modules/campaign/playthrough.test.ts
  * SLIDEDEX_TRAIL=1 mostra cada passo; SLIDEDEX_SAVE=<pasta> guarda o jogador ao fim de cada fase e SLIDEDEX_FROM=<n>
- * recomeça da fase n com o que foi guardado.
+ * recomeça da fase n com o que foi guardado. SLIDEDEX_EDITION=leafgreen joga a outra versão.
  * Depois dela vem a cobertura, com o jogador do fim: mapa a mapa, cada item ball, item escondido, treinador (os de dupla
  * também) e NPC de presente é alcançado e o script dele roda num jogador à parte; as portas levam a mapas que existem
  * e de todo ponto dá para voltar. O que fica fora de propósito está em COVER_EXCLUDED_MAPS e COVER_GIFTS.
@@ -773,7 +775,10 @@ function besideTile(tiles: Set<string> | undefined, x: number, y: number, under 
 let finalPlayer: Player | undefined;
 
 test("jogada completa: de Pallet ao Hall of Fame e às Sevii", { skip: !process.env.SLIDEDEX_SLOW && "lento: rode com SLIDEDEX_SLOW=1", timeout: 1_800_000 }, async () => {
-  const p = player(loadWorld());
+  const edition = process.env.SLIDEDEX_EDITION;
+  assert.ok(edition === undefined || editionsOf("kanto").includes(edition as EditionId), "SLIDEDEX_EDITION: firered ou leafgreen");
+  const p = player(withEdition(loadWorld(), (edition as EditionId | undefined) ?? "firered"));
+  if (edition) p.state.edition = edition as EditionId;
   const from = Number(process.env.SLIDEDEX_FROM ?? 0);
   if (from > 0) loadCheckpoint(p, from - 1);
   else {
