@@ -111,7 +111,7 @@ Só para os donos do bot (`BOT_OWNER_IDS`, ou a lista de `src/config/env.ts`), n
 
 - **Início:** a saúde do bot, do Discord, do banco e do site, a memória, os erros da última hora, quantas pessoas usaram por dia e o que mais usaram (7, 14, 30 ou 90 dias), o backup na hora e as pausas.
 - **Jogadores:** a busca por nome ou ID e a ficha: dar e tirar item, dinheiro e Pokémon, curar, destravar, voltar o save de um backup (compara os dois antes), banir e zerar o jogo da pessoa.
-- **Acesso:** as portas do jogo, Hoenn, liberar alguém pelo ID, o convite do servidor, a waitlist, quem já foi liberado e zerar os testes (a waitlist, todos os jogos ou tudo, só até o lançamento).
+- **Acesso:** as portas do jogo, Hoenn, liberar alguém pelo ID, o convite do servidor, a waitlist (todo mundo que entrou, com a situação de cada um), quem já foi liberado e zerar os testes (a waitlist, todos os jogos ou tudo, só até o lançamento).
 - **Avisos e presentes:** o aviso aos servidores, os presentes que esperam no PC, com a prévia, e o teaser do lançamento no canal escolhido.
 - **Mystery Gift:** o `.evento`: criar, mudar, publicar e encerrar os Wonder Cards e as Wonder News, com a imagem do cartão como sai no jogo.
 - **Servidor:** em cada servidor do bot, os canais (jogo, aparições, avisos e erros, com o que falta de permissão), o Prof. Oak, os bans, os lugares fechados ou barrados e o registro da moderação.

@@ -177,7 +177,8 @@ export function AcessoTab() {
                     <b className="truncate">{row.nome}</b>
                     {row.inscricao ? <Tag>{"nº " + row.inscricao}</Tag> : null}
                     {list === "liberados" && !row.joga ? <Tag color="amber">Ainda não joga</Tag> : null}
-                    {list === "fora" ? <Tag>{row.situacao === "refused" ? "Não convocado" : "Acesso tirado"}</Tag> : null}
+                    {list === "fila" && row.situacao === "allowed" ? <Tag color="green">Já liberado</Tag> : null}
+                    {row.situacao === "refused" || row.situacao === "removed" ? <Tag>{row.situacao === "refused" ? "Não convocado" : "Acesso tirado"}</Tag> : null}
                   </span>
                   <span className="block text-label text-ink-3">{(row.usuario ? "@" + row.usuario : row.id) + (row.em ? " · " + ago(row.em, now) : "")}</span>
                   {row.motivo ? <span className="mt-0.5 block text-label break-words text-ink-2">{"“" + row.motivo + "”"}</span> : null}
@@ -187,12 +188,16 @@ export function AcessoTab() {
                     <Do order={{ fazer: "waitlist", id: row.id }} onDone={reload}>
                       Apagar
                     </Do>
-                    <Do order={{ fazer: "acesso", modo: "recusar", id: row.id }} onDone={reload}>
-                      Recusar
-                    </Do>
-                    <Do order={{ fazer: "acesso", modo: "permitir", id: row.id }} onDone={reload} variant="red" icon="check">
-                      Liberar
-                    </Do>
+                    {row.situacao === "waiting" ? (
+                      <Do order={{ fazer: "acesso", modo: "recusar", id: row.id }} onDone={reload}>
+                        Recusar
+                      </Do>
+                    ) : null}
+                    {row.situacao !== "allowed" ? (
+                      <Do order={{ fazer: "acesso", modo: "permitir", id: row.id }} onDone={reload} variant="red" icon="check">
+                        Liberar
+                      </Do>
+                    ) : null}
                   </span>
                 ) : list === "liberados" ? (
                   <Do order={{ fazer: "acesso", modo: "remover", id: row.id }} onDone={reload}>
@@ -210,7 +215,7 @@ export function AcessoTab() {
           <EmptyState title={needle ? "Ninguém com esse nome" : EMPTY[list]} />
         )}
         {data.totais[list] > data[list].length ? <p className="mt-3 text-label text-ink-3">{"Mostrando " + data[list].length + " de " + fmt(data.totais[list]) + ". Os outros aparecem na busca da aba Jogadores, pelo ID."}</p> : null}
-        {list === "fila" ? <p className="mt-3 text-label text-ink-3">{"O anúncio mostra " + fmt(data.anuncio) + ": conta também quem já está liberado e clicou no botão. Apagar tira a inscrição, o número e o presente; Recusar avisa a pessoa no site."}</p> : null}
+        {list === "fila" ? <p className="mt-3 text-label text-ink-3">{"O anúncio mostra " + fmt(data.anuncio) + ". Aqui está todo mundo que entrou, até quem já foi liberado ou ficou sem acesso. Apagar tira a inscrição, o número e o presente; Recusar avisa a pessoa no site."}</p> : null}
       </Window>
       {data.zerar ? <Resets onDone={reload} /> : null}
     </>

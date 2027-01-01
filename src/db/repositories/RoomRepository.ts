@@ -31,10 +31,10 @@ export class RoomRepository {
     return Number(row?.total ?? 0);
   }
 
-  /** Os ids das salas válidas de um tipo que passam na condição sobre o data. */
-  async ids(kind: RoomKind, condition: SQL, now = Date.now()): Promise<string[]> {
-    const found = await this.db.select({ id: rooms.id }).from(rooms).where(and(eq(rooms.kind, kind), gt(rooms.expiresAt, new Date(now)), condition));
-    return found.map((row) => row.id);
+  /** As salas válidas de um tipo que passam na condição sobre o data, com o id de cada uma. */
+  async entries<T>(kind: RoomKind, condition: SQL, now = Date.now()): Promise<{ id: string; data: T }[]> {
+    const found = await this.db.select({ id: rooms.id, data: rooms.data }).from(rooms).where(and(eq(rooms.kind, kind), gt(rooms.expiresAt, new Date(now)), condition));
+    return found.map((row) => ({ id: row.id, data: row.data as T }));
   }
 
   async delete(kind: RoomKind, id: string): Promise<void> {

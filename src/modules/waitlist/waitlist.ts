@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import type { Container } from "../../core/container.js";
 import type { RoomRepository } from "../../db/repositories/RoomRepository.js";
-import { rooms as roomsTable } from "../../db/schema.js";
+import { rooms as roomsTable, type AccessRow } from "../../db/schema.js";
 import type { AccessList } from "../access/access.js";
 import { hadGift, sendGift, undoGift, type GiftContent } from "../gifts/gifts.js";
 
@@ -27,11 +27,23 @@ const joined = sql`${roomsTable.data} -> 'once' ->> ${ONCE} IS NOT NULL`;
 /** Quantas pessoas entraram na waitlist (pelo site ou pelo botão). */
 export const waitlistTotal = (rooms: RoomRepository): Promise<number> => rooms.count("gift", joined);
 
-/** Todo mundo da waitlist: quem conta no anúncio e quem tem número de inscrição. */
-export async function waitlistPeople(container: Pick<Container, "access">, rooms: RoomRepository): Promise<string[]> {
-  const rows = (await container.access?.list()) ?? [];
-  return [...new Set([...(await rooms.ids("gift", joined)), ...rows.filter((row) => row.number !== null).map((row) => row.userId)])];
+/** Alguém da waitlist: quando entrou e a linha na lista de acesso (esperando, liberado, recusado ou sem acesso). */
+export interface WaitlistEntry {
+  userId: string;
+  at: number;
+  row?: AccessRow;
 }
+
+/** Todo mundo da waitlist, por ordem de entrada: quem conta no anúncio e quem tem número de inscrição. */
+export async function waitlistEntries(container: Pick<Container, "access" | "rooms">): Promise<WaitlistEntry[]> {
+  const [rows, gifts] = await Promise.all([container.access?.list() ?? [], container.rooms?.entries<{ once: Record<string, number> }>("gift", joined) ?? []]);
+  const byId = new Map(rows.map((row) => [row.userId, row]));
+  const at = new Map(gifts.map(({ id, data }) => [id, data.once[ONCE]!]));
+  for (const row of rows) if (row.number !== null) at.set(row.userId, row.requestedAt?.getTime() ?? at.get(row.userId) ?? 0);
+  return [...at].map(([userId, since]) => ({ userId, at: since, ...(byId.has(userId) ? { row: byId.get(userId)! } : {}) })).sort((a, b) => a.at - b.at || a.userId.localeCompare(b.userId));
+}
+
+export const waitlistPeople = async (container: Pick<Container, "access">, rooms: RoomRepository): Promise<string[]> => (await waitlistEntries({ ...(container.access ? { access: container.access } : {}), rooms })).map((entry) => entry.userId);
 
 /** Tira essas pessoas da waitlist: a inscrição, o número e o presente. Quem está liberado no teste continua liberado. Devolve quem saiu e quem não estava nela. */
 export async function leaveWaitlist(container: Pick<Container, "access">, rooms: RoomRepository, userIds: string[]): Promise<{ left: string[]; missing: string[] }> {

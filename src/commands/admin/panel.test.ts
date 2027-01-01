@@ -261,6 +261,15 @@ test("painel: a waitlist, o convite e liberar pelo ID", BEFORE, async () => {
   await joinWaitlist(container, container.rooms!, { id: GARY, username: "gary" });
   assert.equal((await ask({ ver: "jogador", id: GARY })).adm.naWaitlist, true);
   assert.equal((await ask({ ver: "acesso" })).adm.anuncio, 1);
+  await container.access!.decide(ASH, "allowed", OWNER);
+  await joinWaitlist(container, container.rooms!, { id: ASH, username: "ash" }, Date.now() + 1000);
+  const shown = async () => (await ask({ ver: "acesso" })).adm.fila.map((row: { nome: string; situacao: string }) => [row.nome, row.situacao]);
+  assert.deepEqual(await shown(), [["Gary", "waiting"], ["Ash", "allowed"]], "quem já está liberado também aparece");
+  await container.access!.decide(ASH, "removed", OWNER);
+  assert.deepEqual(await shown(), [["Gary", "waiting"], ["Ash", "removed"]], "e quem ficou sem acesso");
+  assert.equal((await ask({ ver: "acesso" })).adm.totais.fila, 2);
+  assert.equal((await ask({ ver: "inicio" })).adm.fila, 2);
+  await yes({ fazer: "waitlist", id: ASH });
   const { question, reply } = await yes({ fazer: "waitlist", id: GARY });
   assert.match(question.linhas[0]!, /Gary perde a inscrição, o número e o presente/);
   assert.ok(reply.adm.feito);

@@ -4,7 +4,7 @@ import type { AccessRow } from "../../db/schema.js";
 import { usageFor } from "../ops/adminHelp.js";
 import { noteAdmin } from "../ops/adminLog.js";
 import { refreshAnnouncements } from "../waitlist/card.js";
-import { leaveWaitlist, waitlistTotal } from "../waitlist/waitlist.js";
+import { leaveWaitlist, waitlistEntries, waitlistTotal } from "../waitlist/waitlist.js";
 import { inviteLink, type AccessList } from "./access.js";
 
 type Action = "permitir" | "remover" | "fila" | "recusar" | "acesso" | "situacao" | "convite";
@@ -113,11 +113,11 @@ export async function accessCommand(container: Container, message: Message, args
   const by = message.author.id;
 
   if (action === "acesso") {
-    const [allowed, waiting] = await Promise.all([access.list("allowed"), access.list("waiting")]);
+    const [allowed, joined] = await Promise.all([access.list("allowed"), waitlistEntries(container)]);
     const lines = allowed.slice(0, 40).map((row) => "- <@" + row.userId + "> `" + row.userId + "`");
     return {
       ok: true,
-      text: ["### 🔒 Teste fechado", "**Liberados (" + allowed.length + ")**", ...(lines.length ? lines : ["Ninguém ainda. O dono do bot sempre pode."]), ...(allowed.length > lines.length ? ["-# e mais " + (allowed.length - lines.length) + "."] : []), "**Na waitlist:** " + waiting.length, "-# Como liberar, tirar ou recusar alguém: `" + prefix + "adm ajuda acesso`."].join("\n"),
+      text: ["### 🔒 Teste fechado", "**Liberados (" + allowed.length + ")**", ...(lines.length ? lines : ["Ninguém ainda. O dono do bot sempre pode."]), ...(allowed.length > lines.length ? ["-# e mais " + (allowed.length - lines.length) + "."] : []), "**Na waitlist:** " + joined.length, "-# Como liberar, tirar ou recusar alguém: `" + prefix + "adm ajuda acesso`."].join("\n"),
     };
   }
 
@@ -134,14 +134,16 @@ export async function accessCommand(container: Container, message: Message, args
   }
 
   if (action === "fila") {
-    const waiting = await access.list("waiting");
+    const everyone = await waitlistEntries(container);
     const total = container.rooms ? await waitlistTotal(container.rooms) : 0;
-    const counted = "-# O anúncio mostra **" + total + "**: conta também quem já está liberado e clicou no botão. Para tirar alguém: `" + prefix + "adm waitlist tirar @pessoa`.";
-    if (!waiting.length) return { ok: true, text: "### ⏳ Waitlist\nNinguém esperando agora." + (total ? "\n" + counted : "") };
-    const pages = Math.ceil(waiting.length / PAGE);
+    const counted = "-# O anúncio mostra **" + total + "**. Para tirar alguém: `" + prefix + "adm waitlist tirar @pessoa`.";
+    if (!everyone.length) return { ok: true, text: "### ⏳ Waitlist\nNinguém entrou ainda." };
+    const pages = Math.ceil(everyone.length / PAGE);
     const page = Math.min(pages, Math.max(1, Math.trunc(Number(rest[0])) || 1));
-    const lines = waiting.slice((page - 1) * PAGE, page * PAGE).map((row) => "**nº " + row.number + "** <@" + row.userId + "> `" + row.userId + "` " + stamp(row.requestedAt) + (row.reason ? "\n-# " + plainQuote(row.reason) : ""));
-    return { ok: true, text: ["### ⏳ Waitlist (" + waiting.length + ")", ...lines, "-# " + (pages > 1 ? "Página " + page + " de " + pages + ". " : "") + "Para convocar: `" + prefix + "adm permitir <id>`.", ...(total ? [counted] : [])].join("\n") };
+    const lines = everyone
+      .slice((page - 1) * PAGE, page * PAGE)
+      .map(({ userId, at, row }) => (row?.number ? "**nº " + row.number + "** " : "") + "<@" + userId + "> `" + userId + "` " + stamp(new Date(at)) + (row && row.status !== "waiting" ? " " + STATUS[row.status] : "") + (row?.reason ? "\n-# " + plainQuote(row.reason) : ""));
+    return { ok: true, text: ["### ⏳ Waitlist (" + everyone.length + ")", ...lines, "-# " + (pages > 1 ? "Página " + page + " de " + pages + ". " : "") + "Para convocar: `" + prefix + "adm permitir <id>`.", ...(total ? [counted] : [])].join("\n") };
   }
 
   if (action === "convite") return inviteCommand(access, message.client, prefix, rest[0]);

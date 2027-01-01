@@ -18,7 +18,7 @@ import { PAUSABLE, type Pausable } from "../../modules/ops/pause.js";
 import { usageData } from "../../modules/usage/report.js";
 import { usageLabel } from "../../modules/usage/tracker.js";
 import { refreshAnnouncements } from "../../modules/waitlist/card.js";
-import { LAUNCH_AT, leaveWaitlist, waitlistPeople, waitlistTotal } from "../../modules/waitlist/waitlist.js";
+import { LAUNCH_AT, leaveWaitlist, waitlistEntries, waitlistPeople, waitlistTotal } from "../../modules/waitlist/waitlist.js";
 import { confirm, durationOf, identity, money, NeedsYes, people, personId, readable, refuse, Refused, untilNote, whole, words, type Answer, type Desk, type Input } from "./desk.js";
 import { backupTime, compareSave, restoreSave } from "./ops.js";
 import { EVENT_ACTIONS, EVENT_READS } from "./panelEvents.js";
@@ -46,7 +46,7 @@ async function home({ container, client, now }: Desk) {
     healthData(container, client, fetch, now),
     container.trainers.ids(),
     container.access?.hoennOpen(),
-    container.access?.list("waiting"),
+    waitlistEntries(container),
   ]);
   const { pauses, lastBackup, last, ...parts } = health;
   return {
@@ -56,7 +56,7 @@ async function home({ container, client, now }: Desk) {
       return { id, nome: label, para: what, ...(pause ? { pausado: { ...(pause.until ? { ate: pause.until } : {}), ...(pause.reason ? { motivo: pause.reason } : {}) } } : {}) };
     }),
     hoenn: Boolean(hoenn),
-    fila: waitlist?.length ?? 0,
+    fila: waitlist.length,
     cadastrados: new Set(registered.map(discordId)).size,
   };
 }
@@ -112,13 +112,13 @@ async function player({ container, client, now }: Desk, input: Input) {
 
 async function access({ container, client, now }: Desk) {
   const list = container.access ?? refuse("A lista de acesso está desligada neste bot.");
-  const [rows, open, hoenn, invite, playing, counted] = await Promise.all([list.list(), list.isOpen(), list.hoennOpen(), list.invite(), container.trainers.ids(), container.rooms ? waitlistTotal(container.rooms) : 0]);
+  const [rows, joined, open, hoenn, invite, playing, counted] = await Promise.all([list.list(), waitlistEntries(container), list.isOpen(), list.hoennOpen(), list.invite(), container.trainers.ids(), container.rooms ? waitlistTotal(container.rooms) : 0]);
   const started = new Set(playing.map(discordId));
-  const view = async (row: (typeof rows)[number]) => ({ ...(await identity(client, row.userId)), ...(row.number ? { inscricao: row.number } : {}), ...(row.requestedAt ? { em: row.requestedAt.getTime() } : {}), ...(row.reason ? { motivo: row.reason } : {}), joga: started.has(row.userId) });
+  const view = async ({ userId, at, row }: { userId: string; at?: number | undefined; row?: (typeof rows)[number] }) => ({ ...(await identity(client, userId)), ...(row?.number ? { inscricao: row.number } : {}), ...(at ? { em: at } : {}), ...(row?.reason ? { motivo: row.reason } : {}), joga: started.has(userId), situacao: row?.status ?? "waiting" });
   const among = (statuses: string[]) => rows.filter((row) => statuses.includes(row.status));
-  const of = (limit: number, ...statuses: string[]) => Promise.all(among(statuses).slice(0, limit).map(async (row) => ({ ...(await view(row)), situacao: row.status })));
-  const [fila, liberados, fora] = await Promise.all([of(100, "waiting"), of(200, "allowed"), of(100, "refused", "removed")]);
-  return { portas: open, fixas: list.forcedOpen, hoenn, ...(invite ? { convite: invite } : {}), fila, liberados, fora, totais: { fila: among(["waiting"]).length, liberados: among(["allowed"]).length, fora: among(["refused", "removed"]).length }, anuncio: counted, zerar: now < LAUNCH_AT };
+  const of = (limit: number, ...statuses: string[]) => Promise.all(among(statuses).slice(0, limit).map((row) => view({ userId: row.userId, at: row.requestedAt?.getTime(), row })));
+  const [fila, liberados, fora] = await Promise.all([Promise.all(joined.slice(0, 500).map(view)), of(200, "allowed"), of(100, "refused", "removed")]);
+  return { portas: open, fixas: list.forcedOpen, hoenn, ...(invite ? { convite: invite } : {}), fila, liberados, fora, totais: { fila: joined.length, liberados: among(["allowed"]).length, fora: among(["refused", "removed"]).length }, anuncio: counted, zerar: now < LAUNCH_AT };
 }
 
 async function news({ container, client }: Desk) {

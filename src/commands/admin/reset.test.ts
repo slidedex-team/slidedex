@@ -93,6 +93,10 @@ test(".adm waitlist tirar: a pessoa sai com o número e o presente, e pode entra
   await sendGift(rooms, FAN, { title: "Sorteio", items: [{ name: "potion", quantity: 1 }] });
   assert.equal(await waitlistTotal(rooms), 4);
   assert.match(await run("waitlist"), /O anúncio mostra \*\*4\*\*/, "o dono e quem já está liberado aparecem na conta");
+  const listed = await run("waitlist");
+  assert.match(listed, /Waitlist \(4\)/);
+  for (const id of [OWNER, ASH, FAN, OTHER]) assert.ok(listed.includes("<@" + id + ">"), "a lista mostra todo mundo que entrou: " + id);
+  assert.match(listed, new RegExp("<@" + ASH + ">.*liberado"));
   assert.match(await run("waitlist tirar"), /Diga quem sai/);
   assert.match(await run("waitlist tirar <@" + FAN + ">", ASH), /Só o dono do bot/);
   assert.match(await run("waitlist tirar <@" + OWNER + "> " + ASH + " " + FAN + " " + GARY), /saíram da waitlist[\s\S]*Não estava na lista: <@200000000000000003>/);
