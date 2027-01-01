@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
+import { DiscordAPIError } from "discord.js";
 import type { ButtonHandler } from "../interactions/types.js";
 import type { SlideDexClient } from "../SlideDexClient.js";
 import { CLICK_HOLD_MS, claimClick } from "../interactions/inflight.js";
-import interactionCreate, { STALE_MODAL } from "./interactionCreate.js";
+import interactionCreate, { STALE_MODAL, STALE_SCREEN } from "./interactionCreate.js";
 
 function fakeClient(handlers: ButtonHandler[]) {
   const logger = { info: () => undefined, warn: () => undefined, error: () => undefined };
@@ -162,4 +163,20 @@ test("janela enviada: se o handler não respondeu (a tela já mudou), quem envio
   const none = submit("sem:u1");
   await run(client, none.interaction);
   assert.deepEqual(none.calls, ["reply"], "o handler sem janela também responde");
+});
+
+test("a tela foi trocada por outra no meio do clique (Unknown Message): avisa que mudou e não conta como erro", async () => {
+  const unknown = (code: number) => new DiscordAPIError({ code, message: "x" }, code, 404, "PATCH", "https://discord.com", { body: undefined, files: undefined });
+  const client = fakeClient([{ prefix: "some", execute: async (interaction) => { await interaction.deferUpdate(); throw unknown(10008); } }, { prefix: "erro", execute: async (interaction) => { await interaction.deferUpdate(); throw unknown(50035); } }]);
+  const errors: string[] = [];
+  client.container.logger.error = (text: string) => void errors.push(text);
+  const texts = async (customId: string) => {
+    const sent: { content?: string; components?: unknown }[] = [];
+    await run(client, Object.assign(click(customId).interaction, { followUp: async (payload: never) => void sent.push(payload) }));
+    return JSON.stringify(sent);
+  };
+  assert.ok((await texts("some:u1")).includes(STALE_SCREEN));
+  assert.deepEqual(errors, []);
+  assert.ok((await texts("erro:u1")).includes("Algo deu errado"));
+  assert.equal(errors.length, 1);
 });
