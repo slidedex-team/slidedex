@@ -58,10 +58,17 @@ export async function openMinigameRoom(
   const created = await createRoom(container, input);
   if ("error" in created) return created.error;
   onCreated?.();
-  const sent = await send(roomCard(container, created.room));
-  if (!sent) {
+  const drop = () => {
     closeRoom(created.room, "A sala não abriu.");
     forgetRoom(created.room, container);
+  };
+  // sem a mensagem o relógio nem começa: a sala não pode prender quem está nela até o bot reiniciar
+  const sent = await send(roomCard(container, created.room)).catch((error: unknown) => {
+    drop();
+    throw error;
+  });
+  if (!sent) {
+    drop();
     return "Não deu para abrir a sala no canal.";
   }
   created.room.messageId = sent.id;
