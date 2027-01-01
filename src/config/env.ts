@@ -20,7 +20,7 @@ const EnvSchema = z.object({
   // o teste fechado: só quem está na lista de acesso usa o bot e o site; "1" abre para todo mundo (o lançamento)
   SLIDEDEX_ABERTO: z.string().default(""),
   // limite de RAM do plano (MEMORY do squarecloud.app): o bot avisa os donos perto de 80%
-  MEMORY_LIMIT_MB: z.coerce.number().int().positive().default(1024),
+  MEMORY_LIMIT_MB: z.coerce.number().int().positive().default(2048),
   // canal do Discord que recebe os logs do bot (o logdex); vazio desliga
   LOG_CHANNEL_ID: z.preprocess((value) => (value === "" ? undefined : value), snowflake.optional()).default("1346988489400651858"),
   // canais (IDs separados por vírgula) em que o bot responde a comandos além dos escolhidos no .adm canais (o infodex)

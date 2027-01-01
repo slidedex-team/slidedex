@@ -1,5 +1,5 @@
 MAIN=src/index.ts
-MEMORY=1024
+MEMORY=2048
 VERSION=recommended
 DISPLAY_NAME=SlideDex
 DESCRIPTION=Bot de Pokemon Gen 3 (FireRed, LeafGreen e Emerald) para Discord, em pt-BR.

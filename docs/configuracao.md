@@ -69,7 +69,7 @@ No servidor oficial (`DISCORD_GUILD_ID`) e em todo servidor com canal de jogo es
 | `DATABASE_CA_CERT` / `DATABASE_CLIENT_CERT` / `DATABASE_CLIENT_KEY` | Certificados do PostgreSQL da Square Cloud (o PEM, o PEM em base64 ou o caminho do arquivo). Aceita também `SQUARE_DB_CA_CRT`, `SQUARE_DB_PEM` e `SQUARE_DB_KEY`. |
 | `BOT_OWNER_IDS` | Quem usa o `.adm` e o painel `/admin` do site, separados por vírgula. Sem ela, valem os dois donos escritos em `src/config/env.ts` e mais ninguém; com ela, só os IDs dela. |
 | `LOG_LEVEL` | `debug`, `info` (padrão), `warn` ou `error`. |
-| `MEMORY_LIMIT_MB` | Limite de RAM do plano (padrão 1024, o `MEMORY` do `squarecloud.app`), usado no aviso de memória. |
+| `MEMORY_LIMIT_MB` | Limite de RAM do bot (padrão 2048, o `MEMORY` do `squarecloud.app`), usado no aviso de memória. |
 | `LOG_CHANNEL_ID` | Canal da atividade dos jogadores (padrão: o logdex do servidor oficial). Vazio desliga. Veja [abaixo](#canal-de-atividade). |
 | `REPLY_CHANNEL_IDS` | Outros canais em que o bot responde a comandos, separados por vírgula (padrão: o infodex do servidor oficial). |
 | `SITE_URL` | Endereço oficial do site (em produção `https://slidedex.site`; padrão `https://slidedex.squareweb.app`). As páginas abertas pelo endereço antigo da Square vão para ele; a API continua nos dois. No Discord Developer Portal, o redirect do login é `<SITE_URL>/entrar/discord`. |
