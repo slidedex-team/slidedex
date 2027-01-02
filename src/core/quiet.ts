@@ -1,5 +1,6 @@
 import type { AppConfig } from "../config/env.js";
 import type { GuildSettings } from "../db/repositories/GuildSettingsRepository.js";
+import { inGameChannel } from "../modules/playerThreads/threads.js";
 import type { Logger } from "./logger.js";
 
 /** O que a trava precisa saber de um canal do Discord. */
@@ -43,6 +44,16 @@ export class QuietChannels {
     if (settings && !settings.gameChannelId && place.guildId !== config.discord.guildId) return true;
     const open = new Set([settings?.gameChannelId, settings?.announceChannelId, ...(settings?.spawnChannelIds ?? []), config.logChannelId, this.options.errorChannel?.(), ...config.replyChannelIds]);
     return open.has(place.id) || Boolean(place.isThread?.() && place.parentId && open.has(place.parentId));
+  }
+
+  /** Os comandos de quem joga valem neste canal? No servidor oficial, só no canal de jogo, nos de REPLY_CHANNEL_IDS e nos tópicos deles; nos outros, onde o bot fala. */
+  async listens(channelId: string): Promise<boolean> {
+    const place = await this.options.place(channelId).catch(() => undefined);
+    if (!place) return false;
+    const { config } = this.options;
+    if (!place.guildId || place.guildId !== config.discord.guildId) return this.speaks(channelId);
+    const settings = await this.options.settings(place.guildId).catch(() => undefined);
+    return [settings?.gameChannelId, ...config.replyChannelIds].some((id) => Boolean(id) && inGameChannel(id!, place));
   }
 
   /** O comando de um dono ou da moderação pode ser respondido onde foi digitado (só a resposta a essa mensagem). */

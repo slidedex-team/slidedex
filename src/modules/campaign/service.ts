@@ -51,6 +51,7 @@ import { attachment, COLORS, componentEmoji, gallery, separator, text, v2, type 
 import { foldOptions, pageButtons, pagedSelect, selectMenu, type PickOption } from "../ui/picker.js";
 import { BLACK_FLUTE_FLAG, grassRoute, mapEntry, menuRoutes, reachable, RIVAL_EMOJI, routeTo, search, settle, speakerOf, travelMs, WHITE_FLUTE_FLAG, wildEncounters, type Route } from "./engine.js";
 import { hoennTag } from "./hoennPeople.js";
+import { chatPlace } from "./chatBoost.js";
 import { npcEmoji, placeEmoji, placeOf } from "./overworldEmojis.js";
 import { numbered, unnumbered } from "./labels.js";
 import { NOTIFY_MODES, notifyMode, type NotifyMode } from "../playerThreads/modes.js";
@@ -1607,7 +1608,11 @@ export async function buildScreen(session: Session, options: ScreenOptions = {})
   if (state.journey && state.journey.until === undefined) await journeyPanel(session, card);
   mapControls(session, card, routes, false, options.more);
   // as viagens começam só pelo site: o botão abre o mapa (Viajar até aqui)
-  if (!state.journey && canJourney(session.host)) card.addActionRowComponents(row(siteTravelButton(container)));
+  if (!state.journey && canJourney(session.host)) {
+    // a primeira caminhada, de Pallet Town a Viridian City: a hora de descobrir que o site anda sozinho
+    if (state.map === "MAP_ROUTE1" && !hasFlag(state, "FLAG_WORLD_MAP_VIRIDIAN_CITY")) card.addTextDisplayComponents(text("💡 **Cansou de andar?** Em **Viajar pelo site**, escolha um lugar no mapa e o seu personagem vai sozinho."));
+    card.addActionRowComponents(row(siteTravelButton(container)));
+  }
   if (state.map === UNION_ROOM) await unionControls(session, card, options.union, options.more?.union);
   const notes = await fieldNotes(session);
   if (notes.length) card.addSeparatorComponents(separator()).addTextDisplayComponents(text(...notes.map((note) => "-# " + note)));
@@ -1770,9 +1775,9 @@ export function siteTravelButton(container: Container, label = "Viajar pelo site
 }
 
 /** A dica de que conversar adianta a viagem (e quanto já adiantou). */
-function chatLine(journey: { chat?: number }): string {
+function chatLine(container: Container, journey: { chat?: number }): string {
   const done = journey.chat ? "💬 A conversa já adiantou **" + durationLabel(journey.chat) + "** desta viagem. " : "💬 ";
-  return "-# " + done + "Cada mensagem sua no chat adianta a viagem em 15 s, e responder ou mencionar alguém vale 30 s (no máximo uma mensagem a cada 30 s).";
+  return "-# " + done + "Cada mensagem sua " + chatPlace(container.config) + " adianta a viagem em 15 s, e responder ou mencionar alguém vale 30 s (no máximo uma mensagem a cada 30 s).";
 }
 
 const counted = (value: number, one: string, many: string) => value + " " + (value === 1 ? one : many);
@@ -1877,7 +1882,7 @@ async function journeyScreen(session: Session, header: string, notice?: string):
       ...journeyPlanLines(journey),
       repelStatus(session),
       journeyDiary(journey),
-      chatLine(journey),
+      chatLine(session.container, journey),
       JOURNEY_RULES,
     ),
   );
@@ -1949,7 +1954,7 @@ export async function journeyStatus(session: Session, notice?: string): Promise<
       ...journeyPlanLines(journey),
       repelStatus(session),
       journeyDiary(journey),
-      moving ? chatLine(journey) : null,
+      moving ? chatLine(container, journey) : null,
     ),
   );
   const buttons = [button(userId, "Atualizar", ["vstat"], ButtonStyle.Secondary, "🔄")];

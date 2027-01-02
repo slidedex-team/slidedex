@@ -23,8 +23,10 @@ const EnvSchema = z.object({
   MEMORY_LIMIT_MB: z.coerce.number().int().positive().default(2048),
   // canal do Discord que recebe os logs do bot (o logdex); vazio desliga
   LOG_CHANNEL_ID: z.preprocess((value) => (value === "" ? undefined : value), snowflake.optional()).default("1346988489400651858"),
-  // canais (IDs separados por vírgula) em que o bot responde a comandos além dos escolhidos no .adm canais (o infodex)
-  REPLY_CHANNEL_IDS: z.string().default("1345539603540607088"),
+  // canais (IDs separados por vírgula) em que o bot responde a comandos além do canal de jogo
+  REPLY_CHANNEL_IDS: z.string().default(""),
+  // os canais do servidor oficial em que a conversa conta para o jogo (o chat-escuro); vazio: todos contam
+  CHAT_CHANNEL_IDS: z.string().default("1456660723559043187"),
 });
 
 export interface AppConfig {
@@ -42,8 +44,10 @@ export interface AppConfig {
   site: { url: string; syncToken: string | undefined };
   memoryLimitMb: number;
   logChannelId: string | undefined;
-  /** Os canais em que o bot responde a comandos além dos escolhidos no .adm canais. */
+  /** Os canais em que o bot responde a comandos além do canal de jogo. */
   replyChannelIds: string[];
+  /** Os canais do servidor oficial em que a conversa conta para o jogo (vazio: todos). */
+  chatChannelIds: string[];
 }
 
 export interface DatabaseConfig {
@@ -52,6 +56,7 @@ export interface DatabaseConfig {
 }
 
 const empty = (value: string | undefined) => (value?.trim() ? value : undefined);
+const idList = (value: string) => value.split(",").map((id) => id.trim()).filter(Boolean);
 
 /**
  * O banco: DATABASE_URL (postgresql://…, ou pglite:storage/pgdata para rodar localmente sem servidor) e os
@@ -94,11 +99,12 @@ export function loadConfig(): AppConfig {
     },
     logLevel: env.LOG_LEVEL,
     database: databaseFromEnv(),
-    ownerIds: env.BOT_OWNER_IDS.split(",").map((id) => id.trim()).filter(Boolean),
+    ownerIds: idList(env.BOT_OWNER_IDS),
     open: env.SLIDEDEX_ABERTO.trim() === "1",
     site: { url: env.SITE_URL, syncToken: env.SITE_SYNC_TOKEN },
     memoryLimitMb: env.MEMORY_LIMIT_MB,
     logChannelId: env.LOG_CHANNEL_ID,
-    replyChannelIds: env.REPLY_CHANNEL_IDS.split(",").map((id) => id.trim()).filter(Boolean),
+    replyChannelIds: idList(env.REPLY_CHANNEL_IDS),
+    chatChannelIds: idList(env.CHAT_CHANNEL_IDS),
   };
 }

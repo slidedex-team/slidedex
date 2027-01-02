@@ -57,6 +57,22 @@ test("tela do jogo: começa no quarto com o menu do que dá para fazer e o save 
   assert.deepEqual(again.state, session.state);
 });
 
+test("tela do jogo: a dica de viajar pelo site aparece na Route 1 até chegar a Viridian City", async () => {
+  const { session } = await setup();
+  const tip = /Cansou de andar/;
+  session.state.flags.push("FLAG_SYS_POKEMON_GET");
+  session.state.map = "MAP_PALLET_TOWN";
+  session.state.player = { ...session.state.player, x: 12, y: 8 };
+  assert.doesNotMatch(json(await buildScreen(session)), tip);
+  session.state.map = "MAP_ROUTE1";
+  session.state.player = { ...session.state.player, x: 12, y: 30 };
+  const screen = json(await buildScreen(session));
+  assert.match(screen, tip);
+  assert.match(screen, /Viajar pelo site/);
+  session.state.flags.push("FLAG_WORLD_MAP_VIRIDIAN_CITY");
+  assert.doesNotMatch(json(await buildScreen(session)), tip);
+});
+
 test("tela do jogo: o inicial vem do script, com Sim/Não e o pedido de apelido", async () => {
   const { container, session } = await setup();
   const go = async (pattern: RegExp) => {

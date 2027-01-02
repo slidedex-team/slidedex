@@ -6,6 +6,7 @@ import { atomic } from "../../db/atomic.js";
 import type { Activity } from "../activity/activity.js";
 import { checkAchievements, payReward, rewardLabel } from "../missions/service.js";
 import type { ProgressEvent } from "../missions/rules.js";
+import { pauseBlock } from "../ops/pause.js";
 import { linkRow } from "../ui/siteLink.js";
 import { COLORS, text } from "../ui/v2.js";
 import { activityPoints, progressPoints, SEASON_POINTS, seasonEnd, seasonKey, seasonName, seasonWinners } from "./rules.js";
@@ -69,7 +70,7 @@ export async function awardSeasons(client: Client, container: Container, now = D
       }
       awarded++;
       const channelId = announce.get(guild.id);
-      if (!channelId) continue;
+      if (!channelId || (await pauseBlock(container, "avisos"))) continue;
       const channel = await client.channels.fetch(channelId).catch(() => null);
       if (!channel?.isSendable()) continue;
       const card = new ContainerBuilder()

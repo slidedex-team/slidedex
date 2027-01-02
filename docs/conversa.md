@@ -4,6 +4,8 @@
 
 O SlideDex foi feito para movimentar o chat: cada mensagem de verdade num servidor com o bot conta para o jogo de quem mandou, e responder ou mencionar outra pessoa vale o dobro.
 
+No servidor oficial, só vale a conversa do canal **chat-escuro** e dos tópicos dele.
+
 ## O que conta como mensagem
 
 Para premiar conversa e não flood, a mensagem conta se:

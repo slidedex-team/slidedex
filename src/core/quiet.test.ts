@@ -131,6 +131,12 @@ test("trava: o .teaser de verdade sai no canal mencionado e em nenhum outro", { 
   assert.equal(await sends(NEWS), false);
 });
 
+test("comandos: no servidor oficial só valem no canal de jogo, nos de REPLY_CHANNEL_IDS e nos tópicos deles", async () => {
+  const { quiet } = await setup();
+  for (const id of [GAME, GAME_THREAD, REPLIES, OTHER_CHAT, DM]) assert.equal(await quiet.listens(id), true, id);
+  for (const id of [CHAT, CHAT_THREAD, NEWS, WILDS, NOTICES, LOG, ERRORS]) assert.equal(await quiet.listens(id), false, id);
+});
+
 test("trava: comando, erro de digitação e .adm de jogador ficam sem resposta na conversa; dono e moderação são respondidos", async () => {
   const { quiet, config, logger } = await setup();
   const ran: string[] = [];
@@ -150,4 +156,18 @@ test("trava: comando, erro de digitação e .adm de jogador ficam sem resposta n
   await say(".adm", STAFF);
   await say(".perfil", PLAYER, GAME);
   assert.deepEqual(ran, ["teaser " + OWNER, "evento " + OWNER, "adm " + STAFF, "perfil " + PLAYER]);
+});
+
+test("conversa: no servidor oficial, a mensagem fora do chat-escuro não conta para o jogo", async () => {
+  const { quiet, config, logger } = await setup();
+  const counted: string[] = [];
+  const container = { quiet, config: { ...config, chatChannelIds: [CHAT] }, logger, usage: { record: (key: string) => void counted.push(key) }, trainers: { find: async () => undefined } };
+  const say = (channelId: string, parentId?: string) =>
+    messageCreate.execute({ container } as never, { id: "1", author: { id: PLAYER, bot: false }, content: "bora pegar um Snorlax", createdTimestamp: 0, inGuild: () => true, guildId: OFFICIAL, channelId, channel: { id: channelId, parentId, isThread: () => Boolean(parentId) }, mentions: { repliedUser: null, users: { some: () => false } } } as never);
+  for (const id of [NEWS, GAME, WILDS]) await say(id);
+  await say(GAME_THREAD, GAME);
+  assert.deepEqual(counted, []);
+  await say(CHAT);
+  await say(CHAT_THREAD, CHAT);
+  assert.deepEqual(counted, ["chat:mensagem", "chat:mensagem"]);
 });

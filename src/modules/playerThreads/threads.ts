@@ -37,11 +37,19 @@ export function inGameChannel(gameId: string, channel: ChannelLike): boolean {
   return channel.id === gameId || (threadOf(channel) && channel.parentId === gameId);
 }
 
+/** Os comandos de dono e de moderação: valem em qualquer canal, e cada um confere quem usou. */
+const STAFF_COMMANDS = new Set(["adm", "teaser", "evento"]);
+
 /**
- * Comando de jogo fora do canal de jogo: devolve o canal onde jogar (undefined: pode usar aqui). O .jogar não entra
- * aqui, ele leva o jogador para o tópico de qualquer canal.
+ * Comando fora do canal de jogo: devolve o canal onde jogar (undefined: pode usar aqui). No servidor oficial vale para
+ * todo comando de quem joga; nos outros, só para os de jogo, e o .jogar leva o jogador para o tópico de qualquer canal.
  */
 export async function playElsewhere(container: Container, command: string, guildId: string | null | undefined, channel: ChannelLike): Promise<string | undefined> {
+  const { discord, replyChannelIds = [] } = container.config;
+  if (guildId && guildId === discord.guildId && !STAFF_COMMANDS.has(command)) {
+    const gameId = await gameChannelId(container, guildId);
+    return gameId && ![gameId, ...replyChannelIds].some((id) => inGameChannel(id, channel)) ? gameId : undefined;
+  }
   if (!GAME_COMMANDS.has(command) || command === "jogar") return undefined;
   const gameId = await gameChannelId(container, guildId);
   if (!gameId || inGameChannel(gameId, channel)) return undefined;

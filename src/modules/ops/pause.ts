@@ -7,6 +7,7 @@ export const PAUSABLE = {
   trocas: { label: "As trocas", stopped: "estão pausadas", what: "trocas novas e as abertas, que só dá para cancelar" },
   minijogos: { label: "Os minijogos em grupo", stopped: "estão pausados", what: "salas novas de minijogo e de Concurso" },
   eventos: { label: "Os eventos", stopped: "estão pausados", what: "raids, aparições, torneio, Hora do Rush e avisos de evento (nada novo começa e ninguém novo entra)" },
+  avisos: { label: "Os avisos nos canais", stopped: "estão pausados", what: "tudo o que o bot posta sozinho no Acontecendo e no Selvagens: capturas, insígnias, raids, aparições, eventos, Hora do Rush e pódios (raid e aparição novas nem começam)" },
   presentes: { label: "A retirada de presentes", stopped: "está pausada", what: "presentes do PC e Mystery Gift (nada se perde)" },
   cadastro: { label: "O cadastro de novos treinadores", stopped: "está pausado", what: "gente nova começando o jogo" },
   site: { label: "O que se faz pelo site", stopped: "está pausado", what: "viagem, Pokémon Box, visual e convites feitos no site (as páginas continuam abrindo)" },
@@ -94,3 +95,6 @@ export async function pauseBlock(container: Pausing, name: Pausable, userId?: st
   }
   return undefined;
 }
+
+/** Nenhuma raid, aparição, Hora do Rush ou aviso de evento começa: os eventos ou os avisos nos canais estão pausados. */
+export const newsBlock = async (container: Pausing): Promise<string | undefined> => (await pauseBlock(container, "eventos")) ?? (await pauseBlock(container, "avisos"));

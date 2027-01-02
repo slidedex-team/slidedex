@@ -3,6 +3,7 @@ import { errorNotice, notice } from "../../modules/ui/v2.js";
 import { closestName } from "../../shared/text.js";
 import { accessBlock } from "../../modules/access/access.js";
 import { pauseBlock } from "../../modules/ops/pause.js";
+import { chatCounts } from "../../modules/campaign/chatBoost.js";
 import { chatMessage } from "../../modules/chat/engine.js";
 import { pointTo } from "../../modules/playerThreads/threads.js";
 import { commandGate } from "../commands/gate.js";
@@ -23,6 +24,7 @@ export default defineEvent({
 
     if (!message.content.toLowerCase().startsWith(prefix.toLowerCase())) {
       // conversa comum: move o jogo (viagem, ovos, amizade, sequência, semana e Hora do Rush)
+      if (!chatCounts(client.container.config, message.guildId, message.channel)) return;
       if ((await accessBlock(client.container, message.author.id)) || (await pauseBlock(client.container, "tudo", message.author.id))) return;
       client.container.usage?.record("chat:mensagem");
       void chatMessage(client.container, message).catch((error: unknown) => client.container.logger.warn("Falha na conversa como motor", error));
@@ -33,8 +35,8 @@ export default defineEvent({
     if (!name) return;
     const command = client.commands.resolve(name);
     const { quiet } = client.container;
-    if (quiet && !(await quiet.speaks(message.channelId))) {
-      // nas conversas do servidor o bot não responde: só os comandos dos donos e da moderação valem ali
+    if (quiet && !(await quiet.listens(message.channelId))) {
+      // fora do canal de jogo o bot não responde: só os comandos dos donos e da moderação valem ali
       const owner = client.container.permissions.isOwner(message.author.id);
       const staff = command?.name === "adm" ? canModerate(client.container, message) : owner && (command?.name === "teaser" || command?.name === "evento");
       if (!staff) return;

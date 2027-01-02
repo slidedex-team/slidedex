@@ -2,6 +2,7 @@ import { ContainerBuilder, MessageFlags, SectionBuilder, type Client } from "dis
 import type { Container } from "../../core/container.js";
 import { describeActivity, isRareWild, type Activity } from "../activity/activity.js";
 import { lineComponent, type FeedLine } from "../../core/channelLog.js";
+import { pauseBlock } from "../ops/pause.js";
 import { siteUrl, type SiteLink } from "../ui/siteLink.js";
 import { COLORS, text } from "../ui/v2.js";
 
@@ -77,6 +78,8 @@ export class AnnounceFeed {
   async flush(): Promise<number> {
     if (!this.pending.length) return 0;
     const batch = this.pending.splice(0, this.pending.length);
+    // o que acontece durante a pausa não sai atrasado quando ela acaba
+    if (await pauseBlock(this.container, "avisos")) return 0;
     const lines = await Promise.all(batch.map(async (entry) => ({ userIds: entry.userIds, link: entry.link && { label: entry.link.label, url: siteUrl(this.container, entry.link.path) }, line: await describeActivity(this.container, entry.event, async (userId) => "<@" + userId + ">").catch(() => undefined) })));
     let sent = 0;
     for (const settings of await this.container.guildSettings.withAnnouncements()) {

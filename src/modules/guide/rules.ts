@@ -127,11 +127,11 @@ export interface GuideTip {
 }
 
 /** As dicas do que o jogador ainda não usou, na ordem de importância (o card mostra as 3 primeiras). */
-export function guideTips(facts: GuideFacts, prefix: string): GuideTip[] {
+export function guideTips(facts: GuideFacts, prefix: string, place = "no chat"): GuideTip[] {
   const tips: GuideTip[] = [];
   const command = (name: string) => "`" + prefix + name + "`";
-  if (facts.chatMessages === 0) tips.push({ id: "chat", emoji: "💬", text: "Converse no chat do servidor: cada mensagem adianta a viagem, choca ovos e dá amizade ao seu Pokémon. Veja em " + command("conversa") + "." });
-  else if (facts.chatStreak === 0) tips.push({ id: "streak", emoji: "🔥", text: "Mande 5 mensagens no chat hoje para começar uma sequência de dias, que dá prêmios. Veja em " + command("conversa") + "." });
+  if (facts.chatMessages === 0) tips.push({ id: "chat", emoji: "💬", text: "Converse " + place + ": cada mensagem adianta a viagem, choca ovos e dá amizade ao seu Pokémon. Veja em " + command("conversa") + "." });
+  else if (facts.chatStreak === 0) tips.push({ id: "streak", emoji: "🔥", text: "Mande 5 mensagens " + place + " hoje para começar uma sequência de dias, que dá prêmios. Veja em " + command("conversa") + "." });
   if (facts.hasPokemon && facts.badges >= 1 && facts.linkBattles === 0) tips.push({ id: "link", emoji: "⚔️", text: "Desafie outro jogador: no " + command("perfil @pessoa") + " tem o botão **Desafiar**, e a vitória vale 5 pontos na temporada." });
   if (facts.achievements > 0 && !facts.hasTitle) tips.push({ id: "title", emoji: "🏅", text: "Você já tem conquista: escolha uma como título do seu Cartão de Treinador no " + command("conquistas") + "." });
   if (facts.hasPokemon && facts.seasonPoints === 0) tips.push({ id: "season", emoji: "🏆", text: "Todo mês tem temporada: capturar, vencer treinadores e cumprir missões dão pontos, e o pódio ganha prêmio. Veja em " + command("temporada") + "." });

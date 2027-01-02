@@ -1,5 +1,5 @@
 import { clockTurn } from "../../core/clockLease.js";
-import { pauseBlock } from "../ops/pause.js";
+import { newsBlock, pauseBlock } from "../ops/pause.js";
 import { ContainerBuilder, MessageFlags, type Client, type Guild } from "discord.js";
 import { guildNames } from "../../commands/trainer/ranking.js";
 import type { Container } from "../../core/container.js";
@@ -218,7 +218,7 @@ export class SightingHerald {
     const turn = await clockTurn(this.container.clock, "aparicoes", now);
     if (turn === "skip") return 0;
     if (turn === "took") await this.reload();
-    const paused = await pauseBlock(this.container, "eventos");
+    const paused = await newsBlock(this.container);
     let started = 0;
     for (const guild of this.client.guilds.cache.values()) {
       const current = active.get(guild.id);
@@ -301,6 +301,7 @@ export class SightingHerald {
 
   /** No canal de aparições; sem ele, no de avisos. */
   private async announce(guildId: string, card: ContainerBuilder): Promise<void> {
+    if (await pauseBlock(this.container, "avisos")) return;
     const settings = await this.container.guildSettings.get(guildId).catch(() => undefined);
     const id = settings?.spawnChannelIds[0] ?? settings?.announceChannelId;
     if (!id) return;

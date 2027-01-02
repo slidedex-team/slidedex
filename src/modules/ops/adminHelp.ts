@@ -32,7 +32,7 @@ export interface AdminTopic {
   entries: AdminEntry[];
 }
 
-const PARTS = "tudo, batalhas, trocas, minijogos, eventos, presentes, cadastro ou site";
+const PARTS = "tudo, batalhas, trocas, minijogos, eventos, avisos, presentes, cadastro ou site";
 
 export const ADMIN_TOPICS: AdminTopic[] = [
   {

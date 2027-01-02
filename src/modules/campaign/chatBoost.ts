@@ -13,6 +13,24 @@ export const CHAT_COOLDOWN_MS = 30_000;
 /** Letras e números, sem menções, links e emojis. */
 export const CHAT_MIN_LETTERS = 8;
 
+interface ChatConfig {
+  discord: { guildId?: string | undefined };
+  chatChannelIds?: string[];
+}
+
+/** A conversa deste canal conta para o jogo? No servidor oficial, só nos canais de CHAT_CHANNEL_IDS e nos tópicos deles. */
+export function chatCounts(config: ChatConfig, guildId: string, channel: { id: string; parentId?: string | null; isThread?: () => boolean }): boolean {
+  const ids = config.chatChannelIds ?? [];
+  if (!ids.length || guildId !== config.discord.guildId) return true;
+  return ids.includes(channel.id) || Boolean(channel.isThread?.() && channel.parentId && ids.includes(channel.parentId));
+}
+
+/** Onde conversar, para as telas: "no <#canal>" do servidor oficial ou "no chat". Sem guildId, vale o servidor oficial. */
+export function chatPlace(config: ChatConfig | undefined, guildId = config?.discord.guildId): string {
+  const [id] = config?.chatChannelIds ?? [];
+  return id && guildId && guildId === config?.discord.guildId ? "no <#" + id + ">" : "no chat";
+}
+
 export interface ChatPace {
   at: number;
   text: string;

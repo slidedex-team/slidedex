@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Container } from "../../core/container.js";
-import { CHAT_BOOST_MS, CHAT_COOLDOWN_MS, CHAT_DIALOG_BOOST_MS, chatBoost, chatText } from "./chatBoost.js";
+import { CHAT_BOOST_MS, CHAT_COOLDOWN_MS, CHAT_DIALOG_BOOST_MS, chatBoost, chatCounts, chatPlace, chatText } from "./chatBoost.js";
 import { hurryJourney, isJourneyMoving, scheduleJourney } from "./journeyService.js";
 import { newGame, type CampaignState } from "./state.js";
 
@@ -19,6 +19,19 @@ test("conversa: flood não conta (curta, repetida, rápida demais, só emoji, me
   assert.equal(chatBoost(undefined, { content: "<:p_25:123> <:p_6:456> <@123456789012345678>", at: 0, dialog: true }).ms, 0, "só emoji e menção");
   assert.equal(chatBoost(undefined, { content: "https://exemplo.com/uma/pagina/longa", at: 0, dialog: false }).ms, 0, "só link");
   assert.equal(chatText("Oi <@!123456789012345678>, olha <a:x:1> https://a.b/c  AQUI"), "oi , olha aqui");
+});
+
+test("conversa: no servidor oficial só conta nos canais escolhidos e nos tópicos deles", () => {
+  const config = { discord: { guildId: "oficial" }, chatChannelIds: ["escuro"] };
+  const thread = (parentId: string) => ({ id: "t", parentId, isThread: () => true });
+  assert.ok(chatCounts(config, "oficial", { id: "escuro" }));
+  assert.ok(chatCounts(config, "oficial", thread("escuro")));
+  for (const channel of [{ id: "geral" }, { id: "jogar", parentId: "escuro" }, thread("jogar")]) assert.ok(!chatCounts(config, "oficial", channel), JSON.stringify(channel));
+  assert.ok(chatCounts(config, "outro", { id: "geral" }), "nos outros servidores, todo canal conta");
+  assert.ok(chatCounts({ ...config, chatChannelIds: [] }, "oficial", { id: "geral" }));
+  assert.equal(chatPlace(config), "no <#escuro>");
+  assert.equal(chatPlace(config, "outro"), "no chat");
+  assert.equal(chatPlace({ discord: {} }), "no chat");
 });
 
 test("conversa: a viagem andando adianta até a próxima parada, e o total fica guardado", async () => {

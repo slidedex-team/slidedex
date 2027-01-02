@@ -19,6 +19,7 @@ import { SpriteRepository } from "../sprites/SpriteRepository.js";
 import { TrainerService } from "../trainers/TrainerService.js";
 import { AnnounceFeed, isAnnounced } from "./announce.js";
 import { channelIdOf, channelSettings } from "./channels.js";
+import { Pauses } from "../ops/pause.js";
 import { notifyMode } from "./modes.js";
 import { deliverScreen, notifyPlayer, REOPENED, retireScreen } from "./notify.js";
 import { ensurePlayerThread, GAME_COMMANDS, playElsewhere, pointTo, threadName } from "./threads.js";
@@ -187,6 +188,18 @@ test("canal de jogo: comando de jogo fora dele recebe Jogue em #canal; tópico d
   assert.ok(!gate.ok && gate.kind === "elsewhere" && /Jogue em <#G>/.test(gate.text));
   settings.gameChannelId = null;
   assert.deepEqual(await commandGate(container, { userId: "gate-2", command: "mochila", guildId: "g1", channel: plain("geral") }), { ok: true }, "sem canal de jogo, vale em qualquer canal");
+});
+
+test("canal de jogo no servidor oficial: todo comando de quem joga só vale nele; os dos donos e da moderação valem em qualquer canal", async () => {
+  const settings = { gameChannelId: "G" as string | null };
+  const container = { config: { discord: { prefix: ".", guildId: "g1" }, replyChannelIds: ["R"] }, guildSettings: { get: async () => settings } } as unknown as Container;
+  const plain = (id: string) => ({ id, isThread: () => false });
+  for (const command of ["jogar", "equipe", "perfil", "ranking", "ajuda", "oak"]) {
+    assert.equal(await playElsewhere(container, command, "g1", plain("geral")), "G", command);
+    for (const channel of [plain("G"), plain("R"), { id: "t", parentId: "G", isThread: () => true }]) assert.equal(await playElsewhere(container, command, "g1", channel), undefined, command);
+    assert.equal(await playElsewhere(container, command, null, plain("dm")), undefined, "na DM vale");
+  }
+  for (const command of ["adm", "teaser", "evento"]) assert.equal(await playElsewhere(container, command, "g1", plain("geral")), undefined, command);
 });
 
 test("tópico de jogo: nasce sem mensagem-semente, é reaproveitado, desarquivado e refeito se trancado ou se o canal de jogo mudar", async () => {
@@ -398,6 +411,15 @@ test("canal de avisos: captura rara, shiny, insígnia e campeão saem juntos num
   assert.doesNotMatch(body, /<@u2>/, "quem não está no servidor fica de fora");
   assert.deepEqual(sent[0]!.allowedMentions, { parse: [] });
   assert.equal(await feed.flush(), 0, "nada novo, nada sai");
+  const pauses = new Pauses();
+  Object.assign(container, { pauses });
+  await pauses.pause("avisos", { by: "dono", at: Date.now() });
+  feed.push({ kind: "badge", userId: "u1", badge: 1 });
+  assert.equal(await feed.flush(), 0, "com os avisos pausados, nada sai");
+  await pauses.resume("avisos");
+  assert.equal(await feed.flush(), 0, "e o que passou não sai atrasado");
+  feed.push({ kind: "badge", userId: "u1", badge: 3 });
+  assert.equal(await feed.flush(), 1);
 });
 
 test("o .jogar fora do tópico abre a tela lá marcando o jogador (o Discord avisa); dentro do tópico, sem marcar", async () => {

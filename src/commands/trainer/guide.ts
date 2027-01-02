@@ -1,6 +1,7 @@
 import { ContainerBuilder, type Guild } from "discord.js";
 import { defineCommand } from "../../core/commands/types.js";
 import type { Container } from "../../core/container.js";
+import { chatPlace } from "../../modules/campaign/chatBoost.js";
 import { currentStreak } from "../../modules/chat/rules.js";
 import { upcomingEvents } from "../../modules/events/rules.js";
 import { currentEvent, describeEvent, eventTitle } from "../../modules/events/service.js";
@@ -66,6 +67,7 @@ export async function guideCard(container: Container, guild: Guild | null, userI
       seasonPoints: mine,
     },
     prefix,
+    chatPlace(container.config),
   ).slice(0, 3);
 
   const sighting = sightingIn(guild?.id, now);

@@ -3,14 +3,14 @@ import { ContainerBuilder, PermissionFlagsBits, type Client, type GuildMember, t
 import type { Container } from "../../core/container.js";
 import { atomic } from "../../db/atomic.js";
 import { applyFriendshipChange, MAX_FRIENDSHIP } from "../../domain/battle/friendship.js";
-import { CHAT_BOOST_MS, chatCount, type ChatPace } from "../campaign/chatBoost.js";
+import { CHAT_BOOST_MS, chatCount, chatPlace, type ChatPace } from "../campaign/chatBoost.js";
 import { hurryJourney, isJourneyMoving } from "../campaign/journeyService.js";
 import { withCampaignLock } from "../campaign/service.js";
 import { linkRow } from "../ui/siteLink.js";
 import { COLORS, text, v2 } from "../ui/v2.js";
 import { CHAT_EGG_STEPS, ChatHeat, countDay, friendshipGain, hatchSteps, streakReward, weekKey, weekWinners, type ChatDay, type ChatReward } from "./rules.js";
 import { giveBotItem } from "../items/bagSpace.js";
-import { pauseBlock } from "../ops/pause.js";
+import { newsBlock, pauseBlock } from "../ops/pause.js";
 
 const paces = new Map<string, ChatPace>();
 const heat = new ChatHeat();
@@ -104,13 +104,13 @@ async function rushChannel(container: Container, message: Message<true>): Promis
   return undefined;
 }
 
-async function announceRush(channel: SendableChannels, until: number): Promise<void> {
+async function announceRush(container: Container, channel: SendableChannels, guildId: string, until: number): Promise<void> {
   const card = new ContainerBuilder()
     .setAccentColor(COLORS.warning)
     .addTextDisplayComponents(
       text(
         "## 🔥 Hora do Rush!",
-        "O chat está pegando fogo! Até <t:" + Math.floor(until / 1000) + ":t> toda conversa neste servidor vale o **dobro**: adianta mais a viagem, choca os ovos mais rápido, dá mais amizade e mais pontos na semana.",
+        "O chat está pegando fogo! Até <t:" + Math.floor(until / 1000) + ":t> toda conversa " + chatPlace(container.config, guildId).replace("no chat", "neste servidor") + " vale o **dobro**: adianta mais a viagem, choca os ovos mais rápido, dá mais amizade e mais pontos na semana.",
       ),
     );
   await channel.send(v2(card));
@@ -140,11 +140,11 @@ export async function chatMessage(container: Container, message: Message<true>):
   if (!trainer) return;
   // com duas instâncias ligadas (o deploy), só a que segura o relógio avisa o Rush
   const lead = rush && (await clockTurn(container.clock, "chat", now).catch(() => "lead" as const)) !== "skip";
-  if (lead && !(await pauseBlock(container, "eventos"))) {
+  if (lead && !(await newsBlock(container))) {
     const state = heat.rushState(guildId);
     void container.rooms?.save("chat-rush", guildId, { guildId, ...state }, state.nextRush).catch(() => undefined);
     void rushChannel(container, message)
-      .then((channel) => channel && announceRush(channel, heat.rushUntil(guildId, now) ?? now))
+      .then((channel) => channel && announceRush(container, channel, guildId, heat.rushUntil(guildId, now) ?? now))
       .catch((error: unknown) => container.logger.warn("Não consegui avisar a Hora do Rush", error));
   }
 
@@ -182,6 +182,7 @@ export async function payChatWeeks(client: Client, container: Container, now = D
     });
     if (!mine || !winners.length) continue;
     paid++;
+    if (await pauseBlock(container, "avisos")) continue;
     const medals = ["🥇", "🥈", "🥉"];
     const card = new ContainerBuilder()
       .setAccentColor(COLORS.shiny)

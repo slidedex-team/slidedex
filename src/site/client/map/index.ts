@@ -1871,7 +1871,7 @@ export function startMap(data: any, jogo: any = null): () => void {
       if (trip.total) parts.push(el("div", { class: "travel-progress", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100" }, el("span", { id: "travel-bar", style: "width:0" })), el("p", { class: "muted small", id: "travel-share" }, ""));
       parts.push(el("p", { class: "muted small" }, el("span", { id: "travel-steps" }, ""), repelLine(travel)));
       parts.push(...queueParts(trip));
-      parts.push(el("p", { class: "travel-note" }, icon("message-square-quote"), el("span", {}, (trip.conversa ? "A conversa já adiantou " + duration(trip.conversa) + " desta viagem. " : "") + "Cada mensagem sua no chat do Discord adianta a viagem em 15 s, e responder ou mencionar alguém vale 30 s (uma a cada 30 s).")));
+      parts.push(el("p", { class: "travel-note" }, icon("message-square-quote"), el("span", {}, (trip.conversa ? "A conversa já adiantou " + duration(trip.conversa) + " desta viagem. " : "") + "Cada mensagem sua no canal chat-escuro do Discord adianta a viagem em 15 s, e responder ou mencionar alguém vale 30 s (uma a cada 30 s).")));
       parts.push(el("div", { class: "travel-actions" }, el("button", { type: "button", class: "btn", onclick: () => send("cancelar") }, icon("x"), el("span", {}, "Encerrar viagem")), repelPicker("Usar Repel…", { acao: "repel" })));
       parts.push(el("p", { class: "hint" }, icon("info"), el("span", {}, "Quando algo acontecer no caminho (Pokémon selvagem, treinador, cena), o aviso chega no seu tópico de jogo no Discord.")));
       setTimeout(() => alive() && updateTripTexts(tripNow()), 0);

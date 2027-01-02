@@ -16,7 +16,7 @@ import { dexLink, linkRow, mapPath } from "../ui/siteLink.js";
 import { COLORS, text } from "../ui/v2.js";
 import { RAID_BARS, RAID_MS, RAID_ROOM, raidCrowd, raidLevel, raidPercent, raidPool, raidShares, raidSlot, raidSpecies, type Raid } from "./rules.js";
 import { allRaids, keepClaim, loadRaids, persistRaid, putRaid, raidIn, raidName, raidOfGuild, raidsReady, saveClaim, setRaidListener } from "./service.js";
-import { pauseBlock } from "../ops/pause.js";
+import { newsBlock, pauseBlock } from "../ops/pause.js";
 
 /** O cartão do canal acompanha o HP, mas o Discord não aceita uma edição por turno: no máximo uma a cada tanto. */
 const CARD_EVERY_MS = 8_000;
@@ -88,7 +88,7 @@ export class RaidHerald {
       else if (raid.state === "active" && raid.start <= now && now - raid.start < 2 * TICK_MS) this.changed(raid);
     }
     const slot = raidSlot(now);
-    if (!slot || (await pauseBlock(this.container, "eventos"))) return 0;
+    if (!slot || (await newsBlock(this.container))) return 0;
     let started = 0;
     for (const guild of this.client.guilds.cache.values()) {
       const key = guild.id + ":" + slot.id;
@@ -212,6 +212,7 @@ export class RaidHerald {
 
   /** No canal de selvagens (junto com as aparições); sem ele, no de avisos. */
   private async announce(raid: Raid): Promise<Raid["card"]> {
+    if (await pauseBlock(this.container, "avisos")) return undefined;
     const settings = await this.container.guildSettings.get(raid.guildId).catch(() => undefined);
     const id = settings?.spawnChannelIds[0] ?? settings?.announceChannelId;
     if (!id) return undefined;

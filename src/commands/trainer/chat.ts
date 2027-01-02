@@ -3,7 +3,7 @@ import { defineCommand } from "../../core/commands/types.js";
 import { slashCommand } from "../../core/slash/build.js";
 import { defineSlash } from "../../core/slash/types.js";
 import type { Container } from "../../core/container.js";
-import { CHAT_COOLDOWN_MS, CHAT_MIN_LETTERS } from "../../modules/campaign/chatBoost.js";
+import { CHAT_COOLDOWN_MS, CHAT_MIN_LETTERS, chatPlace } from "../../modules/campaign/chatBoost.js";
 import { chatStatus, rewardText } from "../../modules/chat/engine.js";
 import {
   CHAT_DAY_GOAL,
@@ -68,10 +68,10 @@ export async function chatCard(container: Container, guildId: string, userId: st
   const rushLines = [
     "### 🔥 Hora do Rush",
     status.rushUntil
-      ? "**Agora!** Até " + ts(status.rushUntil, "t") + " a conversa vale o dobro e os Pokémon selvagens aparecem mais."
+      ? "**Agora!** Até " + ts(status.rushUntil, "t") + " a conversa vale o dobro."
       : "Agora: " + status.messages + "/" + RUSH_MESSAGES + " mensagens de " + status.people + "/" + RUSH_PEOPLE + " pessoas na última meia hora.",
   ];
-  const card = addHeading(new ContainerBuilder().setAccentColor(status.rushUntil ? COLORS.warning : COLORS.brand), "💬 Conversa", "Conversar no chat move o seu jogo: viagem, ovos, amizade e pontos da semana.", "conversa")
+  const card = addHeading(new ContainerBuilder().setAccentColor(status.rushUntil ? COLORS.warning : COLORS.brand), "💬 Conversa", "Conversar " + chatPlace(container.config, guildId) + " move o seu jogo: viagem, ovos, amizade e pontos da semana.", "conversa")
     .addSeparatorComponents(separator())
     .addTextDisplayComponents(text(...streakLines), text(...partyLines), text(...weekLines), text(...rushLines));
   return v2(card);
@@ -82,7 +82,7 @@ export function chatInfo(container: Container): string[] {
   const medals = ["🥇", "🥈", "🥉"];
   return [
     "## 💬 Conversa",
-    "Conversar no chat move o seu jogo: adianta a viagem, choca ovos, aumenta a amizade, mantém a sequência e soma pontos na semana. Quando o papo de um canal anima, aparece Pokémon selvagem para quem clicar primeiro.",
+    "Conversar " + chatPlace(container.config) + " move o seu jogo: adianta a viagem, choca ovos, aumenta a amizade, mantém a sequência e soma pontos na semana.",
     "### O que conta",
     "Uma mensagem a cada " + CHAT_COOLDOWN_MS / 1000 + " s, com pelo menos " + CHAT_MIN_LETTERS + " letras (sem contar menções, emojis e links), sem repetir a anterior e sem ser comando. Responder ou mencionar outra pessoa vale o dobro.",
     "### Sequência",
@@ -92,7 +92,7 @@ export function chatInfo(container: Container): string[] {
     "### Semana",
     "O pódio de cada servidor (com pelo menos " + WEEK_MIN_POINTS + " pts) ganha " + WEEK_PRIZES.map((prize, index) => medals[index] + " " + rewardText(container, prize)).join(" · ") + ".",
     "### Hora do Rush",
-    "Quando o servidor junta " + RUSH_MESSAGES + " mensagens de " + RUSH_PEOPLE + " pessoas ou mais em meia hora, por 20 minutos tudo vale o dobro e os Pokémon selvagens aparecem mais.",
+    "Quando o servidor junta " + RUSH_MESSAGES + " mensagens de " + RUSH_PEOPLE + " pessoas ou mais em meia hora, por 20 minutos tudo vale o dobro.",
   ];
 }
 

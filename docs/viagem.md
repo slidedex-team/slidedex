@@ -43,7 +43,7 @@ A viagem anda sozinha até um lugar, passo a passo, como se o jogador fosse clic
 
 ## A conversa adianta a viagem
 
-- Cada mensagem do jogador em qualquer canal de um servidor com o bot encurta o que falta em 15 segundos. Responder ou mencionar outra pessoa vale 30 segundos.
+- Cada mensagem do jogador no canal chat-escuro do servidor oficial encurta o que falta em 15 segundos. Responder ou mencionar outra pessoa vale 30 segundos.
 - Para não virar flood, conta no máximo uma mensagem a cada 30 segundos. Não contam mensagens com menos de 8 letras (sem contar menções, emojis e links), a mesma mensagem repetida nem comandos.
 - O adiantamento nunca pula uma parada: se chegar nela, ela acontece na hora.
 - A tela da viagem e o site mostram quanto a conversa já adiantou e uma barra com a porcentagem do caminho.

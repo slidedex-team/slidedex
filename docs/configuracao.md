@@ -37,6 +37,8 @@ Quem tem **Gerenciar servidor** (ou o dono do bot) escolhe os canais com o `.adm
 
 No servidor oficial (`DISCORD_GUILD_ID`) e em todo servidor com canal de jogo escolhido, uma trava na saída do bot (`src/core/quiet.ts`) só deixa passar mensagem, tópico e reação nos canais do `.adm canais`, no `LOG_CHANNEL_ID`, no canal do `.adm erros`, nos de `REPLY_CHANNEL_IDS` e nos tópicos deles. Ela não depende das permissões do Discord, porque um bot administrador passa por cima delas. Fora desses canais só saem a resposta a um comando dos donos ou da moderação e a mensagem do `.teaser #canal`.
 
+No servidor oficial, os comandos de quem joga só valem no canal de jogo, nos de `REPLY_CHANNEL_IDS` e nos tópicos deles: fora dali o comando com ponto fica sem resposta, e o de barra responde "Jogue em #jogar" só para quem usou. A conversa só conta para o jogo (viagem, ovos, amizade, sequência, semana, missões e Hora do Rush) nos canais de `CHAT_CHANNEL_IDS`.
+
 ### Por que os gráficos não estão no repositório?
 
 - Sprites, cenários, mochila, tela de equipe e relógio são arte da Nintendo/Game Freak, então o repositório não redistribui esses arquivos.
@@ -71,7 +73,8 @@ No servidor oficial (`DISCORD_GUILD_ID`) e em todo servidor com canal de jogo es
 | `LOG_LEVEL` | `debug`, `info` (padrão), `warn` ou `error`. |
 | `MEMORY_LIMIT_MB` | Limite de RAM do bot (padrão 2048, o `MEMORY` do `squarecloud.app`), usado no aviso de memória. |
 | `LOG_CHANNEL_ID` | Canal da atividade dos jogadores (padrão: o logdex do servidor oficial). Vazio desliga. Veja [abaixo](#canal-de-atividade). |
-| `REPLY_CHANNEL_IDS` | Outros canais em que o bot responde a comandos, separados por vírgula (padrão: o infodex do servidor oficial). |
+| `REPLY_CHANNEL_IDS` | Outros canais em que o bot responde a comandos além do canal de jogo, separados por vírgula (padrão: nenhum). |
+| `CHAT_CHANNEL_IDS` | Os canais do servidor oficial em que a conversa conta para o jogo, separados por vírgula (padrão: o chat-escuro). Vazio: todos contam. |
 | `SITE_URL` | Endereço oficial do site (em produção `https://slidedex.site`; padrão `https://slidedex.squareweb.app`). As páginas abertas pelo endereço antigo da Square vão para ele; a API continua nos dois. No Discord Developer Portal, o redirect do login é `<SITE_URL>/entrar/discord`. |
 | `SITE_SYNC_TOKEN` | Token (16+ caracteres) que o bot usa para mandar as posições dos jogadores e buscar os pedidos de viagem feitos no site (opcional). |
 | `DISCORD_CLIENT_SECRET` / `SITE_SESSION_SECRET` | Login com Discord no site (só no processo do site). |
