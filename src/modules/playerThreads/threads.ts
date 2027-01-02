@@ -45,8 +45,9 @@ const STAFF_COMMANDS = new Set(["adm", "teaser", "evento"]);
  * todo comando de quem joga; nos outros, só para os de jogo, e o .jogar leva o jogador para o tópico de qualquer canal.
  */
 export async function playElsewhere(container: Container, command: string, guildId: string | null | undefined, channel: ChannelLike): Promise<string | undefined> {
+  if (STAFF_COMMANDS.has(command)) return undefined;
   const { discord, replyChannelIds = [] } = container.config;
-  if (guildId && guildId === discord.guildId && !STAFF_COMMANDS.has(command)) {
+  if (guildId && guildId === discord.guildId) {
     const gameId = await gameChannelId(container, guildId);
     return gameId && ![gameId, ...replyChannelIds].some((id) => inGameChannel(id, channel)) ? gameId : undefined;
   }
